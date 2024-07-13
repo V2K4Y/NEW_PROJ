@@ -2127,15 +2127,15 @@ async def toggleFeature(self, action, wc_id):
         feature_name = self.get_body_argument("feature")
         feature_current_status = int(self.get_body_argument('feature_current_status'))
         # Verify "feature_name" before updating database
-        allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access', 'ft_allow_signup_customisation', 'ft_allow_app_theme_customisation', 'ft_reduce_min_base_price_to_10', 'ft_allow_certificate_generation', 'ft_allow_DIY_kit'}
+        allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_exam_calendar', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access', 'ft_allow_signup_customisation', 'ft_allow_app_theme_customisation', 'ft_reduce_min_base_price_to_10', 'ft_allow_certificate_generation', 'ft_allow_DIY_kit'}
         if feature_name not in allowed_feature_keys:
             return self.write_api_response("", False, "Invalid keys provided")
 
         feature_value = '1'    # To enable toggle feature '1' is added as value.
-        if feature_name in ['ft_allow_video_course', 'ft_allow_international_currency', 'ft_allow_package']:
+        if feature_name in ['ft_allow_international_currency', 'ft_allow_package']:
             feature_value = self.get_body_argument("feature_value")
         
-        if feature_name in ['ft_disable_portal', 'ft_duplicate_video_course', 'ft_allow_package'] and wc_id == self.settings['whitelabel_priviledge_client_id']:
+        if feature_name in ['ft_disable_portal', 'ft_allow_package'] and wc_id == self.settings['whitelabel_priviledge_client_id']:
             # Do not allow enabling/disabling feature for priviledge client
             return self.write_api_response("", False, "This feature can't be enabled/disabled for priviledged client")
         
@@ -2150,12 +2150,7 @@ async def toggleFeature(self, action, wc_id):
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                         await connection.execute(q, wc_id, feature_name)
                     add_client_feature_values = [[wc_id, feature_name, feature_value]]
-                    if feature_name == 'ft_duplicate_video_course':
-                        q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                        allow_video_course_enabled = await connection.fetchval(q, wc_id, "ft_allow_video_course")
-                        if allow_video_course_enabled == 0:
-                            return self.write_api_response("", False, "Video Course is not allowed for the client so it can't be dupicated")
-                    elif feature_name == 'ft_allow_international_currency':
+                    if feature_name == 'ft_allow_international_currency':
                         ''' 
                         Here we are adding this condition because we want below restrictions for those clients only which are dealing in currency other than Rupees.
                         Restrictions are:
@@ -2241,8 +2236,8 @@ async def toggleFeature(self, action, wc_id):
                             VALUES($1, $2, $3);
                             '''
                         await connection.execute(q, wc_id, feature_transaction_type[feature_name], feature_amount)
-                    # Include revenue sharing for Video Courses or E-Library feature enable if it has not been added in the revenue_relationship_breakdown.
-                    if feature_name in ['ft_allow_e_library', 'ft_allow_video_course', 'ft_allow_package']:
+                    # Update revenue sharing ft_allow_package feature enable
+                    if feature_name in ['ft_allow_package']:
                         q = '''
                             SELECT account_id, revenue_relationship_breakdown
                             FROM eg_affiliate_client_revenue_relationship
@@ -2251,75 +2246,53 @@ async def toggleFeature(self, action, wc_id):
                         client_revenue_relationship_data = await connection.fetchrow(q, wc_id)
                         if client_revenue_relationship_data:
                             revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
-                            if feature_name in ['ft_allow_e_library', 'ft_allow_video_course']:
-                                video_course_pack_type, video_course_default_validity, ebook_course_pack_type, ebook_course_default_validity = os.getenv('VIDEO_COURSE_PACK_TYPE'), os.getenv('VIDEO_COURE_DEFAULT_VALIDITY'), os.getenv('EBOOK_COURSE_PACK_TYPE'), os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')
-                            if (feature_name == 'ft_allow_video_course' and video_course_pack_type not in revenue_relationship_breakdown) or (feature_name == 'ft_allow_e_library' and ebook_course_pack_type not in revenue_relationship_breakdown) or (feature_name == 'ft_allow_package'):
-                                q = '''
-                                    SELECT meta_value
-                                    FROM eg_general_configurations_data
-                                    WHERE meta_key = $1; 
-                                    '''
-                                base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
-                                # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
-                                pack_type = next(iter(revenue_relationship_breakdown.keys()))
-                                for modal_type in base_price_sharing_prices_modal:
-                                    if pack_type in base_price_sharing_prices_modal[modal_type]:
-                                        client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
-                                        if feature_name == 'ft_allow_video_course':
-                                            revenue_relationship_breakdown[video_course_pack_type] = {video_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][video_course_pack_type][video_course_default_validity] * client_sharing_percentage, 2)}
-                                        elif feature_name == 'ft_allow_e_library':
-                                            revenue_relationship_breakdown[ebook_course_pack_type] = {ebook_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][ebook_course_pack_type][ebook_course_default_validity] * client_sharing_percentage, 2)}
-                                            # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
-                                        elif feature_name == 'ft_allow_package':
-                                            pack_type_mapping = {
-                                                '1' : ['PT_1'],
-                                                '2' : ['PT_3'],
-                                                '3' : ['PT_4'],
-                                                '4' : ['PT_6'],
-                                                '5' : ['PT_4'],
-                                                '6' : ['PT_4'],
-                                                '7' : ['PT_1', 'PT_2', 'PT_4'],
-                                                '8' : ['PT_1', 'PT_2', 'PT_4'],
-                                                '9' : ['PT_1', 'PT_2', 'PT_4']
-                                            }
-                                            feature_value = escape.json_decode(feature_value)
-                                            allowed_pack_type = []
-                                            for package in feature_value["allowed_packages"]:
-                                                allowed_pack_type.extend(pack_type_mapping[package])
-                                            allowed_pack_type = list(set(allowed_pack_type))
-                                            pack_type_to_be_added = [pack_type for pack_type in allowed_pack_type if pack_type not in revenue_relationship_breakdown.keys()]
-                                            if pack_type_to_be_added:
-                                                pack_type_to_be_added_object = dict()
-                                                for pack_type in pack_type_to_be_added:
-                                                    pack_type_to_be_added_object[pack_type] = dict() 
-                                                    if pack_type in ['PT_1', 'PT_2', 'PT_3', 'PT_6']:
-                                                        for validity in base_price_sharing_prices_modal['model_breakdown'][pack_type].keys():
-                                                            pack_type_to_be_added[pack_type][validity] = round((base_price_sharing_prices_modal['model_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
-                                                    elif pack_type in ['PT_4']:
-                                                        for validity in base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type].keys():
-                                                            pack_type_to_be_added_object[pack_type][validity] = round((base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
-                                                revenue_relationship_breakdown.update(pack_type_to_be_added_object)
-                                        if feature_name in ['ft_allow_e_library', 'ft_allow_video_course']:
-                                            q = '''
-                                                UPDATE eg_affiliate_client_revenue_relationship 
-                                                SET currently_active = NULL 
-                                                WHERE origin_wl_id = $1;
-                                                '''
-                                            await connection.execute(q, wc_id)
-                                            # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
-                                            q = '''
-                                                INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
-                                                VALUES($1, $2, $3, $4, $5);
-                                                '''
-                                            await connection.execute(q, wc_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
-                                        else:
-                                            q = '''
-                                                UPDATE eg_affiliate_client_revenue_relationship 
-                                                SET revenue_relationship_breakdown = $2
-                                                WHERE origin_wl_id = $1 AND currently_active IS NOT NULL;
-                                                '''
-                                            await connection.execute(q, wc_id, escape.json_encode(revenue_relationship_breakdown))
-                                        break
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1; 
+                                '''
+                            base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                            # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                            pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                            for modal_type in base_price_sharing_prices_modal:
+                                if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                    client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                    # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                    pack_type_mapping = {
+                                        '1' : ['PT_1'],
+                                        '2' : ['PT_3'],
+                                        '3' : ['PT_4'],
+                                        '4' : ['PT_6'],
+                                        '5' : ['PT_4'],
+                                        '6' : ['PT_4'],
+                                        '7' : ['PT_1', 'PT_2', 'PT_4'],
+                                        '8' : ['PT_1', 'PT_2', 'PT_4'],
+                                        '9' : ['PT_1', 'PT_2', 'PT_4']
+                                    }
+                                    feature_value = escape.json_decode(feature_value)
+                                    allowed_pack_type = []
+                                    for package in feature_value["allowed_packages"]:
+                                        allowed_pack_type.extend(pack_type_mapping[package])
+                                    allowed_pack_type = list(set(allowed_pack_type))
+                                    pack_type_to_be_added = [pack_type for pack_type in allowed_pack_type if pack_type not in revenue_relationship_breakdown.keys()]
+                                    if pack_type_to_be_added:
+                                        pack_type_to_be_added_object = dict()
+                                        for pack_type in pack_type_to_be_added:
+                                            pack_type_to_be_added_object[pack_type] = dict() 
+                                            if pack_type in ['PT_1', 'PT_2', 'PT_3', 'PT_6']:
+                                                for validity in base_price_sharing_prices_modal['model_breakdown'][pack_type].keys():
+                                                    pack_type_to_be_added[pack_type][validity] = round((base_price_sharing_prices_modal['model_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
+                                            elif pack_type in ['PT_4']:
+                                                for validity in base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type].keys():
+                                                    pack_type_to_be_added_object[pack_type][validity] = round((base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
+                                        revenue_relationship_breakdown.update(pack_type_to_be_added_object)
+                                    q = '''
+                                        UPDATE eg_affiliate_client_revenue_relationship 
+                                        SET revenue_relationship_breakdown = $2
+                                        WHERE origin_wl_id = $1 AND currently_active IS NOT NULL;
+                                        '''
+                                    await connection.execute(q, wc_id, escape.json_encode(revenue_relationship_breakdown))
+                                    break
                     q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                     await connection.executemany(q, add_client_feature_values)
                 else:
@@ -2336,9 +2309,6 @@ async def toggleFeature(self, action, wc_id):
                         payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
                         await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                     
-                    if feature_name == 'ft_allow_video_course':
-                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                        await connection.execute(q, wc_id, 'ft_duplicate_video_course')
                     
                     if feature_name == 'ft_allow_app_theme_customisation':
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"

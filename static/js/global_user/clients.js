@@ -419,7 +419,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     </div>
                     <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_video_courses">
                         <input type="checkbox" onchange="toggleDulicateVideoCourseFeature(this)" ${video_course_subscription_data[0] ? 'checked' : ''}>
-                        <div><button class="btn btn-primary open_dulicate_video_course_modal" onclick="openSelectDuplicateVideoCourseModal();" type="button" ${video_course_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
+                        <div><button class="btn btn-primary open_duplicate_video_course_modal" onclick="openSelectDuplicatedCoursesModal();" type="button" ${video_course_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
                         <div id="toggle_duplicate_video_courses" style="display: none;">
                             <button class="btn btn-primary" onclick="saveToggleDulicateVideoCourseFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
                         </div>
@@ -442,6 +442,46 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             `;
             $('#customer_video_course').html(video_course_enable_input_html);
             $('#enable_video_course_section').hide();
+        }
+
+        if ('e_library_subscription_data' in json_data) {
+            let e_library_subscription_data = json_data['e_library_subscription_data'];
+            let customer_e_library_html = "";
+            customer_e_library_html += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'e_library_feature_amount', e_library_subscription_data[1], "number");
+            customer_e_library_html += genFormHTML(null, "Payment Date", 'e_library_payment_date', e_library_subscription_data[2], "date");
+            customer_e_library_html += `
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <b>
+                            Duplicate E-Libraries
+                            <div class="small text-muted">Update EduGorilla duplicated E-Libraries</div>
+                        </b>
+                    </div>
+                    <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_e_libraries">
+                        <input type="checkbox" onchange="toggleDulicateELibrariesFeature(this)" ${e_library_subscription_data[0] ? 'checked' : ''}>
+                        <div><button class="btn btn-primary open_duplicate_e_library_modal" onclick="openSelectDuplicatedCoursesModal('e_library');" type="button" ${e_library_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
+                        <div id="toggle_duplicate_e_libraries" style="display: none;">
+                            <button class="btn btn-primary" onclick="saveToggleDulicateELibraryFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
+                        </div>
+                    </div>
+                </div>`;
+            $('#customer_e_library').html(customer_e_library_html);
+            $('#enable_e_library_section').show();
+        } else {
+            let e_library_enable_input_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <i class="nav-icon fa fa-book"></i>
+                        <b class="d-block">Enable E-Library</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="enable_e_library" type="checkbox" onchange="openELibraryOptions()">
+                        <div class="text-muted small" style="vertical-align: top;"><b>Note:</b> The option to duplicate E-Libraries will be visible after enabling the E-Library feature.</div>
+                    </div>
+                </div>
+            `;
+            $('#customer_e_library').html(e_library_enable_input_html);
+            $('#enable_e_library_section').hide();
         }
 
         if ($('#home_page_customozation').length) {
@@ -1151,6 +1191,37 @@ function openVideoCourseOptions() {
     $('#enable_video_courses')[0].checked === false ? $('#video_course_form_element').remove() : $('#customer_video_course').append(html);
 }
 
+function openELibraryOptions() {
+    let html = `
+        <div id="e_library_form_element">
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Feature Amount (₹)</b>
+                    <div class='small text-muted'>Exclusive of GST</div>
+                </label>
+                <div class="col-md-9">
+                    <input name="e_library_amount" class="form-control" type="number" step=".01" min="1" max="99999999" onKeyDown="restrictE(event)" required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Payment Date</b>
+                </label>
+                <div class="col-md-9">
+                    <input name="e_library_payment_date" class="form-control" type="date" value="${new Date().toISOString().split('T')[0]}" max="${new Date().toISOString().split('T')[0]}" onfocus="this.showPicker()" required>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-sm btn-primary" type="button" onclick="enableELibrary();" id="btn_enable_e_library">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+            <input type="submit" style="display: none;">
+        </div>
+    `;
+    $('#enable_e_library')[0].checked === false ? $('#e_library_form_element').remove() : $('#customer_e_library').append(html);
+}
+
 function editAffiliateDashboardCoupon(edit) {
     if (edit) {
         $('#coupon_affiliate_dashboard label div:first').html('<b>Add New Number of Affiliates</b><div class="small text-muted">Exclusive of old count</div>');
@@ -1302,7 +1373,7 @@ function enableVideoCourse() {
                 </div>
                 <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_video_courses">
                     <input type="checkbox" onchange="toggleDulicateVideoCourseFeature(this)">
-                    <button class="btn btn-primary open_dulicate_video_course_modal" onclick="openSelectDuplicateVideoCourseModal();" type="button" style="display: none;"><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button>
+                    <button class="btn btn-primary open_duplicate_video_course_modal" onclick="openSelectDuplicatedCoursesModal();" type="button" style="display: none;"><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button>
                     <div id="toggle_duplicate_video_courses" style="display: none;">
                         <button class="btn btn-primary" onclick="saveToggleDulicateVideoCourseFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
                     </div>
@@ -1310,6 +1381,51 @@ function enableVideoCourse() {
             </div>`;
             $("#btn_enable_video_course").parent().replaceWith(duplicate_video_course_section);
             $('#enable_video_course_section').show();
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function enableELibrary() {
+    if (!$('#e_library_form')[0].checkValidity()) {
+        $('#e_library_form').find(':submit').click();
+        return false;
+    }
+    let amount_charged = $("input[name=e_library_amount]").val();
+    let payment_date = $('input[name="e_library_payment_date"]').val();
+    let url = `/api/v1/global_user/ajax_clients?action=enable_e_library_for_client`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'e_library_ids': "",             // Pass empty string if no data available
+        'amount_charged': amount_charged,
+        'payment_date': payment_date
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('#enable_e_library').parent().parent().hide();
+            $("input[name=e_library_amount], input[name=e_library_payment_date]").prop('disabled', true);
+            let duplicate_e_library_section = `
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <b>
+                            Duplicate E-Libraries
+                            <div class="small text-muted">Update EduGorilla duplicated E-Libraries</div>
+                        </b>
+                    </div>
+                    <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_e_libraries">
+                        <input type="checkbox" onchange="toggleDulicateELibrariesFeature(this)">
+                        <button style="display: none;" class="btn btn-primary open_duplicate_e_library_modal" onclick="openSelectDuplicatedCoursesModal('e_library');" type="button"><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button>
+                        <div id="toggle_duplicate_e_libraries" style="display: none;">
+                            <button class="btn btn-primary" onclick="saveToggleDulicateELibraryFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
+                        </div>
+                    </div>
+                </div>`;
+            $("#btn_enable_e_library").parent().replaceWith(duplicate_e_library_section);
+            $('#enable_e_library_section').show();
             generateAlert(true, "Updated Successfully !");
         } else {
             generateAlert(false, resp.msg);
@@ -2858,37 +2974,55 @@ function migrateDomain(btn_node, client_id) {
     });
 }
 
-function cancelToggleDulicateVideoCourseFeatureChanges() {
-    $('#update_duplicated_video_courses input').prop('disabled', false);
-    $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
-    $('#update_duplicated_video_courses button.open_dulicate_video_course_modal').show();
-    $('#toggle_duplicate_video_courses').hide();
-}
-
 function saveToggleDulicateVideoCourseFeatureChanges(btn) {
     if (confirm("Do you want to delete all duplicated EduGorilla video courses for the client?")) {
         $('#toggle_duplicate_video_courses button').prop("disabled", true);
-        updateSelectedVideoCourseForDuplicate(btn, true);
+        updateSelectedCoursesForDuplicate(btn, true);
     } else {
-        cancelToggleDulicateVideoCourseFeatureChanges();
+        $('#update_duplicated_video_courses input').prop('disabled', false);
+        $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+        $('#update_duplicated_video_courses button.open_duplicate_video_course_modal').show();
+        $('#toggle_duplicate_video_courses').hide();
     }
 }
 
 function toggleDulicateVideoCourseFeature(btn) {
     if (btn.checked) {
-        openSelectDuplicateVideoCourseModal();
+        openSelectDuplicatedCoursesModal();
     } else {
         $(btn).prop('disabled', true);
-        $('#update_duplicated_video_courses button.open_dulicate_video_course_modal').hide();
+        $('#update_duplicated_video_courses button.open_duplicate_video_course_modal').hide();
         $('#toggle_duplicate_video_courses').show();
     }
 }
 
-function checkAlreadySelectedVideoCourses(selected_video_courses) {
-    document.querySelectorAll('#dynamic_video_courses_data input[type="checkbox"]').forEach(checkbox => {
+function toggleDulicateELibrariesFeature(btn) {
+    if (btn.checked) {
+        openSelectDuplicatedCoursesModal('e_library');
+    } else {
+        $(btn).prop('disabled', true);
+        $('#update_duplicated_e_libraries button.open_duplicate_e_library_modal').hide();
+        $('#toggle_duplicate_e_libraries').show();
+    }
+}
+
+function saveToggleDulicateELibraryFeatureChanges(btn) {
+    if (confirm("Do you want to delete all duplicated EduGorilla E-Libraries for the client?")) {
+        $('#toggle_duplicate_e_libraries button').prop("disabled", true);
+        updateSelectedCoursesForDuplicate(btn, true, 'e_library');
+    } else {
+        $('#update_duplicated_e_libraries input').prop('disabled', false);
+        $('#update_duplicated_e_libraries input').prop('checked', !$('#update_duplicated_e_libraries input').prop('checked'));
+        $('#update_duplicated_e_libraries button.open_duplicate_e_library_modal').show();
+        $('#toggle_duplicate_e_libraries').hide();
+    }
+}
+
+function checkAlreadySelectedCourses(selected_duplicated_courses) {
+    document.querySelectorAll(`#dynamic_duplicated_courses_data input[type="checkbox"]`).forEach(checkbox => {
         if (checkbox.value) {
             let intergar_value = parseInt(checkbox.value);
-            if (selected_video_courses.includes(intergar_value)) {
+            if (selected_duplicated_courses.includes(intergar_value)) {
                 checkbox.checked = true;
                 let target = $(checkbox).data('target');
                 $(target).parent().find('.form-check-input').prop('checked', true);
@@ -2898,104 +3032,132 @@ function checkAlreadySelectedVideoCourses(selected_video_courses) {
             }
         }
     });
-    // Update selected video course count
-    $('#duplicate_video_course_selected_count').html(selected_video_courses.length);
+    // Update selected course count
+    $(`#duplicate_course_selected_count`).html(getSelectedCourseCount());
 }
 
-function openSelectDuplicateVideoCourseModal() {
-    let url = `/api/v1/global_user/ajax_clients?action=get_video_courses_data_for_duplicate`;
+function openSelectDuplicatedCoursesModal(course_type = null) {
+    let url = `/api/v1/global_user/ajax_clients?action=get_courses_data_for_duplicate`;
     let request_ds = {
         'client_id': getCurrentClientId()
     };
+    if (course_type) {
+        request_ds['course_type'] = course_type;
+    }
 
     // AJAX request to fetch data
     $.post(url, request_ds, function(resp) {
         if (resp.status) {
             let data = resp.result.data;
-            let data_length = Object.keys(data.edugorilla_video_courses).length
+            let data_length = Object.keys(data.edugorilla_courses).length
             if (data_length > 0) {
                 // Update Video course data in modal
-                createVidoeCourseSelectOptions(data.edugorilla_video_courses, document.getElementById('dynamic_video_courses_data'));
-                $('#duplicate_video_course_selected_count').html('0');      // Reset select counter
-                $('#duplicate_video_course_selected_count').parent().parent().show();
-                if (data.client_duplicated_video_courses) {
-                    // Checke already duplicated video courses of the client.
-                    checkAlreadySelectedVideoCourses(data.client_duplicated_video_courses);
+                createCourseSelectOptions(data.edugorilla_courses, document.getElementById('dynamic_duplicated_courses_data'), course_type);
+                $('#duplicate_course_selected_count').html('0');      // Reset select counter
+                $('#duplicate_course_selected_count').parent().parent().show();
+                if (data.client_duplicated_courses) {
+                    // Checke already duplicated courses of the client.
+                    checkAlreadySelectedCourses(data.client_duplicated_courses);
                 }
-                $('#duplicate_video_course_modal_footer').show();
+                $('#duplicate_course_modal_footer').show();
                 // Toggle collapse on checkbox change
                 $('.form-check-input').on('change', function() {
-                    UpdateDuplicateVideoCourseCheckbox(this);
+                    UpdateDuplicateCourseCheckbox(this, course_type);
                 });
             } else {
-                $('#duplicate_video_course_modal_footer').hide();
-                $('#duplicate_video_course_selected_count').parent().parent().hide();
-                $('#dynamic_video_courses_data').html(
+                $('#duplicate_course_modal_footer').hide();
+                $('#duplicate_course_selected_count').parent().parent().hide();
+                $('#dynamic_duplicated_courses_data').html(
                     `<div class="text-center">
                         <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                        <div class="text-muted">No Video Course Available</div>
+                        <div class="text-muted">No ${course_type ? 'E-Library' : 'Video Course'} Available</div>
                     </div>`
                 );
-            }   
-            $('#duplicate_video_course_modal_footer button').attr('onclick', `updateSelectedVideoCourseForDuplicate(this)`);
+            }
+            $('#duplicate_courses_modal button.close').attr('onclick', `resetDuplicateCourseModal(${false}, '${course_type}')`);
+            $('#duplicate_course_modal_footer button').attr('onclick', `updateSelectedCoursesForDuplicate(this, ${false}, '${course_type}')`);
+            $('#duplicate_courses_modal span.duplicate_course_name').html(course_type ? 'E-Libraries' : 'Video Courses');
             $('#clients_detail_modal').toggle('modal');
-            $('#duplicate_video_courses_modal').modal('show');
+            $('#duplicate_courses_modal').modal('show');
         } else {
             alert(resp.msg);
             // Reset checkbox if edit button is not visible
-            if (!$('#update_duplicated_video_courses button.open_dulicate_video_course_modal').is(":visible")) {
-                $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+            if (course_type) {
+                if (!$('#update_duplicated_e_libraries button.open_duplicate_e_library_modal').is(":visible")) {
+                    $('#update_duplicated_e_libraries input').prop('checked', !$('#update_duplicated_e_libraries input').prop('checked'));
+                }
+            } else {
+                if (!$('#update_duplicated_video_courses button.open_duplicate_video_course_modal').is(":visible")) {
+                    $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+                }
             }
         }
     }).fail(function() {
         alert("Something went wrong");
         // Reset checkbox if edit button is not visible
-        if (!$('#update_duplicated_video_courses button.open_dulicate_video_course_modal').is(":visible")) {
-            $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+        if (course_type) {
+            if (!$('#update_duplicated_e_libraries button.open_duplicate_e_library_modal').is(":visible")) {
+                $('#update_duplicated_e_libraries input').prop('checked', !$('#update_duplicated_e_libraries input').prop('checked'));
+            }
+        } else {
+            if (!$('#update_duplicated_video_courses button.open_duplicate_video_course_modal').is(":visible")) {
+                $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+            }
         }
     })
         
 }
 
-function resetDuplicateVideoCourseModal(no_reset_checkbox = false) {
+function resetDuplicateCourseModal(no_reset_checkbox = false, course_type = null) {
+    course_type = course_type === 'null' ? null : course_type;
     // Prevent background scroll
     $('body').css('overflow', 'hidden');
     // Allow Modal Scroll on overflow
     $('#clients_detail_modal').css('overflow', 'auto');
     if (no_reset_checkbox) {
-        $('#duplicate_video_courses_modal').modal('hide');
-        $('#update_duplicated_video_courses button.open_dulicate_video_course_modal').show();
+        $('#duplicate_courses_modal').modal('hide');
+        if (course_type) {
+            $('#update_duplicated_e_libraries button.open_duplicate_e_library_modal').show();
+        } else {
+            $('#update_duplicated_video_courses button.open_duplicate_video_course_modal').show();
+        }
     }
     $('#clients_detail_modal').toggle('modal');
     // Reset checkbox if edit button is not visible
-    if (!$('#update_duplicated_video_courses button.open_dulicate_video_course_modal').is(":visible")) {
-        $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+    if (course_type) {
+        if (!$('#update_duplicated_e_libraries button.open_duplicate_e_library_modal').is(":visible")) {
+            $('#update_duplicated_e_libraries input').prop('checked', !$('#update_duplicated_e_libraries input').prop('checked'));
+        }
+    } else {
+        if (!$('#update_duplicated_video_courses button.open_duplicate_video_course_modal').is(":visible")) {
+            $('#update_duplicated_video_courses input').prop('checked', !$('#update_duplicated_video_courses input').prop('checked'));
+        }
     }
     // Clear Video courses content on close
-    $('#dynamic_video_courses_data').html('');
+    $('#dynamic_duplicated_courses_data').html('');
 }
 
+function getSelectedCourseCount() {
+    let course_count = 0
+    document.querySelectorAll(`#dynamic_duplicated_courses_data input[type="checkbox"]`).forEach(checkbox => {
+        if (checkbox.checked && checkbox.value) {
+            let intergar_value = parseInt(checkbox.value);
+            if (intergar_value) {
+                course_count++;
+            }
+        }
+    });
+    return course_count;
+}
 
-function UpdateDuplicateVideoCourseCheckbox(selected_checkbox) {
+function UpdateDuplicateCourseCheckbox(selected_checkbox, course_type) {
     function updateNextSingleCheck(element) {
         let node = $(element).parent().parent().parent();
-        if(!node.children().find('input:checked').length && !node.find('#dynamic_video_courses_data').length) {
+        if(!node.children().find('input:checked').length && !node.find('#dynamic_duplicated_courses_data').length) {
             let checked_node = node.find('input:checked');
             checked_node.prop('checked', false);
             updateNextSingleCheck(checked_node);
         }
-    }
-    function getSelectedVideoCourseCount() {
-        let video_course_count = 0
-        document.querySelectorAll('#dynamic_video_courses_data input[type="checkbox"]').forEach(checkbox => {
-            if (checkbox.checked && checkbox.value) {
-                let intergar_value = parseInt(checkbox.value);
-                if (intergar_value) {
-                    video_course_count++;
-                }
-            }
-        });
-        return video_course_count;
     }
     if (!$(selected_checkbox).prop('checked')) {
         $(selected_checkbox).parent().find('.form-check-input').each(function() {
@@ -3003,7 +3165,7 @@ function UpdateDuplicateVideoCourseCheckbox(selected_checkbox) {
         });
         updateNextSingleCheck(selected_checkbox);
         // Update selected video course count
-        $('#duplicate_video_course_selected_count').html(getSelectedVideoCourseCount());
+        $('#duplicate_course_selected_count').html(getSelectedCourseCount());
     } else {
         let target = $(selected_checkbox).data('target');
         $(target).parent().find('.form-check-input').prop('checked', true);
@@ -3011,12 +3173,12 @@ function UpdateDuplicateVideoCourseCheckbox(selected_checkbox) {
             $(this).find('.form-check-input:eq(0)').prop('checked', true);
         });
         // Update selected video course count
-        $('#duplicate_video_course_selected_count').html(getSelectedVideoCourseCount());
+        $('#duplicate_course_selected_count').html(getSelectedCourseCount());
     }
 }
 
 // Function to create nested checkboxes
-function createVidoeCourseSelectOptions(data, parentElement) {
+function createCourseSelectOptions(data, parentElement, course_type) {
     Object.keys(data).forEach(key => {
         const outerDiv = document.createElement('div');
         outerDiv.classList.add('form-check');
@@ -3038,7 +3200,7 @@ function createVidoeCourseSelectOptions(data, parentElement) {
         outerLabel.classList.add('form-check-label');
         outerLabel.setAttribute('for', outerCheckbox.id);
         if (data[key] && typeof data[key] !== 'object') {
-            outerLabel.innerHTML = `<i class="nav-icon fa fa-video-camera"></i> ${key}`;
+            outerLabel.innerHTML = `<i class="nav-icon fa ${course_type ? 'fa-book' : 'fa-video-camera'}"></i> ${key}`;
         } else {
             outerLabel.innerHTML = key;
         }
@@ -3047,7 +3209,7 @@ function createVidoeCourseSelectOptions(data, parentElement) {
         if (typeof data[key] === 'object' && !Array.isArray(data[key])) {
             const innerDiv = document.createElement('div');
             innerDiv.id = `${outerCheckbox.id}`;
-            createVidoeCourseSelectOptions(data[key], innerDiv);
+            createCourseSelectOptions(data[key], innerDiv, course_type);
             outerDiv.appendChild(innerDiv);
         }
 
@@ -3055,60 +3217,61 @@ function createVidoeCourseSelectOptions(data, parentElement) {
     });
 }
 
-function updateSelectedVideoCourseForDuplicate(btn, delete_all = false) {
-    let video_course_ids = []
+function updateSelectedCoursesForDuplicate(btn, delete_all = false, course_type = null) {
+    let duplicate_course_ids = []
+    course_type = course_type === 'null' ? null : course_type
     if (!delete_all) {
-        document.querySelectorAll('#dynamic_video_courses_data input[type="checkbox"]').forEach(checkbox => {
+        document.querySelectorAll('#dynamic_duplicated_courses_data input[type="checkbox"]').forEach(checkbox => {
             if (checkbox.checked && checkbox.value) {
                 let intergar_value = parseInt(checkbox.value);
                 if (intergar_value) {
-                    video_course_ids.push(intergar_value);
+                    duplicate_course_ids.push(intergar_value);
                 }
             }
         });
-        if (video_course_ids.length === 0) {
-            return alert("Please select atleast 1 video course to duplicate.");
+        if (duplicate_course_ids.length === 0) {
+            return alert(`Please select atleast 1 ${course_type ? 'E-Library' : 'video course'} to duplicate.`);
         }
     }
     // Disable duplicate video course button
     $(btn).prop('disabled', true);
-    let url = `/api/v1/global_user/ajax_clients?action=update_video_courses_data_for_duplicate`;
+    let url = `/api/v1/global_user/ajax_clients?action=${course_type ? 'update_e_library_data_for_duplicate' : 'update_video_courses_data_for_duplicate'}`;
     let request_ds = {
         'client_id': getCurrentClientId(),
-        'video_course_ids': JSON.stringify(video_course_ids)
+        'duplicate_course_ids': JSON.stringify(duplicate_course_ids)
     };
     $.post(url, request_ds, function(resp) {
         if (resp.status) {
             if (delete_all) {
-                generateAlert(true, 'All EduGorilla video courses have been successfully deleted for the client.');
-                $('#toggle_duplicate_video_courses').hide();
+                generateAlert(true, `All EduGorilla ${course_type ? 'E-Libraries' : 'video courses'} have been successfully deleted for the client.`);
+                $(`#${course_type ? 'toggle_duplicate_e_libraries' : 'toggle_duplicate_video_courses'}`).hide();
             } else {
-                generateAlert(true, "Duplicate video courses updated successfully.");
-                // Close duplicate video course modal
-                resetDuplicateVideoCourseModal(true);
+                generateAlert(true, `Duplicate ${course_type ? 'E-Libraries' : 'video courses'} updated successfully.`);
+                // Close duplicate course modal
+                resetDuplicateCourseModal(true, course_type);
             }
         } else {
             alert(resp.msg);
             // Reset duplicate checkbox on fail
             if (delete_all) {
-                $('#update_duplicated_video_courses input').prop('checked', true);
-                $('#toggle_duplicate_video_courses').hide();
-                $('#update_duplicated_video_courses button.open_dulicate_video_course_modal').show();
+                $(`#${course_type ? 'update_duplicated_e_libraries' : 'update_duplicated_video_courses'} input`).prop('checked', true);
+                $(`#${course_type ? 'toggle_duplicate_e_libraries' : 'toggle_duplicate_video_courses'}`).hide();
+                $(`#${course_type ? 'update_duplicated_e_libraries' : 'update_duplicated_video_courses'} button.${course_type ? 'open_duplicate_e_library_modal' : 'open_duplicate_video_course_modal'}`).show();
             }
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");
         // Reset duplicate checkbox on fail
         if (delete_all) {
-            $('#update_duplicated_video_courses input').prop('checked', true);
-            $('#toggle_duplicate_video_courses').hide();
-            $('#update_duplicated_video_courses button.open_dulicate_video_course_modal').show();
+            $(`#${course_type ? 'update_duplicated_e_libraries' : 'update_duplicated_video_courses'} input`).prop('checked', true);
+            $(`#${course_type ? 'toggle_duplicate_e_libraries' : 'toggle_duplicate_video_courses'}`).hide();
+            $(`#${course_type ? 'update_duplicated_e_libraries' : 'update_duplicated_video_courses'} button.${course_type ? 'open_duplicate_e_library_modal' : 'open_duplicate_video_course_modal'}`).show();
         }
     }).always(function() {
         // Enable duplicate video course button
         $(btn).prop('disabled', false);
-        $('#toggle_duplicate_video_courses button').prop("disabled", false);
-        $('#update_duplicated_video_courses input').prop('disabled', false);
+        $(`#${course_type ? 'toggle_duplicate_e_libraries' : 'toggle_duplicate_video_courses'} button`).prop("disabled", false);
+        $(`#${course_type ? 'update_duplicated_e_libraries' : 'update_duplicated_video_courses'} input`).prop('disabled', false);
     });
 }
 // Allow auto scroll on close client modal.

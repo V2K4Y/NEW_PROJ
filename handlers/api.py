@@ -5226,7 +5226,7 @@ class PackageDetailsAjax(BaseHandler):
                 if ebco_id:
                     # Get ebook course details
                     q = '''
-                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity, CDEB.date_created) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity, CDEB.date_created) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity, CDEB.date_created) AS folder_names
+                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity, CDEB.date_created) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity, CDEB.date_created) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity, CDEB.date_created) AS folder_names, ARRAY_AGG(CDEB.share_with_other_domains ORDER BY CEBM.popularity, CDEB.date_created) AS share_with_other_domains_status
                         FROM eg_ebook_courses AS EBC
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -5427,7 +5427,8 @@ class PackageDetailsAjax(BaseHandler):
                             db_result_ebook_course_details["dropbox_ebook_file_ids"][idx_row],
                             db_result_ebook_course_details["ebook_names"][idx_row],
                             db_result_ebook_course_details["ebook_free_status"][idx_row],
-                            db_result_ebook_course_details["folder_ids"][idx_row]
+                            db_result_ebook_course_details["folder_ids"][idx_row],
+                            True if db_result_ebook_course_details["share_with_other_domains_status"][idx_row] and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] else False
                         ]
                         for idx_row in range(len(db_result_ebook_course_details["dropbox_ebook_file_ids"]))
                     ],
@@ -5438,11 +5439,11 @@ class PackageDetailsAjax(BaseHandler):
                     response_ds['folder_details'] = dict()
                     for idx_row in range(len(db_result_ebook_course_details["folder_ids"])):
                         response_ds['folder_details'][db_result_ebook_course_details["folder_ids"][idx_row]] = db_result_ebook_course_details["folder_names"][idx_row]
-                # Check E-Books allowed to download, if feature key 'ft_allow_e_library' meta value will be 2.
+                # Check E-Books allowed to download, if feature key 'ft_allow_download_ebooks' exists.
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_e_library';"
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_download_ebooks';"
                     feature_key_meta_value = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if feature_key_meta_value and feature_key_meta_value == '2':
+                    if feature_key_meta_value:
                         response_ds['allow_e_books_download'] = True
 
             if lcco_id:

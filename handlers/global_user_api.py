@@ -164,7 +164,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library'], client_id)
                 
                 client_features_dict = dict()
                 if db_result_client_features:
@@ -235,6 +235,20 @@ class Clients(GlobalUser_BaseHandler):
                         video_course_subscription_data = [True if client_features_dict['ft_allow_video_course'] else False, feature_expiry_date['transaction_amount'], datetime.strftime(feature_expiry_date['date_created'], "%Y-%m-%d")]
                     else:
                         video_course_subscription_data = [True if client_features_dict['ft_allow_video_course'] else False, None, None]
+
+                e_library_enabled  = True if 'ft_allow_e_library' in client_features_dict else False
+                if e_library_enabled:
+                    q = '''
+                        SELECT date_created, transaction_amount::FLOAT
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        ORDER BY date_created DESC;
+                        '''
+                    feature_expiry_date = await connection.fetchrow(q, client_id, 17)
+                    if feature_expiry_date:
+                        e_library_subscription_data = [True if client_features_dict['ft_allow_e_library'] else False, feature_expiry_date['transaction_amount'], datetime.strftime(feature_expiry_date['date_created'], "%Y-%m-%d")]
+                    else:
+                        e_library_subscription_data = [True if client_features_dict['ft_allow_e_library'] else False, None, None]
                 # Get data of ui customization
                 ui_customization_enabled  = client_features_dict['ft_allow_homepage_customization'] if 'ft_allow_homepage_customization' in client_features_dict else False
                 ui_customization_data = None
@@ -309,6 +323,8 @@ class Clients(GlobalUser_BaseHandler):
                     response_ds['youtube_live_stream_subscription_data'] = youtube_live_stream_subscription_data
             if video_course_enabled:
                 response_ds['video_course_subscription_data'] = video_course_subscription_data
+            if e_library_enabled:
+                response_ds['e_library_subscription_data'] = e_library_subscription_data
             if assigned_sales_representative:
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
@@ -1479,10 +1495,6 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, client_id, 'ft_allow_video_course', json_data['video_course_ids'])
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_video_course', 1)
-                    if json_data['video_course_ids']:
-                        duplicate_video_course_ids = escape.json_decode(json_data['video_course_ids'])
-                        # Duplicate EduGorilla video courses to client
-                        await duplicateEdugorillaVideoCourse(connection, client_id, duplicate_video_course_ids)
                     q = '''
                         SELECT account_id, revenue_relationship_breakdown
                         FROM eg_affiliate_client_revenue_relationship
@@ -1514,7 +1526,60 @@ class Clients(GlobalUser_BaseHandler):
                                         WHERE origin_wl_id = $1;
                                         '''
                                     await connection.execute(q, client_id)
-                                    # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                    # Adding new entry for revenue sharing including Video Course in eg_affiliate_client_revenue_relationship
+                                    q = '''
+                                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                        VALUES($1, $2, $3, $4, $5);
+                                        '''
+                                    await connection.execute(q, client_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                    break
+
+            return self.write_api_response(1)
+        
+        elif action == 'enable_e_library_for_client':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data.pop('client_id'))
+            amount_charged = float(json_data.pop('amount_charged'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, client_id, 17, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"))       # Here transaction_type = 17 represents payment for e-library
+                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                    await connection.execute(q, client_id, 'ft_allow_e_library', json_data['e_library_ids'])
+                    q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, self.current_user, client_id, 'ft_allow_e_library', 1)
+                    q = '''
+                        SELECT account_id, revenue_relationship_breakdown
+                        FROM eg_affiliate_client_revenue_relationship
+                        WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                        '''
+                    client_revenue_relationship_data = await connection.fetchrow(q, client_id)
+                    # Update E-Library base price share in revenue relationship modal if not available.
+                    if client_revenue_relationship_data:
+                        revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                        e_library_pack_type = os.getenv('EBOOK_COURSE_PACK_TYPE')
+                        if e_library_pack_type not in revenue_relationship_breakdown:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1; 
+                                '''
+                            base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                            # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                            pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                            for modal_type in base_price_sharing_prices_modal:
+                                if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                    client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                    e_library_default_validity = os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')
+                                    revenue_relationship_breakdown[e_library_pack_type] = {e_library_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][e_library_pack_type][e_library_default_validity] * client_sharing_percentage, 2)}
+                                    # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                    q = '''
+                                        UPDATE eg_affiliate_client_revenue_relationship 
+                                        SET currently_active = NULL 
+                                        WHERE origin_wl_id = $1;
+                                        '''
+                                    await connection.execute(q, client_id)
+                                    # Adding new entry for revenue sharing including E-Library in eg_affiliate_client_revenue_relationship
                                     q = '''
                                         INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
                                         VALUES($1, $2, $3, $4, $5);
@@ -1645,50 +1710,63 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, client_id, 14, amount, datetime.strptime(payment_date, "%Y-%m-%d"), self.current_user)
                 return self.write_api_response(1)
             
-        elif action == 'get_video_courses_data_for_duplicate':
+        elif action == 'get_courses_data_for_duplicate':
+            # Considering video course as default course_type
+            course_type = self.get_body_argument('course_type', None)
+            if course_type == 'e_library':
+                mod_optional_q = '''
+                    INNER JOIN eg_ebook_courses AS EC ON EC.l2_id = L2.ID
+                    WHERE EC.origin_wl_id = $1;
+                    '''
+                optional_args = ", EC.course_name, EC.ID AS course_id"
+            else:
+                mod_optional_q = '''
+                    INNER JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID
+                    WHERE VC.origin_wl_id = $1;
+                    '''
+                optional_args = ", VC.course_name, VC.ID AS course_id"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) as l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, VC.course_name, VC.ID AS course_id
+                    SELECT L0.exam_name AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) as l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name %s
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    INNER JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID
-                    WHERE VC.origin_wl_id = $1;
-                    ''' % (client_id, client_id)
-                db_result_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])        # Get all video courses of Previledge client to allow to duplicate with client
+                    %s
+                    ''' % (optional_args, client_id, client_id,  mod_optional_q)
+                db_result_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])        # Get all the courses of Previledge client to allow to duplicate with client
 
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
                     WHERE client_id = $1 AND meta_key = $2;
                     '''
-                client_duplicated_video_courses = await connection.fetchval(q, client_id, 'ft_allow_video_course')
-            edugorilla_video_courses = {}
+                client_duplicated_courses = await connection.fetchval(q, client_id, 'ft_allow_e_library' if course_type == 'e_library' else 'ft_allow_video_course')
+            edugorilla_courses = {}
             for row in db_result_data:
                 l0_name = "<b>L0:</b> %s" % row['l0_name']
                 l1_name = "<b>L1:</b> %s" % row['l1_name']
                 l2_name = "<b>L2:</b> %s" % row['l2_name']
                 course_name = row['course_name']
-                if l0_name not in edugorilla_video_courses: edugorilla_video_courses[l0_name] = {}
-                if l1_name not in edugorilla_video_courses[l0_name]: edugorilla_video_courses[l0_name][l1_name] = {}
-                if l2_name not in edugorilla_video_courses[l0_name][l1_name]: edugorilla_video_courses[l0_name][l1_name][l2_name] = {}
+                if l0_name not in edugorilla_courses: edugorilla_courses[l0_name] = {}
+                if l1_name not in edugorilla_courses[l0_name]: edugorilla_courses[l0_name][l1_name] = {}
+                if l2_name not in edugorilla_courses[l0_name][l1_name]: edugorilla_courses[l0_name][l1_name][l2_name] = {}
 
                 # Assign course_name
-                edugorilla_video_courses[l0_name][l1_name][l2_name][course_name] = row['course_id']
+                edugorilla_courses[l0_name][l1_name][l2_name][course_name] = row['course_id']
 
             response_ds = {
-                'edugorilla_video_courses': edugorilla_video_courses
+                'edugorilla_courses': edugorilla_courses
             }
 
-            if client_duplicated_video_courses:
-                response_ds['client_duplicated_video_courses'] = escape.json_decode(client_duplicated_video_courses)
+            if client_duplicated_courses:
+                response_ds['client_duplicated_courses'] = escape.json_decode(client_duplicated_courses)
 
             return self.write_api_response(response_ds)
     
         elif action == 'update_video_courses_data_for_duplicate':
-            updated_video_course_ids = self.get_body_argument('video_course_ids')
+            updated_video_course_ids = self.get_body_argument('duplicate_course_ids')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
@@ -1786,6 +1864,134 @@ class Clients(GlobalUser_BaseHandler):
                         WHERE client_id = $2 AND meta_key = $3;
                         '''
                     await connection.execute(q, updated_video_course_ids if new_video_course_ids else "", client_id, 'ft_allow_video_course')
+            return self.write_api_response(1)
+        
+        elif action == 'update_e_library_data_for_duplicate':
+            updated_e_library_ids = self.get_body_argument('duplicate_course_ids')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    old_e_library_ids = await connection.fetchval(q, client_id, 'ft_allow_e_library')
+                    new_e_library_ids = set(escape.json_decode(updated_e_library_ids))
+                    new_added_courses = {}
+                    if old_e_library_ids:
+                        # Make to the list of ids in set for better comparision
+                        old_e_library_ids = set(escape.json_decode(old_e_library_ids))
+                        new_added_courses = new_e_library_ids - old_e_library_ids
+                        # Get removed e-library ids
+                        delete_course_ids = old_e_library_ids - new_e_library_ids
+                        if delete_course_ids:
+                            q = '''
+                                SELECT ID, course_logo_mobile, course_logo_desktop, date_created, l2_id
+                                FROM eg_ebook_courses
+                                WHERE date_created IN (
+                                    SELECT date_created
+                                    FROM eg_ebook_courses
+                                    GROUP BY date_created
+                                    HAVING COUNT(1) > 1
+                                ) AND origin_wl_id = $1 AND ID = ANY($2::INT[])
+                                GROUP BY ID;
+                                '''
+                            db_result_original_priviledge_client_courses_having_duplication = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], delete_course_ids)
+                            client_e_library_ids, client_course_logo, edugorilla_ebook_ids = set(), set(), set()
+                            for duplicated_course in db_result_original_priviledge_client_courses_having_duplication:
+                                # We have intentionally done a check on "l2_id" to prevent probability of 2 different cousrses having same date
+                                q = '''
+                                    SELECT EC.ID, EC.course_logo_desktop, EC.course_logo_mobile, ARRAY_AGG(EVM.ebook_id) AS ebook_ids
+                                    FROM eg_ebook_courses AS EC
+                                    INNER JOIN eg_ebook_course_and_ebook_mapping AS EVM ON EVM.course_id = EC.ID
+                                    WHERE EC.date_created = $1 AND EC.l2_id = $2 AND EC.origin_wl_id = $3
+                                    GROUP BY EC.ID;
+                                    '''
+                                db_result_duplicated_courses = await connection.fetchrow(q, duplicated_course['date_created'], duplicated_course['l2_id'], client_id)
+                                if db_result_duplicated_courses:
+                                    client_e_library_ids.add(db_result_duplicated_courses['id'])
+                                    if db_result_duplicated_courses['course_logo_desktop']:
+                                        client_course_logo.add(db_result_duplicated_courses['course_logo_desktop'])
+                                    client_course_logo.add(db_result_duplicated_courses['course_logo_mobile'])
+                                    edugorilla_ebook_ids.update(db_result_duplicated_courses['ebook_ids'])
+                            if client_e_library_ids:
+                                q = '''
+                                    SELECT ARRAY_AGG(DISTINCT EC.course_name)
+                                    FROM eg_%s_payment_transactions AS PT
+                                    INNER JOIN eg_ebook_courses AS EC ON EC.ID = PT.ebook_course_id
+                                    WHERE ebook_course_id = ANY($1::INT[]);
+                                    ''' % client_id
+                                courses_purchased_by_user = await connection.fetchval(q, client_e_library_ids)
+                                if courses_purchased_by_user:
+                                    e_library_names = ""
+                                    for index, name in enumerate(courses_purchased_by_user):
+                                        e_library_names += "%s. %s\n" % (index + 1, name)
+                                    return self.write_api_response("", False, "The following courses \n%s cannot be deleted because they have been purchased by users." % (e_library_names))
+                                # Delete E-Library data from mapping
+                                q = '''
+                                    DELETE FROM eg_ebook_course_and_ebook_mapping 
+                                    WHERE course_id = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, client_e_library_ids)
+                                # Deleting ebook from 'eg_dropbox_ebook_analytics' table
+                                q = "DELETE FROM eg_dropbox_ebook_analytics WHERE ebook_id = ANY($1::INT[]) AND origin_wl_id = $2;"
+                                await connection.execute(q, edugorilla_ebook_ids, client_id)
+                                # Finally delete the course entry from main table
+                                q = '''
+                                    DELETE FROM eg_ebook_courses 
+                                    WHERE ID = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, client_e_library_ids)
+                                for course_image in client_course_logo:
+                                    course_image = course_image.lstrip("/")
+                                    if os.path.exists(course_image):
+                                        os.remove(course_image)
+                    else:
+                        new_added_courses = new_e_library_ids
+                            
+                    # Get added e_library ids
+                    if new_added_courses:
+                        q = '''
+                            SELECT *
+                            FROM eg_ebook_courses
+                            WHERE origin_wl_id = $1 AND id = ANY($2::INT[]) AND date_created NOT IN (
+                                SELECT date_created
+                                FROM eg_ebook_courses WHERE origin_wl_id = $3
+                            )
+                            ORDER BY ID;
+                            '''
+                        db_result_new_courses = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], new_added_courses, client_id)
+                        for db_course in db_result_new_courses:
+                            new_course_logo_desktop = duplicateCourseBannerImage(client_id, db_course['course_logo_desktop']) if db_course['course_logo_desktop'] else None
+                            new_course_logo_mobile = duplicateCourseBannerImage(client_id, db_course['course_logo_mobile'])
+
+                            # Add course in "eg_ebook_courses"
+                            q = '''
+                                INSERT INTO eg_ebook_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, active, date_created)
+                                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                                RETURNING ID;
+                                '''
+                            # Passing user ID as 1 for default.
+                            new_course_id = await connection.fetchval(q, client_id, 1, db_course['l2_id'], db_course['course_name'], new_course_logo_desktop, new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'])
+                            # Add ebook mapping in "eg_ebook_course_and_ebook_mapping"
+                            q = "SELECT ebook_id, is_free FROM eg_ebook_course_and_ebook_mapping WHERE course_id = $1 ORDER BY ID;"
+                            db_result_ebook_mapping = await connection.fetch(q, db_course['id'])
+                            q = '''
+                                INSERT INTO eg_ebook_course_and_ebook_mapping(course_id, ebook_id, is_free)
+                                VALUES($1, $2, $3)
+                                '''
+                            await connection.executemany(q, [[new_course_id, row['ebook_id'], row['is_free']] for row in db_result_ebook_mapping])
+                            # Mark the ebooks in "eg_ebook_courses_dropbox_ebooks" to be shareable on other domains
+                            q = "UPDATE eg_ebook_courses_dropbox_ebooks SET share_with_other_domains = TRUE WHERE ID = ANY($1::INT[]);"
+                            await connection.execute(q, [row['ebook_id'] for row in db_result_ebook_mapping])
+
+                    # Update list of duplicate E-Library in client key value
+                    q = '''
+                        UPDATE eg_whitelabel_client_features
+                        SET meta_value = $1
+                        WHERE client_id = $2 AND meta_key = $3;
+                        '''
+                    await connection.execute(q, updated_e_library_ids if new_e_library_ids else "", client_id, 'ft_allow_e_library')
             return self.write_api_response(1)
 
 class PostSalesAutomation(GlobalUser_BaseHandler):

@@ -71,7 +71,7 @@ function showAllowDownloadPdfStatus() {
     };
     $.post(url, request_ds, function(resp) {
         if (resp.status) {
-            if (resp.result.data == 2) {
+            if (resp.result.data == 1) {
                 $('#card_existing_courses input[name="enable_disable_allow_download"]').prop("checked", true);
             }
         } else {
@@ -237,7 +237,7 @@ function addEBooksInFolder(folder_index, folder_icon) {
                             <label class="col-md-3 col-form-label">Preview :</label>
                             <div class="col-md-6">
                                 <div class="img_loading_background" style="max-width: 20%";>
-                                    <img src="${ebook_ds[2]}" style="max-width: 100%; cursor: pointer;" onclick="getAttachedEbook(this, ${ebook_ds[0]})"/>
+                                    <img src="${ebook_ds[2]}" style="max-width: 100%; cursor: pointer;" onclick="getAttachedEbook(this, ${ebook_ds[0]}, ${ebook_ds[6]})"/>
                                 </div>
                                 <div class="small text-muted">Click on image to open ebook</div>
                             </div>
@@ -1399,6 +1399,8 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                 2: date_created
                 3: is_free
                 4: active
+                5: parent_id
+                6: duplicated_ebook_status
             `
 
             html += `
@@ -1410,7 +1412,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                     </td>
                     <td><input type="checkbox" value="1" ${row[3] ? "checked" : ""} onclick="changeEbookStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
                     <td>${showFormattedDate(row[2], true)}</td>
-                    <td><span><i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedEbook(this, ${row[0]})"></i></span></td>
+                    <td><span><i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedEbook(this, ${row[0]}, ${row[6]})"></i></span></td>
                     <td><input type="checkbox" value="1" ${row[4] ? "checked" : ""} onclick="changeEbookVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
@@ -1589,7 +1591,9 @@ function saveReorderedEbooks(element, course_id) {
     });
 }
 
-function getAttachedEbook(element, ebook_id){
+function getAttachedEbook(element, ebook_id, is_duplicated_ebook){
+    // Prevent download if EduGorilla duplicated ebook for clients.
+    if (is_duplicated_ebook) return alert("You cannot download the E-Book as it is not owned by you.");
     let url = "/wl_admin/packages/e_library_packages";
     let request_ds = {
         action: 'get_ebook_by_dropbox_id',
@@ -1617,7 +1621,7 @@ function enableDisableAllowDownloadEbooks(element) {
         let url = "/wl_admin/packages/e_library_packages";
         let request_ds = {
             "action": "change_allow_pdf_download_feature_status",
-            "status": current_status ? 2 : 1        // Used value 2 for enable and 1 for disable because used the value to directly store in meta_value
+            "status": current_status ? 1 : 0        // Used value 1 for enable and 0 for disable because used the value to directly store in meta_value
         };
         $.post(url, request_ds, function(resp) {
             if (resp.status) {
