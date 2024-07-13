@@ -61,6 +61,9 @@
                     $scope.load_new_page_sc(d);
                 }
             }
+            $('body').on('language_set', function() {
+                getVernacularTextContent(getLanguageCode());
+            });
             $scope.load_new_page_sc = function(d) {
                 $scope.load(d);
                 $("html, body").animate({ scrollTop: $("#ca-list-container").offset().top - 45}, 1500);
@@ -173,7 +176,7 @@
 
             // initialize language code
             function getLanguageCode() {
-                var languageCode = $.cookie("lang");
+                var languageCode = $.cookie("lang") || getDefaultLang();
                 if (!languageCode) {
                     languageCode = "1"
                 }

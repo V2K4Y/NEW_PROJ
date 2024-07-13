@@ -24,7 +24,9 @@
             $scope.setCountryCode();
 			$scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
-		
+		$('body').on('language_set', function() {
+			getVernacularTextContent(getLanguageCode());
+		});
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.login_signup_image_style = {}
@@ -645,7 +647,7 @@
 
 		// initialize language code
 		function getLanguageCode() {
-			var languageCode = $.cookie("lang");
+			var languageCode = $.cookie("lang") || getDefaultLang();
 			if (!languageCode) {
 				languageCode = "1"
 			}

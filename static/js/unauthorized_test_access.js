@@ -3,6 +3,9 @@
         $scope.vernacularStaticTextContent = null;
 
         $scope.cookie_for_iPhone = getCookieValueByName("pextn");
+        $('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+        });
         $scope.load = function () {
             getVernacularTextContent(getLanguageCode());
             // When "pextn" cookie is available, customizations according to WebView are done
@@ -28,7 +31,7 @@
 
         // initialize language code
         function getLanguageCode() {
-            let languageCode = $.cookie("lang");
+            let languageCode = $.cookie("lang") || getDefaultLang();
             if (!languageCode) {
                 languageCode = "1";
             }

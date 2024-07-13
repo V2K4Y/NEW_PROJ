@@ -6805,6 +6805,17 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
                 db_result_meta_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_hide_packages', 'ft_active_creator_mode'])
                 data = {_['meta_key'] : _['meta_value'] for _ in db_result_meta_keys}
+
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 and meta_key = $2;"
+                data['allowed_languages'] = await connection.fetchval(q, self.eg_hosttable_prefix, 'allowed_languages')
+                if data['allowed_languages'] is None:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = $1;
+                            '''
+                        data['allowed_languages'] = await connection.fetchval(q, 'default_languages_for_footer')
                 return self.write(data)
         else:
             return
@@ -6854,6 +6865,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 if key not in allowed_non_file_keys:
                     continue
                 value = await self.sanitize_input(self.get_body_argument(key))
+                if key == 'allowed_languages':
+                    data.append([escape.json_encode(value), key, self.eg_hosttable_prefix])
                 if not key == 'ios_main_app_url' and not key == 'url_telegram':
                     data.append([value, key, self.eg_hosttable_prefix])
                 feature_keys = ['sms_cred_and_templates']
@@ -7018,6 +7031,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         elif action == 'update_portal_settings':
             ft_hide_packages = self.get_body_argument('ft_hide_packages') == 'true'
             ft_active_creator_mode = self.get_body_argument('ft_active_creator_mode') == 'true'
+            allowed_languages = self.get_body_argument('allowed_languages')
 
             add_keys_list, delete_keys_list = [], []
             if ft_hide_packages:
@@ -7042,6 +7056,13 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     if delete_keys_list:
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
                         await connection.execute(q, self.eg_hosttable_prefix, delete_keys_list)
+                    
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, 'allowed_languages', allowed_languages)
             self.write_api_response(1)
 
 

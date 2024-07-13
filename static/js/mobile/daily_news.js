@@ -16,7 +16,9 @@
             $scope.load_items = [0,1,2,3];
             $scope.vernacularStaticTextContent = null;
             const month_names_short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
-
+            $('body').on('language_set', function() {
+                getVernacularTextContent(getLanguageCode());
+            });
             $scope.load = function(p) {
                 getVernacularTextContent(getLanguageCode())
                 p = p || 1;
@@ -137,7 +139,7 @@
 
             // initialize language code
             function getLanguageCode() {
-                var languageCode = $.cookie("lang");
+                var languageCode = $.cookie("lang") || getDefaultLang();
                 if (!languageCode) {
                     languageCode = "1"
                 }

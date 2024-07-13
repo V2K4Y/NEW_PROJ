@@ -73,6 +73,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$('body').on('client_meta_created', function() {
 		$scope.getClientCookieMetaData();
 	});
+	$('body').on('language_set', function() {
+		getVernacularTextContent(getLanguageCode());
+	});
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
@@ -2220,7 +2223,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	// initialize language code
 	function getLanguageCode() {
-		let languageCode = $.cookie("lang");
+		let languageCode = $.cookie("lang") || getDefaultLang();
 		if (!languageCode) {
 			languageCode = "1"
 		}

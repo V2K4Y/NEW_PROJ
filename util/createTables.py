@@ -1305,6 +1305,15 @@ Currently listed configurations:
             ["2024-09-01 00:00:00+0000", "2024-09-28 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>]
         ]
     ]
+
+
+    • default_languages_for_footer
+        The idea of this key is to store default languages for the footer.
+        [
+            "[1, \"English\"]",
+            "[2, \"हिन्दी\"]",
+            "[14, \"Español\"]"
+        ]
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2697,6 +2706,9 @@ Optional key added in table:
     This key holds the meta description of homepage.
 • support_time
     This key holds support time in UTC.
+
+• allowed_languages
+    The idea of this key is to store languages for the footer.
 '''
 
 eg_whitelabel_client_meta = '''

@@ -326,14 +326,20 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'search_courses': 'Buscar Cursos'
         }
           };
-          let lang = $.cookie('lang') || 1;
-        $(document).ready(function () {
+        let lang = $.cookie('lang') || getDefaultLang();
+        $('body').on('language_set', () => {
+            lang = getDefaultLang();
+            setLanguage()
+            updateContentExamToCourse();
+        });
+
+        function setLanguage() {
             $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
             });
-        });
-
+        }
+        setLanguage()
         // Update content Exam to Course on creator mode active
         function updateContentExamToCourse() {
             if (checkCreatorModeStatus()) {

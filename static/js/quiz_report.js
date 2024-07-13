@@ -126,6 +126,9 @@
             your_score: 0
         };
         $scope.vernacularStaticTextContent = null;
+        $('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+        });
         $scope.load = function() {
             getVernacularTextContent(getLanguageCode())
             if ($location.search().user) {
@@ -358,7 +361,7 @@
 
 		// initialize language code
 		function getLanguageCode() {
-			var languageCode = $.cookie("lang");
+			var languageCode = $.cookie("lang") || getDefaultLang();
 			if (!languageCode) {
 				languageCode = "1"
 			}

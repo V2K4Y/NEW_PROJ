@@ -168,6 +168,9 @@
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
             $scope.hide_view_solution_section = location.host === 'skillio.online';
+            $('body').on('language_set', function() {
+                getVernacularTextContent(getLanguageCode());
+            });
             $scope.load = function() {
                 getVernacularTextContent(getLanguageCode());
                 if ($location.search().user) {
@@ -1260,7 +1263,7 @@
 
             // initialize language code
             function getLanguageCode() {
-                var languageCode = $.cookie("lang");
+                var languageCode = $.cookie("lang") || getDefaultLang();
                 if (!languageCode) {
                     languageCode = "1"
                 }

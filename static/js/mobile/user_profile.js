@@ -92,7 +92,9 @@
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
             $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
         });
-
+        $('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+        });
         $scope.load = function(){
             $scope.currency_symbol = getCurrencySymbol();
             showReferAndEarn();
@@ -746,7 +748,7 @@
 
 		// initialize language code
 		function getLanguageCode() {
-			var languageCode = $.cookie("lang");
+			var languageCode = $.cookie("lang") || getDefaultLang();
 			if (!languageCode) {
 				languageCode = "1"
 			}

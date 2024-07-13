@@ -13,7 +13,9 @@
 		$scope.ajaxLoading = true;
 		$scope.profileUPdateResult = "";
 		$scope.vernacularStaticTextContent = null;
-
+		$('body').on('language_set', function() {
+			getVernacularTextContent(getLanguageCode());
+		});
 		//loading initial data
 		$scope.load = function () {
 			getVernacularTextContent(getLanguageCode())
@@ -222,7 +224,7 @@
 
 		// initialize language code
 		function getLanguageCode() {
-			var languageCode = $.cookie("lang");
+			var languageCode = $.cookie("lang") || getDefaultLang();
 			if (!languageCode) {
 				languageCode = "1"
 			}

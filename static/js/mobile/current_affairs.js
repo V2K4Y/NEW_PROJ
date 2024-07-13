@@ -69,7 +69,9 @@
             $scope.current_affairs_list = [];
             $scope.load_items = [0,1,2,3];
             $scope.vernacularStaticTextContent = null;
-
+            $('body').on('language_set', function() {
+                getVernacularTextContent(getLanguageCode());
+            });
             $scope.load = function(p) {
                 getVernacularTextContent(getLanguageCode)
                 p = p || 1;
@@ -174,7 +176,7 @@
 
             // initialize language code
             function getLanguageCode() {
-                var languageCode = $.cookie("lang");
+                var languageCode = $.cookie("lang") || getDefaultLang();
                 if (!languageCode) {
                     languageCode = "1"
                 }
