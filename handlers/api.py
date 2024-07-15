@@ -10016,7 +10016,6 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "User authentication data not provided in the request")
 
             sub_action = self.get_argument('sub_action', None)
-
             if sub_action == 'get_attempted_tests':
                 page_no = self.get_argument('page', '1')
                 if not page_no.isdigit():
@@ -10070,6 +10069,62 @@ class GenericHandler(BaseHandler):
                 response_ds = await L4Details(self, l3_id)
                 return self.write_api_response(response_ds)
 
+            elif sub_action == 'get_L0':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE LL0.level = 0
+                        ORDER BY LL0.popularity;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_l0_data = await connection.fetch(q)
+                    l0_data_list = [[_['id'], _['exam_name'], _['image_url']] for _ in db_result_l0_data]
+                    return self.write_api_response(l0_data_list)
+
+            elif sub_action == 'get_L1':
+                L0_id = int(self.get_argument('L0_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
+                        FROM eg_exams AS L1
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE L1.level = 1 AND L1.parent_id = $1
+                        GROUP BY L1.ID, LL1.ID
+                        ORDER BY LL1.popularity, L1.exam_name;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_L1_data = await connection.fetch(q, L0_id)
+                if db_result_L1_data:
+                    L1_data_list = [[_['id'], _['exam_name']]for _ in db_result_L1_data]
+                    return self.write_api_response(L1_data_list)
+                else:
+                    return self.write_api_response('', False, 'No data found against this L0.')
+            
+            elif sub_action == 'get_L2':
+                L1_id = int(self.get_argument('L1_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
+                    L2_ids_list = [x['id'] for x in await connection.fetch(q, L1_id)]
+                    if L2_ids_list:
+                        q = '''
+                            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COALESCE(LL2.image_url, L2.image_url) AS image_url
+                            FROM eg_exams AS L2
+                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                            WHERE L2.ID = ANY($1::INT[])
+                            GROUP BY L2.ID, LL2.ID
+                            ORDER BY LL2.popularity;
+                            ''' % (self.eg_hosttable_prefix)
+                        db_result_L2_ids = await connection.fetch(q, L2_ids_list)
+                        L2_data_list = [[_['id'], _['exam_name'], _['image_url']] for _ in db_result_L2_ids]
+                        return self.write_api_response(L2_data_list)
+                    else:
+                        return self.write_api_response('', False, 'No data found against this L1.')
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
