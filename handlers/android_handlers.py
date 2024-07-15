@@ -807,7 +807,8 @@ class GenericHandler(BaseHandler):
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
                         return self.write_api_response("", False, "Meeting credentials not available")
 
-                    if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"]:
+                    # Restrict live class access to users who have not purchased or obtained free access and access level above 7.
+                    if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"] and self.access_level > 7:
                         return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
                         
                     if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios':
@@ -938,8 +939,8 @@ class GenericHandler(BaseHandler):
                 if not user_authorized:
                     return self.write_api_response("", False, "Invalid schedule data")    # error msg for invalid schedule live class id.
 
-                # Check user is authorized to play live class recorded video or not.
-                if not user_authorized['is_purchased'] and not user_authorized['is_free']:
+                # If users with an access level of above 7, check user is authorized to play live class recorded video or not.
+                if not user_authorized['is_purchased'] and not user_authorized['is_free'] and self.access_level > 7:
                     return self.write_api_response("", False, "", user_authorized['course_id'])
                 
                 q = '''
@@ -1058,7 +1059,8 @@ class GenericHandler(BaseHandler):
                         WHERE video_course_id = $1 AND user_id = $2 %s;
                         ''' % (optional_select_q, self.eg_hosttable_prefix, additional_q)
                     user_has_subscription = await connection.fetchval(q, *arguments_list)
-                    if not user_has_subscription and not db_row_dropbox_data["is_free"]:
+                    # If users with an access level of above 7, check user is authorized to play video or not.
+                    if not user_has_subscription and not db_row_dropbox_data["is_free"] and self.access_level > 7:
                         return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
                     if request_for_download is not None:
                         dropbox_videos_ds['l2_id'] = db_row_dropbox_data['l2_id']
@@ -1189,8 +1191,8 @@ class GenericHandler(BaseHandler):
                 if db_row_dropbox_data is None:
                     return self.write_api_response("", False, "Invalid video and course id")
                 else:
-                    # If the video is not free then check if the use has bought the course
-                    if not db_row_dropbox_data["is_free"]:
+                    # If user access level is greater than 7, check the video is free or not then check if the use has bought the course
+                    if not db_row_dropbox_data["is_free"] and self.access_level > 7:
                         additional_q = ""
                         arguments_list = [course_id, self.current_user]
                         if db_row_dropbox_data['validity'] is not None:
@@ -1266,8 +1268,8 @@ class GenericHandler(BaseHandler):
                 if db_row_dropbox_data is None:
                     return self.write_api_response("", False, "Invalid ebook and course id")
                 else:
-                    # If the ebook is not free then check if the use has bought the course
-                    if not db_row_dropbox_data["is_free"]:
+                    # If user access level is greater than 7, check the ebook is free or not then check if the use has bought the course
+                    if not db_row_dropbox_data["is_free"] and self.access_level > 7:
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions AS PT
@@ -1428,7 +1430,7 @@ class GenericHandler(BaseHandler):
                     db_row['orig_price'],
                     db_row['curr_price'],
                     video_course_validity,
-                    db_row['video_course_purchased'],
+                    True if self.current_user and self.access_level <= 7 else db_row['video_course_purchased'],       # Allow access to users with an access level of 7 or below.
                     db_row['course_duration'],
                     db_row['video_course_free_status']
                 ]
@@ -1502,7 +1504,7 @@ class GenericHandler(BaseHandler):
                     db_row['course_logo_desktop'],
                     db_row['orig_price'],
                     db_row['curr_price'],
-                    db_row['ebook_course_purchased'],
+                    True if self.current_user and self.access_level <= 7 else db_row['ebook_course_purchased'],       # Allow access to users with an access level of 7 or below.
                     db_row['e_book_course_free_status']
                 ]
                 if l1_id is not None:
@@ -1579,7 +1581,7 @@ class GenericHandler(BaseHandler):
                         db_row['total_classes'],
                         db_row['orig_price'],
                         db_row['curr_price'],
-                        db_row['live_course_purchased'],
+                        True if self.current_user and self.access_level <= 7 else db_row['live_course_purchased'],        # Allow access to users with an access level of 7 or below.
                         db_row['live_course_free_status']
                     ]
                     if l1_id is not None:
@@ -1635,8 +1637,9 @@ class GenericHandler(BaseHandler):
                         row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
                         row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
 
+                # Allow access to users with an access level of 7 or below.
                 if version == "1":
-                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
+                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], True if self.current_user and self.access_level <= 7 else _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
                 else:
                     upcoming_events_list = [
                         [
@@ -1648,7 +1651,7 @@ class GenericHandler(BaseHandler):
                             _["zoom_meeting_password"],
                             _["meeting_scheduled_date"],
                             _["duration_minutes"],
-                            _["live_class_course_purchased"],
+                            True if self.current_user and self.access_level <= 7 else _["live_class_course_purchased"],       # Allow access to users with an access level of 7 or below.
                             _['is_free'],
                             None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
                             _['course_name'],
@@ -1658,7 +1661,8 @@ class GenericHandler(BaseHandler):
                     ]
                 
                 response_ds = {
-                    'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
+                    # Allow access to users with an access level of 7 or below.
+                    'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], True if self.current_user and self.access_level <= 7 else _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
                     'upcoming_events': upcoming_events_list
                 }
                 return self.write_api_response(response_ds)
