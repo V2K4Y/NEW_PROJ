@@ -1716,13 +1716,13 @@ class Clients(GlobalUser_BaseHandler):
             if course_type == 'e_library':
                 mod_optional_q = '''
                     INNER JOIN eg_ebook_courses AS EC ON EC.l2_id = L2.ID
-                    WHERE EC.origin_wl_id = $1;
+                    WHERE EC.origin_wl_id = $1 AND EC.active;
                     '''
                 optional_args = ", EC.course_name, EC.ID AS course_id"
             else:
                 mod_optional_q = '''
                     INNER JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID
-                    WHERE VC.origin_wl_id = $1;
+                    WHERE VC.origin_wl_id = $1 AND VC.active;
                     '''
                 optional_args = ", VC.course_name, VC.ID AS course_id"
             async with self.settings['pool'].acquire() as connection:
