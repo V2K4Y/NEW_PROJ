@@ -5214,6 +5214,8 @@ class PackageDetailsAjax(BaseHandler):
                             WHERE video_course_id = $1 AND user_id = $2 %s;
                             ''' % (self.eg_hosttable_prefix, additional_q)
                         video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
+                        # Allow access to users with an access level of 7 or below.
+                        video_course_purchased = True if self.access_level <= 7 else video_course_purchased
                         if version == '3' and video_course_purchased and video_course_validity is not None:
                             q = '''
                                 SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
@@ -5246,6 +5248,8 @@ class PackageDetailsAjax(BaseHandler):
                             WHERE ebook_course_id = $1 AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
                         ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
+                        # Allow access to users with an access level of 7 or below.
+                        ebook_course_purchased = True if self.access_level <= 7 else ebook_course_purchased
 
                 if lcco_id:
                     # Get live class course details
@@ -5289,6 +5293,8 @@ class PackageDetailsAjax(BaseHandler):
                             WHERE live_class_course_id = $1 AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
                         live_class_course_purchased = bool(await connection.fetchval(q, lcco_id, self.current_user))
+                        # Allow access to users with an access level of 7 or below.
+                        live_class_course_purchased = True if self.access_level <= 7 else live_class_course_purchased
 
                 if erpsf_id:
                     q = '''
@@ -10939,6 +10945,7 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
+                # Allow access to users with an access level of 7 or below.
                 q = '''
                     SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id,
                            (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
@@ -10949,11 +10956,11 @@ class GenericHandler(BaseHandler):
                     LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free)
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free OR $5 <= 7)
                     GROUP BY SLC.ID, EU.user_name
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end)
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end, self.access_level)
             response_ds = [
                 [
                     _['lecture_name'],
@@ -10976,16 +10983,17 @@ class GenericHandler(BaseHandler):
             schedule_date_end = self.get_body_argument("end_date") + " 23:59:59 +0530"
             schedule_date_start, schedule_date_end = datetime.strptime(schedule_date_start, "%Y-%m-%d %H:%M:%S %z"), datetime.strptime(schedule_date_end, "%Y-%m-%d %H:%M:%S %z")
             async with self.settings['pool'].acquire() as connection:
+                # Allow access to users with an access level of 7 or below.
                 q = '''
                     SELECT SLC.meeting_scheduled_date::TEXT, (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free)
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free OR $5 <= 7)
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % self.eg_hosttable_prefix
-                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end)
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end, self.access_level)
             response_ds = [
                 [
                     _['meeting_scheduled_date'],
