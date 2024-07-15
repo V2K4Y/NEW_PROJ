@@ -183,16 +183,13 @@ async def main():
                     l2_limit = 12
                     trending_l2s_in_last_four_days, trending_l2_ids = await fetchL2Details(pool, wlc, l2_limit, for_last_four_days=True)
                     remaining_l2_limit = l2_limit - len(trending_l2s_in_last_four_days) 
-                    remaining_trending_l2s, remaining_trending_l2_ids = await fetchL2Details(pool, wlc, remaining_l2_limit, escape_l2_ids=trending_l2_ids)
-                    trending_l2s_formatted_data = [*trending_l2s_in_last_four_days, *remaining_trending_l2s]
-
+                    remaining_trending_l2_ids = []
                     ######################################################################
                     # Aggregate keys for which data has been calculated, keys for homepage graph will be created dynamically according to `WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS`
                     db_keys_data = {
                         'total_exams': str(total_exam_tests),
                         'total_tests': escape.json_encode(dict(db_result_tag_wise_L3_count) if db_result_tag_wise_L3_count else {}),
                         'total_question_attempted': str(total_attempted_questions),
-                        'trending_l2s': escape.json_encode(trending_l2s_formatted_data),
                         'total_quizes_count' : str(quizes_count)
                     }
 
@@ -256,7 +253,7 @@ async def main():
                         ######################################################################
                         # METRIC 6 : Get free ebook reading graph data for all dropdown days.
                         q = '''
-                            SELECT L2.exam_name, XDA.device_name, Count(L2.ID) As count
+                            SELECT L2.ID, L2.exam_name, XDA.device_name, Count(L2.ID) As count
                             FROM eg_ebook_courses AS EBC
                             INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
                             INNER JOIN eg_ebook_course_and_ebook_mapping AS EBCM ON EBCM.course_id = EBC.ID
@@ -267,14 +264,17 @@ async def main():
                             '''
                         db_result_free_ebook_reading_data = await connection.fetch(q, wlc['id'], datetime_start, datetime_end, True)
                         free_ebook_reading_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in db_result_free_ebook_reading_data]
+                        if (days == 7):
+                            remaining_trending_l2_ids.extend([(_['id']) for _ in db_result_free_ebook_reading_data])
                         ######################################################################
                         # METRIC 7 : Get free video play graph data for all dropdown days.
                         q = '''
-                            SELECT L2.exam_name, XDA.device_name, Count(L2.ID) As count
+                            SELECT L2.ID, L2.exam_name, XDA.device_name, Count(L2.ID) As count
                             FROM eg_dropbox_video_play_analytics AS EVPA
                             INNER JOIN eg_video_courses_dropbox_videos AS EVCDV ON EVCDV.ID = EVPA.video_id
                             INNER JOIN eg_video_course_and_video_mapping AS EVCVM ON EVCVM.video_id = EVPA.video_id
-                            INNER JOIN eg_exams AS L2 ON L2.ID = EVCDV.l2_id
+                            INNER JOIN eg_video_courses AS EVC ON EVC.ID = EVCVM.course_id 
+                            INNER JOIN eg_exams AS L2 ON L2.ID = EVC.l2_id
                             INNER JOIN eg_%s_users AS EU ON EU.ID = EVPA.user_id
                             INNER JOIN eg_xda_devices AS XDA ON XDA.ID = EU.xda_device_id
                             WHERE EVPA.origin_wl_id = $1 AND EVPA.date_created BETWEEN $2 AND $3 AND EVCVM.is_free = $4
@@ -282,10 +282,12 @@ async def main():
                             ''' % wlc['id']
                         db_result_free_video_play_data = await connection.fetch(q, wlc['id'], datetime_start, datetime_end, True)
                         free_video_play_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in db_result_free_video_play_data]
+                        if (days == 7):
+                            remaining_trending_l2_ids.extend([_['id'] for _ in db_result_free_video_play_data])
                         ######################################################################
                         # METRIC 8 : Get free video play graph data for all dropdown days.
                         q = '''
-                            SELECT L2.exam_name, XDA.device_name, Count(L2.ID) As count
+                            SELECT L2.ID, L2.exam_name, XDA.device_name, Count(L2.ID) As count
                             FROM eg_zoom_scheduled_class_attendee_data AS EZSCAD
                             INNER JOIN eg_zoom_scheduled_live_classes AS EZSLC ON EZSLC.ID = EZSCAD.zoom_schedule_id
                             INNER JOIN eg_live_class_courses AS ELCC ON ELCC.ID = EZSLC.course_id
@@ -297,13 +299,38 @@ async def main():
                             ''' % wlc['id']
                         db_result_free_attended_live_class_data = await connection.fetch(q, wlc['id'], datetime_start, datetime_end, True)
                         free_attended_live_class_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in db_result_free_attended_live_class_data]
-                        
+                        if (days == 7):
+                            remaining_trending_l2_ids.extend([_['id'] for _ in db_result_free_attended_live_class_data])
+
                         # Aggregate data of free_test_attempted and user_test_attempted
                         db_keys_data['analytics_free_test_attempted_%s_days' % days] = escape.json_encode(free_test_attempted_graph_data)
                         db_keys_data['analytics_user_test_attempted_%s_days' % days] = escape.json_encode(user_test_attempted_graph_data)
                         db_keys_data['analytics_free_ebook_reading_%s_days' % days] = escape.json_encode(free_ebook_reading_graph_data)
                         db_keys_data['analytics_free_video_play_%s_days' % days] = escape.json_encode(free_video_play_graph_data)
                         db_keys_data['analytics_free_attended_live_class_%s_days' % days] = escape.json_encode(free_attended_live_class_graph_data)
+
+                    remaining_trending_l2_ids = set(remaining_trending_l2_ids)
+                    remaining_trending_l2_ids -= set(trending_l2_ids)
+                    remaining_trending_l2_ids = list(remaining_trending_l2_ids)
+
+                    q = '''
+                        SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS image_url
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE L2.ID = ANY($1::INT[]);
+                        ''' % wlc['id']
+                    db_result_l2_data = await connection.fetch(q, remaining_trending_l2_ids[:remaining_l2_limit])
+                    remaining_l2_formatted_data = []
+                    for l2 in db_result_l2_data:
+                        single_l2 = {
+                            'name': l2['l2_name'],
+                            'image': l2['image_url'] if l2['image_url'] else DEFAULT_L2_IMAGE_PATH,
+                            'attempted': 1,
+                            'url': '/tests/%s/%s' % (l2['id'], seo_transform(l2['l2_name']))
+                        }
+                        remaining_l2_formatted_data.append(single_l2)
+                    trending_l2s_formatted_data = [*trending_l2s_in_last_four_days, *remaining_l2_formatted_data]
+                    db_keys_data['trending_l2s'] = escape.json_encode(trending_l2s_formatted_data)
 
                     ######################################################################
                     # METRIC 9 : Get Products data count.
