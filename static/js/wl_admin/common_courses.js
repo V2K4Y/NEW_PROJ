@@ -12,6 +12,12 @@
         // Check if dimensions meet your requirements
         if (type === 'desktop') {
             if (width !== 1000 || height !== 500) {
+                if (getCookie("pextn") !== null) {
+                    // If opened in iPhone then will show the alert only as support for window's confirm function is yet not given in iOS
+                    alert("The selected image does not meet the recommended dimensions (1000 x 500). It may not display correctly in the user interface.");
+                    callback();
+                    return;
+                }
                 if (confirm("The selected image does not meet the recommended dimensions (1000 x 500). It may not display correctly in the user interface.\n Proceed anyway?")) {
                     callback();
                 } else {
@@ -24,6 +30,12 @@
             }
         } else {
             if (width !== 600 || height !== 300) {
+                // If opened in iPhone then will show the alert only and return as support for window's confirm function is yet not given in iOS
+                if (getCookie("pextn") !== null) {
+                    alert("The selected image does not meet the recommended dimensions (600 x 300). It may not display correctly in the user interface.");
+                    callback();
+                    return;
+                }
                 if (confirm("The selected image does not meet the recommended dimensions (600 x 300). It may not display correctly in the user interface.\n Proceed anyway?")) {
                     callback();
                 } else {
