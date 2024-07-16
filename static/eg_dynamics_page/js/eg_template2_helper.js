@@ -51,7 +51,7 @@ EG_GR_HELPER = {
                     for (let live_course of current_active_l1_courses_array) {
                         let lang_code_symbol = lang_code_mapping[live_course.lang_supported].symbol;
                         let temp_html = EG_GR_HELPER.getLiveCoursesHtml(live_course, true, lang_code_symbol , true);
-                        final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
+                        final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding: 10px' : 'padding: 15px'};">${temp_html}</div></div>`
                     }
                     let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                     // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
@@ -110,7 +110,7 @@ EG_GR_HELPER = {
                 }
                 for (let video_course of current_active_l1_courses_array) {
                     let temp_html = EG_GR_HELPER.getVideoCourseHtml(video_course, true, true);
-                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style=" box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style=" box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
@@ -166,7 +166,7 @@ EG_GR_HELPER = {
                 }
                 for (let ebooks of current_active_l1_courses_array) {
                     let temp_html = EG_GR_HELPER.getELibraryCourseHtml(ebooks, true, true);
-                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
