@@ -35,6 +35,11 @@
         return key_value ? key_value[2].replace(/"/g, '') : null;
     }
 
+    function redirectToLoginPage() {
+        let current_url = window.location.pathname + window.location.search;
+        window.location.href = `${window.location.origin}/login?next=${encodeURIComponent(current_url)}`;
+    }
+
     function joinLiveClass(live_class_schedule_id) {
         // Join live class
         let url = '/api/v1/android/generic_handler';
@@ -59,9 +64,15 @@
             } else if (!resp.status && resp.msg === '') {
                 window.location.href = `${window.location.origin}/cart/exam_package/0?lcco_id=${resp.code}`;
             } else {
-                document.getElementById("error_message").innerHTML = `**** ${resp.msg} ****`;
-                document.getElementById("joining_class_msg").style.display = "none";
-                document.getElementById("error_message").style.display = "block";
+                let error_msg = resp.msg.toLowerCase();
+                // Redirect to login page on "user not logged in" error
+                if (error_msg === 'user not logged in') {
+                    redirectToLoginPage();
+                } else {
+                    document.getElementById("error_message").innerHTML = `**** ${resp.msg} ****`;
+                    document.getElementById("joining_class_msg").style.display = "none";
+                    document.getElementById("error_message").style.display = "block";
+                }
             }
         })
         .catch(error => {
@@ -81,10 +92,7 @@
         
         if (!isMobile() && digest['act_code'] === 2) {
             // When User not logged in then redirect to the login page
-            if (!getCookie('eg_user')) {
-                let current_url = window.location.pathname + window.location.search;
-                window.location.href = `${window.location.origin}/login?next=${encodeURIComponent(current_url)}`;
-            }
+            if (!getCookie('eg_user')) redirectToLoginPage();
             document.getElementById("app_url_desc").style.display = "none";
             document.getElementById("joining_class_msg").style.display = "block";
             joinLiveClass(digest['act_data']);
