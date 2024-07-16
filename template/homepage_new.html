@@ -142,13 +142,13 @@
 	                <li ng-repeat="offer in offerData">
 	                    <div class="Nw_offerImage">
 							<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}">
-								<div class="img_container">
+								<div class="img_container" style="height: 100%;">
 									<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive main_image_img" alt="Offer Img" />
 									<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive bleed_blur_img" alt="Offer Img" />
 								</div>
 							</a>
 							<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}">
-								<div class="img_container">
+								<div class="img_container" style="height: 100%;">
 									<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive main_image_img" alt="Offer Img">
 									<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive bleed_blur_img" alt="Offer Img">
 								</div>
