@@ -1166,7 +1166,7 @@
         const productData = [
             { imgSrc: '/static/eg_dynamics_page/images/total_user.png', productName: 'User' },
             { imgSrc: '/static/eg_dynamics_page/images/total_exam.png', productName: 'Exam' },
-            { imgSrc: '/static/eg_dynamics_page/images/total_live_class.png', productName: 'Live Course' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_live_class.png', productName: 'Live Class' },
             { imgSrc: '/static/eg_dynamics_page/images/total_vdo.png', productName: 'Video Course' },
             { imgSrc: '/static/eg_dynamics_page/images/total_ebook.png', productName: 'E-Book' },
             { imgSrc: '/static/eg_dynamics_page/images/total_test.png', productName: 'Test' }
@@ -2355,7 +2355,7 @@
                                                 }
                                                 let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
                                                 for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
-                                                    eg_gjs_product_name[i].innerHTML = product_data[i][1] === "1" ? eg_gjs_product_name[i].innerHTML:  eg_gjs_product_name[i].innerHTML + 's' 
+                                                    eg_gjs_product_name[i].innerHTML = product_data[i][1] === "1" ? eg_gjs_product_name[i].innerHTML: eg_gjs_product_name[i].innerHTML === 'Live Class' ? `${eg_gjs_product_name[i].innerHTML}es` : `${eg_gjs_product_name[i].innerHTML}s`;
                                                 }
                                                 // Removing exams tab if count is 1
                                                 if (data.exams_covered <= 1) {
