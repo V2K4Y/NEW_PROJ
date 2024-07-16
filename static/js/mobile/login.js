@@ -149,7 +149,7 @@
                 initialCountry: "auto",
                 placeholder:"off",
                 customPlaceholder: function() {
-                    return $scope.vernacularStaticTextContent['placeholder'][1];
+                    return $scope.vernacularStaticTextContent['placeholder'][2];
                 },
                 geoIpLookup: function (callback) {
                     $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
