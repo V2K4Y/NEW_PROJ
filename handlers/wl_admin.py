@@ -14620,11 +14620,6 @@ class CustomizeWebPages(BaseHandler):
             if sub_action == 'submit_template_json':
                 template = self.get_argument('template')
                 async with self.settings['pool'].acquire() as connection:
-                    # Extra security check to prevent un-authorize API call when feature not enabled
-                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
-                    ft_allow_homepage_customization = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if ft_allow_homepage_customization is None or not template in escape.json_decode(ft_allow_homepage_customization)[1]:
-                        return self.write_api_response("", False, "Action not allowed")
                     # Update data in DB
                     async with connection.transaction():
                         q = '''
