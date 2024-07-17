@@ -45,6 +45,9 @@ function init() {
         }
         if ('ft_allow_homepage_customization' in website_features_status) {
             let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+            if (homepage_customization_data) {
+                allowTheme3IfTheme2Purchased(homepage_customization_data);
+            }
             $('#template_activation_button').data().active_template = homepage_customization_data[0];
             if (localStorage.getItem("template_2_or_customization_enabled")) {
                 template_value = localStorage.getItem("template_2_or_customization_enabled");
@@ -621,6 +624,9 @@ function hideShowpurchaseButtons() {
     if (template !== '1') {
         if ('ft_allow_homepage_customization' in website_features_status) {
             homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+            if (homepage_customization_data) {
+                allowTheme3IfTheme2Purchased(homepage_customization_data);
+            }
             // Here using ?. to prevent error of undefined, it will first check presence of that index in array then check includes.
             let is_theme_enabled = homepage_customization_data[1]?.includes(template) || false;
             let is_customization = homepage_customization_data[2]?.includes(template) || false;
@@ -720,6 +726,9 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
             $('#template_2').hide();
         } else {
             document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_2`).style.height;
+            if (homepage_customization_data) {
+                allowTheme3IfTheme2Purchased(homepage_customization_data);
+            }
             if (homepage_customization_data && homepage_customization_data[2]?.includes(template)) {
                 $('#template_2_customizable_iframe').show();
                 initializeGJEditor();
@@ -1038,6 +1047,18 @@ function saveHomepageMetaData() {
     }).always(() => {
         $('#homepage_meta_data_btn').prop('disabled', false);
         $('#meta_data_modal').modal('toggle');
+    });
+}
+
+function allowTheme3IfTheme2Purchased(data) {
+    data.forEach((item, index) => {
+        if (index === 1 || index === 2) {
+            if (item.includes('2')) {
+                item.push('3');
+            } else if (item.includes('3')) {
+                item.push('2');
+            }
+        }
     });
 }
 
