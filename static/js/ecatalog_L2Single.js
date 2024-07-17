@@ -207,6 +207,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.app_feature_name;
 	$scope.alert_message = '';
 	$scope.additional_course_data = '';
+	$scope.total_ebooks_count = 0;
 	
 	let mi_pack_name = "Mock Interviews"
 	let url_all_params = new URLSearchParams(window.location.search);
@@ -384,7 +385,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.package_loader_animation = true;
 		$scope.e_library_course_details_accordion_data = [];
 		$scope.show_amount_and_btn = show_amount_and_btn;
-		
 		$scope.current_ebco_id = ebco_id;
 		let req = {
 			url: `/api/v2/cart/exam_package/0?ebco_id=${ebco_id}`
@@ -400,7 +400,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 				});
 				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details, is_all_ebooks_free];
-
+				$scope.total_ebooks_count += $scope.e_library_course_details_data[ebco_id][0][6].length;
 				$scope.e_library_course_details_accordion_data[ebco_id] = [data.result.data.folder_details, data.result.data.ebook_course_details];
 				$scope.e_library_course_details_accordion_data[ebco_id][1][6].forEach(e_library_data => {
 					if (!(e_library_data[3] in $scope.e_library_accordion_inner_data)) {
