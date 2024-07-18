@@ -38,6 +38,14 @@ async def main():
         # get client details 
         q = 'SELECT client_id, meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1;'
         db_result_clients = await connection.fetch(q, 'ft_upcoming_revenue_sharing')
+        # Get additional users whose transaction need to be excluded when calculating cap limit
+        q = '''
+            SELECT meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = $1;
+            '''
+        additional_users_data = await connection.fetchval(q, 'additional_users')
+        additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
         for client in db_result_clients :
             # separate cap limit 
             cap_value = json.loads(client['meta_value'])
@@ -56,10 +64,13 @@ async def main():
                     update_revenue_sharing = True
 
             else: 
-                q_select_column = "SUM(amount)::FLOAT" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
+                q_select_column = "SUM(PT.amount)::FLOAT" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
                 # get total transaction of the client 
-                q = 'SELECT %s FROM eg_%s_payment_transactions WHERE NOT user_email = ANY($1::TEXT[]);' % (q_select_column, client['client_id'])
-                additional_users =  await getDefaultUsers(pool)
+                q = '''
+                    SELECT %s FROM eg_%s_payment_transactions AS PT 
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    WHERE NOT EU.user_email = ANY($1::TEXT[]);
+                    ''' % (q_select_column, client['client_id'], client['client_id'])
                 total_transactions = await connection.fetchval(q, additional_users)
                 total_transactions = total_transactions if total_transactions else 0
                     
