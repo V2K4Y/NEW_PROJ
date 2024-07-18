@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 import asyncpg, asyncio
 from datetime import datetime
 from dateutil import tz
+from tornado.web import escape
 
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
@@ -18,6 +19,17 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+# this will return addtional users list, which is created at time of creating portal.
+async def getDefaultUsers(pool):
+    async with pool.acquire() as connection:
+        q = '''
+        SELECT meta_value
+        FROM eg_general_configurations_data
+        WHERE meta_key = $1;
+        '''
+        additional_users_data = await connection.fetchval(q, 'additional_users')
+    additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+    return additional_users
 
 async def main(): 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -46,8 +58,9 @@ async def main():
             else: 
                 q_select_column = "SUM(amount)::FLOAT" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
                 # get total transaction of the client 
-                q = 'SELECT %s FROM eg_%s_payment_transactions;' % (q_select_column, client['client_id'])
-                total_transactions = await connection.fetchval(q)
+                q = 'SELECT %s FROM eg_%s_payment_transactions WHERE NOT user_email = ANY($1::TEXT[]);' % (q_select_column, client['client_id'])
+                additional_users =  await getDefaultUsers(pool)
+                total_transactions = await connection.fetchval(q, additional_users)
                 total_transactions = total_transactions if total_transactions else 0
                     
                 # check for cap limit 
