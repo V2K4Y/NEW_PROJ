@@ -22,7 +22,6 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def getInshortsData(pool, image_path):
     SOURCE_NAME = 'inshorts'
-    INSORT_HISTORY_PATH = 'json/insort_history.json'
     INSHORTS_CATEGORIES = list()
     L0_IDS = list()
 
@@ -30,29 +29,32 @@ async def getInshortsData(pool, image_path):
     async with pool.acquire() as connection:
         q = 'SELECT ID FROM eg_exams WHERE level=0;'
         res_l0s = await connection.fetch(q)
-        q = 'SELECT ID, category FROM eg_current_news_categories ORDER BY ID;'
+        q = '''
+            SELECT CNC.ID, CNC.category, MAX(CN.date_created) AS last_article_time
+            FROM eg_current_news_categories AS CNC
+            LEFT JOIN eg_current_news_meta AS CNM ON CNM.category_id = CNC.ID
+            LEFT JOIN eg_current_news AS CN ON CN.ID = CNM.ID
+            GROUP BY CNC.ID, CNC.category
+            ORDER BY CNC.ID;
+            '''
         res_categories = await connection.fetch(q)
     
     L0_IDS = [_['id'] for _ in res_l0s]
-    INSHORTS_CATEGORIES = [{
-            'id': _['id'],
-            'name': _['category'].lower()
+    INSHORTS_CATEGORIES = [
+        {
+            'id'               : _['id'],
+            'name'             : _['category'].lower(),
+            # We are converting to timestamp, so that value comparison becomes same as present in API response
+            'last_article_time': _['last_article_time'].timestamp()*1000 if _['last_article_time'] else None
         } for _ in res_categories
     ]
-    news_data, image_data, history_data, current_data = list(), list(), dict(), dict()
+    news_data, image_data, current_data = list(), list(), dict()
 
-    # Get last article details
-    if os.path.exists(INSORT_HISTORY_PATH):
-        with open(INSORT_HISTORY_PATH, 'r', encoding='utf-8') as f:
-            history_data = json.loads(f.read())
-    else:
-        if not os.path.exists('json'):
-            os.mkdir('json')
     async with aiohttp.ClientSession() as session:
         news_hash_id_list = []                      # One news belong to many categories that's why to remove duplicate news we need to skip those news data which have already store in prepared data
         print("Completed Categories from inshorts:")
         for current_category in INSHORTS_CATEGORIES:
-            article_count, page_number, last_article_time, current_attempt, max_attempts = 0, 1, history_data.get(current_category['name']), 0, 3
+            article_count, page_number, last_article_time, current_attempt, max_attempts = 0, 1, current_category['last_article_time'], 0, 3
             while page_number != 0:
                 url = 'https://inshorts.com/api/en/search/trending_topics/%s?page=%s&type=NEWS_CATEGORY' % (current_category['name'], page_number)
                 res = await session.get(url)
@@ -148,13 +150,6 @@ async def getInshortsData(pool, image_path):
             print("Articles insertion into databse complete")
         else:
             print("No new article")
-
-        # Save history data
-        with open(INSORT_HISTORY_PATH, 'w') as f:
-            history_data.update(current_data)
-            f.write(json.dumps(history_data)) # saving history data for future reference
-
-
 
 
 async def main():
