@@ -1306,13 +1306,26 @@ Currently listed configurations:
         ]
     ]
 
-
     • default_languages_for_footer
         The idea of this key is to store default languages for the footer.
         [
             "[1, \"English\"]",
             "[2, \"हिन्दी\"]",
             "[14, \"Español\"]"
+        ]
+
+    • default_certificate_data:
+        This key holds the certificate structure data for default certificates.
+        [
+            {
+                "certificate_id": <int>,
+                "fields_structure": encoded_list,
+                "certificate_name": <string>,
+                "default_certificate": <bool>,
+                "certificate_image_path": <string>,
+                "certificate_thumbnail_image_path": <string>,
+                "prefill_text": list
+            }
         ]
     '''
 eg_general_configurations_data = '''
@@ -2709,6 +2722,18 @@ Optional key added in table:
 
 • allowed_languages
     The idea of this key is to store languages for the footer.
+
+• certificate_data:
+    This key holds custom certificate structure data
+    [
+        {
+            "certificate_id": <int>,
+            "certificate_name": <string>,
+            "fields_structure": encoded_list,
+            "default_certificate": <bool>,
+            "certificate_image_path": <string>,
+        }
+    ]
 '''
 
 eg_whitelabel_client_meta = '''

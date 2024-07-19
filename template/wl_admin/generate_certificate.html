@@ -22,6 +22,29 @@
         border-radius: 0.25rem;
         border-left-color: #63c2de;
     }
+    #certificate_reference_modal {
+        backdrop-filter: blur(50px);
+    }
+    .update_loading {
+        display: none;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: #25343cd1;
+        z-index: 9999;
+        margin: auto;
+        top: 0;
+        left: 0;
+        text-align: center;
+        align-content: center;
+    }
+    .update_loading center {
+        margin-top: 80%;
+    }
+    .update_loading img {
+        width: 3%;
+        margin-top: 25%;
+    }
 </style>
 
 {% end %}
@@ -43,7 +66,7 @@
                 </div>
             </div>
             <div class="card-body">
-                <form id="certificate_form">
+                <form id="certificate_form" style="display: none;">
                     <div class="form-group row justify-content-center" id="certificate_image_upload" style="align-items: center">
                         <label class="col-sm-2 col-form-label pr-0 font-weight-bold">Upload Certificate Image:<br></label>
                         <div class="col-sm-2">
@@ -51,49 +74,82 @@
                         </div>
                     </div>
                 </form>
-                <div id="certificate_canvas_area" style="display: none;">
-                    <div id="help_text" class="row justify-content-center mt-2">
-                        <div class="col-md-12 text-center">
-                            <div class="active mb-4" style="cursor: default; background-color: #f0f3f5; border-radius: 5px; display: inline-block; padding: 8px;">
-                                <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
-                                Please select the fields on the certificate where you would like to create it by dragging the mouse over the desired areas.
-                            </div>
-                        </div>
+                <div id="templates_section">
+                    <div id="custom_certificate_block">
+                        <h4 class="text-center">My Uploaded Certificates</h4>
+                        <hr>
+                        <div id="custom_certificates" class="row justify-content-center mt-1"></div>
+                      
                     </div>
-                    <div class="row justify-content-center">
-                        <div class="canvas-wrapper" style="overflow: auto; max-height:750px; display: inline-block;">
-                            <canvas id="certificate_canvas" width="800" height="600" style="cursor: crosshair;"></canvas>
-                        </div>
+                    <div id="default_templates" class="mt-5">
+                        <h4 class="text-center">Certificate Templates</h4>
+                        <hr>
+                        <div id="default_certificates" class="row justify-content-center mt-1"></div>
                     </div>
-                    <div id="bottom_help_text" class="row justify-content-center mt-2" style="display: none;">
-                        <div class="col-md-12 text-center">
-                            <div class="active" style="cursor: default; background-color: #f0f3f5; border-radius: 5px; display: inline-block; padding: 8px;">
-                                <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
-                                After saving the certificate template, you can download the certificate by completing the form.
-                            </div>
-                        </div>
-                    </div>
-                </div> 
-                <div class="form-design" style="display: none;" class=" my-4">
-                    <form id="create_certificate" class="mt-2">
-                        <div class="form-group">
-                            <div id="field_inputs">
-                                <div id="header" class="field-input form-group row justify-content-center mb-0">
-                                    <div class="col-md-1"></div>
-                                    <div id="text_label" class="col-sm-2 m-1 font-weight-bold text-center">Field Text</div>
-                                    <div class="col-sm-1 m-1 font-weight-bold">Font Style</div>
-                                    <div class="col-sm-1 m-1 font-weight-bold">Font Size</div>
-                                    <div class="m-2"></div>
+                </div>
+                <div id="certificate_editing_or_generating_section" style="display:none;">
+                    <div id="certificate_canvas_area" style="display: none;">
+                        <div id="help_text" class="row justify-content-center mt-2">
+                            <div class="col-md-12 text-center">
+                                <div class="active mb-4" style="cursor: default; background-color: #f0f3f5; border-radius: 5px; display: inline-block; padding: 8px;">
+                                    <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                                    Please select the fields on the certificate where you would like to create it by dragging the mouse over the desired areas.
                                 </div>
                             </div>
                         </div>
-                        <button id="generate_certificate_hidden_btn" type="submit" style="display: none;"></button>
-                    </form>
+                        <div class="row justify-content-center">
+                            <div class="canvas-wrapper" style="overflow: auto; max-height:750px; display: inline-block;">
+                                <canvas id="certificate_canvas" width="800" height="600" style="cursor: crosshair;"></canvas>
+                            </div>
+                            <button class="btn btn-square btn-block btn-link" data-toggle="modal" data-target="#certificate_reference_modal" type="button" style="display: contents;">
+                                <i  id="certficate_reference_button" style="vertical-align: text-top; background-color: white; border-radius: 50%; margin-left: 0.5%;" class="fa fa-info-circle fa-lg" data-placement="top" 
+                                data-original-title="Click to see the certficate refrence."></i>
+                            </button>
+                        </div>
+                        <form id="certificate_name_form" class="mt-3" style="display: none;">
+                            <div class="row form-group justify-content-center mt-1">
+                                <label class="col-md-2 col-form-label text-center font-weight-bold">Enter Certificate Name:</label>
+                                <div class="col-md-3 pr-1">
+                                    <input class="form-control" type="text" name="certificate_name" required>
+                                </div>
+                                <button style="display: none;" class="btn btn-square" id="certificate_name_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit certficate name" style="background-color: transparent;" onclick="enableCertificateNameInput()">
+                                    <i class="icon-pencil icons mb-1"></i>
+                                </button>
+                            </div>
+                            <button id="certificate_name_form_btn" type="submit" style="display: none;"></button>
+                        </form>
+                        <div id="bottom_help_text" class="row justify-content-center mt-2" style="display: none;">
+                            <div class="col-md-12 text-center">
+                                <div class="active" style="cursor: default; background-color: #f0f3f5; border-radius: 5px; display: inline-block; padding: 8px;">
+                                    <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                                    After saving the certificate template, you can download the certificate by completing the form.
+                                </div>
+                            </div>
+                        </div>
+                    </div> 
+                    <div class="form-design" style="display: none;" class=" my-4">
+                        <form id="create_certificate" class="mt-2">
+                            <div class="form-group">
+                                <div id="field_inputs">
+                                    <div id="header" class="field-input form-group row justify-content-center mb-0">
+                                        <div class="col-md-1"></div>
+                                        <div id="text_label" class="col-sm-2 m-1 font-weight-bold text-center">Field Text</div>
+                                        <div class="col-sm-1 m-1 font-weight-bold">Font Style</div>
+                                        <div class="col-sm-1 m-1 font-weight-bold">Font Size</div>
+                                        <div class="m-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="generate_certificate_hidden_btn" type="submit" style="display: none;"></button>
+                        </form>
+                    </div>
                 </div>
             </div>
             <div class="card-footer d-flex justify-content-center">
+                <button id="back_btn" style="display: none;" class="btn btn-sm btn-warning btn-primary ml-1" onclick="goToTemplates()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back</button>
                 <button id="download_btn" class="btn btn-sm btn-success ml-1" style="display:none;"><i class="fa fa-download" aria-hidden="true"></i> Download Certificate</button>
                 <button id="save_structure_btn" style="display: none;" class="btn btn-sm btn-primary btn-primary ml-1" onclick="saveFieldStructure()"><i class="fa fa-save" aria-hidden="true"></i> Save Certificate</button>
+                <button id="delete_certificate_icon" class="btn btn-sm btn-danger ml-1" style="display:none;"><i class="fa fa-trash" style="cursor:pointer;"></i> Delete Certificate</button>
             </div>
         </div>
     </div>
@@ -125,6 +181,30 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- /.Certificate Refrence Modal-->
+<div class="modal fade" id="certificate_reference_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title"></h4>
+          <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="modal-body">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+      <!-- /.modal-content-->
+    </div>
+    <!-- /.modal-dialog-->
+</div>
+<div id="ajax_loader" class="update_loading" style="display: none;">
+    <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
 </div>
 {% end %}
 
