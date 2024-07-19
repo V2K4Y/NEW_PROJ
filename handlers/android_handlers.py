@@ -604,6 +604,185 @@ class GenericHandler(BaseHandler):
                             response_ds['allow_e_books_download'] = True
                 self.write_api_response(response_ds)
 
+        if action == 'get_default_live_class_details':
+            sub_action = self.get_argument('sub_action', None)
+            if sub_action ==  'get_default_live_class_course':
+                # We have used staging LCC ID  please update it with live server id
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.lang_code, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, LCC.demo_video_file_ds IS NOT NULL AS is_demo_available, COUNT(SLC.ID) AS total_classes, COUNT(SLC.is_free) AS free_classes
+                        FROM eg_live_class_courses AS LCC
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
+                        WHERE LCC.ID = 2941
+                        GROUP BY LCC.ID, PT.live_class_course_id;
+                        ''' % (self.eg_hosttable_prefix)
+                    db_result_live_class_course_details = await connection.fetch(q, self.current_user)
+
+                    q = '''
+                        SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
+                        WHERE LCC.ID = 2941 AND (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW())))
+                        GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
+                        ORDER BY SLC.meeting_scheduled_date;
+                        ''' % (self.eg_hosttable_prefix)
+                    db_result_upcoming_events = await connection.fetch(q, self.current_user)
+
+                upcoming_events_list = [
+                    [
+                        _["id"], 
+                        _["subject_id"],
+                        _["course_id"],
+                        _["lecture_name"],
+                        _["zoom_meeting_id"],
+                        _["zoom_meeting_password"],
+                        _["meeting_scheduled_date"],
+                        _["duration_minutes"],
+                        _["live_class_course_purchased"],
+                        _['is_free'],
+                        None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
+                        _['course_name'],
+                        _['attendee_count'],
+                        escape.json_decode(_['subjects'])[_['subject_id']] if _['subject_id'] and _['subjects'] else None
+                    ] for _ in db_result_upcoming_events
+                ]
+                response_ds = {
+                    'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
+                    'upcoming_events': upcoming_events_list
+                }
+                return self.write_api_response(response_ds)
+            
+            if sub_action == 'get_default_live_class_course_details':
+                lcco_id = int(self.get_argument('lcco_id'))
+                # Get live class course details
+                response_ds = dict()
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url, LCC.lang_code,
+                            ARRAY_AGG(
+                                (
+                                    SLC.lecture_name,
+                                    SLC.meeting_scheduled_date::TEXT,
+                                    SLC.subject_id,
+                                    SLC.duration_minutes,
+                                    SLC.ID,
+                                    SLC.zoom_meeting_id,
+                                    SLC.zoom_meeting_password,
+                                    SLC.dropbox_recorded_video_id IS NOT NULL,
+                                    SLC.is_free IS NOT NULL AND SLC.is_free IS TRUE,
+                                    (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))),
+                                    SLC.live_stream_id
+                                ) ORDER BY SLC.meeting_scheduled_date DESC
+                            ) AS scheduled_class_data
+                        FROM eg_live_class_courses AS LCC
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                        WHERE LCC.ID = $1
+                        GROUP BY LCC.ID;
+                        '''
+                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id)
+                    if db_result_live_class_course_details is None:
+                        return self.write_api_response("", False, "Invalid live class course id")
+                    # The loop is to replace live_stream_id with live_stream_url
+                    for scheduled_class_data_index in range(len(db_result_live_class_course_details['scheduled_class_data'])):
+                        updated_scheduled_class_data  = list(db_result_live_class_course_details['scheduled_class_data'][scheduled_class_data_index ])
+                        if updated_scheduled_class_data[-1]:
+                            updated_scheduled_class_data[-1], updated_scheduled_class_data[-2] = getLiveStreamURLFromId(updated_scheduled_class_data[-1],updated_scheduled_class_data[1], self.eg_hosttable_meta['fqdn'], updated_scheduled_class_data[3])
+                        db_result_live_class_course_details['scheduled_class_data'][scheduled_class_data_index ] = updated_scheduled_class_data
+                    live_class_course_purchased = False
+                    if self.current_user:
+                        # Check if ebook course purchased by user
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions
+                            WHERE live_class_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        live_class_course_purchased = bool(await connection.fetchval(q, lcco_id, self.current_user))
+                    db_result_live_class_course_details = dict(db_result_live_class_course_details)
+                    response_ds['live_class_course_details'] = [
+                        db_result_live_class_course_details["id"],
+                        db_result_live_class_course_details["course_name"],
+                        db_result_live_class_course_details["description"],
+                        db_result_live_class_course_details["course_logo_desktop"],
+                        db_result_live_class_course_details["course_logo_mobile"],
+                        db_result_live_class_course_details["curr_price"],
+                        db_result_live_class_course_details["orig_price"],
+                        db_result_live_class_course_details["course_start_date"],
+                        db_result_live_class_course_details["course_end_date"],
+                        db_result_live_class_course_details["demo_video_file_ds"],
+                        db_result_live_class_course_details["demo_video_thumbnail_preview_url"],
+                        db_result_live_class_course_details["scheduled_class_data"],
+                        live_class_course_purchased,
+                        db_result_live_class_course_details["lang_code"]
+                    ]
+                self.write_api_response(response_ds)
+
+            if sub_action == 'get_dropbox_recorded_default_video_play_url':
+                live_class_schedule_id = int(self.get_argument('live_class_schedule_id'))
+                start_time = float(self.get_argument('start_time', 0))            # This value is in second and can have decimal values
+                request_for_download = self.get_argument('request_for_download', None)         # This variable is optional and serves to include L2 ID and name within the response URL.
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.multi_quality_data, x2.l2_id, x2.exam_name
+                        FROM (
+                            SELECT meta_value
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                        ) AS x1, (
+                            SELECT SLC.dropbox_recorded_video_path, SLC.multi_quality_data, LCC.l2_id, EE.exam_name
+                            FROM eg_zoom_scheduled_live_classes AS SLC
+                            INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                            INNER JOIN eg_exams AS EE ON EE.ID = LCC.l2_id
+                            WHERE SLC.ID = $1
+                        ) AS x2;
+                        '''
+                    db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id)
+                if db_row_dropbox_data is None:
+                    return self.write_api_response("", False, "Invalid schedule data")
+                else:
+                    if db_row_dropbox_data['dropbox_recorded_video_path'] is None:
+                        return self.write_api_response("", False, "Video not recorded for this class")
+                    # Extract information encoded in filename
+                    file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", db_row_dropbox_data['dropbox_recorded_video_path'])
+                    video_duration_seconds = float(file_name_properties.group(1))
+                    video_container_format = file_name_properties.group(2)
+                    dropbox_videos_ds = dict()
+                    if request_for_download is not None:
+                        dropbox_videos_ds['l2_id'] = db_row_dropbox_data['l2_id']
+                        dropbox_videos_ds['l2_name'] = db_row_dropbox_data['exam_name']
+                    if db_row_dropbox_data['multi_quality_data'] is not None:
+                        # Get multi quality links for the video
+                        dropbox_videos_ds['multi_temp_links_ds'] = []
+                        multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
+                        for video_data in multi_quality_data:
+                            # 480p was not working for live class recorded videos on mobile devices
+                            if video_data[0] == 480:
+                                continue
+                            # 540p video will be the source for the player when 480p is selected by the user
+                            if video_data[0] == 540:
+                                video_data[0] = 480
+                            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                            if not dropbox_temp_link:
+                                return self.write_api_response('', False, 'Something Went Wrong')
+                            dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
+                    # Get temporary share link for the video
+                    dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
+                    if not dropbox_temp_link:
+                        return self.write_api_response('', False, 'Something Went Wrong')
+                    dropbox_videos_ds['temp_link'] = dropbox_temp_link
+                    url_info = {
+                        'duration_seconds': video_duration_seconds,
+                        'container_format': video_container_format,
+                        'start_time': start_time,
+                        'logo_url': self.eg_hosttable_meta['logo_header'],
+                        **dropbox_videos_ds
+                    }
+                    encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                    url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
+                    return self.write_api_response(url)
+
     async def post(self, version):
         action = self.get_body_argument('action', None)
         if action == 'get_about_exam_url':
