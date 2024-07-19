@@ -63,6 +63,9 @@ CANVAS.addEventListener('mouseup', function (event) {
         const rect = CANVAS.getBoundingClientRect();
         const x = (event.clientX - rect.left) / scale_factor.x;
         const y = (event.clientY - rect.top) / scale_factor.y;
+        if($('#certificate_name_form').css('display') === 'none') {
+            $('#certificate_name_form').show();
+        }
         CURRENT_FIELD.end = { x, y };
         if (!(CURRENT_FIELD.end.x === CURRENT_FIELD.start.x && CURRENT_FIELD.end.y === CURRENT_FIELD.start.y)) {
             FIELDS.push(CURRENT_FIELD);
@@ -97,6 +100,8 @@ document.getElementById('upload_image').addEventListener('change', handleImageUp
 
 // Function to handle image upload
 function handleImageUpload(e) {
+    $('#ajax_loader').show();
+    $('#templates_section').hide();
     const file = e.target.files[0];
     const reader = new FileReader();
 
@@ -123,6 +128,10 @@ function handleImageUpload(e) {
                 document.getElementById('download_btn').style.display = 'block';
             });
         }
+        $('#back_btn').show();
+        if ($('#certificate_canvas').css('pointers-event') === 'none') {
+            $('#certificate_canvas').css('pointers-event', 'default');
+        }
         $('.form-design').hide();
         if ($('#field_inputs').children().length > 0) {
             $('#field_inputs').html($('#header'));
@@ -133,9 +142,19 @@ function handleImageUpload(e) {
         if ($('#bottom_help_text').css('display') !== 'none') {
             $('#bottom_help_text').hide();
         }
-        $('#save_structure_btn').html('<i class="fa fa-save" aria-hidden="true"></i> Save Certificate').addClass('btn-primary').removeClass('btn-warning').hide();
+        $('#certficate_reference_button').parent().hide();
+        $('#save_structure_btn').html('<i class="fa fa-save" aria-hidden="true"></i> Save Certificate').addClass('btn-primary').hide();
         $('#save_structure_btn').attr('onclick', 'saveFieldStructure()');
         $('#certificate_canvas_area').show();
+        $("#delete_certificate_icon").hide();
+        $('[name="certificate_name"]').val('').prop('disabled', false);
+        $('#certificate_name_edit_icon').hide();
+        $('[name="certificate_name"]').parent().parent().find('label').text("Enter Certificate Name");
+        if($('#certificate_name_form').css('display') !== 'none') {
+            $('#certificate_name_form').hide();
+        }
+        $('#certificate_editing_or_generating_section').show();
+        $('#ajax_loader').hide();
     };
 
     reader.readAsDataURL(file);
@@ -167,9 +186,11 @@ function addFieldInput(field, index) {
             });
         }
         FIELDS.splice(index, 1);
+        $(`#field-${index} a`).tooltip('dispose');
         document.getElementById(`field-${index}`).remove();
         drawReactangleSavedTextFields();
         updateFieldInputs();
+        $('[data-toggle="tooltip"]').tooltip();
         if ($('.field-input').length === 1) {
             $('#save_structure_btn, #bottom_help_text').hide();
             $('.form-design').hide();
@@ -180,7 +201,10 @@ function addFieldInput(field, index) {
         if ($('#download_btn').css('display') !== 'none') {
             $('#download_btn').hide();
         }
-        drawAll()
+        if($('.field-input').length == 1) {
+            $('#certificate_name_form').hide();
+        }
+        drawAll();
     }
     const container = document.getElementById('field_inputs');
     const field_div = document.createElement('div');
@@ -240,6 +264,8 @@ function addFieldInput(field, index) {
     });
     anchor_tag.classList.add('m-2');
     anchor_tag.innerHTML = '<i class="fa fa-trash" style="font-size:20px; color:#f32120; cursor:pointer;"></i>'
+    anchor_tag.setAttribute('data-toggle', 'tooltip');
+    anchor_tag.setAttribute('data-original-title', 'Click to delete field');
     field_div.appendChild(anchor_tag);
     container.appendChild(field_div);
 }
@@ -261,6 +287,7 @@ function drawReactangleSavedTextFields() {
         }
     });
 }
+
 
 function drawTextLiveEditing() {
     function getLines(CTX, text, max_width) {
@@ -338,11 +365,27 @@ function drawAll() {
     drawTextLiveEditing();
 }
 
-function saveFieldStructure(update = false) {
+function saveFieldStructure(update = false, certificate_image_path='', default_certificate=false) {
     $('#save_structure_btn').prop('disabled', true);
-    let file = $('#upload_image')[0].files[0];
+    $('[name="certificate_name"]').val($('[name="certificate_name"]').val().trim());
+    if(!$('#certificate_name_form')[0].checkValidity()) {
+        $('#certificate_name_form_btn').click();
+        $('#save_structure_btn').prop('disabled', false);
+        return false;
+    }
     let form_data = new FormData();
-    form_data.append('certificate_path', file);
+    if (certificate_image_path) {
+        form_data.append('certificate_path', certificate_image_path);
+        form_data.append('default_certificate', true)
+    } else {
+        let file = $('#upload_image')[0].files[0];
+        form_data.append('certificate_path', file);
+    }
+    form_data.append('certificate_name', $('[name="certificate_name"]').val());
+    if (update && $('#save_structure_btn').data('certificate_id')) {
+        form_data.append('certificate_id', $('#save_structure_btn').data('certificate_id')
+    );
+    }
     let temp_fields = FIELDS.map(element => ({ ...element }));
     temp_fields.forEach((element) => {
         if (element.text) {
@@ -350,10 +393,6 @@ function saveFieldStructure(update = false) {
         }
     });
     form_data.append('fields_structure', JSON.stringify(temp_fields));
-    let previous_certificate_image_path = $('#certificate_image_upload').data('previous_certificate_path')
-    if (previous_certificate_image_path) {
-        form_data.append('previous_certificate_path', previous_certificate_image_path);
-    }
     let url = '/wl_admin/certificate?action=save_certificate_field_structure';
     $.ajax({
         url: url,
@@ -363,16 +402,26 @@ function saveFieldStructure(update = false) {
         contentType: false,  // Prevent jQuery from overriding the Content-Type header
         success: function(response) {
             if(response.status) {
-                generateAlert(true, "Saved Succesfully!");
-                if(!update) {
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 500);
-                } else {
-                    $('#save_structure_btn, #bottom_help_text').hide();
-                    $('#download_btn').show();
-                    drawAll();
+                $('#download_btn, #back_btn').show();
+                $('[name="certificate_name"]').prop('disabled', true);
+                $('#certificate_name_edit_icon').show();
+                if (!default_certificate) {
+                    $('#delete_certificate_icon').show();
                 }
+                $('#save_structure_btn, #bottom_help_text').hide();
+                if(!update) {
+                    if (default_certificate) {
+                        generateAlert(true, "Changes saved successfully in 'My Uploaded Certificates'");
+                    } else {
+                        generateAlert(true, "Saved Succesfully!");
+                    }
+                    $('#certificate_form input').val('');
+                    let certificate_id = $('#save_structure_btn').data('certificate_id');
+                    $('#save_structure_btn').data('certificate_id', certificate_id ? parseInt(certificate_id)+1 : 1)
+                } else {
+                    generateAlert(true, "Saved Succesfully!");
+                }
+                $('[data-toggle="tooltip"]').tooltip();
             }
         },
 
@@ -381,34 +430,149 @@ function saveFieldStructure(update = false) {
     });
 }
 
+function enableCertificateNameInput() {
+    $('[name="certificate_name"]').prop('disabled', false);
+    $('#certificate_name_edit_icon').hide();
+    $('#save_structure_btn').html('<i class="fa fa-pencil"></i> Update Certificate Changes').show();
+    if ($('#download_btn').css('display') !== 'none') {
+        $('#download_btn').hide();
+    }
+}
+
 function loadCertificate() {
     $.get('/wl_admin/certificate?action=get_certificate_field_structure').then(function(resp) {
-        if(resp) {
-            let certificate_data = JSON.parse(resp.result.data);
-            $('#certificate_image_upload').data('previous_certificate_path', certificate_data['certificate_image_path'])
-            let imageUrl = `http://${location.host}${certificate_data['certificate_image_path']}`;
-            TEMPLATE_IMAGE.crossOrigin = "anonymous";
-            TEMPLATE_IMAGE.src = imageUrl; // Template image URL
-            TEMPLATE_IMAGE.onload = function () {
-                CANVAS.width = TEMPLATE_IMAGE.width;
-                CANVAS.height = TEMPLATE_IMAGE.height;
-                CTX.drawImage(TEMPLATE_IMAGE, 0, 0);
-                $('#certificate_canvas_area').show();
-                let input_fields_structure = JSON.parse(certificate_data.fields_structure);
-                for(let i = 0; i < input_fields_structure.length; i++) {
-                    FIELDS.push(input_fields_structure[i]);
-                    addFieldInput(input_fields_structure[i], i);
-                    $(`#field-${i} select`).val(input_fields_structure[i]['font'])
-                    $('.form-design').show();
+        if(resp.status) {
+            let certificate_data = resp.result.data;
+            let custom_certificate_count = 0;
+            let default_certificate_html = '';
+            let custom_certificate_html = `
+                <div class="card m-3 p-0" style="max-width: 200px;">
+                    <div class="card-body" style="cursor:pointer;align-content: center; text-align: center;" onclick="getCertificateImage()">
+                        <i class="fa fa-plus" aria-hidden="true" style="font-size:70px; color:deepskyblue;"></i>
+                        <p class="mb-0">Upload new certificate</p>
+                    </div>
+                </div>`;
+            certificate_data.forEach(element => {
+                if (!element['default_certificate']) {
+                    custom_certificate_count += 1
                 }
-                drawReactangleSavedTextFields();
-            };
-            $('#save_structure_btn').html('<i class="fa fa-pencil"></i> Update Certificate Changes').addClass('btn-warning').removeClass('btn-primary');
+                let certificate_html = `
+                    <div class="card m-3 p-0" style="width: 200px;">
+                        <div class="card-body text-center" onclick='renderCertificate(${JSON.stringify(element)})' style="cursor:pointer;">
+                            <h6 id="template_name" class="card-title mb-2">${element['certificate_name']}</h6>
+                            <img src="http://${location.host}${element['default_certificate'] ? element['certificate_thumbnail_image_path'] : element['certificate_image_path']}" style="max-width:100%; max-height:107px;">
+                        </div>
+                    </div>`;
+                
+                if (element['default_certificate']) {
+                    default_certificate_html += certificate_html;
+                } else {
+                    custom_certificate_html += certificate_html;
+                }
+            });
+            if (custom_certificate_html) {
+                $('#custom_certificates').html(custom_certificate_html);
+            } else {
+                $('#no_data_message').show();
+            }
+            $('#default_certificates').html(default_certificate_html);
+            if (!$('#save_structure_btn').data('certificate_id')) {
+                $('#save_structure_btn').data('certificate_id', custom_certificate_count+1);
+            } else {
+                $('#save_structure_btn').data('certificate_id', '');
+            }
+            $('[data-toggle="tooltip"]').tooltip();
             $('#save_structure_btn').attr('onclick', 'saveFieldStructure(true)');
-        } else {
-            alert("Something went wrong! Please try again later!!");
         }
     });
+}
+
+function getCertificateImage() {
+    $('#upload_image').click();
+}
+
+function renderCertificate(certificate_data) {
+    $('#templates_section').hide();
+    $('#certificate_editing_or_generating_section').show();
+    FIELDS = [];
+    const container = document.getElementById('field_inputs');
+    let header = document.getElementById('header')
+    container.innerHTML = ''
+    container.append(header);
+    // certificate_data = JSON.parse(certificate_data)
+    let imageUrl = `http://${location.host}${certificate_data['certificate_image_path']}`;
+    TEMPLATE_IMAGE.crossOrigin = "anonymous";
+    TEMPLATE_IMAGE.src = imageUrl; // Template image URL
+    TEMPLATE_IMAGE.onload = function () {
+        CANVAS.width = TEMPLATE_IMAGE.width;
+        CANVAS.height = TEMPLATE_IMAGE.height;
+        CTX.drawImage(TEMPLATE_IMAGE, 0, 0);
+        $('#certificate_canvas_area').show();
+        if (!certificate_data['default_certificate']) {
+            $('#delete_certificate_icon').attr('onclick', `deleteCertificate(${certificate_data['certificate_id']})`).show();
+            $('#certificate_name_edit_icon').show();
+            $('#certficate_reference_button').parent().css('display', 'none');
+            $('#save_structure_btn').data('certificate_id', certificate_data['certificate_id']).hide();
+            $('#save_structure_btn').html('<i class="fa fa-pencil"></i> Update Certificate Changes').hide();
+            $('#save_structure_btn').attr('onclick', `saveFieldStructure(true)`);
+        } else {
+            $('#delete_certificate_icon').hide();
+            $('#save_structure_btn').html('<i class="fa fa-pencil"></i> Save Changes').hide();
+            $('#save_structure_btn').attr('onclick', `saveFieldStructure(false, '${certificate_data['certificate_image_path']}', true)`);
+            $('#certficate_reference_button').parent().css('display', 'contents');
+            $('#certificate_name_form').show();
+        }
+        $('[name="certificate_name"]').val(certificate_data['certificate_name']).prop('disabled', true);
+        $('[name="certificate_name"]').parent().parent().find('label').text("Certificate Name");
+        if($('#bottom_help_text').css('display') !== 'none') {
+            $('#bottom_help_text').hide();
+        }
+        if ($('#upload_image').val()) {
+            $('#upload_image').val('');
+        }
+        let input_fields_structure = JSON.parse(certificate_data.fields_structure);
+        for(let i = 0; i < input_fields_structure.length; i++) {
+            if(certificate_data['default_certificate']) {
+                input_fields_structure[i].text = certificate_data['prefill_text'][i];
+            }
+            FIELDS.push(input_fields_structure[i]);
+            addFieldInput(input_fields_structure[i], i);
+            $(`#field-${i} select`).val(input_fields_structure[i]['font']);
+            $('.form-design').show();
+        }
+        $('[data-toggle="tooltip"], #certficate_reference_button').tooltip();
+        $('#download_btn, #back_btn').show();
+        drawReactangleSavedTextFields();
+        drawTextLiveEditing();
+        $('#certificate_reference_modal .modal-title').text(`${certificate_data['certificate_name']} Reference`)
+        $('#certificate_reference_modal .modal-body').html(`<img src="http://${location.host}${certificate_data['certificate_thumbnail_image_path']}" width="100%">`)
+
+    };
+}
+
+function deleteCertificate(id) {
+    if (confirm('Are You Sure ?')) {
+        let form_data = new FormData();
+        form_data.append('certificate_id', id);
+        let url = '/wl_admin/certificate?action=delete_certificate_data';
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: form_data,
+            processData: false,  // Prevent jQuery from automatically transforming the data into a query string
+            contentType: false,  // Prevent jQuery from overriding the Content-Type header
+            success: function(response) {
+                if(response.status) {
+                    generateAlert(true, "Successfully Deleted");
+                    goToTemplates();
+                } else {
+                    generateAlert(false, "Something went wrong");
+                }
+            },
+        }).always(() => {
+            $('#save_structure_btn').prop('disabled', false);
+        });
+    }
 }
 
 function generateAlert(status, msg) {
@@ -416,6 +580,12 @@ function generateAlert(status, msg) {
     $('.egAlertTop div').addClass(status ? 'alert-success' : 'alert-danger');
     $('.egAlertTop div strong').html(msg);
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function goToTemplates() {
+    $('#templates_section').show();
+    $('#download_btn, #certificate_editing_or_generating_section, #back_btn, #certificate_name_edit_icon, #delete_certificate_icon, #save_structure_btn').hide();
+    loadCertificate(true);
 }
 
 $("#teaser_modal").on("hidden.bs.modal", function() {

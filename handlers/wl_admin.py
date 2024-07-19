@@ -10714,13 +10714,21 @@ class GenerateCertificate(BaseHandler):
         if action == 'get_certificate_field_structure':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
+                    SELECT meta_value FROM eg_general_configurations_data
+                    WHERE meta_key = $1;
+                    '''
+                deafult_certificate_data = await connection.fetchval(q, 'default_certificate_data')
+                
+                q = '''
                     SELECT meta_value FROM eg_whitelabel_client_meta
                     WHERE meta_key = $1 AND client_id = $2;
                     '''
                 certificate_data = await connection.fetchval(q, 'certificate_data', self.eg_hosttable_prefix)
-                if certificate_data:
-                    return self.write_api_response(certificate_data)
-            return self.write_api_response("", False, "No certificate data available")
+            
+            certificate_data_response = escape.json_decode(deafult_certificate_data)
+            if certificate_data:
+                certificate_data_response = [*certificate_data_response, *escape.json_decode(certificate_data)]
+            return self.write_api_response(certificate_data_response)
     
     @userAccessByRole
     async def post(self):
@@ -10728,41 +10736,103 @@ class GenerateCertificate(BaseHandler):
 
         if action == 'save_certificate_field_structure':
             certificate_image = self.request.files.get('certificate_path')
+            certificate_name = self.get_body_argument('certificate_name')
             fields_structure = self.get_body_argument('fields_structure')
-            previous_certificate_path = self.get_body_argument('previous_certificate_path', None)
+            certificate_id = self.get_body_argument('certificate_id', None)
+            default_certificate = self.get_body_argument('default_certificate', False)
             certificate_data = dict()
-            if certificate_image:
-                file_path_certificate_image = saveImageFileUsingFileHandle("certificates", self.eg_hosttable_prefix, certificate_image[0])
-                if previous_certificate_path:
-                        image_file_name = previous_certificate_path.split("/")[-1]
-                        if image_file_name != "null":
-                            # try and except block is used because if somebody can try to use it on local machine he/she can use it smoothly. 
-                            try:
-                                deleteImageFileUsingIdFilename('certificates', self.eg_hosttable_prefix, image_file_name)
-                            except:
-                                pass
+
+            if certificate_image or default_certificate:
+                if certificate_image:
+                    certificate_image = saveImageFileUsingFileHandle("certificates", self.eg_hosttable_prefix, certificate_image[0])
+                if default_certificate:
+                    certificate_image = self.get_body_argument('certificate_path')
                 certificate_data = {
+                    'certificate_name' : certificate_name,
+                    'certificate_image_path' : certificate_image,
                     'fields_structure' : fields_structure,
-                    'certificate_image_path' : file_path_certificate_image
+                    'default_certificate' : False
                 }
-            else:
-                async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
-                    certificate_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'certificate_data')
-                
-                if certificate_data:
-                    certificate_data = escape.json_decode(certificate_data)
-                    certificate_data['fields_structure'] = fields_structure
+
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                saved_certificate_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'certificate_data')
+                if saved_certificate_data:
+                    saved_certificate_data = escape.json_decode(saved_certificate_data)
+                
+                #updating certificate data
+                if certificate_id:
+                    for single_certificate_data in saved_certificate_data:
+                        if single_certificate_data['certificate_id'] == int(certificate_id):
+                            single_certificate_data['certificate_name'] = certificate_name
+                            single_certificate_data['fields_structure'] = fields_structure
+                            break
+                
+                # saving new certificate data
+                if saved_certificate_data and certificate_id is None:
+                    certificate_data['certificate_id'] = len(saved_certificate_data) + 1
+                    saved_certificate_data.append(certificate_data)
+                elif not saved_certificate_data and certificate_id is None:
+                    certificate_data['certificate_id'] = 1
+                    saved_certificate_data = [certificate_data]
+                
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)
                         VALUES ($1, $2, $3)
                         ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, 'certificate_data' , escape.json_encode(certificate_data))
-                    return self.write_api_response(1)
-        return self.write_api_response("", False, "Something went wrong.")
+                    if await connection.execute(q, self.eg_hosttable_prefix, 'certificate_data' , escape.json_encode(saved_certificate_data)) :
+                        return self.write_api_response(1)
+                    else:
+                        return self.write_api_response("", False, "Something went wrong.")
+
+        if action == 'delete_certificate_data':
+            certificate_id = self.get_body_argument('certificate_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                saved_certificate_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'certificate_data')
+            if saved_certificate_data:
+                saved_certificate_data = escape.json_decode(saved_certificate_data)
+            
+            detele_certificate_image = True
+            for single_certificate_data in saved_certificate_data:
+                if single_certificate_data['certificate_id'] == int(certificate_id):
+                    certificate_path = single_certificate_data['certificate_image_path']
+                    saved_certificate_data.remove(single_certificate_data)
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        default_certificate_data = escape.json_decode(await connection.fetchval(q, 'default_certificate_data'))
+                        for certificate_data in default_certificate_data:
+                            if certificate_data['certificate_image_path'].split('/')[-1] == certificate_path.split('/')[-1]:
+                                detele_certificate_image = False
+                                break
+                    break
+
+            if detele_certificate_image:
+                deleteImageFileUsingIdFilename('certificates', self.eg_hosttable_prefix, certificate_path.split('/')[-1])
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if len(saved_certificate_data) > 0:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                            '''
+                        if await connection.execute(q, self.eg_hosttable_prefix, 'certificate_data' , escape.json_encode(saved_certificate_data)) :
+                            return self.write_api_response(1)
+                        else:
+                            return self.write_api_response("", False, "Something went wrong.")
+                    else:
+                        q = '''
+                            DELETE FROM eg_whitelabel_client_meta
+                            WHERE client_id = $1 AND meta_key = $2;
+                            '''
+                        if await connection.execute(q, self.eg_hosttable_prefix, 'certificate_data') :
+                            return self.write_api_response(1)
+                        else:
+                            return self.write_api_response("", False, "Something went wrong.")
 
 class PurchaseAddOn(BaseHandler):
     @userAccessByRole
