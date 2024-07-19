@@ -2816,13 +2816,25 @@
                                     // Below should be run only if the text and image equals the default data.
                                     if (default_string === doc_script.querySelector(".eg_gjs_about_us_description").innerHTML && default_img === doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').getAttribute('src')) {
                                         const xhr = new XMLHttpRequest();
+                                        const commonScriptExecutionFunction = (card_parent_node) => {
+                                            Array.from(card_parent_node.querySelectorAll("script")).forEach( script_tag_old => {
+                                                const script_tag_new = document.createElement("script");
+                                                Array.from(script_tag_old.attributes).forEach( attr => {
+                                                    script_tag_new.setAttribute(attr.name, attr.value) 
+                                                });
+                                                const script_text = document.createTextNode(script_tag_old.innerHTML);
+                                                script_tag_new.appendChild(script_text);
+                                                script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+                                            });
+                                        }
                                         xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
                                         xhr.onload = function () {
                                             if (xhr.status === 200) {
                                                 const resp = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_banner);
                                                 doc_script.querySelector(".eg_gjs_main_heading").innerHTML = resp.title
                                                 doc_script.querySelector(".eg_gjs_about_us_description").innerHTML = resp.descr;
-                                                doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').src = resp.img; 
+                                                doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').src = resp.img;
+                                                commonScriptExecutionFunction(doc_script.querySelector(".eg_gjs_about_us_description"));
                                             } else {
                                                 console.error('something went wrong');
                                             }
