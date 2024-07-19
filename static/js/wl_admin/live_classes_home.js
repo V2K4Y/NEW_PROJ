@@ -800,7 +800,11 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
                     // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
                     showUpdateScheduledClassesCard();
                 }
-            window.open(resp.result.data, '_blank');
+            const live_class_window = window.open(resp.result.data, '_blank');
+            // check if the Live class window was blocked and show alert in that case
+            if (!live_class_window) {
+                alert('Popups are blocked. Kindly enable popups from device settings to start the Live Class');
+            }
             } else {
                 alert(resp.msg);
             }
