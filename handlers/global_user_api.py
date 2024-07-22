@@ -888,12 +888,24 @@ class Clients(GlobalUser_BaseHandler):
                     cleaned_course_name = db_course['course_name']
 
                 q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                currency_id = await connection.fetchval(q, 'ft_allow_international_currency', client_id)
+                orignal_price, current_price = float(db_course['orig_price']), float(db_course['curr_price'])
+                
+                if currency_id:
+                    orignal_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
+                    current_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
+
+                q = '''
                     INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, active, date_created)
                     VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                     RETURNING ID;
                     '''
                 # Passing user ID as 1 for default.
-                new_course_id = await connection.fetchval(q, client_id, 1, db_course['l2_id'], cleaned_course_name, new_course_logo_desktop, new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'])
+                new_course_id = await connection.fetchval(q, client_id, 1, db_course['l2_id'], cleaned_course_name, new_course_logo_desktop, new_course_logo_mobile, orignal_price, current_price, True, db_course['date_created'])
                 # Add video mapping in "eg_video_course_and_video_mapping"
                 q = "SELECT video_id, is_free FROM eg_video_course_and_video_mapping WHERE course_id = $1 ORDER BY ID;"
                 db_result_video_mapping = await connection.fetch(q, db_course['id'])
@@ -1964,6 +1976,14 @@ class Clients(GlobalUser_BaseHandler):
                         for db_course in db_result_new_courses:
                             new_course_logo_desktop = duplicateCourseBannerImage(client_id, db_course['course_logo_desktop']) if db_course['course_logo_desktop'] else None
                             new_course_logo_mobile = duplicateCourseBannerImage(client_id, db_course['course_logo_mobile'])
+                            
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_whitelabel_client_features
+                                WHERE meta_key = $1 AND client_id = $2;
+                                '''
+                            currency_id = await connection.fetchval(q, 'ft_allow_international_currency', client_id)
+                            orignal_price, current_price = float(db_course['orig_price']), float(db_course['curr_price'])
 
                             # Add course in "eg_ebook_courses"
                             q = '''
@@ -1971,8 +1991,13 @@ class Clients(GlobalUser_BaseHandler):
                                 VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                                 RETURNING ID;
                                 '''
+                
+                            if currency_id:
+                                orignal_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
+                                current_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
+
                             # Passing user ID as 1 for default.
-                            new_course_id = await connection.fetchval(q, client_id, 1, db_course['l2_id'], db_course['course_name'], new_course_logo_desktop, new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'])
+                            new_course_id = await connection.fetchval(q, client_id, 1, db_course['l2_id'], db_course['course_name'], new_course_logo_desktop, new_course_logo_mobile, orignal_price, current_price, True, db_course['date_created'])
                             # Add ebook mapping in "eg_ebook_course_and_ebook_mapping"
                             q = "SELECT ebook_id, is_free FROM eg_ebook_course_and_ebook_mapping WHERE course_id = $1 ORDER BY ID;"
                             db_result_ebook_mapping = await connection.fetch(q, db_course['id'])
