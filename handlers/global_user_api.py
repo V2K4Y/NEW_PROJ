@@ -1272,21 +1272,28 @@ class Clients(GlobalUser_BaseHandler):
                 return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain.")
 
             domain_record_for_a = getDNSRecords(name_domain, "A")
-            if domain_record_for_a and len(domain_record_for_a) > 1:
-                return self.write_api_response("", False, "We are unable to proceed because multiple A record present for the provided domain.")
-
-            if is_domain_migration:
-                client_id = int(self.get_body_argument('client_id'))
+            if domain_record_for_a:
+                if len(domain_record_for_a) > 1:
+                    return self.write_api_response("", False, "We are unable to proceed because multiple A record present for the provided domain.")
+                elif str(domain_record_for_a[0]) != '52.66.186.11':
+                    return self.write_api_response("", False, "We cannot proceed due to an invalid A record for the provided domain. The correct A record value should be '52.66.186.11'.")
             else:
-                name_brand = self.get_body_argument('name_brand').strip()
-                user_email = self.get_body_argument('email').strip()
-                user_pass = self.get_body_argument('password').strip()
-                user_phone = self.get_body_argument('phone').strip()
+                return self.write_api_response("", False, "We are unable to proceed because an A record does not exist for the provided domain.")
 
-                # Check for admin email, default user email cannot used as the Admin Email.
-                default_users_list = await getDefaultUsers(self)
-                if user_email in default_users_list:
-                    return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
+            if name_domain[0:4] != 'www.':
+                name_domain_with_www = 'www.%s' % name_domain
+                domain_record_for_aaaa = getDNSRecords(name_domain_with_www, "AAAA")
+                if domain_record_for_aaaa:
+                    return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain for www.")
+
+                domain_record_for_cname = getDNSRecords(name_domain_with_www, "CNAME")
+                if domain_record_for_cname:
+                    if len(domain_record_for_cname) > 1:
+                        return self.write_api_response("", False, "We are unable to proceed because multiple CNAME record present for the provided domain for www.")
+                    elif str(domain_record_for_cname[0]) != '%s.' % name_domain:
+                        return self.write_api_response("", False, "We cannot proceed due to an invalid CNAME record for the provided domain for www.")
+                else:
+                    return self.write_api_response("", False, "We are unable to proceed because CNAME record does not exist for the provided domain for www.")
 
             # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
             async with aiohttp.ClientSession() as session:
@@ -1302,6 +1309,19 @@ class Clients(GlobalUser_BaseHandler):
                             return self.write_api_response("", False, "CNAME record not found for the domain www.%s" % name_domain)
                 except:
                     return self.write_api_response("", False, "Invalid domain")
+
+            if is_domain_migration:
+                client_id = int(self.get_body_argument('client_id'))
+            else:
+                name_brand = self.get_body_argument('name_brand').strip()
+                user_email = self.get_body_argument('email').strip()
+                user_pass = self.get_body_argument('password').strip()
+                user_phone = self.get_body_argument('phone').strip()
+
+                # Check for admin email, default user email cannot used as the Admin Email.
+                default_users_list = await getDefaultUsers(self)
+                if user_email in default_users_list:
+                    return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
 
             # Make sure that the passed domain name didn't exist earlier
             async with self.settings['pool'].acquire() as connection:
