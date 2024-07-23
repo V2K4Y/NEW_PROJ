@@ -233,8 +233,8 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         }
 
         let json_data = resp.result.data;
-        let payment_method_label = json_data.payment_method['stripe'] ? 'Stripe Account ID' : 'Razorpay Client ID';
         let currency_symbol = json_data.payment_method.currency ? json_data.payment_method.currency : '₹';
+        let payment_method_label = json_data.payment_method['stripe'] || currency_symbol !== '₹' ? 'Stripe Account ID' : 'Razorpay Client ID';
         // show enable _t+2_button only when bank details are field 
         if(json_data['bank_ac_holder_name'] && json_data['bank_ac_no'] && json_data['bank_ifsc'] && json_data['bank_name'] && !ft_allow_runtime_revenue_sharing) {
             let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2(\`${client_name}\`, '${client_id}','${payment_method_label}','${currency_symbol}');" style="margin-left: 20px;">Enable T+2</button>`;
@@ -2401,7 +2401,7 @@ function tabClientRevenueRelationship() {
                     <form class="form-horizontal">
                         <div class="form-group row justify-content-center text-center">
                             <label class="col-lg-2 col-form-label">
-                                <div><strong>${resp.result.data.account_id.substring(0, 4) === 'acct_' ? 'Stripe' : 'Razorpay'} Account Id</strong></div>
+                                <div><strong>${resp.result.data.account_id.substring(0, 5) === 'acct_' ? 'Stripe' : 'Razorpay'} Account Id</strong></div>
                             </label>
                             <div class="col-md-6">
                                 <input class="form-control" type="text" disabled="" placeholder="${resp.result.data.account_id}">
