@@ -2173,6 +2173,10 @@ async def toggleFeature(self, action, wc_id):
                             db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
                             for row in db_result_client_feature:
                                 client_features.append(row['meta_key'])
+                            
+                            if 'ft_allow_runtime_revenue_sharing' in client_features:
+                                return self.write_api_response("", False, "T+2 is enabled for the client, please disable it and try again.")
+
                             if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
                             elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
