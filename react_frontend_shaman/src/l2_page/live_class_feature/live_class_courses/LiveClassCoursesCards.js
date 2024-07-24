@@ -1,4 +1,4 @@
-import { Component, createRef } from 'react';
+import { Component } from 'react';
 import { BASE_URL, overflow_multiline_text_style } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './LiveClassCoursesCards.module.css';
@@ -10,24 +10,14 @@ export default class LiveClassCoursesCards extends Component {
         super(props);
 
         this.state = {
-            show_modal_course_details_screen: false,
+            live_class_course_data: null
         };
-        this.ref_live_class_course_details_screen = createRef();
-    }
-
-    liveClassCoursesHandler(course_data) {
-        // To show the selected Live class course details
-        this.setState({
-            show_modal_course_details_screen: true
-        }, () => {
-            this.ref_live_class_course_details_screen.current.load(course_data);
-        });
     }
 
     render() {
         return (
             <>
-                <Card className={styles.live_class_course_cards} onClick={() => { this.liveClassCoursesHandler(this.props.data) }}>
+                <Card className={styles.live_class_course_cards} onClick={() => { this.setState({ live_class_course_data: this.props.data }) }}>
                     <Card.Body className='d-flex align-items-center' style={{ padding: '0rem 1rem' }}>
                         {!this.props.data[10] && this.props.data[11]
                             ? <span className={styles.free_demo_tag}>Free Demo</span>
@@ -53,8 +43,8 @@ export default class LiveClassCoursesCards extends Component {
                         </div>
                     </Card.Body>
                 </Card>
-                {this.state.show_modal_course_details_screen
-                    ? <LiveClassCourseDetails ref={this.ref_live_class_course_details_screen} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} />
+                {this.state.live_class_course_data !== null
+                    ? <LiveClassCourseDetails course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })}/>
                     : null
                 }
             </>
