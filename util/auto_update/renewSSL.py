@@ -1,6 +1,21 @@
-import asyncio, glob, os, re, traceback, math
+import asyncio, glob, os, re, traceback, math, asyncpg
 from subprocess import Popen, PIPE
 from datetime import datetime, timezone
+from dateutil import tz
+from dotenv import load_dotenv
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
 NGINX_SSL_TEMP_PATH = "/etc/nginx/conf.d/temp_configs"
@@ -90,6 +105,16 @@ def renewSSL(certbot_client_folder_path):
 
 
 async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+    async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'renewSSL.py'"
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            # Return if the cron id is not valid
+            return 
+
     certbot_live_folder = "/home/ubuntu/certbot/config/live"
     current_time = datetime.utcnow().replace(tzinfo=timezone.utc)
 
@@ -145,6 +170,12 @@ async def main():
             runCMD(cmd)
 
             traceback.print_exc()
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':

@@ -27,7 +27,7 @@ async def main():
                 INSERT INTO eg_cron_services (script_name)
                 VALUES ($1);
                 '''
-            await connection.execute(q, 'autoSendLiveClassRenewalNotification.py')
+            await connection.execute(q, 'renewSSL.py')
     print(">> autoSendLiveClassRenewalNotification.py registerd in eg_cron_services Table!")
 
 
