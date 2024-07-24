@@ -17,7 +17,6 @@ export default class LiveClassCourseDetails extends Component {
         super(props);
 
         this.state = {
-            show_modal_course_details_screen: false,
             api_call_data_loading: false,
             show_expand_collapse_arrow: false,
             live_class_unpurchased_course_details: [],
@@ -76,27 +75,23 @@ export default class LiveClassCourseDetails extends Component {
             13 - free_classes
     */
 
-    load(course_data) {
+    async load() {
+        // Set selected course data
         this.setState({
-            show_modal_course_details_screen: true
-        }, async () => {
-            // Set selected course data
-            this.setState({
-                live_class_selected_course_data: course_data
-            });
-            this.course_data = course_data;
-            if (isAppUpdatedToLatestVersion(5.7)) {
-                // Get the downloaded data.
-                getDownloadedData('live_class_recording_ds', this.course_data[0], (downloaded_videos_ids) => {
-                    this.setState({ downloaded_videos_ids: downloaded_videos_ids });
-                })
-            }
-            if (course_data[10]) {
-                await this.updatePurchasedData();
-            } else {
-                await this.updateUnPurchasedData();
-            }
-        })
+            live_class_selected_course_data: this.props.course_data
+        });
+        this.course_data = this.props.course_data;
+        if (isAppUpdatedToLatestVersion(5.7)) {
+            // Get the downloaded data.
+            getDownloadedData('live_class_recording_ds', this.course_data[0], (downloaded_videos_ids) => {
+                this.setState({ downloaded_videos_ids: downloaded_videos_ids });
+            })
+        }
+        if (this.props.course_data[10]) {
+            await this.updatePurchasedData();
+        } else {
+            await this.updateUnPurchasedData();
+        }
     }
 
     updateUnPurchasedData = async () => {
@@ -333,10 +328,14 @@ export default class LiveClassCourseDetails extends Component {
         this.setState({ show_api_call_error_msg: error_msg });
     }
 
+    componentDidMount() {
+        this.load();
+    }
+
     render() {
         return (
             <>
-                <Modal show={this.state.show_modal_course_details_screen} fullscreen={true}>
+                <Modal show={true} fullscreen={true}>
                     <Modal.Header style={{ padding: '0.8rem 0 0 0', flexDirection: 'column', alignItems: 'flex-start', border: '0' }}>
                         {this.state.api_call_data_loading
                             ? <Loader loader_text={this.state.loader_text} />
@@ -344,7 +343,7 @@ export default class LiveClassCourseDetails extends Component {
                         }
                         <div className='row' style={{ width: '100%', margin: '0px', alignItems: 'center' }}>
                             <div className='col-1' style={{ paddingLeft: '0.5rem' }}>
-                                <MdArrowBackIosNew onClick={() => { this.setState({ show_modal_course_details_screen: false }); }} />
+                                <MdArrowBackIosNew onClick={() => { this.props.hideCourseDetailsScreen() }} />
                             </div>
                             <div className={`col-2 ${styles.live_class_course_img_container}`}>
                                 <CardImages image_src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} />
