@@ -746,7 +746,7 @@ class EC_L3(BaseHandler):
             if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
                 data['total_users_count'] = total_users_count
             elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
-                data['total_users_count'] = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+                data['total_users_count'] = self.eg_hosttable_meta['homepage_masthead']['usm_cceg'] + total_users_count
 
             q = '''
                 SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS l2_image, L2.faq_data, L2.show_article_individually
