@@ -46,27 +46,19 @@ export class BottomNavigation extends Component {
                     <div className={styles.bottom_nav} fixed="bottom">
                         <div className="row">
                             {this.props.app_features_data.tests_available
-                                ? <>
-                                    <div className="col text-center" ref={this.navigation_tabs[0]}>
-                                        <div onClick={() => this.props.tabSwitchL2Page(0)}>
-                                            <img className={styles.icons} src={this.state.active_tab === 0 ? images['home_active.svg'] : images['home.svg']} alt="home" />
-                                            <div className={styles.icons_name}>Home</div>
-                                        </div>
+                                ? <div className="col text-center" ref={this.navigation_tabs[0]}>
+                                    <div onClick={() => this.props.tabSwitchL2Page(0)}>
+                                        <img className={styles.icons} src={this.state.active_tab === 0 ? images['home_active.svg'] : images['home.svg']} alt="home" />
+                                        <div className={styles.icons_name}>Home</div>
                                     </div>
-                                    <div className="col text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
-                                        <div onClick={() => this.props.tabSwitchL2Page(1)}>
-                                            <img className={styles.icons} src={this.state.active_tab === 1 ? images['tests_active.svg'] : images['tests.svg']} alt="home" />
-                                            <div className={styles.icons_name} >Tests</div>
-                                        </div>
-                                    </div>
-                                </>
+                                </div>
                                 : null
                             }
-                            {this.props.app_features_data.ft_allow_e_library > 0
-                                ? <div className="col text-center" ref={this.navigation_tabs[2]} style={this.style_bottom_tab.inactive_tab}>
-                                    <div onClick={() => this.props.tabSwitchL2Page(2)}>
-                                        <img className={styles.icons} src={this.state.active_tab === 2 ? images['elibrary_active.svg'] : images['elibrary.svg']} alt="home" />
-                                        <div className={styles.icons_name}>E-Library</div>
+                            {this.props.app_features_data.ft_allow_live_classes
+                                ? <div className="col text-center" ref={this.navigation_tabs[4]} style={this.style_bottom_tab.inactive_tab}>
+                                    <div onClick={() => this.props.tabSwitchL2Page(4)}>
+                                        <img className={styles.icons} src={this.state.active_tab === 4 ? images['live_active.svg'] : images['live.svg']} alt="home" />
+                                        <div className={styles.icons_name}>Live</div>
                                     </div>
                                 </div>
                                 : null
@@ -80,11 +72,20 @@ export class BottomNavigation extends Component {
                                 </div>
                                 : null
                             }
-                            {this.props.app_features_data.ft_allow_live_classes
-                                ? <div className="col text-center" ref={this.navigation_tabs[4]} style={this.style_bottom_tab.inactive_tab}>
-                                    <div onClick={() => this.props.tabSwitchL2Page(4)}>
-                                        <img className={styles.icons} src={this.state.active_tab === 4 ? images['live_active.svg'] : images['live.svg']} alt="home" />
-                                        <div className={styles.icons_name}>Live</div>
+                            {this.props.app_features_data.ft_allow_e_library > 0
+                                ? <div className="col text-center" ref={this.navigation_tabs[2]} style={this.style_bottom_tab.inactive_tab}>
+                                    <div onClick={() => this.props.tabSwitchL2Page(2)}>
+                                        <img className={styles.icons} src={this.state.active_tab === 2 ? images['elibrary_active.svg'] : images['elibrary.svg']} alt="home" />
+                                        <div className={styles.icons_name}>E-Library</div>
+                                    </div>
+                                </div>
+                                : null
+                            }
+                            {this.props.app_features_data.tests_available
+                                ? <div className="col text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
+                                    <div onClick={() => this.props.tabSwitchL2Page(1)}>
+                                        <img className={styles.icons} src={this.state.active_tab === 1 ? images['tests_active.svg'] : images['tests.svg']} alt="home" />
+                                        <div className={styles.icons_name} >Tests</div>
                                     </div>
                                 </div>
                                 : null
