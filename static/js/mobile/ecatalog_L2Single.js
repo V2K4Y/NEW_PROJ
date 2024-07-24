@@ -311,10 +311,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				data = data.result.data;
 				if (subject_name == "all") {
 					$scope.all_test = data;
+					let ft_allow_international_currency = $scope.currency_symbol !== '₹';
 					$scope.exam_stat = {
 						tests_available: $scope.all_test.tests_available,
 						tests_taken: $scope.all_test.tests_taken,
-						students: $scope.all_test.students,
+						students: $scope.convertToNumberSystem( $scope.all_test.total_users_count, ft_allow_international_currency),
 						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
 					// When "l3_id" is present in query string open the particular l3_id
@@ -1733,5 +1734,35 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         });
         removeBaseLoader();
     }
+	$scope.convertToNumberSystem = function (number, ft_allow_international_currency) {
+		if (ft_allow_international_currency) {
+			// Convert count into international number system format
+			if (number > 1000000000) {
+				number = Math.floor(number/1000000000);
+				number = `${number} Billion+`;
+			}
+			else if (number > 1000000) {
+				number = Math.floor(number/1000000);
+				number = `${number} Million+`;
+			}
+			else if (number) {
+				number = number.toLocaleString('en-US');
+			}
+		} else {
+			// Convert count into indian number system format
+			if (number > 10000000) {
+				number = Math.floor(number/10000000);
+				number = `${number} Crore+`;
+			}
+			else if (number > 100000) {
+				number = Math.floor(number/100000);
+				number = `${number} Lakh+`;
+			}
+			else if (number) {
+				number = number.toLocaleString('en-IN');
+			}
+		}
+		return number;
+	}
 }]);
 })(angular);
