@@ -171,6 +171,30 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
     // Update and show packages in that coupon group. Its written in a separate function, because query string is present in URL,
     // for auto selection, then we need to wait until the global variable is initialized. As for maximum generalization, data was obtaibed from different API calls.
     // In such we might need to execute same instruction from 2 places
+    function showActivationKeyDetail(html="") {
+        let table_html = `
+            <div class="form-group row justify-content-center" id="coupongroup_status">
+                <div class="col-md-3"></div>
+                <div class="col-md-6" id="testseries_coupon_status">
+                    <table class="table table-sm table-bordered text-center mb-0">
+                        <thead>
+                            <tr>
+                                <th>Validity (days)</th>
+                                <th>Level Applicable</th>
+                                <th>Exams Covered</th>
+                                ${!combined_pack ? `<th>Currently Available</th>` : ""}
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>
+                </div>
+                <div class="col-md-6" id="live_class_course_coupon_status" style="display:none;"></div>
+                <div class="col-md-6" id="video_course_coupon_status" style="display:none;"></div>
+                <div class="col-md-6" id="ebook_course_coupon_status" style="display:none;"></div>
+                <div class="col-md-6" id="combined_coupon_status" style="display:none;"></div>
+            </div>`;
+        return table_html
+    }
     function updatePackagesInCouponGroupDropdown() {
         // STEP 1: Update general stat about coupon group
         if ((coupongroup_id_or_type in PURCHASABLE_COUPON_GROUP_DETAILS) || (combined_pack && (coupongroup_id_or_type in PURCHASABLE_COUPON_GROUP_DETAILS))) {
@@ -189,28 +213,7 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
                     </td>
                     ${!combined_pack ? `<td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id_or_type]} </td>` : ''}
                 </tr>`;
-            
-            let table_html = `
-                <div class="form-group row justify-content-center" id="coupongroup_status">
-                    <div class="col-md-3"></div>
-                    <div class="col-md-6" id="testseries_coupon_status">
-                        <table class="table table-sm table-bordered text-center mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Validity (days)</th>
-                                    <th>Level Applicable</th>
-                                    <th>Exams Covered</th>
-                                     ${!combined_pack ? `<th>Currently Available</th>` : ""}
-                                </tr>
-                            </thead>
-                            <tbody>${html}</tbody>
-                        </table>
-                    </div>
-                    <div class="col-md-6" id="live_class_course_coupon_status" style="display:none;"></div>
-                    <div class="col-md-6" id="video_course_coupon_status" style="display:none;"></div>
-                    <div class="col-md-6" id="ebook_course_coupon_status" style="display:none;"></div>
-                    <div class="col-md-6" id="combined_coupon_status" style="display:none;"></div>
-                </div>`;
+            let table_html = showActivationKeyDetail(html);
             $("#coupongroup_status").remove();
             if (combined_pack) {
                 $('#select_category').after(table_html);
@@ -306,26 +309,32 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
         });
     }
     $('select[name=coupongroup_type]').siblings().remove();
+    if ($('#coupongroup_status').length ==0) {
+        $('#coupongroup_type').after(showActivationKeyDetail());
+    }
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
     if (coupongroup_id_or_type === 'live_class_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();        $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();
+        $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
         $('#select_live_class_course_id select').prop('required', true);
         $('#select_package select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'video_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();        $('#coupongroup_status, #video_course_coupon_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();
+        $('#coupongroup_status, #video_course_coupon_status').fadeIn();
         $('#select_video_course_id select').prop('required', true);
         $('#select_package select, #select_live_class_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'ebook_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #ebook_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #combined_coupon_status').fadeOut();        $('#coupongroup_status, #ebook_course_coupon_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #combined_coupon_status').fadeOut();
+        $('#coupongroup_status, #ebook_course_coupon_status').fadeIn();
         $('#select_ebook_course_id select').prop('required', true);
         $('#select_package select, #select_live_class_course_id select, #select_video_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'combined_pack') {

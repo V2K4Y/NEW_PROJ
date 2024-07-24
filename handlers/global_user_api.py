@@ -612,7 +612,12 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 coupon_group_id = await connection.fetchval(q, os.getenv('COUPON_GROUP_FOR_ALL_COURSES'))
 
-            response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
+            response_ds = []
+            for _ in res:
+                if _['group_name'] == 'All Products Key':
+                    response_ds.append((_['id'], _['group_name'], '-', 10))
+                else:
+                    response_ds.append((_['id'], _['group_name'], _['validity']))
             # Update response with live class, video course and e-library coupons data if these courses are enabled for the client.
             for feature_enabled in db_result_courses_allowed:
                 if feature_enabled['meta_key'] == 'ft_allow_live_classes':
