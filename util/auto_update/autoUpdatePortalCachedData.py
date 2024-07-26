@@ -68,14 +68,14 @@ def seo_transform(x):
     return t3
 
 
-async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_ids=list()):
+async def fetchL2Details(pool, wlc, limit, for_last_seven_days=False, escape_l2_ids=list()):
     # Get "l2_id", "l2_name", "total_attempted" and "image_url"
     
     escape_l2_ids.append(1937)  # Here we append 1937 l2_id in escape_l2_ids because we don't want to show this L2 ID in trending L2 List
     
     optional_q = []; optional_q_args = []
-    if for_last_four_days:
-        q = "UR.date_submitted > NOW() - INTERVAL '4 DAYS'"
+    if for_last_seven_days:
+        q = "UR.date_submitted > NOW() - INTERVAL '7 DAYS'"
         optional_q.append(q)
     
     if len(escape_l2_ids) > 0:
@@ -181,8 +181,8 @@ async def main():
                     ######################################################################
                     # Metric 3: Get trending "l2_id", "l2_name", "total_attempted" and "image_url"
                     l2_limit = 12
-                    trending_l2s_in_last_four_days, trending_l2_ids = await fetchL2Details(pool, wlc, l2_limit, for_last_four_days=True)
-                    remaining_l2_limit = l2_limit - len(trending_l2s_in_last_four_days) 
+                    trending_l2s_in_last_seven_days, trending_l2_ids = await fetchL2Details(pool, wlc, l2_limit, for_last_seven_days=True)
+                    remaining_l2_limit = l2_limit - len(trending_l2s_in_last_seven_days)
                     remaining_trending_l2_ids = []
                     ######################################################################
                     # Aggregate keys for which data has been calculated, keys for homepage graph will be created dynamically according to `WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS`
@@ -310,8 +310,9 @@ async def main():
                         db_keys_data['analytics_free_attended_live_class_%s_days' % days] = escape.json_encode(free_attended_live_class_graph_data)
 
                     remaining_trending_l2_ids = set(remaining_trending_l2_ids)
-                    remaining_trending_l2_ids -= set(trending_l2_ids)
-                    remaining_trending_l2_ids = list(remaining_trending_l2_ids)
+                    courses_trending_l2_ids = set()
+                    courses_trending_l2_ids = remaining_trending_l2_ids - set(trending_l2_ids)
+                    courses_trending_l2_ids = list(courses_trending_l2_ids)
 
                     q = '''
                         SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS image_url
@@ -319,8 +320,9 @@ async def main():
                         INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE L2.ID = ANY($1::INT[]);
                         ''' % wlc['id']
-                    db_result_l2_data = await connection.fetch(q, remaining_trending_l2_ids[:remaining_l2_limit])
-                    remaining_l2_formatted_data = []
+                    db_result_l2_data = await connection.fetch(q, courses_trending_l2_ids[:remaining_l2_limit])
+                    remaining_l2_limit -= len(db_result_l2_data)
+                    courses_l2_formatted_data = []
                     for l2 in db_result_l2_data:
                         single_l2 = {
                             'name': l2['l2_name'],
@@ -328,8 +330,9 @@ async def main():
                             'attempted': 1,
                             'url': '/tests/%s/%s' % (l2['id'], seo_transform(l2['l2_name']))
                         }
-                        remaining_l2_formatted_data.append(single_l2)
-                    trending_l2s_formatted_data = [*trending_l2s_in_last_four_days, *remaining_l2_formatted_data]
+                        courses_l2_formatted_data.append(single_l2)
+                    remaining_l2s_formatted_data, rem_trending_l2_ids = await fetchL2Details(pool, wlc, remaining_l2_limit, escape_l2_ids=list(remaining_trending_l2_ids))
+                    trending_l2s_formatted_data = [*trending_l2s_in_last_seven_days, *courses_l2_formatted_data, *remaining_l2s_formatted_data]
                     db_keys_data['trending_l2s'] = escape.json_encode(trending_l2s_formatted_data)
 
                     ######################################################################
