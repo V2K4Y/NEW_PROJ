@@ -119,6 +119,9 @@
 {% block body %}
     <div class="justify-content-center" id="template_2_non_customizable_iframe2" ng-controller="SingleCtrl" ng-init="load()">
         <iframe id="iframe_template2_preview" width="100%"></iframe>
+        {% if r_data.get('client_media_location') %}
+        <span id="client_media_location" style="display: none;">{{r_data['client_media_location']}}</span>
+        {%end%}
     </div>
     <script src="{{ static_url('js/homepage_template_2_iframe.js') }}" defer></script>
     <script>
@@ -151,21 +154,44 @@
         function adjustIframeHeight() {
             let iframe = document.getElementById('iframe_template2_preview');
             iframe.style.height = iframe.contentWindow.document.body.scrollHeight + "px";
+            iframe.style.minHeight = 60 + "vh";
         }
 
         function getJsonData() {
             return new Promise(function (resolve, reject) {
-                let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
-                $.get(url, function(resp) {
-                    if (resp.status) {
-                        resolve(resp.result.data)
-                    } else {
+                let page_address = window.location.href;
+                let customize_page_url = page_address.split(`${window.location.host}`)[1];
+                if (customize_page_url !== "/") {
+                    let url = `${$('#client_media_location').text()}/${customize_page_url}.json`;
+                    $.get(url, function(resp) {
+                        resolve(resp)
+                    }).fail(function() {
+                        let url = `${$('#client_media_location').text()}/${customize_page_url}.html`;
+                        $.get(url, function(resp) {
+                            let iframe = document.getElementById('iframe_template2_preview');
+                            // Here we are adding this extra div because loader is get removed on the presence of this div.
+                            iframe.srcdoc = resp + `<div id="iframe_data_loaded"></div>`;
+                            resolve(1);
+                        }).fail(function() {
+                            reject(0)
+                            console.log("Something went wrong");
+                        });
                         reject(0)
-                    }
-                }).fail(function() {
-                    reject(0)
-                    console.log("Something went wrong");
-                });
+                        console.log("Something went wrong");
+                    });
+                } else {
+                    let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
+                    $.get(url, function(resp) {
+                        if (resp.status) {
+                            resolve(resp.result.data)
+                        } else {
+                            reject(0)
+                        }
+                    }).fail(function() {
+                        reject(0)
+                        console.log("Something went wrong");
+                    });
+                }
             });
         }
 

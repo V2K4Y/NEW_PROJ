@@ -499,32 +499,32 @@ class CustomizeExtraPages(BaseHandler):
             'about_us': {
                 'official_rurl': "/about_us",       # Official relative URL
                 'meta_key': 'url_about_us',
-                'html_file': 'about_us.html'
+                'html_file': 'about_us.json'
             },
             'contact_us': {
                 'official_rurl': "/contact_us",     # Official relative URL
                 'meta_key': 'url_contact_us',
-                'html_file': 'contact_us.html'
+                'html_file': 'contact_us.json'
             },
             'privacy_policy': {
                 'official_rurl': "/privacy_policy",       # Official relative URL
                 'meta_key': 'url_privacy_policy',
-                'html_file': 'privacy_policy.html'
+                'html_file': 'privacy_policy.json'
             },
             'terms_and_conditions': {
                 'official_rurl': "/terms_and_conditions",     # Official relative URL
                 'meta_key': 'url_terms_and_conditions',
-                'html_file': 'terms_and_conditions.html'
+                'html_file': 'terms_and_conditions.json'
             },
             'disclaimer': {
                 'official_rurl': "/disclaimer",     # Official relative URL
                 'meta_key': 'url_disclaimer',
-                'html_file': 'disclaimer.html'
+                'html_file': 'disclaimer.json'
             },
             'refund_policy': {
                 'official_rurl': "/refund_policy",     # Official relative URL
                 'meta_key': 'url_refund_policy',
-                'html_file': 'refund_policy.html'
+                'html_file': 'refund_policy.json'
             }
         }
 
