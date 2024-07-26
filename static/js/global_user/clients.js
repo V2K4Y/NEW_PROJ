@@ -743,6 +743,7 @@ function enableTPlus2(client_name, client_id, payment_method_label, currency_sym
                         <div class="row mb-2" id="cap_value">
                             <div class="col-md-5" style="margin: auto 0;">
                                 <strong>Enter Cap Limit Value</strong>
+                                <span class="small text-muted">(Based on the total transactions in the client portal)<span>
                             </div>
                             <div class="col-md-7">
                                 <input class="form-control" id="ask_cap_limit" type="number">
