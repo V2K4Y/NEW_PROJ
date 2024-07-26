@@ -10614,6 +10614,12 @@ class BusinessToolKit(BaseHandler):
         return self.render('wl_admin/business_tool_kit.html',  rdata=self.eg_hosttable_meta)
 
 
+class WebinarToolkit(BaseHandler):
+    @userAccessByRole
+    def get(self):
+        return self.render('wl_admin/webinar_toolkit.html',  rdata=self.eg_hosttable_meta)
+
+
 class SingleTestReport(BaseHandler):
     @userAccessByRole
     async def get(self):
