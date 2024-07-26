@@ -2354,8 +2354,12 @@
                                                     eg_gjs_card_count[i].innerHTML = product_data[i][1];
                                                 }
                                                 let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
+                                                let default_name = ['User', 'Exam', 'Live Class Course', 'Video Course', 'E-Book Course', 'Test'];
                                                 for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
-                                                    eg_gjs_product_name[i].innerHTML = product_data[i][1] === "1" ? eg_gjs_product_name[i].innerHTML: eg_gjs_product_name[i].innerHTML === 'Live Class' ? `${eg_gjs_product_name[i].innerHTML}es` : `${eg_gjs_product_name[i].innerHTML}s`;
+                                                    let current_name = eg_gjs_product_name[i].innerHTML;
+                                                    if (default_name.includes(current_name) && product_data[i][1] !== "1") {
+                                                        eg_gjs_product_name[i].innerHTML = `${current_name}s`;
+                                                    }
                                                 }
                                                 // Removing exams tab if count is 1
                                                 if (data.exams_covered <= 1) {
