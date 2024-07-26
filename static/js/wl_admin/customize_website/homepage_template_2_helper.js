@@ -162,6 +162,9 @@ function enableAutoAPICallsLoader() {
             });
         return response;
     };
+    if (window.eg_dynamic_page_loader_counter === 0) {
+        document.getElementById("ajax_loading_base").style.display = "none";
+    }
 }
 
 window.addEventListener('message', function(event) {

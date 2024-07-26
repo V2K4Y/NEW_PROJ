@@ -19,41 +19,235 @@ function init() {
         }
     }).fail(function () {
         generateAlert(false, "Server side error");
+    });
+    $('[data-toggle="tooltip"]').tooltip();
+}
+// Implement graperjs editor
+const grapejsEditorContainers = document.querySelectorAll('.grapejs_editor');
+let gJeditor;
+grapejsEditorContainers.forEach(container => {
+    const editorId = container.id;
+    gJeditor = grapesjs.init({
+        // Indicate where to init the editor. You can also pass an HTMLElement
+        container: `#${editorId}`,
+        // Get the content for the canvas directly from the element
+        // As an alternative we could use: `components: '<h1>Hello World Component!</h1>'`,
+        fromElement: true,
+        // Size of the editor
+        height: '100vh',
+        width: 'auto',
+        // Disable the storage manager for the moment
+        storageManager: false,
+        styleManager: {
+            // These styles appendTo: '#style-manager-container'.
+            sectors: [
+                {
+                    name: 'Dimension',
+                    open: false,
+                    buildProps: ['width', 'height', 'margin']
+                },
+                {
+                    name: 'Typography',
+                    open: false,
+                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background']
+                },
+                {
+                    name: 'Decorations',
+                    open: false,
+                    buildProps: ['background-color', 'border-radius', 'border', 'opacity'],
+                },
+                {
+                    name: 'Flex',
+                    open: false,
+                    buildProps: ['display', 'flex-direction', 'justify-content', 'align-items', 'flex-grow'],
+                }
+            ]
+        },
+        plugins: ["gjs-blocks-basic", "grapesjs-custom-code"],
+        pluginsOpts: {
+            "gjs-blocks-basic": {
+                category: 'Basic Components',
+            },
+            "grapesjs-custom-code": {
+                category: 'Basic Components',
+            }
+        }
+    });
+    // Scrooling functionality
+    window.setInterval(() => {
+        let wrapper_children = document.querySelector(`#${editorId} iframe`).contentWindow.document.querySelectorAll('[data-gjs-type=wrapper]');
+        // Iterate through each descendant element and get its height
+        let total_content_height = 0;
+        wrapper_children.forEach((element, index) => {
+            let height = element.offsetHeight; // Get the height of the descendant element
+            total_content_height += height;
+        });
+        document.querySelector(`#${editorId} iframe`).style.minHeight = total_content_height + 'px';
+        document.querySelector(`#${editorId} .gjs-editor`).style.minHeight = total_content_height + 'px';
+        // Adding more 105px to make inner page non-scrollable
+        document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#template_btn_grp').height() + $('.radio_btn_container').height() + 105 + 'px';
+    }, 1000);
+    container.grapesEditor = gJeditor;
+    gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
+    gJeditor.Panels.addButton('options', {
+        id: 'delete_button',
+        className: 'fa fa-trash',
+        command: function(gJeditor) {
+            removeEditorComponents(gJeditor);
+        },
+        attributes: {
+            'data-tooltip-pos': 'bottom',
+            'data-tooltip': 'Remove All Components'
+        },
+        active: false
+    });
+    // Add undo/redo buttons
+    gJeditor.Panels.addButton("options", [
+        {
+            id: "undo_button",
+            className: "fa fa-undo icon-undo",
+            command: function (editor, sender) {
+                editor.UndoManager.undo(1);
+                sender.set("active", 0);
+            },
+            attributes: {
+                'data-tooltip-pos': 'bottom',
+                'data-tooltip': 'Undo'
+            },
+        },
+        {
+            id: "redo_button",
+            className: "fa fa-repeat icon-redo",
+            command: function (editor, sender) {
+                editor.UndoManager.redo(1);
+                sender.set("active", 0);
+            },
+            attributes: {
+                'data-tooltip-pos': 'bottom',
+                'data-tooltip': 'Redo'
+            },
+        },
+    ]);
+
+    // Event listener for showing save button on updating components.
+    gJeditor.on('component:update', (model) => {
+        showHideSaveButton(true);
+    });
+    // Event for copy components
+    gJeditor.on('component:clone', (model) => {
+        showHideSaveButton(true);
     })
-    initializeTrumbowyg();
+    // Event listener for showing save button on dragging the components onto the canvas.
+    gJeditor.on('block:drag:stop', () => {
+        showHideSaveButton(true);
+    });
+});
+
+function removeEditorComponents(gJeditor) {
+    showHideSaveButton(true);
+    gJeditor.selectRemove(gJeditor.getSelected());
+    gJeditor.setComponents([]);
 }
 
+function showHideSaveButton(show) {
+    // Show - Hide save button
+    $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
+    if (show) {
+        $('input[name="customization_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
+    } else {
+        $('input[name="customization_template_id"]:not(:checked)').parent().removeAttr('disabled').tooltip('disable');
+    }
+}
 
-function submitForm(click_object, page_type) {
-    let card_handle = $(click_object).parents('.card');
-    let value_textarea = card_handle.find('textarea.trumbowyg-textarea').val().trim();
+function toggleTemplate(event, templateId) {
+    showHideSaveButton(false);
+    // Remove active class from all tabs
+    let tabs = document.getElementsByClassName("customizations_tab");
+    for (let i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove("active");
+    }
+
+    // Remove active class from all tab contents
+    let contents = document.getElementsByClassName("tab_content");
+    for (let i = 0; i < contents.length; i++) {
+        contents[i].classList.remove("active");
+    }
+    let current_element = event.currentTarget;
+    // Show the corresponding tab content
+    let content = document.getElementById(templateId);
+    content.classList.add("active");
+    setTimeout(() => {
+        current_element.classList.add("active")
+    });
+}
+
+function toggleInputFields(type, card_id) {
+    const html_input = document.getElementById(card_id).querySelector('.html_input');
+    const url_input = document.getElementById(card_id).querySelector('.url_input');
+    if (type === 'html') {
+        html_input.classList.remove('hidden');
+        url_input.classList.add('hidden');
+    } else if (type === 'url') {
+        html_input.classList.add('hidden');
+        url_input.classList.remove('hidden');
+        let url_input_element = url_input.getElementsByTagName('input')[0];
+        url_input_element.focus();
+        // Add an event listener for the change event
+        url_input_element.addEventListener('input', function() {
+            showHideSaveButton(true);
+        });
+    }
+}
+
+// Set the first tab as active by default
+document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("template_1_btn").classList.add("active");
+    document.getElementById("card_contact_us").classList.add("active");
+    document.getElementById('template_1_btn').querySelector('input').checked = true;
+});
+
+function submitForm() {
+    let object_id = $('#template_btn_grp .btn.active').data().toggle;
+    let page_type = object_id.substring(5);
+    let card_handle = $(`#${object_id}`);
+    let grapejs_editor_data_html = card_handle.find('.grapejs_editor')[0].grapesEditor.getComponents();
+    let grapejs_editor_data_css = card_handle.find('.grapejs_editor')[0].grapesEditor.getCss();
+    // Remove double quotes from the CSS string
+    grapejs_editor_data_css = grapejs_editor_data_css.replace(/"/g, "");
+    let data = {
+        comps: grapejs_editor_data_html,
+        style: grapejs_editor_data_css
+    }
+    data = JSON.stringify(data);
     let value_radio_button = card_handle.find('input[type="radio"]:checked').val();
     if (!value_radio_button) {
-        alert(`Please select radio button value HTML/URL for ${page_type}!`)
+        alert(`Please select radio button value for ${page_type}!`)
         return;
     }
-    if (!value_textarea) {
+    let input_text_value = card_handle.find('input[type="text"]').val();
+    if (data === '' && input_text_value === '') {
         alert(`No ${value_radio_button} data provided for ${page_type}!`);
         return;
     }
-
     if (value_radio_button === 'url') {
-        value_textarea = value_textarea.replace(/<[^>]*>/g, '');
-        if (!isURLValid(value_textarea)) {
+        input_text_value = input_text_value.replace(/<[^>]*>/g, '');
+        if (!isURLValid(input_text_value)) {
             alert(`Invalid URL for ${page_type}!`);
             return;
         }
+        data = input_text_value;
     }
 
     let url = "/wl_admin/customize_website/customize_extra_pages"
     let request_ds = {
         'page_type': page_type,
-        'page_data': value_textarea,
+        'page_data': data,
         'radio_button_value': value_radio_button
     }
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             generateAlert(true, "Updated successfully")
+            showHideSaveButton(false);
         } else {
             generateAlert(false, resp.msg);
         }
@@ -64,15 +258,6 @@ function submitForm(click_object, page_type) {
 
 
 /********************* UTILITY FUNCTIONS *************************/
-
-function initializeTrumbowyg() {
-    let trumbowyg_custom_options = {
-        'enable_fullscreen_option': true,
-        'fontsize': true,
-        'viewHTML': true
-    };
-    init_trumbowyg([`textarea`], trumbowyg_custom_options);
-}
 
 function updateCardData(api_response, card_id, page_type) {
     /*
@@ -87,17 +272,24 @@ function updateCardData(api_response, card_id, page_type) {
             2. If the first one fails, then we match the presence of URL as well as hostname. This is for cases when an old URL might exist in absolute form and full relative match will fail.
         */
         if (data_handle['current_url'] == data_handle['official_rurl'] || (data_handle['current_url'].includes(data_handle['official_rurl']) && getHostFromURL(data_handle['current_url']) == location.hostname)) {
-            $.get(data_handle['official_rurl'], function (resp) {
-                let html = $.parseHTML(resp);
-                let custom_html_url = $(html).find('iframe').attr('src');
-                $.get(custom_html_url, function (res) {
-                    $(`#${card_id} textarea`).trumbowyg('html', res);
+            let media_location_id = parseInt($('#client_id').text()) + 251994;
+            let url = `/static/media/wl_client/${media_location_id}/custom_html_pages/${data_handle['current_url']}.json`;
+            $.get(url, function(resp) {
+                $(`#${card_id}`).find('.grapejs_editor')[0].grapesEditor.setComponents(resp.comps);
+                $(`#${card_id}`).find('.grapejs_editor')[0].grapesEditor.setStyle(resp.style);
+            }).fail(function() {
+                let url = `/static/media/wl_client/${media_location_id}/custom_html_pages/${data_handle['current_url']}.html`;
+                $.get(url, function(resp) {
+                    $(`#${card_id}`).find('.grapejs_editor')[0].grapesEditor.setComponents(resp);
+                }).fail(function() {
+                    console.log("Something went wrong");
                 });
-                $(`#${card_id} input[type="radio"][value="html"]`).prop("checked",true);
+                console.log("Something went wrong");
             });
+            $(`#${card_id} input[type="radio"][value="html"]`).prop("checked",true).click();
         } else {
-            $(`#${card_id} textarea`).trumbowyg('html', data_handle['current_url']);
-            $(`#${card_id} input[type="radio"][value="url"]`).prop("checked",true);
+            $(`#${card_id} input[type="radio"][value="url"]`).prop("checked",true).click();
+            $(`#${card_id} .url_input input`).val(data_handle['current_url']).click();
         }
     }
 }

@@ -4,6 +4,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
+<link rel="stylesheet" href="/static/node_modules/grapejs/grapejs-min.css">
+<script src="/static/node_modules/grapejs/grapejs.js"></script>
+<script src="/static/node_modules/grapejs/grapejs-basic-blocks.js"></script>
+<script src="https://unpkg.com/grapesjs-custom-code@1.0.2/dist/index.js"></script>
 <style>
 .egAlertTop {
     position: fixed;
@@ -12,221 +16,311 @@
     left: 50%;
     transform: translateX(-50%);
 }
+.tab_content {
+    display: none;
+    padding-top: 10px;
+    border-top: none;
+}
+.form-group {
+    margin-bottom: 0px;
+}
+.url_input {
+    padding: 0px 12px 12px 12px;
+}
+.tab_content.active {
+    display: block;
+}
+.hidden {
+    display: none;
+}
+.form-check-input {
+    cursor: pointer;
+}
+.form-check-label {
+    cursor: pointer;
+}
+</style>
+<style>
+    /* Custom CSS */
+    .gjs-pn-buttons .fa-code {
+        display: none;
+    }
+    .gjs-pn-buttons .fa-square-o {
+        display: none;
+    }
+    .gjs-pn-buttons .fa-bars {
+        display: none;
+    }
+    .gjs-pn-panels .gjs-devices-c {
+        display: none;
+    }
+    .gjs-block-label {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+    .eg_gjs_label_icon {
+        font-size: 20px !important;
+        margin: 4px;
+    }
+    .gjs-clm-header-status {
+        /* Hide hover, click events from style manager */
+        display: none;
+    }
+    .gjs-clm-header-label {
+        /* Hide Classes show in style manager */
+        display: none;
+    }
+    #gjs-clm-tags-field {
+        /* Hide box for adding classs name */
+        display: none !important;
+    }
+    .gjs-sm-property__background {
+        /* Hide background propery for adding background image */
+        display: none;
+    }
+    .gjs-rte-toolbar-ui [title= "Wrap for style"] {
+        /* Hide text wrap style */
+        display: none;
+    }
+    .gjs-pn-buttons {
+        justify-content: end;
+    }
+    .gjs-block__media {
+        margin-bottom: 0px;
+    }
+    .gjs-block__media svg {
+        width: 25px;
+    }
+    .gjs-block-label {
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+    .gjs-block {
+        justify-content: center;
+    }
 </style>
 {% end %}
 
 {% block main %}
 
+<div id="template_btn_grp" class="btn-group btn-group-toggle mb-1 w-100 d-flex justify-content-center" data-toggle="buttons">
+    <span class="d-none" id="client_id">{{rdata['id']}}</span>
+    <button data-toggle="card_contact_us" id="template_1_btn" class="btn btn-primary customizations_tab" style="padding:10px; border-right: 1px solid white; border-top-left-radius: 5px; border-bottom-left-radius: 5px;" data-placement="left" onclick="toggleTemplate(event, 'card_contact_us')" data-original-title="You have unsaved changes in previous template, please save first.">
+        <input name="customization_template_id" type="radio" value="1">
+        Contact Us
+    </button>
+    <button data-toggle="card_about_us" id="template_2_btn" class="btn btn-primary customizations_tab" onclick="toggleTemplate(event, 'card_about_us')" style="padding:10px; border-right: 1px solid white; border-left: 1px solid white;" data-placement="right" data-original-title="You have unsaved changes in previous template, please save first.">
+        <input name="customization_template_id" type="radio" value="2">
+        About Us
+    </button>
+    <button data-toggle="card_privacy_policy" id="template_3_btn" class="btn btn-primary customizations_tab"  onclick="toggleTemplate(event, 'card_privacy_policy')" style="padding:10px; border-right: 1px solid white; border-left: 1px solid white;" data-placement="right" data-original-title="You have unsaved changes in previous template, please save first.">
+        <input name="customization_template_id" type="radio" value="3">
+        Privacy Policy
+    </button>
+    <button data-toggle="card_terms_and_conditions" id="template_4_btn" class="btn btn-primary customizations_tab" style="padding:10px; border-right: 1px solid white; border-left: 1px solid white;" onclick="toggleTemplate(event, 'card_terms_and_conditions')" data-placement="left" data-original-title="You have unsaved changes in previous template, please save first.">
+        <input name="customization_template_id" type="radio" value="4">
+        Terms And Conditions
+    </button>
+    <button data-toggle="card_disclaimer" id="template_5_btn" class="btn btn-primary customizations_tab" onclick="toggleTemplate(event, 'card_disclaimer')" style="padding:10px; border-right: 1px solid white; border-left: 1px solid white;" data-placement="right" data-original-title="You have unsaved changes in previous template, please save first.">
+        <input name="customization_template_id" type="radio" value="5">
+        Disclaimer
+    </button>
+    <button data-toggle="card_refund_policy" id="template_6_btn" class="btn btn-primary customizations_tab"  onclick="toggleTemplate(event, 'card_refund_policy')" style="padding:10px; border-left: 1px solid white;" data-placement="right" data-original-title="You have unsaved changes in previous template, please save first.">
+        <input name="customization_template_id" type="radio" value="6">
+        Refund Policy
+    </button>
+</div>
 <div class="row">
     <div class="col-12">
-        <div class="card" id="card_contact_us">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Customize Contact Us Page</b>
-            </div>
-            <div class="card-body">
-                <form>
-                    <div class="form-group row">
-                        <div class="col-md-12">
-                            <div>
-                                <div class="form-check form-check-inline mb-2">
-                                    <input class="form-check-input" type="radio" name="radio_contact_us" value="html">
-                                    <label class="form-check-label">HTML</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="radio_contact_us" value="url">
-                                    <label class="form-check-label">URL</label>
-                                </div>
+        <div class="tab_content" id="card_contact_us">
+            <form>
+                <div class="form-group">
+                    <div>
+                        <div class="text-center radio_btn_container">
+                            <div class="form-check form-check-inline mb-2">
+                                <input class="form-check-input" type="radio" name="radio_contact_us" id="radio_contact_us" value="html" onclick="toggleInputFields('html', 'card_contact_us')">
+                                <label class="form-check-label" for="radio_contact_us" title="Create with Live Editor">Create with Live Editor</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Utilize advanced live editor to design your page"></i>
                             </div>
-                            <textarea style="width: 100%; height: 400px; resize:none;"></textarea>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="radio_contact_us" id="radio_contact_us_url" value="url" onclick="toggleInputFields('url', 'card_contact_us')">
+                                <label class="form-check-label" for="radio_contact_us_url" title="Connect with External URL">Connect to External URL</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Use an external URL for your page. When user will click on your page link, this external URL will be opened in new tab."></i>
+                            </div>
+                        </div>
+                        <div class="html_input">
+                            <div class="grapejs_editor" id="gjs1"></div>
+                        </div>
+                        <div class="url_input hidden">
+                            <input class="w-100" placeholder="Paste your URL here" type="text" id="contact_us_absolute_url">
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitForm(this, 'contact_us')">
-                    <i class="fa fa-dot-circle-o"></i> Submit
-                </button>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="row">
     <div class="col-12">
-        <div class="card" id="card_about_us">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Customize About Us Page</b>
-            </div>
-            <div class="card-body">
-                <form>
-                    <div class="form-group row">
-                        <div class="col-md-12">
-                            <div>
-                                <div class="form-check form-check-inline mb-2">
-                                    <input class="form-check-input" type="radio" name="radio_about_us" value="html">
-                                    <label class="form-check-label">HTML</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="radio_about_us" value="url">
-                                    <label class="form-check-label">URL</label>
-                                </div>
+        <div class="tab_content" id="card_about_us">
+            <form>
+                <div class="form-group">
+                    <div>
+                        <div class="text-center radio_btn_container">
+                            <div class="form-check form-check-inline mb-2">
+                                <input class="form-check-input" type="radio" name="radio_about_us" id="radio_about_us_html" value="html" onclick="toggleInputFields('html', 'card_about_us')">
+                                <label class="form-check-label" for="radio_about_us_html">Create with Live Editor</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Utilize advanced live editor to design your page"></i>
                             </div>
-                            <textarea style="width: 100%; height: 400px; resize:none;"></textarea>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="radio_about_us" id="radio_about_us_url" value="url" onclick="toggleInputFields('url', 'card_about_us')">
+                                <label class="form-check-label" for="radio_about_us_url" title="Connect with External URL">Connect to External URL</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Use an external URL for your page. When user will click on your page link, this external URL will be opened in new tab."></i>
+                            </div>
+                        </div>
+                        <div class="html_input">
+                            <div class="grapejs_editor" id="gjs2"></div>
+                        </div>
+                        <div class="url_input hidden">
+                            <input class="w-100" placeholder="Paste your URL here" type="text" id="contact_us_absolute_url">
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitForm(this, 'about_us')">
-                    <i class="fa fa-dot-circle-o"></i> Submit
-                </button>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="row">
     <div class="col-12">
-        <div class="card" id="card_privacy_policy">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Customize Privacy Policy Page</b>
-            </div>
-            <div class="card-body">
-                <form>
-                    <div class="form-group row">
-                        <div class="col-md-12">
-                            <div>
-                                <div class="form-check form-check-inline mb-2">
-                                    <input class="form-check-input" type="radio" name="radio_privacy_policy" value="html">
-                                    <label class="form-check-label">HTML</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="radio_privacy_policy" value="url">
-                                    <label class="form-check-label">URL</label>
-                                </div>
+        <div class="tab_content" id="card_privacy_policy">
+            <form>
+                <div class="form-group">
+                    <div>
+                        <div class="text-center radio_btn_container">
+                            <div class="form-check form-check-inline mb-2">
+                                <input class="form-check-input" type="radio" name="radio_privacy_policy" value="html" onclick="toggleInputFields('html', 'card_privacy_policy')">
+                                <label class="form-check-label" title="Create with Live Editor">Create with Live Editor</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Utilize advanced live editor to design your page"></i>
                             </div>
-                            <textarea style="width: 100%; height: 400px; resize:none;"></textarea>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="radio_privacy_policy" value="url" onclick="toggleInputFields('url', 'card_privacy_policy')">
+                                <label class="form-check-label" title="Connect with External URL">Connect to External URL</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Use an external URL for your page. When user will click on your page link, this external URL will be opened in new tab."></i>
+                            </div>
+                        </div>
+                        <div class="html_input">
+                            <div class="grapejs_editor" id="gjs3"></div>
+                        </div>
+                        <div class="url_input hidden">
+                            <input class="w-100" placeholder="Paste your URL here" type="text" id="contact_us_absolute_url">
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitForm(this, 'privacy_policy')">
-                    <i class="fa fa-dot-circle-o"></i> Submit
-                </button>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="row">
     <div class="col-12">
-        <div class="card" id="card_terms_and_conditions">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Customize Terms And Conditions Page</b>
-            </div>
-            <div class="card-body">
-                <form>
-                    <div class="form-group row">
-                        <div class="col-md-12">
-                            <div>
-                                <div class="form-check form-check-inline mb-2">
-                                    <input class="form-check-input" type="radio" name="radio_terms_and_conditions" value="html">
-                                    <label class="form-check-label">HTML</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="radio_terms_and_conditions" value="url">
-                                    <label class="form-check-label">URL</label>
-                                </div>
+        <div class="tab_content" id="card_terms_and_conditions">
+            <form>
+                <div class="form-group">
+                    <div>
+                        <div class="text-center radio_btn_container">
+                            <div class="form-check form-check-inline mb-2">
+                                <input class="form-check-input" type="radio" name="radio_terms_and_conditions" value="html" onclick="toggleInputFields('html', 'card_terms_and_conditions')">
+                                <label class="form-check-label" title="Create with Live Editor">Create with Live Editor</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Utilize advanced live editor to design your page"></i>
                             </div>
-                            <textarea style="width: 100%; height: 400px; resize:none;"></textarea>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="radio_terms_and_conditions" value="url" onclick="toggleInputFields('url', 'card_terms_and_conditions')">
+                                <label class="form-check-label" title="Connect with External URL">Connect to External URL</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Use an external URL for your page. When user will click on your page link, this external URL will be opened in new tab."></i>
+                            </div>
+                        </div>
+                        <div class="html_input">
+                            <div class="grapejs_editor" id="gjs4"></div>
+                        </div>
+                        <div class="url_input hidden">
+                            <input class="w-100" placeholder="Paste your URL here" type="text" id="contact_us_absolute_url">
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitForm(this, 'terms_and_conditions')">
-                    <i class="fa fa-dot-circle-o"></i> Submit
-                </button>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="row">
     <div class="col-12">
-        <div class="card" id="card_disclaimer">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Disclaimer Page</b>
-            </div>
-            <div class="card-body">
-                <form>
-                    <div class="form-group row">
-                        <div class="col-md-12">
-                            <div>
-                                <div class="form-check form-check-inline mb-2">
-                                    <input class="form-check-input" type="radio" name="radio_disclaimer" value="html">
-                                    <label class="form-check-label">HTML</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="radio_disclaimer" value="url">
-                                    <label class="form-check-label">URL</label>
-                                </div>
+        <div class="tab_content" id="card_disclaimer">
+            <form>
+                <div class="form-group ">
+                    <div>
+                        <div class="text-center radio_btn_container">
+                            <div class="form-check form-check-inline mb-2">
+                                <input class="form-check-input" type="radio" name="radio_disclaimer" value="html" onclick="toggleInputFields('html', 'card_disclaimer')">
+                                <label class="form-check-label" title="Create with Live Editor">Create with Live Editor</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Utilize advanced live editor to design your page"></i>
                             </div>
-                            <textarea style="width: 100%; height: 400px; resize:none;"></textarea>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="radio_disclaimer" value="url" onclick="toggleInputFields('url', 'card_disclaimer')">
+                                <label class="form-check-label" title="Connect with External URL">Connect to External URL</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Use an external URL for your page. When user will click on your page link, this external URL will be opened in new tab."></i>
+                            </div>
+                        </div>
+                        <div class="html_input">
+                            <div class="grapejs_editor" id="gjs5"></div>
+                        </div>
+                        <div class="url_input hidden">
+                            <input class="w-100" placeholder="Paste your URL here" type="text" id="contact_us_absolute_url">
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitForm(this, 'disclaimer')">
-                    <i class="fa fa-dot-circle-o"></i> Submit
-                </button>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="row">
     <div class="col-12">
-        <div class="card" id="card_refund_policy">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Customize Refund Policy Page</b>
-            </div>
-            <div class="card-body">
-                <form>
-                    <div class="form-group row">
-                        <div class="col-md-12">
-                            <div>
-                                <div class="form-check form-check-inline mb-2">
-                                    <input class="form-check-input" type="radio" name="radio_refund_policy" value="html">
-                                    <label class="form-check-label">HTML</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="radio_refund_policy" value="url">
-                                    <label class="form-check-label">URL</label>
-                                </div>
+        <div class="tab_content" id="card_refund_policy">
+            <form>
+                <div class="form-group">
+                    <div>
+                        <div class="text-center radio_btn_container">
+                            <div class="form-check form-check-inline mb-2">
+                                <input class="form-check-input" type="radio" name="radio_refund_policy" value="html" onclick="toggleInputFields('html', 'card_refund_policy')">
+                                <label class="form-check-label" title="Create with Live Editor">Create with Live Editor</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Utilize advanced live editor to design your page"></i>
                             </div>
-                            <textarea style="width: 100%; height: 400px; resize:none;"></textarea>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="radio_refund_policy" value="url" onclick="toggleInputFields('url', 'card_refund_policy')">
+                                <label class="form-check-label" title="Connect with External URL">Connect to External URL</label>
+                                <i class="fa fa-info-circle text-primary mx-1" data-toggle="tooltip" data-placement="top" data-original-title="Use an external URL for your page. When user will click on your page link, this external URL will be opened in new tab."></i>
+                            </div>
+                        </div>
+                        <div class="html_input">
+                            <div class="grapejs_editor" id="gjs6"></div>
+                        </div>
+                        <div class="url_input hidden">
+                            <input class="w-100" placeholder="Paste your URL here" type="text" id="contact_us_absolute_url">
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitForm(this, 'refund_policy')">
-                    <i class="fa fa-dot-circle-o"></i> Submit
-                </button>
+                </div>
+            </form>
             </div>
         </div>
     </div>
 </div>
-
+<!-- Save Button for customization through new UI -->
+<button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; color: #fff; outline: none;" onclick="submitForm()">
+    <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
+    <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
+</button>
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-dismissible fade show" role="alert">

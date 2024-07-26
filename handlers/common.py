@@ -918,68 +918,56 @@ class Default404Handler(BaseHandler):
 
 class AboutUs(BaseHandler):
     def get(self):
-        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
-        # Therefore please make sure that any change in 1 place is reflected in both the locations.
-        template_path = "%s/about_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
-        if os.path.exists(template_path):
-            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "About Us")
-        else:
-            return self.settings['default_handler_class'].get(self)
+        client_media_location = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if self.isMobile():
+            return self.render('mobile/homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
+        else: 
+            return self.render('homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
 
 
 class ContactUs(BaseHandler):
     def get(self):
-        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
-        # Therefore please make sure that any change in 1 place is reflected in both the locations.
-        template_path = "%s/contact_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
-        if os.path.exists(template_path):
-            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Contact Us")
-        else:
-            return self.settings['default_handler_class'].get(self)
+        client_media_location = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if self.isMobile():
+            return self.render('mobile/homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
+        else: 
+            return self.render('homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
 
 
 class PrivacyPolicyPage(BaseHandler):
     def get(self):
-        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
-        # Therefore please make sure that any change in 1 place is reflected in both the locations.
-        template_path = "%s/privacy_policy.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
-        if os.path.exists(template_path):
-            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Privacy Policy")
-        else:
-            return self.settings['default_handler_class'].get(self)
+        client_media_location = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if self.isMobile():
+            return self.render('mobile/homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
+        else: 
+            return self.render('homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
 
 
 class TermsAndConditionsPage(BaseHandler):
     def get(self):
-        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
-        # Therefore please make sure that any change in 1 place is reflected in both the locations.
-        template_path = "%s/terms_and_conditions.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
-        if os.path.exists(template_path):
-            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Terms And Conditions")
-        else:
-            return self.settings['default_handler_class'].get(self)
+        client_media_location = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if self.isMobile():
+            return self.render('mobile/homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
+        else: 
+            return self.render('homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
 
 
 class DisclaimerPage(BaseHandler):
     def get(self):
-        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
-        # Therefore please make sure that any change in 1 place is reflected in both the locations.
-        template_path = "%s/disclaimer.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
-        if os.path.exists(template_path):
-            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Disclaimer")
-        else:
-            return self.settings['default_handler_class'].get(self)
+        client_media_location = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if self.isMobile():
+            return self.render('mobile/homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
+        else: 
+            return self.render('homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
 
 
 class RefundPolicyPage(BaseHandler):
     def get(self):
-        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
-        # Therefore please make sure that any change in 1 place is reflected in both the locations.
-        template_path = "%s/refund_policy.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
-        if os.path.exists(template_path):
-            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Refund Policy")
-        else:
-            return self.settings['default_handler_class'].get(self)
+        client_media_location = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if self.isMobile():
+            return self.render('mobile/homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
+        else: 
+            return self.render('homepage_template_2_iframe.html', r_data = {**self.eg_hosttable_meta, **{"client_media_location": client_media_location}})
 
 
 class ExamCalendar(BaseHandler):
