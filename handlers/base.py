@@ -116,6 +116,7 @@ USER_LEVEL_7 = {
         ('ExcelTemplates', {'get'}),
         ('MarketingTools', {'get'}),
         ('BusinessToolKit', {'get'}),
+        ('WebinarToolkit', {'get'}),
         ('PurchaseAddOn', {'get', 'post'})
     ], *list(USER_LEVEL_8['handlers.wl_admin'].items()),
        *[('ContentAllTest', {'get', 'post'})]]),    

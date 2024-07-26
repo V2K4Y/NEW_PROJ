@@ -205,6 +205,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/excel_templates", handlers.wl_admin.ExcelTemplates),
             (r"/wl_admin/marketing_tools", handlers.wl_admin.MarketingTools),
             (r"/wl_admin/business_tool_kit", handlers.wl_admin.BusinessToolKit),
+            (r"/wl_admin/webinar_toolkit", handlers.wl_admin.WebinarToolkit),
             (r"/wl_admin/purchase_add_on", handlers.wl_admin.PurchaseAddOn),
             (r"/wl_admin/single_test_result", handlers.wl_admin.SingleTestReport),
             (r"/wl_admin/certificate", handlers.wl_admin.GenerateCertificate),
