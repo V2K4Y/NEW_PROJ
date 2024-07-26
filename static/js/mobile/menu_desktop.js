@@ -64,7 +64,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 let OSName = "Unknown OS";
                 if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
                 if(OSName == "Android"){
-                    if(getCookie('hide_app_button')){
+                    if(getCookie('hide_app_button') || typeof Android !== "undefined"){
                         app_popup_displayed = true;
                         $('.mob_app_Div').hide();
                         $('.mob_ts_Phone_modal').css('top', '48%');
