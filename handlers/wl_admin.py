@@ -2760,8 +2760,13 @@ class TaxonomyCreateL5(BaseHandler):
             L4_id = int(L4_id)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_tests WHERE test_name = $1 AND section_id = $2;"
-                    count = await connection.fetchval(q, test_name, L4_id)
+                    q = '''
+                        SELECT COUNT(1) 
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                        WHERE ET.test_name = $1 AND ET.section_id = $2 AND ETM.origin_wl_id = $3;
+                        '''
+                    count = await connection.fetchval(q, test_name, L4_id, self.eg_hosttable_prefix)
                     self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % test_name)
                     if count > 0:
                         return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
