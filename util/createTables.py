@@ -1022,6 +1022,15 @@ Columns details:
                 rating: 1 to 5 in interger format,
                 feedback: string used to store user feedback
             }
+    • study_material          : Stores the data of study material attached to the live class. It stores the array of array.
+                                Sample DS:-
+                                    [
+                                        [
+                                            "dropbox_file_id",
+                                            "file_name_1",
+                                            "dropbox_path"
+                                        ],
+                                    ]
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -1051,6 +1060,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     multi_quality_data TEXT,
     live_stream_id TEXT,
     client_feedback TEXT,
+    study_material TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)

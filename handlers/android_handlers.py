@@ -1403,6 +1403,62 @@ class GenericHandler(BaseHandler):
                 }
             )
 
+        elif action == 'get_live_class_study_material_dropbox_file_url':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_id = int(self.get_body_argument('course_id'))
+            live_class_id = int(self.get_body_argument('live_class_id'))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.study_material, x2.l2_id, x2.l2_name
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT SLC.is_free IS TRUE AS is_free, SLC.study_material, L2.id AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        INNER JOIN eg_exams AS L2 ON L2.id = LCC.l2_id
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE LCC.origin_wl_id = $1 AND LCC.ID = $2 AND SLC.ID = $3
+                    ) AS x2;
+                    ''' % self.eg_hosttable_prefix
+                db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, live_class_id)
+                if db_row_dropbox_data is None:
+                    return self.write_api_response("", False, "Invalid live class id and course id")
+                else:
+                    # If user access level is greater than 7, check the video is free or not then check if the use has bought the course
+                    if not db_row_dropbox_data["is_free"] and self.access_level > 7:
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE live_class_course_id = $1 AND user_id = $2;
+                            ''' % (self.eg_hosttable_prefix)
+                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                        if not user_has_subscription:
+                            return self.write_api_response("", False, "Live class is not free and you don't have the subscription to view.")
+
+                study_material_data = escape.json_decode(db_row_dropbox_data['study_material'])
+                for file_data in study_material_data:
+                    if dropbox_file_id in file_data:
+                        dropbox_study_material_file_path = file_data[2]
+
+            # Get temporary share link for the live class
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            return self.write_api_response(
+                {
+                    "dropbox_temp_link" : dropbox_temp_link, 
+                    "l2_id" : db_row_dropbox_data["l2_id"], 
+                    "l2_name" : db_row_dropbox_data["l2_name"]
+                }
+            )
+
         elif action == 'get_ebook_course_selected_ebook_open_url':
             if not self.current_user:
                 return self.write_api_response("", False, "Please login or sign up to access this E-Book.")
@@ -1861,7 +1917,7 @@ class GenericHandler(BaseHandler):
                 course_description = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
 
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count, SLC.live_stream_id,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count, SLC.live_stream_id, SLC.study_material,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
@@ -1880,7 +1936,7 @@ class GenericHandler(BaseHandler):
                 else:
                     live_stream_url = None
                     is_schedule_active = course_scheduled_class['is_schedule_active']
-                scheduled_classes_in_course.append([course_scheduled_class["id"], course_scheduled_class["subject_id"], course_scheduled_class["lecture_name"], course_scheduled_class["zoom_meeting_id"], course_scheduled_class["zoom_meeting_password"], course_scheduled_class["meeting_scheduled_date"], course_scheduled_class["duration_minutes"], course_scheduled_class['dropbox_video_available'], course_scheduled_class['attendee_count'], is_schedule_active, live_stream_url])
+                scheduled_classes_in_course.append([course_scheduled_class["id"], course_scheduled_class["subject_id"], course_scheduled_class["lecture_name"], course_scheduled_class["zoom_meeting_id"], course_scheduled_class["zoom_meeting_password"], course_scheduled_class["meeting_scheduled_date"], course_scheduled_class["duration_minutes"], course_scheduled_class['dropbox_video_available'], course_scheduled_class['attendee_count'], is_schedule_active, live_stream_url, [[data[0], data[1]] for data in escape.json_decode(course_scheduled_class['study_material'])] if course_scheduled_class['study_material'] else None])
             response_ds = {
                 'course_description': course_description,
                 'scheduled_classes_in_course': scheduled_classes_in_course

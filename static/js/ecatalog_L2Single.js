@@ -826,18 +826,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 200);
 	}
 
-	$scope.openPdfViewer = function(html_pdf_view_btn, course_id, dropbox_file_id, check_free_Status, check_paid_status, video_id = null, is_download = false) {
-		// The function is used for showing E-Library and Video Courses(Study Material) PDF, if video_id = null then the function is used for E-library otherwise used for Video Courses.
+	$scope.openPdfViewer = function(html_pdf_view_btn, course_id, dropbox_file_id, check_free_Status, check_paid_status, video_id = null, is_download = false, live_class_id = null) {
+		// The function is used for showing Live Class Courses, E-Library and Video Courses(Study Material) PDF, if video_id = null and live_class_id = null then the function is used for E-library otherwise used for Video Courses (video_id !== null) or Live Class Courses (live_class_id !== null).
 		if (!check_free_Status && $scope.hide_price_container && !check_paid_status) {
 			return;
 		}
 		if (!check_paid_status && !check_free_Status && !$scope.hide_price_container) {
-			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&${video_id ? 'vdco_id' : 'ebco_id'}=${course_id}`;
+			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&${video_id ? 'vdco_id' : live_class_id ? 'lcco_id' : 'ebco_id'}=${course_id}`;
 			return;
 		}
 		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
 		if (!getCookie('eg_user')) {
-			$scope.showAlertMessage("Please login or sign up to access this PDF.", video_id ? "vdco_id=" + course_id : "ebco_id=" + course_id);
+			$scope.showAlertMessage("Please login or sign up to access this PDF.", video_id ? "vdco_id=" + course_id : live_class_id ? "lcco_id=" + course_id : "ebco_id=" + course_id);
 			return;
 		}
 		// Hide scroller
@@ -849,6 +849,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				action : 'get_study_material_dropbox_file_url',
 				course_id : course_id,
 				video_id: video_id,
+				dropbox_file_id : dropbox_file_id
+			}
+		} else if (live_class_id) {
+			req_parms = {
+				action : 'get_live_class_study_material_dropbox_file_url',
+				course_id : course_id,
+				live_class_id: live_class_id,
 				dropbox_file_id : dropbox_file_id
 			}
 		} else {
@@ -878,7 +885,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				let data = response.data;
 				if (data.status) {
 					$scope.package_loader_animation = false;
-					let pdf_view_url = video_id ? data.result.data.dropbox_temp_link : data.result.data;
+					let pdf_view_url = video_id || live_class_id ? data.result.data.dropbox_temp_link : data.result.data;
 					if (is_download === true) {
 						window.open(pdf_view_url, '_blank');
 					} else {

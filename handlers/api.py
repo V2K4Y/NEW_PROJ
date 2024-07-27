@@ -5267,7 +5267,8 @@ class PackageDetailsAjax(BaseHandler):
                                     SLC.dropbox_recorded_video_id IS NOT NULL,
                                     SLC.is_free IS NOT NULL,
                                     (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))),
-                                    SLC.live_stream_id
+                                    SLC.live_stream_id,
+                                    SLC.study_material
                                 ) ORDER BY SLC.meeting_scheduled_date DESC
                             ) AS scheduled_class_data
                         FROM eg_live_class_courses AS LCC
@@ -5281,8 +5282,9 @@ class PackageDetailsAjax(BaseHandler):
                     # The loop is to replace live_stream_id with live_stream_url
                     for scheduled_class_data_index in range(len(db_result_live_class_course_details['scheduled_class_data'])):
                         updated_scheduled_class_data  = list(db_result_live_class_course_details['scheduled_class_data'][scheduled_class_data_index ])
-                        if updated_scheduled_class_data[-1]:
-                            updated_scheduled_class_data[-1], updated_scheduled_class_data[-2] = getLiveStreamURLFromId(updated_scheduled_class_data[-1],updated_scheduled_class_data[1], self.eg_hosttable_meta['fqdn'], updated_scheduled_class_data[3])
+                        updated_scheduled_class_data[-1] = [[data[0], data[1]] for data in escape.json_decode(updated_scheduled_class_data[-1])] if updated_scheduled_class_data[-1] else None
+                        if updated_scheduled_class_data[-2]:
+                            updated_scheduled_class_data[-2], updated_scheduled_class_data[-3] = getLiveStreamURLFromId(updated_scheduled_class_data[-1],updated_scheduled_class_data[1], self.eg_hosttable_meta['fqdn'], updated_scheduled_class_data[3])
                         db_result_live_class_course_details['scheduled_class_data'][scheduled_class_data_index ] = updated_scheduled_class_data
                     live_class_course_purchased = False
                     if self.current_user:
