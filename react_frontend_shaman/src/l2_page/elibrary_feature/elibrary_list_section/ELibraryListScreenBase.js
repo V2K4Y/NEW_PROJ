@@ -181,15 +181,27 @@ export class ELibraryCard extends Component {
         // To get the url of e-book/video pdf.
         let opt_req_parameters = {};
         if (is_video_pdf) {
-            opt_req_parameters = {
-                data: {
-                    'action': 'get_study_material_dropbox_file_url',
-                    'course_id': this.props.course_api_response[0],
-                    'video_id': this.props.data[2],
-                    'dropbox_file_id': ebook_file_id
-                },
-                method: 'POST'
-            };
+            if (this.props.video_pdf === 'video_course_pdf') {
+                opt_req_parameters = {
+                    data: {
+                        'action': 'get_study_material_dropbox_file_url',
+                        'course_id': this.props.course_api_response[0],
+                        'video_id': this.props.data[2],
+                        'dropbox_file_id': ebook_file_id
+                    },
+                    method: 'POST'
+                };
+            } else {
+                opt_req_parameters = {
+                    data: {
+                        'action': 'get_live_class_study_material_dropbox_file_url',
+                        'course_id': this.props.course_api_response[0],
+                        'live_class_id': this.props.data[2],
+                        'dropbox_file_id': ebook_file_id
+                    },
+                    method: 'POST'
+                };
+            }
         } else {
             opt_req_parameters = {
                 data: {

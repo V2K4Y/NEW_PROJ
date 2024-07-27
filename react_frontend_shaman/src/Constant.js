@@ -615,3 +615,16 @@ export function getCourseOrExamKeyword(is_lower_case = false, is_plural = false,
     }
     return keyword;
 }
+
+export function convertMinutes(time_in_minutes) {
+    const hours = Math.floor(time_in_minutes / 60);
+    const minutes = Math.floor(time_in_minutes % 60);
+    let result = '';
+    if (hours > 0) {
+        result += `${hours} ${hours === 1 ? 'hr' : 'hrs'} `;
+    }
+    if (minutes > 0) {
+        result += `${minutes} ${minutes === 1 ? 'min' : 'mins'}`;
+    }
+    return result;
+}
