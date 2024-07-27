@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-import asyncpg, asyncio, requests
+import asyncpg, asyncio
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -46,12 +46,12 @@ async def main():
         for video_course in db_video_courses_data:
             check_image_exists = checkImageExist(video_course['course_logo_desktop'])
             if not check_image_exists:
-                corrupted_desktop_image_data.append(video_course['id'])
+                corrupted_desktop_image_data.append(video_course['course_logo_desktop'])
         async with connection.transaction():
             q = '''
                 UPDATE eg_video_courses
                 SET course_logo_desktop = NULL
-                WHERE ID = ANY($1::INT[]);
+                WHERE course_logo_desktop = ANY($1::INT[]);
                 '''
             await connection.execute(q, corrupted_desktop_image_data)
     print(">>> Corrupted Video Course Desktop image path has been deleted Successfully.")
