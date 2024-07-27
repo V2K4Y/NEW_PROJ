@@ -11705,8 +11705,8 @@ class Support(BaseHandler):
                 to_user_ids = [1955]
                 cc_user_ids = [1, 901, 4853998]
             elif department == 'Support':
-                to_user_ids = [4853998]
-                cc_user_ids = [1, 901]
+                to_user_ids = [4853998] # Bhanu Pratap Singh
+                cc_user_ids = [1, 901, 5164526] # Shashwat Vikram, Kshitij, Alisha Verma
             elif department == 'Content':
                 to_user_ids = [1436]
                 cc_user_ids = [1, 901, 4853998]
