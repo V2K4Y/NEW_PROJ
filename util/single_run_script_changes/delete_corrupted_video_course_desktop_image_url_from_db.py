@@ -51,7 +51,7 @@ async def main():
             q = '''
                 UPDATE eg_video_courses
                 SET course_logo_desktop = NULL
-                WHERE course_logo_desktop = ANY($1::INT[]);
+                WHERE course_logo_desktop = ANY($1::TEXT[]);
                 '''
             await connection.execute(q, corrupted_desktop_image_data)
     print(">>> Corrupted Video Course Desktop image path has been deleted Successfully.")
