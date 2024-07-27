@@ -23,7 +23,26 @@ async def moveExpiredAccountToFreePool(pool, account_email):
         async with connection.transaction():
             q = "UPDATE eg_zoom_accounts_pool SET is_account_paid = False WHERE account_email = $1;"
             await connection.execute(q, account_email)
-            print(">> Account %s moved to free pool due to plan expiry" % account_email)
+        '''
+        Send a mail notification to below mentioned team members when subcription expires for a Paid Zoom Account
+        1.  1       - Shashwat Vikram
+        2.  901     - Kshitij Srivastava
+        3.  4370791 - Shivam Singh
+        '''
+        q = '''
+            SELECT meta_value 
+            FROM eg_general_configurations_data 
+            WHERE meta_key = 'generic_mail_access_key';
+            '''
+        generic_mail_access_key = await connection.fetchval(q)
+        generic_mail_subject = 'Alert: Zoom Subscription Expired for %s' % account_email
+        generic_mail_body = '''
+                <p>You are receiving this email because the subscription for your paid Zoom account with the email %s has expired and it has been moved to free pools.</p>
+                <br>
+                <p>Please take the necessary actions.</p>
+            ''' % account_email
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 901])
+        print(">> Account %s moved to free pool due to plan expiry and mail has been sent to stakeholders" % account_email)
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
