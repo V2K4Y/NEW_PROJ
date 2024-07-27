@@ -2753,7 +2753,7 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
             updateEgServerOfDropboxUploadSuccess(dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, response.result.id);
         }).catch(function (error) {
             console.log(error);
-            alert("Error uploading file");
+            checkInternetConnectivity();
         });
     }
 
@@ -2840,7 +2840,7 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
                 updateProgressBarWidth(100);
                 uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path);
             }).catch(function (error) {
-                alert("Error uploading file");
+                checkInternetConnectivity();
             });
     } else {
         // File is bigger than 10 MB - use filesUploadSession API
@@ -2881,10 +2881,24 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
         task.then(function (response) {
             uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path);
         }).catch(function (error) {
-            alert("Error uploading file");
+            checkInternetConnectivity();
         });
     }
     return false;
+}
+
+function checkInternetConnectivity() {
+    $.ajax({
+        url: '/api/v2/mytests/profilecard',
+        type: 'GET',
+        success: function(data) {
+            alert("Error uploading file");
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            if (jqXHR.status === 0) alert('Internet Disconnected. Please check your connection and try again.');
+            else alert("Error uploading file");
+        }
+    });
 }
 
 function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedule_id, encoded_video_name, is_video_id_live_class_schedule_id = false, is_video_open_from_exist_video_course = false) {
