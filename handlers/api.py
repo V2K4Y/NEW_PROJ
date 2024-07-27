@@ -11087,10 +11087,18 @@ class GenericHandler(BaseHandler):
                 q = "SELECT user_name, date_created, user_email, user_phone, access_level FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
                 target_user_details = await connection.fetchrow(q, target_user_id)
 
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = "SELECT COUNT(1) FROM eg_%s_question_input_analytics WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    question_analtyics = await connection.fetchrow(q, target_user_id)
+                    if question_analtyics:
+                        return self.write_api_response("", False, "This user can't be deleted because question input anaytics table holds the data associated with this user.")
+
                 if sub_action == 'admin_request' and target_user_details and target_user_details['access_level'] != 9:
                     return self.write_api_response("", False, "Admin account can't be deleted")
                 
                 async with connection.transaction():
+                    q = "DELETE FROM eg_%s_question_input_analytics WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_test_session WHERE user_id = $1;" % self.eg_hosttable_prefix
                     await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_ranker WHERE user_id = $1;" % self.eg_hosttable_prefix
