@@ -48,6 +48,11 @@ function init() {
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
+    // Update the max-height of the Recent Update card to match the height of the Dashboards element, but apply this change only for web screens.
+    let viewportWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    if (viewportWidth > 768) {
+        Pace.on("done", updateNotificationHeight);
+    }
 }
 
 function getCookies() {
@@ -116,43 +121,43 @@ function updateHomepageElements(days) {
             $('#video_courses').find('.text-value').html(resp_data.video_courses_count.toLocaleString("en-IN"));                 // Single-card
             $('#video_courses').fadeTo(400,1);                                                                                   // Show video_courses card
         } else {
-            $('#video_courses').parent().remove();
+            $('#video_courses').remove();
         }
         if (features_cookie_value['ft_allow_live_classes'] && resp_data.live_class_courses_count > 0) {
             $('#live_class_courses').find('.text-value').html(resp_data.live_class_courses_count.toLocaleString("en-IN"));       // Single-card
             $('#live_class_courses').fadeTo(400,1);                                                                              // Show live_class_courses card
         } else {
-            $('#live_class_courses').parent().remove();
+            $('#live_class_courses').remove();
         }
         if (features_cookie_value['ft_allow_e_library'] && resp_data.ebook_courses_count > 0) {
             $('#e_library').find('.text-value').html(resp_data.ebook_courses_count.toLocaleString("en-IN"));                     // Single-card
             $('#e_library').fadeTo(400,1);                                                                                       // Show e_library card
         } else {
-            $('#e_library').parent().remove();
+            $('#e_library').remove();
         }
         if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_books_count > 0) {
             $('#total_books').find('.text-value').html(resp_data.total_books_count.toLocaleString("en-IN"));                     // Single-card
             $('#total_books').fadeTo(400,1);                                                                                     // Show total_books card
         } else {
-            $('#total_books').parent().remove();                                                                                          // Remove total_books card
+            $('#total_books').remove();                                                                                          // Remove total_books card
         }
         if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_pi_count > 0) {
             $('#total_pi').find('.text-value').html(resp_data.total_pi_count.toLocaleString("en-IN"));                           // Single-card
             $('#total_pi').fadeTo(400,1);                                                                                        // Show total_pi card
         } else {
-            $('#total_pi').parent().remove();                                                                                             // Remove total_pi card
+            $('#total_pi').remove();                                                                                             // Remove total_pi card
         }
         if (resp_data.sub_admin_count && resp_data.sub_admin_count > 0) {
             $('#sub_admin_count .text-value').html(`${resp_data.remaining_sub_admin_count > 0 ? resp_data.remaining_sub_admin_count : 0} / ${resp_data.sub_admin_count}`);     // Single-card
             $('#sub_admin_count').fadeTo(400,1);                                                                                 // Show sub admin count card
         } else {
-            $('#sub_admin_count').parent().remove();                                                                                      // Remove sub admin count card
+            $('#sub_admin_count').remove();                                                                                      // Remove sub admin count card
         }
         if (resp_data.ft_allow_affiliated_dashboard && resp_data.ft_allow_affiliated_dashboard > 0) {
             $('#affiliated_dashboard_count .text-value').html(`${resp_data.remaining_allotment > 0 ? resp_data.remaining_allotment : 0} / ${resp_data.ft_allow_affiliated_dashboard}`);     // Single-card
             $('#affiliated_dashboard_count').fadeTo(400,1);                                                                                 // Show affiliated dashboard count card
         } else {
-            $('#affiliated_dashboard_count').parent().remove();                                                                                      // Remove affiliated dashboard count card
+            $('#affiliated_dashboard_count').remove();                                                                                      // Remove affiliated dashboard count card
         }
     });
 }
@@ -1359,7 +1364,6 @@ function updateNotificationCard(response_data) {
     }
     if (!('content_announcement_list' in response_data)) {
         $('#tech_updates_btn').click();
-        $('#tech_svg').attr('fill', '#fffff');
     }
 
     $('.notifier').show();
@@ -1394,3 +1398,14 @@ function setRecentDownAlignment() {
 document.getElementsByClassName('dropdown-menu')[0].addEventListener('click', function(event) {
     event.stopPropagation();
 });
+
+function updateNotificationHeight(){
+    // This function adjusts the max-height of the "Recent Update" card based on the page height. 
+    // To account for the time it takes for the page layout to stabilize, we use setTimeout to delay the height adjustment, ensuring the card's height is set correctly after all elements are rendered.
+    setTimeout(function() {
+        let chatsElementHeight = document.getElementById('charts_and_dashboards').offsetHeight - 98;       // Reduce custom height for exclude header and margins
+        let techAnnouncemntsElement = document.getElementById('tech_announcements');
+        let announcementsElement = document.getElementById('announcements');
+        techAnnouncemntsElement.style.maxHeight = announcementsElement.style.maxHeight = chatsElementHeight + 'px';
+    }, 1000);
+}

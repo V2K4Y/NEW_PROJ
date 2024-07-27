@@ -35,31 +35,126 @@
     #pace_overlay {
         backdrop-filter: blur(50px);
     }
+    .lo_scrollbar_style::-webkit-scrollbar {
+        height: 7px;
+    }
+    /* Track */
+    .lo_scrollbar_style::-webkit-scrollbar-track {
+        background: #dadada;
+        border-radius: 10px;
+    }
+    /* Handle on hover */
+    .lo_scrollbar_style::-webkit-scrollbar-thumb:hover {
+        cursor: pointer;
+    }
+    /* Handle */
+    .lo_scrollbar_style::-webkit-scrollbar-thumb {
+        background: #575757;
+        border-radius: 10px;
+    }
+    #announcements, #tech_announcements {
+        overflow: hidden;
+        padding: 10px;
+        max-height: 600px;
+    }
 </style>
 {% end %}
 
 {% block main %}
-<!-- New Hoempage Notification -->
-<div class="alert alert-success mx-auto w-75" role="alert" id="homepage_message">
-    <div class="row">
-        <div class="col-lg-1 col-md-2 col-12 text-center my-auto">
-            <img src="/static/images/wl_admin/gift_icon.gif">
-        </div>
-        <div class="col-lg-8 col-md-10 col-12 mx-auto pr-0">
-            <div class="font-weight-bold font-lg">🎉 Big News! 🚀 Our Homepage Just Got a Makeover! ✨</div>
-            <div class="font-md">
-                Introducing our fresh, innovative design template for your homepage! 🖥️
-                <br>Now, you have the power to switch between the new and old homepage templates! Explore the new design or stick with the familiar - it's up to you!
-                <br>Dive in and experience the difference today! 🚀🌐
+<ul class="nav nav-tabs row lo_scrollbar_style pb-3 mx-1" style="flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; margin-bottom:10px;">
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mr-2 p-0 card text-white bg-primary" style="opacity: 0; cursor:pointer; min-height: 87%" onclick="(()=>{window.location.href = '/wl_admin/analytics/signups'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="nav-icon cui-user"></i>
             </div>
+            <div class="text-value" id="user_count"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Total Users</small>
         </div>
-        <div class="col-lg-3 col-12 text-center my-auto my-1 btn-text">
-            <button class="btn btn-success" onclick="(()=>{window.location.href = '/wl_admin/customize_website/customize_web_pages?action=render_customize_homepage'})()">Let's get started!</button>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="opacity: 0; cursor:pointer; min-height: 87%" onclick="(()=>{window.location.href = '/wl_admin/analytics/payment'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="fa fa-money"></i>
+            </div>
+            <div class="text-value" id="total_earnings"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Total Earnings</small>
         </div>
-    </div>
-</div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="live_class_courses" onclick="(()=>{window.location.href = '/wl_admin/live_classes'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="fa fa-street-view"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Live Class Courses</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="video_courses" onclick="(()=>{window.location.href = '/wl_admin/packages/video_course_packages'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="fa fa-play-circle"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Video Courses</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="e_library" onclick="(()=>{window.location.href = '/wl_admin/packages/e_library_packages'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="icon-book-open"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">E-Library</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" onclick="(()=>{window.location.href = '/wl_admin/content/all_test'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="cui-file"></i>
+            </div>
+            <div class="text-value" id="exam_count"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Test Papers</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="total_books" onclick="(()=>{window.location.href = '/wl_admin/analytics/book_details'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="fa fa-book" aria-hidden="true"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Total Books</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="total_pi" onclick="(()=>{window.location.href = '/wl_admin/packages/pi_packages'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="icon-people"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Personal Interviews</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 mx-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="sub_admin_count" onclick="(()=>{window.location.href = '/wl_admin/classroom_assist/edit_user?redirect=source'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="fa fa-shield"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Sub Admin Roles</small>
+        </div>
+    </li>
+    <li class="nav-item col-4 col-lg-3 col-xl-2 ml-2 p-0 card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="affiliated_dashboard_count" onclick="(()=>{window.location.href = '/wl_admin/coupons/discount_coupons?location=bottom'})()">
+        <div class="card-body">
+            <div class="h1 text-muted text-right mb-2">
+                <i class="fa cui-credit-card"></i>
+            </div>
+            <div class="text-value"></div>
+            <small class="text-muted text-uppercase font-weight-bold">Available Coupon Affiliates</small>
+        </div>
+    </li>
+</ul>
 <div class="row">
-    <div class="col-md-10 order-md-1 order-2">
+    <div class="col-md-9 order-md-1 order-2" id="charts_and_dashboards">
         <div class="row">
             <div class="col-sm-12 col-md-12">
                 <div class="card" id="user_graph">  
@@ -274,117 +369,32 @@
             </div>
         </div>
     </div>
-    <div class="col-md-2 order-md-2 order-1">
-        <div class="row justify-content-center">
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="opacity: 0; cursor:pointer; min-height: 87% min-height: 87%;" onclick="(()=>{window.location.href = '/wl_admin/analytics/signups'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="nav-icon cui-user"></i>
-                        </div>
-                        <div class="text-value" id="user_count"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Total Users</small>
+    <div class="col-md-3 order-md-2 order-1">
+        <div class="card">
+            <div class="card-header text-center">
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <strong>Recent Updates By EduGorilla</strong>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="opacity: 0; cursor:pointer; min-height: 87%" onclick="(()=>{window.location.href = '/wl_admin/analytics/payment'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="fa fa-money"></i>
-                        </div>
-                        <div class="text-value" id="total_earnings"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Total Earnings</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="live_class_courses" onclick="(()=>{window.location.href = '/wl_admin/live_classes'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="fa fa-street-view"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Live Class Courses</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="video_courses" onclick="(()=>{window.location.href = '/wl_admin/packages/video_course_packages'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="fa fa-play-circle"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Video Courses</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="e_library" onclick="(()=>{window.location.href = '/wl_admin/packages/e_library_packages'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="icon-book-open"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">E-Library</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" onclick="(()=>{window.location.href = '/wl_admin/content/all_test'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="cui-file"></i>
-                        </div>
-                        <div class="text-value" id="exam_count"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Test Papers</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="total_books" onclick="(()=>{window.location.href = '/wl_admin/analytics/book_details'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="fa fa-book" aria-hidden="true"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Total Books</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="total_pi" onclick="(()=>{window.location.href = '/wl_admin/packages/pi_packages'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="icon-people"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Personal Interviews</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="sub_admin_count" onclick="(()=>{window.location.href = '/wl_admin/classroom_assist/edit_user?redirect=source'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="fa fa-shield"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Sub Admin Roles</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 col-6">
-                <div class="card text-white bg-primary" style="display: none; cursor:pointer; min-height: 87%" id="affiliated_dashboard_count" onclick="(()=>{window.location.href = '/wl_admin/coupons/discount_coupons?location=bottom'})()">
-                    <div class="card-body">
-                        <div class="h1 text-muted text-right mb-2">
-                            <i class="fa cui-credit-card"></i>
-                        </div>
-                        <div class="text-value"></div>
-                        <small class="text-muted text-uppercase font-weight-bold">Available Coupon Affiliates</small>
-                    </div>
-                </div>
+            <div class="card-body p-0">
+                <ul class="nav nav-tabs pt-1" style="height: 40px;">
+                    <li class="nav-item" style="width: 50%; height:100%;">
+                        <a id="content_updates_btn" onclick="showCardData(event, 'announcements')" style="height: 100%; align-content: center; text-align: center;" class="nav-link nav_active pr-1 pl-1" href="#" data-total_accnouncements="" style="background-color: #f1f7f9">
+                            <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                            <span style="margin-left: 1%;">Content<small></small></span>
+                        </a>
+                    </li>
+                    <li class="nav-item pt-0" style="width: 50%; height:100%;">
+                        <a id="tech_updates_btn" onclick="showCardData(event, 'tech_announcements')" style="height: 100%; align-content: center; text-align: center;" class="nav-link  pr-1 pl-1" data-total_tech_announcements="" href="#" style="background-color: #f1f7f9">
+                            <svg id="tech_svg" style="height: 18px; width: 18px;" viewBox="0 0 48.00 48.00" xmlns="http://www.w3.org/2000/svg" fill="#73818f" stroke="#73818f" stroke-width="0.00048000000000000007"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="0.096"></g><g id="SVGRepo_iconCarrier"> <title>computer-setting</title> <g id="Layer_2" data-name="Layer 2"> <g id="invisible_box" data-name="invisible box"> <rect width="48" height="48" fill="none"></rect> </g> <g id="icons_Q2" data-name="icons Q2"> <g> <path d="M7,34H19a2,2,0,0,0,0-4H9V10H39V30H29a2,2,0,0,0,0,4H41a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H7A2,2,0,0,0,5,8V32A2,2,0,0,0,7,34Z"></path> <path d="M44,38H4a2,2,0,0,0,0,4H44a2,2,0,0,0,0-4Z"></path> <path d="M31.9,21.3A5.7,5.7,0,0,0,32,20a5.7,5.7,0,0,0-.1-1.3l-2.2-.5a4.2,4.2,0,0,0-.4-1l1.2-1.9a7.7,7.7,0,0,0-1.8-1.8l-1.9,1.2-1-.4-.5-2.2H22.7l-.5,2.2-1,.4-1.9-1.2a7.7,7.7,0,0,0-1.8,1.8l1.2,1.9a4.2,4.2,0,0,0-.4,1l-2.2.5A5.7,5.7,0,0,0,16,20a5.7,5.7,0,0,0,.1,1.3l2.2.5a4.2,4.2,0,0,0,.4,1l-1.2,1.9a7.7,7.7,0,0,0,1.8,1.8l1.9-1.2,1,.4.5,2.2h2.6l.5-2.2,1-.4,1.9,1.2a7.7,7.7,0,0,0,1.8-1.8l-1.2-1.9a4.2,4.2,0,0,0,.4-1ZM24,22a2,2,0,1,1,2-2A2,2,0,0,1,24,22Z"></path> </g> </g> </g> </g></svg>
+                            Tech<small></small>
+                        </a>
+                    </li>
+                </ul>
+                <div id="announcements" class="pt-2 pl-2 pr-2 pb-0" style="overflow-y: auto; scrollbar-width: thin;"></div>
+                <div id="tech_announcements" class="pt-2 pl-2 pr-2 pb-0" style="overflow-y: auto; scrollbar-width: thin; display: none;"></div>
             </div>
         </div>
     </div>
