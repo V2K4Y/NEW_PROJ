@@ -1853,17 +1853,28 @@ class Clients(GlobalUser_BaseHandler):
                                     client_course_logo.add(db_result_duplicated_courses['course_logo_mobile'])
                                     edugorilla_video_ids.update(db_result_duplicated_courses['video_ids'])
                             if client_video_course_ids:
+                                video_course_names = ""
+                                q = '''
+                                    SELECT ARRAY_AGG(DISTINCT VC.course_name)
+                                    FROM eg_%s_payment_temp_session AS EPTS
+                                    INNER JOIN eg_video_courses AS VC ON VC.ID = EPTS.video_course_id
+                                    WHERE EPTS.video_course_id = ANY($1::INT[]);
+                                    ''' % client_id
+                                recent_courses_purchased_by_user = await connection.fetchval(q, client_video_course_ids)
+                                if recent_courses_purchased_by_user:
+                                    for index, name in enumerate(recent_courses_purchased_by_user):
+                                        video_course_names += "%s. %s\n" % (index + 1, name)
                                 q = '''
                                     SELECT ARRAY_AGG(DISTINCT VC.course_name)
                                     FROM eg_%s_payment_transactions AS PT
                                     INNER JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
-                                    WHERE video_course_id = ANY($1::INT[]);
+                                    WHERE PT.video_course_id = ANY($1::INT[]);
                                     ''' % client_id
                                 courses_purchased_by_user = await connection.fetchval(q, client_video_course_ids)
                                 if courses_purchased_by_user:
-                                    video_course_names = ""
                                     for index, name in enumerate(courses_purchased_by_user):
                                         video_course_names += "%s. %s\n" % (index + 1, name)
+                                if video_course_names :
                                     return self.write_api_response("", False, "The following courses \n%s cannot be deleted because they have been purchased by users." % (video_course_names))
                                 # Delete video courses data from mapping
                                 q = '''
@@ -1952,17 +1963,28 @@ class Clients(GlobalUser_BaseHandler):
                                     client_course_logo.add(db_result_duplicated_courses['course_logo_mobile'])
                                     edugorilla_ebook_ids.update(db_result_duplicated_courses['ebook_ids'])
                             if client_e_library_ids:
+                                e_library_names = ""
+                                q = '''
+                                    SELECT ARRAY_AGG(DISTINCT EC.course_name)
+                                    FROM eg_%s_payment_temp_session AS EPTS
+                                    INNER JOIN eg_ebook_courses AS EC ON EC.ID = EPTS.ebook_course_id
+                                    WHERE EPTS.ebook_course_id = ANY($1::INT[]);
+                                    ''' % client_id
+                                recent_courses_purchased_by_user = await connection.fetchval(q, client_e_library_ids)
+                                if recent_courses_purchased_by_user:
+                                    for index, name in enumerate(recent_courses_purchased_by_user):
+                                        e_library_names += "%s. %s\n" % (index + 1, name)
                                 q = '''
                                     SELECT ARRAY_AGG(DISTINCT EC.course_name)
                                     FROM eg_%s_payment_transactions AS PT
                                     INNER JOIN eg_ebook_courses AS EC ON EC.ID = PT.ebook_course_id
-                                    WHERE ebook_course_id = ANY($1::INT[]);
+                                    WHERE PT.ebook_course_id = ANY($1::INT[]);
                                     ''' % client_id
                                 courses_purchased_by_user = await connection.fetchval(q, client_e_library_ids)
                                 if courses_purchased_by_user:
-                                    e_library_names = ""
                                     for index, name in enumerate(courses_purchased_by_user):
                                         e_library_names += "%s. %s\n" % (index + 1, name)
+                                if e_library_names:
                                     return self.write_api_response("", False, "The following courses \n%s cannot be deleted because they have been purchased by users." % (e_library_names))
                                 # Delete E-Library data from mapping
                                 q = '''
