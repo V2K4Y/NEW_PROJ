@@ -252,7 +252,8 @@ export class ELibraryCard extends Component {
 
     render() {
         return (
-            <Card className={styles.elibrary_list_card}>
+            // Click is enabled on whole card in case of study matertial pdfs
+            <Card className={styles.elibrary_list_card} onClick={() => this.props.video_pdf ? this.eBookClickHandler(this.props.data[0], true) : null}>
                 <Card.Body style={{ padding: '0rem' }}>
                     <div className="row" >
                         <div className={`col-2  ${styles.ebook_pdf_img_container}`}>
@@ -267,7 +268,7 @@ export class ELibraryCard extends Component {
                         </div>
                         <div className="col-3 ps-0" style={{ margin: 'auto 0' }}>
                             {this.props.video_pdf
-                                ? <img style={{ width: '25px', float: 'right' }} src={arrow} alt='arrow' onClick={() => { this.eBookClickHandler(this.props.data[0], true) }}></img>
+                                ? <img style={{ width: '25px', float: 'right' }} src={arrow} alt='arrow'></img>
                                 : this.props.data[2] || this.props.course_api_response[7]
                                     ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
                                         {isAppUpdatedToLatestVersion(5.0)
