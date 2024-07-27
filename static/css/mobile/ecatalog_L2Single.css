@@ -1317,9 +1317,11 @@ padding: 0 0 0 27px;
   scroll-behavior: smooth;
 }
 .getTs_AbtHeading {
-  margin: 0 0 15px 0;
+  margin: 15px 0 3px 0;
   color: #be4e4c;
   font-size: 30px;
+  background-color: #f7f7f7;
+  padding: 15px 10px;
 }
 .getTs_AbtText,.getTs_infoPoint li {
   color: #818181;
