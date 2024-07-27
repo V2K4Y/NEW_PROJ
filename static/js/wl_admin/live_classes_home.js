@@ -1915,7 +1915,7 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
 function uploadNewLiveClassrecording() {
     let live_class_schedule_id = $('#live_class_schedule_id').val();
     let scheduled_class_name = $('#scheduled_class_name').val();
-    let form_node = $('#live_class_upload_video_file');
+    let form_node = $('#live_class_upload_file');
     if ($(form_node).val() === '') {
         alert("Please select a file to continue!");
         return false;
@@ -1943,8 +1943,18 @@ function uploadNewLiveClassrecording() {
     });
 }
 
-function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name) {
-    $('#live_class_upload_video_file').val('');
+function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name, is_pdf_upload = false) {
+    if (is_pdf_upload) {
+        $('#live_class_upload_file').replaceWith(`
+            <input id="live_class_upload_file" type="file" accept="application/pdf" required>
+            <input type="text" name="temp_dropbox_upload_data" value="" hidden>
+        `);
+        $('#live_class_upload_submit_btn').attr('onclick', `uploadStudyMaterialFileToDropBox(this, ${live_class_schedule_id})`);
+    } else {
+        $('#live_class_upload_file').replaceWith(`<input class="form-control-file" type="file" id="live_class_upload_file" accept="video/mp4, video/webm" required>`);
+        $('#upload_live_class_video_modal input[name="temp_dropbox_upload_data"]').remove();
+        $('#live_class_upload_submit_btn').attr('onclick', 'uploadNewLiveClassrecording()');
+    }
     $('#live_class_schedule_id').val(live_class_schedule_id);
     $('#scheduled_class_name').val(scheduled_class_name);
     $("#upload_live_class_video_modal").modal('show');
@@ -2215,8 +2225,9 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 10: is_free
                 11: live_stream_id
                 12: last_ping_from_host
+                13: study_material
             `
-            let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url, html_btn_network_data] = ['', '', '', ''];
+            let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url, html_btn_network_data, show_study_material_file_html] = ['', '', '', '', ''];
             let is_date_editable = false;
             let current_date = new Date();
             if (new Date(current_date.setHours(current_date.getHours() + 1)) <= new Date(row[2])) {
@@ -2266,6 +2277,18 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
             } else if (!row[5] && (new Date() >= new Date((new Date(row[2])).getTime() + row[3]*60000))) {      // Show upload or video play button after scheduled time + duration passed for live stream
                 html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" id="live_class_upload_btn_${(row[0])}" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}')"></i>`;
             }
+            if (row[13]) {
+                let dropbox_file_id = JSON.parse(row[13])[0][0];    // This need to be changed when multiple files are allowed to add
+                show_study_material_file_html = `
+                    <span id="study_material_delete_${row[0]}"></span>
+                    <div id="show_study_material_${row[0]}">
+                        <i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i>
+                    </div>`;
+            } else {
+                show_study_material_file_html = `
+                    <span id="study_material_delete_${row[0]}"></span>
+                    <div id="show_study_material_${row[0]}"></div>`;
+            }
             let delete_scheduled_class_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger iphone_not_compatible mt-1 disable_live_class_button_on_edit" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
                     <i class="fa fa-trash"></i>
@@ -2281,6 +2304,12 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
                     <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}"  min="1" max='1800' required disabled>` : '-'}</td>
                     <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled></td>
+                    <td ${row[13] ? 'data-dropboxfileid=' + JSON.parse(row[13])[0][0] : ''}>
+                        <div class="d-flex justify-content-center" id="study_material_btn_div_${row[0]}" style="display:${row[13] ? 'none !important': 'block'}">
+                            <div class="btn btn-sm btn-success" onclick="showUploadLiveClassRecordingModal(${row[0]}, '${encodeDataToString(row[1])}', true)" style="border-radius:50%"><i class="fa fa-plus"></i></div>
+                        </div>
+                        ${show_study_material_file_html}
+                    </td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
@@ -2305,6 +2334,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                             <th>Start Date</th>
                             <th>Duration <p>(In minutes)</p></th>
                             <th class="iphone_not_compatible">Is Free</th>
+                            <th>Study Material</th>
                             <th>Date Created</th>
                             <th></th>
                         </tr>
@@ -2336,6 +2366,12 @@ function editSelectedLiveClassDetails(live_class_id, course_start_date, course_e
     if (subject_id !== 'null') {
         tr_live_class.find('.live_class_subjects').replaceWith(`<select class="form-control" name="subject_id" required>${$('select[name=subject_id]').html()}</select>`);
         tr_live_class.find(`option[value=${subject_id}]`).prop('selected', true); 
+    }
+    let dropbox_file_id = $(`#study_material_btn_div_${live_class_id}`).parent().data('dropboxfileid');
+    if (dropbox_file_id) {
+        $(`#study_material_delete_${live_class_id}`).html(`<i class="fa fa-trash-o" style="color: red; font-size:2.5em; color:red; cursor:pointer;" onclick="removeAttachedStudyMaterial(this, ${live_class_id}, '${dropbox_file_id}')" data-toggle="tooltip" title="Delete study material"></i>`);
+        tr_live_class.find('.fa-trash-o').show();
+        tr_live_class.find('.fa-file-pdf-o').hide();
     }
 }
 
@@ -2411,6 +2447,151 @@ function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_
         $(btn_node).attr("disabled", false);
         $("#calendar_view_class_details_modal .card-footer").find(".disable_button_on_edit_calendar_view").attr("disabled", false);
     });
+}
+
+function getAttachedStudyMaterial(element, live_class_id, dropbox_file_id){
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_study_material_data_by_live_class_id',
+        live_class_id: live_class_id,
+        dropbox_file_id: dropbox_file_id
+    }
+
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let dropbox_file_url = resp.result.data;
+            $(element).removeAttr('onclick');
+            let study_material_node = $(element).parent();
+            let study_material_html = study_material_node.html();
+            study_material_node.html(`<a href="${dropbox_file_url}" target="_blank">${study_material_html}</a>`);
+            window.open(dropbox_file_url, '_blank');
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function checkInputFilesType(element){
+    if (!$(element).val().length) {
+        alert("Please add a file!");
+        return false;
+    }
+    let study_material_object = $(element).prop('files')[0];
+    let file_extention = (study_material_object.name).split('.').pop();
+    if (file_extention !== 'pdf'){
+        alert("Selected wrong file! Only '.pdf' files are allowed.");
+        $(element).val('');
+        return false;
+    }
+
+    let study_material_file_size = study_material_object.size / 1024 / 1024;    // Converting file size in MB
+    if (study_material_file_size > 15) {
+        alert('Maximum 15 MB size file is allowed.');
+        $(element).val('');
+        return false;
+    }
+    $(element).prop('disabled', true);
+}
+
+function uploadStudyMaterialFileToDropBox(element, live_class_id){
+    let pdf_input_element = $(element).parent().parent().find('input[type="file"]');
+    checkInputFilesType(pdf_input_element);
+    let study_material_object = $(pdf_input_element).prop('files')[0];
+    if (study_material_object) {
+        // Update modal HTML and show it
+        let html = `
+            <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
+            <div class="mt-4 mb-4" id="progress_bar_area">
+                <div id="progress_bar"></div>
+            </div>`;
+        $("#overall_file_upload_progress_area").html(html);
+        $('#upload_live_class_video_modal').modal('hide');
+        $("#modal_new_video_upload").modal("show");
+        $("#overall_file_upload_progress_area h2").html("Checking file and initializing upload.");
+        updateTempDropBoxConfigVariable(function() {
+            let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+            let dropbox_study_material_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${Date.now()} - ${study_material_object.name}`;
+            updateProgressBarWidth(50);
+            dbx.filesUpload({ path: dropbox_study_material_path, contents: study_material_object }).then(function (dbx_response) {
+                $(pdf_input_element).parent().find("input[name=temp_dropbox_upload_data]").val(JSON.stringify([dbx_response.result.id, study_material_object.name, dropbox_study_material_path]));
+                updateProgressBarWidth(100);
+                submitStudyMaterial(pdf_input_element, live_class_id);
+            })
+        })
+    }
+}
+
+function submitStudyMaterial(element, live_class_id){
+    let study_material_data = $(element).parent().find("input[name=temp_dropbox_upload_data]").val();
+    let request_ds = {
+        action: 'add_live_class_study_material_files',
+        live_class_id: live_class_id,
+        study_material_data: study_material_data
+    }
+
+    let url = "/wl_admin/live_classes";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                let html = `
+                    <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                        <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                        <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                    </svg>
+                    <br/>
+                    <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing pop-up in 5 seconds.</h3>`;
+                $("#overall_file_upload_progress_area").html(html).show();
+                setTimeout(() => {
+                    $("#modal_new_video_upload").modal("hide");
+                    $('#modal_existing_classes_in_selected_course').modal('show');
+                }, 5000);
+            });
+            let dropbox_file_id = JSON.parse(study_material_data)[0];    // Need to changed later when multiple files are allowed
+            $(`#study_material_btn_div_${live_class_id}`).parent().data('dropboxfileid', dropbox_file_id);
+            $(`#study_material_btn_div_${live_class_id}`).prop("style", "display:none !important;");
+            $(`#show_study_material_${live_class_id}`).html(`<i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${live_class_id}, '${dropbox_file_id}')"></i>`);
+            $(`#show_study_material_${live_class_id}`).show();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function removeAttachedStudyMaterial(element, live_class_id, dropbox_file_id){
+    $(element).css('pointer-events', 'none');
+    if (window.confirm("Do you really want to remove this file?")) {
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            'action': 'delete_live_class_study_material_file',
+            'live_class_id': live_class_id,
+            'dropbox_file_id': dropbox_file_id
+        };
+        $('#add_loader').css('display', 'flex');
+        $.post(url, request_ds, function(response){
+            $('#add_loader').hide('fade', () => {
+                if (response.status) {
+                    $(`#study_material_btn_div_${live_class_id}`).show();
+                    $(`#show_study_material_${live_class_id}, #study_material_delete_${live_class_id} .fa-trash-o`).hide();
+                    $(element).parent().parent().removeData('dropboxfileid');
+                    alert("Successfully Deleted!");
+                } else {
+                    alert(response.msg);
+                    $(element).css('pointer-events', 'auto');
+                }
+            });
+        }).fail(function () {
+            $('#add_loader').hide('fade', () => {
+                alert("Server side error");
+            });
+        })
+    } else {
+        $(element).css('pointer-events', 'auto');
+    }
 }
 
 function saveEditedLiveClassDetails(btn_node, live_class_id, course_id, encoded_course_name, allow_scheduling, page_id, meeting_scheduled_date) {

@@ -12643,7 +12643,7 @@ class LiveClasses(BaseHandler):
 
                 # Get scheduled classes data. If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, SLC.last_ping_from_host::TEXT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, SLC.last_ping_from_host::TEXT, SLC.study_material,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -12675,7 +12675,8 @@ class LiveClasses(BaseHandler):
                         _['subject_id'],
                         _['is_free'],
                         _['live_stream_id'],
-                        _['last_ping_from_host']
+                        _['last_ping_from_host'],
+                        _['study_material']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
@@ -13669,7 +13670,7 @@ class LiveClasses(BaseHandler):
 
                             q = '''
                                 DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1
-                                RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
+                                RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data, study_material;
                                 '''
                             db_result_array_dropbox_video_id_files_info = await connection.fetch(q, no_course_deletion_only_selected_live_class_id_to_delete)
 
@@ -13717,7 +13718,7 @@ class LiveClasses(BaseHandler):
                             # Remove classes scheduled in a course.
                             q = '''
                                 DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1
-                                RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
+                                RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data, study_material;
                                 '''
                             db_result_array_dropbox_video_id_files_info = await connection.fetch(q, delete_course_id)
 
@@ -13738,6 +13739,9 @@ class LiveClasses(BaseHandler):
                     '''
                     dropbox_files_to_delete, dropbox_path_config = set(), await getDropboxAppsBasePaths(self.settings['pool'])
                     for db_row in db_result_array_dropbox_video_id_files_info:
+                        # Add dropbox path of study material in delete list
+                        if db_row['study_material']:
+                            dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + escape.json_decode(db_row['study_material'])[0][2])
                         # used to prevent delete recording video if "skip_deleting_recorded_video_if_used_in_video_course" is not True.
                         if db_row['id'] not in live_class_ids_used_in_video_courses:
                             if db_row['dropbox_recorded_video_path']:
@@ -13933,6 +13937,147 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.execute(q, escape.json_encode(client_feedback), live_class_schedule_id)
             return self.write_api_response(1)   
+
+        elif action == "get_study_material_data_by_live_class_id":
+            live_class_id = int(self.get_body_argument("live_class_id"))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.study_material
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT study_material
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, live_class_id)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid live class id")
+
+            study_material_data = escape.json_decode(db_row_dropbox_data['study_material'])
+            for file_data in study_material_data:
+                if dropbox_file_id in file_data:
+                    dropbox_study_material_file_path = file_data[2]
+                    break
+
+            # Get temporary share link for the video
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            return self.write_api_response(dropbox_temp_link)
+        
+        elif action == "add_live_class_study_material_files":
+            live_class_id = int(self.get_body_argument('live_class_id'))
+            study_material_data = escape.json_decode(self.get_body_argument("study_material_data"))
+            dropbox_study_material_file_path = study_material_data[2]
+
+            async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                    '''
+                course_owned_by_domain = (await connection.fetchval(q, live_class_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Study material cannot be added because you do not own the course.")
+
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                    return self.write_api_response("", False, "Upload video configuration not set")
+
+            # Move files to permanent dropbox location
+            dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/move_v2"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_study_material_file_path,
+                    "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_study_material_file_path
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response("", False, "Error in moving study material to permanent location.")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET study_material = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, escape.json_encode([study_material_data]), live_class_id)
+            return self.write_api_response(1)
+
+        elif action == 'delete_live_class_study_material_file':
+            live_class_id = int(self.get_body_argument('live_class_id'))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = '''
+                    SELECT SLC.study_material
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                    '''
+                db_result_study_material = escape.json_decode(await connection.fetchval(q, live_class_id, self.eg_hosttable_prefix))
+                if not db_result_study_material:
+                    return self.write_api_response("", False, "Study material cannot be delete because you do not own the course.")
+
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                    return self.write_api_response("", False, "Upload video configuration not set")
+
+            dropbox_study_material_file_path = ""
+            for file_data in db_result_study_material:
+                if dropbox_file_id in file_data:
+                    dropbox_study_material_file_path = file_data[2]
+                    db_result_study_material.remove(file_data)
+                    break
+
+            if dropbox_study_material_file_path:
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_study_material_file_path
+                    }
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        if resp.status != 200:
+                            return self.write_api_response("", False, "Error in deleting study material.")
+
+                updated_study_material_data = escape.json_encode(db_result_study_material) if len(db_result_study_material) else None
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes
+                            SET study_material = $1
+                            WHERE ID = $2;
+                            '''
+                        await connection.execute(q, updated_study_material_data, live_class_id)
+                return self.write_api_response(1)
+            return self.write_api_response("", False, 'Something Went Wrong')
 
         else:
             return self.write_api_response("", False, "Invalid action")
