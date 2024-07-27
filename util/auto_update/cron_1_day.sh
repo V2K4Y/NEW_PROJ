@@ -16,7 +16,7 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoUpdateAllQcCompletedInEgTestMetaTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdateBookSaleStatus.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdateTotalCountOfPackagesAndCourses.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
-~/Python/Python35/bin/python autoUpdateDuplicateVideoCourse.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+~/Python/Python35/bin/python autoUpdateDuplicateVideoCourseOrELibrary.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdateCurrencyExchangeRates.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoSendLiveClassRenewalNotification.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python auto_update_exam_catalog_data_in_json_file.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1

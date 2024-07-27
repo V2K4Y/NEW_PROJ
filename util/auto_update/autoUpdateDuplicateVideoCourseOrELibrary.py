@@ -17,24 +17,10 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-
+# Complete list refer to setting.py
 WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
-    'current_affair': 'current_affair_images',
-    'offers': 'offer_images',
-    'reports': 'pdf_reports',
-    'firebase_notification': 'firebase_notification_images',
-    'qc_screenshots': 'qc_screenshots',
-    'emam_menu': 'exam_menu',
-    'custom_html_pages': 'custom_html_pages',
-    'login_signup_images': 'login_signup_images',
-    'l2_exam_images': 'l2_exam_images',
-    'crypt_cbc_private_key': 'cbc_private_key',
-    'global_question_tag_article_images': 'global_question_tag_article_images',
-    'book_quary': 'book_quary_image',
-    'homepage_vertical_design': 'homepage_vertical_design',
-    'dropbox_live_class_video': 'dropbox_live_class_video',
-    'dropbox_uploaded_video': 'dropbox_uploaded_video',
-    'video_course_images': 'video_course_images'
+    'video_course_images': 'video_course_images',
+    'ebook_course_images': 'ebook_course_images'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -46,9 +32,10 @@ def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
     else:
         return None
  
-def dublicateCourseBannerImage(client_id, original_image, image_type, client_image = None):
+def dublicateCourseBannerImage(client_id, original_image, image_type, client_image = None, is_e_libarary = None):
     path_prefix = '../..'
-    directory_location = getWhitelabelClientMediaLocation("video_course_images", client_id)
+    category = "ebook_course_images" if is_e_libarary else "video_course_images"
+    directory_location = getWhitelabelClientMediaLocation(category, client_id)
     new_course_logo = "/%s/%s" % (directory_location, os.path.basename(original_image))
     reachable_path_new_course_logo = path_prefix + new_course_logo
     reachable_path_original_course_logo = path_prefix + original_image
@@ -68,7 +55,7 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     priviledge_client_id = 1
     async with pool.acquire() as connection:
-        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoUpdateDuplicateVideoCourse.py'"
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoUpdateDuplicateVideoCourseOrELibrary.py'"
         CRON_ID = await connection.fetchval(q)
         if CRON_ID is None:
             print(">> Script not registered in eg_cron_services")
@@ -77,6 +64,7 @@ async def main():
 
     commit_changes = True
 
+    # Update Video couses changes of client duplicated video_courses
     db_add_new_video_in_existing_duplicate_courses, db_update_duplicated_course_banners = [], []
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -134,6 +122,65 @@ async def main():
             if commit_changes and len(db_add_new_video_in_existing_duplicate_courses):
                 q = "INSERT INTO eg_video_course_and_video_mapping(course_id, video_id, is_free) VALUES($1, $2, $3);"
                 await connection.executemany(q, db_add_new_video_in_existing_duplicate_courses)
+
+    # Update E-Libraries changes of client duplicated ebook_courses
+    db_add_new_ebook_in_existing_duplicate_courses, db_update_duplicated_course_banners = [], []
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+                SELECT EC.ID, EC.course_name, EC.origin_wl_id, EC.course_logo_mobile, EC.date_created, EC.l2_id, ARRAY_AGG(CEM.ID) AS cem_ids, ARRAY_AGG(CEM.ebook_id) AS ebook_ids, ARRAY_AGG(CEM.is_free) AS is_free_array, ARRAY_AGG(CDV.ebook_name) AS ebook_id_names, EC.course_logo_desktop
+                FROM eg_ebook_courses AS EC
+                INNER JOIN eg_ebook_course_and_ebook_mapping AS CEM ON CEM.course_id = EC.ID
+                INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDV ON CDV.ID = CEM.ebook_id
+                WHERE EC.date_created IN (
+                    SELECT EC.date_created
+                    FROM eg_ebook_courses AS EC
+                    GROUP BY EC.date_created
+                    HAVING COUNT(1) > 1
+                ) AND EC.origin_wl_id = $1
+                GROUP BY EC.ID;
+                '''
+            db_result_original_priviledge_client_courses_having_duplication = await connection.fetch(q, priviledge_client_id)
+            for db_row_original_course in db_result_original_priviledge_client_courses_having_duplication:
+                # We have intentionally done a check on "l2_id" to prevent probability of 2 different cousrses having same date
+                q = '''
+                    SELECT EC.ID, EC.course_name, EC.origin_wl_id, EC.course_logo_mobile, ARRAY_AGG(CEM.ebook_id) AS ebook_ids, EC.course_logo_desktop
+                    FROM eg_ebook_courses AS EC
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEM ON CEM.course_id = EC.ID
+                    WHERE EC.ID != $1 AND EC.date_created = $2 AND EC.l2_id = $3
+                    GROUP BY EC.ID
+                    ORDER BY EC.origin_wl_id;
+                    '''
+                db_result_duplicated_courses = await connection.fetch(q, db_row_original_course['id'], db_row_original_course['date_created'], db_row_original_course['l2_id'])
+                for db_row_duplicated_course in db_result_duplicated_courses:
+                    # Check if there are any ebook ids in original course not present in duplicated course
+                    temp_data_with_cem_id, print_messages = [], []
+                    for idx_original_ebook_id, ebook_id in enumerate(db_row_original_course['ebook_ids']):
+                        if ebook_id not in db_row_duplicated_course['ebook_ids']:
+                            print_messages.append("Copying ebook %s (%s)" % (repr(db_row_original_course['ebook_id_names'][idx_original_ebook_id]), ebook_id))
+                            temp_data_with_cem_id.append([db_row_original_course['cem_ids'][idx_original_ebook_id], db_row_duplicated_course['id'], ebook_id, db_row_original_course['is_free_array'][idx_original_ebook_id]])
+                    if print_messages:
+                        print('>> %s new ebook needs to be added in course %s (%s, %s) --> %s (%s, %s)' % (len(temp_data_with_cem_id), repr(db_row_original_course['course_name']), db_row_original_course['origin_wl_id'], db_row_original_course['id'], repr(db_row_duplicated_course['course_name']), db_row_duplicated_course['origin_wl_id'], db_row_duplicated_course['id']))
+                        for msg in print_messages:
+                            print('  |', msg)
+                    # This sorting is needed so that we insert the ebooks in the same order in which they existed in the original ebook course
+                    temp_data_with_cem_id = [row[1:] for row in sorted(temp_data_with_cem_id, key=lambda x: x[0])]
+                    db_add_new_ebook_in_existing_duplicate_courses.extend(temp_data_with_cem_id)
+
+                    # Update the course images (Its being done only when content team changes a substantial number of banners. Otherwise it will end up updating the banners for cases when it has been manually changed by the end-user)
+                    if commit_changes and 1:
+                        # Copy the course image so that any deletions in the ebook course is not affecting the original course
+                        new_course_logo_desktop = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_desktop'], 'desktop', db_row_duplicated_course['course_logo_desktop'], True) if db_row_original_course['course_logo_desktop'] else None
+                        new_course_logo_mobile = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_mobile'], 'mobile', db_row_duplicated_course['course_logo_mobile'], True)
+                        db_update_duplicated_course_banners.append([new_course_logo_mobile, new_course_logo_desktop, db_row_duplicated_course['id']])
+
+            if commit_changes and len(db_update_duplicated_course_banners):
+                q = "UPDATE eg_ebook_courses SET course_logo_mobile = $1, course_logo_desktop = $2 WHERE ID = $3;"
+                await connection.executemany(q, db_update_duplicated_course_banners)
+
+            if commit_changes and len(db_add_new_ebook_in_existing_duplicate_courses):
+                q = "INSERT INTO eg_ebook_course_and_ebook_mapping(course_id, ebook_id, is_free) VALUES($1, $2, $3);"
+                await connection.executemany(q, db_add_new_ebook_in_existing_duplicate_courses)
 
     async with pool.acquire() as connection:
         async with connection.transaction():
