@@ -1145,6 +1145,9 @@ margin: 0 0 10px 0;
 .MTSt_downloadApp .ts_MT_Ptext span {
   color: #f7553c;
 }
+.product_name_color {
+  color: #888888 !important;
+}
 .Mtest_MobileFilter{
     display: none;
 }

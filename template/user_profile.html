@@ -92,6 +92,8 @@
 						<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
 						<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span
 									ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span>
+									<span class="product_name_color" ng-if="vcco_enabled">Video Courses,</span>
+									<span class="product_name_color" ng-if="ebco_enabled">E-Library,</span>
 							{{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
 						<a
 							href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en_IN&gl=US"><img
@@ -104,6 +106,9 @@
 						<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
 						<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span
 									ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span>
+									<span class="product_name_color" ng-if="lcco_enabled">Live Class Courses,</span>
+									<span class="product_name_color" ng-if="vcco_enabled">Video Courses,</span>
+									<span class="product_name_color" ng-if="ebco_enabled">E-Library,</span>
 							{{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
 						<a target="_blank" itemprop="url" id="android_app_download" style="display: none;"  href="#"><img
 								src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive"

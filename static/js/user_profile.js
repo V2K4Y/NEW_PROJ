@@ -96,6 +96,9 @@
         $scope.disallowReattempt = false;
         $scope.vernacularStaticTextContent = null;
         $scope.hostName = $location.host();
+        $scope.lcco_enabled = false,
+        $scope.vcco_enabled = false,
+        $scope.ebco_enabled = false,
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
         $scope.add_email_error = "";
@@ -183,6 +186,20 @@
                 return updateContentExamToCourse(content, getLanguageCode());
             } else {
                 return content;
+            }
+        }
+
+        let client_features_value = localStorage.getItem('client_features_status');
+        if (client_features_value) {
+            client_features_value = JSON.parse(client_features_value);
+            if ('ft_allow_live_classes' in client_features_value) {
+                $scope.lcco_enabled = true;
+            }
+            if ('ft_allow_video_course' in client_features_value) {
+                $scope.vcco_enabled = true;
+            }
+            if ('ft_allow_e_library' in client_features_value) {
+                $scope.ebco_enabled = true;
             }
         }
 
