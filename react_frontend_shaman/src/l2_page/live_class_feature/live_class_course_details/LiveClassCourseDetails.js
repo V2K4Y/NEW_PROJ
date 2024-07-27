@@ -374,7 +374,7 @@ export default class LiveClassCourseDetails extends Component {
                     <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
-                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_ids={this.state.downloaded_videos_ids} />
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_ids={this.state.downloaded_videos_ids} course_data={this.props.course_data} />
                                 : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
                             : null
                         }

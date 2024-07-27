@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, custom_modal_styles, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertMinutes } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -8,9 +8,8 @@ import styles from './VideoListScreenBase.module.css';
 import VideoListImages from './VideoListImages';
 import study_material from './assets/study_material.png'
 import CardImages from '../../../general_components/CardImage';
-import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
-import { ELibraryCard } from '../../elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 import ErrorHandling from '../../../general_components/ErrorHandling';
+import ShowStudyMaterialModal from '../../../general_components/ShowStudyMaterialModal';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -54,7 +53,7 @@ export default class VideosListScreenBase extends Component {
             show_video_player_error_dialog: null,
             iframe_url_cart_page: null,
             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies(),
-            show_modal_study_material: false,
+            study_material_data: null,
             show_loader_pdf_viewer: false,
             show_api_call_error_msg: null,
             loader_text: null,
@@ -64,7 +63,6 @@ export default class VideosListScreenBase extends Component {
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
         this.ref_cart_page = createRef();
-        this.study_material_data = [];
         if (isAppUpdatedToLatestVersion(5.5)) {
             // Only get executed when app is updated.
             // Get the downloaded data and remove loader.
@@ -111,14 +109,8 @@ export default class VideosListScreenBase extends Component {
     }
 
     showStudyMaterialModal = (data) => {
-        // Show modal of study material pdfs.
-        if (this.state.show_modal_study_material) {
-            this.setState({ show_modal_study_material: false });
-            return;
-        }
         // DS of data = [pdf_id, pdf_name, video_id, video_name]
-        this.study_material_data = data;
-        this.setState({ show_modal_study_material: true });
+        this.setState({ study_material_data: data });
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -230,27 +222,10 @@ export default class VideosListScreenBase extends Component {
                     </Modal.Footer>
                 </Modal>
                 {/* Modal for study material pdfs */}
-                <Modal show={this.state.show_modal_study_material} fullscreen={true}>
-                    <Modal.Header style={{ justifyContent: 'unset' }}>
-                        <MdArrowBackIosNew onClick={() => this.showStudyMaterialModal()}></MdArrowBackIosNew>
-                        <div style={{ fontWeight: '600' }}>{this.study_material_data[3]}</div>
-                    </Modal.Header>
-                    <Modal.Body style={custom_modal_styles.modal_body}>
-                        {this.state.show_loader_pdf_viewer
-                            ? <Loader />
-                            : null
-                        }
-                        <div style={{ margin: '13px 11px' }}>
-                            <ELibraryCard
-                                course_api_response={this.props.video_course_api_response.video_course_details}
-                                data={this.study_material_data}
-                                video_pdf={true}
-                                updateLoaderState={(loader_state) => this.setState({ show_loader_pdf_viewer: loader_state })}
-                                errorStateHandler={this.errorStateHandler}
-                            />
-                        </div>
-                    </Modal.Body>
-                </Modal>
+                {this.state.study_material_data !== null
+                    ? <ShowStudyMaterialModal course_api_response={this.props.video_course_api_response.video_course_details} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={true} />
+                    : null
+                }
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshVideoListScreen} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
@@ -473,7 +448,7 @@ class VideoListCard extends Component {
                                 <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{this.props.data[1]}</span>
                             </div>
                             <div className="row">
-                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.75em', color: '#995229', marginTop: '-2%' }}>{(Math.ceil(this.props.data[2] / 60)) > 1 ? `${Math.ceil(this.props.data[2] / 60)} mins` : `${Math.ceil(this.props.data[2] / 60)} min`}</span>
+                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.75em', color: '#995229', marginTop: '-2%' }}>{convertMinutes(this.props.data[2])}</span>
                             </div>
                             {(this.props.data[4] || this.props.video_course_api_response.video_course_details[7])
                                 ? <div>
