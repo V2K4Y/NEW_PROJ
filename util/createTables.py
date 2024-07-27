@@ -1765,8 +1765,8 @@ Column details:
                                 Sample DS:-
                                     [
                                         [
-                                            "file_name_1",
                                             "dropbox_file_id",
+                                            "file_name_1",
                                             "dropbox_path"
                                         ],
                                     ]
