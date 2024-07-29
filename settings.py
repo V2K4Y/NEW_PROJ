@@ -1962,12 +1962,14 @@ async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=
         return await conditionCheckForTest(connection)
 
 
-async def removeOtherPaymentGateway(connection, payment_gateway_list, origin_wl_id):
+async def removeOtherPaymentGateway(connection, keys_to_skip, origin_wl_id):
+    payment_gateway_list = ['pg_no_razorpay', 'pg_no_paytm', 'ft_stripe_enabled', 'ft_custom_paypal_json', 'ft_custom_phonepe_json']
+    payment_gateway_list = [key for key in payment_gateway_list if key not in keys_to_skip]
     gateway_keys_to_add, gateway_keys_to_remove = [], []
     for key in payment_gateway_list:
         if key in ['pg_no_razorpay', 'pg_no_paytm']:
             gateway_keys_to_add.append([origin_wl_id, key, '1'])
-        if key in ['ft_stripe_enabled', 'ft_custom_paypal_json']:
+        if key in ['ft_stripe_enabled', 'ft_custom_paypal_json', 'ft_custom_phonepe_json']:
             gateway_keys_to_remove.append(key)
     if gateway_keys_to_remove:
         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
@@ -2184,8 +2186,8 @@ async def toggleFeature(self, action, wc_id):
                             elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
                                 return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
                             # Removing paytm and razorpay at the time of enabling intenational currency.
-                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
-                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                            payment_gateway_list_to_skip = ['ft_stripe_enabled', 'ft_custom_paypal_json']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list_to_skip, wc_id)
                             currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
                             currency_exchange_rate = currency_detail['exchange_rate']
                             q = '''
@@ -2225,8 +2227,8 @@ async def toggleFeature(self, action, wc_id):
                         await connection.execute(q)
 
                     elif feature_name == 'ft_stripe_enabled':
-                        payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
-                        await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                        payment_gateway_list_to_skip = ['ft_stripe_enabled']
+                        await removeOtherPaymentGateway(connection, payment_gateway_list_to_skip, wc_id)
                     if feature_name in ['ft_allow_sub_admin_access', 'ft_allow_app_theme_customisation', 'ft_allow_signup_customisation']:
                         if feature_name != 'ft_allow_sub_admin_access':
                             feature_amount = self.get_body_argument("feature_value")
@@ -2310,8 +2312,8 @@ async def toggleFeature(self, action, wc_id):
                                     return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
                                 if row['meta_key'] == 'ft_allow_international_currency' and feature_value != '1':
                                     return self.write_api_response("", False, "Paytm payment gateway can't be enabled.\nInternational currency is enabled for the client")
-                        payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
-                        await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                        payment_gateway_list_to_skip = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_phonepe_json']
+                        await removeOtherPaymentGateway(connection, payment_gateway_list_to_skip, wc_id)
                     
                     
                     if feature_name == 'ft_allow_app_theme_customisation':
