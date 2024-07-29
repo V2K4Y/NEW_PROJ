@@ -342,8 +342,9 @@ function renderCanvas() {
 
     function drawDesktopImage() {
         // Function to draw desktop image on canvas
+        // Subtract 17 from the natural image height to get the required banner resolution: 1920x300.
         let width = this.naturalWidth;
-        let height = this.naturalHeight;
+        let height = this.naturalHeight -17;
         canvas.width = width;
         canvas.height = height;
         ctx.clearRect(0,0,canvas.width,canvas.height);
