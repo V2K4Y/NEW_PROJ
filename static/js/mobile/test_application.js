@@ -550,7 +550,7 @@
 					}
 					$scope.viewLangInt = json_data[2][0];
 					$scope.viewLang = enLangChange($scope.viewLangInt, false);
-					if(!['BIL', 'AR'].includes($scope.viewLang)) {
+					if(!['BIL', 'AR', 'PUB'].includes($scope.viewLang)) {
 						$scope.viewLangINS = $scope.viewLang;
 					}
 					$scope.defaultLangINT = json_data[2][0];
