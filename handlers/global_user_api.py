@@ -1753,16 +1753,23 @@ class Clients(GlobalUser_BaseHandler):
             if course_type == 'e_library':
                 mod_optional_q = '''
                     INNER JOIN eg_ebook_courses AS EC ON EC.l2_id = L2.ID
-                    WHERE EC.origin_wl_id = $1 AND EC.active;
+                    WHERE EC.origin_wl_id = $1 AND (EC.active OR EC.ID = ANY($2::INT[]));
                     '''
                 optional_args = ", EC.course_name, EC.ID AS course_id"
             else:
                 mod_optional_q = '''
                     INNER JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID
-                    WHERE VC.origin_wl_id = $1 AND VC.active;
+                    WHERE VC.origin_wl_id = $1 AND (VC.active OR VC.ID = ANY($2::INT[]));
                     '''
                 optional_args = ", VC.course_name, VC.ID AS course_id"
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                client_duplicated_courses = await connection.fetchval(q, client_id, 'ft_allow_e_library' if course_type == 'e_library' else 'ft_allow_video_course')
+
                 q = '''
                     SELECT L0.exam_name AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) as l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name %s
                     FROM eg_exams AS L0
@@ -1772,14 +1779,7 @@ class Clients(GlobalUser_BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     %s
                     ''' % (optional_args, client_id, client_id,  mod_optional_q)
-                db_result_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])        # Get all the courses of Previledge client to allow to duplicate with client
-
-                q = '''
-                    SELECT meta_value
-                    FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = $2;
-                    '''
-                client_duplicated_courses = await connection.fetchval(q, client_id, 'ft_allow_e_library' if course_type == 'e_library' else 'ft_allow_video_course')
+                db_result_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], escape.json_decode(client_duplicated_courses) if client_duplicated_courses else {})        # Get all the courses of Previledge client to allow to duplicate with client
             edugorilla_courses = {}
             for row in db_result_data:
                 l0_name = "<b>L0:</b> %s" % row['l0_name']
