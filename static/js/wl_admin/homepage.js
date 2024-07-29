@@ -48,11 +48,6 @@ function init() {
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
-    // Update the max-height of the Recent Update card to match the height of the Dashboards element, but apply this change only for web screens.
-    let viewportWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-    if (viewportWidth > 768) {
-        Pace.on("done", updateNotificationHeight);
-    }
 }
 
 function getCookies() {
@@ -270,6 +265,11 @@ function updateGraphCharts(interval, graph_id, response_data) {
         $(`#${difference_holder_ids[graph_id]}`).html(`${currency_symbol ? currency_symbol : ''} ${current_value} <span style="font-size:10px">(0%)</span>`);
     }
     toggleLoadAnimation($(`#${graph_id} .canvasWrapper`), 'off');
+    // Update the max-height of the Recent Update card to match the height of the Dashboards element, but apply this change only for web screens.
+    let viewportWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    if (viewportWidth > 768) {
+        updateNotificationHeight();
+    }
 }
 
 function prepareGraphChart(labels, datasets_array, interval, graph_id) {
@@ -1402,10 +1402,8 @@ document.getElementsByClassName('dropdown-menu')[0].addEventListener('click', fu
 function updateNotificationHeight(){
     // This function adjusts the max-height of the "Recent Update" card based on the page height. 
     // To account for the time it takes for the page layout to stabilize, we use setTimeout to delay the height adjustment, ensuring the card's height is set correctly after all elements are rendered.
-    setTimeout(function() {
         let chatsElementHeight = document.getElementById('charts_and_dashboards').offsetHeight - 98;       // Reduce custom height for exclude header and margins
         let techAnnouncemntsElement = document.getElementById('tech_announcements');
         let announcementsElement = document.getElementById('announcements');
         techAnnouncemntsElement.style.maxHeight = announcementsElement.style.maxHeight = chatsElementHeight + 'px';
-    }, 1000);
 }
