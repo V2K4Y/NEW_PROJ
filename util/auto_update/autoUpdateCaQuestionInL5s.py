@@ -344,8 +344,17 @@ async def main():
     4443   |  Current affairs of Jharkhand
     4597   |  Current Affairs (Uttar Pradesh)
     7026   |  National and International Events
+    184    |  Important Dates       
+    1030   |  Government Schemes    
+    2366   |  Economic Survey       
+    2367   |  Financial Awareness   
+    2380   |  Economic Affairs      
+    2652   |  Summit and Conference 
+    2658   |  Budget                
+    6214   |  Important Days        
+    7153   |  Theme                 
     '''
-    target_current_affairs_tag_ids_list = [63, 113, 126, 443, 834, 870, 2048, 2364, 2374, 2659, 2710, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597, 7026]
+    target_current_affairs_tag_ids_list = [63, 113, 126, 443, 834, 870, 2048, 2364, 2374, 2659, 2710, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597, 7026, 184, 1030, 2366, 2367, 2380, 2652, 2658, 6214, 7153]
 
     async with pool.acquire() as connection:
         q = '''
