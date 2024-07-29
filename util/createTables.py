@@ -5420,6 +5420,7 @@ Columns:
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
+    • transaction_meta  : This column holds the meta data about transaction
     NOTE: The expiry_date is currently applicable only for Live Classes payments (transaction type 2).
 '''
 eg_global_user_transaction = '''
@@ -5434,6 +5435,7 @@ CREATE TABLE eg_global_user_transaction (
     txnid VARCHAR(255) UNIQUE NULL,
     gateway_txnid VARCHAR(255) UNIQUE NULL,
     gateway_type VARCHAR(10) NULL,
+    transaction_meta TEXT,
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
@@ -5472,6 +5474,7 @@ Table : eg_whitelabel_add_on_payment_temp_session is used to store the temporary
  • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
  • gateway_type      : Name of payment gateway used
  • amount            : Price for the template or customisation
+ • transaction_meta  : This column holds the meta data about transaction
 '''
 eg_whitelabel_add_on_payment_temp_session = '''
     CREATE TABLE eg_whitelabel_add_on_payment_temp_session (
@@ -5484,6 +5487,7 @@ eg_whitelabel_add_on_payment_temp_session = '''
         gateway_type VARCHAR(10) NOT NULL,
         amount NUMERIC(8, 2) NOT NULL,
         date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        transaction_meta TEXT,
         PRIMARY KEY(ID),
         FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
     );
