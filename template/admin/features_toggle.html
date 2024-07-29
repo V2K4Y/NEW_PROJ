@@ -401,6 +401,10 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
                 let alert_message = "";
                 if (feature === 'ft_allow_package_l5_test_limit' && $(obj).prop('checked')) {
                     alert_message = "Please inform the client to increase the Test limit  which is set to 0 in WL admin > Packages > Edit Package.";
+                } else if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
+                    $(obj).parent().find('#pg_no_paytm, #pg_no_razorpay').prop('checked', false);
+                } else if (['pg_no_paytm', 'pg_no_razorpay'].includes(feature) && $(obj).prop('checked')) {
+                    $(obj).parent().find('#ft_stripe_enabled').prop('checked', false);
                 }
                 alert(`Successfully Updated. ${alert_message}`);
             }
