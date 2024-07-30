@@ -2,6 +2,44 @@ let LANG_MAP = {};
 let SECTION_COUNT = 0;
 let MAX_FILE_SIZE = 0;
 
+let docx_url_maps = {
+    "1": "static/demo-files/docx/sample-file-docx(English).docx",
+    "2": "static/demo-files/docx/sample-file-docx(Hindi).docx",
+    "3": "static/demo-files/docx/sample-file-docx(Bilingual).docx",
+    "4": "static/demo-files/docx/sample-file-docx(Telugu).docx",
+    "5": "static/demo-files/docx/sample-file-docx(Sanskrit).docx",
+    "6": "static/demo-files/docx/sample-file-docx(Bangla).docx",
+    "7": "static/demo-files/docx/sample-file-docx(Marathi).docx",
+    "8": "static/demo-files/docx/sample-file-docx(Gujarati).docx",
+    "9": "static/demo-files/docx/sample-file-docx(Kannada).docx",
+    "10": "static/demo-files/docx/sample-file-docx(Odia).docx",
+    "11": "static/demo-files/docx/sample-file-docx(Malyalam).docx",
+    "12": "static/demo-files/docx/sample-file-docx(Tamil).docx",
+    "13": "static/demo-files/docx/sample-file-docx(Urdu).docx",
+    "14": "static/demo-files/docx/sample-file-docx(Espanol).docx",
+    "15": "static/demo-files/docx/sample-file-docx(Arabic).docx",
+    "16": "static/demo-files/docx/sample-file-docx(Punjabi).docx"
+};
+
+let csv_url_maps = {
+    "1": "static/demo-files/csv/sample-file-csv(English).csv",
+    "2": "static/demo-files/csv/sample-file-csv(Hindi).csv",
+    "3": "static/demo-files/csv/sample-file-csv(Bilingual).csv",
+    "4": "static/demo-files/csv/sample-file-csv(Telugu).csv",
+    "5": "static/demo-files/csv/sample-file-csv(Sanskrit).csv",
+    "6": "static/demo-files/csv/sample-file-csv(Bangla).csv",
+    "7": "static/demo-files/csv/sample-file-csv(Marathi).csv",
+    "8": "static/demo-files/csv/sample-file-csv(Gujarati).csv",
+    "9": "static/demo-files/csv/sample-file-csv(Kannada).csv",
+    "10": "static/demo-files/csv/sample-file-csv(Odia).csv",
+    "11": "static/demo-files/csv/sample-file-csv(Malyalam).csv",
+    "12": "static/demo-files/csv/sample-file-csv(Tamil).csv",
+    "13": "static/demo-files/csv/sample-file-csv(Urdu).csv",
+    "14": "static/demo-files/csv/sample-file-csv(Espanol).csv",
+    "15": "static/demo-files/csv/sample-file-csv(Arabic).csv",
+    "16": "static/demo-files/csv/sample-file-csv(Punjabi).csv"
+};
+
 window.onload = init;
 
 function init() {
@@ -174,17 +212,16 @@ function addSectionInput() {
     let upload_type = '';
     let upload_label = '';
 
-    if (source_file_type == 'Docx') {
-        accept_file = '.docx';
-        upload_type = 'Docs';
-        upload_label = `<sup class="red">*</sup><br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> Download Sample File</a>`;
-    } else {
-        accept_file = '.csv';
-        upload_type = 'CSV';
-        upload_label = `<sup class="red">*</sup><br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> Download Sample File</a>`;
-    }
-
     for (let idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
+        if (source_file_type == 'Docx') {
+            accept_file = '.docx';
+            upload_type = 'Docs';
+            upload_label = `<sup class="red">*</sup><br/><a href="`+ docx_url_maps[selected_languages[idx_lang]] +`" download><span class="fa fa-download"></span> Download Sample File</a>`;
+        } else {
+            accept_file = '.csv';
+            upload_type = 'CSV';
+            upload_label = `<sup class="red">*</sup><br/><a href="`+ csv_url_maps[selected_languages[idx_lang]] +`" download><span class="fa fa-download"></span> Download Sample File</a>`;
+        }
         section_name_html += `
             <div class="form-group row section_name">
                 <label class="col-md-3 col-form-label">Section Name (${LANG_MAP[selected_languages[idx_lang]]}) <sup class="red">*</sup></label>
