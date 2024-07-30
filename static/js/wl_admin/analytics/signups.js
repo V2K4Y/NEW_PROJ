@@ -34,7 +34,7 @@ function init() {
             // Update "xda_device" dropdown
             var html = '<option value="" selected>All</option>';
             $.each(data, function(_, node) {
-                html += `<option value="${node[0]}">${getNiceName(node[1])}</option>`;
+                html += `<option value="${node[0]}">${node[1] !== 'ios' ? getNiceName(node[1]) : 'iOS'}</option>`;
                 if(node[1] == 'android') {
                     ANDROID_DEVICE_ID = node[0];
                 }
