@@ -38,6 +38,9 @@ async def updateTransactions(pool):
         for wlc in current_wl_ids:
             print('>> Taking data from domain: %s' % wlc['domain'])
 
+            additional_query = ''
+            if wlc['id'] == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                additional_query += ' AND amount > 0'
             async with pool.acquire() as connection:
                 q = '''
                     SELECT ID, amount, gateway_type, date_created, extra_order_data, settlement_date
@@ -45,8 +48,8 @@ async def updateTransactions(pool):
                     WHERE ID > COALESCE((
                         SELECT MAX(local_primary_key)
                         FROM all_wl_client_payment_transactions
-                        WHERE origin_wl_id = $1), 0) AND amount > 0;
-                    ''' % wlc['id']
+                        WHERE origin_wl_id = $1), 0) %s;
+                    ''' % (wlc['id'], additional_query)
                 db_result_transaction_data = await connection.fetch(q, wlc['id'])
 
                 updated_transaction_data = list()
@@ -118,7 +121,9 @@ async def updateRevenueEarning(pool):
                 additional_query, international_currency_enabled = '', False
                 if currency_id and currency_id != 1:
                     international_currency_enabled = True
-                    additional_query = 'AND PT.amount_received_in_inr IS NOT NULL'
+                    additional_query += ' AND PT.amount_received_in_inr IS NOT NULL'
+                if wlc['id'] == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                    additional_query += ' AND PT.amount > 0'
 
                 # Get only those rows for which the client earning is not calculated
                 q = '''
@@ -126,7 +131,7 @@ async def updateRevenueEarning(pool):
                     FROM eg_%s_payment_transactions AS PT
                     LEFT JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                     INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.local_primary_key = PT.ID
-                    WHERE WCPT.origin_wl_id = $1 AND WCPT.client_earning IS NULL AND PT.amount > 0 %s
+                    WHERE WCPT.origin_wl_id = $1 AND WCPT.client_earning IS NULL %s
                     ORDER BY PT.date_created;
                     ''' % (wlc['id'], additional_query)
                 all_transactions = await connection.fetch(q, wlc['id'])
