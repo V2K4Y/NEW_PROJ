@@ -485,7 +485,7 @@ function uploadNewVideo(slide_index, trigger_file_select) {
         let video_file_object = file_node[0].files[0];
         // If a file is being uploaded then deny going back to previous step
         if (video_file_object.name.length) $('button.create_video_course_step_2_items.go_back_button').fadeOut();
-        let file_extention = (video_file_object.name).split('.').pop();
+        let file_extention = (video_file_object.name).split('.').pop().toLowerCase();
         if (file_extention !== 'mp4' && file_extention !== 'webm'){
             alert("Selected wrong file! Only '.mp4' and '.webm' files are allowed.");
             $(file_node).val('');
