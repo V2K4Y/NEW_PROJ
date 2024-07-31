@@ -940,6 +940,39 @@
                 $('#wrapper').addClass('toggled');
                 close.animate({right: '300px'}, 300, 'linear');
                 $('.close img').attr('src', '{{ static_url("images/side_arrow.png") }}');
+
+                function isAppleDeviceChrome() {
+                    const userAgent = navigator.userAgent;
+                    // Check for "CriOS" (Chrome on iOS). It indicates Chrome running on iOS devices.
+                    const isChromeOnIOS = userAgent.includes('CriOS');
+                    const isAppleDevice = /iPad|iPhone|iPod/.test(userAgent);
+                    return isChromeOnIOS && isAppleDevice;
+                }
+
+                if (isAppleDeviceChrome()) {
+                    // Defined an observer to remove <chrome_annotation> tags from the DOM and append their content to the parent element.
+                    // The <chrome_annotation> tag is automatically added to the DOM, causing issues such as triggering the option to call instead of changing the question when clicking on the question number.
+                    const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        mutation.addedNodes.forEach((node) => {
+                            if (node.nodeName.toLowerCase() === 'chrome_annotation') {
+                                // Store the parent node
+                                const parent = node.parentNode;
+                                // Append the inner content of the chrome_annotation to its parent
+                                while (node.firstChild) {
+                                    parent.insertBefore(node.firstChild, node);
+                                }
+                                // Remove the empty chrome_annotation element
+                                parent.removeChild(node);
+                            }
+                            });
+                        });
+                    });
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+                }
             }
             else {
                 overlay.hide();
