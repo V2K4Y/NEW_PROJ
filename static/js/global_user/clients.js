@@ -741,9 +741,10 @@ function enableTPlus2(client_name, client_id, payment_method_label, currency_sym
                             </div>
                         </div>
                         <div class="row mb-2" id="cap_value">
-                            <div class="col-md-5" style="margin: auto 0;">
-                                <strong>Enter Cap Limit Value</strong>
-                                <span class="small text-muted">(Based on the total transactions in the client portal)<span>
+                            <div class="col-md-5" style="margin: auto 0; padding-right: 0px;">
+                                <strong>Enter Cap Limit Value
+                                    <i class="fa fa-info-circle text-primary" data-toggle="tooltip" data-placement="top" data-original-title="System will check against this entered cap limit value based on the total transactions that have happened on the portal since the time it has been created."></i>
+                                </strong>
                             </div>
                             <div class="col-md-7">
                                 <input class="form-control" id="ask_cap_limit" type="number">
@@ -759,6 +760,10 @@ function enableTPlus2(client_name, client_id, payment_method_label, currency_sym
     $('#enableTPlus2 .modal-content').html(html);
     $('#enableTPlus2').modal(); 
 
+    // Adding tooltip
+    $(document).ready(function(){
+        $('[data-toggle="tooltip"]').tooltip(); 
+    });
     // ask for percentage after select Percentage Sharing
     $('#ask_percentage').hide();
     $('#ask_percentage_for_base_price').hide();
