@@ -402,7 +402,7 @@ function createDropdownValueField(parent_element) {
             $(`#${parent_element.attr('id')} #btn_remove_dropdown_value_field`).prop('disabled',false);
         }
         initializeSelect2($(`select[name=${value_name}]`));
-    } else if (field_type == 'text' && $(`#${parent_element.attr('id')} .dropdown_value_field`).length >= 1) {
+    } else if ((field_type == 'text' || field_type == 'date') && $(`#${parent_element.attr('id')} .dropdown_value_field`).length >= 1) {
         $(`#${parent_element.attr('id')} .dropdown_value_field`).remove();
         $(`#${parent_element.attr('id')} .dropdown_other_option_as_text`).hide();
         parent_element.find('#btn_add_dropdown_value_field, #btn_remove_dropdown_value_field').hide();
