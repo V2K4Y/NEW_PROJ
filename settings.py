@@ -969,10 +969,20 @@ async def userTestAccessEligibility(self, test_id):
                 elif db_result_classroom['is_open'] is False:
                     current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     error_code = 412
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_user_report
+                        WHERE user_id = $1 AND test_id =  $2;
+                        ''' % self.eg_hosttable_prefix
+                    test_report_count = await connection.fetchval(q, self.current_user, test_id)
                     if current_datetime < db_result_classroom['sch_start']:
                         msg = "The test has not started yet"
                     elif current_datetime > db_result_classroom['sch_end']:
                         msg = "The test is over"
+                    elif test_report_count > 0:
+                        # Prevent user to re-attempt test. Used 414 to show heading of Re-attempt not allowed.
+                        error_code = 414
+                        msg = "You can't attempt a test more than once. You can view the analytics of this test."
                     else:
                         return (True, "", "")
                     if self.x_device_auth_mech != 'header_based':
