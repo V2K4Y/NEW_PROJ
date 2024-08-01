@@ -5716,6 +5716,22 @@ async def addMainTables(pool):
                     'user_phone': '2324981237',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Education Mantra',
+                    'user_email': 'educationmantra@mantra.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '2207009999',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'E-education',
+                    'user_email': 'edueducation@edu.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '2207008888',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
