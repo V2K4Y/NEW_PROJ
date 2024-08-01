@@ -3,7 +3,7 @@ import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
-import { egAPICall, randString, BASE_URL, getIframeEventHandler } from '../../Constant';
+import { egAPICall, randString, BASE_URL, getIframeEventHandler, isAppUpdatedToLatestVersion } from '../../Constant';
 
 export class CartPage extends Component {
     constructor(props) {
@@ -17,7 +17,8 @@ export class CartPage extends Component {
                 msg: ''
             },
             show_loader: false,
-            hide_header: false
+            hide_header: false,
+            show_cancel_button: false
         }
         this.ref_iframe = createRef();
         this.ref_modal = createRef();
@@ -115,7 +116,8 @@ export class CartPage extends Component {
                         if (purchase_status === 0) {
                             // Pending logic to be written after more investigation
                         } else if (purchase_status === 1) {
-                            this.setState({ loader_text: 'Payment captured. Validating on server.' }, () => {
+                            // Hiding the cancel button in case if it's visible before payement is captured.
+                            this.setState({ loader_text: 'Payment captured. Validating on server.', show_cancel_button: false }, () => {
                                 setTimeout(() => {
                                     // Update testseries server about successfull purchase
                                     let payload = {
@@ -157,6 +159,14 @@ export class CartPage extends Component {
                                 }, 2400);
                             });
                         } else if (purchase_status === 2) {
+                            if (isAppUpdatedToLatestVersion(6.2)) {
+                                // To handle the case when transaction get cancelled on it's own.
+                                this.setState({ 
+                                    loader_text: "Wait for the transaction to finish or else cancel the transaction",
+                                    show_cancel_button: true
+                                });
+                                return;
+                            }
                             // As its a user-cancelled case, we can directly hide the loader
                             this.setState({ loader_text: "Cancelled" }, () => {
                                 // The importance of number 2400 is that, its 3 times the value of animation duration set inside loader, and gives enough time for the user to read the message.
@@ -217,6 +227,11 @@ export class CartPage extends Component {
         });
     }
 
+    hideLoaderAndCancelButton() {
+        this.closeLoader();
+        this.setState({ show_cancel_button: false });
+    }
+
     render() {
         return (
             <>
@@ -224,7 +239,7 @@ export class CartPage extends Component {
                     ? null
                     : <div>
                         <Modal ref={this.ref_modal} show={this.state.show_modal} fullscreen={true} onHide={() => this.cartPageToggleModal}>
-                            {this.state.show_loader ? <Loader loader_text={this.state.loader_text}/> : null}
+                            {this.state.show_loader ? <Loader loader_text={this.state.loader_text} hideLoaderAndCancelButton={this.state.show_cancel_button ? () => this.hideLoaderAndCancelButton() : null}/> : null}
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 <iframe ref={this.ref_iframe} src={this.props.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
