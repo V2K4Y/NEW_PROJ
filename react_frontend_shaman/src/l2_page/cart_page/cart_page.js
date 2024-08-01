@@ -3,7 +3,7 @@ import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
-import { egAPICall, randString, BASE_URL, getIframeEventHandler, isAppUpdatedToLatestVersion } from '../../Constant';
+import { egAPICall, randString, BASE_URL, getIframeEventHandler } from '../../Constant';
 
 export class CartPage extends Component {
     constructor(props) {
@@ -17,8 +17,7 @@ export class CartPage extends Component {
                 msg: ''
             },
             show_loader: false,
-            hide_header: false,
-            show_cancel_button: false
+            hide_header: false
         }
         this.ref_iframe = createRef();
         this.ref_modal = createRef();
@@ -158,13 +157,6 @@ export class CartPage extends Component {
                                 }, 2400);
                             });
                         } else if (purchase_status === 2) {
-                            if (isAppUpdatedToLatestVersion('6.1.9')) {
-                                this.setState({ 
-                                    loader_text: "Wait for the transaction to finish or else cancel the transaction",
-                                    show_cancel_button: true
-                                });
-                                return;
-                            }
                             // As its a user-cancelled case, we can directly hide the loader
                             this.setState({ loader_text: "Cancelled" }, () => {
                                 // The importance of number 2400 is that, its 3 times the value of animation duration set inside loader, and gives enough time for the user to read the message.
@@ -225,11 +217,6 @@ export class CartPage extends Component {
         });
     }
 
-    hideLoaderAndCancelButton() {
-        this.closeLoader();
-        this.setState({ show_cancel_button: false });
-    }
-
     render() {
         return (
             <>
@@ -237,7 +224,7 @@ export class CartPage extends Component {
                     ? null
                     : <div>
                         <Modal ref={this.ref_modal} show={this.state.show_modal} fullscreen={true} onHide={() => this.cartPageToggleModal}>
-                            {this.state.show_loader ? <Loader loader_text={this.state.loader_text} show_cancel_button={this.state.show_cancel_button} hideLoaderAndCancelButton={() => this.hideLoaderAndCancelButton()} /> : null}
+                            {this.state.show_loader ? <Loader loader_text={this.state.loader_text}/> : null}
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 <iframe ref={this.ref_iframe} src={this.props.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
