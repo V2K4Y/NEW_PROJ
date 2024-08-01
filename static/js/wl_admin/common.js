@@ -198,6 +198,18 @@ function redirectIfLoggedOut() {
     }
 }
 
+function getLocalStorageKeyExpireStatus(key) {
+    // This function checks if a stored localStorage key value has expired. If the key value is not present, it returns true to indicate that the key should be added to localStorage.
+    let key_value = localStorage.getItem(key);
+    if (key_value) {
+        key_value = JSON.parse(key_value);
+        let date = new Date(key_value.date_created);
+        date.setMinutes(date.getMinutes(date) + key_value.lifetime);
+        return (new Date() > date);
+    }
+    return true;
+}
+
 /* ---------------------------------------------------------------------------------------------- */
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.
