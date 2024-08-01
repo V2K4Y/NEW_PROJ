@@ -2696,6 +2696,7 @@ function setMinEndDate() {
 
 function editSelectedCourseDetails(course_id, course_name, original_price, current_price, is_active, course_start_date, course_end_date, desktop_image_url, mobile_image_url, description) {
     course_name = decodeStringToObject(course_name);
+    let subjects_list = description ? (decodeStringToObject(description).subjects ? decodeStringToObject(description).subjects : {}) : {};
     let live_class_course_details_html = `
         <div class="row form-group justify-content-center">
             <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
@@ -2784,17 +2785,74 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                 <textarea class="form-control" rows="4" name="about_course" data-value="${description}" required>${(decodeStringToObject(description)).about}</textarea>
             </div>
         </div>
+        <div class="row form-group justify-content-center" ${Object.keys(subjects_list).length > 0 ? '' : 'style="display: none;"'}>
+            <label class="col-md-3 col-form-label">Subjects <sup class="red">*</sup></label>
+            <div class="col-md-6 text-center">
+                <table class="table table-sm table-smtable-responsive-sm mb-0 text-center table-bordered" style="text-align: center; border: none;" id="subjects_table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Subject Name</th>
+                            <th>Teacher Name</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <button class="btn btn-sm btn-success mt-3 mr-2" type="button" style="border-radius: 50%;" onclick="addSubjectRowEditCourse(this)"><i class="fa fa-plus" aria-hidden="true"></i></button>
+            </div>
+        </div>
         <div class="text-center">
-            <button class="btn btn-success" onclick="saveEditedCourseDetails(this, ${course_id})">Submit</button>
+            <button class="btn btn-success" onclick="saveEditedCourseDetails(this, ${course_id})">Save</button>
         </div>
         <input type="submit" hidden>`;
 
     $('#edit_live_class_course_modal form').html(live_class_course_details_html);
+    if (Object.keys(subjects_list).length > 0) {
+        let count = 0;
+        let subject_rows = ""
+        $.each(subjects_list, function (key, value) {
+            count += 1;
+            subject_rows += `
+                <tr data-subjectid="${key}">
+                    <td>${count}</td>
+                    <td><input class="form-control" type="text" name="subject_name_${count}" value="${value[0]}" required></td>
+                    <td><input class="form-control" type="text" name="teacher_name_${count}" value="${value[1]}" required></td>
+                    <td style="border:none;"><button class="btn btn-sm btn-danger"  type="button"  style="border-radius: 50%;" onclick="removeSubjectRowEditCourse(this, ${value[2]})" ${value[2] ? 'disabled data-toggle="tooltip" data-placement="top" data-original-title="This subject cannot be deleted as it is already being used in live classes."' : ''}><i class="fa fa-trash" aria-hidden="true"></i></button></td>
+                </tr>`;
+        });
+        $('#edit_live_class_course_modal form tbody').html(subject_rows);
+    }
     $('#edit_live_class_course_modal').modal('show');
+    $('[data-toggle="tooltip"]').tooltip({trigger: "hover"});
     // Hide desktop image icon if image url is not available
     if (desktop_image_url === 'null') {
         $('#update_image_upload div.preview_image_container.desktop_banner_image').hide();
         $('#update_image_upload div.input_image_container.desktop_banner_image').show();
+    }
+}
+
+function addSubjectRowEditCourse(element) {
+    let table_body = $(element).parent().find('tbody');
+    let table_row_last_idx = table_body.find('tr').length + 1;
+    let new_table_row_html = `
+        <tr>
+            <td>${table_row_last_idx}</td>
+            <td><input class="form-control" type="text" name="subject_name_${table_row_last_idx}" required></td>
+            <td><input class="form-control" type="text" name="teacher_name_${table_row_last_idx}" required></td>
+            <td style="border:none;"><button class="btn btn-sm btn-danger"  type="button"  style="border-radius: 50%;" onclick="removeSubjectRowEditCourse(this)"><i class="fa fa-trash" aria-hidden="true"></i></button></td>
+        </tr>`;
+    table_body.append(new_table_row_html);
+}
+
+function removeSubjectRowEditCourse(element, prevent_delete = false) {
+    let table_row_last_idx = $(element).parent().parent().parent().find('tr').length;
+    if (table_row_last_idx === 1) {
+        return alert("Atleast 1 subject required.");
+    }
+    if ($(element).parent().parent().data('subjectid') && prevent_delete) {
+        return alert("This subject cannot be deleted as it is already being used in live classes.");
+    } else {
+        $(element).parent().parent().remove();
     }
 }
 
@@ -2915,7 +2973,23 @@ function saveEditedCourseDetails(btn_node, course_id) {
         form_node.find('input[type="submit"]').click();
         return;
     }
+    let subjects_ds = {}
+    form_node.find('tbody tr').each(function (index, element) {
+        let subject_id = $(element).data('subjectid');
+        let subject_name = $(element).find(`input[name="subject_name_${index + 1}"]`).val();
+        let teacher_name = $(element).find(`input[name="teacher_name_${index + 1}"]`).val();
+        if (subject_id) {
+            subjects_ds[subject_id] = [subject_name, teacher_name];
+        } else {
+            if (subjects_ds.new) {
+                subjects_ds['new'].push([subject_name, teacher_name]);
+            } else {
+                subjects_ds['new'] = [[subject_name, teacher_name]];
+            }
+        }
+    });
     description.about = about_course;
+    description.subjects = subjects_ds;
     description = JSON.stringify(description);
     if (course_start_date > course_end_date) {
         alert(`Please select the end date of the course equal to or later than the start date`);
