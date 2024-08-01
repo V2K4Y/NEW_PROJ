@@ -10870,8 +10870,7 @@ class PurchaseAddOn(BaseHandler):
                     enabled_features.append('ft_allow_sso')
                 for feature in db_result_new_enabled_features:
                     enabled_features.append(feature['meta_key'])
-            if enabled_features:
-                return self.write_api_response(enabled_features)
+            return self.write_api_response(enabled_features)
 
     @userAccessByRole
     async def post(self):
