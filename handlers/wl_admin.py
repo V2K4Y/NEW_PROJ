@@ -7079,6 +7079,7 @@ class HomePage(BaseHandler):
             return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
 
         days = int(self.get_argument('days'))
+        announcement = self.get_argument('announcement', None)
         allowed_courses = self.get_argument('allowed_courses', None)
         if allowed_courses:
             allowed_courses = escape.json_decode(allowed_courses)
@@ -7106,76 +7107,76 @@ class HomePage(BaseHandler):
         else:
             datetime_end = getCurrentTime()             # Now at UTC timezone
             datetime_start -= timedelta(days=days)      # Any previous date at 12 am
-        
-        # Fetching content announcements data:
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
-                FROM eg_1_question_quality_check_tracking AS QIA
-                INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
-                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                WHERE L4.origin_wl_id = 1 AND QIA.qc_review_date BETWEEN $1 AND $2 AND QIA.status = true AND QIA.auto IS NULL
-                GROUP BY L2.exam_name, LL2.exam_name, date;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+        if announcement:
+            # Fetching content announcements data:
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
+                    FROM eg_1_question_quality_check_tracking AS QIA
+                    INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    WHERE L4.origin_wl_id = 1 AND QIA.qc_review_date BETWEEN $1 AND $2 AND QIA.status = true AND QIA.auto IS NULL
+                    GROUP BY L2.exam_name, LL2.exam_name, date;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+                
+                q = '''
+                    SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
+                    FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
+                    INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    WHERE ETTVAPU.activity_type = 1 AND ETTVAPU.date_created BETWEEN $1 AND $2
+                    GROUP BY L2.exam_name, LL2.exam_name, date;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_fetch_test_visibility_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+
+                q = '''
+                    SELECT L0.exam_name AS l2_parent, ARRAY_AGG(curr_name) AS exams_name, DATE(ETEAU.date_created)::TEXT AS date
+                    FROM eg_tracking_exams_add_update AS ETEAU
+                    INNER JOIN eg_exams AS L2 ON L2.ID = ETEAU.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE ETEAU.date_created BETWEEN $1 AND $2
+                    GROUP BY L0.exam_name, date;
+                    '''
+                db_result_fetch_new_l2_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+            # preparation of content data
+            questions_data_list = []
+            if db_result_fetch_questions_data:
+                questions_data_list = [
+                    [
+                        "%s Question%s updated in exam '%s'." % (_['total_count'], 's are' if _['total_count'] > 1 else ' is', _['exam_name']), _['date']
+                    ] for _ in db_result_fetch_questions_data
+                ]
+
+            test_visibility_data_list = []
+            if db_result_fetch_test_visibility_data:
+                test_visibility_data_list = [
+                    [
+                        "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
+                        _['date']
+                    ] for _ in db_result_fetch_test_visibility_data
+                ]
             
-            q = '''
-                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
-                FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
-                INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
-                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                WHERE ETTVAPU.activity_type = 1 AND ETTVAPU.date_created BETWEEN $1 AND $2
-                GROUP BY L2.exam_name, LL2.exam_name, date;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            db_result_fetch_test_visibility_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
-
-            q = '''
-                SELECT L0.exam_name AS l2_parent, ARRAY_AGG(curr_name) AS exams_name, DATE(ETEAU.date_created)::TEXT AS date
-                FROM eg_tracking_exams_add_update AS ETEAU
-                INNER JOIN eg_exams AS L2 ON L2.ID = ETEAU.exam_id
-                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                WHERE ETEAU.date_created BETWEEN $1 AND $2
-                GROUP BY L0.exam_name, date;
-                '''
-            db_result_fetch_new_l2_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
-        # preparation of content data
-        questions_data_list = []
-        if db_result_fetch_questions_data:
-            questions_data_list = [
-                [
-                    "%s Question%s updated in exam '%s'." % (_['total_count'], 's are' if _['total_count'] > 1 else ' is', _['exam_name']), _['date']
-                ] for _ in db_result_fetch_questions_data
-            ]
-
-        test_visibility_data_list = []
-        if db_result_fetch_test_visibility_data:
-            test_visibility_data_list = [
-                [
-                    "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
-                    _['date']
-                ] for _ in db_result_fetch_test_visibility_data
-            ]
+            new_l2_data_list = []
+            if db_result_fetch_new_l2_data:
+                new_l2_data_list = [
+                    [
+                        "%s %s introduced in category '%s'" % (', '.join(_['exams_name']), 'are' if len(_['exams_name']) > 1 else 'is', _['l2_parent']),
+                        _['date']
+                    ] for _ in db_result_fetch_new_l2_data
+                ]
         
-        new_l2_data_list = []
-        if db_result_fetch_new_l2_data:
-            new_l2_data_list = [
-                [
-                    "%s %s introduced in category '%s'" % (', '.join(_['exams_name']), 'are' if len(_['exams_name']) > 1 else 'is', _['l2_parent']),
-                    _['date']
-                ] for _ in db_result_fetch_new_l2_data
-            ]
-       
-        content_data_list = [*questions_data_list, *test_visibility_data_list, *new_l2_data_list]
-        # Sorting the combined list based on the date at the 2nd index
-        if content_data_list:
-            response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)[0:100]
+            content_data_list = [*questions_data_list, *test_visibility_data_list, *new_l2_data_list]
+            # Sorting the combined list based on the date at the 2nd index
+            if content_data_list:
+                response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)[0:100]
 
         ###################### Fetch git Commit History: ######################
 

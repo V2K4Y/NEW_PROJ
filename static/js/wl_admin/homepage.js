@@ -82,7 +82,7 @@ function updateHomepageElements(days) {
         ${ft_allow_erp ? '<option value="7">ERP</option>' : ""}
         `;
     $('#payment_graph_product_category').html(payment_product_option_html);
-    let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}`;
+    let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}${getLocalStorageKeyExpireStatus('content_announcement_list') ? '&announcement=content' : ''}`;
     $.get(url, function (resp) {
         // Update card stats 
         let resp_data = resp.result.data;
@@ -1317,8 +1317,20 @@ function consumedCouponProgressBarData() {
 function updateNotificationCard(response_data) {
     let contnet_notification_html = '';
     let total_announcement = 0;
-    if ('content_announcement_list' in response_data) {
-        response_data.content_announcement_list.forEach((element) => {
+    let content_announcement_data = [];
+    if (('content_announcement_list' in response_data) || localStorage.getItem('content_announcement_list')) {
+        if ('content_announcement_list' in response_data) {
+            content_announcement_data = response_data.content_announcement_list;
+            localStorage.setItem('content_announcement_list', JSON.stringify({
+                "date_created": new Date(),
+                "lifetime": 1440,     // Set life span as 24 hours in minutes.
+                "value": content_announcement_data
+            }));
+        } else {
+            let content = localStorage.getItem('content_announcement_list');
+            content_announcement_data = JSON.parse(content).value;
+        }
+        content_announcement_data.forEach((element) => {
             contnet_notification_html += `
                 <div class="alert alert-primary p-1 mb-2" role="alert">
                     <div class="row">
@@ -1330,9 +1342,9 @@ function updateNotificationCard(response_data) {
                 </div>`;
         });
         $('#announcements').html(contnet_notification_html);
-        total_announcement += response_data.content_announcement_list.length;
+        total_announcement += content_announcement_data.length;
     }
-    $('#content_updates_btn').find('small').text(` (${'content_announcement_list' in response_data ? response_data.content_announcement_list.length : 0})`);
+    $('#content_updates_btn').find('small').text(` (${content_announcement_data.length})`);
     
     let tech_notification_html = '';
     if ('tech_announcement_list' in response_data) {
@@ -1362,7 +1374,7 @@ function updateNotificationCard(response_data) {
     if (!('tech_announcement_list' in response_data) && !('content_announcement_list' in response_data)) {
         $('.dropdown-menu').remove();
     }
-    if (!('content_announcement_list' in response_data)) {
+    if (content_announcement_data.length === 0) {
         $('#tech_updates_btn').click();
     }
 
