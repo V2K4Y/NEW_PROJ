@@ -13355,30 +13355,51 @@ class LiveClasses(BaseHandler):
                     WHERE client_id = $1 AND meta_key = $2;
                     '''
                 ft_reduce_min_base_price_to_10 = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_reduce_min_base_price_to_10')
+                courses_data = []
+                for course_data in db_result_courses:
+                    course_description = course_data['description']
+                    # Update subject status which is used in course or not
+                    if course_data['description']:
+                        description = escape.json_decode(course_data['description'])
+                        subjects = description.get('subjects', {})
+                        for subject_id in subjects.keys():
+                            q = '''
+                                SELECT COUNT(1)
+                                FROM eg_zoom_scheduled_live_classes AS SLC
+                                INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                                WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2 AND SLC.subject_id = $3;
+                                '''
+                            live_class_used_subject = await connection.fetchval(q, course_data['id'], self.eg_hosttable_prefix, subject_id)
+                            if live_class_used_subject:
+                                description['subjects'][subject_id].append(True)
+                            else:
+                                description['subjects'][subject_id].append(False)
+                        course_description = escape.json_encode(description)
+                    # Append course data in courses_data list
+                    courses_data.append([
+                        course_data['id'],
+                        course_data['course_name'],
+                        course_data['orig_price'],
+                        course_data['curr_price'],
+                        course_data['active'],
+                        course_data['l2_name'],
+                        "/tests/%s/%s" % (course_data['l2_id'], seo_transform(course_data['l2_name'])),
+                        course_data['date_created'],
+                        course_data['course_logo_mobile'],
+                        course_data['demo_video_thumbnail_preview_url'],
+                        course_data['lang_code'],
+                        course_data['course_start_date'],
+                        course_data['course_end_date'],
+                        course_data['live_classes_count'],
+                        course_data['course_logo_desktop'],
+                        course_description
+                    ])
+
             response_ds = {
                 'lcco_base_price' : 10 if ft_reduce_min_base_price_to_10 else float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
-                'courses_data': [
-                    [
-                        row['id'],
-                        row['course_name'],
-                        row['orig_price'],
-                        row['curr_price'],
-                        row['active'],
-                        row['l2_name'],
-                        "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
-                        row['date_created'],
-                        row['course_logo_mobile'],
-                        row['demo_video_thumbnail_preview_url'],
-                        row['lang_code'],
-                        row['course_start_date'],
-                        row['course_end_date'],
-                        row['live_classes_count'],
-                        row['course_logo_desktop'],
-                        row['description']
-                    ] for row in db_result_courses
-                ],
+                'courses_data': courses_data
             }
             return self.write_api_response(response_ds)
 
@@ -13436,6 +13457,15 @@ class LiveClasses(BaseHandler):
             start_date =  parser.parse(self.get_body_argument('course_start_date'))
             end_date =  parser.parse(self.get_body_argument('course_end_date'))
             description = self.get_body_argument("description")
+            description = escape.json_decode(description)
+            # Add subject id for new subjects
+            subjects_without_id = description['subjects'].get('new')
+            if subjects_without_id:
+                subjects_details = description['subjects'].pop('new')
+                for subject_data in subjects_details:
+                    new_subject_id = uuid4().hex
+                    description['subjects'][new_subject_id] = subject_data
+            description = escape.json_encode(description)
             additional_q = ""
             arguments_list = [course_name, curr_price, orig_price, is_active, start_date, end_date, description, self.eg_hosttable_prefix, course_id]
             response_file_path = dict()
