@@ -143,8 +143,12 @@ class Clients(GlobalUser_BaseHandler):
             keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name', 'client_onboard_amount')
             async with self.settings['pool'].acquire() as connection:
                 # Get website URL
-                q = "SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1;"
-                fqdn = await connection.fetchval(q, client_id)
+                q = '''
+                    SELECT fqdn, lead_squared_customer_id
+                    FROM eg_whitelabel_clients
+                    WHERE ID = $1;
+                    '''
+                db_result_fqdn_and_leadsquared_id = await connection.fetchrow(q, client_id)
                 # Get client meta details
                 q = '''
                     SELECT meta_key, meta_value
@@ -319,7 +323,8 @@ class Clients(GlobalUser_BaseHandler):
                 assigned_customer_success_representative = await connection.fetchval(q, client_id)
 
             response_ds = {x['meta_key']: x['meta_value'] for x in db_result_meta_details}
-            response_ds['fqdn'] = fqdn
+            response_ds['fqdn'] = db_result_fqdn_and_leadsquared_id['fqdn']
+            response_ds['leadsquared_customer_id'] = db_result_fqdn_and_leadsquared_id['lead_squared_customer_id']
             response_ds['payment_method'] = payment_method
             if live_class_enabled:
                 response_ds['live_class_subscription_data'] = live_class_subscription_data
@@ -845,10 +850,32 @@ class Clients(GlobalUser_BaseHandler):
                 clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in db_result_features_meta])
 
             # TODO: It is not optimal send "video_course_pack_type" key as part of this API and there should have been a separate API from which this should have been retrieved. It is because for all pagination's page ots value will remain the same.
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT T1.origin_wl_id, SUM(T1.total_deal_amount)::FLOAT AS total_deal_amount, SUM(T1.amount_received)::FLOAT AS amount_received
+                    FROM (
+                        SELECT WC.ID AS origin_wl_id, CPS.ID, (ARRAY_AGG(CPS.total_deal_amount))[1]::FLOAT AS total_deal_amount, SUM(CPST.amount_received)::FLOAT AS amount_received
+                        FROM eg_whitelabel_clients AS WC
+                        INNER JOIN eg_client_deals_for_post_sales AS CPS ON CPS.lead_squared_id = WC.lead_squared_customer_id
+                        LEFT JOIN eg_client_post_sales_transactions AS CPST ON CPST.client_deal_id = CPS.ID AND CPST.is_paid
+                        GROUP BY WC.ID, CPS.ID
+                    ) AS T1
+                    GROUP BY T1.origin_wl_id;
+                    '''
+                db_result_client_deal_and_pending_amounts = await connection.fetch(q)
+            client_deal_and_pending_amounts = {
+                cl['origin_wl_id']: (
+                    cl['total_deal_amount'],
+                    cl['amount_received']
+                ) for cl in db_result_client_deal_and_pending_amounts
+            }
+
             data = {
                 'clients': clients,
                 'clients_meta': clients_meta,
                 'count': count,
+                'client_deal_and_pending_amounts': escape.json_encode(client_deal_and_pending_amounts),
                 'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE'),
                 'ebook_course_pack_type': os.getenv('EBOOK_COURSE_PACK_TYPE'),
                 'live_class_course_pack_type': os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'),
@@ -939,10 +966,23 @@ class Clients(GlobalUser_BaseHandler):
 
         if action == 'owner_detail_submit':
             json_data = self.request.body.decode()
+            json_data_dict = escape.json_decode(json_data)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Add lead squared customer id to the client and update the owner details after removing the lead squared customer id from the json data
+                    if 'leadsquared_customer_id' in json_data_dict:
+                        q = '''
+                            UPDATE eg_whitelabel_clients
+                            SET lead_squared_customer_id = $1
+                            WHERE ID = $2 AND lead_squared_customer_id IS NULL;
+                            '''
+                        await connection.execute(q, int(json_data_dict['leadsquared_customer_id']), int(client_id))
+
+                        # Remove the lead squared customer id from the json data
+                        del json_data_dict['leadsquared_customer_id']
+
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
-                    await connection.execute(q, json_data, 'json_owner_details', client_id)
+                    await connection.execute(q, escape.json_encode(json_data_dict), 'json_owner_details', client_id)
             self.write_api_response(1)
 
         elif action == 'enable_client_t_plus_2': 
@@ -2083,7 +2123,23 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             leadsqured_keys[res['key_name']] = res['key_value']
 
         if action == 'get_lead_details':
-            lead_id = self.get_argument('lead_id')
+            def getLeadSquaredManagerEmails(leadsquared_user_hierarchy_flattened_file_path, user_email):
+                leadsquared_user_hierarchy_flattened = None
+                with open(leadsquared_user_hierarchy_flattened_file_path, 'r', encoding='utf-8') as f:
+                    leadsquared_user_hierarchy_flattened = escape.json_decode((f.read()))
+
+                curr_email, manager_emails = user_email, []
+                while curr_email is not None:
+                    curr_email = leadsquared_user_hierarchy_flattened.get(curr_email)
+                    if curr_email is not None:
+                        manager_emails.append(curr_email)
+                return manager_emails
+
+            leadsquared_user_hierarchy_flattened_file_path = "util/generate/leadsquared_user_hierarchy_flattened.json"
+            if not os.path.exists(leadsquared_user_hierarchy_flattened_file_path):
+                return self.write_api_response("", False, "LeadSquared hierarchy file missing. Kindly create it first.")
+
+            customer_id = int(self.get_argument('customer_id'))
             url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Leads.Get?accessKey=%s&secretKey=%s" % (leadsqured_keys['leadsquared_access_key'], leadsqured_keys['leadsquared_secret_key'])
             headers = {
                 "Content-Type": "application/json"
@@ -2091,11 +2147,11 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             data = {
                 "Parameter": {
                     "LookupName": "ProspectAutoId",
-                    "LookupValue": lead_id,
+                    "LookupValue": customer_id,
                     "SqlOperator": "="
                 },
                 "Columns": {
-                    "Include_CSV": "ProspectAutoId, ProspectID, FirstName, Mobile, EmailAddress"
+                    "Include_CSV": "ProspectAutoId, ProspectID, FirstName, Mobile, EmailAddress, OwnerIdEmailAddress"
                 }
             }
             async with aiohttp.ClientSession() as session:
@@ -2107,10 +2163,21 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 # Error handling documentation reference: https://apidocs.leadsquared.com/error-handling/
                 return self.write_api_response("", False, resp_json['ExceptionMessage'])
 
+            if not resp_json:
+                return self.write_api_response("", False, "No data found against the Customer ID")
+
             async with self.settings['pool'].acquire() as connection:
+                # Allowing opening the lead by the owner only
+                q = "SELECT user_email FROM eg_global_users WHERE ID = $1;"
+                user_email = (await connection.fetchval(q, self.current_user)).lower()
+                owner_email = resp_json[0]['OwnerIdEmailAddress'].lower()
+
+                if user_email not in [owner_email, *getLeadSquaredManagerEmails(leadsquared_user_hierarchy_flattened_file_path, owner_email)]:
+                    return self.write_api_response("", False, "You are not authorized to open this Customer ID")
+
                 q = '''
                     SELECT CPS.ID, CPS.total_deal_amount::FLOAT, CPS.date_created::TEXT, 
-                        (ARRAY_AGG(CPS.enabled_add_ons))[1] AS enabled_add_ons,
+                        (ARRAY_AGG(CPS.deal_data))[1] AS deal_data,
                         (ARRAY_AGG(CPS.due_date_validity))[1] AS due_date_validity,
                         ARRAY_AGG(
                             (
@@ -2132,9 +2199,23 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     GROUP BY CPS.ID, CPS.total_deal_amount
                     ORDER BY CPS.ID;
                     '''
-                db_result_client_details = await connection.fetch(q, int(lead_id))
-            
-            payment_history = [[_['id'], _['total_deal_amount'], _['enabled_add_ons'], _['payment_history'], _['date_created'], _['due_date_validity']] for _ in db_result_client_details] if db_result_client_details else []
+                db_result_client_details = await connection.fetch(q, customer_id)
+
+                q = '''
+                    SELECT WLC.ID, WLCF.meta_value, WLC.fqdn
+                    FROM eg_whitelabel_clients AS WLC
+                    LEFT JOIN eg_whitelabel_client_features AS WLCF ON WLC.ID = WLCF.client_id AND WLCF.meta_key = 'ft_allow_live_classes'
+                    WHERE WLC.lead_squared_customer_id = $1;
+                    '''
+                db_result_client_data = await connection.fetchrow(q, customer_id)
+
+            payment_history = [[_['id'], _['total_deal_amount'], _['deal_data'], _['payment_history'], _['date_created'], _['due_date_validity']] for _ in db_result_client_details] if db_result_client_details else []
+
+            if db_result_client_data:
+                resp_json[0]['origin_wl_id'] = db_result_client_data['id']
+                resp_json[0]['ClientFQDN'] = db_result_client_data['fqdn']
+                if db_result_client_data['meta_value']:
+                    resp_json[0]['live_class_license_count'] = db_result_client_data['meta_value']
 
             response_ds = {
                 'lead_details': resp_json[0],
@@ -2143,9 +2224,23 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             return self.write_api_response(response_ds)
 
     async def post(self):
+        async def getRazorPayCredentialsForPSA():
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key IN ('razor_pay_credentials_psa_key', 'razor_pay_credentials_psa_secret');
+                    '''
+                db_result_razorpay_credentials = await connection.fetch(q)
+
+            if not db_result_razorpay_credentials:
+                return
+            return {row['meta_key']: row['meta_value'] for row in db_result_razorpay_credentials}
+
         async def createRazorPayPaymentLink(txn_id, amount_to_recieve, name, mobile, email):
+            razor_pay_credentials_psa = await getRazorPayCredentialsForPSA()
             headers = {'Content-type': 'application/json'}
-            create_payment_link_url = 'https://%s:%s@%s/v1/payment_links' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+            create_payment_link_url = 'https://%s:%s@%s/v1/payment_links' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'))
             data = {
                 'amount': amount_to_recieve * 100,
                 'currency': 'INR',
@@ -2173,8 +2268,9 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     }
 
         async def createRazorPayVirtualBankAccount(txn_id):
+            razor_pay_credentials_psa = await getRazorPayCredentialsForPSA()
             headers = {'Content-type': 'application/json'}
-            create_payment_link_url = 'https://%s:%s@%s/v1/virtual_accounts' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+            create_payment_link_url = 'https://%s:%s@%s/v1/virtual_accounts' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'))
             data = {
                 'receivers': {
                     'types': [
@@ -2199,8 +2295,9 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     }
 
         async def createRazorPayQrCode(txn_id, amount_to_recieve):
+            razor_pay_credentials_psa = await getRazorPayCredentialsForPSA()
             headers = {'Content-type': 'application/json'}
-            create_payment_link_url = 'https://%s:%s@%s/v1/payments/qr_codes' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+            create_payment_link_url = 'https://%s:%s@%s/v1/payments/qr_codes' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'))
             data = {
                 "type": "upi_qr",
                 "usage": "single_use",
@@ -2219,17 +2316,47 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                         'image_url': response_data['image_url']
                     }
 
-        action = self.get_body_argument('action')
-        lead_id = self.get_body_argument('lead_id')
+        def getFlattenedJSON():
+            # Flatten the JSON to get the product details in a single level
+            def recursivelyFlatten(flattened_json, obj):
+                for key, value in obj.items():
+                    flattened_json[key] = value
+                    if 'descendant' in value:
+                        recursivelyFlatten(flattened_json, value['descendant'])
 
-        if action == 'generate_payment_link':
+            flattened_json = {}
+            # Post Sales Automation products details
+            with open('static/json/post_sales_products.json', 'r', encoding='utf-8') as file:
+                post_sales_products = escape.json_decode(file.read())
+
+            recursivelyFlatten(flattened_json, post_sales_products)
+            return flattened_json
+
+        # Create a flattened JSON of the products
+        post_sales_products_json_flattended_path = 'util/generate/post_sales_products_json_flattended.json'
+        if not os.path.exists(post_sales_products_json_flattended_path):
+            with open(post_sales_products_json_flattended_path, 'w', encoding='utf-8') as file:
+                file.write(escape.json_encode(getFlattenedJSON()))
+
+        # Read the flattened JSON of the products
+        with open(post_sales_products_json_flattended_path, 'r', encoding='utf-8') as file:
+            post_sales_products_json_flattended = escape.json_decode(file.read())
+
+        action = self.get_body_argument('action')
+        customer_id = int(self.get_body_argument('customer_id'))
+
+        if action == 'init_payment':
             client_deal_id = self.get_body_argument('client_deal_id', None)
-            current_selection_amount = float(self.get_body_argument('current_selection_amount'))
+            name = self.get_body_argument('customer_name')
+            mobile = self.get_body_argument('customer_mobile')
+            email = self.get_body_argument('customer_email')
             amount_to_recieve = float(self.get_body_argument('amount_to_recieve'))
-            name = self.get_body_argument('FirstName')
-            mobile = self.get_body_argument('Mobile')
-            email = self.get_body_argument('EmailAddress')
-            enabled_add_ons = self.get_body_argument('enabled_add_ons')
+            customer_deal_owner_email = self.get_body_argument('customer_deal_owner_email')
+            if client_deal_id is None:
+                deal_data = self.get_body_argument('deal_data')
+                total_deal_amount = float(self.get_body_argument('total_deal_amount'))
+                total_gst = float(self.get_body_argument('total_gst'))
+                gst_exclusive_amount = float(self.get_body_argument('gst_exclusive_amount'))
 
             txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
 
@@ -2243,21 +2370,143 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 async with connection.transaction():
                     if client_deal_id is None:
                         q = '''
-                            INSERT INTO eg_client_deals_for_post_sales (lead_squared_id, enabled_add_ons, total_deal_amount, due_date_validity)
-                            VALUES($1, $2, $3, $4)
+                            INSERT INTO eg_client_deals_for_post_sales (lead_squared_id, deal_data, total_deal_amount, due_date_validity, total_gst, gst_exclusive_amount)
+                            VALUES($1, $2, $3, $4, $5, $6)
                             RETURNING ID;
                             '''
-                        client_deal_id = await connection.fetchval(q, lead_id, enabled_add_ons, current_selection_amount, 21)
+                        client_deal_id = await connection.fetchval(q, customer_id, deal_data, total_deal_amount, 21, total_gst, gst_exclusive_amount)
                     q = '''
                         INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details)
                         VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
                     await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, amount_to_recieve, escape.json_encode(all_payment_mode_details))
 
+                q = '''
+                    SELECT deal_data, gst_exclusive_amount, total_gst, total_deal_amount
+                    FROM eg_client_deals_for_post_sales
+                    WHERE ID = $1;
+                    '''
+                db_result_deal_data = await connection.fetchrow(q, int(client_deal_id))
+
+                q = '''
+                    SELECT COALESCE(
+                        (
+                            SELECT SUM(amount_received)
+                            FROM eg_client_post_sales_transactions
+                            WHERE is_paid IS NOT NULL AND client_deal_id = $1
+                            GROUP BY client_deal_id
+                        ),
+                    0) AS total_paid_amount;
+                    '''
+                total_paid_amount = await connection.fetchval(q, int(client_deal_id))
+            deal_details = escape.json_decode(db_result_deal_data['deal_data'])
+
+            # Generate table for the items sold in the deal to send in the email
+            html = ''
+            if 'selected_plan_name' in deal_details:
+                # If the deal is for a Gibbon plan being sold
+                html += '''
+                    <tr>
+                        <td style="text-align:center;border:1px solid black;">
+                            <b>Gibbon (Plan: %s)</b>
+                        </td>
+                        <td style="text-align:center;border:1px solid black;">
+                            ₹%s
+                        </td>
+                    </tr>
+                    ''' % (deal_details['selected_plan_name'], "{:,}".format(deal_details['selected_plan_actual_price']))
+
+            for prod_id_or_name, prod_details in deal_details['sold_products'].items():
+                prod_name = ''
+                if prod_id_or_name == 'gibboncombo':
+                    prod_name = 'Combo Price - Essential Addons'
+                elif prod_id_or_name in post_sales_products_json_flattended:
+                    prod_name = post_sales_products_json_flattended[prod_id_or_name]['name']
+
+                # Add all the products being sold in the deal
+                html += '''
+                    <tr>
+                        <td style="text-align:center;border:1px solid black;">
+                            <b>%s %s</b>
+                        </td>
+                        <td style="text-align:center;border:1px solid black;">
+                            ₹%s
+                        </td>
+                    </tr>
+                    ''' % (prod_name, 'X %s' % prod_details['units'] if 'units' in prod_details else '', "{:,}".format(prod_details['price']))
+            
+            # Add the headers to the table
+            outer_html = '''
+                <div style="max-height:800px;overflow-y:auto;">
+                    <table style="border-collapse:collapse;width:100%%;">
+                        <thead>
+                            <tr style="vertical-align: middle;">
+                                <th style="text-align:center;border:1px solid black;">Product Name</th>
+                                <th style="text-align:center;border:1px solid black;">Deal Amount (excluding GST)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            %s
+                        </tbody>
+                    </table>
+                </div>
+                ''' % html
+
+            pay_info = '''
+                <table style="border-collapse:collapse;width:100%%;">
+                    <tbody>
+                        <tr>
+                            <td style="text-align:center;border:1px solid black;">
+                                <b>Sub Total</b>
+                            </td>
+                            <td style="text-align:center;border:1px solid black;">₹%s</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:center;border:1px solid black;">
+                                <b>GST (18%%)</b>
+                            </td>
+                            <td style="text-align:center;border:1px solid black;">₹%s</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:center;border:1px solid black;">
+                                <b>Total Deal Payable Amount</b>
+                            </td>
+                            <td style="text-align:center;border:1px solid black;">₹%s</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:center;border:1px solid black;">
+                                <b>Total Paid Amount</b>
+                            </td>
+                            <td style="text-align:center;border:1px solid black;">₹%s</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:center;border:1px solid black;">
+                                <b>Total Unpaid Amount</b>
+                            </td>
+                            <td style="text-align:center;border:1px solid black;">₹%s</td>
+                        </tr>
+                    </tbody>
+                </table>
+            ''' % ("{:,}".format(db_result_deal_data['gst_exclusive_amount']),
+                   "{:,}".format(db_result_deal_data['total_gst']),
+                   "{:,}".format(db_result_deal_data['total_deal_amount']),
+                   "{:,}".format(total_paid_amount),
+                   "{:,}".format(db_result_deal_data['total_deal_amount'] - total_paid_amount)
+                )
+
             email_body = '''
                 <p>Dear %s,<br/><br/></p>
                 <p>We hope you are doing well.<br/><br/></p>
-                <p>We're delighted to have you here! Kindly complete your transaction by making the payment. The total amount to be paid is: ₹%s<br/><br/></p>
+                <p>We're delighted to have you here! Kindly complete your transaction by making the payment. Current payable amount: ₹%s<br/><br/></p>
+                <p>
+                    <strong>Products Purchased:</strong>
+                    %s
+                </p>
+                <br/>
+                <p>
+                    <strong>Deal Amount Distribution:</strong>
+                    %s
+                </p>
                 <p>For a smoother payment experience and added convenience, we are pleased to offer you three convenient payment options:</p>
                 <p>
                     <ol style="padding: unset;">
@@ -2283,13 +2532,14 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 </p>
                 <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
                 <p>Thanks for being part of our community.<br/><br/></p>
-                ''' % (name, "{:,}".format(amount_to_recieve), all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
+                ''' % (name, "{:,}".format(amount_to_recieve), outer_html, pay_info, all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
 
             email_ds = {
                 'generic_mail_subject': 'EduGorilla requests payment of ₹%s' % "{:,}".format(amount_to_recieve),
                 'generic_mail_body': email_body,
                 'user_email': email,
                 'user_name': name,
+                'cc_users_emails' : [customer_deal_owner_email],
                 'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
             }
             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)

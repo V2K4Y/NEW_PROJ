@@ -1,15 +1,19 @@
 window.onload = init;
 let post_sales_products = null;
-let lead_id = null;
+let CUSTOMER_ID = null;
 const PAYMENT_METHOD_CODE_AND_NAME_MAPPING = {
     'qr': 'QR Code',
     'bank_account': 'Bank Account',
     'razor': 'Razorpay'
 };
 const GST_PERCENTAGE = 0.18;
+const DECIMAL_PRECISION = 2;
+let PURCHASED_PRODUCTS = new Set();
+let WL_ID_OF_CUSTOMER = null;
+let PRODUCT_DETAILS_FOR_CLIENT = {};
 
-function parseFloatWithTwoDecimal(text) {
-    return parseFloat(parseFloat(text).toFixed(2) || 0);
+function parseFloatWithLimitedPrecision(text) {
+    return parseFloat(parseFloat(text || 0).toFixed(DECIMAL_PRECISION) || 0);
 }
 
 function localDatetimeString(date, show_time=true) {
@@ -43,8 +47,23 @@ function getStandardDate(date) {
     return date;
 }
 
+function showModal(wide_modal = false) {
+    let modal = $('#post_sales_automation_modal');
+    if (wide_modal) {
+        modal.find('.modal-dialog').addClass('modal-90');
+        modal.find('.modal-body').css({
+            'overflow-y': 'auto',
+            'max-height': '80vh'
+        });
+    } else {
+        modal.find('.modal-dialog').removeClass('modal-90');
+        modal.find('.modal-body').removeAttr("style");
+    }
+    modal.modal();
+}
+
 function getObjectFromEncodedString(params) {
-    return JSON.parse(decodeURIComponent(params));
+    return JSON.parse(decodeURIComponent(params || '{}'));
 }
 
 function getEncodedStringFromObject(params) {
@@ -87,7 +106,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                 total_requested_not_paid_amount += payment_history_details[4];
                 total_requested_not_paid_amount_in_deal += payment_history_details[4];
                 is_all_txn_paid = false;
-                payment_received_date_html = `<br/><i class="fa fa-info-circle text-primary" title="Click to see Reciever Details" onclick="showRecieverDetails(${payment_history_details[4]}, '${btoa(payment_history_details[7])}');" style="cursor: pointer;"></i>`;
+                payment_received_date_html = `<br/><i class="fa fa-info-circle text-primary show_receiver_details_icon" title="Click to see Reciever Details" onclick="showRecieverDetails(${payment_history_details[4]}, '${btoa(payment_history_details[7])}');" style="cursor: pointer;"></i>`;
             }
             temp_html += `
                 <tr>
@@ -102,7 +121,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
         let total_pending_amount_in_deal = deal_details[1] - total_amount_received_in_deal;
         let deal_date = new Date(getStandardDate(deal_details[4]))
         let deal_pending_amount_due_date = new Date(deal_date).setDate(deal_date.getDate() + deal_details[5]);
-        let due_date_left_in_days = new Date(deal_pending_amount_due_date).getDate() - (new Date()).getDate();
+        let due_date_left_in_days = Math.ceil((new Date(deal_pending_amount_due_date).getTime() - (new Date()).getTime()) / (1000 * 60 * 60 * 24));
         let due_date_html = (total_pending_amount_in_deal > 0 || !is_all_txn_paid) ? `<span class="blink">Due Date: ${localDatetimeString(convertEpochTimeInUTC(deal_pending_amount_due_date), false)} (${due_date_left_in_days} Day Left)</span>` : ``;
         html += `
             <div class="row">
@@ -148,7 +167,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                                     <th class="align-middle th-sm-2">Status</th>
                                 </tr>
                                 ${temp_html}
-                                ${total_pending_amount_in_deal - total_requested_not_paid_amount_in_deal > 0 ? `<tr><td colspan="6"><button class="btn badge badge-warning ml-2" onclick="openCollectDueAmountModal(${deal_details[0]}, ${total_pending_amount_in_deal - total_requested_not_paid_amount_in_deal});"><i class="fa fa-plus-circle"></i> Collect Due Amount</button></td></tr>` : ''}
+                                ${total_pending_amount_in_deal - total_requested_not_paid_amount_in_deal > 0 ? `<tr><td colspan="6"><button class="btn badge badge-warning ml-2" onclick="openCollectDueAmountModal(${deal_details[0]}, ${parseFloatWithLimitedPrecision(total_pending_amount_in_deal - total_requested_not_paid_amount_in_deal)});"><i class="fa fa-plus-circle"></i> Collect Due Amount</button></td></tr>` : ''}
                             </table>
                         </div>
                     </div>
@@ -190,27 +209,20 @@ function ShowSelectedProductListInDeal(elem) {
     let post_sales_automation_modal = $(`#post_sales_automation_modal`);
     post_sales_automation_modal.find('.modal-title').html('Deal Description');
     let modal_body_html = '';
-    $.each(deal_details, function (prod_id, prod_details) { 
-        let overall_discount_html = '';
-        if (prod_details.overall_discount && prod_details.overall_discount !== '0') {
-            overall_discount_html = `<s class="font-weight-bold"> ₹${(parseFloatWithTwoDecimal(prod_details.overall_discount) + parseFloatWithTwoDecimal(prod_details.price)).toLocaleString('en-IN')}</s>
-            <br/>
-            <small class="font-weight-bold text-success">₹${prod_details.overall_discount.toLocaleString('en-IN')} Off</small>`
-        }
-
-        let sub_prod_details_html = '';
-        $.each(prod_details.descendant, function (sub_prod_id, sub_prod_details) { 
-            sub_prod_details_html += `<li>${sub_prod_details.price !== null ? `<b>${sub_prod_details.name}</b>: ₹${sub_prod_details.price.toLocaleString('en-IN')}` : `${sub_prod_details.name}`}</li>`;
-        });
+    $.each(deal_details.sold_products, function (prod_id, prod_details) {
         modal_body_html += `
             <tr>
-                <td class="align-middle">
-                    <b>${prod_details.name}</b>
-                    <ol class="mb-0">${sub_prod_details_html}</ol>
+                <td class="text-center align-middle">
+                    <b>${
+                            getProductDetailsForProductID(prod_id) && getProductDetailsForProductID(prod_id).name
+                                ? getProductDetailsForProductID(prod_id).name
+                                : prod_id === 'gibboncombo'
+                                    ? 'Combo Price - Essential Addons'
+                                    : prod_id
+                        } ${prod_details.units ? `X ${prod_details.units}` : ``}</b>
                 </td>
                 <td class="text-center align-middle">
                     ₹${prod_details.price.toLocaleString('en-IN')}
-                    ${overall_discount_html}
                 </td>
             </tr>`;
     });
@@ -219,8 +231,8 @@ function ShowSelectedProductListInDeal(elem) {
             <table id="myTable" class="table table-bordered m-0">
                 <thead>
                     <tr>
-                        <th class="text-center">Product Name</th>
-                        <th class="text-center">Product Deal Amount</th>
+                        <th class="text-center align-middle">Product Name</th>
+                        <th class="text-center align-middle">Product Amount</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -229,7 +241,7 @@ function ShowSelectedProductListInDeal(elem) {
             </table>
         </div>`;
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
-    post_sales_automation_modal.modal();
+    showModal();
 }
 
 function openCollectDueAmountModal(client_deal_id, total_pending_amount) {
@@ -237,7 +249,7 @@ function openCollectDueAmountModal(client_deal_id, total_pending_amount) {
     post_sales_automation_modal.find('.modal-title').html('Collect Deal Amount');
     let modal_body_html = `
         <div class="container">
-            <form class="row mb-2 justify-content-center" onsubmit="submitForm(${client_deal_id});return false;">
+            <form class="row mb-2 justify-content-center" onsubmit="checkAndSubmitForm(this, ${client_deal_id});return false;">
                 <div class="col-md-5 mb-4" style="margin: auto 0;">
                     <strong>Total Pending Amount:</strong>
                 </div>
@@ -248,7 +260,7 @@ function openCollectDueAmountModal(client_deal_id, total_pending_amount) {
                     <strong>Amount To Receive:</strong>
                 </div>
                 <div class="col-md-7 mb-4">
-                    <input name="amount_to_receive_from_due_amount" class="form-control" type="number" min="1" max="${total_pending_amount}" required />
+                    <input name="amount_to_receive_from_due_amount" class="form-control" type="number" min="1" max="${total_pending_amount}" step=${Math.pow(10, -DECIMAL_PRECISION)} required />
                 </div>
                 <div class="col-md-4">
                     <input class="btn btn-sm btn-primary" type="submit" value="Collect Due Amount" />
@@ -256,27 +268,27 @@ function openCollectDueAmountModal(client_deal_id, total_pending_amount) {
             </form>
         </div>`;
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
-    post_sales_automation_modal.modal();
+    showModal();
 }
 
-function generateMinPriceColHtml(product_id, product_details) {
+function generateMinPriceColHtml(product_id, product_details, hide_last_column) {
     return `
         <table style="width:100%;" class="table-borderless">
             <tr>
-                <td class="col-md-5 align-middle pl-5">
-                    ${product_details.min_price ? `₹` : ``}${product_details.min_price.toLocaleString('en-IN')}
+                <td class="align-middle">
+                    ${product_details.pitch_price ? `₹${product_details.pitch_price.toLocaleString('en-IN')}` : ``}
                 </td>
-                <td class="unit_td_${product_id} col-md-2 align-middle text-center">
+                <td class="unit_td_${product_id} align-middle text-center">
                     <span style="display:none;">${(product_details.units_allowed === true && product_details.descendant_min_unit_based_pricing !== true) ? 'X' : ''}</span>
                 </td>
-                <td class="unit_td_${product_id} col-md-5 pt-1 pb-0 pr-5 align-middle">
+                <td class="unit_td_${product_id} align-middle">
                     ${product_details.units_allowed === true ? `
                         <span style="display:none;">
                             <input
                                 id="unit_${product_id}"
                                 class="form-control"
                                 name="unit_${product_id}"
-                                onchange="updateProductActualAmount(${product_id})"
+                                ${hide_last_column ? '' : `onchange="updateProductDealAmount('${product_id}', true);"`}
                                 type="number"
                                 min="${product_details.moq ? product_details.moq : 1}"
                                 step="1"
@@ -290,42 +302,44 @@ function generateMinPriceColHtml(product_id, product_details) {
         </table>`;
 }
 
-function generateTableRow(product_id, product_details, parent_product_id = null, show_descendant = false) {
-    let min_price_col_html = generateMinPriceColHtml(product_id, product_details);
+function generateTableRow(product_id, product_details, parent_product_id = null, show_descendant = false, nested_descendant = false, hide_last_column = false) {
+    let min_price_col_html = generateMinPriceColHtml(product_id, product_details, hide_last_column);
     let price_field_html = product_details.descendant_min_unit_based_pricing !== true ? `
         <div class="row m-0">
-            <input id="prod_actual_price_${product_id}" class="col-md-3 form-control text-center" style="display:none" onchange="updateProductDealAmount(${product_id});" none;" type="number" />
+            <input id="prod_actual_price_${product_id}" class="col-md-3 form-control text-center" style="display:none" ${hide_last_column ? '' : `onchange="updateProductDealAmount('${product_id}');"`} type="number" />
             <span class="col-md-1" style="align-content: center; display: none;">+</span>
             <input id="prod_gst_${product_id}" class="col-md-3 form-control text-center" style="display: none;" type="number" disabled />
             <span class="col-md-1" style="display: none; align-content: center;">=</span>
-            <input style="display: none; width:33%" id="prod_${product_id}" type="number" min="1" step="0.01" class="col-md-4 form-control text-center" name="product_amount_${product_id}" onkeyup="updateTotalDealAndReceiveAmount();${parent_product_id !== null ? `updateParentProductDealAmount(${parent_product_id});` : ``}" onchange="updateTotalDealAndReceiveAmount();${parent_product_id !== null ? `updateParentProductDealAmount(${parent_product_id});` : ``}" readonly="true" />
+            <input style="display: none; width:33%" id="prod_${product_id}" type="number" min="1" step="0.01" class="col-md-4 form-control text-center" name="product_amount_${product_id}" ${hide_last_column ? '' : `onkeyup="updateProductDealAmount('${parent_product_id}');"`} ${hide_last_column ? '' : `onchange="updateProductDealAmount('${parent_product_id}');"`} readonly="true" />
         </div>` : ``;
     let html = `
-        <tr style="${parent_product_id !== null && !show_descendant ? `display: none;` : ``}">
-            <td class="col-md-4 align-middle ${parent_product_id !== null ? `pl-5` : ``} pb-1">
+        <tr style="${parent_product_id !== null && !show_descendant ? `display: none;` : ``}" class="${parent_product_id !== null ? `descendant_of_core_product_${parent_product_id}` : ''}">
+            <td class="col-md-4 align-middle ${parent_product_id !== null && !nested_descendant ? `pl-5` : ``} pb-1">
                 <div class="form-check">
-                    <label class="form-check-label">
-                        <input 
-                            id="prod_id_${product_id}"
-                            class="form-check-input"
-                            name="prod_id"
-                            onchange="addOnClickHandler(this);"
-                            type="checkbox"
-                            value="${product_id}"
-                            data-gst_not_applicable="${product_details.gst_not_applicable === true}"
-                            data-gst_not_applicable="${product_details.gst_not_applicable === true}"
-                            data-partial_payment_not_applicable="${product_details.partial_payment_not_applicable === true}"
-                            data-recurring_sales="${product_details.recurring_sales === true}"
-                            data-other_descendant_not_allowed="${product_details.other_descendant_not_allowed === true}"
-                            data-descendant_min_unit_based_pricing="${product_details.descendant_min_unit_based_pricing === true}"
-                            data-descendant_product_details="${getEncodedStringFromObject(product_details.descendant || {})}"
-                            ${parent_product_id === null ? `data-offer_price="${btoa(JSON.stringify(product_details.offer_price || {}))}"` : ``}
-                            ${parent_product_id !== null ? `data-parent_prod_id="${parent_product_id}"` : ``}
-                            ${product_details.total_unit_in_set !== undefined ? `data-total_unit_in_set="${product_details.total_unit_in_set}"` : ``}
-                            ${parent_product_id !== null && !show_descendant ? `disabled` : ``}
-                        />
+                    <input 
+                        id="prod_id_${product_id}"
+                        class="form-check-input"
+                        name="prod_id"
+                        onchange="addOnClickHandler(this, ${hide_last_column});"
+                        type="checkbox"
+                        value="${product_id}"
+                        data-gst_not_applicable="${product_details.gst_not_applicable === true}"
+                        data-gst_not_applicable="${product_details.gst_not_applicable === true}"
+                        data-partial_payment_not_applicable="${product_details.partial_payment_not_applicable === true}"
+                        data-recurring_sales="${product_details.recurring_sales === true}"
+                        data-other_descendant_not_allowed="${product_details.other_descendant_not_allowed === true}"
+                        data-descendant_min_unit_based_pricing="${product_details.descendant_min_unit_based_pricing === true}"
+                        data-descendant_product_details="${getEncodedStringFromObject(product_details.descendant || {})}"
+                        data-predefine_units="${product_details.predefine_units ? product_details.predefine_units : null}"
+                        ${product_details.offers ? `data-offer_price="${btoa(JSON.stringify(product_details.offers || {}))}"` : ''}
+                        ${parent_product_id !== null ? `data-parent_prod_id="${parent_product_id}"` : ``}
+                        ${product_details.total_unit_in_set !== undefined ? `data-total_unit_in_set="${product_details.total_unit_in_set}"` : ``}
+                        ${parent_product_id !== null && !show_descendant ? `disabled` : ``}
+                    />
+                    <label class="form-check-label" for="prod_id_${product_id}">
                         ${parent_product_id === null ? `<input class="discount_price" type="hidden" name="discount_price_${product_id}"/>` : ``}
                         ${product_details.name}
+                        ${product_details.description ? product_details.description : ''}
                         ${product_details.total_unit_in_set !== undefined ? `<br/><small class="text-muted">Total Units in 1 Set: ${product_details.total_unit_in_set}</small>` : ''}
                         ${product_details.gst_not_applicable === true ? `<br/><small class="text-muted">(GST not applicable)</small>` : ''}
                     </label>
@@ -334,20 +348,26 @@ function generateTableRow(product_id, product_details, parent_product_id = null,
             <td id="min_price_${product_id}" data-value="${product_details.min_price}" class="col-md-2 pt-0 pr-0 pb-0 pl-0 align-middle ">
                 ${min_price_col_html}
             </td>
-            <td class="col-md-4 pt-1 pr-0 pb-1 pl-0 align-middle ">
-                <div class="row m-0">
-                    ${price_field_html}
-                </div>
-            </td>
-        </tr>`;
+            ${
+                hide_last_column !== true
+                    ? `<td class="col-md-4 pt-1 pr-0 pb-1 pl-0 align-middle">
+                            <div class="row m-0">
+                                ${price_field_html}
+                            </div>
+                        </td>`
+                    : ``
+            }
+            </tr>`;
     return html;
 }
 
 function generateProductListTableHtml(post_sales_products) {
-    $(`#lead_details, #new_deal_card, #payment_history_card`).hide();
     let table_body = $("#myTable tbody");
     table_body.html('');
     $.each(post_sales_products, function (product_id, product_details) {
+        if ((!product_details.recurring_sales && PURCHASED_PRODUCTS.has(product_id)) || (product_details.requires_portal === true && WL_ID_OF_CUSTOMER === null)) {
+            return;
+        }
         table_body.append(generateTableRow(product_id, product_details));
     });
 }
@@ -355,6 +375,21 @@ function generateProductListTableHtml(post_sales_products) {
 function init() {
     $.get(`/static/json/post_sales_products.json`, function (resp_data) {
         post_sales_products = resp_data;
+    }).done(() => {
+        if (window.location.search.includes('customer_id_post_submit')) {
+            const url_params = new URLSearchParams(window.location.search);
+            $(`#customer_id`).val(parseInt(url_params.get('customer_id_post_submit')));
+            // Remove customer_id from URL
+            url_params.delete('customer_id_post_submit');
+            const new_url = window.location.pathname + url_params.toString();
+            window.history.replaceState(null, null, new_url);
+            getLeadDetails(() => {
+                // Open the modal to make payment for the last pending amount
+                $("#payment_history_card").find("i.show_receiver_details_icon").last().trigger('click');
+            });
+        }
+    }).fail(() => {
+        generateAlert(false, 'Unable to fetch products data.');
     });
 }
 
@@ -365,196 +400,519 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
-function updateProductActualAmount(prod_id) {
-    let parent_prod_id = $(`#prod_id_${prod_id}`).data('parent_prod_id');
-    let descendant_min_unit_based_pricing = $(`#prod_id_${prod_id}`).data('descendant_min_unit_based_pricing');
-    if (descendant_min_unit_based_pricing === true) {
-        let selected_sub_addons_elem = $(`input[data-parent_prod_id="${parent_prod_id}"]:checked`);
-        let total_unit = 0;
-        selected_sub_addons_elem.each(function (index, element) {
-            total_unit += parseInt($(`#unit_${element.value}`).val());
-        });
-        let total_unit_in_set = parseInt($(`#prod_id_${parent_prod_id}`).data('total_unit_in_set'));
-        let total_sets = Math.ceil(total_unit / total_unit_in_set);
-        $(`#unit_${parent_prod_id}`).val(total_sets).trigger('change');
-        return;
-    }
-    let min_price = parseFloatWithTwoDecimal($(`#min_price_${prod_id}`).data('value'));
-    let unit = parseInt($(`#unit_${prod_id}`).val());
-    unit = isNaN(unit) ? 1 : unit;
-    let prod_deal_amount = min_price * unit;
-    $(`#prod_actual_price_${prod_id}`).attr('min', prod_deal_amount).val(prod_deal_amount).trigger('change');
-}
-
-function updateProductDealAmount(prod_id) {
-    let prod_deal_amount = parseFloatWithTwoDecimal($(`#prod_actual_price_${prod_id}`).val());
-    let gst_not_applicable = $(`#prod_id_${prod_id}`).data('gst_not_applicable');
-    prod_deal_amount_with_gst = prod_deal_amount;
-    if (gst_not_applicable === false) {
-        prod_deal_amount_with_gst += prod_deal_amount * GST_PERCENTAGE;
-    }
-    prod_deal_amount_with_gst = parseFloatWithTwoDecimal(prod_deal_amount_with_gst);
-    $(`#prod_gst_${prod_id}`).val(parseFloatWithTwoDecimal(prod_deal_amount_with_gst - prod_deal_amount)).trigger('change');
-    $(`#prod_${prod_id}`).attr('min', prod_deal_amount_with_gst).val(prod_deal_amount_with_gst).trigger('change');
-}
-
-function updateParentProductDealAmount(parent_prod_id) {
-    if (parent_prod_id !== undefined) {
-        let offer_price_mapping = $(`#prod_id_${parent_prod_id}`).data('offer_price');
-        offer_price_mapping = offer_price_mapping ? JSON.parse(atob(offer_price_mapping)) : {};
-
-        let total_min_price = 0;
-        let total_deal_price = 0;
-        let selected_sub_addons_elem = $(`input[data-parent_prod_id="${parent_prod_id}"]:checked`);
-        selected_sub_addons_elem.each(function (index, element) {
-            let min_price = parseFloatWithTwoDecimal($(`#min_price_${element.value}`).data('value'));
-            let prod_price = parseFloatWithTwoDecimal($(`#prod_actual_price_${element.value}`).val());
-            total_min_price += min_price;
-            total_deal_price += isNaN(prod_price) ? min_price : prod_price;
-        });
-
-        let min_deal_price_at_add_on_count = offer_price_mapping[selected_sub_addons_elem.length];
-        let total_dealed_amount = parseFloatWithTwoDecimal($(`[name="total_dealed_amount"]`).val() || 0);
-
-        let discount_price = 0;
-        if (min_deal_price_at_add_on_count !== undefined && total_dealed_amount === 0) {
-            discount_price = total_min_price - min_deal_price_at_add_on_count;
-            $(`#additional_disc_applied span`).html(discount_price.toLocaleString('en-IN'));
-            $(`#additional_disc_applied`).show();
+function updateProductDealAmount(prod_id, called_from_units = false) {
+    function getPlanForGibbon(use_addons_over_price) {
+        let gibbon_prod_id = '1';   // Gibbon Product ID from JSON
+        if (!$(`#prod_id_${gibbon_prod_id}`).prop('checked')) {
+            return null;
+        }
+        let offer_price_mapping = post_sales_products[gibbon_prod_id].offers.plans,
+            plans_sub_set       = offer_price_mapping,
+            major_plan_selected = $('input[name="plan"]:visible:checked').val() || null;
+        if (major_plan_selected) {
+            plans_sub_set = offer_price_mapping.filter(plan => plan.class === major_plan_selected);
+        }
+        if (use_addons_over_price) {
+            let num_addons_selected = $(`input[data-parent_prod_id="${gibbon_prod_id}"]:checked`).length,
+                selected_plan       = plans_sub_set.find(plan => num_addons_selected <= plan.max_addons);
+            return selected_plan;
         } else {
+            let gibbon_amount = $(`#prod_actual_price_${gibbon_prod_id}`).val() || 0,
+                plan_to_use   = plans_sub_set.reduce((prev, curr) => {
+                if (curr.min_price <= gibbon_amount && curr.min_price > prev.min_price) {
+                    return curr;
+                }
+                return prev;
+            }, offer_price_mapping[0]);
+            return plan_to_use;
+        }
+    }
+
+    if (prod_id) {  // If prod_id is not null or undefined
+        let descendant_product_details = $(`#prod_id_${prod_id}`).data('descendant_product_details'),
+            is_parent_product          = Object.keys(getObjectFromEncodedString(descendant_product_details)).length > 0 || !$(`#prod_id_${prod_id}`).data('parent_prod_id'),
+            gibbon_prod_id             = '1', // Gibbon Product ID from JSON
+            gibbon_sold                = Object.keys(post_sales_products[gibbon_prod_id].descendant).some(id => PURCHASED_PRODUCTS.has(id)),
+            discount_units             = 0,
+            free_product_ids           = new Set();
+
+        // Get all the free product ids
+        post_sales_products[gibbon_prod_id].offers.plans.forEach(plan => {
+            if (Object.keys(plan).includes('allowed_free_product')) {
+                Object.keys(plan.allowed_free_product).forEach(key => {
+                    free_product_ids.add(key);
+                });
+            }
+        });
+
+        // Section dedicated to only parent as they need to iterate over all the selected child elements
+        if (is_parent_product) {
+            let offer_price_mapping = $(`#prod_id_${prod_id}`).data('offer_price');
+            offer_price_mapping     = offer_price_mapping ? JSON.parse(atob(offer_price_mapping)) : {};
+
+            let total_min_price          = 0,
+                total_deal_price         = 0,
+                total_units              = 0,
+                selected_sub_addons_elem = $(`input[data-parent_prod_id="${prod_id}"]:checked`);
+
+            // Relevant for product price is not defined
+            const min_set_price      = parseFloat($(`#min_price_${prod_id}`).data('value')),
+                  total_units_in_set = parseInt($(`#prod_id_${prod_id}`).data('total_unit_in_set'));
+            // --------------------------------------------------------
+
+            // Calculate the total deal price and total minimum price
+            selected_sub_addons_elem.each(function (index, element) {
+                // There are 2 kinds of child elements: Having product price and not having it.
+                // And the prime characterestic of the child element not having product price is that, its only driven with "unit".
+                if ($(`#prod_${element.value}`).length) {   // Product price is defined for this element
+                    let min_price  = parseFloatWithLimitedPrecision($(`#min_price_${element.value}`).data('value') || 0),
+                        prod_price = parseFloatWithLimitedPrecision($(`#prod_actual_price_${element.value}`).val());
+                    total_min_price += min_price;
+                    total_deal_price += isNaN(prod_price) ? min_price : prod_price;
+                } else {    // NO Product price is defined for this element
+                    total_units += parseInt($(`#unit_${element.value}`).val());
+                    const total_sets = Math.ceil(total_units / total_units_in_set);
+                    $(`#unit_${prod_id}`).val(total_sets);
+                    total_min_price  = min_set_price * total_sets;
+                    total_deal_price = total_min_price;
+                }
+            });
+
+            // Calculate the discount price based on the selected products defined on parent product
+            let discount_price = 0;
+            if ($(`#prod_id_${gibbon_prod_id}`).prop('checked')) {
+                if (gibbon_sold) {  // After portal sold
+                    if (prod_id === gibbon_prod_id) {
+                        if ('second_deal_gibbon_combos' in offer_price_mapping && selected_sub_addons_elem.length > 0) {
+                            // Give discounts based on the number of addons selected
+                            let slabs_to_use  = offer_price_mapping.second_deal_gibbon_combos,
+                                selected_slab = Object.keys(slabs_to_use).find(slab => parseInt(slab) >= selected_sub_addons_elem.length);
+                            if (selected_slab) {
+                                discount_price = Math.max(0, total_min_price - slabs_to_use[selected_slab]);
+                                if ((total_deal_price - discount_price) < slabs_to_use[selected_slab]) {
+                                    total_deal_price = slabs_to_use[selected_slab];
+                                }
+                            }
+                        }
+                    }   
+                } else {    // Before portal sold
+                    if (prod_id === gibbon_prod_id) {
+                        // Give discounts based on the number of addons selected
+                        let plan_to_use = getPlanForGibbon(true);
+                        if (plan_to_use) {
+                            discount_price = Math.max(0, total_min_price - plan_to_use.min_price);
+                            if ((total_deal_price - discount_price) < plan_to_use.min_price) {
+                                total_deal_price = plan_to_use.min_price;
+                            }
+                        }
+                        // Trigger changes for products that are dependent on Gibbon price
+                        free_product_ids.forEach(free_prod_id => {
+                            if ($(`#prod_id_${free_prod_id}`).prop('checked')) {  // Update the Addon price if Gibbon price is updated as the plan could have changed
+                                Promise.resolve().then(() => {
+                                    $(`#prod_actual_price_${free_prod_id}, #unit_${free_prod_id}`).trigger('change');
+                                });
+                            }
+                        });
+                    } else {
+                        let plan_to_use = getPlanForGibbon(false);
+                        if (Object.keys(plan_to_use || {}).includes('allowed_free_product')) {
+                            let is_free_product = Object.keys(plan_to_use.allowed_free_product || {}).includes(prod_id);
+                            if (is_free_product && $(`#prod_id_${prod_id}`).prop('checked')) {
+                                if (plan_to_use.allowed_free_product[prod_id].max_discount_price) { // If Study Notes is allowed for free in the plan
+                                    discount_price = Math.min(total_min_price, plan_to_use.allowed_free_product[prod_id].max_discount_price);
+                                } else if (plan_to_use.allowed_free_product[prod_id].max_discount_units) { // If Affiliate Dashboard is allowed for free in the plan
+                                    discount_units = plan_to_use.allowed_free_product[prod_id].max_discount_units;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Update the discount price in the hidden field
+            $(`input[name="discount_price_${prod_id}"]`).val(discount_price);
+
+            // Hide the visible additional discount applied field
+            let additional_disc_applied_elem = $(`#additional_disc_applied`);
+            additional_disc_applied_elem.hide();
+            // Update the total discount amount
+            let total_discount_amount = [...document.querySelectorAll('.discount_price')].reduce((acc, input) => acc + (+input.value || 0), 0);
+            // Selectively show the related fields
+            if (total_discount_amount > 0) {
+                additional_disc_applied_elem.find(`span`).html(total_discount_amount.toLocaleString('en-IN'));
+                additional_disc_applied_elem.show();
+            }
+            // Update product actual price for the selected product
+            $(`#prod_actual_price_${prod_id}`).attr('readonly', true).val(total_deal_price - discount_price);
+        } else {
+            // Apply discount units on child elements
+            let plan_to_use    = getPlanForGibbon(false),
+                parent_prod_id = $(`#prod_id_${prod_id}`).data('parent_prod_id') || null;
+            if (Object.keys(plan_to_use || {}).includes('allowed_free_product')) {
+                let is_free_product = Object.keys(plan_to_use.allowed_free_product || {}).includes(prod_id);
+                if (!gibbon_sold && $(`#prod_id_${parent_prod_id}`).prop('checked')) {  // Before portal sold
+                    if (is_free_product && $(`#prod_id_${prod_id}`).prop('checked') && 'max_discount_units' in plan_to_use.allowed_free_product[prod_id]) {
+                        discount_units = plan_to_use.allowed_free_product[prod_id].max_discount_units;
+                    }
+                }
+            }
+        }
+
+        // Section dedicated to only the selected row. It can be both child & parent.
+        if ($(`#prod_${prod_id}`).length) { // Section dedicated to child & parent that have product price
+            let min_price = parseFloatWithLimitedPrecision($(`#min_price_${prod_id}`).data('value')),
+                unit      = parseInt($(`#unit_${prod_id}`).val());
+            unit = isNaN(unit) ? 1 : unit;
+            unit = Math.max(0, unit - discount_units);
+            let min_prod_deal_amount = min_price * unit;
+
+            if (called_from_units || min_prod_deal_amount >= parseFloat($(`#prod_actual_price_${prod_id}`).val() || 0)) {
+                $(`#prod_actual_price_${prod_id}`).attr('min', min_prod_deal_amount).val(min_prod_deal_amount);
+            }
+            // Update the deal amount of the product / parent product
+            let prod_deal_amount          = parseFloatWithLimitedPrecision($(`#prod_actual_price_${prod_id}`).val()),
+                gst_not_applicable        = $(`#prod_id_${prod_id}`).data('gst_not_applicable'),
+                prod_deal_amount_with_gst = prod_deal_amount;
+            if (gst_not_applicable === false) {
+                prod_deal_amount_with_gst += prod_deal_amount * GST_PERCENTAGE;
+            }
+            prod_deal_amount_with_gst = parseFloatWithLimitedPrecision(prod_deal_amount_with_gst);
+            $(`#prod_gst_${prod_id}`).val(parseFloatWithLimitedPrecision(prod_deal_amount_with_gst - prod_deal_amount)).trigger('change');
+            $(`#prod_${prod_id}`).attr('min', prod_deal_amount_with_gst).val(prod_deal_amount_with_gst).trigger('change');
+        } else {
+            // Section dedicated to child & parent that have no product price.
+            // And the prime characterestic of the element not having min_price is that, its only driven with "unit".
+            const parent_prod_id = $(`#prod_id_${prod_id}`).data('parent_prod_id');
+            $(`#unit_${parent_prod_id}`).trigger('change');
+        }
+        // --------------------------------------------------------------------------------------------------------------
+
+        // Show radio buttons for selection of plans when Gibbon is not sold
+        if (!gibbon_sold && prod_id === gibbon_prod_id) {
+            // Hide all related fields
+            $(`#input_basic, #input_growth, #input_unlimited`).prop('disabled', true).parent().hide();
+            $(`#label_for_plan_selection`).hide();
+            // Selectively show the fields as per the plan selected
+            if ($(`#prod_id_${gibbon_prod_id}`).prop('checked')) {
+                // Show the radio buttons based on the plan selected based on price
+                let plan_to_use = getPlanForGibbon(false);
+                if (plan_to_use) {
+                    $(`#label_for_plan_selection`).show();
+                    if (plan_to_use.class === 'basic') {
+                        $(`#input_basic`).prop('disabled', false).parent().show();
+                    } else if (plan_to_use.class === 'growth') {
+                        $(`#input_basic, #input_growth`).prop('disabled', false).parent().show();
+                    } else if (plan_to_use.class === 'unlimited') {
+                        $(`#input_basic, #input_growth, #input_unlimited`).prop('disabled', false).parent().show();
+                    }
+                }
+                // Show the reladed fields based on the plan selected based on price and plan selected by the user
+                plan_to_use = getPlanForGibbon(false);
+                if (plan_to_use) {
+                    // Hide all related fields
+                    $(`#zero_cut_amount, #zero_cut_transactions, #unlimited_time_period`).prop('disabled', true).parent().parent().hide();
+
+                    // Selectively show the fields as per the plan selected
+                    if (plan_to_use && $(`#prod_id_${gibbon_prod_id}`).prop('checked')) {
+                        // This will show the relevant fields for the selected plan even when not manually selected by the user
+                        if (plan_to_use.cap_limit[0] === 'txn_count') {
+                            if (plan_to_use.cap_limit[2][0] === -1) {   // If Unlimited Plan is selected
+                                // Depending on the total price of the gibbon add time selection option to the above select
+                                let gibbon_amount = parseInt($('#prod_actual_price_1').val() || 0),
+                                    options = `<option value="" disabled selected>Select time period</option>`;
+                                if (gibbon_amount >= 150000) {
+                                    options += `<option value="6">6 months</option>`;
+                                }
+                                if (gibbon_amount >= 200000) {
+                                    options += `<option value="12">12 months</option>`;
+                                }
+                                if (gibbon_amount >= 350000) {
+                                    options += `<option value="24">24 months</option>`;
+                                }
+                                if (gibbon_amount >= 1000000) {
+                                    options += `<option value="60">60 months</option>`;
+                                }
+                                $(`#unlimited_time_period`).html(options).prop('disabled', false).parent().parent().show();
+                            } else {  // If Growth Plan is selected
+                                $(`#zero_cut_transactions`).attr('min', plan_to_use.cap_limit[2][0]).attr('max', plan_to_use.cap_limit[2][1]).prop('disabled', false).parent().parent().show();
+                            }
+                        } else if (plan_to_use.cap_limit[0] === 'txn_amount') { // If Basic Plan is selected
+                            $(`#zero_cut_amount`).attr('min', plan_to_use.cap_limit[2][0]).attr('max', plan_to_use.cap_limit[2][1]).prop('disabled', false).parent().parent().show();
+                        }
+                    }
+                }
+            }
+        }
+
+        // update total deal and receive amount
+        let current_selection_amount        = 0,
+            total_amount_no_partial_payment = 0,
+            total_taxable_amount            = 0,
+            total_non_taxable_amount        = 0,
+            total_deal_amount               = 0;
+        $('input[name="prod_id"]:checked:not(:disabled)').map(function () {
+            if ($(`#prod_id_${$(this).val()}`).data('parent_prod_id') !== undefined) return;
+            let amount = parseFloatWithLimitedPrecision($(`#prod_${$(this).val()}`).val()) || 0;
+            current_selection_amount += amount;
+            let deal_amount = parseFloatWithLimitedPrecision($(`#prod_actual_price_${$(this).val()}`).val()) || 0;
+            total_deal_amount += deal_amount;
+            if ($(this).data('partial_payment_not_applicable')) {
+                total_amount_no_partial_payment += amount;
+            }
+            if (!$(this).data('gst_not_applicable')) {
+                total_taxable_amount += amount;
+            } else {
+                total_non_taxable_amount += amount;
+            }
+        });
+        current_selection_amount = parseFloatWithLimitedPrecision(current_selection_amount);
+        let total_non_gst_amount = total_taxable_amount / (1 + GST_PERCENTAGE),
+            total_gst            = total_taxable_amount - total_non_gst_amount;
+
+        // Update the lower section of the page for deal related amounts
+        // Hide tooltip
+        $(`label[for="total_amount"] button`).hide();
+        // Update and show the fields as per the selected products
+        $('#current_selection_amount').val(total_deal_amount).parent().show();
+        $('#total_gst').val(total_gst).parent().show();
+        $(`input[name="current_selection_amount"]`).val(current_selection_amount).parent().show();
+
+        let total_discount_amount   = [...document.querySelectorAll('.discount_price')].reduce((acc, input) => acc + (+input.value || 0), 0),
+            tooltip_html_text_parts = [];
+        if (total_non_taxable_amount > 0) {
+            tooltip_html_text_parts.push(`<b>Total Non-Taxable Amount:</b> ₹${total_non_taxable_amount.toLocaleString('en-IN')}`);
+        }
+        if (total_discount_amount > 0) {
+            tooltip_html_text_parts.push(`<b>Total Discount Amount:</b> ₹${total_discount_amount.toLocaleString('en-IN')}`);
+        }
+        if (tooltip_html_text_parts.length > 0) {
+            let tooltip_html = tooltip_html_text_parts[0];
+            if (tooltip_html_text_parts.length > 1) {
+                tooltip_html = `<ul class="wide_width_tooltip mb-0 text-left" style='padding: 0; list-style-position: inside;'>${tooltip_html_text_parts.map((_) => { return `<li>${_}</li>` }).join('')}</ul>`
+            }
+            $(`label[for="total_amount"] button`)
+                .attr('data-original-title', tooltip_html)
+                .tooltip({ trigger: 'hover' }).show();
+        }
+
+        if (current_selection_amount > 0) {
+            $(`input[name="amount_to_recieve"]`).attr('max', current_selection_amount);
+        } else {    // If the current selection amount is 0 then hide the additional discount applied
             $(`#additional_disc_applied`).hide();
         }
-        $(`input[name="discount_price_${parent_prod_id}"]`).val(discount_price);
-
-        $(`#prod_actual_price_${parent_prod_id}`).val(total_deal_price - discount_price);
-        $(`#prod_actual_price_${parent_prod_id}`).attr('readonly', true);
-        updateProductDealAmount(parent_prod_id);
+        $(`input[name="amount_to_recieve"]`).attr('min', total_amount_no_partial_payment || 1);
+        // --------------------------------------------------------------------------------------------------------------
     }
 }
 
-function addOnClickHandler(elem) {
+function addOnClickHandler(elem, hide_last_column = false) {
     let prod_id = elem.value,
         parent_prod_id = elem.dataset.parent_prod_id,
         other_descendant_not_allowed = elem.dataset.other_descendant_not_allowed,
         elem_checked = elem.checked,
         descendant_product = $(`input[data-parent_prod_id="${prod_id}"]`),
-        descendant_product_details = getObjectFromEncodedString(elem.dataset.descendant_product_details);
-    updateParentProductDealAmount(parent_prod_id);
+        descendant_product_details = getObjectFromEncodedString(elem.dataset.descendant_product_details),
+        predefine_units = $(elem).data('predefine_units');
 
     $(`input[name="amount_to_recieve"]`).val('');
     $(`#prod_actual_price_${prod_id}, #prod_${prod_id}`).attr('required', elem_checked);
     $(`#prod_actual_price_${prod_id}, #unit_${prod_id}`).attr('readonly', !elem_checked).attr('disabled', !elem_checked);
     descendant_product.attr('disabled', !elem_checked);
+    // Disable all the descendant products of the selected product Gibbon
     if (other_descendant_not_allowed === 'true') {
-        $(`input[data-parent_prod_id="${parent_prod_id}"]`).attr('disabled', elem_checked);
-        $(elem).attr('disabled', false);
+        $(`input[data-parent_prod_id="${parent_prod_id}"]:not(#prod_id_${prod_id})`).attr('disabled', elem_checked).prop('checked', false).trigger('change');
     }
-    updateProductActualAmount(prod_id);
+    updateProductDealAmount(prod_id);
     if (elem_checked) {
-        $(`#unit_${prod_id}`).val($(`#unit_${prod_id}`).attr('min') || 1).trigger('change');
+        if (predefine_units in PRODUCT_DETAILS_FOR_CLIENT && PRODUCT_DETAILS_FOR_CLIENT[predefine_units] !== null) {
+            $(`#unit_${prod_id}`).val(PRODUCT_DETAILS_FOR_CLIENT[predefine_units]).trigger('change').attr('readonly', true);
+        } else if (predefine_units !== null && PRODUCT_DETAILS_FOR_CLIENT[predefine_units] === null) {
+            $(`#unit_${prod_id}`).closest('table').parent().parent().hide();
+        } else {
+            $(`#unit_${prod_id}`).val($(`#unit_${prod_id}`).attr('min') || 1).trigger('change').attr('readonly', false);
+        }
         $(`#prod_${prod_id}, .unit_td_${prod_id} > span`).show();
         $(`#prod_${prod_id}`).parent().children().show();
-        // Add Descendant Product Row in Table
-        let parent_product_row = $(`#${elem.id}`).closest('tr');
-        $.each(descendant_product_details, (descendant_product_id, descendant_product_details) => {
-            parent_product_row.after(generateTableRow(descendant_product_id, descendant_product_details, prod_id, true));
-        });
+
+        addDescendantProducts(descendant_product_details, prod_id, false, hide_last_column);
+
         if (descendant_product.length > 0) {
             descendant_product.closest('tr').show();
             $(`#prod_actual_price_${prod_id}, #unit_${prod_id}`).attr('readonly', true);
         }
     } else {
-        $(`#unit_${prod_id}`).val(0).trigger('change');
+        $(`#unit_${prod_id}`).val(0).trigger('change').attr('readonly', false);
         $(`#prod_${prod_id}, #prod_actual_price_${prod_id}, #prod_gst_${prod_id}`).val('');
         $(`#prod_${prod_id}`).parent().children().hide();
         $(`#prod_${prod_id}, .unit_td_${prod_id} > span`).hide();
         // Remove Descendant Product Row from Table
-        descendant_product.closest('tr').remove();
+        $(`.descendant_of_core_product_${prod_id}`).remove();
     }
-    updateTotalDealAndReceiveAmount();
+
+    // Disable Actual Price Field if any descendant products are present
+    if (Object.keys(descendant_product_details).length > 0) {
+        $(`#prod_actual_price_${prod_id}`).attr('readonly', true);
+    }
 }
 
-function getLeadDetails() {
-    generateProductListTableHtml(post_sales_products);
+function addSelectedProductsToMainTable(called_from_the_first_deal_reserved_addon_card = false, root_prod_id = null) {
+    // Select all the checked products and add them to the main table
+    let grand_parent_id = $(`#grand_parent_id`).val(),
+        children_selected_products = $(`input[data-parent_prod_id="${grand_parent_id}"]:checked`);
 
-    lead_id = $(`#lead_id`).val();
-    if ($(`#lead_id`).val() === '') {
-        generateAlert(false, 'Please enter the Leadsquared ID.');
+    if (children_selected_products.length === 0) {
+        return generateAlert(false, 'Please select products for the deal.');
+    }
+
+    let row_to_insert_after = $(`#prod_id_${grand_parent_id}`).closest('tr');
+    if (called_from_the_first_deal_reserved_addon_card) {
+        // Update the parent card pointer after which the child rows will be inserted
+        row_to_insert_after = $(`.descendant_products_for_${root_prod_id} table tbody tr`);
+    }
+    $.each(children_selected_products, function (idx, elem) {
+        let child_prod_id = elem.value,
+            child_node = $(`#prod_id_${child_prod_id}`),
+            child_prod_name = $(`#prod_id_${child_prod_id}`).parent().parent().find('label').text().trim();
+
+        let grand_child_products = $(`input[data-parent_prod_id="${child_prod_id}"]`);
+        if (grand_child_products.length === 0) {
+            child_node.closest('td').addClass('pl-5');
+            let child_clone = child_node.closest('tr').clone();
+            if (called_from_the_first_deal_reserved_addon_card) {
+                // Remove the form-check-label class so that the label is shown in normal font color even when the corresponding input is disabled
+                child_clone.find('label').removeClass('form-check-label');
+            }
+            row_to_insert_after.after(child_clone);
+            row_to_insert_after = child_clone;
+        } else {
+            let grand_child_selected_products = $(`input[data-parent_prod_id="${child_prod_id}"]:checked`);
+            $.each(grand_child_selected_products, function (idx, grand_child) {
+                let grand_child_prod_id = grand_child.value,
+                    grand_child_product_name = $(`#prod_id_${grand_child_prod_id}`).parent().parent().find('label').text().trim(),
+                    grand_child_clone = $(`#prod_id_${grand_child_prod_id}`).closest('tr').clone();
+                if (called_from_the_first_deal_reserved_addon_card) {
+                    // Remove the form-check-label class so that the label is shown in normal font color even when the corresponding input is disabled
+                    grand_child_clone.find('label').removeClass('form-check-label');
+                }
+                row_to_insert_after.after(grand_child_clone);
+                grand_child_clone.addClass(`descendant_of_core_product_${grand_parent_id}`);
+                grand_child_clone.find('input').attr('data-parent_prod_id', grand_parent_id);
+                grand_child_clone.find('label').text(child_prod_name + ' | ' + grand_child_product_name);
+                row_to_insert_after = grand_child_clone;
+            });
+        }
+    });
+    $('#post_sales_automation_modal').modal('hide');
+    if (called_from_the_first_deal_reserved_addon_card) {
+        // Disable the unit input fields for the selected products
+        $(`.descendant_products_for_${root_prod_id}`).find('input').attr('disabled', true);
+        reservedAddonsClickHandler($(`[data-prod_id="${root_prod_id}"]`)[0], true);
+    }
+}
+
+function addDescendantProducts(descendant_product_details, root_prod_id, called_from_the_first_deal_reserved_addon_card = false, hide_last_column = false) {
+    // Add Descendant Product Row in Table
+    let parent_product_row = $(`#prod_id_${root_prod_id}`).closest('tr'),
+        has_nested_descendant = false,
+        nested_descendant_modal = $('#post_sales_automation_modal'),
+        modal_body_html = '';
+    
+    if (called_from_the_first_deal_reserved_addon_card) {
+        has_nested_descendant = true;
+    } else {
+        $.each(descendant_product_details, (descendant_id, descendant_details) => {
+            if (descendant_details.hasOwnProperty('descendant')) {
+                has_nested_descendant = true;
+                return false;
+            }
+        });
+    }
+
+    if (has_nested_descendant) {
+        $.each(descendant_product_details, (descendant_id, descendant_details) => {
+            if ((!descendant_details.recurring_sales && PURCHASED_PRODUCTS.has(descendant_id)) || (descendant_details.requires_portal === true && WL_ID_OF_CUSTOMER === null)) {
+                return;
+            }
+            modal_body_html += generateTableRow(descendant_id, descendant_details, root_prod_id, true, true, hide_last_column);
+        });
+        nested_descendant_modal.find('.modal-title').text('Select Products Under: ' + getProductDetailsForProductID(root_prod_id).name);
+        modal_body_html = `
+            <table class="table table-bordered m-0">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Product Pitch Price <br /><small>(Exclusive of GST)</small></th>
+                        ${
+                            hide_last_column
+                            ? ``
+                            : `<th>Product Deal Amount <br /><small>(Inclusive of GST- If applicable)</small></th>`
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    ${modal_body_html}
+                </tbody>
+            </table>
+            <input id="grand_parent_id" type="hidden" value="${root_prod_id}"/>`
+        let modal_footer_html = `
+            <div class="modal-footer text-center">
+                <button type="submit" class="btn btn-primary mt-2 mx-auto" onclick="addSelectedProductsToMainTable(${called_from_the_first_deal_reserved_addon_card}, ${root_prod_id})">Submit</button>
+            </div>`;
+        nested_descendant_modal.find('.modal-body').html(modal_body_html).after(modal_footer_html);
+        showModal(true);
+    } else {
+        let product_rows_html = '';
+        $.each(descendant_product_details, (descendant_id, descendant_details) => {
+            if ((!descendant_details.recurring_sales && PURCHASED_PRODUCTS.has(descendant_id)) || (descendant_details.requires_portal === true && WL_ID_OF_CUSTOMER === null)) {
+                return;
+            }
+            product_rows_html += generateTableRow(descendant_id, descendant_details, root_prod_id, true, false, hide_last_column)
+        });
+        parent_product_row.after(product_rows_html);
+    }
+}
+
+function getLeadDetails(callback=null) {
+    CUSTOMER_ID = $(`#customer_id`).val().trim();
+    if (CUSTOMER_ID === '') {
+        generateAlert(false, 'Please enter the Customer ID.');
         return;
     }
-    $.get(`/api/v1/global_user/post_sales_automation?action=get_lead_details&lead_id=${lead_id}`, function (resp_data) {
+    $.get(`/api/v1/global_user/post_sales_automation?action=get_lead_details&customer_id=${CUSTOMER_ID}`, function (resp_data) {
         if (!resp_data.status) {
             generateAlert(false, resp_data.msg);
             return
         }
         let data = resp_data.result.data;
-        $.each(data.payment_history, function (idx, row) {
-            let payment_history = JSON.parse(row[2]);
-            $.each(payment_history, function (prod_id, prod_details) {
-                if (prod_details.descendant) {
-                    $.each(prod_details.descendant, function (descendant_product_id, descendant_prod_details) {
-                        let descendant_product_chkbox = $(`#prod_id_${descendant_product_id}`)
-                        if (!descendant_product_chkbox.data('recurring_sales')) {
-                            descendant_product_chkbox.closest('tr').remove();
-                            $(`input[data-parent_prod_id="${prod_id}"][data-other_descendant_not_allowed="true"]`).closest('tr').remove();
-                            return;
-                        }
-                    });
-                }
-            });
-        });
+        WL_ID_OF_CUSTOMER = data.lead_details.origin_wl_id || null;
 
-        generatePaymentRequestHistoryTableHtml(data.payment_history);
-
-        key_list = ['ProspectAutoId','FirstName','Mobile','EmailAddress'];
-        $.each(key_list, function (idx, key_name) { 
+        // Update the lead details card
+        key_list = ['ProspectAutoId', 'FirstName', 'Mobile', 'EmailAddress', 'ClientFQDN', 'OwnerIdEmailAddress'];
+        $.each(key_list, function (idx, key_name) {
             $(`input[name="${key_name}"]`).val(data.lead_details[key_name]);
         });
-        updateTotalDealAndReceiveAmount();
-        $(`#lead_details, #new_deal_card`).show();
-    });
-}
-
-function updateTotalDealAndReceiveAmount() {
-    function displayAmount(id, amount) {
-        let element = $(`#${id}`);
-        if (amount) {
-            element.find('span').html(amount.toLocaleString('en-IN'));
-            element.show();
-        } else {
-            element.hide();
+        $(`#lead_details`).show();
+    
+        // Update global variables "PRODUCT_DETAILS_FOR_CLIENT" & "PURCHASED_PRODUCTS" for later references
+        PRODUCT_DETAILS_FOR_CLIENT['live_class_license_count'] = data.lead_details.live_class_license_count ? data.lead_details.live_class_license_count : null;
+        $.each(data.payment_history, function (idx, row) {
+            const payment_history = JSON.parse(row[2]);
+            if (payment_history.sold_products) {
+                // If the product is found in the payment history then add it to PURCHASED_PRODUCTS
+                Object.keys(payment_history.sold_products).forEach(prod_id => PURCHASED_PRODUCTS.add(prod_id));
+            }
+        });
+        
+        if (data.payment_history.length > 0) {
+            // Generate payment history table
+            generatePaymentRequestHistoryTableHtml(data.payment_history);
         }
-    }
+        generateCardForNewDeal(null);
 
-    let current_selection_amount = 0;
-    let total_amount_no_partial_payment = 0;
-    let total_taxable_amount = 0;
-    let total_non_taxable_amount = 0;
-    $('input[name="prod_id"]:checked:not(:disabled)').map(function() {
-        if ($(`#prod_id_${$(this).val()}`).data('parent_prod_id') !== undefined) return;
-        let amount = parseFloatWithTwoDecimal($(`#prod_${$(this).val()}`).val()) || 0;
-        current_selection_amount +=  amount;
-        if ($(this).data('partial_payment_not_applicable')) {
-            total_amount_no_partial_payment += amount;
-        }
-        if (!$(this).data('gst_not_applicable')) {
-            total_taxable_amount += amount;
-        } else {
-            total_non_taxable_amount += amount;
+        if (callback) {
+            callback();
         }
     });
-    current_selection_amount = parseFloatWithTwoDecimal(current_selection_amount);
-    let total_gst = total_taxable_amount - (total_taxable_amount / (1 + GST_PERCENTAGE));
-    $(`input[name="current_selection_amount"]`).val(current_selection_amount);
-
-    displayAmount('total_taxable_amount', total_taxable_amount);
-    displayAmount('total_non_taxable_amount', total_non_taxable_amount);
-    displayAmount('total_gst', total_gst);
-
-    if (current_selection_amount > 0) {
-        $(`input[name="amount_to_recieve"]`).attr('max', current_selection_amount);
-    }
-    $(`input[name="amount_to_recieve"]`).attr('min', total_amount_no_partial_payment || 1);
 }
 
 function generateEnabledAddOnDs() {
@@ -562,10 +920,11 @@ function generateEnabledAddOnDs() {
     $('[name="prod_id"]:checked').each(function() {
         let prod_id = $(this).val();
         let parent_prod_id = $(this).data('parent_prod_id');
-        let prod_elem = $(`#prod_${prod_id}`);
+        let prod_elem = $(`#prod_${prod_id}`),
+            parent_td = $(`#prod_id_${prod_id}`).parent().parent();
         let prod_data = {
-            price: parseFloatWithTwoDecimal(prod_elem.val()),
-            name: $(`#prod_id_${prod_id}`).parent().parent().find('label').text().trim(),
+            price: parseFloatWithLimitedPrecision(prod_elem.val()),
+            name: parent_td.find('label ul').length ? parent_td.find('label').html() : parent_td.find('label').text().trim(),
             ...($(`[name="unit_${prod_id}"]`).val() && {unit: parseInt($(`[name="unit_${prod_id}"]`).val())})
         };
         let overall_discount = $(`[name="discount_price_${prod_id}"]`).val();
@@ -579,7 +938,7 @@ function generateEnabledAddOnDs() {
                 enabled_addons_ds[parent_prod_id].descendant = {};
             }
             if (prod_elem.attr('disabled') !== undefined) return;
-            enabled_addons_ds[parent_prod_id].descendant[prod_id] = prod_data;  
+            enabled_addons_ds[parent_prod_id].descendant[prod_id] = prod_data;
         }
     });
     return JSON.stringify(enabled_addons_ds);
@@ -594,7 +953,7 @@ function showRecieverDetails(amount_to_recieve, reciever_details) {
             <table class="table table-bordered">
                 <tr>
                     <td class="font-weight-bold">Amount:</td>
-                    <td>₹${parseFloatWithTwoDecimal(amount_to_recieve).toLocaleString('en-IN')}</td>
+                    <td>₹${parseFloatWithLimitedPrecision(amount_to_recieve).toLocaleString('en-IN')}</td>
                 </tr>
                 <tr>
                     <td class="font-weight-bold" colspan="2">
@@ -639,7 +998,7 @@ function showRecieverDetails(amount_to_recieve, reciever_details) {
         </div>
         `;
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
-    post_sales_automation_modal.modal();
+    showModal();
 }
 
 function copClipboardData(target_elem_id) {
@@ -650,12 +1009,12 @@ function copClipboardData(target_elem_id) {
 }
 
 function submitForm(client_deal_id=null) {
-    if (lead_id === null) {
+    if (CUSTOMER_ID === null) {
         generateAlert(false, 'Invalid Lead ID');
     }
     let data = {
-        'action': 'generate_payment_link',
-        'lead_id': lead_id,
+        'action': 'new_deal_creation',
+        'customer_id': CUSTOMER_ID,
         'FirstName': $('[name="FirstName"]').val(),
         'Mobile': $('[name="Mobile"]').val(),
         'EmailAddress': $('[name="EmailAddress"]').val(),
@@ -680,14 +1039,27 @@ function submitForm(client_deal_id=null) {
     $('#ajax_loader').fadeIn();
     $.post(`/api/v1/global_user/post_sales_automation`, data, function (resp_data) {
         if (resp_data.status) {
-            getLeadDetails();
-            let result_data = resp_data.result.data
-            showRecieverDetails(data.amount_to_recieve, btoa(JSON.stringify(result_data)));
+            // Add customer_id to query parameters so as to show the client relevant details on reload such as the modal for payment of the deal currently created
+            let url = new URL(window.location.href);
+            url.searchParams.set('customer_id_post_submit', CUSTOMER_ID);
+            window.history.replaceState(null, null, url);
+            window.location.reload();
         } else {
             generateAlert(false, resp_data.msg);
+            $('#ajax_loader').fadeOut();
+            $('#add_loader').css('display', 'none');
         }
-        $('#ajax_loader').fadeOut();
-
-        $('#add_loader').css('display', 'none');;
     });
 }
+
+$('#post_sales_automation_modal').on('hidden.bs.modal', function () {   // if the modal is being closed, clear the modal body and remove the footer
+    let grand_parent_id = $(`#grand_parent_id`).val(),
+        children_selected_products = $('#myTable').find(`input[data-parent_prod_id="${grand_parent_id}"]:checked`);
+
+    if (children_selected_products.length === 0) {
+        $(`#prod_id_${grand_parent_id}`).prop('checked', false).trigger('change');
+    }
+
+    $(this).find('.modal-body').html('');
+    $(this).find('.modal-footer').remove();
+});

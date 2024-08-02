@@ -31,8 +31,9 @@ function init() {
 
 function getClientsDetails(page_id = 1) {
     function generateTableHTML(api_response) {
-        let html = "";
-        let clients_meta_reformed = {};
+        let html = "",
+            clients_meta_reformed = {},
+            client_deal_and_pending_amounts = JSON.parse(api_response['client_deal_and_pending_amounts']);
         $.each(api_response['clients_meta'], function(idx, node) {
             if(!(node[0] in clients_meta_reformed)) {
                 clients_meta_reformed[node[0]] = {};
@@ -40,7 +41,7 @@ function getClientsDetails(page_id = 1) {
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
         let html_runtime_revenue_sharing = `
-            <button class="btn btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Runtime revenue settlement is enabled for this client">
+            <button class="btn btn-link py-0" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Runtime revenue settlement is enabled for this client">
                 <i class="font-weight-bold nav-icon icon-energy"></i>
             </button>`;
         $.each(api_response['clients'], function(idx, node){
@@ -56,6 +57,16 @@ function getClientsDetails(page_id = 1) {
                     <td>
                         ${clients_meta_reformed[node[0]].name_brand}
                         ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing ? html_runtime_revenue_sharing:''}
+                        ${
+                            client_deal_and_pending_amounts[node[0]] && client_deal_and_pending_amounts[node[0]][0] !== null
+                            ? `<div class="small text text-muted"> Deal Amount: <span class="text-primary"> ₹${(client_deal_and_pending_amounts[node[0]][0]).toLocaleString('en-IN')} </span>
+                                ${
+                                    client_deal_and_pending_amounts[node[0]][1] !== null && (client_deal_and_pending_amounts[node[0]][0] - client_deal_and_pending_amounts[node[0]][1]) > 0
+                                    ? `| Pending Amount: <span class="text-danger"> ₹${(client_deal_and_pending_amounts[node[0]][0] - client_deal_and_pending_amounts[node[0]][1]).toLocaleString('en-IN')} </span>`
+                                    : ''
+                                } </div>`
+                            : ''
+                        }
                     </td>
                     <td>
                         <div>${node[1] !== "None" ? showFormattedDate(node[1]) : "Fill the live class details for the client."}</div>
@@ -63,7 +74,7 @@ function getClientsDetails(page_id = 1) {
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`, ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing});">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`, ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing}, ${node[0] in client_deal_and_pending_amounts ? client_deal_and_pending_amounts[node[0]][0] : null}, ${node[0] in client_deal_and_pending_amounts ? client_deal_and_pending_amounts[node[0]][1] : null});">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -136,12 +147,29 @@ function getClientsDetails(page_id = 1) {
 
 // ########################## Primary Tabs' Action Functions ##########################################
 
-function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_sharing) {
+function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_sharing, client_deal_amount=null, client_received_amount=null) {
     // Hide/show optional tabs based on client enabled features
     if(ft_allow_runtime_revenue_sharing) {
         $('#nav_item_aggregated_revenue_sharing_menu').show();
     } else {
         $('#nav_item_aggregated_revenue_sharing_menu').hide();
+    }
+
+    // Show the client deal amount and pending amount
+    let client_deal_amount_elem = $('#client_deal_amount'),
+        client_pending_amount_elem = $('#client_pending_amount');
+    if (client_deal_amount !== null) {
+        client_deal_amount_elem.find('span').html((client_deal_amount).toLocaleString('en-IN'))
+        client_deal_amount_elem.show();
+        if (client_received_amount !== null && (client_deal_amount - client_received_amount) > 0) {
+            client_pending_amount_elem.find('span').html((client_deal_amount - client_received_amount).toLocaleString('en-IN'));
+            client_pending_amount_elem.show();
+        } else {
+            client_pending_amount_elem.hide();
+        }
+    } else {
+        client_deal_amount_elem.hide();
+        client_pending_amount_elem.hide();
     }
 
     // ###################################################
@@ -255,6 +283,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         // The name of form keys used below are also used at submit to pick up data.
         // If you make any change here, make sure they are reflected there as well.
         let owner_details = JSON.parse(json_data['json_owner_details']);
+        owner_details_html += genFormHTML("id-badge", "Lead Squared Customer ID", "leadsquared_customer_id", json_data['leadsquared_customer_id'] ? json_data['leadsquared_customer_id'] : '', 'number');
         owner_details_html += genFormHTML("user", "Name", "owner_name", owner_details['name']);
         owner_details_html += genFormHTML("phone", "Contact Number", "owner_number_0", owner_details['numbers'][0], "tel");
         owner_details_html += genFormHTML("phone", "Alternate Number", "owner_number_1", owner_details['numbers'][1], "tel");
@@ -872,8 +901,12 @@ function tabPaymentTransactions() {
 
 function ownerDetailsEdit() {
     // Remove diabled
-    $('#owner_details').find('input').removeAttr('disabled');
+    $('#owner_details').find('input:not(input[name="leadsquared_customer_id"])').removeAttr('disabled');
     $('#owner_details').find('textarea').removeAttr('disabled');
+    // Enable leadsquared_customer_id field only if it is empty
+    if ($('#owner_details').find('input[name="leadsquared_customer_id"]').val() === '') {
+        $('#owner_details').find('input[name="leadsquared_customer_id"]').removeAttr('disabled');
+    }
     // Fade out the pencil icon (hiding would shake elements. hence fading out
     // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
     $('#owner_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
@@ -903,6 +936,9 @@ function submitOwnerDetails() {
         'address': $('#owner_details').find('[name="owner_address"]').val(),
         'birthday': $('#owner_details').find('[name="owner_birthday"]').val()
     };
+    if (!$('#owner_details').find('input[name="leadsquared_customer_id"]').is(':disabled')) {   // If the field is not disabled, then only update it
+        data['leadsquared_customer_id'] = $('#owner_details').find('input[name="leadsquared_customer_id"]').val();
+    }
     let url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {

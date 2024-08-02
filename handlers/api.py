@@ -8495,53 +8495,78 @@ async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
 
 
 async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, amount):
-    async def cancelPaymentLink(payment_link_id):
+    async def cancelPaymentLink(razor_pay_credentials_psa, payment_link_id):
         headers = {'Content-type': 'application/json'}
-        url = 'https://%s:%s@%s/v1/payment_links/%s/cancel' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_link_id)
+        url = 'https://%s:%s@%s/v1/payment_links/%s/cancel' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'), payment_link_id)
         async with aiohttp.ClientSession() as session:
             await session.post(url, headers=headers)
 
-    async def closeQrCode(qr_code_id):
+    async def closeQrCode(razor_pay_credentials_psa, qr_code_id):
         headers = {'Content-type': 'application/json'}
-        url = 'https://%s:%s@%s/v1/payments/qr_codes/%s/close' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), qr_code_id)
+        url = 'https://%s:%s@%s/v1/payments/qr_codes/%s/close' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'), qr_code_id)
         async with aiohttp.ClientSession() as session:
             await session.post(url, headers=headers)
 
-    async def closeBankAccount(bank_account_id):
+    async def closeBankAccount(razor_pay_credentials_psa, bank_account_id):
         headers = {'Content-type': 'application/json'}
-        url = 'https://%s:%s@%s/v1/virtual_accounts/%s/close' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), bank_account_id)
+        url = 'https://%s:%s@%s/v1/virtual_accounts/%s/close' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'), bank_account_id)
         async with aiohttp.ClientSession() as session:
             await session.post(url, headers=headers)
 
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "UPDATE eg_client_post_sales_transactions SET payment_mode = $1, gateway_id = $2, is_paid = TRUE, payment_received_date = NOW() AT TIME ZONE 'UTC' WHERE txn_id = $3 AND amount_received = $4 RETURNING all_payment_mode_details, global_user_raised_by, name, email_id, mobile, client_deal_id;"
-            db_result_txn_details = await connection.fetchrow(q, payment_mode, gateway_id, txnid, amount)
+            q = '''
+                UPDATE eg_client_post_sales_transactions
+                SET payment_mode = $1, gateway_id = $2, is_paid = TRUE, payment_received_date = NOW() AT TIME ZONE 'UTC'
+                WHERE txn_id = $3 AND amount_received = $4
+                RETURNING all_payment_mode_details, global_user_raised_by, name, email_id, mobile, client_deal_id, payment_received_date;
+                '''
+            db_result_txn_details = await connection.fetchrow(q, payment_mode, gateway_id, txnid, str(amount))
         if not db_result_txn_details:
             return
         q = "SELECT user_name, user_email FROM eg_global_users WHERE ID = $1;"
         db_result_bda_details = await connection.fetchrow(q, db_result_txn_details['global_user_raised_by'])
 
-        q = "SELECT lead_squared_id FROM eg_client_deals_for_post_sales WHERE ID = $1;"
-        lead_squared_id = await connection.fetchval(q, db_result_txn_details['client_deal_id'])
-    
+        q = '''
+            SELECT CPS.lead_squared_id, CPS.total_deal_amount, CPS.total_deal_amount - SUM(CPST.amount_received) AS due_payment, CPS.deal_data, CPS.gst_exclusive_amount
+            FROM eg_client_deals_for_post_sales AS CPS
+            INNER JOIN eg_client_post_sales_transactions AS CPST ON CPST.client_deal_id = CPS.ID  
+            WHERE CPST.is_paid and CPS.ID = $1 
+            GROUP BY CPS.ID;
+            '''
+        db_result_client_id_and_amounts = await connection.fetchrow(q, db_result_txn_details['client_deal_id'])
+
+        q = '''
+            SELECT meta_key, meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key IN ('razor_pay_credentials_psa_key', 'razor_pay_credentials_psa_secret');
+            '''
+        db_result_razorpay_credentials = await connection.fetch(q)
+        if not db_result_razorpay_credentials:
+            return
+        razor_pay_credentials_psa = {row['meta_key']: row['meta_value'] for row in db_result_razorpay_credentials}
 
     client_name = db_result_txn_details['name']
     client_email_id = db_result_txn_details['email_id']
     client_mobile = db_result_txn_details['mobile']
     bda_name = db_result_bda_details['user_name']
     bda_email_id = db_result_bda_details['user_email']
-    all_payment_mode_details = escape.json_decode(db_result_txn_details['all_payment_mode_details'])
+    all_payment_mode_details  = escape.json_decode(db_result_txn_details['all_payment_mode_details'])
+    payment_received_datetime = db_result_txn_details['payment_received_date'].strftime("%Y-%m-%d %H:%M:%S")
+    deal_data                 = escape.json_decode(db_result_client_id_and_amounts['deal_data'])
+    gst_exclusive_amount      = db_result_client_id_and_amounts['gst_exclusive_amount']
+    pending_amount            = db_result_client_id_and_amounts['due_payment']
+    lead_squared_id           = db_result_client_id_and_amounts['lead_squared_id']
 
     del all_payment_mode_details[payment_mode]
 
     for payment_mode, mode_details in all_payment_mode_details.items():
         if payment_mode == 'razor':
-            await cancelPaymentLink(mode_details['gateway_id'])
+            await cancelPaymentLink(razor_pay_credentials_psa, mode_details['gateway_id'])
         elif payment_mode == 'bank_account':
-            await closeBankAccount(mode_details['gateway_id'])
+            await closeBankAccount(razor_pay_credentials_psa, mode_details['gateway_id'])
         elif payment_mode == 'qr':
-            await closeQrCode(mode_details['gateway_id'])
+            await closeQrCode(razor_pay_credentials_psa, mode_details['gateway_id'])
 
     email_body = '''
         <p>Dear %s,<br/><br/></p>
@@ -8553,20 +8578,28 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
                 <tr><th><b>Email ID:</b></th><td>%s</td></tr>
                 <tr><th><b>Phone Number:</b></th><td>%s</td></tr>
                 <tr><th><b>Transaction ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Deal Amount:</b></th><td>₹%s</td></tr>
                 <tr><th><b>Amount:</b></th><td>₹%s</td></tr>
+                <tr><th><b>Due Amount:</b></th><td>₹%s</td></tr>
             </table>
         </p>
         <br/><br/>
         <p>If you need any further information or assistance, you can check from Global User.</p>
-        ''' % (bda_name, client_name, lead_squared_id, client_name, client_email_id, client_mobile, txnid, "{:,}".format(amount))
+        ''' % (bda_name, client_name, lead_squared_id, client_name, client_email_id, client_mobile, txnid, "{:,}".format(db_result_client_id_and_amounts['total_deal_amount']), "{:,}".format(amount), "{:,}".format(pending_amount))
 
     email_ds = {
         'generic_mail_subject': 'Transaction Confirmation: %s Payment Successful of ₹%s' % (client_name, "{:,}".format(amount)),
         'generic_mail_body': email_body,
         'user_email': bda_email_id,
         'user_name': bda_name,
-        'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
+        'company_logo_header_url': '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
     }
+    if self.request.host == 'testseries.edugorilla.com':
+        # During testing we don't intend to send mails to other teams
+        email_ds['cc_users_emails'] = [
+            'gibbonaccounts@edugorilla.com',    # Accounts Team
+            'bhanupratap@edugorilla.org'        # Support Team
+        ]
     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
 
     email_body = '''
@@ -8578,24 +8611,104 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
             <table border="1" cellspacing="0" align="center" cellpadding="5">
                 <tr><th><b>Customer ID:</b></th><td>%s</td></tr>
                 <tr><th><b>Transaction ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Deal Amount:</b></th><td>₹%s</td></tr>
                 <tr><th><b>Amount:</b></th><td>₹%s</td></tr>
+                <tr><th><b>Due Amount:</b></th><td>₹%s</td></tr>
             </table>
         </p>
         <br/><br/>
         <p>Please keep these details handy for your records.<br/><br/></p>
         <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
         <p>Thank you for choosing EduGorilla. We eagerly anticipate the opportunity to serve you again in the future.</p>
-        ''' % (client_name, lead_squared_id, txnid, "{:,}".format(amount))
+        ''' % (client_name, lead_squared_id, txnid, "{:,}".format(db_result_client_id_and_amounts['total_deal_amount']), "{:,}".format(amount), "{:,}".format(pending_amount))
 
     email_ds = {
         'generic_mail_subject': 'Payment Confirmation: Payment Successful of ₹%s' % ("{:,}".format(amount)),
         'generic_mail_body': email_body,
         'user_email': client_email_id,
         'user_name': client_name,
-        'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
+        'company_logo_header_url': '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
     }
     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
 
+    #####################################################################
+    # Create a sales activity on leadsquare for the current transaction #
+    #####################################################################
+
+    # Get the leadsquared keys
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT key_name, key_value
+            FROM eg_cached_data_per_portal
+            WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);
+            '''
+        db_result_leadsquared_data = await connection.fetch(q, 1, ['leadsquared_access_key', 'leadsquared_secret_key'])
+    leadsqured_keys = {
+        res['key_name']: res['key_value'] for res in db_result_leadsquared_data
+    }
+
+    # Read the flattened JSON of the products
+    post_sales_products_json_flattended_path = 'util/generate/post_sales_products_json_flattended.json'
+    with open(post_sales_products_json_flattended_path, 'r', encoding='utf-8') as file:
+        post_sales_products_json_flattended = escape.json_decode(file.read())
+
+    # Get the product description
+    product_description = ''
+    for prod_id_or_name, prod_details in deal_data['sold_products'].items():
+        prod_name = post_sales_products_json_flattended.get(prod_id_or_name, {}).get('name', '')
+        if prod_id_or_name == 'gibboncombo':
+            prod_name = 'Combo Price - Essential Addons'
+        # Add all the products being sold in the deal
+        product_description += '%s %s |' % (prod_name, 'X %s' % prod_details['units'] if 'units' in prod_details else '')
+
+    while True:
+        async with aiohttp.ClientSession() as session:
+            # Set the headers and params common for both the requests
+            headers = {'Content-Type': 'application/json'}
+            params = {
+                'accessKey': leadsqured_keys['leadsquared_access_key'],
+                'secretKey': leadsqured_keys['leadsquared_secret_key']
+            }
+
+            # Get ProspectID for the current customer
+            url = 'https://api-in21.leadsquared.com/v2/LeadManagement.svc/Leads.Get'
+            data = {
+                'Parameter': {
+                    'LookupName': 'ProspectAutoId',
+                    'LookupValue': int(lead_squared_id),
+                    'SqlOperator': '='
+                },
+                'Columns': {
+                    'Include_CSV': 'ProspectAutoId, ProspectID'
+                }
+            }
+            resp = await session.post(url, headers=headers, params=params, json=data)
+            if resp.status != 200:
+                await asyncio.sleep(2)
+                continue
+            resp_json = await resp.json()
+            prospect_id = resp_json[0]['ProspectID']
+
+            while True:
+                # Create the sales activity
+                url = 'https://api-in21.leadsquared.com/v2/SalesActivity.svc/Create'
+                data = {
+                    'ProspectId': prospect_id,
+                    'Status': 'Won',
+                    'ProductSku': '13',
+                    'Revenue': float(amount),
+                    'SalesOwnerEmail': bda_email_id,
+                    'mx_Custom_13': product_description,
+                    'mx_Custom_9': float(gst_exclusive_amount),
+                    'mx_Custom_10': float(pending_amount),
+                    'SalesDate': payment_received_datetime,
+                    'mx_Custom_12': txnid
+                }
+                resp = await session.post(url, headers=headers, params=params, json=data)
+                if resp.status != 200:
+                    await asyncio.sleep(2)
+                    continue
+                return
 
 # Ajax Exam Name Search
 class ExamNameAjaxSearch(BaseHandler):

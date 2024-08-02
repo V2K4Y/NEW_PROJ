@@ -1337,6 +1337,12 @@ Currently listed configurations:
                 "prefill_text": list
             }
         ]
+
+    • razor_pay_credentials_psa_key:
+        This key holds the Razorpay payment gateway key for PSA.
+
+    • razor_pay_credentials_psa_secret:
+        This key holds the Razorpay payment gateway secret for PSA.
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2662,16 +2668,17 @@ CREATE TABLE eg_notification_messages (
 
 '''
 Column Details
-    • api_key           : For request authentication
-    • domain            : Allowed originating domain for request. This is directly used for host authentication (don't use 'www' in the name)
-    • fqdn              : Fully qualified domain name, that will be sent to external webhooks for redirection
-                          So it should have http / https properly set.
-                          Most of the time, https will be changed to http at the level of CDN or Web server.
-                          Hence for safety, it should be explicitly set while signing up the client.
-    • cookie_domain     : Domain on which the cookie will be set.
-                          Exclusively setting this becomes useful in cases like SSO, when cookie needs to be accessed / deleted from primary domain
-    • payu_exclusive    : Signifies that the client can use his own payu credentials to get the payment.
-                          This option is very limited and exclusive.
+    • api_key                   : For request authentication
+    • domain                    : Allowed originating domain for request. This is directly used for host authentication (don't use 'www' in the name)
+    • fqdn                      : Fully qualified domain name, that will be sent to external webhooks for redirection
+                                  So it should have http / https properly set.
+                                  Most of the time, https will be changed to http at the level of CDN or Web server.
+                                  Hence for safety, it should be explicitly set while signing up the client.
+    • cookie_domain             : Domain on which the cookie will be set.
+                                  Exclusively setting this becomes useful in cases like SSO, when cookie needs to be accessed / deleted from primary domain
+    • payu_exclusive            : Signifies that the client can use his own payu credentials to get the payment.
+                                  This option is very limited and exclusive.
+    • lead_squared_customer_id  : Lead squared customer id for the client
 '''
 eg_whitelabel_clients = '''
 CREATE TABLE eg_whitelabel_clients (
@@ -2689,6 +2696,7 @@ CREATE TABLE eg_whitelabel_clients (
     ft_allow_package_l5_test_limit BOOLEAN NOT NULL DEFAULT FALSE,
     show_poweredby BOOLEAN NOT NULL DEFAULT FALSE,
     affiliate_id INTEGER NOT NULL,
+    lead_squared_customer_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (affiliate_id) REFERENCES eg_global_users(ID)
@@ -3240,7 +3248,7 @@ Below mentioned table is used to store the client's details for post sales
 Important column notes:
     • lead_squared_id
         Store the lead id of lead squared portal
-    • enabled_add_ons
+    • deal_data
         Store the JSON string where we store the list of all enabled add-ons
         DS: {
                 "<product_id>": {
@@ -3263,6 +3271,10 @@ Important column notes:
             }
     • total_deal_amount
         Store the total deal amount that we will received from the client
+    • total_gst
+        Store the total GST amount that we will received from the client
+    • gst_exclusive_amount
+        Store the total amount excluding GST
     • due_date_validity
         Stores the total number of days within which we must receive all pending payments for a deal.
         This information is used to determine the deadline by which the pending amount must be settled.
@@ -3272,9 +3284,11 @@ Important column notes:
 eg_client_deals_for_post_sales = '''
 CREATE TABLE eg_client_deals_for_post_sales (
     ID SERIAL NOT NULL,
-    lead_squared_id VARCHAR(50) NOT NULL,
-    enabled_add_ons TEXT,
+    lead_squared_id INTEGER NOT NULL,
+    deal_data TEXT,
     total_deal_amount NUMERIC(10, 2) NOT NULL,
+    total_gst NUMERIC(10, 2) NOT NULL,
+    gst_exclusive_amount NUMERIC(10, 2) NOT NULL;
     due_date_validity INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID)
