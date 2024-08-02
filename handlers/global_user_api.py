@@ -71,11 +71,14 @@ class Homepage(GlobalUser_BaseHandler):
                     '''
                 clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
 
-                # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
-                qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
-                        for cl in clients]
-                q = " UNION ".join(qp1)
-                res_total_sales_dist = await connection.fetch(q)
+                q = '''
+                    SELECT origin_wl_id, SUM(sale_amount) AS total
+                    FROM all_wl_client_payment_transactions
+                    WHERE origin_wl_id = ANY($1::INT[])
+                    GROUP BY origin_wl_id;
+                    '''
+                res_total_sales_dist = await connection.fetch(q, clients)
+
                 q = '''
                     SELECT origin_wl_id, sale_amount, date_created
                     FROM all_wl_client_payment_transactions 
@@ -89,7 +92,7 @@ class Homepage(GlobalUser_BaseHandler):
                 db_result_dynamic_cards = await connection.fetchval(q)
 
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
-            total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
+            total_sales_dist = [(row['origin_wl_id'], float(row['total'])) for row in res_total_sales_dist]
             recent_sales = [(row['origin_wl_id'], str(row['date_created']), float(row['sale_amount'])) for row in res_recent_sales]
 
             data = {
