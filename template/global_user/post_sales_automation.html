@@ -44,7 +44,25 @@
         position: absolute;
         left: -9999px;
     }
-</style>    
+    .modal-90 {
+        max-width: 90vw;
+    }
+    .tooltip-inner:has(ul.wide_width_tooltip) {
+        max-width: 400px;
+    }
+    .plan_selection_card .card .card:hover {
+        cursor: pointer;
+        border: 2px solid #6c757d;
+    }
+    .free_essential_addon_checked, .free_reserved_addon_checked, .conditionally_free_addon_checked {
+        background-color: #007bff;
+        color: white;
+    }
+    .non_free_essential_addon_checked, .non_free_reserved_addon_checked {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
 {% end %}
 
 {% block main %}
@@ -63,7 +81,7 @@
                             <small class="text-muted">Search By Customer Id</small><br>
                             <form onsubmit="getLeadDetails();return false;">
                                 <div class="input-group">
-                                    <input class="form-control" id="lead_id" name="lead_id" placeholder="16453" />
+                                    <input class="form-control" id="customer_id" name="customer_id" placeholder="16453" />
                                     <div class="input-group-append">
                                         <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="getLeadDetails();"><i class="fa fa-search"></i></button>
                                     </div>
@@ -91,6 +109,11 @@
                             <div class="mt-2 mb-2 col-md-5">
                                 <input class="form-control" type="text" name="EmailAddress" readonly />
                             </div>
+                            <label class="mt-2 mb-2 col-md-1">Portal Link:</label>
+                            <div class="mt-2 mb-2 col-md-5">
+                                <input class="form-control" type="text" name="ClientFQDN" onclick="window.open(this.value)" style="cursor: pointer;" readonly />
+                            </div>
+                            <input name="OwnerIdEmailAddress" type="email" style="display: none;">
                         </div>
                     </div>
                 </div>
@@ -114,13 +137,26 @@
             <div class="card-body">
                 <div class="justify-content-center">
                     <form onsubmit="submitForm(); return false;">
-                        <div class="mb-4 col-md-12 border pl-0 pr-0" style="max-height: 800px; overflow-y: auto;">
-                            <table id="myTable" class="table table-bordered">
+                        <div class="col-md-12 border pl-0 pr-0" style="max-height: 800px; overflow-y: auto;">
+                            <table id="myTable" class="table table-bordered mb-0">
                                 <thead>
                                     <tr>
-                                        <th class="text-center">Product Name</th>
-                                        <th class="text-center">Product Min Price <br /><small class="text-muted">(Exclusive of GST)</small></th>
-                                        <th class="text-center">Product Deal Amount <br /><small class="text-muted">(Inclusive of GST- If applicable)</small><div id="additional_disc_applied" style="display: none; color: green;">(Add. Disc. Applied: ₹<span></span>)</div></th>
+                                        <th class="text-center align-middle">Product Name</th>
+                                        <th class="text-center align-middle">Product Pitch Price <br /><small class="text-muted">(Exclusive of GST)</small></th>
+                                        <th class="text-center align-middle">Product Deal Amount
+                                            <br />
+                                            <small class="text-muted">(Inclusive of GST- If applicable)</small>
+                                            <div class="row m-0 ">
+                                                <span class="col-md-3 form-control text-center h-100">Deal Amount</span>
+                                                <span class="col-md-1" style="align-content: center;">+</span>
+                                                <span class="col-md-3 form-control text-center h-100 align-self-center">Total GST</span>
+                                                <span class="col-md-1" style="align-content: center;">=</span>
+                                                <span class="col-md-4 form-control text-center h-100">Total Amount</span>
+                                            </div>
+                                            <div id="additional_disc_applied" style="display: none; color: green;">(Add. Disc. Applied: ₹
+                                                <span></span>)
+                                            </div>
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -129,17 +165,87 @@
                         </div>
                         <div class="col-md-12">
                             <div class="row justify-content-center">
-                                <label class="mt-2 mb-2 col-md-2">Current Selection Amount:</label>
-                                <div class="mt-2 mb-2 col-md-2">
-                                    <input class="form-control" type="number" name="current_selection_amount" readonly/>
-                                    <div id="total_taxable_amount" style="display:none;"><b>Total Taxable Amount:</b> ₹<span></span></div>
-                                    <div id="total_gst" style="display:none;"><b>Total GST:</b> ₹<span></span></div>
-                                    <div id="total_non_taxable_amount" style="display:none;"><b>Total Non Taxable Amount:</b> ₹<span></span></div>
-                                    <div id="total_discount_amount" style="display:none; font-weight:bold;"><small style="color:green; font-weight:bold;">₹<span></span> Off</small> <b>₹<s></s></b></div>
+                                <div class="mt-2 mb-2 col-md-12 row justify-content-center">
+                                    <label id="label_for_plan_selection" class="mt-2 mb-2" style="display: none;">Select Plan:&nbsp;</label>
+                                    <div class="form-check form-check-inline" style="display: none;">
+                                        <input class="form-check-input" type="radio" name="plan" id="input_basic" value="basic" onchange="updateProductDealAmount('1');" checked="checked">
+                                        <label class="form-check-label my-2" for="input_basic">Basic</label>
+                                    </div>
+                                    <div class="form-check form-check-inline" style="display: none;">
+                                        <input class="form-check-input" type="radio" name="plan" id="input_growth" value="growth" onchange="updateProductDealAmount('1');">
+                                        <label class="form-check-label" for="input_growth">Growth</label>
+                                    </div>
+                                    <div class="form-check form-check-inline" style="display: none;">
+                                        <input class="form-check-input" type="radio" name="plan" id="input_unlimited" value="unlimited" onchange="updateProductDealAmount('1');">
+                                        <label class="form-check-label" for="input_unlimited">Unlimited</label>
+                                    </div>
                                 </div>
-                                <label class="mt-2 mb-2 col-md-2">Amount To Receive In Current Payment:</label>
-                                <div class="mt-2 mb-2 col-md-2">
-                                    <input class="form-control" type="number" name="amount_to_recieve" min="1" onchange="updateTotalDealAndReceiveAmount();" onkeyup="updateTotalDealAndReceiveAmount();" required/>
+                                <div class="mt-2 mb-2 col-md-12 row justify-content-center align-items-center my-2" style="display: none;">
+                                    <div class="col-auto">
+                                        <label class="my-2" for="zero_cut_amount">Cap Limit (Cashback):</label>
+                                    </div>
+                                    <div class="col-2">
+                                        <input class="form-control" type="number" name="zero_cut_amount" id="zero_cut_amount" min="" max="" />
+                                    </div>
+                                </div>
+                                <div class="mt-2 mb-2 col-md-12 row justify-content-center align-items-center my-2" style="display: none;">
+                                    <div class="col-auto">
+                                        <label class="my-2" for="zero_cut_transactions">Transaction Count Allowed:</label>
+                                    </div>
+                                    <div class="col-2">
+                                        <input class="form-control" type="number" name="zero_cut_transactions" id="zero_cut_transactions" min="" max=""/>
+                                    </div>
+                                </div>
+                                <div class="mt-2 mb-2 col-md-12 row justify-content-center align-items-center my-2" style="display: none;">
+                                    <div class="col-auto">
+                                        <label class="my-2" for="unlimited_time_period">Time Period for Unlimited Plan:</label>
+                                    </div>
+                                    <div class="col-2">
+                                        <select class="form-control" name="unlimited_time_period" id="unlimited_time_period"></select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 my-2">
+                                    <div class="row justify-content-center">
+                                        <div class="col-2 text-center">
+                                            <label class="my-2" for="current_selection_amount">
+                                                <b>Deal Amount (₹)</b>
+                                            </label>
+                                            <input id="current_selection_amount" class="form-control" type="number" value="0" disabled />
+                                        </div>
+                                        <div class="mx-1 mt-3 text-center align-self-center">
+                                            <div>&nbsp;</div>
+                                            <div>+</div>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <label class="my-2" for="total_gst">
+                                                <b>Total GST (₹)</b>
+                                            </label>
+                                            <input id="total_gst" class="form-control" type="number" value="0" disabled />
+                                        </div>
+                                        <div class="mx-1 mt-3 text-center align-self-center">
+                                            <div>&nbsp;</div>
+                                            <div>=</div>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <label class="my-2" for="total_amount">
+                                                <b>Total Amount (₹)</b>
+                                                <button type="button" class="btn btn-square btn-link p-0" data-toggle="tooltip" data-placement="top" data-html="true" style="display: none;">
+                                                    <i class="fa fa-info-circle fa-lg"></i>
+                                                </button>
+                                            </label>
+                                            <input id="total_amount" class="form-control" type="number" name="current_selection_amount" value="0" readonly />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center align-items-center my-2">
+                                <div class="col-auto">
+                                    <label class="my-2" for="amount_to_recieve">Amount To Receive In Current Payment:</label>
+                                </div>
+                                <div class="col-2">
+                                    <input id="amount_to_recieve" class="form-control" type="number" name="amount_to_recieve">
                                 </div>
                             </div>
                             <div class="row justify-content-center">
@@ -155,14 +261,147 @@
     </div>
 </div>
 
+<!-- Product Type Selection -->
+<div id="selection_card_product" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Gibbon -->
+<div id="selection_card_major_plan" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Basic -->
+<div id="selection_card_basic_plan" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Growth -->
+<div id="selection_card_growth_plan" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Unlimited -->
+<div id="selection_card_unlimited_plan" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Essential Addons -->
+<div id="selection_card_essential_addons" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Reserved Addons -->
+<div id="selection_card_reserved_addons" class="row plan_selection_card" style="display: none;"></div>
+
+<div id="selection_card_deal_finalization" class="row plan_selection_card" style="display: none;">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <form onsubmit="checkAndSubmitForm(this); return false;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="pull-left">
+                        <i class="fa fa-institution"></i> <strong>Final Step: Deal Finalization</strong>
+                    </div>
+                    <div class="float-right">
+                        <button class="btn btn-primary" onclick="stBack(this);">
+                            <strong>
+                                <i class="fa fa-arrow-left"></i>&nbsp;Back
+                            </strong>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-center">
+                    <div id="div_gibbon_pricing" class="row justify-content-center align-items-center" style="display: none;">
+                        <div class="col-md-12 my-2">
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Selected Plan</label>
+                                <div class="col-sm-10">
+                                    <input name="selected_plan_name" type="text" class="form-control" placeholder="Starter" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group row align-items-center" style="display: none;">
+                                <label class="col-sm-2 col-form-label">Cashback
+                                    <br/>
+                                    <span class="small text-muted">(Cap Limit)</span>
+                                </label>
+                                <div class="col-sm-10">
+                                    <input name="zero_cut_amount" type="number" class="form-control" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group row align-items-center" style="display: none;">
+                                <label class="col-sm-2 col-form-label">Transaction Count Allowed</label>
+                                <div class="col-sm-10">
+                                    <input name="zero_cut_transactions" type="number" class="form-control" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Gibbon Price</label>
+                                <div class="col-sm-10">
+                                    <input name="selected_plan_actual_price" type="number" class="form-control product_price" min="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="div_product_details"></div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12 my-2">
+                            <div class="row justify-content-center">
+                                <div class="col-2 text-center">
+                                    <label class="my-2">
+                                        <b>Deal Amount (₹)</b>
+                                    </label>
+                                    <input name="gst_exclusive_amount" class="form-control" type="number" value="0" readonly />
+                                </div>
+                                <div class="mx-1 mt-3 text-center align-self-center">
+                                    <div>&nbsp;</div>
+                                    <div>+</div>
+                                </div>
+                                <div class="col-2 text-center">
+                                    <label class="my-2">
+                                        <b>Total GST (₹)</b>
+                                    </label>
+                                    <input name="total_gst" class="form-control" type="number" value="0" readonly />
+                                </div>
+                                <div class="mx-1 mt-3 text-center align-self-center">
+                                    <div>&nbsp;</div>
+                                    <div>=</div>
+                                </div>
+                                <div class="col-2 text-center">
+                                    <label class="my-2">
+                                        <b>Total Amount (₹)</b>
+                                        <button type="button" class="btn btn-square btn-link p-0" data-toggle="tooltip" data-placement="top" data-html="true" style="display: none;">
+                                            <i class="fa fa-info-circle fa-lg"></i>
+                                        </button>
+                                    </label>
+                                    <input name="total_deal_amount" class="form-control" type="number" value="0" readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center align-items-center my-2">
+                        <div class="col-auto">
+                            <label class="my-2">Amount To Receive In Current Payment:</label>
+                        </div>
+                        <div class="col-2">
+                            <input name="amount_to_recieve" class="form-control" type="number" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center">
+                        <div class="mt-4 mb-2 col-md-2">
+                            <button class="btn btn-primary" type="submit">Create New Deal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Content -->
+<div id="selection_card_content_product" class="row plan_selection_card" style="display: none;"></div>
+<div id="selected_card_content_questions_product" class="row plan_selection_card" style="display: none;"></div>
+<div id="selected_card_content_study_notes_product" class="row plan_selection_card" style="display: none;"></div>
+
+<!-- Books -->
+<div id="selection_card_books_product" class="row plan_selection_card" style="display: none;"></div>
+
 <!-- Modal -->
 <div class="row">
     <div class="modal fade modal-fullscreen w-100 h-100" id="post_sales_automation_modal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title text-center"></h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title text-center mx-auto"></h5>
+                    <button type="button" class="close ml-0" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -192,4 +431,5 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('js/global_user/post_sales_automation/post_sales_automation.js') }}"></script>
+<script src="{{ static_url('js/global_user/post_sales_automation/post_sales_automation_new_deal.js') }}"></script>
 {% end %}

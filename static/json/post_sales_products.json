@@ -1,278 +1,1894 @@
 {
     "1": {
         "name": "Gibbon",
+        "sort_key": 0,
         "min_price": "",
-        "offer_price": {
-            "3": 10000,
-            "5": 15000,
-            "10": 20000
+        "offers": {
+            "recurring_offer": false,
+            "plans": [
+                {
+                    "plan_name": "Starter",
+                    "class": "basic",
+                    "max_addons": 3,
+                    "min_price": 10000,
+                    "pitch_price": 15000,
+                    "cap_limit": [
+                        "txn_amount",
+                        "Transaction Amount Allowed",
+                        [
+                            0,
+                            5000
+                        ]
+                    ]
+                },
+                {
+                    "plan_name": "Standard",
+                    "class": "basic",
+                    "max_addons": 5,
+                    "min_price": 15000,
+                    "pitch_price": 20000,
+                    "cap_limit": [
+                        "txn_amount",
+                        "Transaction Amount Allowed",
+                        [
+                            0,
+                            15000
+                        ]
+                    ]
+                },
+                {
+                    "plan_name": "Advanced",
+                    "class": "basic",
+                    "max_addons": 6,
+                    "min_price": 20000,
+                    "pitch_price": 25000,
+                    "cap_limit": [
+                        "txn_amount",
+                        "Transaction Amount Allowed",
+                        [
+                            0,
+                            25000
+                        ]
+                    ]
+                },
+                {
+                    "plan_name": "Premium",
+                    "class": "basic",
+                    "max_addons": 8,
+                    "min_price": 30000,
+                    "pitch_price": 35000,
+                    "cap_limit": [
+                        "txn_amount",
+                        "Transaction Amount Allowed",
+                        [
+                            0,
+                            40000
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "8": {
+                            "max_discount_units": 1
+                        },
+                        "24": {
+                            "max_discount_units": 1
+                        },
+                        "28": {
+                            "max_discount_units": 1
+                        }
+                    }
+                },
+                {
+                    "plan_name": "Growth Lite",
+                    "class": "growth",
+                    "max_addons": 10,
+                    "min_price": 50000,
+                    "pitch_price": 80000,
+                    "cap_limit": [
+                        "txn_count",
+                        "Transaction Count Allowed",
+                        [
+                            500,
+                            1200
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "24": {
+                            "max_discount_units": 1
+                        }
+                    }
+                },
+                {
+                    "plan_name": "Growth Pro",
+                    "class": "growth",
+                    "max_addons": 10,
+                    "min_price": 80000,
+                    "pitch_price": 100000,
+                    "cap_limit": [
+                        "txn_count",
+                        "Transaction Count Allowed",
+                        [
+                            1201,
+                            2000
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "24": {
+                            "max_discount_units": 1
+                        },
+                        "42": {
+                            "max_discount_price": 20000,
+                            "min_discount_price": 10000
+                        }
+                    }
+                },
+                {
+                    "plan_name": "Unlimited 6 Months",
+                    "class": "unlimited",
+                    "max_addons": -1,
+                    "min_price": 150000,
+                    "pitch_price": 400000,
+                    "cap_limit": [
+                        "txn_count",
+                        "Transaction Count Allowed",
+                        [
+                            -1,
+                            -1
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "3": {
+                            "max_discount_units": 10
+                        },
+                        "8": {
+                            "max_discount_units": 1
+                        },
+                        "12": {
+                            "max_discount_units": 5
+                        },
+                        "13": {
+                            "max_discount_units": 1
+                        },
+                        "24": {
+                            "max_discount_units": 1
+                        },
+                        "25": {
+                            "max_discount_units": 15
+                        },
+                        "29": {
+                            "max_discount_units": 1
+                        },
+                        "47": {
+                            "max_discount_units": 10
+                        },
+                        "50": {
+                            "max_discount_units": 1
+                        },
+                        "74": {
+                            "max_discount_units": 200
+                        },
+                        "221": {
+                            "max_discount_units": 1
+                        },
+                        "222": {
+                            "max_discount_units": 1
+                        }
+                    }
+                },
+                {
+                    "plan_name": "Unlimited 1 Year",
+                    "class": "unlimited",
+                    "max_addons": -1,
+                    "min_price": 200000,
+                    "pitch_price": 500000,
+                    "cap_limit": [
+                        "txn_count",
+                        "Transaction Count Allowed",
+                        [
+                            -1,
+                            -1
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "3": {
+                            "max_discount_units": 10
+                        },
+                        "8": {
+                            "max_discount_units": 1
+                        },
+                        "12": {
+                            "max_discount_units": 5
+                        },
+                        "13": {
+                            "max_discount_units": 1
+                        },
+                        "24": {
+                            "max_discount_units": 1
+                        },
+                        "25": {
+                            "max_discount_units": 15
+                        },
+                        "29": {
+                            "max_discount_units": 1
+                        },
+                        "47": {
+                            "max_discount_units": 10
+                        },
+                        "50": {
+                            "max_discount_units": 1
+                        },
+                        "74": {
+                            "max_discount_units": 200
+                        },
+                        "221": {
+                            "max_discount_units": 1
+                        },
+                        "222": {
+                            "max_discount_units": 1
+                        }
+                    }
+                },
+                {
+                    "plan_name": "Unlimited 2 Years",
+                    "class": "unlimited",
+                    "max_addons": -1,
+                    "min_price": 350000,
+                    "pitch_price": 800000,
+                    "cap_limit": [
+                        "txn_count",
+                        "Transaction Count Allowed",
+                        [
+                            -1,
+                            -1
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "3": {
+                            "max_discount_units": 10
+                        },
+                        "8": {
+                            "max_discount_units": 1
+                        },
+                        "12": {
+                            "max_discount_units": 5
+                        },
+                        "13": {
+                            "max_discount_units": 1
+                        },
+                        "24": {
+                            "max_discount_units": 1
+                        },
+                        "25": {
+                            "max_discount_units": 15
+                        },
+                        "29": {
+                            "max_discount_units": 1
+                        },
+                        "47": {
+                            "max_discount_units": 10
+                        },
+                        "50": {
+                            "max_discount_units": 1
+                        },
+                        "74": {
+                            "max_discount_units": 200
+                        },
+                        "221": {
+                            "max_discount_units": 1
+                        },
+                        "222": {
+                            "max_discount_units": 1
+                        }
+                    }
+                },
+                {
+                    "plan_name": "Unlimited 5 Years",
+                    "class": "unlimited",
+                    "max_addons": -1,
+                    "min_price": 1000000,
+                    "pitch_price": 1500000,
+                    "cap_limit": [
+                        "txn_count",
+                        "Transaction Count Allowed",
+                        [
+                            -1,
+                            -1
+                        ]
+                    ],
+                    "allowed_free_product": {
+                        "3": {
+                            "max_discount_units": 10
+                        },
+                        "8": {
+                            "max_discount_units": 1
+                        },
+                        "12": {
+                            "max_discount_units": 5
+                        },
+                        "13": {
+                            "max_discount_units": 1
+                        },
+                        "24": {
+                            "max_discount_units": 1
+                        },
+                        "25": {
+                            "max_discount_units": 15
+                        },
+                        "29": {
+                            "max_discount_units": 1
+                        },
+                        "47": {
+                            "max_discount_units": 10
+                        },
+                        "50": {
+                            "max_discount_units": 1
+                        },
+                        "74": {
+                            "max_discount_units": 200
+                        },
+                        "221": {
+                            "max_discount_units": 1
+                        },
+                        "222": {
+                            "max_discount_units": 1
+                        }
+                    }
+                }
+            ],
+            "second_deal_gibbon_combos": {
+                "3": 5000,
+                "8": 10000,
+                "15": 20000
+            }
         },
         "descendant": {
+            "5": {
+                "name": "Domain Migration",
+                "sort_key": 10,
+                "min_price": 2000,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "6": {
+                "name": "E-Library",
+                "sort_key": 11, 
+                "min_price": 3000,
+                "pitch_price": 9999
+            },
+            "7": {
+                "name": "ERP Feature",
+                "sort_key": 20, 
+                "min_price": 5000,
+                "pitch_price": 14999
+            },
+            "14": {
+                "name": "YouTube Live streaming",
+                "sort_key": 12, 
+                "min_price": 1500,
+                "pitch_price": 4999
+            },
             "15": {
-                "name": "Only Portal",
-                "min_price": 10000,
-                "other_descendant_not_allowed": true
+                "name": "Live class feature(with 100 users License)",
+                "sort_key": 19, 
+                "min_price": 5000,
+                "pitch_price": 6999
             },
             "16": {
                 "name": "L2 Based Packaging",
-                "min_price": 2000
+                "sort_key": 9, 
+                "min_price": 2000,
+                "pitch_price": 4999
             },
             "17": {
                 "name": "App Theme Customization",
-                "min_price": 2000
+                "sort_key": 18, 
+                "min_price": 2000,
+                "pitch_price": 9999
             },
             "18": {
-                "name": "Bulk Sign up",
-                "min_price": 2000
+                "name": "Bulk Sign Up",
+                "sort_key": 25, 
+                "min_price": 2000,
+                "pitch_price": 4999
             },
             "19": {
                 "name": "Classroom Assistance",
-                "min_price": 3000
+                "sort_key": 3, 
+                "min_price": 3000,
+                "pitch_price": 14999
             },
             "20": {
-                "name": "Coupon Menu",
-                "min_price": 1500
+                "name": "Discount Coupon creation",
+                "sort_key": 2, 
+                "min_price": 1500,
+                "pitch_price": 6999
             },
             "21": {
                 "name": "Customize Extra Pages",
-                "min_price": 2000
+                "sort_key": 7, 
+                "min_price": 2000,
+                "pitch_price": 9999
             },
             "22": {
-                "name": "Duplicate Video Course",
-                "min_price": 5000
+                "name": "Animated Videos (CBSE K-12 Segment)",
+                "sort_key": 26, 
+                "min_price": 5000,
+                "pitch_price": 9999
             },
             "23": {
                 "name": "Dynamic Test Creation (DTC)",
-                "min_price": 4000
-            },
-            "24": {
-                "name": "Enable Bulk Signup",
-                "min_price": 1000
-            },
-            "25": {
-                "name": "Enable Sub Admin Access",
-                "min_price": 1500
+                "sort_key": 4, 
+                "min_price": 4000,
+                "pitch_price": 6999
             },
             "26": {
                 "name": "Exam Calendar",
-                "min_price": 2000
+                "sort_key": 24, 
+                "min_price": 2000,
+                "pitch_price": 9999
             },
             "27": {
-                "name": "L2 Singlepage",
-                "min_price": 2000
-            },
-            "28": {
-                "name": "New Homepage UI: Theme Only",
-                "min_price": 8000
-            },
-            "29": {
-                "name": "New Homepage UI: Theme with Live Editor",
-                "min_price": 20000
-            },
-            "30": {
-                "name": "New Homepage UI: Only Live Editor",
-                "min_price": 25000
+                "name": "Customize Exam Page",
+                "sort_key": 5, 
+                "min_price": 2000,
+                "pitch_price": 4999
             },
             "31": {
-                "name": "Level 0 (Online Tests)",
-                "min_price": 2000
+                "name": "New Level 0",
+                "sort_key": 8, 
+                "min_price": 2000,
+                "pitch_price": 4999
             },
             "32": {
-                "name": "Refer And Earn",
-                "min_price": 2000
+                "name": "Refer n Earn",
+                "sort_key": 13, 
+                "min_price": 2000,
+                "pitch_price": 9999
             },
             "33": {
                 "name": "Basic Proctoring",
-                "min_price": 2000
+                "sort_key": 22, 
+                "min_price": 2000,
+                "pitch_price": 4999
             },
             "34": {
-                "name": "Show Exam Menu",
-                "min_price": 1000
+                "name": "Exam Menu",
+                "sort_key": 6, 
+                "min_price": 1000,
+                "pitch_price": 4999
             },
             "35": {
-                "name": "Show Homepage Exam Hierarchy In Vertical",
-                "min_price": 1000
+                "name": "Vertical view of exam",
+                "sort_key": 16, 
+                "min_price": 1000,
+                "pitch_price": 4999
             },
             "36": {
-                "name": "Show News and Current Affairs",
-                "min_price": 3000
+                "name": "Current affairs and Daily News",
+                "sort_key": 0, 
+                "min_price": 3000,
+                "pitch_price": 6999
             },
             "37": {
-                "name": "Show Quizes",
-                "min_price": 1500
+                "name": "Daily Quizzes",
+                "sort_key": 1, 
+                "min_price": 1500,
+                "pitch_price": 6999
             },
             "38": {
-                "name": "Signup Form Customization",
-                "min_price": 3000
+                "name": "Sign Up form Customization",
+                "sort_key": 17, 
+                "min_price": 3000,
+                "pitch_price": 9999
             },
             "39": {
-                "name": "SMS Provider",
-                "min_price": 2000
+                "name": "SMS Service Provider",
+                "sort_key": 21, 
+                "min_price": 2000,
+                "pitch_price": 4999
             },
             "40": {
-                "name": "SSO (Single Sign-On)",
-                "min_price": 3000
+                "name": "SSO (Single Sign On)",
+                "sort_key": 23, 
+                "min_price": 3000,
+                "pitch_price": 9999
             },
             "41": {
-                "name": "Video Course",
-                "min_price": 3000
+                "name": "Video Course Creation",
+                "sort_key": 14, 
+                "min_price": 3000,
+                "pitch_price": 4999
             },
-            "47": {
-                "name": "Affiliate coupon dashboard",
-                "min_price": 2000,
-                "units_allowed": true
-            }
-        }
-    },
-    "55": {
-        "name": "Designing",
-        "min_price": "",
-        "descendant": {
-            "3": {
-                "name": "Banner (3 Times Correction)",
-                "min_price": 2000,
-                "units_allowed": true,
-                "moq": 2,
-                "recurring_sales": true
-            },
-            "71": {
-                "name": "Banner Correction (5 Times Correction)",
-                "min_price": 1000,
-                "units_allowed": true,
-                "recurring_sales": true
-            },
-            "13": {
-                "name": "Logo (3 Times Correction)",
-                "min_price": 1000,
-                "units_allowed": true,
-                "recurring_sales": true
-            },
-            "72": {
-                "name": "Logo Correction (5 Times Correction)",
-                "min_price": 1000,
-                "units_allowed": true,
-                "recurring_sales": true
+            "108": {
+                "name": "Certificate Generation",
+                "sort_key": 15, 
+                "min_price": 3000,
+                "pitch_price": 4999
             }
         }
     },
     "4": {
         "name": "Activation Keys",
+        "sort_key": 8,
         "min_price": "",
         "recurring_sales": true,
+        "requires_portal": true,
         "descendant": {
             "51": {
-                "name": "Testseries of All Category",
-                "units_allowed": true,
+                "name": "Test Series",
                 "recurring_sales": true,
-                "min_price": 100
+                "min_price": "",
+                "descendant": {
+                    "109": {
+                        "name": "Mega Package Non-Prestigious (Validity 30 days)",
+                        "units_allowed": true,
+                        "min_price": 45,
+                        "pitch_price": 149
+                    },
+                    "113": {
+                        "name": "Mega Package Non-Prestigious (Validity 90 days)",
+                        "units_allowed": true,
+                        "min_price": 75,
+                        "pitch_price": 249
+                    },
+                    "124": {
+                        "name": "Mega Package Non-Prestigious (Validity 180 days)",
+                        "units_allowed": true,
+                        "min_price": 135,
+                        "pitch_price": 449
+                    },
+                    "125": {
+                        "name": "Mega Package Non-Prestigious (Validity 365 days)",
+                        "units_allowed": true,
+                        "min_price": 180,
+                        "pitch_price": 599
+                    },
+                    "126": {
+                        "name": "Non-Prestigious (Validity 30 days)",
+                        "units_allowed": true,
+                        "min_price": 30,
+                        "pitch_price": 99
+                    },
+                    "157": {
+                        "name": "Non-Prestigious (Validity 90 days)",
+                        "units_allowed": true,
+                        "min_price": 60,
+                        "pitch_price": 199
+                    },
+                    "158": {
+                        "name": "Non-Prestigious (Validity 180 days)",
+                        "units_allowed": true,
+                        "min_price": 90,
+                        "pitch_price": 299
+                    },
+                    "159": {
+                        "name": "Non-Prestigious (Validity 365 days)",
+                        "units_allowed": true,
+                        "min_price": 150,
+                        "pitch_price": 499
+                    },
+                    "160": {
+                        "name": "Premium Package (Validity 30 days)",
+                        "units_allowed": true,
+                        "min_price": 90,
+                        "pitch_price": 299
+                    },
+                    "161": {
+                        "name": "Premium Package (Validity 90 days)",
+                        "units_allowed": true,
+                        "min_price": 150,
+                        "pitch_price": 499
+                    },
+                    "162": {
+                        "name": "Premium Package (Validity 180 days)",
+                        "units_allowed": true,
+                        "min_price": 210,
+                        "pitch_price": 699
+                    },
+                    "163": {
+                        "name": "Premium Package (Validity 365 days)",
+                        "units_allowed": true,
+                        "min_price": 270,
+                        "pitch_price": 899
+                    },
+                    "164": {
+                        "name": "Prestigious (Validity 30 days)",
+                        "units_allowed": true,
+                        "min_price": 60,
+                        "pitch_price": 199
+                    },
+                    "165": {
+                        "name": "Prestigious (Validity 90 days)",
+                        "units_allowed": true,
+                        "min_price": 120,
+                        "pitch_price": 399
+                    },
+                    "166": {
+                        "name": "Prestigious (Validity 180 days)",
+                        "units_allowed": true,
+                        "min_price": 180,
+                        "pitch_price": 599
+                    },
+                    "167": {
+                        "name": "Prestigious (Validity 365 days)",
+                        "units_allowed": true,
+                        "min_price": 210,
+                        "pitch_price": 699
+                    },
+                    "168": {
+                        "name": "L2 Package (Validity 30 days)",
+                        "units_allowed": true,
+                        "min_price": 15,
+                        "pitch_price": 49
+                    },
+                    "169": {
+                        "name": "L2 Package (Validity 90 days)",
+                        "units_allowed": true,
+                        "min_price": 30,
+                        "pitch_price": 99
+                    },
+                    "219": {
+                        "name": "L2 Package (Validity 180 days)",
+                        "units_allowed": true,
+                        "min_price": 60,
+                        "pitch_price": 199
+                    },
+                    "220": {
+                        "name": "L2 Package (Validity 365 days)",
+                        "units_allowed": true,
+                        "min_price": 90,
+                        "pitch_price": 299
+                    },
+                    "308": {
+                        "name": "L0 Package (Client Created) (Validity 30 days)",
+                        "units_allowed": true,
+                        "min_price": 15,
+                        "pitch_price": 49
+                    },
+                    "309": {
+                        "name": "L0 Package (Client Created) (Validity 90 days)",
+                        "units_allowed": true,
+                        "min_price": 30,
+                        "pitch_price": 99
+                    },
+                    "310": {
+                        "name": "L0 Package (Client Created) (Validity 180 days)",
+                        "units_allowed": true,
+                        "min_price": 60,
+                        "pitch_price": 199
+                    },
+                    "311": {
+                        "name": "L0 Package (Client Created) (Validity 365 days)",
+                        "units_allowed": true,
+                        "min_price": 90,
+                        "pitch_price": 299
+                    }
+                }
             },
             "52": {
                 "name": "Live Class Course",
                 "units_allowed": true,
                 "recurring_sales": true,
-                "min_price": 70
+                "min_price": 60,
+                "pitch_price": 200
             },
             "53": {
                 "name": "Video Course",
                 "units_allowed": true,
                 "recurring_sales": true,
-                "min_price": 70
+                "min_price": 60,
+                "pitch_price": 200
             },
             "54": {
-                "name": "Ebook",
+                "name": "E-Library",
                 "units_allowed": true,
                 "recurring_sales": true,
-                "min_price": 17.5
+                "min_price": 15,
+                "pitch_price": 50
             }
         }
     },
-    "5": {
-        "name": "Domain Migration",
-        "min_price": 2000,
-        "recurring_sales": true,
-        "descendant": {}
-    },
-    "6": {
-        "name": "E-Library",
-        "min_price": 3000,
-        "descendant": {}
-    },
-    "7": {
-        "name": "ERP",
-        "min_price": 5000,
-        "descendant": {}
-    },
     "8": {
-        "name": "IOS Application",
+        "name": "iOS Application",
+        "sort_key": 9,
         "min_price": 5000,
-        "descendant": {}
+        "pitch_price": 14999
     },
     "9": {
         "name": "Leads",
-        "min_price": "",
-        "descendant": {
-            "73": {
-                "name": "Lead Dashboard (3 Month Package)",
-                "min_price": 5000,
-                "recurring_sales": true
-            },
-            "74": {
-                "name": "Leads (Directory Dashboard)",
-                "min_price": 20,
-                "units_allowed": true,
-                "moq": 100,
-                "recurring_sales": true
-            },
-            "75": {
-                "name": "Leads (Testseries Dashboard)",
-                "min_price": 40,
-                "units_allowed": true,
-                "moq": 100,
-                "recurring_sales": true
-            }
-        }
+        "sort_key": 5,
+        "min_price": 40,
+        "pitch_price": 89,
+        "moq": 50,
+        "units_allowed": true,
+        "recurring_sales": true
     },
-    "49": {
-        "name": "Live Class",
-        "min_price": "",
-        "descendant": {
-            "2": {
-                "name": "Live Classes Feature (1 License with upto 100 Students Bandwidth)",
-                "min_price": 5000,
-                "recurring_sales": true
-            },
-            "12": {
-                "name": "Additional Live Class License (Upto 100 Students Bandwidth)",
-                "min_price": 5000,
-                "units_allowed": true,
-                "recurring_sales": true
-            },
-            "50": {
-                "name": "Additional Live Class License (Upto 500 Students Bandwidth)",
-                "min_price": 15000,
-                "units_allowed": true,
-                "recurring_sales": true
-            },
-            "10": {
-                "name": "Upgrade Live Class Bandwidth (Upto 500 Students)",
-                "min_price": 15000,
-                "units_allowed": true
-            },
-            "14": {
-                "name": "YouTube Live streaming",
-                "min_price": 1500
-            }
-        }
+    "28": {
+        "name": "New Homepage UI: Theme Only",
+        "sort_key": 12,
+        "min_price": 8000,
+        "pitch_price": 9999
+    },
+    "29": {
+        "name": "New Homepage UI: Theme with Live Editor",
+        "sort_key": 13,
+        "min_price": 20000,
+        "pitch_price": 49999
+    },
+    "24": {
+        "name": "Ultimate Marketing Kit",
+        "sort_key": 14,
+        "min_price": 5000,
+        "pitch_price": 29999
+    },
+    "25": {
+        "name": "Sub Admin Access (Per Admin)",
+        "sort_key": 1,
+        "min_price": 1500,
+        "pitch_price": 4999,
+        "units_allowed": true,
+        "recurring_sales": true
     },
     "42": {
-        "name": "Study Notes",
-        "min_price": 1,
+        "name": "Study Notes (Content)",
+        "min_price": "",
         "recurring_sales": true,
-        "descendant": {}
+        "descendant": {
+            "73": {
+                "name": " PPT (IIT / Neet)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "2": {
+                        "name": "Physics (Page Count: 20,309)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "223": {
+                        "name": "Chemistry (Page Count: 21,491)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "224": {
+                        "name": "Mathematics (Page Count: 25,937)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "225": {
+                        "name": "Biology (Page Count: 20,090)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    }
+                }
+            },
+            "80": {
+                "name": "IIT-JEE (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "118": {
+                        "name": "Physics (Page Count: 2093)",
+                        "min_price": 7000,
+                        "pitch_price": 14999
+                    },
+                    "119": {
+                        "name": "Chemistry (Page Count: 2934)",
+                        "min_price": 7000,
+                        "pitch_price": 14999
+                    },
+                    "120": {
+                        "name": "Mathematics (Page Count: 1031)",
+                        "min_price": 7000,
+                        "pitch_price": 14999
+                    }
+                }
+            },
+            "81": {
+                "name": "NEET UG (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "121": {
+                        "name": "Physics (Page Count: 429)",
+                        "min_price": 7000,
+                        "pitch_price": 14999
+                    },
+                    "122": {
+                        "name": "Chemistry (Page Count: 496)",
+                        "min_price": 7000,
+                        "pitch_price": 14999
+                    },
+                    "123": {
+                        "name": "Biology (Page Count: 1961)",
+                        "min_price": 7000,
+                        "pitch_price": 14999
+                    }
+                }
+            },
+            "82": {
+                "name": "CAT (English)",
+                "min_price": 10000,
+                "pitch_price": 29999,
+                "recurring_sales": true,
+                "description": "<ul><li>Verbal Ability &amp; Reading Comprehension (Page Count: 173)</li><li>Quantitative Aptitude (Page Count: 280)</li><li>Data Interpretation and Logical Reasoning (Page Count: 255)</li></ul>"
+            },
+            "83": {
+                "name": "UGC NET (ENGLISH)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "127": {
+                        "name": "Ugc Net Paper-1 (English) (Common for all ) (Page Count: 497)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "128": {
+                        "name": "EVS (English) (Page Count: 856)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "129": {
+                        "name": "Education (English) (Page Count: 875)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "130": {
+                        "name": "Economics (English) (Page Count: 1143)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "131": {
+                        "name": "Forensic Science (English) (Page Count: 377)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "132": {
+                        "name": "Computer Science (English) (Page Count: 1905)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "133": {
+                        "name": "Psychology (Page Count: 1064)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "134": {
+                        "name": "History (English) (Page Count: 962)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "135": {
+                        "name": "Life Science (English) (Page Count: 1307)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "136": {
+                        "name": "Commerce (English) (Page Count: 1183)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "137": {
+                        "name": "Sociology (English) (Page Count: 1164)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "138": {
+                        "name": "Management (English) (Page Count: 1405)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "139": {
+                        "name": "Human Resource Management (English) (Page Count: 500)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "140": {
+                        "name": "Political Science (English) (Page Count: 907)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "141": {
+                        "name": "Law (English) (Page Count: 2819)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "142": {
+                        "name": "English (Page Count: 260)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "143": {
+                        "name": "Public Administration (English) (Page Count: 1122)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "144": {
+                        "name": "Chemistry (English) (Page Count: 622)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "145": {
+                        "name": "Yoga (English) (Page Count: 646)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "146": {
+                        "name": "Maths (English) (Page Count: 635)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "147": {
+                        "name": "UGC NET Home Science (English) (Page Count: 2109)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "148": {
+                        "name": "Philosophy (English) (Page Count: 1242)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "149": {
+                        "name": "Geography (English) (Page Count: 3680)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "150": {
+                        "name": "UGC NET Library Science (English) (Page Count: 2086)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "151": {
+                        "name": "UGC NET Physical Education (English) (Page Count: 652)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    }
+                }
+            },
+            "84": {
+                "name": "UGC NET (HINDI)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "152": {
+                        "name": "यूजीसी नेट पेपर-1 (सभी के लिए अनिवार्य) (Page Count: 1439)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "153": {
+                        "name": "हिंदी (Page Count: 573)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "154": {
+                        "name": "राजनीति विज्ञान (Page Count: 3749)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "155": {
+                        "name": "इतिहास (Page Count: 1617)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "156": {
+                        "name": "संस्कृत (Page Count: 778)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    }
+                }
+            },
+            "85": {
+                "name": "Banking (IBPS PO/Clerk) Pre Mains (English)",
+                "min_price": 12000,
+                "pitch_price": 24999,
+                "recurring_sales": true,
+                "description": "<ul><li>Quantitative Aptitude (Page Count: 672)</li><li>English Language (Page Count: 208)</li><li>General Awareness (Page Count: 99)</li><li>Reasoning (Page Count: 896)</li><li>Computer Aptitude (Page Count: 116)</li></ul>"
+            },
+            "86": {
+                "name": "SSC CGL (English)",
+                "min_price": 15000,
+                "pitch_price": 24999,
+                "recurring_sales": true,
+                "description": "<ul><li>English Comprehension (Page Count: 343)</li><li>General Awareness (Page Count: 595)</li><li>General Intelligence &amp; Reasoning (Page Count: 1010)</li><li>Quantitative Aptitude (Page Count: 972)</li></ul>"
+            },
+            "87": {
+                "name": "SSC CGL (Hindi)",
+                "min_price": 15000,
+                "pitch_price": 24999,
+                "recurring_sales": true,
+                "description": "<ul><li>General Intelligence &amp; Reasoning (तर्कशक्ति) (Page Count: 431)</li><li>Quantitative Aptitude (संख्यात्मक अभियोग्यता) (Page Count: 450)</li><li>General Awareness (सामान्य जागरूकता) (Page Count: 623)</li><li>English (अंग्रेजी) (Page Count: 197)</li></ul>"
+            },
+            "88": {
+                "name": "Gate Mechnical Notes",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "170": {
+                        "name": "GATE Mechanical Engineering (Page Count: 1666)",
+                        "min_price": 15000,
+                        "pitch_price": 39999
+                    }
+                }
+            },
+            "226": {
+                "name": "CBSE Class 1",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 4999,
+                "descendant": {
+                    "227": {
+                        "name": "Hindi (Page Count: 65)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "228": {
+                        "name": "English (Page Count: 39)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "229": {
+                        "name": "Math (Page Count: 72)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    }
+                }
+            },
+            "230": {
+                "name": "CBSE Class 2",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 4999,
+                "descendant": {
+                    "231": {
+                        "name": "Hindi (Page Count: 81)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "232": {
+                        "name": "English (Page Count: 42)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "240": {
+                        "name": "Math (Page Count: 52)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    }
+                }
+            },
+            "241": {
+                "name": "CBSE Class 3",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 4999,
+                "descendant": {
+                    "242": {
+                        "name": "Hindi (Page Count: 46)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "243": {
+                        "name": "English (Page Count: 33)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "244": {
+                        "name": "Math (Page Count: 83)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    }
+                }
+            },
+            "246": {
+                "name": "CBSE Class 4",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 4999,
+                "descendant": {
+                    "247": {
+                        "name": "Hindi (Page Count: 63)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "248": {
+                        "name": "English (Page Count: 56)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "249": {
+                        "name": "Math (Page Count: 108)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "250": {
+                        "name": "Environmental Science (EVS) (Page Count: 154)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    }
+                }
+            },
+            "265": {
+                "name": "CBSE Class 5",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 4999,
+                "descendant": {
+                    "266": {
+                        "name": "Hindi (Page Count: 44)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "267": {
+                        "name": "English (Page Count: 69)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "268": {
+                        "name": "Math (Page Count: 134)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    },
+                    "290": {
+                        "name": "Environmental Science (EVS) (Page Count: 120)",
+                        "min_price": 999,
+                        "pitch_price": 1999
+                    }
+                }
+            },
+            "89": {
+                "name": "CBSE Class 6",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "171": {
+                        "name": "Math (Page Count: 185)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "172": {
+                        "name": "Science (Page Count: 143)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "173": {
+                        "name": "English (Page Count: 30)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "174": {
+                        "name": "Social Science (Page Count: 193)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "90": {
+                "name": "CBSE Class 7",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "175": {
+                        "name": "English (Page Count: 36)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "176": {
+                        "name": "Maths (Page Count: 166)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "177": {
+                        "name": "Science (Page Count: 153)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "178": {
+                        "name": "Social Science (Page Count: 211)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "91": {
+                "name": "CBSE Class 8",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "179": {
+                        "name": "English (Page Count: 45)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "180": {
+                        "name": "Maths (Page Count: 224)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "181": {
+                        "name": "Science (Page Count: 268)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "182": {
+                        "name": "Social Science (Page Count: 283)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "92": {
+                "name": "CBSE Class 9",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "183": {
+                        "name": "English (Page Count: 83)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "184": {
+                        "name": "Maths (Page Count: 275)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "185": {
+                        "name": "Science (Page Count: 243)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    },
+                    "186": {
+                        "name": "Social Science (Page Count: 308)",
+                        "min_price": 1000,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "93": {
+                "name": "CBSE Class 10",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "187": {
+                        "name": "English (Page Count: 81)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "188": {
+                        "name": "Maths (Page Count: 320)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "189": {
+                        "name": "Science (Page Count: 189)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "190": {
+                        "name": "Social Science (Page Count: 252)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "94": {
+                "name": "CBSE Class 11 Commerce",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "191": {
+                        "name": "Accountancy (Page Count: 97)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "192": {
+                        "name": "Business Studies (Page Count: 154)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "193": {
+                        "name": "Economics (Page Count: 108)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "194": {
+                        "name": "English (Page Count: 92)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "195": {
+                        "name": "Entrepreneurship (Page Count: 86)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "196": {
+                        "name": "Hindi (Page Count: 63)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "197": {
+                        "name": "Physical Education (Page Count: 113)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "95": {
+                "name": "CBSE Class 11 Science",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "198": {
+                        "name": "Physics (Page Count: 293)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "199": {
+                        "name": "Chemistry (Page Count: 195)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "200": {
+                        "name": "Bio (Page Count: 340)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "201": {
+                        "name": "Maths (Page Count: 245)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "202": {
+                        "name": "Hindi (Page Count: 63)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "203": {
+                        "name": "English (Page Count: 92)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "204": {
+                        "name": "Physical Education (Page Count: 113)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "96": {
+                "name": "CBSE Class 12 Commerce",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "205": {
+                        "name": "Accountancy (Page Count: 95)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "206": {
+                        "name": "Business studies (Page Count: 214)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "207": {
+                        "name": "Economics (Page Count: 130)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "208": {
+                        "name": "English (Page Count: 78)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "209": {
+                        "name": "Entrepreneurship (Page Count: 91)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "210": {
+                        "name": "Hindi (Page Count: 54)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "211": {
+                        "name": "Physical Education (Page Count: 149)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "97": {
+                "name": "CBSE Class 12 Science",
+                "min_price": "",
+                "recurring_sales": true,
+                "whole_pack_price": 7999,
+                "descendant": {
+                    "212": {
+                        "name": "Physics (Page Count: 312)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "213": {
+                        "name": "Chemistry (Page Count: 276)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "214": {
+                        "name": "Bio (Page Count: 175)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "215": {
+                        "name": "Maths (Page Count: 212)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "216": {
+                        "name": "Hindi (Page Count: 54)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "217": {
+                        "name": "English (Page Count: 78)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    },
+                    "218": {
+                        "name": "Physical Education (Page Count: 149)",
+                        "min_price": 1200,
+                        "pitch_price": 2499
+                    }
+                }
+            },
+            "98": {
+                "name": "NDA (English)",
+                "min_price": 10000,
+                "pitch_price": 14999,
+                "recurring_sales": true,
+                "description": "<ul><li>English (Page Count: 180)</li><li>Maths (Page Count: 801)</li><li>General Knowledge (Page Count: 341)</li><li>General Science (Page Count: 307)</li></ul>"
+            },
+            "99": {
+                "name": "NDA (Hindi)",
+                "min_price": 10000,
+                "pitch_price": 12999,
+                "recurring_sales": true,
+                "description": "<ul><li>English (Page Count: 180)</li><li>Maths (Page Count: 830)</li><li>General Knowledge (Page Count: 1086)</li></ul>"
+            },
+            "100": {
+                "name": "JAIIB",
+                "min_price": 15000,
+                "pitch_price": 44999,
+                "recurring_sales": true,
+                "description": "<ul><li>Paper - 1 (Page Count: 225)</li><li>Paper - 2 (Page Count: 135)</li><li>Paper - 3 (Page Count: 102)</li></ul>"
+            },
+            "101": {
+                "name": "Placement Notes",
+                "min_price": 15000,
+                "pitch_price": 38999,
+                "recurring_sales": true,
+                "description": "<ul><li>Computer (Page Count: 63)</li><li>English (Page Count: 387)</li><li>General Science &amp; General Awareness (Page Count: 517)</li><li>Quantitative Aptitude (Page Count: 350)</li><li>Reasoning (Page Count: 572)</li></ul>"
+            },
+            "102": {
+                "name": "UPSC Pre (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "233": {
+                        "name": "General Studies Paper - 1 (Page Count: 1475)",
+                        "min_price": 10000,
+                        "pitch_price": 29999
+                    },
+                    "234": {
+                        "name": "CSAT (Page Count: 411)",
+                        "min_price": 10000,
+                        "pitch_price": 29999
+                    }
+                }
+            },
+            "103": {
+                "name": "UPSC Mains (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "235": {
+                        "name": "General Studies - 1 (Page Count: 438)",
+                        "min_price": 15000,
+                        "pitch_price": 39999
+                    },
+                    "236": {
+                        "name": "General Studies - 2 (Page Count: 264)",
+                        "min_price": 15000,
+                        "pitch_price": 39999
+                    },
+                    "237": {
+                        "name": "General Studies - 3 (Page Count: 420)",
+                        "min_price": 15000,
+                        "pitch_price": 39999
+                    },
+                    "238": {
+                        "name": "General Studies - 4 (Page Count: 303)",
+                        "min_price": 15000,
+                        "pitch_price": 39999
+                    },
+                    "239": {
+                        "name": "General Studies - (Essay) (Page Count: 311)",
+                        "min_price": 15000,
+                        "pitch_price": 39999
+                    }
+                }
+            },
+            "104": {
+                "name": "CTET Paper - 1",
+                "min_price": 10000,
+                "pitch_price": 19999,
+                "recurring_sales": true,
+                "description": "<ul><li>CTET Part - 1 CDP (Hindi) (Page Count: 225)</li><li>CTET Part - 1 EVS (Hindi) (Page Count: 205)</li><li>CTET Part - 1 Math (Hindi) (Page Count: 180)</li><li>CTET Part - 1 English (Page Count: 113)</li><li>CTET Part - 1 Hindi (Hindi) (Page Count: 163)</li></ul>"
+            },
+            "105": {
+                "name": "IIT JAM (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "245": {
+                        "name": "Physics (Page Count: 930)",
+                        "min_price": 10000,
+                        "pitch_price": 19999
+                    }
+                }
+            },
+            "291": {
+                "name": "CBSE Class 1st to 5th Complete",
+                "min_price": 7000,
+                "pitch_price": 7000,
+                "recurring_sales": true
+            },
+            "106": {
+                "name": "CBSE Class 6th to 12th Complete with class wise cover pages",
+                "min_price": 10000,
+                "pitch_price": 10000,
+                "recurring_sales": true
+            },
+            "107": {
+                "name": "CBSE Class 6th to 12th Complete with subject wise cover pages",
+                "min_price": 15000,
+                "pitch_price": 15000,
+                "recurring_sales": true
+            },
+            "110": {
+                "name": "CLAT UG (English)",
+                "min_price": 15000,
+                "pitch_price": 44999,
+                "recurring_sales": true,
+                "description": "<ul><li>English language (Page Count: 81)</li><li>Current Affairs including General Knowledge (Page Count: 275)</li><li>Legal Reasoning (Page Count: 71)</li><li>Logical Reasoning (Page Count: 134)</li><li>Quantitative Techniques (Page Count: 133)</li></ul>"
+            },
+            "111": {
+                "name": "Current Affairs (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "251": {
+                        "name": "Jan 2023 (Page Count: 105)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "252": {
+                        "name": "Feb 2023 (Page Count: 103)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "253": {
+                        "name": "March 2023 (Page Count: 97)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "254": {
+                        "name": "April 2023 (Page Count: 92)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "255": {
+                        "name": "May 2023 (Page Count: 47)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "256": {
+                        "name": "June 2023 (Page Count: 51)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "257": {
+                        "name": "July 2023 (Page Count: 84)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "258": {
+                        "name": "August 2023 (Page Count: 85)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "259": {
+                        "name": "September 2023 (Page Count: 75)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "260": {
+                        "name": "October 2023 (Page Count: 69)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "261": {
+                        "name": "November 2023 (Page Count: 72)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "262": {
+                        "name": "December 2023 (Page Count: 72)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    }
+                }
+            },
+            "112": {
+                "name": "Current Affairs (English) 2024",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "263": {
+                        "name": "January 2024 (Page Count: 64)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "264": {
+                        "name": "Feburay 2024 (Page Count: 68)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "292": {
+                        "name": "March 2024 (Page Count: 58)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    },
+                    "293": {
+                        "name": "April 2024 (Page Count: 38)",
+                        "min_price": 3000,
+                        "pitch_price": 9999
+                    }
+                }
+            },
+            "114": {
+                "name": "C.A. FOUNDATION 2024 Updated syllabus",
+                "min_price": 15000,
+                "pitch_price": 29999,
+                "recurring_sales": true,
+                "description": "<ul><li>Paper-1: Accounting (Page Count: 406)</li><li>Paper-2: Business Laws (Page Count: 238)</li><li>Paper-3: Quantitative Aptitude (Page Count: 373)</li><li>Paper-4: Business Economics (Page Count: 240)</li></ul>"
+            },
+            "115": {
+                "name": "PTE",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "269": {
+                        "name": "Speaking and Writing Section",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    },
+                    "270": {
+                        "name": "Reading Section",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    },
+                    "271": {
+                        "name": "Listening Section",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    }
+                }
+            },
+            "116": {
+                "name": "IELTS",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "272": {
+                        "name": "Writing Skill",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    },
+                    "273": {
+                        "name": "Speaking Skill",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    },
+                    "274": {
+                        "name": "Reading Skill",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    },
+                    "275": {
+                        "name": "Listening Skill",
+                        "min_price": 38999,
+                        "pitch_price": 38999
+                    }
+                }
+            },
+            "117": {
+                "name": "CUET (English)",
+                "min_price": "",
+                "recurring_sales": true,
+                "descendant": {
+                    "276": {
+                        "name": "Hindi Language (Page Count: 110)",
+                        "min_price": 3000,
+                        "pitch_price": 7999
+                    },
+                    "277": {
+                        "name": "English Language (Page Count: 188)",
+                        "min_price": 3000,
+                        "pitch_price": 7999
+                    },
+                    "278": {
+                        "name": "Physics (Page Count: 238)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "279": {
+                        "name": "Chemistry (Page Count: 291)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "280": {
+                        "name": "Biology (Page Count: 228)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "281": {
+                        "name": "Economics (Page Count: 157)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "282": {
+                        "name": "History (Page Count: 250)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "283": {
+                        "name": "Geography (Page Count: 210)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "284": {
+                        "name": "Mathematics (Page Count: 215)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "285": {
+                        "name": "Accountancy (Page Count: 171)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "286": {
+                        "name": "Business Studies (Page Count: 198)",
+                        "min_price": 5000,
+                        "pitch_price": 9999
+                    },
+                    "287": {
+                        "name": "General Mental Ability (Page Count: 384)",
+                        "min_price": 3000,
+                        "pitch_price": 7999
+                    },
+                    "288": {
+                        "name": "Quantitative Aptitude (Page Count: 413)",
+                        "min_price": 3000,
+                        "pitch_price": 7999
+                    },
+                    "289": {
+                        "name": "General Awareness (Page Count: 595)",
+                        "min_price": 3000,
+                        "pitch_price": 7999
+                    }
+                }
+            },
+            "294": {
+                "name": "NEET Foundation class 6th (Physics, Chemistry, Biology) (Page Count: 146)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "295": {
+                "name": "NEET Foundation class 7th (Physics, Chemistry, Biology) (Page Count: 157)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "296": {
+                "name": "NEET Foundation class 8th (Physics, Chemistry, Biology) (Page Count: 271)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "297": {
+                "name": "NEET Foundation class 9th (Physics, Chemistry, Biology) (Page Count: 246)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "298": {
+                "name": "NEET Foundation class 10th (Physics, Chemistry, Biology) (Page Count: 210)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "299": {
+                "name": "IIT Foundation Science class 6th (Physics, Chemistry) (Page Count: 87)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "300": {
+                "name": "IIT Foundation Science class 7th (Physics, Chemistry) (Page Count: 77)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "301": {
+                "name": "IIT Foundation Science class 8th (Physics, Chemistry) (Page Count: 169)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "302": {
+                "name": "IIT Foundation Science class 9th (Physics, Chemistry) (Page Count: 177)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "303": {
+                "name": "IIT Foundation Science class 10th (Physics, Chemistry) (Page Count: 126)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "304": {
+                "name": "IIT Foundation Maths class 6th (Mathematics) (Page Count: 185)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "305": {
+                "name": "IIT Foundation Maths class 7th (Mathematics) (Page Count: 166)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "306": {
+                "name": "IIT Foundation Maths class 8th (Mathematics) (Page Count: 224)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "307": {
+                "name": "IIT Foundation Maths class 9th (Mathematics) (Page Count: 275)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            },
+            "308": {
+                "name": "IIT Foundation Maths class 10th (Mathematics) (Page Count: 320)",
+                "min_price": 1500,
+                "pitch_price": 4999,
+                "recurring_sales": true
+            }
+        }
     },
     "43": {
         "name": "SSC Combo",
         "min_price": 599,
+        "pitch_price": 599,
         "recurring_sales": true,
         "partial_payment_not_applicable": true,
         "units_allowed": true,
@@ -332,6 +1948,7 @@
     "44": {
         "name": "Bank Combo",
         "min_price": 549,
+        "pitch_price": 549,
         "recurring_sales": true,
         "partial_payment_not_applicable": true,
         "units_allowed": true,
@@ -367,6 +1984,7 @@
     "45": {
         "name": "NDA Combo",
         "min_price": 749,
+        "pitch_price": 749,
         "recurring_sales": true,
         "partial_payment_not_applicable": true,
         "units_allowed": true,
@@ -394,36 +2012,119 @@
         }
     },
     "46": {
-        "name": "Question Content",
-        "min_price": 1,
+        "name": "Questions (Content)",
+        "min_price": 15,
+        "pitch_price": 99,
         "recurring_sales": true,
-        "units_allowed": true,
-        "descendant": {}
+        "units_allowed": true
+    },
+    "47": {
+        "name": "Affiliate Coupon Dashboard (Per Dashboard)",
+        "sort_key": 4,
+        "min_price": 2000,
+        "pitch_price": 4999,
+        "units_allowed": true
     },
     "48": {
-        "name": "Listings",
+        "name": "Listing (Branding)",
+        "sort_key": 7,
         "min_price": "",
         "descendant": {
             "76": {
                 "name": "Listing on Directory (6 Months)",
-                "min_price": 6000,
+                "min_price": 5000,
+                "pitch_price": 5000,
                 "recurring_sales": true
             },
             "77": {
                 "name": "Listing on Directory (12 Months)",
-                "min_price": 10000,
+                "min_price": 5000,
+                "pitch_price": 5000,
                 "recurring_sales": true
             },
             "78": {
                 "name": "Listing on SNAX articles (6 Months)",
-                "min_price": 6000,
+                "min_price": 5000,
+                "pitch_price": 5000,
                 "recurring_sales": true
             },
             "79": {
                 "name": "Listing on SNAX articles (12 Months)",
-                "min_price": 10000,
+                "min_price": 5000,
+                "pitch_price": 5000,
                 "recurring_sales": true
             }
         }
+    },
+    "49": {
+        "name": "Add / Upgrade Live Class License",
+        "sort_key": 6,
+        "min_price": "",
+        "descendant": {
+            "10": {
+                "name": "Upgrade Live Class Bandwidth (Upto 500 Students)",
+                "min_price": 15000,
+                "pitch_price": 15000,
+                "units_allowed": true,
+                "predefine_units": "live_class_license_count",
+                "requires_portal": true
+            },
+            "12": {
+                "name": "Additional Live Class License (Upto 100 Students Bandwidth)",
+                "min_price": 5000,
+                "pitch_price": 6999,
+                "units_allowed": true,
+                "recurring_sales": true
+            },
+            "50": {
+                "name": "Additional Live Class License (Upto 500 Students Bandwidth)",
+                "min_price": 15000,
+                "pitch_price": 18999,
+                "units_allowed": true,
+                "recurring_sales": true
+            }
+        }
+    },
+    "3": {
+        "name": "Banner (3 Times Correction)",
+        "sort_key": 2,
+        "min_price": 1000,
+        "pitch_price": 2999,
+        "units_allowed": true,
+        "recurring_sales": true
+    },
+    "13": {
+        "name": "Logo (3 Times Correction)",
+        "sort_key": 3,
+        "min_price": 1000,
+        "pitch_price": 2999,
+        "units_allowed": true,
+        "recurring_sales": true
+    },
+    "71": {
+        "name": "Banner Correction (3 Times Correction)",
+        "min_price": 99,
+        "pitch_price": 199,
+        "units_allowed": true,
+        "recurring_sales": true
+    },
+    "72": {
+        "name": "Logo Correction (3 Times Correction)",
+        "min_price": 99,
+        "pitch_price": 199,
+        "units_allowed": true,
+        "recurring_sales": true
+    },
+    "221": {
+        "name": "API Integration (only test series)",
+        "sort_key": 10,
+        "min_price": 20000,
+        "pitch_price": 39999
+    },
+    "222": {
+        "name": "SDK Integration (Java, Kotlin and Flutter)",
+        "sort_key": 11,
+        "min_price": 8000,
+        "pitch_price": 14999
     }
 }
