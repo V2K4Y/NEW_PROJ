@@ -76,11 +76,12 @@ class Homepage(GlobalUser_BaseHandler):
                         for cl in clients]
                 q = " UNION ".join(qp1)
                 res_total_sales_dist = await connection.fetch(q)
-                # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
-                qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE coupon_id IS NULL AND date_created > NOW() - INTERVAL '6 HOURS')" % (cl['id'], cl['id'])
-                        for cl in clients]
-                q = " UNION ".join(qp1)
-                res_recent_sales = await connection.fetch(q)
+                q = '''
+                    SELECT origin_wl_id, sale_amount, date_created
+                    FROM all_wl_client_payment_transactions 
+                    WHERE sale_amount > 0 AND date_created > NOW() - INTERVAL '6 HOURS' AND origin_wl_id = ANY($1::INT[]);
+                    '''
+                res_recent_sales = await connection.fetch(q, clients)
                 self.settings['log'].info(" ## DB_CALL: Gathering sales data")
 
                 # Fetch dynamic cards data. These cards are configured for investor demo purposes only.
@@ -89,7 +90,7 @@ class Homepage(GlobalUser_BaseHandler):
 
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
             total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
-            recent_sales = [(row['client_id'], str(row['date_created']), float(row['amount'])) for row in res_recent_sales]
+            recent_sales = [(row['origin_wl_id'], str(row['date_created']), float(row['sale_amount'])) for row in res_recent_sales]
 
             data = {
                 'total_sales_dist': total_sales_dist,
