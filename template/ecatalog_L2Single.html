@@ -375,7 +375,7 @@
 		<div class="container course_container" ng-if="live_class_course_details.length > 0">
 			<div class="live_class_course_heading" ng-if="ongoing_classes.length > 0">{{!live_class_course_details.length > 1 ? 'Courses' : 'Course'}}</div>
 			<div class="mt-5">
-				<div class="video_course_container w-100" ng-click="togglePopupData(live_class_course_detail[0], live_class_course_detail[10])" data-toggle="modal" data-target="#live_class_details_modal" ng-repeat="live_class_course_detail in live_class_course_details">
+				<div class="video_course_container w-100 img_loading_background" ng-click="togglePopupData(live_class_course_detail[0], live_class_course_detail[10])" data-toggle="modal" data-target="#live_class_details_modal" ng-repeat="live_class_course_detail in live_class_course_details">
 					<div class="img_container">
 						<img class="bleed_blur_img" src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}">
 						<img class='main_image_img' src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}" />
