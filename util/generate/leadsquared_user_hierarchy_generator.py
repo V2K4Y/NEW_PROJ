@@ -101,7 +101,7 @@ async def dumpHierarchyJson():
 
     # Vipul's user id
     hierarchy = {
-        "vipul@edugorilla.org": {
+        "vipulmishra@edugorilla.com": {
             "name": "Vipul Mishra",
             "user_id": "50dad94d-8717-11ea-8dd7-029e1407a868",
         }
