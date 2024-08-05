@@ -3196,7 +3196,7 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
                 q = '''
                     SELECT DISTINCT ON (GU.user_name, GU.ID)
                            GU.ID AS user_id, (date_trunc('month', GUST.target_day at time zone '-05:30') at time zone '-05:30')::TEXT AS target_month_start_date,
-                           SUM(target_day_revenue_goal) AS target_month_revenue, GU.user_name, GU.user_phone, GU.date_created::TEXT
+                           SUM(target_day_revenue_goal) AS target_month_revenue, GU.user_name, GU.user_phone, GU.user_email, GU.date_created::TEXT
                     FROM eg_global_users AS GU
                     LEFT JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GU.ID
                     WHERE GU.access_level=7 AND GU.origin_wl_id = (
@@ -3208,7 +3208,17 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
                     ORDER BY GU.user_name, GU.ID, target_month_start_date DESC;
                     '''
                 db_result = await connection.fetch(q, self.current_user)
-            response_ds = [(user['user_id'], user['user_name'], user['user_phone'], user['date_created'], user['target_month_start_date'], float(user['target_month_revenue']) if user['target_month_revenue'] else None) for user in db_result]
+            response_ds = [
+                (
+                    user['user_id'],
+                    user['user_name'],
+                    user['user_phone'],
+                    user['date_created'],
+                    user['target_month_start_date'],
+                    float(user['target_month_revenue']) if user['target_month_revenue'] else None,
+                    user['user_email']
+                ) for user in db_result
+            ]
             return self.write_api_response(response_ds)
 
         elif action == 'get_representative_sales_target_data_by_id':
