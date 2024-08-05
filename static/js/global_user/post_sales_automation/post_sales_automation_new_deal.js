@@ -457,6 +457,10 @@ function generateCardForNewDeal(step) {
           gibbon_sold    = Object.keys(post_sales_products[gibbon_prod_id].descendant).some(id => PURCHASED_PRODUCTS.has(id));
 
     if (step === null) {
+        // Reset the cards and show the product selection card
+        $('#selection_card_product, #selection_card_major_plan, #selection_card_basic_plan, #selection_card_growth_plan, #selection_card_unlimited_plan, #selection_card_essential_addons, #selection_card_reserved_addons, #selection_card_content_product, #selected_card_content_questions_product, #selected_card_content_study_notes_product, #selection_card_books_product').html('').hide();
+        $('#selection_card_deal_finalization').hide();
+
         let card_html = getNewCardsHTML([
             'Gibbon',
             'Content',
