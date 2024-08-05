@@ -11529,3 +11529,50 @@ class EdugorillaClientsAPI(BaseHandler):
 
             response_ds = await getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optional_q_args)
             return self.write_api_response(response_ds)
+
+
+class ZoomWebhook(BaseHandler):
+    
+    async def post(self):
+        webhook_secret_token = self.get_argument('tk')
+        
+        headers = self.request.headers
+        body = self.request.body
+        signature = headers.get('x-zm-signature')
+        timestamp = headers.get('x-zm-request-timestamp')
+        # Generate the expected signature hash for webhook verification. Documentation: https://developers.zoom.us/docs/api/rest/webhook-reference/#validate-your-webhook-endpoint
+        message = 'v0:%s:%s' % (timestamp, body.decode('utf-8'))
+        hash_for_verify = hmac.new(webhook_secret_token.encode('utf-8'), message.encode('utf-8'), sha256).hexdigest()
+        expected_signature = 'v0=%s' % hash_for_verify
+        # Compare the generated signature with the received signature
+        if signature == expected_signature:
+            request_body = escape.json_decode(body.decode('utf-8'))
+            # Handle the endpoint url validation verification request
+            if request_body.get('event') == 'endpoint.url_validation':
+                plain_token = request_body['payload']['plainToken']
+                hash_for_validate = hmac.new(webhook_secret_token.encode('utf-8'), plain_token.encode('utf-8'), sha256).hexdigest()
+
+                response_message = {
+                    'plainToken': plain_token,
+                    'encryptedToken': hash_for_validate
+                }
+                self.set_status(200)
+                self.write(response_message)
+            else:
+                # Update the DB when recording completed webhook event is received
+                if request_body.get('event') == 'recording.completed':
+                    host_email = request_body['payload']['object']['host_email']
+                    meeting_id = request_body['payload']['object']['id']
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            q = "UPDATE eg_zoom_scheduled_live_classes SET recording_enabled = True WHERE zoom_meeting_id = $1 AND zoom_meeting_host_email = $2;"
+                            await connection.execute(q, str(meeting_id), host_email)
+
+                response_message = {'message': 'Authorized request to Zoom Webhook.'}
+                self.set_status(200)
+                self.write(response_message)
+
+        else:
+            response_message = {'message': 'Unauthorized request to Zoom Webhook.'}
+            self.set_status(401)
+            self.write(response_message)

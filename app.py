@@ -157,6 +157,9 @@ class Application(tornado.web.Application):
             (r"/api/v(\d)/generic_handler", handlers.api.GenericHandler),
             # Public API to fetch the student purchased package details
             (r"/api/v1/edugorilla_client_api", handlers.api.EdugorillaClientsAPI),
+            # Zoom Webhook endpoint
+            (r"/api/v1/zoom_webhook", handlers.api.ZoomWebhook),
+            ##########################################################################################
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
