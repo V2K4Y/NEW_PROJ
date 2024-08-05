@@ -36,7 +36,10 @@ function generateSalesTeamTable() {
                         <tr id="user_id_${node[0]}">
                             <td>${idx + 1}</td>
                             <td>${node[1]}</td>
-                            <td>${node[2]}</td>
+                            <td>
+                                ${node[2]}<br>
+                                ${node[6]}
+                            </td>
                             <td style="min-width: 8em;">
                                 <div>${localDatetimeString(node[3])}</div>
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
@@ -56,7 +59,11 @@ function generateSalesTeamTable() {
                                 <tr>
                                     <th>#</th>
                                     <th>Name</th>
-                                    <th>Mobile</th>
+                                    <th>Contact Details
+                                        <div class="small text-muted">(Phone
+                                            <br> Email)
+                                        </div>
+                                    </th>
                                     <th>Joining Date</th>
                                     <th>
                                         <div>Latest Month Target</div>
