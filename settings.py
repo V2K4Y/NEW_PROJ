@@ -1068,6 +1068,25 @@ async def userTestAccessEligibility(self, test_id):
                                     <button type="button" class="btn center-block nfpBack_btn" ng-click="error412Hanlder('%s')"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
                                     ''' % self.eg_hosttable_meta['contact_email']
                             return (False, error_code, msg)
+                        else:
+                            q = '''
+                                SELECT ID
+                                FROM eg_%s_user_report
+                                WHERE user_id = $1 AND test_id = $2;
+                                ''' % self.eg_hosttable_prefix
+                            test_report_id = await connection.fetchval(q, self.current_user, test_id)
+                            if test_report_id:
+                                # Prevent user to re-attempt test. Used 414 to show heading of Re-attempt not allowed.
+                                error_code = 414
+                                if self.x_device_auth_mech == 'header_based':
+                                    # For android based
+                                    msg = "You can't attempt a test more than once."
+                                else:
+                                    msg = '''
+                                        <p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['disallow_test_reattempt_text']"></p>
+                                        <button type="button" class="btn center-block nfpBack_btn" ng-click="error414Hanlder('/my_report/%s/%s')"><span ng-bind="vernacularStaticTextContent['view_analytics']"></span></button>
+                                        ''' % (self.current_user, test_report_id)
+                                return (False, error_code, msg)
 
                 # Return positive response, if no other condition above could return "False"
                 return (True, "", "")
