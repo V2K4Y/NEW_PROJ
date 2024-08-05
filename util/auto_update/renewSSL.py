@@ -127,7 +127,11 @@ async def main():
             continue
         if (cert_expire_date - current_time).days < 5:
             print("Certificate expired:", os.path.basename(certbot_client_folder_path))
-            nginx_client_config_path = getNginxSSLFilePath(certbot_client_folder_path)
+            try:
+                nginx_client_config_path = getNginxSSLFilePath(certbot_client_folder_path)
+            except:
+                # Skip the website certificate that has issue becuase we don't wan't the overall process to stop due to issue with a specific website 
+                continue
             expired_cert_info_array.append([certbot_client_folder_path, nginx_client_config_path])
 
     print('>> Total websites to renew:', len(expired_cert_info_array))
