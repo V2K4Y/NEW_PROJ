@@ -361,19 +361,19 @@
                 "pitch_price": 14999
             },
             "14": {
-                "name": "YouTube Live streaming",
+                "name": "Youtube Live Streaming",
                 "sort_key": 12, 
                 "min_price": 1500,
                 "pitch_price": 4999
             },
             "15": {
-                "name": "Live class feature(with 100 users License)",
+                "name": "Live Class Feature (with 100 users & 1 License)",
                 "sort_key": 19, 
                 "min_price": 5000,
                 "pitch_price": 6999
             },
             "16": {
-                "name": "L2 Based Packaging",
+                "name": "Exam Based Package",
                 "sort_key": 9, 
                 "min_price": 2000,
                 "pitch_price": 4999
@@ -397,13 +397,13 @@
                 "pitch_price": 14999
             },
             "20": {
-                "name": "Discount Coupon creation",
+                "name": "Discount Coupon Creation",
                 "sort_key": 2, 
                 "min_price": 1500,
                 "pitch_price": 6999
             },
             "21": {
-                "name": "Customize Extra Pages",
+                "name": "Customize Extra Pages (HTML pages)",
                 "sort_key": 7, 
                 "min_price": 2000,
                 "pitch_price": 9999
@@ -415,7 +415,7 @@
                 "pitch_price": 9999
             },
             "23": {
-                "name": "Dynamic Test Creation (DTC)",
+                "name": "Dynamic Test Creation",
                 "sort_key": 4, 
                 "min_price": 4000,
                 "pitch_price": 6999
@@ -427,19 +427,19 @@
                 "pitch_price": 9999
             },
             "27": {
-                "name": "Customize Exam Page",
+                "name": "Advanced Exam Page Customization",
                 "sort_key": 5, 
                 "min_price": 2000,
                 "pitch_price": 4999
             },
             "31": {
-                "name": "New Level 0",
+                "name": "New Exam / Course Category",
                 "sort_key": 8, 
                 "min_price": 2000,
                 "pitch_price": 4999
             },
             "32": {
-                "name": "Refer n Earn",
+                "name": "Refer & Earn",
                 "sort_key": 13, 
                 "min_price": 2000,
                 "pitch_price": 9999
@@ -457,13 +457,13 @@
                 "pitch_price": 4999
             },
             "35": {
-                "name": "Vertical view of exam",
+                "name": "Vertical View of Exam",
                 "sort_key": 16, 
                 "min_price": 1000,
                 "pitch_price": 4999
             },
             "36": {
-                "name": "Current affairs and Daily News",
+                "name": "Current Affairs & Daily News",
                 "sort_key": 0, 
                 "min_price": 3000,
                 "pitch_price": 6999
@@ -475,7 +475,7 @@
                 "pitch_price": 6999
             },
             "38": {
-                "name": "Sign Up form Customization",
+                "name": "Sign Up Form Customization",
                 "sort_key": 17, 
                 "min_price": 3000,
                 "pitch_price": 9999
@@ -703,13 +703,13 @@
         "recurring_sales": true
     },
     "28": {
-        "name": "New Homepage UI: Theme Only",
+        "name": "Advanced UI-Preview",
         "sort_key": 12,
         "min_price": 8000,
         "pitch_price": 9999
     },
     "29": {
-        "name": "New Homepage UI: Theme with Live Editor",
+        "name": "Advanced UI Preview with Live Editor",
         "sort_key": 13,
         "min_price": 20000,
         "pitch_price": 49999
@@ -721,7 +721,7 @@
         "pitch_price": 29999
     },
     "25": {
-        "name": "Sub Admin Access (Per Admin)",
+        "name": "Sub-Admin Access",
         "sort_key": 1,
         "min_price": 1500,
         "pitch_price": 4999,
@@ -2019,7 +2019,7 @@
         "units_allowed": true
     },
     "47": {
-        "name": "Affiliate Coupon Dashboard (Per Dashboard)",
+        "name": "Affiliate Coupon Dashboard",
         "sort_key": 4,
         "min_price": 2000,
         "pitch_price": 4999,
@@ -2070,14 +2070,14 @@
                 "requires_portal": true
             },
             "12": {
-                "name": "Additional Live Class License (Upto 100 Students Bandwidth)",
+                "name": "Additional Live Class License (100 users/License)",
                 "min_price": 5000,
                 "pitch_price": 6999,
                 "units_allowed": true,
                 "recurring_sales": true
             },
             "50": {
-                "name": "Additional Live Class License (Upto 500 Students Bandwidth)",
+                "name": "Additional Live Class License (500 users/License)",
                 "min_price": 15000,
                 "pitch_price": 18999,
                 "units_allowed": true,
@@ -2086,7 +2086,7 @@
         }
     },
     "3": {
-        "name": "Banner (3 Times Correction)",
+        "name": "Banner Designing (3 Times Correction)",
         "sort_key": 2,
         "min_price": 1000,
         "pitch_price": 2999,
@@ -2094,7 +2094,7 @@
         "recurring_sales": true
     },
     "13": {
-        "name": "Logo (3 Times Correction)",
+        "name": "Logo Designing (3 Times Correction)",
         "sort_key": 3,
         "min_price": 1000,
         "pitch_price": 2999,
@@ -2116,7 +2116,7 @@
         "recurring_sales": true
     },
     "221": {
-        "name": "API Integration (only test series)",
+        "name": "API Integration",
         "sort_key": 10,
         "min_price": 20000,
         "pitch_price": 39999
