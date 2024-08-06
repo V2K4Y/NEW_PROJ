@@ -159,7 +159,6 @@ class SingleAppOffers(BaseHandler):
         3. Website
     Therefore current handler is made for exclusive use by Single App as they need app based filtering.
     '''
-    @authenticated
     async def post(self, version):
         level = self.get_body_argument('level', None)
         exam_id = self.get_body_argument('exam_id', None)
