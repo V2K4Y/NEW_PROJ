@@ -5746,6 +5746,14 @@ async def addMainTables(pool):
                     'user_phone': '2207008888',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Insight Box',
+                    'user_email': 'insightbox@insight.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '0030101995',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
