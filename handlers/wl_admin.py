@@ -5513,6 +5513,7 @@ class ClassroomAssistUsers(BaseHandler):
 
         elif action == 'get_user_details':
             user = self.get_argument('user', None)
+            advance_search = escape.json_decode(self.get_argument('advance_search', None))
             page_no = int(self.get_argument('page', 1))
             # Get general info at page load
             DS = {
@@ -5532,11 +5533,10 @@ class ClassroomAssistUsers(BaseHandler):
                         username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
                         optional_q_args.append('%'+user+'%')
                         optional_username_sub_q.append(username_sub_query)
-                    username_sub_query = 'U.user_email = $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                    username_sub_query = 'U.user_email %s $%s' % ('ILIKE' if advance_search == True else '=',  str(len(optional_q) + len(optional_username_sub_q) + 1))
                     optional_username_sub_q.append(username_sub_query)
                     q = '(%s)' % ' OR '.join(optional_username_sub_q)  
-                optional_q.append(q); optional_q_args.append(user)
-
+                optional_q.append(q); optional_q_args.append('%' + user + '%' if advance_search == True else user)
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
