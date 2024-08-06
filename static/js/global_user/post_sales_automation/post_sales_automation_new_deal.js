@@ -454,7 +454,8 @@ function generateCardForNewDeal(step) {
     }
 
     const gibbon_prod_id = '1',
-          gibbon_sold    = Object.keys(post_sales_products[gibbon_prod_id].descendant).some(id => PURCHASED_PRODUCTS.has(id));
+          // If the client has a portal or some of the essential addons are already purchased then Gibbon is considered sold
+          gibbon_sold    = Object.keys(post_sales_products[gibbon_prod_id].descendant).some(id => PURCHASED_PRODUCTS.has(id)) || $('input[name="ClientFQDN"]').val() !== '';
 
     if (step === null) {
         // Reset the cards and show the product selection card
