@@ -44,12 +44,27 @@ function updateSelectedCount(element) {
     }
 }
 
+function toggleAdvancedSearch() {
+    const icon = document.getElementById('advanced-search-icon');
+    const is_advance_search = icon.getAttribute('data-advanced') === 'true';
+    if (is_advance_search) {
+        icon.setAttribute('data-advanced', 'false');
+        icon.classList.remove('text-primary');
+    } else {
+        icon.setAttribute('data-advanced', 'true');
+        icon.classList.add('text-primary');
+    }
+}
+
 function updateCard1(page_id = 1, user = null) {
+    const icon = document.getElementById('advanced-search-icon');
+    const is_advance_search = icon.getAttribute('data-advanced') === 'true';
     // Fills the Users table with groups and action
     var html = "";
     var request_ds = {
         'user': user,
-        'page': page_id
+        'page': page_id,
+        'advance_search': is_advance_search
     }
     var url = "/wl_admin/classroom_assist/users?action=get_user_details";
     var current_page = page_id;
@@ -140,6 +155,9 @@ function updateCard1(page_id = 1, user = null) {
     window.scrollTo(0, 0);
 }
 
+$(document).ready(function(){
+    $('[data-toggle="tooltip"]').tooltip(); 
+});
 
 function updateModalGroupDropdown() {
     // Filling group dropdown

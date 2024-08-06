@@ -56,13 +56,15 @@
                             </div>
                         </div>
                         <div class="col-sm-4 col-md-4 col-lg-4 col-xl-4" style="margin-left: auto;">
-                            <form onsubmit="updateCard1(1, document.getElementById('search_text').value);return false;">
-                                <div class="input-group mb-3">
-                                    <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text"
-                                        id="search_text" required>
-                                    <div class="input-group-append">
-                                        <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
+                            <form onsubmit="updateCard1(1, document.getElementById('search_text').value);return false;"">
+                                <div class="input-group mb-3 position-relative">
+                                    <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text" id="search_text" required>
+                                    <div class="input-group-append position-absolute" style="right: 41px; top: 0; bottom: 0; display: flex; align-items: center; z-index: 9999;">
+                                        <i id="advanced-search-icon" class="fa fa-sliders mr-2" style="font-size: 16px;" data-toggle="tooltip" data-placement="top" data-original-title="'Advanced Search' is applicable only for name and email." onclick="toggleAdvancedSearch(); return false;" aria-hidden="true" data-advanced="false"></i>
                                     </div>
+                                    <button class="btn btn-primary" type="submit" style="border-radius: 0px 5px 5px 0px;">
+                                        <i class="fa fa-search"></i>
+                                    </button>
                                 </div>
                             </form>
                         </div>
