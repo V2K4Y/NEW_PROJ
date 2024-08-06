@@ -559,6 +559,9 @@
                     $scope.updated_image = $scope.userData.profile_image;
                     $scope.users_test_report_download = $scope.userData.user_test_report_download_option;
                     $scope.live_class_courses_enabled = $scope.userData.live_class_courses_enabled;
+                    $scope.stateID = $scope.userData.address ? $scope.findCityStateID($scope.userData.address.split(', ')[1], 'state') : "";
+                    $scope.cityID = $scope.userData.address ? $scope.userData.address.split(',')[0] : "";
+                    $scope.loadCities($scope.stateID);
                     if ($scope.userData.alloted_coupon_data) {
                         $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
                     }
@@ -684,13 +687,13 @@
             };
             $http(stateReq).then(function(response){ 
                 $scope.statesList = response.data;
-                $scope.stateID = $scope.findCityStateID($scope.userData.address.split(', ')[1], 'state');    
+                $scope.stateID = $scope.userData.address ? $scope.findCityStateID($scope.userData.address.split(', ')[1], 'state') : "";
                 // $scope.stateID = $scope.userData.address.split(', ')[1];
                 $http(cityReq).then(function(response){ 
                     $scope.cityList = response.data;
                     $scope.showCity = [...$scope.cityList];
                     // $scope.cityID = $scope.findCityStateID($scope.userData.address.split(',')[0], 'city');
-                    $scope.cityID = $scope.userData.address.split(',')[0];
+                    $scope.cityID = $scope.userData.address ? $scope.userData.address.split(',')[0] : "";
                     $scope.loadCities($scope.stateID);
                     $scope.ajaxLoading = false;
                     // This function's completion is choosen to conclude that my account page is loaded in iPhone, because the
