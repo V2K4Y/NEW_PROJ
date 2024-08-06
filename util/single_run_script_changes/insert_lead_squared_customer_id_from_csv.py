@@ -28,13 +28,13 @@ async def main():
         reader = csv.DictReader(file)
         async with pool.acquire() as connection:
             for row in reader:
-                print('Mapping wl-id: %s to lead_squared_id: %s' % (int(row['ID']) - 9408, row['customer_id']))
+                print('Mapping domain: %s to lead_squared_id: %s' % (row['domain'], row['customer_id']))
                 q = '''
                     UPDATE eg_whitelabel_clients
                     SET lead_squared_customer_id = $1
-                    WHERE ID = $2;
+                    WHERE domain = $2;
                     '''
-                await connection.execute(q, int(row['customer_id']), int(row['ID']) - 9408)
+                await connection.execute(q, int(row['customer_id']), row['domain'])
     print('All customer IDs have been inserted.')
 
 
