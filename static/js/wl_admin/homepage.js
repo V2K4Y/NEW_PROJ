@@ -54,6 +54,88 @@ function getCookies() {
     return JSON.parse(getCookie("website_features_status"));
 }
 
+function updateHomepageData(currency_symbol, days, resp_data = null) {
+    // Update card stats
+    if (resp_data) {
+        localStorage.setItem("homepage_overall_data", JSON.stringify({
+            "date_created": new Date(),
+            "lifetime": 180,     // Set life span as 3 hours in minutes.
+            "value": resp_data
+        }));
+    } else {
+        resp_data = JSON.parse(localStorage.getItem("homepage_overall_data")).value;
+    }
+    let features_cookie_value =  getCookies();
+    // Prepare dataset for bar-chart, line-chart & pie-charts
+    QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
+    updateGlobalPieChartDataset(resp_data, days);
+    // Update all homepage elements
+    directDrawPieChart('exam_distribution');                                          // Pie-Chart
+    directDrawPieChart('signup_distribution');                                        // Pie-Chart
+    directDrawPieChart('payment_distribution');                                       // Pie-Chart
+    directDrawPieChart('all_products_device_distribution');                          // Pie-Chart
+    consumedCouponProgressBarData();                                                  // Progress Bar
+    loadGraphCharts(resp_data);                                                                // graph-Chart
+    updateNotificationCard(resp_data)
+    $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
+    $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
+    let total_earning = resp_data.total_earnings;
+    if (total_earning >= 10000000) {
+        total_earning = ((total_earning / 10000000) % 1 === 0 ? (total_earning / 10000000).toFixed(0) : (total_earning / 10000000).toFixed(2)) + " Cr";
+    } else if (total_earning >= 100000 && total_earning < 10000000) {
+        total_earning = ((total_earning / 100000) % 1 === 0 ? (total_earning / 100000).toFixed(0) : (total_earning / 100000).toFixed(2)) + " L";
+    }
+
+    $('#total_earnings').html(`${currency_symbol} ${total_earning.toLocaleString("en-IN")}`);      // Single-card
+    $('#total_earnings').parents('.card').fadeTo(400, 1);                                                     // Show total_earnings card
+    if (resp_data.exam_count > 0) {
+        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));          // Single-card
+        $('#exam_count').parents('.card').fadeTo(400, 1);                             // Show Exam count card
+    }
+    if (features_cookie_value['ft_allow_video_course'] && resp_data.video_courses_count > 0) {
+        $('#video_courses').find('.text-value').html(resp_data.video_courses_count.toLocaleString("en-IN"));                 // Single-card
+        $('#video_courses').fadeTo(400,1);                                                                                   // Show video_courses card
+    } else {
+        $('#video_courses').remove();
+    }
+    if (features_cookie_value['ft_allow_live_classes'] && resp_data.live_class_courses_count > 0) {
+        $('#live_class_courses').find('.text-value').html(resp_data.live_class_courses_count.toLocaleString("en-IN"));       // Single-card
+        $('#live_class_courses').fadeTo(400,1);                                                                              // Show live_class_courses card
+    } else {
+        $('#live_class_courses').remove();
+    }
+    if (features_cookie_value['ft_allow_e_library'] && resp_data.ebook_courses_count > 0) {
+        $('#e_library').find('.text-value').html(resp_data.ebook_courses_count.toLocaleString("en-IN"));                     // Single-card
+        $('#e_library').fadeTo(400,1);                                                                                       // Show e_library card
+    } else {
+        $('#e_library').remove();
+    }
+    if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_books_count > 0) {
+        $('#total_books').find('.text-value').html(resp_data.total_books_count.toLocaleString("en-IN"));                     // Single-card
+        $('#total_books').fadeTo(400,1);                                                                                     // Show total_books card
+    } else {
+        $('#total_books').remove();                                                                                          // Remove total_books card
+    }
+    if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_pi_count > 0) {
+        $('#total_pi').find('.text-value').html(resp_data.total_pi_count.toLocaleString("en-IN"));                           // Single-card
+        $('#total_pi').fadeTo(400,1);                                                                                        // Show total_pi card
+    } else {
+        $('#total_pi').remove();                                                                                             // Remove total_pi card
+    }
+    if (resp_data.sub_admin_count && resp_data.sub_admin_count > 0) {
+        $('#sub_admin_count .text-value').html(`${resp_data.remaining_sub_admin_count > 0 ? resp_data.remaining_sub_admin_count : 0} / ${resp_data.sub_admin_count}`);     // Single-card
+        $('#sub_admin_count').fadeTo(400,1);                                                                                 // Show sub admin count card
+    } else {
+        $('#sub_admin_count').remove();                                                                                      // Remove sub admin count card
+    }
+    if (resp_data.ft_allow_affiliated_dashboard && resp_data.ft_allow_affiliated_dashboard > 0) {
+        $('#affiliated_dashboard_count .text-value').html(`${resp_data.remaining_allotment > 0 ? resp_data.remaining_allotment : 0} / ${resp_data.ft_allow_affiliated_dashboard}`);     // Single-card
+        $('#affiliated_dashboard_count').fadeTo(400,1);                                                                                 // Show affiliated dashboard count card
+    } else {
+        $('#affiliated_dashboard_count').remove();                                                                                      // Remove affiliated dashboard count card
+    }
+}
+
 function updateHomepageElements(days) {
     let currency_symbol = '₹';
     let payment_graph_type = $('select[name="payment_graph_type"]').val();
@@ -82,79 +164,14 @@ function updateHomepageElements(days) {
         ${ft_allow_erp ? '<option value="7">ERP</option>' : ""}
         `;
     $('#payment_graph_product_category').html(payment_product_option_html);
-    let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}${getLocalStorageKeyExpireStatus('content_announcement_list') ? '&announcement=content' : ''}`;
-    $.get(url, function (resp) {
-        // Update card stats 
-        let resp_data = resp.result.data;
-        // Prepare dataset for bar-chart, line-chart & pie-charts
-        QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
-        updateGlobalPieChartDataset(resp_data, days);
-        // Update all homepage elements
-        directDrawPieChart('exam_distribution');                                          // Pie-Chart
-        directDrawPieChart('signup_distribution');                                        // Pie-Chart
-        directDrawPieChart('payment_distribution');                                       // Pie-Chart
-        directDrawPieChart('all_products_device_distribution');                          // Pie-Chart
-        consumedCouponProgressBarData();                                                  // Progress Bar
-        loadGraphCharts(resp_data);                                                                // graph-Chart
-        updateNotificationCard(resp_data)
-        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
-        $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
-        let total_earning = resp_data.total_earnings;
-        if (total_earning >= 10000000) {
-            total_earning = ((total_earning / 10000000) % 1 === 0 ? (total_earning / 10000000).toFixed(0) : (total_earning / 10000000).toFixed(2)) + " Cr";
-        } else if (total_earning >= 100000 && total_earning < 10000000) {
-            total_earning = ((total_earning / 100000) % 1 === 0 ? (total_earning / 100000).toFixed(0) : (total_earning / 100000).toFixed(2)) + " L";
-        }
-
-        $('#total_earnings').html(`${currency_symbol} ${total_earning.toLocaleString("en-IN")}`);      // Single-card
-        $('#total_earnings').parents('.card').fadeTo(400, 1);                                                     // Show total_earnings card
-        if (resp_data.exam_count > 0) {
-            $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));          // Single-card
-            $('#exam_count').parents('.card').fadeTo(400, 1);                             // Show Exam count card
-        }
-        if (features_cookie_value['ft_allow_video_course'] && resp_data.video_courses_count > 0) {
-            $('#video_courses').find('.text-value').html(resp_data.video_courses_count.toLocaleString("en-IN"));                 // Single-card
-            $('#video_courses').fadeTo(400,1);                                                                                   // Show video_courses card
-        } else {
-            $('#video_courses').remove();
-        }
-        if (features_cookie_value['ft_allow_live_classes'] && resp_data.live_class_courses_count > 0) {
-            $('#live_class_courses').find('.text-value').html(resp_data.live_class_courses_count.toLocaleString("en-IN"));       // Single-card
-            $('#live_class_courses').fadeTo(400,1);                                                                              // Show live_class_courses card
-        } else {
-            $('#live_class_courses').remove();
-        }
-        if (features_cookie_value['ft_allow_e_library'] && resp_data.ebook_courses_count > 0) {
-            $('#e_library').find('.text-value').html(resp_data.ebook_courses_count.toLocaleString("en-IN"));                     // Single-card
-            $('#e_library').fadeTo(400,1);                                                                                       // Show e_library card
-        } else {
-            $('#e_library').remove();
-        }
-        if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_books_count > 0) {
-            $('#total_books').find('.text-value').html(resp_data.total_books_count.toLocaleString("en-IN"));                     // Single-card
-            $('#total_books').fadeTo(400,1);                                                                                     // Show total_books card
-        } else {
-            $('#total_books').remove();                                                                                          // Remove total_books card
-        }
-        if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_pi_count > 0) {
-            $('#total_pi').find('.text-value').html(resp_data.total_pi_count.toLocaleString("en-IN"));                           // Single-card
-            $('#total_pi').fadeTo(400,1);                                                                                        // Show total_pi card
-        } else {
-            $('#total_pi').remove();                                                                                             // Remove total_pi card
-        }
-        if (resp_data.sub_admin_count && resp_data.sub_admin_count > 0) {
-            $('#sub_admin_count .text-value').html(`${resp_data.remaining_sub_admin_count > 0 ? resp_data.remaining_sub_admin_count : 0} / ${resp_data.sub_admin_count}`);     // Single-card
-            $('#sub_admin_count').fadeTo(400,1);                                                                                 // Show sub admin count card
-        } else {
-            $('#sub_admin_count').remove();                                                                                      // Remove sub admin count card
-        }
-        if (resp_data.ft_allow_affiliated_dashboard && resp_data.ft_allow_affiliated_dashboard > 0) {
-            $('#affiliated_dashboard_count .text-value').html(`${resp_data.remaining_allotment > 0 ? resp_data.remaining_allotment : 0} / ${resp_data.ft_allow_affiliated_dashboard}`);     // Single-card
-            $('#affiliated_dashboard_count').fadeTo(400,1);                                                                                 // Show affiliated dashboard count card
-        } else {
-            $('#affiliated_dashboard_count').remove();                                                                                      // Remove affiliated dashboard count card
-        }
-    });
+    if (!getLocalStorageKeyExpireStatus('homepage_overall_data')) {
+        updateHomepageData(currency_symbol, days);
+    } else {
+        let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}${getLocalStorageKeyExpireStatus('content_announcement_list') ? '&announcement=content' : ''}`;
+        $.get(url, function (resp) {
+            updateHomepageData(currency_symbol, days, resp.result.data);
+        });
+    }
 }
 
 function getDateFromInterval(interval) {
