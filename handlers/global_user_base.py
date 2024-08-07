@@ -52,6 +52,7 @@ USER_ROLES = {
                 'Logout': {'get'},
                 'Clients': {'get'},
                 'PostSalesAutomation': {'get'},
+                'PostSalesAutomationSupport': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
             },
             'handlers.global_user_api': {
@@ -69,6 +70,7 @@ USER_ROLES = {
                 'Homepage': {'get'},
                 'Clients': {'get'},
                 'PostSalesAutomation': {'get'},
+                'PostSalesAutomationSupport': {'get'},
                 'Sales_Team_Target': {'get'},
                 'Sales_Team_Performance': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
@@ -127,6 +129,7 @@ USER_ROLES = {
                 'Homepage': {'get'},
                 'Clients': {'get'},
                 'PostSalesAutomation': {'get'},
+                'PostSalesAutomationSupport': {'get'},
                 'UpcomingExams': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
                 'WL_Client_Analytics_Earnings': {'get'},
