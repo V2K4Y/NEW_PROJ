@@ -50,8 +50,8 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
 
     to_addr = mail_data['to']['email']
     if 'cc' in mail_data:
-        email_components['CC'] = ",".join(mail_data['cc']['cc_users_emails'])
-        to_addr = [mail_data['to']['email'], *mail_data['cc']['cc_users_emails']]
+        email_components['CC'] = ",".join(mail_data['cc']['cc_user_emails'])
+        to_addr = [mail_data['to']['email'], *mail_data['cc']['cc_user_emails']]
     #########################################################
     if port == 587:
         session  = smtplib.SMTP(hostname, port)
@@ -162,7 +162,7 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
         'ToAddresses': [mail_data['to']['email']]
     }
     if 'cc' in mail_data:
-        destination['CcAddresses'] = mail_data['cc']['cc_users_emails']
+        destination['CcAddresses'] = mail_data['cc']['cc_user_emails']
     # From data should be in 'name <email>' fomat
     source = '%s <%s>' % (mail_data['from']['name'], mail_data['from']['email'])
     # Email body, you have to add email content and message in this format

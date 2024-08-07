@@ -8596,7 +8596,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
     }
     if self.request.host == 'testseries.edugorilla.com':
         # During testing we don't intend to send mails to other teams
-        email_ds['cc_users_emails'] = [
+        email_ds['cc_user_emails'] = [
             'gibbonaccounts@edugorilla.com',    # Accounts Team
             'bhanupratap@edugorilla.org'        # Support Team
         ]

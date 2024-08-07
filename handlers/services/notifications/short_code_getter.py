@@ -38,9 +38,9 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id, cc_user_
         'company_linkedin_url': meta_values['url_linkedin']
     }
     if db_result_cc_user_emails:
-        DS['cc_users_emails'] = db_result_cc_user_emails
+        DS['cc_user_emails'] = db_result_cc_user_emails
     elif cc_user_emails:
-        DS['cc_users_emails'] = cc_user_emails
+        DS['cc_user_emails'] = cc_user_emails
     return DS
 
 async def AUD_USER_BY_temp_user_id(connection, eg_hosttable_prefix, user_id):
