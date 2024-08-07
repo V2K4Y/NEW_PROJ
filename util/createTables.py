@@ -3251,22 +3251,18 @@ Important column notes:
     • deal_data
         Store the JSON string where we store the list of all enabled add-ons
         DS: {
-                "<product_id>": {
-                    "price": <product_deal_amount>,
-                    "name": "<product_name>",
-                    "overall_discount": <overall_discount_amount>,
-                    "descendant": {
-                        "<product_id>": {
-                            "price": <product_deal_amount>,
-                            "name": "<product_name>"
-                        },
-                        "<product_id>": {
-                            "price": <product_deal_amount>,
-                            "name": "<product_name>"
-                        },
-                        .....
-                    }
-                },
+                "sold_products": {
+                    "<product_id>": {
+                        "price": <product_deal_amount>,
+                        "units": <product_units>,
+                    },
+                    .....
+                }
+                "selected_plan_name": <selected_plan_name>,
+                "zero_cut_amount": <zero_cut_amount>,
+                "zero_cut_transactions": <zero_cut_transactions>,
+                "selected_plan_actual_price": <selected_plan_actual_price>,
+                "discount_study_notes": <discount_study_notes>
                 .....
             }
     • total_deal_amount
