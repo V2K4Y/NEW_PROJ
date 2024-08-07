@@ -3280,6 +3280,11 @@ Important column notes:
         This information is used to determine the deadline by which the pending amount must be settled.
         This column plays a vital role in managing the payment schedule for deals.
         By specifying the number of days in this column, the system can calculate the deadline for receiving pending payments and ensure timely settlement.
+    • is_delivered
+        Store the status of whether all the products are delivered or not.
+        TRUE: All the products are delivered.
+        NULL: Some / all the products aren't delivered.
+        Note: This column will be updated at the time of product marking as delivered.
 '''
 eg_client_deals_for_post_sales = '''
 CREATE TABLE eg_client_deals_for_post_sales (
@@ -3290,6 +3295,7 @@ CREATE TABLE eg_client_deals_for_post_sales (
     total_gst NUMERIC(10, 2) NOT NULL,
     gst_exclusive_amount NUMERIC(10, 2) NOT NULL;
     due_date_validity INTEGER NOT NULL,
+    is_delivered BOOLEAN,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID)
 );
