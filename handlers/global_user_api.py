@@ -2172,7 +2172,15 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 user_email = (await connection.fetchval(q, self.current_user)).lower()
                 owner_email = resp_json[0]['OwnerIdEmailAddress'].lower()
 
-                if user_email not in [owner_email, *getLeadSquaredManagerEmails(leadsquared_user_hierarchy_flattened_file_path, owner_email)]:
+                authorized_user_emails = [
+                    owner_email,
+                    *getLeadSquaredManagerEmails(leadsquared_user_hierarchy_flattened_file_path, owner_email)
+                ]
+                super_user_ids = (
+                    1,  # Shashwat Vikram
+                    5   # Rohit Manglik
+                )
+                if user_email not in authorized_user_emails and self.current_user not in super_user_ids:
                     return self.write_api_response("", False, "You are not authorized to open this Customer ID")
 
                 q = '''
