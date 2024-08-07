@@ -2185,7 +2185,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     1,  # Shashwat Vikram
                     5   # Rohit Manglik
                 )
-                if user_email not in authorized_user_emails and self.current_user not in super_user_ids:
+                if user_email not in authorized_user_emails and self.current_user not in super_user_ids and self.access_level != 3:
                     return self.write_api_response("", False, "You are not authorized to open this Customer ID")
 
                 q = '''
@@ -2574,6 +2574,38 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
 
             return self.write_api_response(all_payment_mode_details)
+
+        elif action == 'mark_product_delivered':
+            deal_id = int(self.get_body_argument('deal_id'))
+            prod_id = self.get_body_argument('prod_id')
+
+            # Get deal data from the database
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT deal_data
+                    FROM eg_client_deals_for_post_sales
+                    WHERE ID = $1;
+                    '''
+                deal_data = await connection.fetchval(q, deal_id)
+
+                # Update the deal data in the database
+                deal_data = escape.json_decode(deal_data)
+                deal_data['sold_products'][prod_id]['is_delivered'] = True
+
+                # Update the deal data in the database
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_client_deals_for_post_sales
+                        SET deal_data = $1
+                        WHERE ID = $2
+                        RETURNING ID;
+                        '''
+                    deal_id = await connection.execute(q, escape.json_encode(deal_data), deal_id)
+
+            # Return the response
+            if deal_id:
+                return self.write_api_response(1)
+            return self.write_api_response("", False, 'Failed to mark product as delivered.')
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
