@@ -35,6 +35,34 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
         self.render("global_user/post_sales_automation.html")
 
 
+class PostSalesAutomationSupport(GlobalUser_BaseHandler):
+    # TODO: Merge this with PostSalesAutomation
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("global_user/post_sales_automation_support.html")
+
+        elif action == 'get_all_clients':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT WLCM.meta_value AS client_name, WLC.lead_squared_customer_id
+                    FROM eg_whitelabel_clients AS WLC
+                    INNER JOIN eg_client_deals_for_post_sales AS CDFPS ON CDFPS.lead_squared_id = WLC.lead_squared_customer_id
+                    LEFT JOIN eg_whitelabel_client_meta AS WLCM ON WLC.ID = WLCM.client_id AND WLCM.meta_key = 'name_brand'
+                    WHERE CDFPS.is_delivered IS NULL
+                    GROUP BY WLC.ID, WLCM.meta_value, WLC.lead_squared_customer_id;
+                    '''
+                db_result_clients = await connection.fetch(q)
+            response_ds = [
+                {
+                    'client_name': row['client_name'],
+                    'lead_squared_customer_id': row['lead_squared_customer_id']
+                } for row in db_result_clients
+            ]
+            return self.write_api_response(response_ds)
+
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):

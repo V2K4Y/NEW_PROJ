@@ -323,6 +323,7 @@ class Application(tornado.web.Application):
             (r"/global_user", handlers.global_user_common.Homepage),
             (r"/global_user/clients", handlers.global_user_common.Clients),
             (r"/global_user/post_sales_automation", handlers.global_user_common.PostSalesAutomation),
+            (r"/global_user/post_sales_automation_support", handlers.global_user_common.PostSalesAutomationSupport),
             (r"/global_user/pending_settlements", handlers.global_user_common.ClientsPendingSettlement),
             (r"/global_user/revenue", handlers.global_user_common.Revenue),
             (r"/global_user/add_client", handlers.global_user_common.AddClient),
