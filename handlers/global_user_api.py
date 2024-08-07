@@ -2547,7 +2547,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 'generic_mail_body': email_body,
                 'user_email': email,
                 'user_name': name,
-                'cc_users_emails' : [customer_deal_owner_email],
+                'cc_user_emails' : [customer_deal_owner_email],
                 'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
             }
             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)

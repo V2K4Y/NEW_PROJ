@@ -15015,7 +15015,7 @@ class CustomizeWebPages(BaseHandler):
                     'generic_mail_body': mail_body,
                     'user_email': client_bda_data['bda_mail'],
                     'user_name': client_bda_data['bda_name'],
-                    'cc_users_emails' : ['bhanupratap@edugorilla.org', 'vipul@edugorilla.org']
+                    'cc_user_emails' : ['bhanupratap@edugorilla.org', 'vipul@edugorilla.org']
                 }
                 await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
                 # Return response
