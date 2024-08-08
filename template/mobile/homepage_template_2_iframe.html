@@ -160,7 +160,7 @@
             return new Promise(function (resolve, reject) {
                 let page_address = window.location.href;
                 let customize_page_url = page_address.split(`${window.location.host}`)[1];
-                if (customize_page_url !== "/") {
+                if (window.location.pathname !== "/") {
                     let url = `${$('#client_media_location').text()}/${customize_page_url}.json`;
                     $.get(url, function(resp) {
                         resolve(resp)
