@@ -28,15 +28,29 @@ async def main():
         return
     
     async with pool.acquire() as connection:
+        q = '''
+            SELECT COUNT(meta_value)
+            FROM eg_whitelabel_client_features
+            WHERE meta_key = $1 AND client_id = $2;
+            '''
+        db_result_features = await connection.fetchval(q, 'pg_no_razorpay', origin_wl_id)
+
+        if db_result_features != 0:
+            print(">>> Razorpay is disabled, please enable it first from toggle feature.")
+            return
+
+    async with pool.acquire() as connection:
         async with connection.transaction():
+            # Enabling custom Razorpay and disabling Paytm.
             razorpay_ceredentials = {'razorpay_api_key': razorpay_api_key, 'razorpay_api_secret': razorpay_api_secret}
+            insertion_data = [[origin_wl_id, 'ft_custom_razorpay', escape.json_encode(razorpay_ceredentials)], [origin_wl_id, 'pg_no_paytm', '1']]
             q = '''
                 INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
                 VALUES ($1, $2, $3)
                 ON CONFLICT(client_id, meta_key) DO UPDATE
                 SET meta_value = $3;
                 '''
-            await connection.execute(q, origin_wl_id, 'ft_custom_razorpay', escape.json_encode(razorpay_ceredentials))
+            await connection.executemany(q, insertion_data)
 
         print(">>>> Data inserted successfully...")
 
