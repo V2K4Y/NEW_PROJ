@@ -8528,7 +8528,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         db_result_bda_details = await connection.fetchrow(q, db_result_txn_details['global_user_raised_by'])
 
         q = '''
-            SELECT CPS.lead_squared_id, CPS.total_deal_amount, CPS.total_deal_amount - SUM(CPST.amount_received) AS due_payment, CPS.deal_data, CPS.gst_exclusive_amount
+            SELECT CPS.lead_squared_id, CPS.total_deal_amount, CPS.total_deal_amount - SUM(CPST.amount_received) AS due_payment, CPS.deal_data, CPS.gst_exclusive_amount, CPS.gst_exclusive_amount - SUM(CPST.gst_exclusive_amount) AS gst_exclusive_due_payment
             FROM eg_client_deals_for_post_sales AS CPS
             INNER JOIN eg_client_post_sales_transactions AS CPST ON CPST.client_deal_id = CPS.ID  
             WHERE CPST.is_paid and CPS.ID = $1 
@@ -8551,12 +8551,13 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
     client_mobile = db_result_txn_details['mobile']
     bda_name = db_result_bda_details['user_name']
     bda_email_id = db_result_bda_details['user_email']
-    all_payment_mode_details  = escape.json_decode(db_result_txn_details['all_payment_mode_details'])
-    payment_received_datetime = db_result_txn_details['payment_received_date'].strftime("%Y-%m-%d %H:%M:%S")
-    deal_data                 = escape.json_decode(db_result_client_id_and_amounts['deal_data'])
-    gst_exclusive_amount      = db_result_client_id_and_amounts['gst_exclusive_amount']
-    pending_amount            = db_result_client_id_and_amounts['due_payment']
-    lead_squared_id           = db_result_client_id_and_amounts['lead_squared_id']
+    all_payment_mode_details       = escape.json_decode(db_result_txn_details['all_payment_mode_details'])
+    payment_received_datetime      = db_result_txn_details['payment_received_date'].strftime("%Y-%m-%d %H:%M:%S")
+    deal_data                      = escape.json_decode(db_result_client_id_and_amounts['deal_data'])
+    deal_gst_exclusive_amount      = db_result_client_id_and_amounts['gst_exclusive_amount']
+    deal_gst_exclusive_due_payment = db_result_client_id_and_amounts['gst_exclusive_due_payment']
+    deal_pending_amount            = db_result_client_id_and_amounts['due_payment']
+    lead_squared_id                = db_result_client_id_and_amounts['lead_squared_id']
 
     del all_payment_mode_details[payment_mode]
 
@@ -8585,7 +8586,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         </p>
         <br/><br/>
         <p>If you need any further information or assistance, you can check from Global User.</p>
-        ''' % (bda_name, client_name, lead_squared_id, client_name, client_email_id, client_mobile, txnid, "{:,}".format(db_result_client_id_and_amounts['total_deal_amount']), "{:,}".format(amount), "{:,}".format(pending_amount))
+        ''' % (bda_name, client_name, lead_squared_id, client_name, client_email_id, client_mobile, txnid, "{:,}".format(db_result_client_id_and_amounts['total_deal_amount']), "{:,}".format(amount), "{:,}".format(deal_pending_amount))
 
     email_ds = {
         'generic_mail_subject': 'Transaction Confirmation: %s Payment Successful of ₹%s' % (client_name, "{:,}".format(amount)),
@@ -8620,7 +8621,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         <p>Please keep these details handy for your records.<br/><br/></p>
         <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
         <p>Thank you for choosing EduGorilla. We eagerly anticipate the opportunity to serve you again in the future.</p>
-        ''' % (client_name, lead_squared_id, txnid, "{:,}".format(db_result_client_id_and_amounts['total_deal_amount']), "{:,}".format(amount), "{:,}".format(pending_amount))
+        ''' % (client_name, lead_squared_id, txnid, "{:,}".format(db_result_client_id_and_amounts['total_deal_amount']), "{:,}".format(amount), "{:,}".format(deal_pending_amount))
 
     email_ds = {
         'generic_mail_subject': 'Payment Confirmation: Payment Successful of ₹%s' % ("{:,}".format(amount)),
@@ -8643,9 +8644,16 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
             WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);
             '''
         db_result_leadsquared_data = await connection.fetch(q, 1, ['leadsquared_access_key', 'leadsquared_secret_key'])
-    leadsqured_keys = {
-        res['key_name']: res['key_value'] for res in db_result_leadsquared_data
-    }
+        leadsqured_keys = {
+            res['key_name']: res['key_value'] for res in db_result_leadsquared_data
+        }
+
+        q = '''
+            SELECT gst_exclusive_amount
+            FROM eg_client_post_sales_transactions
+            WHERE txn_id = $1;
+            '''
+        txn_cur_received_gst_exclusive_amount = await connection.fetchval(q, txnid)
 
     # Read the flattened JSON of the products
     post_sales_products_json_flattended_path = 'util/generate/post_sales_products_json_flattended.json'
@@ -8696,11 +8704,11 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
                     'ProspectId': prospect_id,
                     'Status': 'Won',
                     'ProductSku': '13',
-                    'Revenue': float(amount),
+                    'Revenue': float(txn_cur_received_gst_exclusive_amount),
                     'SalesOwnerEmail': bda_email_id,
                     'mx_Custom_13': product_description,
-                    'mx_Custom_9': float(gst_exclusive_amount),
-                    'mx_Custom_10': float(pending_amount),
+                    'mx_Custom_9': float(deal_gst_exclusive_amount),
+                    'mx_Custom_10': float(deal_gst_exclusive_due_payment),
                     'SalesDate': payment_received_datetime,
                     'mx_Custom_12': txnid
                 }

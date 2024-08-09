@@ -3314,6 +3314,10 @@ Important column notes:
     • payment_received_date
         Store the date when the payment is received
         Note: This column will be updated via webhook
+    • total_gst
+        Store the total GST amount that we received from the client per transaction
+    • gst_exclusive_amount
+        Store the total amount excluding GST received from the client per transaction
 '''
 eg_client_post_sales_transactions = '''
 CREATE TABLE eg_client_post_sales_transactions (
@@ -3329,6 +3333,8 @@ CREATE TABLE eg_client_post_sales_transactions (
     payment_mode VARCHAR(20),
     gateway_id VARCHAR(255) UNIQUE,
     is_paid BOOLEAN,
+    total_gst NUMERIC(10, 2) NOT NULL,
+    gst_exclusive_amount NUMERIC(10, 2) NOT NULL,
     payment_received_date TIMESTAMP WITH TIME ZONE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
