@@ -350,6 +350,33 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+function toggleInput(type, event, template_id) {
+    const file_input = document.getElementById('question_image_container');
+    const url_input = document.getElementById('url_image_container');
+    if (type === 'file') {
+        file_input.style.display = 'block';
+        url_input.style.display = 'none';
+    } else if (type === 'url') {
+        file_input.style.display = 'none';
+        url_input.style.display = 'block';
+    }
+}
+
+function handlePasteUrl(event) {
+    const pastedText = (event.clipboardData || window.clipboardData).getData('text');
+    navigator.permissions.query({ name: 'clipboard-write' })
+    .then(permissionStatus => {
+        if (permissionStatus.state === 'granted') {
+            let img_html = `<img class="img-responsive" style="margin-top:0.5%;" src='${pastedText}'/>`;
+            navigator.clipboard.writeText(img_html);
+            generateAlert(true, "Encoded image string copied! Please paste it into the required cell of CSV File.");
+        } else {
+            $(element).val('');
+            generateAlert(false, 'Please give permssion to copy the text in clipboard from the browser')
+        }
+    })
+}
+
 function imageUploaded(element) {
     let file = $(element)[0].files;
     // Check if any file is selected

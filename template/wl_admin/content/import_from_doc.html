@@ -22,6 +22,10 @@
         margin-top: -0.5%;
     }
 
+    #url_image_container {
+        display: none;
+    }
+
     @media (max-width: 600px) {
         .label_text, .switch_div {
             width : auto !important;
@@ -142,11 +146,29 @@
                     <div class="form-group row" id="question_image_upload" style="display: none;">
                         <label class="col-md-3 col-form-label label_text">Generate Encoded Image String</label>
                         <div class="col-md-9">
+                            <div class="btn-group btn-group-toggle mb-3 float-left w-100" data-toggle="buttons">
+                                <label class="btn btn-primary active btn-sm" onclick="toggleInput('file', event, 'from_my_comp')">
+                                  <input type="radio" name="options" id="from_my_comp" autocomplete="off" checked>From Device
+                                </label>
+                                <label class="btn btn-primary btn-sm" onclick="toggleInput('url', event, 'from_url')">
+                                  <input type="radio" name="options" id="from_url" autocomplete="off"> From URL
+                                </label>
+                              </div>
                             <div>
-                                <input id="question_image" class="form-control-file" type="file" accept=".jpg, .png" onchange="imageUploaded(this, event)" style="width:auto; !important;">
+                                <div id="question_image_container">
+                                    <input id="question_image" class="form-control-file" type="file" accept=".jpg, .png" onchange="imageUploaded(this, event)" style="width:auto; !important;">
+                                    <div class="small text-muted mt-2" style="text-align: left;">
+                                        By uploading an image encoded string will be promptly copied to the clipboard, paste this encoded string into the respective question/option in the CSV file.<br/>Please upload and paste encoded string for each image individually for every question.
+                                    </div>
+                                </div>
+                                <div id="url_image_container">
+                                    <input id="url_input" class="w-100" placeholder="Paste your URL here" type="text" onpaste="handlePasteUrl(event)">
+                                    <div class="small text-muted mt-2" style="text-align: left;">
+                                        By pasting image URL, an HTML string will be promptly copied to the clipboard, paste this HTML string into the respective question/option in the CSV file.<br/> Please paste HTML string for each image individually for every question.
+                                    </div>
+                                </div>
                             </div>
-                            <div class="small text-muted mt-1" style="text-align: left;">
-                                By uploading an image encoded string will be promptly copied to the clipboard, paste this encoded string into the respective question/option in the CSV file.<br>Please upload and paste encoded string for each image individually for every question.
+                            <div class="url_input hidden">
                             </div>
                         </div>
                     </div>
