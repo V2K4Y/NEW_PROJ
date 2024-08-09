@@ -394,7 +394,8 @@ function importUsers() {
                         school_college = element[index + 5],
                         course = element[index + 6],
                         qualification = element[index + 7],
-                        coupon_group_code = element[index + 8];
+                        coupon_group_code = element[index + 8],
+                        packages_id = element[index + 9] !== undefined ? element[index + 9] : "";
                     // [Name, Email, Phone, Password, Branch, School / College, Course, Qualification]
                     if (!verifyUserData('email', email)) {
                         let msg = "Invalid email!"
@@ -412,8 +413,8 @@ function importUsers() {
                         return;
                     }
                     refreshed_data.push(
-                        country_code ? [name, email, country_code, phone, password, branch, school_college, course, qualification, coupon_group_code] : 
-                                       [name, email, phone, password, branch, school_college, course, qualification, coupon_group_code]
+                        country_code ? [name, email, country_code, phone, password, branch, school_college, course, qualification, coupon_group_code, packages_id] : 
+                                       [name, email, phone, password, branch, school_college, course, qualification, coupon_group_code, packages_id]
                     );
                 });
                 if (pre_inserting_error.length > 0) {
@@ -455,12 +456,12 @@ function generateInvalidDataTable(error_data) {
     let html = ``;
     let index = 0;
     error_data.forEach(element => {
-        index = error_data_length === 11 ? 1 : 0;
+        index = error_data_length === 12 ? 1 : 0;
         html += `
             <tr>
                 <td>${element[0]}</td>
                 <td>${element[1]}</td>
-                ${error_data_length === 11 ? `<td>${element[index + 1]}</td>` : ''}
+                ${error_data_length === 12 ? `<td>${element[index + 1]}</td>` : ''}
                 <td>${element[index + 2]}</td>
                 <td>${element[index + 3]}</td>
                 <td>${element[index + 4]}</td>
@@ -469,6 +470,7 @@ function generateInvalidDataTable(error_data) {
                 <td>${element[index + 7]}</td>
                 <td>${element[index + 8]}</td>
                 <td>${element[index + 9]}</td>
+                <td>${element[index + 10]}</td>
             </tr>
         `;
     });
@@ -478,7 +480,7 @@ function generateInvalidDataTable(error_data) {
             <tr>
                 <td>Name</td>
                 <td>Email</td>
-                ${error_data_length === 11 ? `<td>Country Code</td>` : ''}
+                ${error_data_length === 12 ? `<td>Country Code</td>` : ''}
                 <td>Phone</td>
                 <td>Password</td>
                 <td>Branch</td>
@@ -486,6 +488,7 @@ function generateInvalidDataTable(error_data) {
                 <td>Course</td>
                 <td>Qualification</td>
                 <td>Coupon group code</td>
+                <td>Package ID</td>
                 <td>Error</td>
             </tr>
             ${html}
@@ -507,10 +510,18 @@ function fillBulkImportCouponAvailibiltyData() {
                             <td>${node[0]}</td>
                             <td>${node[1]}</td>
                             <td>${node[2]}</td>
+                            ${node[3] > 1 ? `<td><button class="btn btn-sm btn-primary px-1 py-0" onclick="getPackagesDetail(this, ${node[1]}, '${node[0]}')"><small>Packages (${node[3]})</small></button></td>` : `<td><button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="<div>You don't need to specify the Package ID if there's only one; it will be selected automatically.</div>" style="vertical-align: baseline;"><i class="fa fa-info-circle fa-lg"></i></button></td>`}
                         </tr>`;
                 });
                 html = `
-                    <p>Below is the data of available coupons. You can use the data present in <code><u>Coupon Group Code</u></code> mentioned in below table directly inside CSV file for bulk import. Mentioning the <code><u>Coupon Group Code</u></code> in the CSV file will activate the coupon for that student. Make sure to not mention the <code><u>Coupon Group Code</u></code> more than the active count of it.</p>
+                    <p>Below is the data of available coupons.</p>
+                    <ul>
+                        <li>Use the <code><u>Coupon Group Code</u></code> from the table directly in the CSV file for bulk import to activate the coupon for a student.</li>
+                        <li>Include the <code><u>Package ID</u></code> with the <code><u>Coupon Group Code</u></code> in the CSV to activate specific package coupons for the student.</li>
+                        <li>To get the <code><u>Package ID</u></code>, click the "Packages" button of a Coupon Group.</li>
+                        <li>Do not exceed the active count of the <code><u>Coupon Group Code</u></code> in the CSV.</li>
+                        <li>The <code><u>Package ID</u></code> is required if the group has multiple packages.</li>
+                    </ul>
                     <div class="table-responsive">
                         <table class="table table-bordered text-center">
                             <thead class="thead-light">
@@ -518,6 +529,7 @@ function fillBulkImportCouponAvailibiltyData() {
                                     <th>Coupon Group Name</th>
                                     <th>Coupon Group Code</th>
                                     <th>Available Coupons</th>
+                                    <th>Package Details</th>
                                 </tr>
                             </thead>
                             <tbody>${table_html}</tbody>
@@ -527,6 +539,47 @@ function fillBulkImportCouponAvailibiltyData() {
                 html = "You don't have active coupons that can be allotted via bulk import."
             }
             $('#bulk_import_coupon_availibility_data').html(html);
+            $('[data-toggle="tooltip"]').tooltip();
+        } else {
+            generateAlert(false, api_response.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Server side error");
+    })
+}
+
+function getPackagesDetail(btn, coupon_group_code, coupon_group_name) {
+    let url = `/api/v1/wl_admin/classroom_assist/create_user?action=get_coupon_group_packages_data&coupon_group_code=${coupon_group_code}`;
+    $.get(url, function(api_response) {
+        if(api_response.status) {
+            let html = '';
+            if(api_response.result.data.length) {
+                let table_html = '';
+                $.each(api_response.result.data, function(idx, node) {
+                    table_html += `
+                        <tr>
+                            <td>${node[0]}</td>
+                            <td>${node[1]}</td>
+                        </tr>`;
+                });
+                html = `
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Package Name</th>
+                                    <th>Package ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>${table_html}</tbody>
+                        </table>
+                    </div>`;
+            } else {
+                html = `You don't have any packages for selected Coupon Group (${coupon_group_name}).`
+            }
+            $('#packages_detail_modal .modal-body').html(html);
+            $('#importUsersModal').modal('hide');
+            $("#packages_detail_modal").modal('show');
         } else {
             generateAlert(false, api_response.msg);
         }
@@ -666,4 +719,8 @@ function verifyUserData(field, value) {
 
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
+
+$("#packages_detail_modal").on("hidden.bs.modal", function(){
+    $('#importUsersModal').modal('show');
 });
