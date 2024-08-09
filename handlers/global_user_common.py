@@ -47,7 +47,7 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
         elif action == 'get_all_clients':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT WLCM.meta_value AS client_name, WLC.lead_squared_customer_id
+                    SELECT WLCM.meta_value AS client_name, WLC.lead_squared_customer_id, MIN(CDFPS.date_created) AS oldest_deal_date
                     FROM eg_whitelabel_clients AS WLC
                     INNER JOIN eg_client_deals_for_post_sales AS CDFPS ON CDFPS.lead_squared_id = WLC.lead_squared_customer_id
                     LEFT JOIN eg_whitelabel_client_meta AS WLCM ON WLC.ID = WLCM.client_id AND WLCM.meta_key = 'name_brand'
@@ -58,7 +58,8 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
             response_ds = [
                 {
                     'client_name': row['client_name'],
-                    'lead_squared_customer_id': row['lead_squared_customer_id']
+                    'lead_squared_customer_id': row['lead_squared_customer_id'],
+                    'oldest_deal_date': str(row['oldest_deal_date'])
                 } for row in db_result_clients
             ]
             return self.write_api_response(response_ds)
