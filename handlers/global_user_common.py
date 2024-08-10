@@ -45,16 +45,22 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
             self.render("global_user/post_sales_automation_support.html")
 
         elif action == 'get_all_clients':
+            brand_name = self.get_argument('brand_name')
+            optional_q, optional_args = '', []
+            if brand_name:
+                brand_name = '%' + brand_name + '%'
+                optional_q = 'AND (WLCM.meta_value ILIKE $1 OR WLC.domain ILIKE $1)'
+                optional_args = [brand_name]
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT WLCM.meta_value AS client_name, WLC.lead_squared_customer_id, MIN(CDFPS.date_created) AS oldest_deal_date
                     FROM eg_whitelabel_clients AS WLC
                     INNER JOIN eg_client_deals_for_post_sales AS CDFPS ON CDFPS.lead_squared_id = WLC.lead_squared_customer_id
                     LEFT JOIN eg_whitelabel_client_meta AS WLCM ON WLC.ID = WLCM.client_id AND WLCM.meta_key = 'name_brand'
-                    WHERE CDFPS.is_delivered IS NULL
+                    WHERE CDFPS.is_delivered IS NULL %s
                     GROUP BY WLC.ID, WLCM.meta_value, WLC.lead_squared_customer_id;
-                    '''
-                db_result_clients = await connection.fetch(q)
+                    ''' % optional_q
+                db_result_clients = await connection.fetch(q, *optional_args)
             response_ds = [
                 {
                     'client_name': row['client_name'],
