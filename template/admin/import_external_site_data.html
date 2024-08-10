@@ -34,13 +34,22 @@
         </table>
     </div>
     <table align="center">
+        <tr>
+            <td>Source:</td>
+            <td>
+                <select name="source" id="source" onchange="updateUI(this.value)">
+                    <option value="exams_net">Exams Net</option>
+                    <option value="test_book">Test Book</option>
+                </select>
+            </td>
+        </tr>
         <input type="hidden" name="user_id" id="user_id" value="{{user_id}}">
         <tr>
-            <td>Examsnet Exam URL:</td>
+            <td>Exam URL:</td>
             <td><input type="text" id="site_url" name="site_url" required></td>
         </tr>
         <tr>
-            <td>Examsnet L4 Name:</td>
+            <td>L4 Name:</td>
             <td><input type="text" id="l4_name" name="l4_name" required></td>
         </tr>
         <tr>
@@ -79,12 +88,26 @@
         return null;
     }
 
+    function updateUI(value) {
+        if (value === 'exams_net') {
+            $('#site_url').parent().prev().text('Exam URL:');
+            $('#l4_name').parent().parent().show();
+            $('#l4_name').prop('required', true);
+        } else {
+            $('#site_url').parent().prev().text('Test URL:');
+            $('#l4_name').parent().parent().hide();
+            $('#l4_name').prop('required', false);
+        }
+    }
+
     function formSubmit() {
         event.preventDefault();
         let site_url = $('#site_url').val()
-        let pattern = /^https:\/\/www\.examsnet\.com\/exams\/[\w-]+$/;
-        if (!pattern.test(site_url)) {
+        let exams_net_pattern = /^https:\/\/www\.examsnet\.com\/exams\/[\w-]+$/;
+        let test_book_pattern = /^https:\/\/testbook\.com\/.*$/;
+        if (!exams_net_pattern.test(site_url) &&  !test_book_pattern.test(site_url)) {
             alert('Invalid URL! Please enter valid url.');
+            return false;
         }
         let request_ds = {
             'l0_id': $('#L0').val(),
@@ -93,13 +116,18 @@
             'l3_id': $('#L3').val(),
             'l4_id': $('#L4').val(),
             'site_url': site_url,
-            'l4_name': $('#l4_name').val(),
             'base_url': window.location.origin,
             'user_cookie': getCookie(),
             'user_id': $('#user_id').val(),
             'pos_marking': $('#pos_marking').val(),
-            'neg_marking': $('#neg_marking').val()
+            'neg_marking': $('#neg_marking').val(),
+            'source': $('#source').val()
         };
+
+        if ($('#source').val() == 'exams_net') {
+            request_ds['l4_name'] = $('#l4_name').val();
+        }
+
         $('#submit_button').prop('disabled', true);
         let url = 'http://192.168.9.21:8000/scrap_data_external_site';
         if (window.location.origin === 'https://stgtestseries.edugorilla.com'){
@@ -115,7 +143,10 @@
             },
             success: function(resp) {
                 alert(resp.msg);
-                $('#form_data')[0].reset();
+                $('#site_url, #pos_marking, #neg_marking').val('');
+                if ($('#source').val() == 'exams_net') {
+                    $('#l4_name').val('');
+                }
                 $('#submit_button').prop('disabled', false);
             },
             error: function() {
