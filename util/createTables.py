@@ -3138,8 +3138,12 @@ This is meant for following global users. As of now following kinds of users exi
        have most of the views associated with it visible to them
        user level: 6
 
-    3. Super Admins (above whitelabel admins)
+    4. Super Admins (above whitelabel admins)
        user level: 0
+
+    5. Support Team Members who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 3
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
