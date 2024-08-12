@@ -129,7 +129,7 @@ export default class L2Page extends Component {
         });
     }
 
-    updateVideoCourseDataInState = (ignore_cache = true, callback = null) => {
+    updateVideoCourseDataInState = (ignore_cache = true) => {
         // The default value of "ignore_cache" is kept as "true" because in all cases except tab swithcing, the idea would be to get the updated data.
         if (!ignore_cache) {
             if (this.state.app_features_data.video_course_ids && this.state.video_course_api_response && this.state.video_course_api_response.video_course_details && this.state.app_features_data.video_course_ids[0] === this.state.video_course_api_response.video_course_details[0]) {
@@ -142,8 +142,6 @@ export default class L2Page extends Component {
             if (resp.status) {
                 eg_this.setState({
                     video_course_api_response: resp.result.data
-                }, () => {
-                    if (callback) { callback(); }
                 });
             }
         }, this);
@@ -888,7 +886,7 @@ export default class L2Page extends Component {
                                 <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
                                     {
                                         this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
-                                        ? <VideoCoursesScreen ref={this.ref_video_courses_screen} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                        ? <VideoCoursesScreen ref={this.ref_video_courses_screen} />
                                         : ( this.state.video_course_api_response !== null
                                             ? ( this.state.video_course_api_response.folder_details !== undefined
                                                 ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
