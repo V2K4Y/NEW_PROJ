@@ -6,14 +6,30 @@ const CONST_SEC  = 1000,
       CONST_DAY  = CONST_HOUR * 24;
 
 function init() {
-    $.get('/global_user/post_sales_automation_support?action=get_all_clients').done(function (resp) {
+    getClientsDetails();
+}
+
+function getClientsDetails() {
+    $.get('/global_user/post_sales_automation_support', {
+        'action': 'get_all_clients',
+        'brand_name': $('input[name="brand_name"]').val()
+    }).done(function (resp) {
         if (!resp.status) {
             generateAlert(false, 'Unable to fetch clients data.');
             return;
         }
-        const resp_data = resp.result.data,
-              html      = resp_data.map(client => `
+        const resp_data = resp.result.data;
+
+        let html = null;
+        if (!resp_data.length) {
+            html = `<div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Students</div>
+                </div>`;
+        } else {
+            html = resp_data.map(client => `
                 <tr>
+                    <td>${client.lead_squared_customer_id}</td>
                     <td>${client.client_name}</td>
                     <td>
                         <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>
@@ -21,9 +37,22 @@ function init() {
                     <td>${showFormattedDate(client.oldest_deal_date)}
                         <div class="small text-muted">${client.oldest_deal_date ? getTimeDifference(client.oldest_deal_date) : ""}</div>
                     </td>
-                </tr>
-            `).join('');
-        $('#clients_table tbody').append(html);
+                </tr>`).join('');
+
+            html = `
+                <table class="table table-responsive-sm table-hover table-outline text-center">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Client Name</th>
+                            <th>Actions</th>
+                            <th>Oldest Undelivered Deal Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>`;
+        }
+        $('#clients_details').html(html);
     }).fail(function () {
         generateAlert(false, 'Unable to fetch clients data.');
     });
@@ -74,4 +103,24 @@ function getTimeDifference(date) {
         return `${Math.abs(unit_val)} day${Math.abs(unit_val) > 1 ? 's' : ''} ${unit_val > 0 ? 'ago' : 'left'}`;
     }
 }
+
+// ############################################## Filter Functions ##############################################
+
+function applyFilters() {
+    getClientsDetails();
+}
+
+function resetFilters() {
+    $('input[name="brand_name"]').val('');
+    getClientsDetails();
+}
+
+$('form').on('keypress', function (e) {
+    if (e.key === "Enter") {
+        applyFilters();
+        e.preventDefault();
+        return false;
+    }
+});
+
 // ################################################################################################################
