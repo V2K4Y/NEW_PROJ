@@ -3328,7 +3328,8 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
 
             # Send password via mail
             designation_for_access_level = {
-                '6': 'Sales Team Manager / Support Team Member',
+                '3': 'Support Team Member',
+                '6': 'Sales Team Manager',
                 '7': 'BDA'
             }
 

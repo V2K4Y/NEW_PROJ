@@ -120,6 +120,32 @@ USER_ROLES = {
             }
         },
     },
+    # Support team members
+    3: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
+                'Homepage': {'get'},
+                'Clients': {'get'},
+                'PostSalesAutomation': {'get'},
+                'PostSalesAutomationSupport': {'get'},
+                'Sales_Team_Target': {'get'},
+                'Sales_Team_Performance': {'get'},
+                'WL_Client_Analytics_Sales': {'get'},
+                'WL_Client_Analytics_Earnings': {'get'}
+            },
+            'handlers.global_user_api': {
+                'Homepage': {'get'},
+                'Clients': {'get', 'post'},
+                'PostSalesAutomation': {'get', 'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
+                'WL_Client_Analytics_Settle_iOS_Transactions': {'get', 'post'},
+                'WL_Client_Analytics_Earnings': {'post'},
+                'Sales_Team_Target': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
+            }
+        },
+    },
     0: {
         'allowed_modules': {
             'handlers.global_user_common': {
