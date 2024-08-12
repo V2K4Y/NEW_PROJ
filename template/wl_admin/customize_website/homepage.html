@@ -2406,7 +2406,34 @@
                                     <div class="py-2 container eg_gjs_mastehad_tagline_btn_conatiner">
                                         <div class="eg_gjs_masthead_tagline_sub_heading">Perform | Analyse | Improve</div>
                                     </div>`
-                            })
+                            }),
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const doc_script = document.currentScript.previousElementSibling.parentElement;
+                                    let default_string = "SAVE YOUR STUDY TIME UPTO 40%";
+                                    let current_string = doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML;
+                                    // Below should be run only if the text equals the default data.
+                                    if (default_string === current_string) {
+                                        const xhr = new XMLHttpRequest();
+                                        xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
+                                        xhr.onload = function () {
+                                            if (xhr.status === 200) {
+                                                const homepage_masthead = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_masthead);
+                                                doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML = homepage_masthead.tagline;
+                                                EG_GR_HELPER.commonScriptExecutionFunction(doc_script.querySelector(".eg_gjs_masthead_tagline_heading"));
+                                            } else {
+                                                console.error('something went wrong');
+                                            }
+                                        }
+                                        xhr.onerror = function () {
+                                            console.error('Request error');
+                                        };
+                                        xhr.send();
+                                    }
+                                }).toString() + ")()"
+                            }
                         ]
                     }
                 },
