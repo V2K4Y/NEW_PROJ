@@ -13,7 +13,6 @@ export default class VideoCoursesScreen extends Component {
 
         this.state = {
             video_courses_data: [],
-            video_course_api_response: null,
             show_next_modal: false
         };
         // The only point of adding "l2_id" and "video_course_id" as class variable is to help prevent repeated API calls during consecutive opening
@@ -42,20 +41,6 @@ export default class VideoCoursesScreen extends Component {
         });
     }
 
-    updateVideoCourseDataInState = (callback = null) => {
-        // Get data of video courses
-        let url = `/api/v3/cart/exam_package/0?vdco_id=${this.video_course_id}`;
-        egAPICall(url, (eg_this, resp) => {
-            if (resp.status) {
-                eg_this.setState({
-                    video_course_api_response: resp.result.data
-                }, () => {
-                    if (callback !== null) { callback(); }
-                });
-            }
-        }, this);
-    }
-
     toggleNextModal = (video_course_id) => {
         // Close the modal and return if "show_next_modal" was called when modal was already open
         if (this.state.show_next_modal) {
@@ -72,7 +57,7 @@ export default class VideoCoursesScreen extends Component {
             return;
         }
         this.video_course_id = video_course_id;
-        this.updateVideoCourseDataInState(() => {
+        this.props.updateVideoCourseDataInState(true, () => {
             this.setState({
                 show_next_modal: true
             });
@@ -89,16 +74,16 @@ export default class VideoCoursesScreen extends Component {
                     </div>
                     : null
                 }
-                {this.state.video_course_api_response !== null
+                {this.props.video_course_api_response !== null
                     ? <Modal show={this.state.show_next_modal} fullscreen={true}>
                         <Modal.Header style={{ justifyContent: 'unset' }}>
                             <MdArrowBackIosNew onClick={() => this.toggleNextModal(null)}></MdArrowBackIosNew>
-                            <div style={{ fontWeight: '600' }}>{this.state.video_course_api_response.video_course_details[1]}</div>
+                            <div style={{ fontWeight: '600' }}>{this.props.video_course_api_response.video_course_details[1]}</div>
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
-                            {(this.state.video_course_api_response.folder_details !== undefined)
-                                ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
-                                : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                            {(this.props.video_course_api_response.folder_details !== undefined)
+                                ? <ParentFolderScreen course_api_response={this.props.video_course_api_response} refreshParentResponseState={this.props.updateVideoCourseDataInState} is_video_course={true} />
+                                : <VideosListScreenBase refreshParentResponseState={this.props.updateVideoCourseDataInState} video_course_api_response={this.props.video_course_api_response} folder_id={null} />
                             }
                         </Modal.Body>
                     </Modal>
