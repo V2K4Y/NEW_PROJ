@@ -7806,7 +7806,7 @@ class PaymentWebhook(BaseHandler):
         def generateChecksumHashForMobikwik(data, secret_key):
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
-        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl', 'phonepe']:
+        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl', 'phonepe', 'ybl_psa']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -7958,6 +7958,9 @@ class PaymentWebhook(BaseHandler):
                 amount = int(decoded_response['data']['amount'])/100
             else:
                 return                
+
+        elif gateway_type == 'ybl_psa':
+            return self.write_api_response(1)
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
