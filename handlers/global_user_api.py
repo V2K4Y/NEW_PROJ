@@ -51,8 +51,8 @@ class Homepage(GlobalUser_BaseHandler):
                     # AFFILIATE - Get only registered clients
                     q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
                     clients = await connection.fetch(q, self.current_user)
-                elif self.access_level in [0, 6]:
-                    # ADMIN & Sales Team Managers (Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.)
+                elif self.access_level in [0, 3, 6]:
+                    # ADMIN, Support Team Members & Sales Team Managers (Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.)
                     q = "SELECT ID FROM eg_whitelabel_clients WHERE ID != $1;"
                     clients = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])
                 elif self.access_level == 4:
@@ -790,8 +790,8 @@ class Clients(GlobalUser_BaseHandler):
                 q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q); optional_q_args.append(self.current_user)
                 db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = EWC.ID"
-            elif self.access_level not in [0, 6]:
-                # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
+            elif self.access_level not in [0, 3, 6]:
+                # Current level 3 are Support Team Members and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
 
             live_class_optional_query = ''
@@ -2638,8 +2638,8 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
             db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = WCM.client_id"
-        elif self.access_level not in [0, 6]:
-            # Current level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
+        elif self.access_level not in [0, 3, 6]:
+            # Current level 3 are Support Team Members; level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
             return self.write_api_response("", False, "Invalid access level")
 
         # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
@@ -2711,8 +2711,8 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
             db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = PT.origin_wl_id"
-        elif self.access_level not in [0, 6]:
-            # Current level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
+        elif self.access_level not in [0, 3, 6]:
+            # Current level 3 are Support Team Members; level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
             return self.write_api_response("", False, "Invalid access level")
 
         # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
