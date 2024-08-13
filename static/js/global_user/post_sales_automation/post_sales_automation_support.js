@@ -12,7 +12,7 @@ function init() {
 function getClientsDetails() {
     $.get('/global_user/post_sales_automation_support', {
         'action': 'get_all_clients',
-        'brand_name': $('input[name="brand_name"]').val()
+        'brand_name': $('input[name="brand_name"]').val().trim()
     }).done(function (resp) {
         if (!resp.status) {
             generateAlert(false, 'Unable to fetch clients data.');
@@ -24,7 +24,7 @@ function getClientsDetails() {
         if (!resp_data.length) {
             html = `<div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No Students</div>
+                    <div class="text-muted">No Clients</div>
                 </div>`;
         } else {
             html = resp_data.map(client => `
