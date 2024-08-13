@@ -869,23 +869,23 @@ function generateCardForNewDeal(step) {
                 }
             });
             if (non_free_reserved_addons_html) {
-                let study_notes_prod_id = '42';
+                const study_notes_prod_id = '42',
+                      study_notes_sold    = $('#selected_card_content_study_notes_product').find('.non_free_reserved_addon_checked').length > 0;
                 non_free_reserved_addons_html = `
                     <div class="row justify-content-center">
                         <div class="alert alert-danger" role="alert">
                             <strong>Paid Reserved Addons</strong>
                         </div>
-                        <div id="div_non_free_reserved_addons" class="col-md-12 my-2">${non_free_reserved_addons_html}
-                            ${
-                                selected_plan_name === 'Growth Pro'
-                                    ?   `<div class="form-group row align-items-center">
-                                            <label class="col-sm-2 col-form-label">Discount on Study Notes:</label>
-                                            <div class="col-sm-10">
-                                                <input name="discount_study_notes" type="number" class="form-control discount_price" value="0" min="${gibbon_plan.allowed_free_product[study_notes_prod_id].min_discount_price}" max="${gibbon_plan.allowed_free_product[study_notes_prod_id].max_discount_price}" required>
-                                            </div>
-                                        </div>`
-                                    :   ''
-                            }
+                        <div id="div_non_free_reserved_addons" class="col-md-12 my-2">
+                            ${non_free_reserved_addons_html}
+                            ${selected_plan_name === 'Growth Pro' && study_notes_sold
+                                ? `<div class="form-group row align-items-center">
+                                        <label class="col-sm-2 col-form-label">Discount on Study Notes:</label>
+                                        <div class="col-sm-10">
+                                            <input name="discount_study_notes" type="number" class="form-control discount_price" value="0" min="${gibbon_plan.allowed_free_product[study_notes_prod_id].min_discount_price}" max="${gibbon_plan.allowed_free_product[study_notes_prod_id].max_discount_price}" required>
+                                        </div>
+                                    </div>`
+                                : ''}
                         </div>
                     </div>`;
                 $('#div_product_details').append(non_free_reserved_addons_html);
