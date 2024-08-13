@@ -221,10 +221,20 @@ function setUserGraphChart(interval, graph_id){
             ...getDateFromInterval(parseInt(interval)),
            'date_unit': 'days'
     }
-    $.post(url, graph_request_ds_obj, function(response) {
-        var json_data = response.result.data.data;
-        updateGraphCharts(interval, graph_id, json_data);
-    });
+    if (getLocalStorageKeyExpireStatus(`graph_data_${interval}`)) {
+        $.post(url, graph_request_ds_obj, function(response) {
+            var json_data = response.result.data.data;
+            localStorage.setItem(`graph_data_${interval}`, JSON.stringify({
+                "date_created": new Date(),
+                "lifetime": 180,     // Set life span as 3 hours in minutes.
+                "value": json_data
+            }));
+            updateGraphCharts(interval, graph_id, json_data);
+        });
+    } else {
+        let graph_data = JSON.parse(localStorage.getItem(`graph_data_${interval}`)).value;
+        updateGraphCharts(interval, graph_id, graph_data);
+    }
 }
 
 function updateGraphCharts(interval, graph_id, response_data) {

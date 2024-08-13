@@ -32,7 +32,6 @@ from collections import OrderedDict
 # FCM
 from google.oauth2 import service_account
 import google.auth.transport.requests
-from util.auto_update.autoFreeZoomAccountsPool import endExistingMeeting
 
 ##################################################################################################################
 
@@ -5513,6 +5512,7 @@ class ClassroomAssistUsers(BaseHandler):
 
         elif action == 'get_user_details':
             user = self.get_argument('user', None)
+            advance_search = escape.json_decode(self.get_argument('advance_search', None))
             page_no = int(self.get_argument('page', 1))
             # Get general info at page load
             DS = {
@@ -5532,11 +5532,10 @@ class ClassroomAssistUsers(BaseHandler):
                         username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
                         optional_q_args.append('%'+user+'%')
                         optional_username_sub_q.append(username_sub_query)
-                    username_sub_query = 'U.user_email = $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                    username_sub_query = 'U.user_email %s $%s' % ('ILIKE' if advance_search == True else '=',  str(len(optional_q) + len(optional_username_sub_q) + 1))
                     optional_username_sub_q.append(username_sub_query)
                     q = '(%s)' % ' OR '.join(optional_username_sub_q)  
-                optional_q.append(q); optional_q_args.append(user)
-
+                optional_q.append(q); optional_q_args.append('%' + user + '%' if advance_search == True else user)
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
@@ -5656,15 +5655,33 @@ class ajaxClassroomCreateUser(BaseHandler):
             # Get coupons that are active and are only activation code type
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CG.ID, CG.group_name , CG.group_code, COUNT(coupongroup_id) AS active_count
+                    SELECT CG.ID, CG.group_name, CG.group_code, COUNT(EC.coupongroup_id) AS active_count, COUNT(DISTINCT CPM.package_id) AS packages_count
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
+                    INNER JOIN eg_coupongroup_package_map AS CPM ON CPM.coupongroup_id = CG.ID
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = CPM.package_id
                     WHERE EC.activation_count < EC.total_issueable AND CG.activation_code_only = true
                     AND EC.expiry_date > now() AT TIME ZONE 'UTC'
                     GROUP BY CG.ID;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_array = await connection.fetch(q)
-            response_ds = [[_['group_name'], _['group_code'], _['active_count']] for _ in db_result_array]
+            response_ds = [[_['group_name'], _['group_code'], _['active_count'], _['packages_count']] for _ in db_result_array]
+            return self.write_api_response(response_ds)
+
+        if action == 'get_coupon_group_packages_data':
+            coupon_group_code = self.get_argument('coupon_group_code')
+            # Get packages details that are active for the client
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EPWC.pack_name, CPM.package_id
+                    FROM eg_coupongroup_package_map AS CPM
+                    INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = CPM.package_id
+                    WHERE CG.group_code = $1
+                    ORDER BY EPWC.ID;
+                    ''' % self.eg_hosttable_prefix
+                db_result_array = await connection.fetch(q, coupon_group_code)
+            response_ds = [[_['pack_name'], _['package_id']] for _ in db_result_array]
             return self.write_api_response(response_ds)
 
 
@@ -5803,14 +5820,15 @@ class ajaxClassroomCreateUser(BaseHandler):
                 return self.write_api_response("", False, "Empty file!")
             
             error_data = []
-            aggregate_all_user_emails, aggregate_all_user_phones, aggregate_all_coupon_group_ids, index, country_code = [], [], {}, 0, ''
+            aggregate_all_user_emails, aggregate_all_user_phones, aggregate_all_coupon_group_ids, coupon_group_code_and_id_map, country_code = [], [], {}, {}, ''
             data_length = len(data[0])
             for single_user in data:
+                index = 0
                 # sanitize all inputs
                 user_name = await self.sanitize_input(single_user[index + 0])
                 user_email = await self.sanitize_input(single_user[index + 1].lower())
                 
-                if data_length == 10:
+                if data_length == 11:
                     index += 1
                     country_code = await self.sanitize_input(single_user[index + 1])
                 
@@ -5821,6 +5839,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                 course_enrolled_for = await self.sanitize_input(single_user[index + 6])
                 qualification = await self.sanitize_input(single_user[index + 7])
                 coupon_group_code = await self.sanitize_input(single_user[index + 8])
+                package_id = await self.sanitize_input(single_user[index + 9])
 
                 # Validating email & phone no & coupon group code
                 if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', user_email):
@@ -5835,6 +5854,32 @@ class ajaxClassroomCreateUser(BaseHandler):
                     msg = "Invalid coupon group code"
                     error_data.append([*single_user, msg])
                     continue
+                async with self.settings['pool'].acquire() as connection:
+                    # Get package ids and coupon_group_id using the coupon group code
+                    q = '''
+                        SELECT ARRAY_AGG(CPM.package_id) AS package_ids, CG.ID AS coupon_group_id
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
+                        INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
+                        WHERE CG.group_code=$1
+                        GROUP BY CG.ID;
+                        ''' % self.eg_hosttable_prefix
+                    package_with_coupon = await connection.fetchrow(q, coupon_group_code)
+                if package_with_coupon:
+                    coupon_group_code_and_id_map[coupon_group_code] = package_with_coupon['coupon_group_id']
+                    package_id = int(package_id) if package_id else package_id
+                    if package_with_coupon['package_ids'] and len(package_with_coupon['package_ids']) > 1 and (not package_id or package_id not in package_with_coupon['package_ids']):
+                        if package_id not in package_with_coupon['package_ids']:
+                            msg = "The Package ID is incorrect. Please select the correct Coupon Group Package ID from the list."
+                        else:
+                            msg = "Multiple coupon group package IDs are available. Please specify one."
+                        error_data.append([*single_user, msg])
+                        continue
+                    if not package_id: package_id = package_with_coupon['package_ids'][0]
+                else:
+                    msg = "No package available for the coupon group. Please provide the correct coupon group from the list."
+                    error_data.append([*single_user, msg])
+                    continue
 
                 # Save the validated data
                 index = 0
@@ -5844,7 +5889,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                     index += 1
                     single_user[index + 1] = country_code
 
-                single_user[index + 2], single_user[index + 3], single_user[index + 4], single_user[index + 5], single_user[index + 6], single_user[index + 7], single_user[index + 8] = user_phone, user_pass, coaching_name, school_college_name, course_enrolled_for, qualification, coupon_group_code
+                single_user[index + 2], single_user[index + 3], single_user[index + 4], single_user[index + 5], single_user[index + 6], single_user[index + 7], single_user[index + 8], single_user[index + 9] = user_phone, user_pass, coaching_name, school_college_name, course_enrolled_for, qualification, coupon_group_code, package_id
                 # Aggregating the valid email & phone no to check if that email or phone no already is in database or not
                 aggregate_all_user_emails.append(user_email)
                 aggregate_all_user_phones.append(user_phone)
@@ -5906,11 +5951,11 @@ class ajaxClassroomCreateUser(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
-                    index = 0
                     for single_user in data:
+                        index = 0
                         user_name = single_user[0]
                         user_email = single_user[1]
-                        if data_length == 10:
+                        if data_length == 11:
                             index += 1
                             country_code = single_user[index + 1]
                         user_phone = single_user[index + 2]
@@ -5920,7 +5965,8 @@ class ajaxClassroomCreateUser(BaseHandler):
                         school_college_name = single_user[index + 5]
                         course_enrolled_for = single_user[index + 6]
                         qualification = single_user[index + 7]
-                        coupon_group_code = single_user[index + 8]
+                        coupon_group_id = coupon_group_code_and_id_map.get(single_user[index + 8], None)
+                        package_id = single_user[index + 9]
                         
                         # Insert into eg_users
                         if country_code:
@@ -5949,19 +5995,8 @@ class ajaxClassroomCreateUser(BaseHandler):
                                 ($1, 'qualification', $9);
                             ''' % self.eg_hosttable_prefix
                         await connection.execute(q, uid, city, state, coi, profile_pic, coaching_name, school_college_name, course_enrolled_for, qualification)
-
-                        if coupon_group_code and coupon_group_code.isnumeric():
-                            # Get package id using the coupon group code
-                            q = '''
-                                SELECT CPM.package_id, CG.ID AS coupon_group_id
-                                FROM eg_coupongroup_package_map AS CPM
-                                INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
-                                INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
-                                WHERE CG.group_code=$1
-                                LIMIT 1;
-                                ''' % self.eg_hosttable_prefix
-                            package_with_coupon = await connection.fetchrow(q, coupon_group_code)
-                            data_for_package_activation.append([uid, package_with_coupon['coupon_group_id'], package_with_coupon['package_id']])
+                        if coupon_group_id and package_id:
+                            data_for_package_activation.append([uid, coupon_group_id, package_id])
             
             # Allot package for all users one by one
             for single_data in data_for_package_activation:
@@ -13008,29 +13043,49 @@ class LiveClasses(BaseHandler):
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
+            async def freeZoomAccount(oauth_access_token, meeting_id):
+                meeting_ended, meeting_deleted = False, False
+                # End the live session of meeting
+                req_headers = {
+                    'Authorization': 'Bearer %s' % oauth_access_token,
+                    'Content-Type': 'application/json',
+                }
+                req_body = {
+                    "action": "end"
+                }
+                url = "https://api.zoom.us/v2/meetings/%s/status" % meeting_id
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.put(url, headers=req_headers, json=req_body)
+                    if resp.status == 204:
+                        meeting_ended = True
+
+                # Delete the meeting (this is important because someone can start an ended meeting as well, if not deleted)
+                req_headers = {
+                    'Authorization': 'Bearer %s' % oauth_access_token,
+                }
+                url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.delete(url, headers=req_headers)
+                    if resp.status == 204:
+                        meeting_deleted = True
+                if meeting_ended and meeting_deleted:
+                    return True
+                else:
+                    return False
+
             live_class_schedule_id = self.get_argument('live_class_schedule_id')
             async with self.settings['pool'].acquire() as connection:
                 # Get necessary meeting details to properly end the meeting and free the pool
                 q = '''
                     SELECT SLC.zoom_account_id, SLC.zoom_meeting_id, ZAP.zoom_s2s_oauth_access_token
                     FROM eg_zoom_scheduled_live_classes AS SLC
-                    INNER join eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                    INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                     WHERE SLC.ID = $1;
                     '''
                 db_result_current_meeting_details = await connection.fetchrow(q, int(live_class_schedule_id))
 
                 async with connection.transaction():
                     if db_result_current_meeting_details:
-                        # Call function to end meeting on Zoom's end
-                        await endExistingMeeting(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
-                        # Update eg_zoom_accounts_pool to reflect that meeting isn't active
-                        q = '''
-                            UPDATE eg_zoom_accounts_pool
-                            SET is_meeting_active = NULL
-                            WHERE ID = $1;
-                            '''
-                        await connection.execute(q, db_result_current_meeting_details['zoom_account_id'])
-
                         # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user
                         q = '''
                             UPDATE eg_zoom_scheduled_live_classes
@@ -13038,6 +13093,17 @@ class LiveClasses(BaseHandler):
                             WHERE ID = $1;
                             '''
                         await connection.execute(q, int(live_class_schedule_id))
+                        
+                        # Call function to end and delete meeting on Zoom's end and free the associated zoom account
+                        is_zoom_accout_freed = await freeZoomAccount(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
+                        if is_zoom_accout_freed:
+                            # Update eg_zoom_accounts_pool to reflect that meeting isn't active
+                            q = '''
+                                UPDATE eg_zoom_accounts_pool
+                                SET is_meeting_active = NULL
+                                WHERE ID = $1;
+                                '''
+                            await connection.execute(q, db_result_current_meeting_details['zoom_account_id'])
 
                     # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
                     q = '''
@@ -15015,7 +15081,7 @@ class CustomizeWebPages(BaseHandler):
                     'generic_mail_body': mail_body,
                     'user_email': client_bda_data['bda_mail'],
                     'user_name': client_bda_data['bda_name'],
-                    'cc_users_emails' : ['bhanupratap@edugorilla.org', 'vipul@edugorilla.org']
+                    'cc_user_emails' : ['bhanupratap@edugorilla.org', 'vipul@edugorilla.org']
                 }
                 await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
                 # Return response

@@ -496,8 +496,8 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
             self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
-            if 'cc_users_emails' in self.shortcodes:
-                self.mail_data['cc'] = {'cc_users_emails' : self.shortcodes['cc_users_emails']}
+            if 'cc_user_emails' in self.shortcodes:
+                self.mail_data['cc'] = {'cc_user_emails' : self.shortcodes['cc_user_emails']}
 
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         self.user_id = 1                    # 1 is choosen for historical purpose

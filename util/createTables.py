@@ -3138,8 +3138,12 @@ This is meant for following global users. As of now following kinds of users exi
        have most of the views associated with it visible to them
        user level: 6
 
-    3. Super Admins (above whitelabel admins)
+    4. Super Admins (above whitelabel admins)
        user level: 0
+
+    5. Support Team Members who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 3
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
@@ -3251,22 +3255,18 @@ Important column notes:
     • deal_data
         Store the JSON string where we store the list of all enabled add-ons
         DS: {
-                "<product_id>": {
-                    "price": <product_deal_amount>,
-                    "name": "<product_name>",
-                    "overall_discount": <overall_discount_amount>,
-                    "descendant": {
-                        "<product_id>": {
-                            "price": <product_deal_amount>,
-                            "name": "<product_name>"
-                        },
-                        "<product_id>": {
-                            "price": <product_deal_amount>,
-                            "name": "<product_name>"
-                        },
-                        .....
-                    }
-                },
+                "sold_products": {
+                    "<product_id>": {
+                        "price": <product_deal_amount>,
+                        "units": <product_units>,
+                    },
+                    .....
+                }
+                "selected_plan_name": <selected_plan_name>,
+                "zero_cut_amount": <zero_cut_amount>,
+                "zero_cut_transactions": <zero_cut_transactions>,
+                "selected_plan_actual_price": <selected_plan_actual_price>,
+                "discount_study_notes": <discount_study_notes>
                 .....
             }
     • total_deal_amount
@@ -3324,6 +3324,10 @@ Important column notes:
     • payment_received_date
         Store the date when the payment is received
         Note: This column will be updated via webhook
+    • total_gst
+        Store the total GST amount that we received from the client per transaction
+    • gst_exclusive_amount
+        Store the total amount excluding GST received from the client per transaction
 '''
 eg_client_post_sales_transactions = '''
 CREATE TABLE eg_client_post_sales_transactions (
@@ -3339,6 +3343,8 @@ CREATE TABLE eg_client_post_sales_transactions (
     payment_mode VARCHAR(20),
     gateway_id VARCHAR(255) UNIQUE,
     is_paid BOOLEAN,
+    total_gst NUMERIC(10, 2) NOT NULL,
+    gst_exclusive_amount NUMERIC(10, 2) NOT NULL,
     payment_received_date TIMESTAMP WITH TIME ZONE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),

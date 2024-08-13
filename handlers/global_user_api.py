@@ -2172,7 +2172,15 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 user_email = (await connection.fetchval(q, self.current_user)).lower()
                 owner_email = resp_json[0]['OwnerIdEmailAddress'].lower()
 
-                if user_email not in [owner_email, *getLeadSquaredManagerEmails(leadsquared_user_hierarchy_flattened_file_path, owner_email)]:
+                authorized_user_emails = [
+                    owner_email,
+                    *getLeadSquaredManagerEmails(leadsquared_user_hierarchy_flattened_file_path, owner_email)
+                ]
+                super_user_ids = (
+                    1,  # Shashwat Vikram
+                    5   # Rohit Manglik
+                )
+                if user_email not in authorized_user_emails and self.current_user not in super_user_ids:
                     return self.write_api_response("", False, "You are not authorized to open this Customer ID")
 
                 q = '''
@@ -2350,36 +2358,52 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             name = self.get_body_argument('customer_name')
             mobile = self.get_body_argument('customer_mobile')
             email = self.get_body_argument('customer_email')
-            amount_to_recieve = float(self.get_body_argument('amount_to_recieve'))
             customer_deal_owner_email = self.get_body_argument('customer_deal_owner_email')
-            if client_deal_id is None:
-                deal_data = self.get_body_argument('deal_data')
-                total_deal_amount = float(self.get_body_argument('total_deal_amount'))
-                total_gst = float(self.get_body_argument('total_gst'))
-                gst_exclusive_amount = float(self.get_body_argument('gst_exclusive_amount'))
+            txn_cur_amount_to_recieve, txn_cur_total_gst, txn_cur_gst_exclusive_amount = float(self.get_body_argument('amount_to_recieve')), 0, 0
 
             txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
 
             all_payment_mode_details = {
-                'razor': await createRazorPayPaymentLink(txnid, amount_to_recieve, name, mobile, email),
+                'razor': await createRazorPayPaymentLink(txnid, txn_cur_amount_to_recieve, name, mobile, email),
                 'bank_account': await createRazorPayVirtualBankAccount(txnid),
-                'qr': await createRazorPayQrCode(txnid, amount_to_recieve)
+                'qr': await createRazorPayQrCode(txnid, txn_cur_amount_to_recieve)
             }
     
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     if client_deal_id is None:
+                        deal_data = self.get_body_argument('deal_data')
+                        deal_total_amount, deal_total_gst, deal_gst_exclusive_amount = float(self.get_body_argument('total_deal_amount')), float(self.get_body_argument('total_gst')), float(self.get_body_argument('gst_exclusive_amount'))
+
                         q = '''
                             INSERT INTO eg_client_deals_for_post_sales (lead_squared_id, deal_data, total_deal_amount, due_date_validity, total_gst, gst_exclusive_amount)
                             VALUES($1, $2, $3, $4, $5, $6)
                             RETURNING ID;
                             '''
-                        client_deal_id = await connection.fetchval(q, customer_id, deal_data, total_deal_amount, 21, total_gst, gst_exclusive_amount)
+                        client_deal_id = await connection.fetchval(q, customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount)
+
                     q = '''
-                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
+                        SELECT COALESCE(SUM(total_gst), 0) AS total_gst
+                        FROM eg_client_post_sales_transactions
+                        WHERE client_deal_id = $1;
                         '''
-                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, amount_to_recieve, escape.json_encode(all_payment_mode_details))
+                    past_collected_gst = float(await connection.fetchval(q, int(client_deal_id)))
+
+                    q = '''
+                        SELECT total_gst
+                        FROM eg_client_deals_for_post_sales
+                        WHERE ID = $1;
+                        '''
+                    deal_total_gst = float(await connection.fetchval(q, int(client_deal_id)))
+
+                    txn_cur_total_gst            = min(deal_total_gst - past_collected_gst, txn_cur_amount_to_recieve)
+                    txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve - txn_cur_total_gst
+
+                    q = '''
+                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+                        '''
+                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount)
 
                 q = '''
                     SELECT deal_data, gst_exclusive_amount, total_gst, total_deal_amount
@@ -2532,14 +2556,14 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 </p>
                 <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
                 <p>Thanks for being part of our community.<br/><br/></p>
-                ''' % (name, "{:,}".format(amount_to_recieve), outer_html, pay_info, all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
+                ''' % (name, "{:,}".format(txn_cur_amount_to_recieve), outer_html, pay_info, all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
 
             email_ds = {
-                'generic_mail_subject': 'EduGorilla requests payment of ₹%s' % "{:,}".format(amount_to_recieve),
+                'generic_mail_subject': 'EduGorilla requests payment of ₹%s' % "{:,}".format(txn_cur_amount_to_recieve),
                 'generic_mail_body': email_body,
                 'user_email': email,
                 'user_name': name,
-                'cc_users_emails' : [customer_deal_owner_email],
+                'cc_user_emails' : [customer_deal_owner_email],
                 'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
             }
             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
@@ -3304,7 +3328,8 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
 
             # Send password via mail
             designation_for_access_level = {
-                '6': 'Sales Team Manager / Support Team Member',
+                '3': 'Support Team Member',
+                '6': 'Sales Team Manager',
                 '7': 'BDA'
             }
 

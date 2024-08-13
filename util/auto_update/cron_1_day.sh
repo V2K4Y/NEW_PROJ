@@ -1,6 +1,7 @@
 PROJECT_LOCATION='/home/ubuntu/public_html/wl_shaman/util/auto_update'
 
 cd "$PROJECT_LOCATION"
+~/Python/Python35/bin/python renewSSL.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python ../test_qdata_fixes/test_qdata_fixes_font_issues.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python duplicateCurrentAffairsL3L4L5.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdatePortalCachedData.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
@@ -20,7 +21,6 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoUpdateCurrencyExchangeRates.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoSendLiveClassRenewalNotification.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python auto_update_exam_catalog_data_in_json_file.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
-~/Python/Python35/bin/python renewSSL.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 
 cd "google_play"
 ~/Python/Python35/bin/python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
