@@ -35,7 +35,7 @@ async def main():
 
     async with pool.acquire() as connection:
         q = '''
-            SELECT user_name, user_email
+            SELECT ID, user_name, user_email
             FROM eg_global_users
             WHERE access_level = $1;
             '''
@@ -52,6 +52,12 @@ async def main():
                     WHERE user_email = $2;
                     '''
                 await connection.execute(q, to_access_level, global_user['user_email'])
+
+                q = '''
+                    DELETE FROM eg_global_login_session
+                    WHERE user_id = $1;
+                    '''
+                await connection.execute(q, global_user['id'])
 
                 print("Client access level successfully set 3 for %s" % global_user['user_name'])
             print("All support team members access level successfully set 3")
