@@ -169,7 +169,7 @@ export default class L2Page extends Component {
             }, () => {
                 if (this.state.elibrary_courses_data.length === 1) {
                     // If only one course is available then will open the List Screen directly
-                    this.updateELibraryCourseDataInState();
+                    this.updateELibraryCourseDataInState(this.state.elibrary_courses_data[0][0]);
                 }
             });
         } else {
@@ -177,13 +177,15 @@ export default class L2Page extends Component {
         }
     }
 
-    updateELibraryCourseDataInState = () => {
+    updateELibraryCourseDataInState = (elib_course_id, callback = null) => {
         // API call for e-library course details
-        let url = `/api/v2/cart/exam_package/0?ebco_id=${this.state.elibrary_courses_data[0][0]}`;
+        let url = `/api/v2/cart/exam_package/0?ebco_id=${elib_course_id}`;
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
                     elibrary_course_api_response: resp.result.data
+                }, () => {
+                    if (callback) { callback(); }
                 });
             } else {
                 eg_this.errorStateHandler(resp.msg);
@@ -876,7 +878,7 @@ export default class L2Page extends Component {
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
                                     {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length > 1
-                                     ? <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} refreshParentResponseState={this.updateELibraryCourseDataInState} />
+                                     ? <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} elibrary_course_api_response={this.state.elibrary_course_api_response} />
                                      : this.state.elibrary_course_api_response !== null
                                         ? this.state.elibrary_course_api_response.folder_details !== undefined
                                             ? <ParentFolderScreen course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} is_video_course={false} />
