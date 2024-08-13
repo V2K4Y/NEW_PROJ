@@ -575,17 +575,10 @@
                         }
                         // console.log($scope.selectedTags);
                     }
-                    let hide_coi_popup_for_clients = ['examprep.vcoedutech.com', 'edwaar.edugorilla.com', 'testseries.gameacademy.in'];
                     let url_params = new URLSearchParams(window.location.search);
                     if (url_params.get('email') && url_params.get('email') !== $scope.userData.email) {
                         $scope.other_user_email = url_params.get('email');
                         $('#login_modal').modal('show');
-                    }
-                    if(!hide_coi_popup_for_clients.includes($scope.hostName)) {
-                        if($scope.userData.coi.length == 0) {
-                            $scope.getL0();
-                            $('#exam_preP_Modal').show();
-                        }
                     }
                     // console.log($scope.coiID);
                     // $scope.getCitiesStates();
