@@ -5660,9 +5660,13 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
         # If coupon type is 6, we will calculate the discount with discount_percentage.
         if coupon['min_cart_value'] <= cart_value:
             DS['status'] = True
-            # Round is used to prevent any bad looking number with decimal
-            # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
-            DS['discount'] = round((cart_value * float(coupon['percent_discount'])) / 100)
+            if coupon['percent_discount'] == 100:
+                # In case of 100 % discount, the discount will be the same as the cart value
+                DS['discount'] = cart_value
+            else:
+                # Round is used to prevent any bad looking number with decimal
+                # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
+                DS['discount'] = round((cart_value * float(coupon['percent_discount'])) / 100)
             # If % discount exceeds the max, then overwrite with the coupon max applicable value
             # Also there are cases, when max_discount constraint is not applicable. In those cases its kept as 0
             if coupon['max_discount'] and DS['discount'] > coupon['max_discount']:
