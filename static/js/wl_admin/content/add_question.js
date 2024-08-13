@@ -82,6 +82,7 @@ function init_ontrigger(data) {
     add_edit_q(data.curr_que); 
     $('#btn_add_exp span').html(`Add Explanation`)  // Updating Add Explanation Button for new questions.
     $('#btn_add_exp').show();
+    $('#btn_close_add_exp').hide();
     // Updating options for question (default parse add_template_1)
     var c_val = getCookies()["qs_qa_template"];
     if(c_val) {
@@ -92,7 +93,17 @@ function init_ontrigger(data) {
 
 function addExplanationAction(obj) {
     $(obj).hide();
+    $('#btn_close_add_exp').show();
     $('.explanation_textarea').parent().fadeIn(500);
+}
+
+function closeAddExplanationAction(obj){
+    $(obj).hide();
+    $('#editable-explanation').trumbowyg('empty');
+    $('#editable-short-explanation').trumbowyg('empty');
+    $('#editable-explanation-passage').trumbowyg('empty');
+    $('.explanation_textarea').parent().fadeOut(500);
+    $('#btn_add_exp').show();
 }
 
 function addFileAction(obj) {
@@ -423,7 +434,7 @@ function add_template_4() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
     }
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', 'editable-short-explanation'], trumbowyg_custom_options);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], trumbowyg_custom_options);
     $('#add_another_option').hide();
 }
 
