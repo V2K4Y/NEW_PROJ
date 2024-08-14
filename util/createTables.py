@@ -3318,6 +3318,8 @@ Important column notes:
         Store the total GST amount that we received from the client per transaction
     • gst_exclusive_amount
         Store the total amount excluding GST received from the client per transaction
+    • bda_sales_amount
+        Store the amount that counts as sales done by BDA
 '''
 eg_client_post_sales_transactions = '''
 CREATE TABLE eg_client_post_sales_transactions (
@@ -3335,6 +3337,7 @@ CREATE TABLE eg_client_post_sales_transactions (
     is_paid BOOLEAN,
     total_gst NUMERIC(10, 2) NOT NULL,
     gst_exclusive_amount NUMERIC(10, 2) NOT NULL,
+    bda_sales_amount NUMERIC(10, 2),
     payment_received_date TIMESTAMP WITH TIME ZONE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
