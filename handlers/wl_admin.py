@@ -6120,7 +6120,7 @@ class ClassroomAssistSchedules(BaseHandler):
             optional_inner_join_for_college_name = ""
             optional_column_college_name = ""
             optional_q = []
-            if self.eg_hosttable_prefix == 558:
+            if self.eg_hosttable_prefix in [558, 3644]:
                 optional_column_college_name = ", EUM.meta_value AS college_name"
                 optional_inner_join_for_college_name = "INNER JOIN eg_%s_usermeta AS EUM ON EUM.user_id = EU.id" % self.eg_hosttable_prefix
                
@@ -6171,7 +6171,7 @@ class ClassroomAssistSchedules(BaseHandler):
                 }
                 data['users'][dt['user_id']] = [ dt['user_name'], dt['marks_scored'], dt['time_taken'], dt['date_submitted'], dt['report_insight'] , dt['user_email']]
 
-                if self.eg_hosttable_prefix == 558:
+                if self.eg_hosttable_prefix in [558, 3644]:
                     data['users'][dt['user_id']].append(dt['college_name'])
                    
             return self.write_api_response(data)
