@@ -403,6 +403,13 @@ function reservedAddonsClickHandler(element, called_after_descendant_selection =
             $('#message_for_reserved_addons').html(text).show();
         }
     }
+
+    // Call the Deal Finalization card directly and then call the checkAndSubmitForm to get the list of sold product ids
+    generateCardForNewDeal('Deal Finalization', true);
+    const product_ids_being_sold = checkAndSubmitForm($('#div_product_details').closest('form')[0], null, true);
+    // Hide the back button if books are being sold
+    const shouldHideBackButton = product_ids_being_sold.some(id => BOOKS_PROD_IDS.includes(id));
+    $('button[onclick="stBack(this);"]').toggle(!shouldHideBackButton);
 }
 
 function updateFianlPricingForFirstDeal() {
@@ -441,7 +448,7 @@ function updateFianlPricingForFirstDeal() {
     }
 }
 
-function generateCardForNewDeal(step) {
+function generateCardForNewDeal(step, dont_fadein_fadeout = false) {
     function showEssentialAddons(plan_name) {
         let essential_addons      = post_sales_products[gibbon_prod_id].descendant,
             card_html             = getAddonCheckList(essential_addons, 'Select The Essential Addons', plan_name);
@@ -491,6 +498,15 @@ function generateCardForNewDeal(step) {
             $('#selection_card_content_product').html(card_html).fadeIn();
         });
     } else if (step === 'Books') {
+        // Call the Deal Finalization card directly and then call the checkAndSubmitForm to get the list of sold product ids
+        generateCardForNewDeal('Deal Finalization', true);
+        const product_ids_being_sold = checkAndSubmitForm($('#div_product_details').closest('form')[0], null, true);
+
+        if (product_ids_being_sold.length && !product_ids_being_sold.some(id => BOOKS_PROD_IDS.includes(id))) {
+            generateAlert(false, 'Books cannot be sold with other products');
+            return;
+        }
+
         $('#selection_card_product').stFadeOut(() => {
             let addons = Object.keys(post_sales_products)
                 .filter(key => BOOKS_PROD_IDS.includes(key))
@@ -596,7 +612,7 @@ function generateCardForNewDeal(step) {
         }
 
         // Hide the reserved addons card and show the deal finalization card
-        $('#selection_card_reserved_addons, #selected_card_content_questions_product, #selected_card_content_study_notes_product, #selection_card_books_product').stFadeOut(() => {
+        function callbackST() {
             // Clear the product details section
             $('#div_product_details').html('');
             // Update selected plan name
@@ -893,8 +909,15 @@ function generateCardForNewDeal(step) {
             // ##########################################################################
 
             updateFianlPricingForFirstDeal();
-            $('#selection_card_deal_finalization').fadeIn();
-        });
+            if (!dont_fadein_fadeout) {
+                $('#selection_card_deal_finalization').fadeIn();
+            }
+        }
+        if (!dont_fadein_fadeout) {
+            $('#selection_card_reserved_addons, #selected_card_content_questions_product, #selected_card_content_study_notes_product, #selection_card_books_product').stFadeOut(callbackST);
+        } else {
+            callbackST();
+        }
     }
 }
 
@@ -988,9 +1011,11 @@ function getSelectedPlanNameOrCard(get_name_over_card=true) {
     }
 }
 
-function checkAndSubmitForm(element, client_deal_id=null) {
+function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_only=false) {
     // Check if the form is invalid and if so then show the validation message
-    if (!element.checkValidity()) element.reportValidity();
+    if (!get_sold_product_ids_only && !element.checkValidity()) {
+        element.reportValidity();
+    }
 
     let final_form_data = {
         'action': 'init_payment',
@@ -1051,6 +1076,10 @@ function checkAndSubmitForm(element, client_deal_id=null) {
             } else {
                 final_form_data['deal_data'][key] = value;
             }
+        }
+
+        if (get_sold_product_ids_only) {
+            return Object.keys(final_form_data.deal_data.sold_products);
         }
 
         final_form_data['deal_data'] = JSON.stringify(final_form_data['deal_data']);
