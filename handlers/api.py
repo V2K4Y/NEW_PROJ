@@ -7825,8 +7825,21 @@ class PaymentWebhook(BaseHandler):
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
+            razorpay_webhook_secret = os.getenv('RAZORPAY_WEBHOOK_SECRET')
+            # Update razorpay_webhook_secret to clients secret if available
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                razor_pay_credentails = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_custom_razorpay')
+            if razor_pay_credentails:
+                webhook_secret = (escape.json_decode(razor_pay_credentails)).get("razorpay_webhook_secret", None)
+                if webhook_secret:
+                    razorpay_webhook_secret = webhook_secret
             # Need to set RAZORPAY_WEBHOOK_SECRET in server to verify the authenticity
-            razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_WEBHOOK_SECRET'), 'utf-8'), msg, sha256)
+            razorpay_hash = lambda msg: hmac.new(bytes(razorpay_webhook_secret, 'utf-8'), msg, sha256)
             sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_data)
             razorpay_gen_hash= sha.hexdigest()
             razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
