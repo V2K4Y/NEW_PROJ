@@ -2830,11 +2830,15 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
         else:
             return self.write_api_response("", False, "Inavlid display_mode")
 
-        # 'metric_type'
+        additional_select_q, additional_condition = '', ''
         if metric_type == 'earnings':
-            metric_type = 'edugorilla_earning'
+            additional_select_q = 'SUM(edugorilla_earning)::FLOAT'
+            additional_condition = 'AND WCPT.edugorilla_earning > 0'
         elif metric_type == 'sales':
-            metric_type = 'sale_amount'
+            additional_select_q = 'SUM(sale_amount)::FLOAT'
+            additional_condition = 'AND WCPT.sale_amount > 0'
+        elif metric_type == 'transactions':
+            additional_select_q = 'COUNT(1)'
         else:
             return self.write_api_response("", False, "Inavlid metric_type")
 
@@ -2871,12 +2875,12 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
 
                     # Get data
                     q = '''
-                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, SUM(%s)::FLOAT AS edugorilla_earning
+                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, %s AS edugorilla_earning
                         FROM all_wl_client_payment_transactions AS WCPT
-                        WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.%s > 0
+                        WHERE WCPT.date_created BETWEEN $1 AND $2 %s
                         GROUP BY truncated_date, %s
                         ORDER BY truncated_date;
-                        ''' % (date_unit, group_by_clause, metric_type, metric_type, group_by_clause)
+                        ''' % (date_unit, group_by_clause, additional_select_q, additional_condition, group_by_clause)
                     result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
 
                     # Get clients meta
