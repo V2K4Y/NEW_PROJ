@@ -57,7 +57,7 @@ export default class ELibraryListScreenBase extends Component {
 
     refreshELibraryListScreen = () => {
         // It will refresh the api after course purchase.
-        this.props.refreshParentResponseState();
+        this.props.refreshParentResponseState(this.props.elibrary_course_api_response[0]);
     }
 
     openCartPage = (cart_page_url) => {

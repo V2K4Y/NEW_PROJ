@@ -71,9 +71,15 @@ function getEncodedStringFromObject(params) {
 }
 
 function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
-    $(`[name="total_dealed_amount"]`).val(0)
+    // Reset the total dealed amount
+    $(`[name="total_dealed_amount"]`).val(0);
+    // Reset the payment history card
+    $(`#payment_history_card .card-body`).html('');
+    $(`#payment_history_card`).hide();
 
     if (payment_history_data_list.length === 0) return;
+
+    // Generate the payment history table html
     let total_dealed_amount = 0;
     let total_amount_received = 0;
     let total_requested_not_paid_amount = 0;
@@ -98,9 +104,9 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
             if (is_paid) {
                 total_amount_received += payment_history_details[4];
                 total_amount_received_in_deal += payment_history_details[4];
-                is_paid_text = 'Paid'; 
-                payment_received_date_html = `<br/><small>${localDatetimeString(payment_history_details[6])}</small>`; 
-                is_paid_class = 'success'; 
+                is_paid_text = 'Paid';
+                payment_received_date_html = `<br/><small>${localDatetimeString(payment_history_details[6])}</small>`;
+                is_paid_class = 'success';
                 payment_mode_html = `${PAYMENT_METHOD_CODE_AND_NAME_MAPPING[payment_history_details[1]]}<br/><small title="Gateway Id">(${payment_history_details[3]})</small>`;
             } else {
                 total_requested_not_paid_amount += payment_history_details[4];
@@ -131,7 +137,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                             <table class="table table-bordered m-0 table-fixed">
                                 <tr class="font-weight-bold text-left bg-info text-dark">
                                     <td class="align-middle border-0" style="font-size:medium;">
-                                        Deal ${i+1} <i class="fa fa-info-circle ml-2" title="Click to see Deal Description" data-deal_details="${btoa(deal_details[2])}" onclick="ShowSelectedProductListInDeal(this);" style="cursor: pointer;"></i>
+                                        Deal ${i + 1} <i class="fa fa-info-circle ml-2" title="Click to see Deal Description" data-deal_details="${btoa(deal_details[2])}" onclick="ShowSelectedProductListInDeal(this);" style="cursor: pointer;"></i>
                                     </td>
                                     <td colspan="4" class="align-middle border-0 text-right" style="font-size:medium;">
                                         ${due_date_html}
@@ -145,10 +151,10 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                                         <b>Total Received Amount:</b> ₹${total_amount_received_in_deal.toLocaleString('en-IN')}
                                     </td>
                                     <td class="align-middle">
-                                        <b>Total Pending Amount:</b> <span style="${total_pending_amount_in_deal > 0 ? `color:red; font-weight:bold;`:``}">₹${(total_pending_amount_in_deal).toLocaleString('en-IN')}
+                                        <b>Total Pending Amount:</b> <span style="${total_pending_amount_in_deal > 0 ? `color:red; font-weight:bold;` : ``}">₹${(total_pending_amount_in_deal).toLocaleString('en-IN')}
                                     </td>
                                     <td class="align-middle">
-                                        <b>Total Requested Not Paid Amount:</b> <span style="${total_requested_not_paid_amount_in_deal > 0 ? `color:red; font-weight:bold;`:``}">₹${(total_requested_not_paid_amount_in_deal).toLocaleString('en-IN')}
+                                        <b>Total Requested Not Paid Amount:</b> <span style="${total_requested_not_paid_amount_in_deal > 0 ? `color:red; font-weight:bold;` : ``}">₹${(total_requested_not_paid_amount_in_deal).toLocaleString('en-IN')}
                                     </td>
                                     <td class="align-middle">
                                         <b>Deal Created:</b> ${localDatetimeString(deal_details[4])}
@@ -198,9 +204,10 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
         </div>
         ${html}`;
 
+    // Update the total dealed amount
+    $(`[name="total_dealed_amount"]`).val(total_dealed_amount);
+    // Update the payment history card
     $(`#payment_history_card .card-body`).html(html);
-    $(`[name="total_dealed_amount"]`).val(total_dealed_amount)
-
     $(`#payment_history_card`).show();
 }
 
@@ -874,39 +881,36 @@ function addDescendantProducts(descendant_product_details, root_prod_id, called_
 
 function getLeadDetails(callback=null) {
     CUSTOMER_ID = $(`#customer_id`).val().trim();
-    if (CUSTOMER_ID === '') {
+    if (!CUSTOMER_ID) {
         generateAlert(false, 'Please enter the Customer ID.');
         return;
     }
+    // Reset the global variables
+    PURCHASED_PRODUCTS = new Set();
     $.get(`/api/v1/global_user/post_sales_automation?action=get_lead_details&customer_id=${CUSTOMER_ID}`, function (resp_data) {
         if (!resp_data.status) {
             generateAlert(false, resp_data.msg);
-            return
+            return;
         }
-        let data = resp_data.result.data;
+        const data = resp_data.result.data;
         WL_ID_OF_CUSTOMER = data.lead_details.origin_wl_id || null;
 
         // Update the lead details card
-        key_list = ['ProspectAutoId', 'FirstName', 'Mobile', 'EmailAddress', 'ClientFQDN', 'OwnerIdEmailAddress'];
-        $.each(key_list, function (idx, key_name) {
+        const key_list = ['ProspectAutoId', 'FirstName', 'Mobile', 'EmailAddress', 'ClientFQDN', 'OwnerIdEmailAddress'];
+        key_list.forEach(key_name => {
             $(`input[name="${key_name}"]`).val(data.lead_details[key_name]);
         });
         $(`#lead_details`).show();
     
         // Update global variables "PRODUCT_DETAILS_FOR_CLIENT" & "PURCHASED_PRODUCTS" for later references
-        PRODUCT_DETAILS_FOR_CLIENT['live_class_license_count'] = data.lead_details.live_class_license_count ? data.lead_details.live_class_license_count : null;
-        $.each(data.payment_history, function (idx, row) {
-            const payment_history = JSON.parse(row[2]);
-            if (payment_history.sold_products) {
-                // If the product is found in the payment history then add it to PURCHASED_PRODUCTS
-                Object.keys(payment_history.sold_products).forEach(prod_id => PURCHASED_PRODUCTS.add(prod_id));
+        PRODUCT_DETAILS_FOR_CLIENT['live_class_license_count'] = data.lead_details.live_class_license_count || null;
+        data.payment_history.forEach(row => {
+            const { sold_products } = JSON.parse(row[2]);
+            if (sold_products) {
+                PURCHASED_PRODUCTS = new Set(Object.keys(sold_products));
             }
         });
-        
-        if (data.payment_history.length > 0) {
-            // Generate payment history table
-            generatePaymentRequestHistoryTableHtml(data.payment_history);
-        }
+        generatePaymentRequestHistoryTableHtml(data.payment_history);
         generateCardForNewDeal(null);
 
         if (callback) {

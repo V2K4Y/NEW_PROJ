@@ -132,7 +132,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/phonepe", handlers.api.PhonePePostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
-            (r"/payment/webhook/5c5294562b90a/([a-z]+)", handlers.api.PaymentWebhook),
+            (r"/payment/webhook/5c5294562b90a/([a-z_]+)", handlers.api.PaymentWebhook),
             # API: Coupon
             (r"/api/v(\d)/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),

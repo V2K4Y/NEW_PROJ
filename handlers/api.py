@@ -5660,9 +5660,13 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
         # If coupon type is 6, we will calculate the discount with discount_percentage.
         if coupon['min_cart_value'] <= cart_value:
             DS['status'] = True
-            # Round is used to prevent any bad looking number with decimal
-            # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
-            DS['discount'] = round((cart_value * float(coupon['percent_discount'])) / 100)
+            if coupon['percent_discount'] == 100:
+                # In case of 100 % discount, the discount will be the same as the cart value
+                DS['discount'] = cart_value
+            else:
+                # Round is used to prevent any bad looking number with decimal
+                # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
+                DS['discount'] = round((cart_value * float(coupon['percent_discount'])) / 100)
             # If % discount exceeds the max, then overwrite with the coupon max applicable value
             # Also there are cases, when max_discount constraint is not applicable. In those cases its kept as 0
             if coupon['max_discount'] and DS['discount'] > coupon['max_discount']:
@@ -7806,7 +7810,7 @@ class PaymentWebhook(BaseHandler):
         def generateChecksumHashForMobikwik(data, secret_key):
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
-        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl', 'phonepe']:
+        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl', 'phonepe', 'ybl_psa']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -7958,6 +7962,9 @@ class PaymentWebhook(BaseHandler):
                 amount = int(decoded_response['data']['amount'])/100
             else:
                 return                
+
+        elif gateway_type == 'ybl_psa':
+            return self.write_api_response(1)
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"

@@ -364,7 +364,7 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id][1]);
         // Generate card-header
         var test_name = BUCKET_L5_QDATA_MAP[l5_id][0];
-        $('#step_question_selection .card-header').html(`${test_name} <i class="icons cui-chevron-right"></i> ${sec_name}`);
+        $('#step_question_selection .card-header').html(`<div class="col-sm-10">${test_name} <i class="icons cui-chevron-right"></i> ${sec_name}</div>  <div id ="questions_count" class="col-sm-2 p-1 bolder">Questions Selected: 0</div>`);
         // Generate card-body
         var html = "";
         $.each(json_data['sec_details'], function(_, sec) {
@@ -726,6 +726,7 @@ function toggleQuestionSelection() {
     $('#step_question_selection .question_checkbox').each(function(_, checkbox) {
         $(checkbox).prop("checked", !$(checkbox).prop("checked"));
     });
+    countQuestions();
 }
 
 function rowClickHighlightCheckbox(obj) {
@@ -746,6 +747,18 @@ function rowClickHighlightCheckbox(obj) {
         }
         ROW_CBOX_FUNC_PREV_CALL_TIME = Date.now();
     }
+    countQuestions();
+}
+
+function countQuestions() {
+    let check_boxes = document.querySelectorAll('.question_checkbox');
+    let check_count = 0;
+    check_boxes.forEach((checkbox) => {
+        if (checkbox.checked) {
+            check_count += 1;
+        }
+    });
+    $('#questions_count').html(`<span>Questions Selected: ${check_count}</span>`);
 }
 
 function getNewlyAddedL5SectionData() {

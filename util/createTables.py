@@ -5766,6 +5766,30 @@ async def addMainTables(pool):
                     'user_phone': '0030101995',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Vision Box',
+                    'user_email': 'visionbox@vision.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '0030101994',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Wisdom Vault',
+                    'user_email': 'wisdomvault@wisdom.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '0030101993',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Clarity Cube',
+                    'user_email': 'claritycube@clarity.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '0030101992',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''

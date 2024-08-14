@@ -3112,7 +3112,7 @@ function openSelectDuplicatedCoursesModal(course_type = null) {
                 $('#dynamic_duplicated_courses_data').html(
                     `<div class="text-center">
                         <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                        <div class="text-muted">No ${course_type ? 'E-Library' : 'Video Course'} Available</div>
+                        <div class="text-muted"><br>No ${course_type ? 'E-Library' : 'Video Course'} Available. <br>Please Subscribe the relevant L2 to duplicate ${course_type ? 'E-Library' : 'Video Course'}.<br><br></div>
                     </div>`
                 );
             }

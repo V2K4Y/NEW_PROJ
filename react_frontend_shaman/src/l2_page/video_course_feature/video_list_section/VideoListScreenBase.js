@@ -76,7 +76,7 @@ export default class VideosListScreenBase extends Component {
     }
 
     refreshVideoListScreen = () => {
-        this.props.refreshParentResponseState();
+        this.props.refreshParentResponseState(true, this.props.video_course_api_response.video_course_details[0]);
     }
 
     getCookieJSONVideoKeyName = (video_course_id, video_id) => {

@@ -1478,19 +1478,21 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'client_live_class_renewal_date_submit':
             json_data = escape.json_decode(self.request.body.decode())
             client_id = int(json_data['client_id'])
-            live_class_count, youtube_livestream_feature_enabled = None, None
+            live_class_count, youtube_livestream_feature_enabled, live_class_maximum_participants = None, None, None
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                enabled_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_youtube_livestreaming'], client_id)
+                enabled_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_youtube_livestreaming', 'ft_paid_zoom_account_live_class'], client_id)
                 for client_feature in enabled_client_features:
                     if client_feature['meta_key'] == 'ft_allow_live_classes':
                         live_class_count = client_feature['meta_value']
                     elif client_feature['meta_key'] == 'ft_allow_youtube_livestreaming':
                         youtube_livestream_feature_enabled = client_feature['meta_value']
+                    elif client_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
+                        live_class_maximum_participants = client_feature['meta_value']
                 async with connection.transaction():
                     q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
                     await connection.execute(q, client_id, 2, float(json_data['amount']), datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
@@ -1501,6 +1503,9 @@ class Clients(GlobalUser_BaseHandler):
                             WHERE meta_key = $2 AND client_id = $3;
                             '''
                         await connection.execute(q, json_data['live_classes_count'], 'ft_allow_live_classes', client_id)
+                    if not live_class_maximum_participants:
+                        q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                        await connection.execute(q, client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT'))    
             if youtube_livestream_feature_enabled:
                 self.write_api_response(youtube_livestream_feature_enabled)
             else:

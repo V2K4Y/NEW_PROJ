@@ -3889,13 +3889,8 @@ class SwitchPackageRefundPayment(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'SELECT ID FROM eg_affiliate_client_revenue_relationship WHERE currently_active AND origin_wl_id = $1;'
-                    client_revenue_relationship_id = await connection.fetchval(q, origin_wl_client_id)
-                    if client_revenue_relationship_id:
-                        return self.write_api_response('', False, 'T+2 is enabled for this client.')
-                    
                     q = '''
-                        SELECT PT.ID AS transaction_id, PT.gateway_txnid, PT.user_id, PT.coupon_id
+                        SELECT PT.ID AS transaction_id, PT.gateway_txnid, PT.user_id, PT.coupon_id, CASE WHEN PT.amount != 0 THEN TRUE ELSE FALSE END AS non_zero_transaction
                         FROM eg_%s_payment_transactions AS PT
                         WHERE txnid = $1 AND user_id = (
                             SELECT ID FROM eg_%s_users WHERE user_email = $2
@@ -3904,6 +3899,12 @@ class SwitchPackageRefundPayment(BaseHandler):
                     db_result_transaction_details = await connection.fetchrow(q, txn_id, user_email)
                     if not db_result_transaction_details:
                         return self.write_api_response('', False, 'Invalid transaction data!')
+                    # Here we are checking the T+2 only for the case of non-zero transactions
+                    if db_result_transaction_details['non_zero_transaction']:
+                        q = 'SELECT ID FROM eg_affiliate_client_revenue_relationship WHERE currently_active AND origin_wl_id = $1;'
+                        client_revenue_relationship_id = await connection.fetchval(q, origin_wl_client_id)
+                        if client_revenue_relationship_id:
+                            return self.write_api_response('', False, 'T+2 is enabled for this client.')
                     
                     gateway_txnid = db_result_transaction_details['gateway_txnid']
 
