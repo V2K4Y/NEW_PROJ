@@ -87,6 +87,23 @@
         }
         return null;
     }
+    
+    function deleteCookie(name, domain) {
+        document.cookie = `${name}=; Max-Age=-1; path=/; domain=${domain}`;
+    }
+
+    function removeEgUserCookies() {
+        // Function to remove eg_user cookie with other domains.
+        // We are cookie for other domain because a wrong cookie was sent while hitting docx generator.
+        const currentDomain = location.hostname;
+        domainsToCheck = ['stgtestseries.edugorilla.com', '.edugorilla.com', 'stgwhitelabeltestseries.edugorilla.com'];
+
+        domainsToCheck.forEach(domain => {
+            if (domain !== currentDomain && domain !== `.${currentDomain}`) {
+                deleteCookie('eg_user', domain);
+            }
+        });
+    }
 
     function updateUI(value) {
         if (value === 'exams_net') {
@@ -101,6 +118,7 @@
     }
 
     function formSubmit() {
+        removeEgUserCookies();          // Removing eg_user cookies for other domains. 
         event.preventDefault();
         let site_url = $('#site_url').val()
         let exams_net_pattern = /^https:\/\/www\.examsnet\.com\/exams\/[\w-]+$/;
