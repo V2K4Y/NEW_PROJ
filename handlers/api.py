@@ -4577,9 +4577,10 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
             social_login_idToken = self.get_body_argument('idToken')
             user_name = await self.sanitize_input(self.get_body_argument('name'))
             user_email = await self.sanitize_input(self.get_body_argument('email', '')) # user_email can be blank for truecaller
+            user_phone = self.get_body_argument('user_phone', '')
+            country_code = self.get_body_argument('country_code', '')
             # saving email in lower format
             user_email = user_email.lower()
-            user_phone = ""
 
             '''
             Extract FB & GOOGLE client credentials based on request origin device. If the request originates from:
@@ -4761,6 +4762,42 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                             data_verified = True
                     else:
                         return self.write_api_response("", False, "Truecaller user verification error.")
+
+            elif social_login_type == 'truecaller':
+                dropcall_verification = self.get_body_argument('dropcall_verification', None)
+                if dropcall_verification:
+                    client_id = self.get_body_argument('client_id')
+                    # Validate the access token and client ID using the dropcall verification flow
+                    url = "https://sdk-otp-verification-noneu.truecaller.com/v1/otp/client/installation/phoneNumberDetail/%s" % social_login_idToken
+                    headers = {
+                        'clientId': client_id
+                    }
+                    async with aiohttp.ClientSession() as session:
+                        truecaller_response = await session.get(url, headers=headers)
+                        if truecaller_response.status == 200:
+                            data = await truecaller_response.json()
+                            if 'phoneNumber' in data and str(data['phoneNumber']) == country_code + user_phone:
+                                data_verified = True
+                            else:
+                                return self.write_api_response("", False, "Truecaller user verification failed.")
+                        else:
+                            return self.write_api_response("", False, "Truecaller user verification error.")
+                else:
+                    # Validate the access token against the passed phone number
+                    url = "https://oauth-account-noneu.truecaller.com/v1/userinfo"
+                    headers = {
+                        'Authorization': 'Bearer %s' % social_login_idToken
+                    }
+                    async with aiohttp.ClientSession() as session:
+                        truecaller_response = await session.get(url, headers=headers)
+                        if truecaller_response.status == 200:
+                            data = await truecaller_response.json()
+                            if 'phone_number' in data and data['phone_number'] == country_code + user_phone:
+                                data_verified = True
+                            else:
+                                return self.write_api_response("", False, "Truecaller user verification failed.")
+                        else:
+                            return self.write_api_response("", False, "Truecaller user verification error.")
 
             if data_verified:
                 # Data Structure which app expects to know the social login type

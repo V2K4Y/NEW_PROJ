@@ -2057,6 +2057,25 @@ class GenericHandler(BaseHandler):
                 await session.post(url, data=payload)
             return self.write_api_response(1)
 
+        elif action == 'get_user_name_using_phone':
+            phone_number = self.get_body_argument('phone_number')
+            country_code = self.get_body_argument('country_code', None)
+            additional_q, args = "", [phone_number]
+            if country_code and int(country_code) != 91:
+                additional_q = ' AND phone_country_code = $2'
+                args.append(country_code)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT user_name 
+                    FROM eg_%s_users 
+                    WHERE user_phone = $1 %s
+                    ''' % (self.eg_hosttable_prefix, additional_q)
+                user_name = await connection.fetchval(q, *args)
+            if not user_name:
+                return self.write_api_response('', False, "User doesn't exist")
+            return self.write_api_response(user_name)
+
         else:
             # We are using non-presence of action as a special case to conditionally handle PayU payments for android WebView.
             # Unfortunately as extra POST arguments were not mangeable for PayU redirects in the limited time, we had to resort to this way.
