@@ -32,6 +32,15 @@ async def updateTransactions(pool):
             '''
         wl_clients = await connection.fetch(q)
 
+        # Get additional users whose transaction need to be excluded
+        q = '''
+            SELECT meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = $1;
+            '''
+        additional_users_data = await connection.fetchval(q, 'additional_users')
+        additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+
     batch_size = 10
     for batch_start_index in range(0, len(wl_clients), batch_size):
         current_wl_ids = wl_clients[batch_start_index: batch_start_index + batch_size]
@@ -43,14 +52,15 @@ async def updateTransactions(pool):
                 additional_query += ' AND amount > 0'
             async with pool.acquire() as connection:
                 q = '''
-                    SELECT ID, amount, gateway_type, date_created, extra_order_data, settlement_date
-                    FROM eg_%s_payment_transactions
-                    WHERE ID > COALESCE((
+                    SELECT PT.ID, PT.amount, PT.gateway_type, PT.date_created, PT.extra_order_data, PT.settlement_date
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    WHERE NOT EU.user_email = ANY($1::TEXT[]) AND PT.ID > COALESCE((
                         SELECT MAX(local_primary_key)
                         FROM all_wl_client_payment_transactions
-                        WHERE origin_wl_id = $1), 0) %s;
-                    ''' % (wlc['id'], additional_query)
-                db_result_transaction_data = await connection.fetch(q, wlc['id'])
+                        WHERE origin_wl_id = $2), 0) %s;
+                    ''' % (wlc['id'], wlc['id'], additional_query)
+                db_result_transaction_data = await connection.fetch(q, additional_users, wlc['id'])
 
                 updated_transaction_data = list()
 
