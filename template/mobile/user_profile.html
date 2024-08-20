@@ -284,13 +284,13 @@
 										<div class="tsMt_Attempted_test">
 											<div class="tsMt_exam_details" ng-repeat="exams in attemptedExams">
 												<div class="tsMt_examLeft_p">
-													<h3 ng-bind="exams[0]" title="{{!exam[0]}}"></h3>
+													<h3 ng-bind="exams[0]" title="{{!exam[0]}}" style="margin-top: 0;"></h3>
 													<p
 														ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])">
 													</p>
 													<p ng-bind="getStrDate(exams[6])"></p>
 												</div>
-												<div class="tsMt_examRight_p">
+												<div class="tsMt_examRight_p" style="width: 30%;">
 													<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self"
 														class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt && !cookie_for_iPhone"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
@@ -315,7 +315,7 @@
 										<div class="tsMt_Attempted_quiz">
 											<div class="tsMt_exam_details" ng-repeat="quizes in attemptedQuizes">
 												<div class="tsMt_examLeft_p">
-													<h3 ng-bind="quizes[0]" title="{{!quizes[0]}}"></h3>
+													<h3 ng-bind="quizes[0]" title="{{!quizes[0]}}" style="margin-top: 0;"></h3>
 													<p
 														ng-bind="quizes[1] + ' Questions &nbsp;|&nbsp; '+quizes[2]+' Marks&nbsp;|&nbsp;'+min_converter(quizes[3])">
 													</p>

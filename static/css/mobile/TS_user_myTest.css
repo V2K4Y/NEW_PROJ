@@ -112,6 +112,9 @@
   padding: 10px 10px 10px 10px;
   margin: 0 0 10px 0;
   border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .tsMt_examLeft_p, .tsMt_examRight_p, .tsMt_orderPriceRight_p {
   display: inline-block;
@@ -922,7 +925,7 @@ margin: 0 0 10px 0;
 }
 .ts_MTpkg_table > tbody > tr > td {
   padding: 6px 0;
-  font-size: 14px;
+  font-size: 12px;
   word-break: break-all;
 }
 .ts_MTpkg_table {
@@ -1158,7 +1161,7 @@ margin: 0 0 10px 0;
     margin-right: 2px;
   }
   .tsMt_examLeft_p p ,.chk_SubExams {
-    font-size: 14px;
+    font-size: 12px;
   }
   .ts_MT_examTabs > li > a{
     font-size: 15px;
@@ -1168,14 +1171,14 @@ margin: 0 0 10px 0;
     font-size: 14px;
   }
   .tsMt_examLeft_p {
-    width: 60%;
+    width: 65%;
   }
   .tsMt_examRight_p, .tsMt_orderPriceRight_p {
     width: 27%;
     padding-left: 4px;
   }
   .Count_nobRight h3,.View_upC_exams ,.tsMt_examLeft_p h3,.MT-PkgDetails .ts_MT_Ptext{
-    font-size: 18px;
+    font-size: 14px;
   }
   .tsMt_upcomingTime {
     padding: 4px 0 4px 0;
@@ -1337,7 +1340,7 @@ margin: 0 0 10px 0;
       font-size: 22px;
     }
     .tsMt_examLeft_p p {
-      font-size: 14px;
+      font-size: 12px;
     }
     .tsMt_startLink,.UpC_examH1 {
       font-size: 16px;
