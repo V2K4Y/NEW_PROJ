@@ -140,38 +140,63 @@
                     <div class="form-group row">
                         <label class="col-md-5 col-form-label">Test Duration <sup class="red">*</sup></label>
                         <div class="col-md-5">
-                            <input class="form-control" type="number" name="duration" min="0" max="480" step="1" placeholder="Enter time in minutes" required>
+                            <input class="form-control" type="numbers" name="duration" min="0" max="480" step="1" placeholder="Enter time in minutes" required>
+                            
                             <div class="text-muted small" style="text-align:left">Test duration in minutes.</div>
                         </div>
                     </div>
                     <div class="form-group row mb-0">
                         <label class="col-md-5 col-form-label">Disable Partial Marking <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
-                            <input class="pull-left-md" type="checkbox" name="disable_partial_marking" value="1">
+                            <input class="pull-left-md ml-1" type="checkbox" name="disable_partial_marking" value="1">
                         </div>
                     </div>
                     <div class="form-group row mb-0">
                         <label class="col-md-5 col-form-label">Enable Sectional Timing <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
-                            <input class="pull-left-md" type="checkbox" name="enable_sec_timing" value="1" onclick="toggleTestDuration(this.checked);">
+                            <input class="pull-left-md ml-1" type="checkbox" name="enable_sec_timing" value="1" onclick="toggleTestDuration(this.checked);">
                         </div>
                     </div>
                     <div class="form-group row mb-0">
                         <label class="col-md-5 col-form-label">Show Calculator <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
-                            <input class="pull-left-md" type="checkbox" name="show_calculator" value="1">
+                            <input class="pull-left-md ml-1" type="checkbox" name="show_calculator" value="1">
                         </div>
                     </div>
                     <div class="form-group row mb-0">
                         <label class="col-md-5 col-form-label">Show Custom Instruction <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
-                            <input class="pull-left-md" type="checkbox" name="show_custom_instruction" value="1">
+                            <input class="pull-left-md ml-1" type="checkbox" name="show_custom_instruction" value="1">
+                        </div>
+                    </div>
+                    <div class="form-group row mb-0" id="enable_opt_sec">
+                        <label class="col-md-5 col-form-label">Enable Optional Section <sup class="optional">optional</sup></label>
+                        <div class="col-md-7">
+                            <input class="pull-left-md ml-1" type="checkbox" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
+                        </div>
+                    </div>
+                    <div class="form-group row" id="min_non_comp_sec" style="display:none;">
+                        <label class="col-md-5 col-form-label" for="min_non_comp">Minimum Optional Sections To Attempt <sup class="optional">optional</sup></label>
+                        <div class="col-md-5" >
+                            <input class="form-control" id="min_non_comp" type="numbers" name="min_non_comp" min="1" max="10" step="1">
+                        </div>
+                    </div>
+                    <div class="form-group row" id="max_non_comp_sec" style="display:none;">
+                        <label class="col-md-5 col-form-label" for="max_non_comp">Maximum Optional Sections Attemptable <sup class="optional">optional</sup></label>
+                        <div class="col-md-5" >
+                            <input class="form-control" id="max_non_comp" type="numbers" name="max_non_comp" min="1" max="10" step="1">
+                        </div>
+                    </div>
+                    <div class="form-group row mb-0" id="optional_que_in_section">
+                        <label class="col-md-5 col-form-label" for="optional_que_in_sec">Enable Optional Questions In Section <sup class="optional">optional</sup></label>
+                        <div class="col-md-7">
+                            <input class="pull-left-md ml-1" type="checkbox" id="optional_que_in_sec" name="optional_que_in_sec" value="1" onclick="toggleOptionalQuestion()">
                         </div>
                     </div>
                     <div class="form-group row mb-0" id="all_que_mandatory_sec">
-                        <label class="col-md-5 col-form-label">All Question Mandatory <sup class="optional">optional</sup></label>
+                        <label class="col-md-5 col-form-label" for="all_que_mandatory">All Question Mandatory <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
-                            <input class="pull-left-md" type="checkbox" name="all_que_mandatory" value="1">
+                            <input class="pull-left-md ml-1" type="checkbox" id="all_que_mandatory" name="all_que_mandatory" value="1" onclick="toggleQueMandatory()">
                         </div>
                     </div>
                 </div>

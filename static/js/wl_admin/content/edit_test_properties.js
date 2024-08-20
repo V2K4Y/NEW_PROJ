@@ -59,6 +59,7 @@ function updateTestDetails(l5_id) {
 }
 
 function createTestSectionCards(qdata, custom_features) {
+    $('#enable_opt_sec').data('section_count', qdata.sec_details.length);
     function getInputTextBox(input_name, text_visible, text_placeholder, value) {
         return `
             <div class="form-group row">
@@ -143,12 +144,15 @@ function createTestSectionCards(qdata, custom_features) {
     }
 
     if(qdata.all_que_mandatory) {
-        // Check if all que mandetory is enabled
+        // Check if all que mandatory is enabled
         $('input[name="all_que_mandatory"]').prop('checked', true);
+        $('input[name="optional_que_in_sec"]').prop('checked', false);
+        $('#optional_que_in_section').hide()
     }
 
     if(qdata.optional_que_in_sec) {
         // Check if optional question in section is enabled then disable all que mandetory
+        $('input[name="optional_que_in_sec"]').prop('checked', true);
         $('input[name="all_que_mandatory"]').prop('checked', false);
         $('#all_que_mandatory_sec').hide();
     }
@@ -158,6 +162,22 @@ function createTestSectionCards(qdata, custom_features) {
         $('input[name="enable_sec_timing"]').trigger('click');
         // Initialize the added tooltips`
         $('[data-toggle="tooltip"]').tooltip();
+    }
+
+    if(qdata.optional_sec) {
+        // Check if optional section in enabled then show min and max non compulsory
+        $('input[name="enable_optional_sec"]').prop('checked', true);
+        $('#min_non_comp_sec, #max_non_comp_sec').show();
+    }
+
+    if(qdata.mn_non_comp){
+        // Show the Minimum Optional Sections To Attempt
+        $('#min_non_comp').val(qdata.mn_non_comp);
+    }
+
+    if(qdata.mx_non_comp){
+        // Show the Minimum Optional Sections To Attempt
+        $('#max_non_comp').val(qdata.mx_non_comp);
     }
 
     if(custom_features.show_calculator) {
@@ -217,6 +237,25 @@ function submitCheck() {
         $('html, body').animate({
             scrollTop: $(firstInvalidElement).focus().offset().top - 100
           }, 500);
+        return;
+    }
+
+    let section_count = $('#enable_opt_sec').data('section_count');
+    let mn_non_comp = $('input[name="min_non_comp"]').val();
+    let mx_non_comp = $('input[name="max_non_comp"]').val();
+    if(mn_non_comp > section_count) {
+        generateAlert(false, "Minimum non compulsory sections can not exceed total sections");
+        $('#mn_non_comp').focus();
+        return;
+    }
+    if(mx_non_comp > section_count) {
+        generateAlert(false, "Maximum non compulsory sections can not exceed total sections");
+        $('#mx_non_comp').focus();
+        return;
+    }
+    if(mn_non_comp > mx_non_comp) {
+        generateAlert(false, "Maximum non compulsory sections can not exceed minimum non compulsory sections");
+        $('#mx_non_comp').focus();
         return;
     }
 
@@ -297,6 +336,21 @@ function getUrlArgument(arg) {
         return decodeURIComponent(vars[arg]);
     }
     return "";
+}
+
+function toggleOptionalSection() {
+    $('#min_non_comp, #max_non_comp').parent().parent().toggle(600, function() {});
+    $('#min_non_comp, #max_non_comp').val('');
+ }
+
+function toggleOptionalQuestion() {
+    $('#all_que_mandatory').parent().parent().toggle(600, function () {});
+    $('#all_que_mandatory').prop('checked', false);
+}
+
+function toggleQueMandatory() {
+    $('#optional_que_in_sec').parent().parent().toggle(600, function () {});
+    $('#optional_que_in_sec').prop('checked', false);
 }
 
 function toggleTestDuration(value) {
