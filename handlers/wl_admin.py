@@ -2965,6 +2965,10 @@ class ContentEditTestProperties(BaseHandler):
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
             show_calculator = self.get_body_argument('show_calculator', None) == '1'
             show_custom_instruction = self.get_body_argument('show_custom_instruction', None) == '1'
+            enable_optional_section = self.get_body_argument('enable_optional_sec', None) == '1'
+            min_non_compulsory = self.get_body_argument('min_non_comp', None)
+            max_non_compulsory = self.get_body_argument('max_non_comp', None)
+            enable_optional_section_in_que = self.get_body_argument('optional_que_in_sec', None) == '1'
             all_que_mandatory = self.get_body_argument('all_que_mandatory', None) == '1'
 
             async with self.settings['pool'].acquire() as connection:
@@ -3013,8 +3017,23 @@ class ContentEditTestProperties(BaseHandler):
             qdata['sec_timing'] = enable_sec_timing
             # Update Test duration
             qdata['test_time'] = duration
-            # Update all qno mandatory field
-            qdata['all_que_mandatory'] = all_que_mandatory
+            # Enable Optional Questions In Section
+            qdata['optional_que_in_sec'] = enable_optional_section_in_que
+            
+            # Dictionary with key-value pairs to be updated/removed
+            update_fields = {
+                'optional_sec': enable_optional_section,
+                'mn_non_comp': min_non_compulsory,
+                'mx_non_comp': max_non_compulsory,
+                'all_que_mandatory': all_que_mandatory
+            }
+            # Iterate over the dictionary and update or remove keys in qdata
+            for key, value in update_fields.items():
+                if value:
+                    qdata[key] = value
+                else:
+                    qdata.pop(key, None)
+            
             # Update Show/Hide Calculator
             custom_features['show_calculator'] = show_calculator
             # Update Show/Hide Calculator
