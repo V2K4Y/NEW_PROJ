@@ -154,6 +154,7 @@ class ImportFromDoc(BaseHandler):
  
             response = {
                 "all_imports": all_imports,
+                # Whenever we add a client ID in the below mentioned list for increasing upload_max_file_size of the client, we need to configure the increased limit in nginx as well.
                 "upload_max_file_size": 51200 if self.eg_hosttable_prefix in [3059, 4017] else float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
             }
             return self.write_api_response(response)
