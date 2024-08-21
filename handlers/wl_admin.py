@@ -7083,7 +7083,10 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail)
                 return self.write_api_response(1)
             # Passing on current form data as current_credentials
-            current_credentials = self.get_body_argument('notif_delivery_agent')
+            current_credentials = {
+                "notif_delivery_agent" : self.get_body_argument('notif_delivery_agent'),
+                "notif_email" : self.get_body_argument('notif_email')
+            }
             status = await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail, current_credentials)
             return self.write_api_response(status)
 
