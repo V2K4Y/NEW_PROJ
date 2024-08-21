@@ -2172,6 +2172,9 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             if not resp_json:
                 return self.write_api_response("", False, "No data found against the Customer ID")
 
+            if not resp_json[0]["EmailAddress"]:
+                return self.write_api_response("", False, "Email Address is missing for the given Customer ID. Please contact Manager to update the same on LeadSquared.")
+
             async with self.settings['pool'].acquire() as connection:
                 # Allowing opening the lead by the owner only
                 q = "SELECT user_email FROM eg_global_users WHERE ID = $1;"
