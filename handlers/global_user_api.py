@@ -2830,13 +2830,14 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
         else:
             return self.write_api_response("", False, "Inavlid display_mode")
 
-        additional_select_q, additional_condition = '', ''
+        # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
+        additional_select_q, additional_condition = '', 'AND WCPT.origin_wl_id != %s' % self.settings['whitelabel_priviledge_client_id']
         if metric_type == 'earnings':
             additional_select_q = 'SUM(edugorilla_earning)::FLOAT'
-            additional_condition = 'AND WCPT.edugorilla_earning > 0'
+            additional_condition += 'AND WCPT.edugorilla_earning > 0'
         elif metric_type == 'sales':
             additional_select_q = 'SUM(sale_amount)::FLOAT'
-            additional_condition = 'AND WCPT.sale_amount > 0'
+            additional_condition += 'AND WCPT.sale_amount > 0'
         elif metric_type == 'transactions':
             additional_select_q = 'COUNT(1)'
         else:
