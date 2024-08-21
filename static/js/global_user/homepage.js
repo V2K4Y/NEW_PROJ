@@ -23,12 +23,12 @@ function update() {
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
         // Update recent sales
-        updateTopCardsTotalSalesGraph(clients_meta_reformed, resp.result.data.total_sales_dist, resp.result.data.dynamic_cards);
+        updateTopCardsTotalSalesGraph(clients_meta_reformed, resp.result.data.total_sales_dist, resp.result.data.dynamic_cards, resp.result.data.total_clients);
         updateRecentSales(clients_meta_reformed, resp.result.data.recent_sales);
     });
 }
 
-function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, dynamic_cards) {
+function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, dynamic_cards, total_clients) {
     // Update top 2 cards and total sales pie chart
     var param_pie_chart = {
         name: [],
@@ -36,13 +36,12 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, 
         bg_color: []
     }
     var param_cards = {
-        client_count: 0,
+        client_count: total_clients,
         total_sales: 0
     }
     $.each(total_sales_dist, function (_, sales) {
         param_pie_chart.name.push(clients_meta_reformed[sales[0]].name_brand);
         param_pie_chart.sales_sum.push(parseFloat(sales[1]));
-        param_cards.client_count += 1;
         param_cards.total_sales += parseFloat(sales[1]);
     });
     if (param_cards.total_sales !== 0) {
