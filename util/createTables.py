@@ -1061,9 +1061,11 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     live_stream_id TEXT,
     client_feedback TEXT,
     study_material TEXT,
+    xda_device_id INTEGER,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
-    FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
+    FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID)
 );
 CREATE INDEX ON eg_zoom_scheduled_live_classes(meeting_scheduled_date);
 '''
