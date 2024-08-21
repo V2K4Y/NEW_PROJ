@@ -1301,7 +1301,11 @@
 		$scope.findConsoleStatus = function () {
 			if($window.outerWidth - $window.innerWidth > 160 || $window.outerHeight - $window.innerHeight > 160) {
 				// Skip this for iphone users
-				$scope.consoleOpenStatus = !navigator.userAgent.includes('iPhone');
+				if ($location.host() === 'testseries.moralacademy.in') {
+					$scope.consoleOpenStatus = !(navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad'));
+				} else {
+					$scope.consoleOpenStatus = !navigator.userAgent.includes('iPhone');
+				}
 			}
 			else {
 				$scope.consoleOpenStatus = false;
