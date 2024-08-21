@@ -8706,11 +8706,11 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         }
 
         q = '''
-            SELECT gst_exclusive_amount
+            SELECT bda_sales_amount
             FROM eg_client_post_sales_transactions
             WHERE txn_id = $1;
             '''
-        txn_cur_received_gst_exclusive_amount = await connection.fetchval(q, txnid)
+        txn_cur_bda_sales_amount = await connection.fetchval(q, txnid)
 
     # Read the flattened JSON of the products
     post_sales_products_json_flattended_path = 'util/generate/post_sales_products_json_flattended.json'
@@ -8761,7 +8761,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
                     'ProspectId': prospect_id,
                     'Status': 'Won',
                     'ProductSku': '13',
-                    'Revenue': float(txn_cur_received_gst_exclusive_amount),
+                    'Revenue': float(txn_cur_bda_sales_amount),
                     'SalesOwnerEmail': bda_email_id,
                     'mx_Custom_13': product_description,
                     'mx_Custom_9': float(deal_gst_exclusive_amount),
