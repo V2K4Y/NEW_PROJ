@@ -99,7 +99,8 @@ class Homepage(GlobalUser_BaseHandler):
                 'total_sales_dist': total_sales_dist,
                 'recent_sales': recent_sales,
                 'clients_meta': clients_meta,
-                'dynamic_cards': db_result_dynamic_cards
+                'dynamic_cards': db_result_dynamic_cards,
+                'total_clients': len(clients)
             }
             return self.write_api_response(data)
 
