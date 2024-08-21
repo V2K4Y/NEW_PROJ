@@ -2387,29 +2387,44 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                             RETURNING ID;
                             '''
                         client_deal_id = await connection.fetchval(q, customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount)
+                    else:
+                        # Get the deal data if the client deal ID is provided
+                        q = '''
+                            SELECT deal_data
+                            FROM eg_client_deals_for_post_sales
+                            WHERE ID = $1;
+                            '''
+                        deal_data = await connection.fetchval(q, int(client_deal_id))
+
+                    # Get the products with GST not applicable
+                    prods_with_gst_not_applicable = {prod_id: prod_details for prod_id, prod_details in post_sales_products_json_flattended.items() if prod_details.get('gst_not_applicable', False)}
+                    deal_data_json = escape.json_decode(deal_data)
+
+                    # Calculate the BDA sales amount
+                    bda_sales_amount = 0
+                    books_sold = any(prod_id in prods_with_gst_not_applicable for prod_id in deal_data_json['sold_products'])
+
+                    if books_sold:
+                        # Books are sold. So, don't cut GST from the total amount
+                        for prod_id, prod_details in deal_data_json['sold_products'].items():
+                            if prod_id in prods_with_gst_not_applicable:
+                                mf_cost = prods_with_gst_not_applicable[prod_id]['min_price'] - prods_with_gst_not_applicable[prod_id]['bda_sale_amount_at_min_price']
+                                bda_sales_amount += prod_details['price'] - mf_cost * prod_details['units']
+                        txn_cur_total_gst = 0
+                        txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve
+                    else:
+                        # Cut GST from the total amount
+                        txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve / 1.18
+                        txn_cur_total_gst = txn_cur_amount_to_recieve - txn_cur_gst_exclusive_amount
+                        bda_sales_amount = txn_cur_gst_exclusive_amount
+
+                    bda_sales_amount = round(bda_sales_amount, 2)
 
                     q = '''
-                        SELECT COALESCE(SUM(total_gst), 0) AS total_gst
-                        FROM eg_client_post_sales_transactions
-                        WHERE client_deal_id = $1;
+                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount, bda_sales_amount)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
                         '''
-                    past_collected_gst = float(await connection.fetchval(q, int(client_deal_id)))
-
-                    q = '''
-                        SELECT total_gst
-                        FROM eg_client_deals_for_post_sales
-                        WHERE ID = $1;
-                        '''
-                    deal_total_gst = float(await connection.fetchval(q, int(client_deal_id)))
-
-                    txn_cur_total_gst            = min(deal_total_gst - past_collected_gst, txn_cur_amount_to_recieve)
-                    txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve - txn_cur_total_gst
-
-                    q = '''
-                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
-                        '''
-                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount)
+                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount, bda_sales_amount)
 
                 q = '''
                     SELECT deal_data, gst_exclusive_amount, total_gst, total_deal_amount
