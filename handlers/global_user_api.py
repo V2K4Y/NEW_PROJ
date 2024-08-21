@@ -548,13 +548,13 @@ class Clients(GlobalUser_BaseHandler):
                     q = '''
                         SELECT COUNT(coupon.id)
                         FROM eg_%s_coupons AS coupon
-                        WHERE coupon.date_created <= $1 AND coupon.expiry_date > $1 AND
+                        WHERE DATE_TRUNC('%s', coupon.date_created) <= $1 AND DATE_TRUNC('%s', coupon.expiry_date) > $1 AND
                         coupon.id NOT IN (
                             SELECT coupon_id
                             FROM eg_%s_payment_transactions AS payment
-                            WHERE coupon_id IS NOT NULL and payment.date_created <= $1
+                            WHERE coupon_id IS NOT NULL and DATE_TRUNC('%s', payment.date_created) <= $1
                         );
-                        ''' % (client_id, client_id)
+                        ''' % (client_id, date_unit, date_unit, client_id, date_unit)
 
                     for x in res:
                         available_coupon = await connection.fetchval(q, x['truncated_date'])
