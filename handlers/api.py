@@ -5260,7 +5260,9 @@ class PackageDetailsAjax(BaseHandler):
                             video_course_expiry = await connection.fetchval(q, video_course_validity, vdco_id, self.current_user)
                             video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased and version == '3'.
                         # Allow access to users with an access level of 7 or below.
-                        video_course_purchased = True if self.access_level <= 7 else video_course_purchased
+                        if not video_course_purchased and self.access_level <= 7:
+                            video_course_purchased = True
+                            video_course_validity = None        # Validity is not required for admin users if the course has not been purchased.
 
                 if ebco_id:
                     # Get ebook course details
