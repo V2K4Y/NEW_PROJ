@@ -2594,22 +2594,28 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
 
             return self.write_api_response(all_payment_mode_details)
 
-        elif action == 'mark_product_delivered':
+        elif action == 'update_product_stat':
             deal_id = int(self.get_body_argument('deal_id'))
             prod_id = self.get_body_argument('prod_id')
+            sub_action = self.get_body_argument('sub_action')
 
-            # Get deal data from the database
             async with self.settings['pool'].acquire() as connection:
+                # Get deal data from the database
                 q = '''
                     SELECT deal_data
                     FROM eg_client_deals_for_post_sales
                     WHERE ID = $1;
                     '''
                 deal_data = await connection.fetchval(q, deal_id)
-
-                # Update the deal data in the database
                 deal_data = escape.json_decode(deal_data)
-                deal_data['sold_products'][prod_id]['is_delivered'] = True
+
+                # Update the deal data based on the sub-action
+                if sub_action == 'mark_as_delivered':
+                    deal_data['sold_products'][prod_id]['is_delivered'] = True
+
+                elif sub_action == 'update_remarks':
+                    remarks = self.get_body_argument('remarks')
+                    deal_data['sold_products'][prod_id]['remarks'] = remarks
 
                 # Update the deal data in the database
                 async with connection.transaction():
@@ -2624,7 +2630,12 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             # Return the response
             if deal_id:
                 return self.write_api_response(1)
-            return self.write_api_response("", False, 'Failed to mark product as delivered.')
+            if sub_action == 'mark_as_delivered':
+                return self.write_api_response("", False, 'Failed to mark product as delivered.')
+            elif sub_action == 'update_remarks':
+                return self.write_api_response("", False, 'Failed to update remarks.')
+            else:
+                return self.write_api_response("", False, 'Invalid sub-action.')
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):

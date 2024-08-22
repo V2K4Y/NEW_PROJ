@@ -3259,6 +3259,8 @@ Important column notes:
                     "<product_id>": {
                         "price": <product_deal_amount>,
                         "units": <product_units>,
+                        "is_delivered": <is_delivered | 'false' by defult and updated to 'true' if the product is marked delivered by the support team>,
+                        "remarks": <remarks | Remaks entered by the support team>,
                     },
                     .....
                 }

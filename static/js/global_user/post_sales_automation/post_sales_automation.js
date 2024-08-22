@@ -267,7 +267,21 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
                     ${ prod_details.is_delivered ? `<span class="badge badge-success">Delivered</span>` : `<span class="badge badge-danger">Not Delivered</span>` }
                 </td>
                 <td class="text-center align-middle hide_for_sales">
-                    ${ prod_details.is_delivered ? `` : `<button class="btn btn-sm btn-primary" onclick="markProductDelivered(${deal_id}, '${prod_id}');">Mark Delivered</button>` }
+                    ${ prod_details.is_delivered ? `` : `<button class="btn btn-sm btn-primary" onclick="updateProductStat(this, ${deal_id}, '${prod_id}');">Mark Delivered</button>` }
+                </td>
+                <td class="text-left align-middle hide_for_sales">
+                    <form style="min-width: 8rem;">
+                        <div class="input-group">
+                            <input class="form-control" type="text" name="remaks" placeholder="Add Remarks ..." value="${ prod_details.remarks || '' }" disabled required>
+                            <button class="btn btn-square" type="button" onclick="editRemarks(this)">
+                                <i class="icon-pencil icons"></i>
+                            </button>
+                            <button class="btn btn-square" type="button" style="display: none;" onclick="updateProductStat(this, ${deal_id}, '${prod_id}', true);" data-toggle="tooltip" data-placement="top" data-original-title="Update Remarks">
+                                <i class="fa fa-save"></i>
+                            </button>
+                            <input type="submit" style="display: none;">
+                        </div>
+                    </form>
                 </td>
             </tr>`;
     });
@@ -280,6 +294,7 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
                         <th class="text-center align-middle hide_for_support">Product Amount</th>
                         <th class="text-center align-middle">Delivery Status</th>
                         <th class="text-center align-middle hide_for_sales">Mark Delivered</th>
+                        <th class="text-center align-middle hide_for_sales">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1108,29 +1123,38 @@ function submitForm(client_deal_id=null) {
     });
 }
 
-function markProductDelivered(deal_id, prod_id) {
-    if (!CUSTOMER_ID) {
-        generateAlert(false, 'Invalid Lead ID');
+function updateProductStat(el, deal_id, prod_id, update_remark_over_delivery = false) {
+    if (!CUSTOMER_ID || !deal_id) {
+        generateAlert(false, 'Invalid Lead ID or Product ID');
         return;
     }
-
-    if (!deal_id) {
-        generateAlert(false, 'Invalid Product ID');
-        return;
-    }
-
-    const isConfirmed = confirm('Please confirm to mark the product as delivered.');
-    if (!isConfirmed) return;
 
     let data = {
-        action: 'mark_product_delivered',
+        action: 'update_product_stat',
         customer_id: CUSTOMER_ID,
         deal_id,
         prod_id
+    };
+
+    if (update_remark_over_delivery) {
+        const form_handle = $(el).parent().parent();
+        if (!form_handle[0].checkValidity()) {
+            form_handle.find(':submit').click();
+            return;
+        }
+
+        let remarks = $(el).parent().find('input[name="remaks"]').val().trim();
+        if (!remarks) return;
+        data.sub_action = 'update_remarks';
+        data.remarks = remarks;
+    } else {
+        const isConfirmed = confirm('Please confirm to mark the product as delivered.');
+        if (!isConfirmed) return;
+        data.sub_action = 'mark_as_delivered';
     }
 
     $('#ajax_loader').fadeIn();
-    $.post(`/api/v1/global_user/post_sales_automation`, data).done(resp_data => {
+    $.post('/api/v1/global_user/post_sales_automation', data).done(resp_data => {
         if (resp_data.status) {
             let url = new URL(window.location.href);
             url.searchParams.set('customer_id_post_submit', CUSTOMER_ID);
@@ -1140,10 +1164,18 @@ function markProductDelivered(deal_id, prod_id) {
             generateAlert(false, resp_data.msg);
         }
     }).fail(() => {
-        generateAlert(false, 'Failed to mark product as delivered.');
+        generateAlert(false, update_remark_over_delivery ? 'Failed to update remarks.' : 'Failed to mark product as delivered.');
     }).always(() => {
         $('#ajax_loader').fadeOut();
     });
+}
+
+function editRemarks(el) {
+    /* This function will do two task:
+        1. Enable input field
+        2. Hide icon button and show submit button */
+    $(el).parent().parent().find('input').prop('disabled', false);
+    $(el).parent().find('button').toggle();
 }
 
 $('#post_sales_automation_modal').on('hidden.bs.modal', function () {   // if the modal is being closed, clear the modal body and remove the footer
