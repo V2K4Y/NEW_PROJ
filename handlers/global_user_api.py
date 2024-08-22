@@ -2333,7 +2333,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                         'image_url': response_data['image_url']
                     }
 
-        def getFlattenedJSON():
+        def getFlattenedJSON(get_all_under_ids=None):
             # Flatten the JSON to get the product details in a single level
             def recursivelyFlatten(flattened_json, obj):
                 for key, value in obj.items():
@@ -2341,14 +2341,22 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     if 'descendant' in value:
                         recursivelyFlatten(flattened_json, value['descendant'])
 
-            flattened_json = {}
+            flattened_json, post_sales_products = {}, None
             # Post Sales Automation products details
             with open('static/json/post_sales_products.json', 'r', encoding='utf-8') as file:
                 post_sales_products = escape.json_decode(file.read())
+            if get_all_under_ids is not None:
+                post_sales_products = {
+                    key: value
+                    for key, value in post_sales_products.items()
+                    if key in get_all_under_ids
+                }
 
             recursivelyFlatten(flattened_json, post_sales_products)
             return flattened_json
 
+        ######################################### Get flattened JSON of PSA products ###############################################
+        
         # Create a flattened JSON of the products
         post_sales_products_json_flattended_path = 'util/generate/post_sales_products_json_flattended.json'
         if not os.path.exists(post_sales_products_json_flattended_path):
@@ -2359,6 +2367,49 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
         with open(post_sales_products_json_flattended_path, 'r', encoding='utf-8') as file:
             post_sales_products_json_flattended = escape.json_decode(file.read())
 
+        ############################################################################################################################
+
+        ######################################### Get categorization of PSA products ################################################
+
+        post_sales_products_categorization_json = ("util/generate/post_sales_products_categorization.json")
+        if not os.path.exists(post_sales_products_categorization_json):
+            # Create distribution of post sales products into 3 categories - website, app, notes
+            notes_prod_ids = [
+                "42",  # Study Notes (Content)
+                "46",  # Questions (Content)
+                "43",  # SSC Combo
+                "44",  # Bank Combo
+                "45",  # NDA Combo
+            ]
+            notes_prod_ids.extend(getFlattenedJSON(notes_prod_ids).keys())
+
+            app_prod_ids = [
+                "Android",  # Android Application
+                "8"         # iOS Application
+            ]
+
+            website_prod_ids = [
+                "Website",  # Website
+            ]
+            for prod_id in post_sales_products_json_flattended.keys():
+                if prod_id not in notes_prod_ids and prod_id not in app_prod_ids:
+                    website_prod_ids.append(prod_id)
+
+            final_json = {
+                # These keys have a very strict significance (they are substring of the column names in the table "eg_client_deals_for_post_sales") and thus be very cagey while changing them.
+                "notes": notes_prod_ids,
+                "app": app_prod_ids,
+                "website": website_prod_ids,
+            }
+
+            with open(post_sales_products_categorization_json, "w", encoding="utf-8") as file:
+                file.write(escape.json_encode(final_json))
+
+        with open(post_sales_products_categorization_json, "r", encoding="utf-8") as file:
+            post_sales_products_categorization = escape.json_decode(file.read())
+
+        ############################################################################################################################
+        
         action = self.get_body_argument('action')
         customer_id = int(self.get_body_argument('customer_id'))
 
@@ -2384,12 +2435,27 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                         deal_data = self.get_body_argument('deal_data')
                         deal_total_amount, deal_total_gst, deal_gst_exclusive_amount = float(self.get_body_argument('total_deal_amount')), float(self.get_body_argument('total_gst')), float(self.get_body_argument('gst_exclusive_amount'))
 
+                        deal_data_json = escape.json_decode(deal_data)
+                        optional_q      = ['lead_squared_id', 'deal_data', 'total_deal_amount', 'due_date_validity', 'total_gst', 'gst_exclusive_amount']
+                        optional_q_vals = [customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount]
+
+                        # Update query for marking columns as False if products under those categories have been sold
+                        if any(prod_id_or_name in post_sales_products_categorization['notes'] for prod_id_or_name in deal_data_json['sold_products']):
+                            optional_q.append('is_notes_delivered')
+                            optional_q_vals.append(False)
+                        if any(prod_id_or_name in post_sales_products_categorization['app'] for prod_id_or_name in deal_data_json['sold_products']):
+                            optional_q.append('is_app_delivered')
+                            optional_q_vals.append(False)
+                        if any(prod_id_or_name in post_sales_products_categorization['website'] for prod_id_or_name in deal_data_json['sold_products']):
+                            optional_q.append('is_website_delivered')
+                            optional_q_vals.append(False)
+
                         q = '''
-                            INSERT INTO eg_client_deals_for_post_sales (lead_squared_id, deal_data, total_deal_amount, due_date_validity, total_gst, gst_exclusive_amount)
-                            VALUES($1, $2, $3, $4, $5, $6)
+                            INSERT INTO eg_client_deals_for_post_sales (%s)
+                            VALUES(%s)
                             RETURNING ID;
-                            '''
-                        client_deal_id = await connection.fetchval(q, customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount)
+                            ''' % (', '.join(optional_q), ', '.join(['$%s' % i for i in range(1, len(optional_q_vals) + 1)]))
+                        client_deal_id = await connection.fetchval(q, *optional_q_vals)
                     else:
                         # Get the deal data if the client deal ID is provided
                         q = '''
@@ -2596,7 +2662,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
 
         elif action == 'update_product_stat':
             deal_id = int(self.get_body_argument('deal_id'))
-            prod_id = self.get_body_argument('prod_id')
+            incoming_prod_id = self.get_body_argument('prod_id')
             sub_action = self.get_body_argument('sub_action')
 
             async with self.settings['pool'].acquire() as connection:
@@ -2609,28 +2675,60 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 deal_data = await connection.fetchval(q, deal_id)
                 deal_data = escape.json_decode(deal_data)
 
-                # Update the deal data based on the sub-action
-                if sub_action == 'mark_as_delivered':
-                    deal_data['sold_products'][prod_id]['is_delivered'] = True
+            cols_to_mark = {}
+            if sub_action == 'update_remarks':
+                # Update remarks for the product
+                remarks = self.get_body_argument('remarks')
+                deal_data['sold_products'][incoming_prod_id]['remarks'] = remarks
+            
+            elif sub_action == 'mark_as_delivered':
+                # Mark the product as delivered
+                deal_data['sold_products'][incoming_prod_id]['is_delivered'] = True
 
-                elif sub_action == 'update_remarks':
-                    remarks = self.get_body_argument('remarks')
-                    deal_data['sold_products'][prod_id]['remarks'] = remarks
+                # Check if all the products under a category have been delivered
+                to_be_delivered_columns = [
+                    "is_notes_delivered",
+                    "is_app_delivered",
+                    "is_website_delivered",
+                ]
+                async with self.settings["pool"].acquire() as connection:
+                    q = '''
+                        SELECT %s
+                        FROM eg_client_deals_for_post_sales
+                        WHERE ID = $1 %s;
+                        ''' % (', '.join(to_be_delivered_columns), 'AND %s' % (' OR '.join(['%s IS FALSE' % column_name for column_name in to_be_delivered_columns])))
+                    db_result_cols_with_false = await connection.fetchrow(q, deal_id)
+                if db_result_cols_with_false:
+                    cols_to_mark = {
+                        col: True
+                        for col in to_be_delivered_columns
+                        if not db_result_cols_with_false[col]
+                    }
+                
+                for col_name in cols_to_mark:
+                    for prod_id, prod_details in deal_data['sold_products'].items():
+                        # The column name is of the form "is_notes_delivered". So, split it to get the category name. E.g. "notes"
+                        if prod_id in post_sales_products_categorization[col_name.split('_')[1]] and not prod_details.get('is_delivered', False):
+                            cols_to_mark[col_name] = False
+                            break
 
-                # Update the deal data in the database
+            # Update the deal data in the database
+            async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_client_deals_for_post_sales
-                        SET deal_data = $1
+                        SET deal_data = $1 %s
                         WHERE ID = $2
                         RETURNING ID;
-                        '''
+                        ''' % (', %s' % ', '.join(['%s = %s' % (k, v) for k, v in cols_to_mark.items()]) if cols_to_mark else '')
                     deal_id = await connection.execute(q, escape.json_encode(deal_data), deal_id)
+            if not deal_id:
+                return self.write_api_response("", False, 'Failed to mark product as delivered.')
 
             # Return the response
             if deal_id:
                 return self.write_api_response(1)
-            if sub_action == 'mark_as_delivered':
+            elif sub_action == 'mark_as_delivered':
                 return self.write_api_response("", False, 'Failed to mark product as delivered.')
             elif sub_action == 'update_remarks':
                 return self.write_api_response("", False, 'Failed to update remarks.')
