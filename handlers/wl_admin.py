@@ -29,6 +29,7 @@ from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
 import urllib.parse
 from collections import OrderedDict
+from util.auto_update.autoFreeZoomAccountsPool import endExistingMeeting
 # FCM
 from google.oauth2 import service_account
 import google.auth.transport.requests
@@ -13068,36 +13069,6 @@ class LiveClasses(BaseHandler):
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
-            async def freeZoomAccount(oauth_access_token, meeting_id):
-                meeting_ended, meeting_deleted = False, False
-                # End the live session of meeting
-                req_headers = {
-                    'Authorization': 'Bearer %s' % oauth_access_token,
-                    'Content-Type': 'application/json',
-                }
-                req_body = {
-                    "action": "end"
-                }
-                url = "https://api.zoom.us/v2/meetings/%s/status" % meeting_id
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.put(url, headers=req_headers, json=req_body)
-                    if resp.status == 204:
-                        meeting_ended = True
-
-                # Delete the meeting (this is important because someone can start an ended meeting as well, if not deleted)
-                req_headers = {
-                    'Authorization': 'Bearer %s' % oauth_access_token,
-                }
-                url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.delete(url, headers=req_headers)
-                    if resp.status == 204:
-                        meeting_deleted = True
-                if meeting_ended and meeting_deleted:
-                    return True
-                else:
-                    return False
-
             live_class_schedule_id = self.get_argument('live_class_schedule_id')
             async with self.settings['pool'].acquire() as connection:
                 # Get necessary meeting details to properly end the meeting and free the pool
@@ -13111,16 +13082,8 @@ class LiveClasses(BaseHandler):
 
                 async with connection.transaction():
                     if db_result_current_meeting_details:
-                        # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user
-                        q = '''
-                            UPDATE eg_zoom_scheduled_live_classes
-                            SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL
-                            WHERE ID = $1;
-                            '''
-                        await connection.execute(q, int(live_class_schedule_id))
-                        
                         # Call function to end and delete meeting on Zoom's end and free the associated zoom account
-                        is_zoom_accout_freed = await freeZoomAccount(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
+                        is_zoom_accout_freed = await endExistingMeeting(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
                         if is_zoom_accout_freed:
                             # Update eg_zoom_accounts_pool to reflect that meeting isn't active
                             q = '''
@@ -13129,6 +13092,13 @@ class LiveClasses(BaseHandler):
                                 WHERE ID = $1;
                                 '''
                             await connection.execute(q, db_result_current_meeting_details['zoom_account_id'])
+                            # Update 'host_explicitly_ended_meeting' to TRUE and zoom_account_id to NULL when meeting is ended by the user
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL
+                                WHERE ID = $1;
+                                '''
+                            await connection.execute(q, int(live_class_schedule_id))
 
                     # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
                     q = '''
