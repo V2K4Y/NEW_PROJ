@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from os import getenv
 from os.path import dirname, join
 from tornado.web import escape
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -306,8 +308,15 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-
-    origin_wl_id = 1
+    async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoUpdateCaQuestionInL5s.py';"
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            # Return if the cron id is not valid
+            return
+        
+        origin_wl_id = 1
 
     '''
     All current affairs tag ids and their names:
@@ -369,6 +378,14 @@ async def main():
     additional_user_auto_update_script = escape.json_decode(additional_user_auto_update_script)
     structured_target_l5_data = await fetchQuestionList(pool, origin_wl_id, target_current_affairs_tag_ids_list)
     await updateCaQuestionInL5s(pool, structured_target_l5_data, additional_user_auto_update_script)
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+            # Update the cron last run date
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':
