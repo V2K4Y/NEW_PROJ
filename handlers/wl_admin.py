@@ -6925,7 +6925,11 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 # Also don't accept the non-standard keys
                 if key not in allowed_non_file_keys:
                     continue
-                value = await self.sanitize_input(self.get_body_argument(key))
+                # Don't sanitize since we need to save notif_delivery_agent data as it is
+                if key == 'notif_delivery_agent':
+                    value = self.get_body_argument(key)
+                else :
+                    value = await self.sanitize_input(self.get_body_argument(key))
                 if key == 'allowed_languages':
                     data.append([escape.json_encode(value), key, self.eg_hosttable_prefix])
                 if not key == 'ios_main_app_url' and not key == 'url_telegram':
