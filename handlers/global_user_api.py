@@ -2682,6 +2682,20 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 deal_data['sold_products'][incoming_prod_id]['remarks'] = remarks
             
             elif sub_action == 'mark_as_delivered':
+                if incoming_prod_id == "T+2":
+                    # Check if all amount has been received under the current deal
+                    async with self.settings["pool"].acquire() as connection:
+                        q = """
+                            SELECT SUM(PST.amount_received) = PSD.total_deal_amount AS all_paid
+                            FROM eg_client_deals_for_post_sales AS PSD
+                            INNER JOIN eg_client_post_sales_transactions AS PST ON PST.client_deal_id = PSD.ID 
+                            WHERE PSD.ID = $1 AND PST.is_paid
+                            GROUP BY PSD.ID;
+                            """
+                        all_paid = await connection.fetchval(q, deal_id)
+                    if not all_paid:
+                        return self.write_api_response("", False, "All amount has not been received yet. Thus, cannot mark the T+2 product as delivered.")
+
                 # Mark the product as delivered
                 deal_data['sold_products'][incoming_prod_id]['is_delivered'] = True
 
