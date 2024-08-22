@@ -251,7 +251,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
         custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
     if eg_hosttable_prefix == 1894:
         custom_meta_keys = ['father_name', 'class_name']
-    if eg_hosttable_prefix == 558:
+    if eg_hosttable_prefix in [558, 3644]:
         custom_meta_keys = ['school_college_name']
     async with pool.acquire() as connection:
         if report_download_assoc_with_college:
@@ -3625,7 +3625,7 @@ class UserProfileHandler(BaseHandler):
 
                 # user test report download option  
                 user_test_report_download_option = False
-                if self.eg_hosttable_prefix == 558:
+                if self.eg_hosttable_prefix in [558, 3644]:
                     q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
                     db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
                     if db_res_college_admin:
@@ -4577,9 +4577,10 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
             social_login_idToken = self.get_body_argument('idToken')
             user_name = await self.sanitize_input(self.get_body_argument('name'))
             user_email = await self.sanitize_input(self.get_body_argument('email', '')) # user_email can be blank for truecaller
+            user_phone = self.get_body_argument('user_phone', '')
+            country_code = self.get_body_argument('country_code', '')
             # saving email in lower format
             user_email = user_email.lower()
-            user_phone = ""
 
             '''
             Extract FB & GOOGLE client credentials based on request origin device. If the request originates from:
@@ -4761,6 +4762,42 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                             data_verified = True
                     else:
                         return self.write_api_response("", False, "Truecaller user verification error.")
+
+            elif social_login_type == 'truecaller':
+                dropcall_verification = self.get_body_argument('dropcall_verification', None)
+                if dropcall_verification:
+                    client_id = self.get_body_argument('client_id')
+                    # Validate the access token and client ID using the dropcall verification flow
+                    url = "https://sdk-otp-verification-noneu.truecaller.com/v1/otp/client/installation/phoneNumberDetail/%s" % social_login_idToken
+                    headers = {
+                        'clientId': client_id
+                    }
+                    async with aiohttp.ClientSession() as session:
+                        truecaller_response = await session.get(url, headers=headers)
+                        if truecaller_response.status == 200:
+                            data = await truecaller_response.json()
+                            if 'phoneNumber' in data and str(data['phoneNumber']) == country_code + user_phone:
+                                data_verified = True
+                            else:
+                                return self.write_api_response("", False, "Truecaller user verification failed.")
+                        else:
+                            return self.write_api_response("", False, "Truecaller user verification error.")
+                else:
+                    # Validate the access token against the passed phone number
+                    url = "https://oauth-account-noneu.truecaller.com/v1/userinfo"
+                    headers = {
+                        'Authorization': 'Bearer %s' % social_login_idToken
+                    }
+                    async with aiohttp.ClientSession() as session:
+                        truecaller_response = await session.get(url, headers=headers)
+                        if truecaller_response.status == 200:
+                            data = await truecaller_response.json()
+                            if 'phone_number' in data and data['phone_number'] == country_code + user_phone:
+                                data_verified = True
+                            else:
+                                return self.write_api_response("", False, "Truecaller user verification failed.")
+                        else:
+                            return self.write_api_response("", False, "Truecaller user verification error.")
 
             if data_verified:
                 # Data Structure which app expects to know the social login type
@@ -5223,7 +5260,9 @@ class PackageDetailsAjax(BaseHandler):
                             video_course_expiry = await connection.fetchval(q, video_course_validity, vdco_id, self.current_user)
                             video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased and version == '3'.
                         # Allow access to users with an access level of 7 or below.
-                        video_course_purchased = True if self.access_level <= 7 else video_course_purchased
+                        if not video_course_purchased and self.access_level <= 7:
+                            video_course_purchased = True
+                            video_course_validity = None        # Validity is not required for admin users if the course has not been purchased.
 
                 if ebco_id:
                     # Get ebook course details
@@ -7825,8 +7864,21 @@ class PaymentWebhook(BaseHandler):
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
+            razorpay_webhook_secret = os.getenv('RAZORPAY_WEBHOOK_SECRET')
+            # Update razorpay_webhook_secret to clients secret if available
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                razor_pay_credentails = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_custom_razorpay')
+            if razor_pay_credentails:
+                webhook_secret = (escape.json_decode(razor_pay_credentails)).get("razorpay_webhook_secret", None)
+                if webhook_secret:
+                    razorpay_webhook_secret = webhook_secret
             # Need to set RAZORPAY_WEBHOOK_SECRET in server to verify the authenticity
-            razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_WEBHOOK_SECRET'), 'utf-8'), msg, sha256)
+            razorpay_hash = lambda msg: hmac.new(bytes(razorpay_webhook_secret, 'utf-8'), msg, sha256)
             sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_data)
             razorpay_gen_hash= sha.hexdigest()
             razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
@@ -8656,11 +8708,11 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         }
 
         q = '''
-            SELECT gst_exclusive_amount
+            SELECT bda_sales_amount
             FROM eg_client_post_sales_transactions
             WHERE txn_id = $1;
             '''
-        txn_cur_received_gst_exclusive_amount = await connection.fetchval(q, txnid)
+        txn_cur_bda_sales_amount = await connection.fetchval(q, txnid)
 
     # Read the flattened JSON of the products
     post_sales_products_json_flattended_path = 'util/generate/post_sales_products_json_flattended.json'
@@ -8711,7 +8763,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
                     'ProspectId': prospect_id,
                     'Status': 'Won',
                     'ProductSku': '13',
-                    'Revenue': float(txn_cur_received_gst_exclusive_amount),
+                    'Revenue': float(txn_cur_bda_sales_amount),
                     'SalesOwnerEmail': bda_email_id,
                     'mx_Custom_13': product_description,
                     'mx_Custom_9': float(deal_gst_exclusive_amount),

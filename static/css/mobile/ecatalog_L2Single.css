@@ -1317,7 +1317,7 @@ padding: 0 0 0 27px;
   scroll-behavior: smooth;
 }
 .getTs_AbtHeading {
-  margin: 15px 0 3px 0;
+  margin: 0 0 5px 0 !important;
   color: #be4e4c;
   font-size: 30px;
   background-color: #f7f7f7;
@@ -1500,7 +1500,7 @@ padding: 0 0 0 27px;
     padding: 10px 8px 3px 8px;
   }
   .getTs_AbtHeading,.getTs_headingTwo {
-    font-size: 18px;
+    font-size: 14px;
   }
   .getTs_infoPoint {
     padding: 0 0 0 20px;

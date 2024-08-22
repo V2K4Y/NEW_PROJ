@@ -99,7 +99,8 @@ class Homepage(GlobalUser_BaseHandler):
                 'total_sales_dist': total_sales_dist,
                 'recent_sales': recent_sales,
                 'clients_meta': clients_meta,
-                'dynamic_cards': db_result_dynamic_cards
+                'dynamic_cards': db_result_dynamic_cards,
+                'total_clients': len(clients)
             }
             return self.write_api_response(data)
 
@@ -548,13 +549,13 @@ class Clients(GlobalUser_BaseHandler):
                     q = '''
                         SELECT COUNT(coupon.id)
                         FROM eg_%s_coupons AS coupon
-                        WHERE coupon.date_created <= $1 AND coupon.expiry_date > $1 AND
+                        WHERE DATE_TRUNC('%s', coupon.date_created) <= $1 AND DATE_TRUNC('%s', coupon.expiry_date) > $1 AND
                         coupon.id NOT IN (
                             SELECT coupon_id
                             FROM eg_%s_payment_transactions AS payment
-                            WHERE coupon_id IS NOT NULL and payment.date_created <= $1
+                            WHERE coupon_id IS NOT NULL and DATE_TRUNC('%s', payment.date_created) <= $1
                         );
-                        ''' % (client_id, client_id)
+                        ''' % (client_id, date_unit, date_unit, client_id, date_unit)
 
                     for x in res:
                         available_coupon = await connection.fetchval(q, x['truncated_date'])
@@ -2171,6 +2172,9 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
             if not resp_json:
                 return self.write_api_response("", False, "No data found against the Customer ID")
 
+            if not resp_json[0]["EmailAddress"]:
+                return self.write_api_response("", False, "Email Address is missing for the given Customer ID. Please contact Manager to update the same on LeadSquared.")
+
             async with self.settings['pool'].acquire() as connection:
                 # Allowing opening the lead by the owner only
                 q = "SELECT user_email FROM eg_global_users WHERE ID = $1;"
@@ -2386,29 +2390,44 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                             RETURNING ID;
                             '''
                         client_deal_id = await connection.fetchval(q, customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount)
+                    else:
+                        # Get the deal data if the client deal ID is provided
+                        q = '''
+                            SELECT deal_data
+                            FROM eg_client_deals_for_post_sales
+                            WHERE ID = $1;
+                            '''
+                        deal_data = await connection.fetchval(q, int(client_deal_id))
+
+                    # Get the products with GST not applicable
+                    prods_with_gst_not_applicable = {prod_id: prod_details for prod_id, prod_details in post_sales_products_json_flattended.items() if prod_details.get('gst_not_applicable', False)}
+                    deal_data_json = escape.json_decode(deal_data)
+
+                    # Calculate the BDA sales amount
+                    bda_sales_amount = 0
+                    books_sold = any(prod_id in prods_with_gst_not_applicable for prod_id in deal_data_json['sold_products'])
+
+                    if books_sold:
+                        # Books are sold. So, don't cut GST from the total amount
+                        for prod_id, prod_details in deal_data_json['sold_products'].items():
+                            if prod_id in prods_with_gst_not_applicable:
+                                mf_cost = prods_with_gst_not_applicable[prod_id]['min_price'] - prods_with_gst_not_applicable[prod_id]['bda_sale_amount_at_min_price']
+                                bda_sales_amount += prod_details['price'] - mf_cost * prod_details['units']
+                        txn_cur_total_gst = 0
+                        txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve
+                    else:
+                        # Cut GST from the total amount
+                        txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve / 1.18
+                        txn_cur_total_gst = txn_cur_amount_to_recieve - txn_cur_gst_exclusive_amount
+                        bda_sales_amount = txn_cur_gst_exclusive_amount
+
+                    bda_sales_amount = round(bda_sales_amount, 2)
 
                     q = '''
-                        SELECT COALESCE(SUM(total_gst), 0) AS total_gst
-                        FROM eg_client_post_sales_transactions
-                        WHERE client_deal_id = $1;
+                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount, bda_sales_amount)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
                         '''
-                    past_collected_gst = float(await connection.fetchval(q, int(client_deal_id)))
-
-                    q = '''
-                        SELECT total_gst
-                        FROM eg_client_deals_for_post_sales
-                        WHERE ID = $1;
-                        '''
-                    deal_total_gst = float(await connection.fetchval(q, int(client_deal_id)))
-
-                    txn_cur_total_gst            = min(deal_total_gst - past_collected_gst, txn_cur_amount_to_recieve)
-                    txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve - txn_cur_total_gst
-
-                    q = '''
-                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
-                        '''
-                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount)
+                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount, bda_sales_amount)
 
                 q = '''
                     SELECT deal_data, gst_exclusive_amount, total_gst, total_deal_amount
@@ -2862,11 +2881,16 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
         else:
             return self.write_api_response("", False, "Inavlid display_mode")
 
-        # 'metric_type'
+        # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
+        additional_select_q, additional_condition = '', 'AND WCPT.origin_wl_id != %s' % self.settings['whitelabel_priviledge_client_id']
         if metric_type == 'earnings':
-            metric_type = 'edugorilla_earning'
+            additional_select_q = 'SUM(edugorilla_earning)::FLOAT'
+            additional_condition += 'AND WCPT.edugorilla_earning > 0'
         elif metric_type == 'sales':
-            metric_type = 'sale_amount'
+            additional_select_q = 'SUM(sale_amount)::FLOAT'
+            additional_condition += 'AND WCPT.sale_amount > 0'
+        elif metric_type == 'transactions':
+            additional_select_q = 'COUNT(1)'
         else:
             return self.write_api_response("", False, "Inavlid metric_type")
 
@@ -2903,12 +2927,12 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
 
                     # Get data
                     q = '''
-                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, SUM(%s)::FLOAT AS edugorilla_earning
+                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, %s AS edugorilla_earning
                         FROM all_wl_client_payment_transactions AS WCPT
-                        WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.%s > 0
+                        WHERE WCPT.date_created BETWEEN $1 AND $2 %s
                         GROUP BY truncated_date, %s
                         ORDER BY truncated_date;
-                        ''' % (date_unit, group_by_clause, metric_type, metric_type, group_by_clause)
+                        ''' % (date_unit, group_by_clause, additional_select_q, additional_condition, group_by_clause)
                     result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
 
                     # Get clients meta

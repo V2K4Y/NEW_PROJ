@@ -22,8 +22,9 @@ async def main():
     origin_wl_id = None
     razorpay_api_key = None
     razorpay_api_secret = None
+    razorpay_webhook_secret = None
 
-    if origin_wl_id == None or razorpay_api_key == None or razorpay_api_secret == None:
+    if origin_wl_id == None or razorpay_api_key == None or razorpay_api_secret == None or razorpay_webhook_secret == None:
         print("Please provide all required fields!!!!")
         return
     
@@ -42,7 +43,7 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             # Enabling custom Razorpay and disabling Paytm.
-            razorpay_ceredentials = {'razorpay_api_key': razorpay_api_key, 'razorpay_api_secret': razorpay_api_secret}
+            razorpay_ceredentials = {'razorpay_api_key': razorpay_api_key, 'razorpay_api_secret': razorpay_api_secret, 'razorpay_webhook_secret': razorpay_webhook_secret}
             insertion_data = [[origin_wl_id, 'ft_custom_razorpay', escape.json_encode(razorpay_ceredentials)], [origin_wl_id, 'pg_no_paytm', '1']]
             q = '''
                 INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)

@@ -132,11 +132,12 @@ class Mail_Notification:
         # The meta keys "notif_email" & "notif_delivery_agent" are not yet decided in whitelabel_clients_meta.
         # That's why they are obtained by get.
         if current_credentials is not None:
-            meta_data['notif_delivery_agent'] = current_credentials
+            meta_data['notif_delivery_agent'] = current_credentials.get("notif_delivery_agent")
+            meta_data['notif_email'] = current_credentials.get("notif_email")
         self.mail_data['from'] = {'name': meta_data['name_brand'], 'email': meta_data.get('notif_email')}
         self.delivery_agent_info = meta_data.get('notif_delivery_agent')
 
-        # If the "send to email" & "delivery_agent_info" are not defined, fallback to EduGorilla sending details
+        #If 'send to email' and 'delivery_agent_info' are not defined (both required from the same service provider), default to using EduGorilla for sending the details.
         if not (self.mail_data['from']['email'] and self.delivery_agent_info):
             self.mail_data['from']['email'] = getenv('DEFAULT_NOTIFICATION_EMAIL')
             self.delivery_agent_info = getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT')

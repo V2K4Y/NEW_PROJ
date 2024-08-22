@@ -22,6 +22,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 async def endExistingMeeting(oauth_access_token, meeting_id):
+    meeting_ended, meeting_deleted = False, False
     # End the live session of meeting
     req_headers = {
         'Authorization': 'Bearer %s' % oauth_access_token,
@@ -33,7 +34,8 @@ async def endExistingMeeting(oauth_access_token, meeting_id):
     url = "https://api.zoom.us/v2/meetings/%s/status" % meeting_id
     async with aiohttp.ClientSession() as session:
         resp = await session.put(url, headers=req_headers, json=req_body)
-        print('  | endExistingMeeting:', await resp.text())
+        if resp.status == 204:
+            meeting_ended = True 
 
     # Delete the meeting (this is important because someone can start an ended meeting as well, if not deleted)
     req_headers = {
@@ -42,7 +44,12 @@ async def endExistingMeeting(oauth_access_token, meeting_id):
     url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
     async with aiohttp.ClientSession() as session:
         resp = await session.delete(url, headers=req_headers)
-        print('  | deleteExistingMeeting:', await resp.text())
+        if resp.status == 204:
+            meeting_deleted = True
+    if meeting_ended and meeting_deleted:
+        return True
+    else:
+        return False
 
 
 async def main():

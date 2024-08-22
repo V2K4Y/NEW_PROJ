@@ -29,6 +29,7 @@ from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
 import urllib.parse
 from collections import OrderedDict
+from util.auto_update.autoFreeZoomAccountsPool import endExistingMeeting
 # FCM
 from google.oauth2 import service_account
 import google.auth.transport.requests
@@ -154,6 +155,7 @@ class ImportFromDoc(BaseHandler):
  
             response = {
                 "all_imports": all_imports,
+                # Whenever we add a client ID in the below mentioned list for increasing upload_max_file_size of the client, we need to configure the increased limit in nginx as well.
                 "upload_max_file_size": 51200 if self.eg_hosttable_prefix in [3059, 4017] else float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
             }
             return self.write_api_response(response)
@@ -2965,6 +2967,10 @@ class ContentEditTestProperties(BaseHandler):
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
             show_calculator = self.get_body_argument('show_calculator', None) == '1'
             show_custom_instruction = self.get_body_argument('show_custom_instruction', None) == '1'
+            enable_optional_section = self.get_body_argument('enable_optional_sec', None) == '1'
+            min_non_compulsory = self.get_body_argument('min_non_comp', None)
+            max_non_compulsory = self.get_body_argument('max_non_comp', None)
+            enable_optional_section_in_que = self.get_body_argument('optional_que_in_sec', None) == '1'
             all_que_mandatory = self.get_body_argument('all_que_mandatory', None) == '1'
 
             async with self.settings['pool'].acquire() as connection:
@@ -3013,8 +3019,23 @@ class ContentEditTestProperties(BaseHandler):
             qdata['sec_timing'] = enable_sec_timing
             # Update Test duration
             qdata['test_time'] = duration
-            # Update all qno mandatory field
-            qdata['all_que_mandatory'] = all_que_mandatory
+            # Enable Optional Questions In Section
+            qdata['optional_que_in_sec'] = enable_optional_section_in_que
+            
+            # Dictionary with key-value pairs to be updated/removed
+            update_fields = {
+                'optional_sec': enable_optional_section,
+                'mn_non_comp': min_non_compulsory,
+                'mx_non_comp': max_non_compulsory,
+                'all_que_mandatory': all_que_mandatory
+            }
+            # Iterate over the dictionary and update or remove keys in qdata
+            for key, value in update_fields.items():
+                if value:
+                    qdata[key] = value
+                else:
+                    qdata.pop(key, None)
+            
             # Update Show/Hide Calculator
             custom_features['show_calculator'] = show_calculator
             # Update Show/Hide Calculator
@@ -6120,7 +6141,7 @@ class ClassroomAssistSchedules(BaseHandler):
             optional_inner_join_for_college_name = ""
             optional_column_college_name = ""
             optional_q = []
-            if self.eg_hosttable_prefix == 558:
+            if self.eg_hosttable_prefix in [558, 3644]:
                 optional_column_college_name = ", EUM.meta_value AS college_name"
                 optional_inner_join_for_college_name = "INNER JOIN eg_%s_usermeta AS EUM ON EUM.user_id = EU.id" % self.eg_hosttable_prefix
                
@@ -6171,7 +6192,7 @@ class ClassroomAssistSchedules(BaseHandler):
                 }
                 data['users'][dt['user_id']] = [ dt['user_name'], dt['marks_scored'], dt['time_taken'], dt['date_submitted'], dt['report_insight'] , dt['user_email']]
 
-                if self.eg_hosttable_prefix == 558:
+                if self.eg_hosttable_prefix in [558, 3644]:
                     data['users'][dt['user_id']].append(dt['college_name'])
                    
             return self.write_api_response(data)
@@ -7064,7 +7085,10 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail)
                 return self.write_api_response(1)
             # Passing on current form data as current_credentials
-            current_credentials = self.get_body_argument('notif_delivery_agent')
+            current_credentials = {
+                "notif_delivery_agent" : self.get_body_argument('notif_delivery_agent'),
+                "notif_email" : self.get_body_argument('notif_email')
+            }
             status = await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail, current_credentials)
             return self.write_api_response(status)
 
@@ -7240,8 +7264,10 @@ class HomePage(BaseHandler):
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4);" % self.eg_hosttable_prefix
-                exam_count = await connection.fetchval(q)
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'total_tests' AND origin_wl_id = $1;"
+                total_tests = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if total_tests:
+                    exam_count = sum(escape.json_decode(total_tests).values())
                 q = "SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
                 q = '''
@@ -11876,7 +11902,6 @@ class LiveClasses(BaseHandler):
                     'schedule_id': Integer,                         # We are considering to add this for cases when originally it was "None" and a new schedule got created in this function
                     'meeting_id': String,
                     'password': String,
-                    'host_email': String,
                     'start_url': String,
                     'recording_enabled': True / None,
                     'lecture_name': String,
@@ -11916,7 +11941,7 @@ class LiveClasses(BaseHandler):
                         else:
                             is_clients_multi_res_enabled_or_ios_app = True
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret, ZAP.is_account_paid
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
@@ -11934,7 +11959,6 @@ class LiveClasses(BaseHandler):
                             'course_id': course_id,
                             'meeting_id': db_result_zoom_assigned_schedule_details['zoom_meeting_id'],
                             'password': db_result_zoom_assigned_schedule_details['zoom_meeting_password'],
-                            'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
                             'start_url': db_result_zoom_assigned_schedule_details['zoom_meeting_start_url'],
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
@@ -12158,7 +12182,6 @@ class LiveClasses(BaseHandler):
                 'schedule_id': schedule_id,
                 'meeting_id': str(resp_json['id']),
                 'password': resp_json['password'],
-                'host_email': resp_json['host_email'],
                 'start_url': resp_json['start_url'],
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
@@ -12180,7 +12203,7 @@ class LiveClasses(BaseHandler):
                         SET zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3, zoom_meeting_host_email = $4, zoom_meeting_start_url = $5
                         WHERE ID = $6;
                         '''
-                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], meeting_details['start_url'], schedule_id)
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['zoom_account_email'], meeting_details['start_url'], schedule_id)
                 
                 ''' 
                 Below code block used to notify team members when pool usage is high and availablity of Paid Zoom Account pool is low.
@@ -13043,36 +13066,6 @@ class LiveClasses(BaseHandler):
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
-            async def freeZoomAccount(oauth_access_token, meeting_id):
-                meeting_ended, meeting_deleted = False, False
-                # End the live session of meeting
-                req_headers = {
-                    'Authorization': 'Bearer %s' % oauth_access_token,
-                    'Content-Type': 'application/json',
-                }
-                req_body = {
-                    "action": "end"
-                }
-                url = "https://api.zoom.us/v2/meetings/%s/status" % meeting_id
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.put(url, headers=req_headers, json=req_body)
-                    if resp.status == 204:
-                        meeting_ended = True
-
-                # Delete the meeting (this is important because someone can start an ended meeting as well, if not deleted)
-                req_headers = {
-                    'Authorization': 'Bearer %s' % oauth_access_token,
-                }
-                url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.delete(url, headers=req_headers)
-                    if resp.status == 204:
-                        meeting_deleted = True
-                if meeting_ended and meeting_deleted:
-                    return True
-                else:
-                    return False
-
             live_class_schedule_id = self.get_argument('live_class_schedule_id')
             async with self.settings['pool'].acquire() as connection:
                 # Get necessary meeting details to properly end the meeting and free the pool
@@ -13086,16 +13079,8 @@ class LiveClasses(BaseHandler):
 
                 async with connection.transaction():
                     if db_result_current_meeting_details:
-                        # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user
-                        q = '''
-                            UPDATE eg_zoom_scheduled_live_classes
-                            SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL
-                            WHERE ID = $1;
-                            '''
-                        await connection.execute(q, int(live_class_schedule_id))
-                        
                         # Call function to end and delete meeting on Zoom's end and free the associated zoom account
-                        is_zoom_accout_freed = await freeZoomAccount(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
+                        is_zoom_accout_freed = await endExistingMeeting(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
                         if is_zoom_accout_freed:
                             # Update eg_zoom_accounts_pool to reflect that meeting isn't active
                             q = '''
@@ -13104,6 +13089,13 @@ class LiveClasses(BaseHandler):
                                 WHERE ID = $1;
                                 '''
                             await connection.execute(q, db_result_current_meeting_details['zoom_account_id'])
+                            # Update 'host_explicitly_ended_meeting' to TRUE and zoom_account_id to NULL when meeting is ended by the user
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL
+                                WHERE ID = $1;
+                                '''
+                            await connection.execute(q, int(live_class_schedule_id))
 
                     # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
                     q = '''

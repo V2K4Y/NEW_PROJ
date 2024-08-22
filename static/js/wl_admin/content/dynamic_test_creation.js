@@ -397,7 +397,7 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                             <td class="text-center">
                                 <input class="question_checkbox" name="${l5_id}_${sec_id}_${question_id}" type="checkbox" onclick="rowClickHighlightCheckbox(this)" ${checked}>
                             </td>
-                            <td>${q_string}</td>
+                            <td class="display_inline"><span class="font-weight-bold">Q ${idx+1}.</span> <span class="d-inline">${q_string}</span></td>
                             <td class="text-center">
                                 <span class="badge badge-${difficulty_level_bg_color[random_val]}">
                                     ${difficulty_level[random_val]}
