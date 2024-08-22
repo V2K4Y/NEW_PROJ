@@ -7263,8 +7263,10 @@ class HomePage(BaseHandler):
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4);" % self.eg_hosttable_prefix
-                exam_count = await connection.fetchval(q)
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'total_tests' AND origin_wl_id = $1;"
+                total_tests = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if total_tests:
+                    exam_count = sum(escape.json_decode(total_tests).values())
                 q = "SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
                 q = '''
