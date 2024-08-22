@@ -11902,7 +11902,6 @@ class LiveClasses(BaseHandler):
                     'schedule_id': Integer,                         # We are considering to add this for cases when originally it was "None" and a new schedule got created in this function
                     'meeting_id': String,
                     'password': String,
-                    'host_email': String,
                     'start_url': String,
                     'recording_enabled': True / None,
                     'lecture_name': String,
@@ -11942,7 +11941,7 @@ class LiveClasses(BaseHandler):
                         else:
                             is_clients_multi_res_enabled_or_ios_app = True
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret, ZAP.is_account_paid
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
@@ -11960,7 +11959,6 @@ class LiveClasses(BaseHandler):
                             'course_id': course_id,
                             'meeting_id': db_result_zoom_assigned_schedule_details['zoom_meeting_id'],
                             'password': db_result_zoom_assigned_schedule_details['zoom_meeting_password'],
-                            'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
                             'start_url': db_result_zoom_assigned_schedule_details['zoom_meeting_start_url'],
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
@@ -12184,7 +12182,6 @@ class LiveClasses(BaseHandler):
                 'schedule_id': schedule_id,
                 'meeting_id': str(resp_json['id']),
                 'password': resp_json['password'],
-                'host_email': resp_json['host_email'],
                 'start_url': resp_json['start_url'],
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
@@ -12206,7 +12203,7 @@ class LiveClasses(BaseHandler):
                         SET zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3, zoom_meeting_host_email = $4, zoom_meeting_start_url = $5
                         WHERE ID = $6;
                         '''
-                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], meeting_details['start_url'], schedule_id)
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['zoom_account_email'], meeting_details['start_url'], schedule_id)
                 
                 ''' 
                 Below code block used to notify team members when pool usage is high and availablity of Paid Zoom Account pool is low.
