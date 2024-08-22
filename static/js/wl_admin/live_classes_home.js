@@ -21,11 +21,15 @@ $('body').on('website_feature_loaded', function() {
 });
 
 function init() {
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         let lang_map = {};
         LANGUAGE_JSON = json_data;
         for(let key in json_data) {
-            lang_map[key] = json_data[key]['fullname'];
+            if (!INTERNATIONAL_CURRENCY || (INTERNATIONAL_CURRENCY & checkInternationalLanguages(json_data[key]['lang_code']))) {
+                lang_map[key] = json_data[key]['fullname'];
+            }
         }
         resetExistingCoursesFilters();
         appendLiveClassScheduleHTML();
@@ -37,8 +41,6 @@ function init() {
         // We explicitly need to make the modal width 80% for WebView
         $("#modal_existing_classes_in_selected_course .modal-lg").css("max-width", "80%");
     }
-    CURRENCY_SYMBOL = getCurrencySymbol();
-    INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
     $('.currency_box').text(CURRENCY_SYMBOL);
 
     // Initialize the carousel
