@@ -1301,7 +1301,7 @@ function initializeGJEditor() {
                     });
                     // After closing modal scripts of all elements are coming so adding condtion "$('#course_card_idd').data().model_name === model_name" to take only those script which is to be updated.
                     if (courses_data_ids.length > 0 && $('#course_card_idd').data().model_name === model_name) {
-                        let script_tag_old = model.getEl().querySelectorAll("script")[0];
+                        let script_tag_old = model.getEl().querySelector(".courses_script");
                         let script_tag_new = document.createElement("script");
                         courses_data_ids = JSON.stringify(courses_data_ids)
                         let form_data_string = `form_data.append('${course_key[model_name]}', JSON.stringify(${courses_data_ids}));`;
