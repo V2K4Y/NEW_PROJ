@@ -210,6 +210,12 @@ function getLocalStorageKeyExpireStatus(key) {
     return true;
 }
 
+function checkInternationalLanguages(lang_code) {
+    // international_lang store list of international languages
+    let international_lang = ["ENG", "URD", "ES", "AR", "HIN"];
+    return international_lang.includes(lang_code);
+}
+
 /* ---------------------------------------------------------------------------------------------- */
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.
