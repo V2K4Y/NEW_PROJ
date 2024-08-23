@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertMinutes, isIosMwebOpened } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -451,7 +451,7 @@ class VideoListCard extends Component {
                                 <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{this.props.data[1]}</span>
                             </div>
                             <div className="row">
-                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.75em', color: '#995229', marginTop: '-2%' }}>{convertMinutes(this.props.data[2])}</span>
+                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.75em', color: '#995229', marginTop: '-2%' }}>{convertTimeIntoHrsMinsOrSecs(this.props.data[2], true)}</span>
                             </div>
                             {(this.props.data[4] || this.props.video_course_api_response.video_course_details[7])
                                 ? <div>
