@@ -86,6 +86,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
     let total_requested_not_paid_amount = 0;
     let html = '';
     for (let i = 0; i < payment_history_data_list.length; i++) {
+        // Iterating for each deal
         let deal_details = payment_history_data_list[i];
         const deal_id = deal_details[0];
         let total_amount_received_in_deal = 0;
@@ -94,7 +95,9 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
         let payment_history = deal_details[3]
         total_dealed_amount += deal_details[1];
         let is_all_txn_paid = true;
+        const is_deal_delivered = Object.values(JSON.parse(deal_details[2]).sold_products).every(value => value.is_delivered);
         for (let j = 0; j < payment_history.length; j++) {
+            // Iterating for each transaction in the deal
             let payment_history_details = payment_history[j];
             let is_paid_text = 'Not Paid';
             let payment_received_date_html = '';
@@ -150,6 +153,12 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                                         <i class="fa fa-info-circle ml-2 hide_for_support" title="Click to see Deal Description" data-deal_details="${btoa(deal_details[2])}" onclick="ShowSelectedProductListInDeal(this);" style="cursor: pointer;"></i>
                                     </td>
                                     <td colspan="4" class="align-middle border-0 text-right" style="font-size:medium;">
+                                        ${IS_SUPPORT_TEAM_USER
+                                            ? is_deal_delivered
+                                                ? `<span class="badge badge-success mr-3">Delivered</span>`
+                                                : `<span class="badge badge-danger mr-3">Not Delivered</span>`
+                                            : ''
+                                        }
                                         ${due_date_html}
                                     </td>
                                 </tr>
