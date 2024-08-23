@@ -9,11 +9,20 @@ function init() {
     getClientsDetails();
 }
 
-function getClientsDetails() {
-    $.get('/global_user/post_sales_automation_support', {
-        'action': 'get_all_clients',
-        'brand_name': $('input[name="brand_name"]').val().trim()
-    }).done(function (resp) {
+function getClientsDetails(product_category = null) {
+    let data = {
+        'action': 'get_all_clients'
+    };
+    
+    let brand_name = $('input[name="brand_name"]').val().trim();
+    if (brand_name) {
+        data['brand_name'] = brand_name;
+    }
+    if (product_category) {
+        data['product_category'] = product_category;
+    }
+
+    $.get('/global_user/post_sales_automation_support', data).done(function (resp) {
         if (!resp.status) {
             generateAlert(false, 'Unable to fetch clients data.');
             return;
@@ -107,11 +116,13 @@ function getTimeDifference(date) {
 // ############################################## Filter Functions ##############################################
 
 function applyFilters() {
-    getClientsDetails();
+    const category = $('select[name="product_category"]').val();
+    getClientsDetails(category);
 }
 
 function resetFilters() {
     $('input[name="brand_name"]').val('');
+    $('select[name="product_category"]').val('').trigger('change');
     getClientsDetails();
 }
 
