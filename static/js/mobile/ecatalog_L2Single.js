@@ -492,6 +492,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$scope.bundlePackName = "";
 				if(data.result.data.new_multi_type_bundle != null) {
 					let rawMultiTypeBundlePackage = data.result.data.new_multi_type_bundle;
+					if ($scope.cookie_for_iPhone) {
+						// Overwrite the lengths of ebook, video course, and live class to 0 to hide these features purchase option from tests screen in case of iOS app and mWeb 
+						rawMultiTypeBundlePackage.ebook_course.length = 0;
+						rawMultiTypeBundlePackage.video_course.length = 0;
+						rawMultiTypeBundlePackage.live_class_course.length = 0;
+					}
 
 					// Deep cloning of rawPackages array
 					let clone_raw_package = JSON.parse(JSON.stringify(rawPackages));

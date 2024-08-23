@@ -95,6 +95,10 @@
 			return keyValue ? keyValue[2].replace(/"/g, '') : null;
 		}
 		$scope.cookie_for_iPhone = getCookie("pextn");
+		// If value is 2 then that means it's opened in iOS mWeb, so set the value to false so that UI will be same as mWeb
+		if ($scope.cookie_for_iPhone === '2') {
+			$scope.cookie_for_iPhone = false;
+		}
 		$('body').on('language_set', function() {
             getVernacularTextContent(getLanguageCode());
         });
@@ -125,7 +129,7 @@
 					gtagFired = true;
 				}
 			},1000);
-			if (!$scope.loggedin && $scope.cookie_for_iPhone !== null) {
+			if (!$scope.loggedin && $scope.cookie_for_iPhone === 1) {
 				// If user is not logged in, then it will redirect the user to the login page and once login then will open the cart page.
 				let url = `${window.location.origin}/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 				window.location.href = url;

@@ -92,28 +92,42 @@ export default class LiveClassPurchasedCourseScreen extends Component {
 
     render() {
         return (
-            <div>
+            <div className='h-100 d-flex flex-column'>
                 <div className={`row  ${styles.live_class_header_tab}`}>
                     <div className={`col text-center ${this.state.active_tab === 0 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(true)}>Upcoming Classes</div>
                     <div className={`col text-center ${this.state.active_tab === 1 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false)}>Past Classes</div>
                 </div>
                 <div>
                     <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
-                        {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data) => {
-                            return <LiveClassScheduleData live_class_data={data} key={data[0]} getZoomSDKCredentials={this.props.getZoomSDKCredentials} />
-                        })}
+                        <div className='row'>
+                            {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data, index) => {
+                                return (
+                                    <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                        <LiveClassScheduleData live_class_data={data} getZoomSDKCredentials={this.props.getZoomSDKCredentials} />
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>
                     <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
-                        {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data) => {
-                            return <LiveClassScheduleData live_class_data={data} key={data[0]} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_ids={this.props.downloaded_videos_ids} course_data={this.props.course_data} />
-                        })}
+                        <div className='row'>
+                            {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data, index) => {
+                                return (
+                                    <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                        <LiveClassScheduleData live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_ids={this.props.downloaded_videos_ids} course_data={this.props.course_data} />
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>
                 </div>
                 {(this.state.active_live_class_data.length === 0 && this.state.active_tab === 0) || (this.state.inactive_live_class_data.length === 0 && this.state.active_tab === 1)
-                    ? <div className={styles.live_class_not_available}>
-                        <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
-                        <div className={styles.live_class_not_available_msg}>
-                            {this.state.active_tab === 0 ? 'No Upcoming Classes!' : 'No Past Classes!'}
+                    ? <div className={`d-flex justify-content-center align-items-center h-100 ${styles.live_class_not_available}`}>
+                        <div>
+                            <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
+                            <div className={styles.live_class_not_available_msg}>
+                                {this.state.active_tab === 0 ? 'No Upcoming Classes!' : 'No Past Classes!'}
+                            </div>
                         </div>
                     </div>
                     : null

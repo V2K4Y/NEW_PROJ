@@ -4,11 +4,11 @@
 .image_container{
     border: 2px solid rgb(206, 204, 204);
     border-radius: 10px;
-    padding: 5% 15%;
+    padding: 0.5em 1.5em;
 }
 
 .image{
-    width: 60%;
+    width: 100%;
 }
 
 .text{
@@ -18,8 +18,14 @@
 }
 
 .daily_news_current_affairs_container{
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);  
-    padding: 5% 1%;
-    margin-bottom: 5%;
+    padding: 0.8em 0.2em;
 }
 
+.dn_ca_heading {
+    font-family: poppins;
+    font-weight: 600;
+    font-size: 1em;
+    margin-top: 0.9em;
+    text-align: left;
+    color: #B40000;
+}

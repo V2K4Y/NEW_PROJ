@@ -1,9 +1,11 @@
+/* This script file is also used in iOS mWeb. So, please take sign off from the iOS team in case of any changes in this file */
+
 let PDF_PATH = null;
 let PDF_DOC = null;
 let PAGE_NUMBER = 1;
 let scale = 0.92;
 
-function pdfViewer (ebook_temp_link) {
+function pdfViewer (ebook_temp_link, is_ios_mWeb = false) {
     let html = `
         <div id="pdf-viewer" style="display: flex; flex-direction: column; align-items: center; background-color: rgb(46, 44, 44); overflow: auto; height: 90vh;">
             <div id="pdf-tool-bar" style="display: flex; flex-direction: row; justify-content: center; padding: 12px; position: fixed; background-color: rgb(46, 44, 44); top: 0px; left:0px; width: 100%; border-radius: 4px 35px 0px 0px;">
@@ -36,19 +38,38 @@ function pdfViewer (ebook_temp_link) {
     // Initialize the PDF.js viewer
     pdfjsLib.getDocument({ url: PDF_PATH }).promise.then((pdf) => {
         PDF_DOC = pdf;
-        renderPage();
+        renderPage(is_ios_mWeb);
     });
 }
 
-function renderPage() {
+function renderPage(is_ios_mWeb = false) {
     PDF_DOC.getPage(PAGE_NUMBER).then((page) => {
         const canvas = document.getElementById('pdf-canvas');
         const context = canvas.getContext('2d');
-        const viewport = page.getViewport({ scale });
+        let viewport = page.getViewport({ scale });
+        // Calculate the scale based on container's width and height in case of mWeb for initial rendering of page.
+        if (is_ios_mWeb) {
+            const container = document.getElementById('pdf-viewer');
+            const widthScale = container.offsetWidth / viewport.width;
+            const heightScale = container.offsetHeight / viewport.height;
+            // Use the smaller scale to fit the PDF within the container
+            scale = Math.min(widthScale, heightScale);
+            // Get the scaled viewport
+            viewport = page.getViewport({ scale });
+        }
 
-        // Set canvas size
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        // Set the canvas dimensions to match the viewport size multiplied by the device pixel ratio
+        // This ensures high resolution rendering, preventing blurriness
+        canvas.width = viewport.width * window.devicePixelRatio;
+        canvas.height = viewport.height * window.devicePixelRatio;
+
+        // Set the CSS width and height to match the viewport dimensions for display on the screen
+        // This determines the size of the canvas as it appears on the webpage
+        canvas.style.width = `${viewport.width}px`;
+        canvas.style.height = `${viewport.height}px`;
+
+        // Scale the context to handle high DPI screens
+        context.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
 
         // Render the page content on the canvas
         page.render({ canvasContext: context, viewport: viewport }).promise.then(() => {
@@ -60,8 +81,7 @@ function renderPage() {
     // Update page number input field and total page count
     document.getElementById('page-num').value = document.getElementById('current-page').textContent = PAGE_NUMBER;
     document.getElementById('page-count').textContent = document.getElementById('page-num').max = PDF_DOC.numPages;
-  }
-
+}
 
 function prevPage() {
     if (PAGE_NUMBER > 1) {

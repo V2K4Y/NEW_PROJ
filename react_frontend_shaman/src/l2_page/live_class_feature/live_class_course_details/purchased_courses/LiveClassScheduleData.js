@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { Card } from 'react-bootstrap';
-import { convertMinutes, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
+import { convertMinutes, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai"
@@ -96,7 +96,7 @@ export default class LiveClassScheduleData extends Component {
                                                 <AiOutlineClockCircle style={{ color: '#9f1d1d' }} /><span style={{ margin: '0px 2px', fontSize: '0.84rem' }}>{new Date(this.props.live_class_data[5]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span>
                                                 <AiOutlineHourglass style={{ color: '#9f1d1d', marginLeft: '3px' }} /><span style={{ marginLeft: '-3px', fontSize: '0.84rem' }}> {this.props.live_class_data[6]} mins</span>
                                                 {this.is_live_class_started
-                                                    ? <span style={{ fontSize: '0.84rem', textAlign: 'end', marginTop: '5px', display: 'block' }}>Join Class<img style={{ width: '10%', marginLeft: '5px' }} src={live_class_started} alt='live_class_started'></img></span>
+                                                    ? <span style={{ fontSize: '0.84rem', textAlign: 'center', marginTop: '5px', display: 'block' }}>Join Class<img style={{ width: '10%', marginLeft: '5px' }} src={live_class_started} alt='live_class_started'></img></span>
                                                     : null
                                                 }
                                             </span>
@@ -118,10 +118,10 @@ export default class LiveClassScheduleData extends Component {
                                         {/* Play/Download icon block */}
                                         {this.props.live_class_data[7]
                                             ? <div>
-                                                <img src={images['play_recorded_video.svg']} alt='play_video' style={{ marginRight: '12px' }} onClick={() => this.playOrDownloadRecordedVideo()} />
-                                                {isAppUpdatedToLatestVersion(5.7)
+                                                <img src={images['play_recorded_video.svg']} alt='play_video' onClick={() => this.playOrDownloadRecordedVideo()} />
+                                                {isAppUpdatedToLatestVersion(5.7) && !isIosMwebOpened()
                                                     ? this.state.live_class_download_completed || this.props.downloaded_videos_ids.includes(`${this.props.live_class_data[0]}`)
-                                                        ? <img src={images['download_completed.svg']} alt='download_live_class' />
+                                                        ? <img src={images['download_completed.svg']} alt='download_live_class' style={{ marginLeft: '12px' }}/>
                                                         : <img src={images['download.svg']} alt='download_live_class' onClick={() => this.playOrDownloadRecordedVideo(true)} />
                                                     : null
                                                 }

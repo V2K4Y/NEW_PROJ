@@ -152,6 +152,8 @@ export default class LiveClassCourseDetails extends Component {
     buyCourseSuccessCallback = () => {
         // We are doing the check, because when control comes to this page from a purchased course, then in that case this prop is not defined.
         if (this.props.refreshCoursesScreen) {
+            // Hide the course details screen to prevent the modal from appearing after purchase
+            this.props.hideCourseDetailsScreen();
             this.props.refreshCoursesScreen();
         }
     }
@@ -342,13 +344,13 @@ export default class LiveClassCourseDetails extends Component {
                             : null
                         }
                         <div className='row' style={{ width: '100%', margin: '0px', alignItems: 'center' }}>
-                            <div className='col-1' style={{ paddingLeft: '0.5rem' }}>
+                            <div className={`col-1 ps-0 pe-0 d-flex back_arrow ${styles.back_arrow}`}>
                                 <MdArrowBackIosNew onClick={() => { this.props.hideCourseDetailsScreen() }} />
                             </div>
-                            <div className={`col-2 ${styles.live_class_course_img_container}`}>
+                            <div className={`col-2 col-md-1 col-sm-1 ${styles.live_class_course_img_container}`}>
                                 <CardImages image_src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} />
                             </div>
-                            <div className='col-9' style={{ lineHeight: '1.2' }}>
+                            <div className='col-9 col-md-10 col-sm-10' style={{ lineHeight: '1.2' }}>
                                 <div className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.state.live_class_selected_course_data[1]}</div>
                                 {this.state.live_class_selected_course_data.length !== 0
                                     ? <span className={styles.langauge_batch_info}><b>Language:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>Batch:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} to {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>

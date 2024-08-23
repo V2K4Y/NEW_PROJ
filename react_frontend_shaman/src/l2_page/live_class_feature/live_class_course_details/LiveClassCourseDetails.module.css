@@ -66,3 +66,10 @@
     padding: 0 !important;
     background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
 }
+
+.back_arrow div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: auto;
+
+}

@@ -1221,6 +1221,7 @@ padding: 0 0 0 27px;
 .button_alignment_mult_lines {
   display: flex;
   align-items: center;
+  justify-content: end;
 }
 .tst_exam_topic_name_lft {
   width: 79%;
@@ -1274,7 +1275,9 @@ padding: 0 0 0 27px;
 }
 .exam_course_test_paper_start {
   width: 29%;
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: right;
 }
 .exam_course_test_paper_start a {
@@ -1286,6 +1289,7 @@ padding: 0 0 0 27px;
   text-decoration: none;
   border: 1px solid #a7f0b8;
   cursor: pointer;
+  font-size: 12px;
 }
 .test_paper_unlock a {
   background: #efebea;
@@ -1512,17 +1516,17 @@ padding: 0 0 0 27px;
     width: 32%;
   }
   .exam_course_test_paper_name h3 {
-    font-size: 18px;
+    font-size: 14px;
   }
   .exam_course_test_paper {
-    padding: 8px 10px 7px 5px !important;
+    padding: 8px 10px 7px 10px !important;
     /* display: none; */
   }
   .exam_course_test_paper_name p, .tst_exam_topic_name_lft p {
-    font-size: 14px;
+    font-size: 12px;
   }
   .exam_course_test_paper_start a {
-    padding: 8px 5px;
+    padding: 5px;
     font-family: 'Poppins-Medium';
     font-weight: normal;
   }
@@ -1582,7 +1586,7 @@ padding: 0 0 0 27px;
     line-height: 23px;
   }
   .tst_exam_topic_name_lft h3 {
-    font-size: 19px;
+    font-size: 16px;
   }
   .tst_exam_topic_name_lft {
     width: 74%;

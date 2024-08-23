@@ -1,18 +1,19 @@
 .artciles_name{
     font-family: poppins;
     font-weight: 600;
-    font-size: 0.8em;
+    font-size: 0.9em;
     text-align: left;
 }
 
 .get_articles_detail_button{
-    border: solid 1px rgb(182, 25, 25);
-    border-radius: 15px;
-    background-color: rgb(255, 254, 254);
-    padding: 2% 10%;
     font-size: 0.7em;
-    color: rgb(182, 25, 25);
-    text-decoration: none!important;
+    padding: 6px 15px;
+    background: #B40000;
+    color: #fff;
+    font-family: poppins;
+    border-radius: 4.8px;
+    border: 1px #B40000 solid;
+    font-weight: 500;
 }
 
 .get_articles_detail_button:hover{
@@ -25,24 +26,18 @@
 
 .artciles_section_container{
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
-    padding: 5% 3%;
+    padding: 0.8em 0.6em;
+    border-radius: 6px;
 }
 
 .articles_heading{
     font-family: poppins;
     font-weight: 600;
     font-size: 1em;
-    margin-bottom: 1%;
-    margin-top: 4%;
+    margin-bottom: 0.7em;
+    margin-top: 0.88em;
     text-align: left;
-}
-
-.articles_sub_content{
-    font-family: poppins;
-    font-weight: 400;
-    font-size: 0.7em;
-    margin-bottom: 4%;
-    text-align: left;
+    color: #B40000;
 }
 
 .articles_back_arrow{

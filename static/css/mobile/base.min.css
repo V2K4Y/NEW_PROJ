@@ -1906,9 +1906,6 @@ ul.eg_mobile_menu {
 	left: 0;
 	right: 0
 }
-::-webkit-scrollbar {
-	display: none
-}
 .forums_anchor>.eg-forums-icon {
 	display: inline-block;
 	background: url(../images/mobile-forums.png) no-repeat;
@@ -2004,7 +2001,6 @@ body.eg_mobile_menu_expanded {
 	position: absolute;
 	right: 0;
 	top: 50%;
-	transform: translateY(-50%);
 	font-weight: 400;
 	color: #fff
 }
@@ -3883,12 +3879,14 @@ a.MobTs_Promo_code {
 	width:32%
 }
 .tsN_rgt_List {
-	width:66%;
+	width:100%;
 	display:none
 }
 .tsN_IconNav {
 	text-align:right;
-	list-style:none
+	list-style:none;
+	display: flex;
+	justify-content: space-between;
 }
 .tsN_IconNav span {
 	display:inline-block;
@@ -3952,11 +3950,11 @@ a.MobTs_Promo_code {
 	position:fixed;
 	z-index:99;
 	top:0;
-	right:0;
+	left:0;
 	overflow-x:hidden;
 	transition:.5s;
 	padding-top:36px;
-	overflow-y:auto;
+	overflow-y:hidden;
 	background-repeat:no-repeat;
 	background-size:cover;
 	font-family:'Poppins-Regular';
@@ -4001,7 +3999,8 @@ a.MobTs_Promo_code {
 }
 .tsN_Slide_Menu {
 	padding:0;
-	list-style:none
+	list-style:none;
+	height: 100%;
 }
 .tsN_Slide_Menu li {
 	display:block;
@@ -4009,38 +4008,51 @@ a.MobTs_Promo_code {
 	padding:0;
 	margin:0;
 	width:100%;
-	border-bottom:1px solid #62668b
 }
 .tsN_Slide_Menu li a {
 	outline:0
 }
-.tsN_Slide_Menu li>a,
+.tsN_Slide_Menu li>a {
+	font-size:14px
+}
 .tsN_user_links a {
 	font-size:17px
 }
 .tsN_Slide_Menu li>a {
-	padding:14px;
-	display:block;
+	padding:5px 6px 3px 12px;
+	display:flex;
+	align-items: center;
 	text-decoration:none;
 	background:#3e4369
+}
+.tsN_Slide_Menu li>a>div {
+	color: #ffff;
+	font-size: 19.5px;
+	padding: 8px;
+	font-weight: bolder !important;
+}
+.tsN_Slide_Menu li>a>span {
+	color: #ffffffd1;
+	font-size: 13.5px;
+	font-weight: normal !important;
+	margin-top: -5px;
 }
 .tsN_Slide_Menu li>.eg_user_section {
 	position:relative;
 	cursor:default;
-	padding:30px 6px 25px 6px;
-	background:url(../../images/mobile_header/side-menutop-bg.png) no-repeat;
-	background-size:100% 100%
+	padding:30px 15px 25px 15px;
+	background-size:100% 100%;
+	display: flex;
+	align-items: center;
 }
 .tsN_Slide_Menu li .eg_user_section>img {
 	border-radius:50%;
 	display:block;
 	width:60px;
 	height:60px;
-	margin:0 auto 10px
 }
 .tsN_Slide_Menu li .eg_user_info_wrapper {
 	width:100%;
-	text-align:center;
 	position:relative;
 	top:unset
 }
@@ -4049,7 +4061,7 @@ a.MobTs_Promo_code {
 	color:#ebf0ff
 }
 .tsN_username {
-	font-size:22px;
+	font-size:17px;
 	margin:13px 0 9px 0;
 	display:block
 }

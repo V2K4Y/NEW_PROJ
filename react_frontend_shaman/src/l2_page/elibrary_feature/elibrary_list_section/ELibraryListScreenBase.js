@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -23,7 +23,7 @@ export default class ELibraryListScreenBase extends Component {
             loader_text: null
         };
         this.ref_cart_page = createRef();
-        if (isAppUpdatedToLatestVersion(5.0)) {
+        if (isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened()) {
             // Only get executed when app is updated.
             this.state.api_call_data_loading = true;
             this.state.downloaded_ebooks_ids = null;
@@ -81,21 +81,25 @@ export default class ELibraryListScreenBase extends Component {
                         <div style={banner_styles}>
                             <CardImages image_src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} />
                         </div>
-                        <div style={{ margin: '3.5% 3%' }}>
-                            {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data) => {
-                                return (
-                                   <ELibraryCard
-                                        key={data[0]}
-                                        course_api_response={this.props.elibrary_course_api_response}
-                                        data={data}
-                                        updateLoaderState={this.updateLoaderState}
-                                        updateLoaderText={this.updateLoaderText}
-                                        errorStateHandler={this.errorStateHandler}
-                                        openCartPage={this.openCartPage}
-                                        downloaded_ebooks_ids={this.state.downloaded_ebooks_ids}
-                                   />
-                                )
-                            })}
+                        <div style={{ margin: '0.83em 0.7em' }}>
+                            <div className='row'>
+                                {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data, index) => {
+                                    return (
+                                        <div className={`col-12 col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                            <ELibraryCard
+                                                    course_api_response={this.props.elibrary_course_api_response}
+                                                    data={data}
+                                                    updateLoaderState={this.updateLoaderState}
+                                                    updateLoaderText={this.updateLoaderText}
+                                                    errorStateHandler={this.errorStateHandler}
+                                                    openCartPage={this.openCartPage}
+                                                    downloaded_ebooks_ids={this.state.downloaded_ebooks_ids}
+                                                    allow_e_books_download={this.props.allow_e_books_download}
+                                            />
+                                        </div>
+                                    )
+                                })}
+                            </div>
                         </div>
                     </div>
                     : null
@@ -231,13 +235,6 @@ export class ELibraryCard extends Component {
         // Open the e-book pdf.
         this.props.updateLoaderState(true);
         await this.getEbookData(dropbox_ebook_file_id, (ebook_data) => {
-            // Sending msg to Swift to open pdf
-            let msg_wv = {
-                'wv_action': 'open_ebook_pdf',
-                'wv_data': is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-
             // Add a global function which Swift can call when passing control to React
             window.eBookViewClose = (valid_pdf) => {
                 if (!valid_pdf) {
@@ -246,6 +243,13 @@ export class ELibraryCard extends Component {
                 }
                 this.props.updateLoaderState(false);
             };
+
+            // Sending msg to Swift to open pdf
+            let msg_wv = {
+                'wv_action': 'open_ebook_pdf',
+                'wv_data': is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         }, false, is_video_pdf);
     }
 
@@ -273,7 +277,7 @@ export class ELibraryCard extends Component {
                                 <img className='m-auto' style={{ width: '35px' }} loading='lazy' src={pdf} alt='pdf-img'></img>
                             </div>
                         </div>
-                        <div className="col-7" style={{ margin: 'auto 0' }}>
+                        <div className="col-7 ps-0" style={{ margin: 'auto 0' }}>
                             <div className="row">
                                 <span className={`col-12 ${styles.ebook_name}`}>{this.props.data[1]}</span>
                             </div>
@@ -286,7 +290,14 @@ export class ELibraryCard extends Component {
                                         {isAppUpdatedToLatestVersion(5.0)
                                             ? this.state.ebook_download_completed || this.props.downloaded_ebooks_ids.includes(this.props.data[0])
                                                 ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
-                                                : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                                /* Show the download icon under these conditions:
+                                                    1. Opened in the iOS app
+                                                    2. On mWeb: When download is aloowed by admin.
+                                                    3. Hide the download icon in Safari browser because PDFs opened only instead of downloading.
+                                                */
+                                                : !isIosMwebOpened() || (this.props.allow_e_books_download && !isSafariBrowser())
+                                                    ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                                    : null
                                             : null
                                         }
                                         <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>

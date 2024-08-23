@@ -6,8 +6,8 @@
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
     font-family: poppins;
     font-weight: 600;
-    font-size: 4.5vw;
     width: 100% !important;
+    align-items: center;
 }
 
 .down_arrow{
@@ -18,8 +18,8 @@
     font-size: 0.9em;
     font-family: poppins;
     font-weight: 500;
-    padding:4% 4% 4% 12%;
-    width: 22em;
+    padding: 1.25em;
+    width: 100%
 }
 
 .classroom_assistance_schedule_test_count {

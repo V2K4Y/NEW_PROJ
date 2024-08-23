@@ -2,7 +2,7 @@ import { Component } from 'react';
 import styles from './CurrentAffairs.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
-import { egAPICall } from '../../Constant';
+import { egAPICall, overflow_multiline_text_style } from '../../Constant';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
 import dateFormat from 'dateformat';
@@ -12,7 +12,7 @@ export class CurrentAffairs extends Component {
         super(props)
 
         this.state = {
-            show_ca_list: false,
+            show_ca_list: this.props.mweb_page === 'current_affairs' ? true : false,
             show_ca_details: false,
             ca_details_title: null,
             ca_details_html_data: null,
@@ -20,7 +20,12 @@ export class CurrentAffairs extends Component {
     }
 
     toggleCurrentAffairListModal() {
-        this.setState({ show_ca_list: !this.state.show_ca_list });
+        this.setState({ show_ca_list: !this.state.show_ca_list }, () => {
+            // This case occurs on mWeb when a user navigates directly to the Current Affairs section from the home page and then attempts to return to the previous page.
+            if (!this.state.show_ca_list && this.props.mweb_page === 'current_affairs') {
+                window.history.back();
+            }
+        });
     }
 
     toggleCurrentAffairDetailsModal() {
@@ -60,34 +65,35 @@ export class CurrentAffairs extends Component {
                 <div className="col-12" >
                     {!this.props.hide_ca_mini_list
                         ? <div>
-                            <div className={styles.current_affairs_heading}>Current Affairs</div>
+                            <div className={styles.current_affairs_heading}>CURRENT AFFAIRS</div>
                             <div className="row">
-                                <div className="col-9">
+                                <div className="col-9 col-md-10 col-sm-10">
                                     <div className={styles.current_affairs_content}>Latest events happening in country</div>
                                 </div>
-                                <div className="col-3">
+                                <div className="col-3 col-md-2 col-sm-2">
                                     <div className={styles.view_all_current_affairs} onClick={() => this.toggleCurrentAffairListModal()}> View all</div>
                                 </div>
                             </div>
-                            {this.props.ca_list_data.filter((_, idx_ca) => idx_ca < 3).map((ca, idx_ca) => {
-                                return (
-                                    <div className={`row ${styles.current_affairs_card}`} key={`filter_list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
-                                        <div className={`col-2 ${styles.calendar_container}`}>
-                                            <div className={`${styles.vertical_text_container}`}>
-                                                <div className={styles.vertical_text}>{dateFormat(ca[3], "yyyy")}</div>
-                                            </div>
-                                            <div className={` ${styles.horizontal_text_container}`}>
-                                                {/* accessed date here using "ca" instead of using dateFormat to achieve uniformity and avoid design issues in UI*/}
-                                                <div className={styles.horizontal_text_1}>{ca[3].split('-')[2]}</div>
-                                                <div className={styles.horizontal_text_2}>{dateFormat(ca[3], "mmm")}</div>
+                            <div className='row'>
+                                {this.props.ca_list_data.filter((_, idx_ca) => idx_ca < 3).map((ca, idx_ca) => {
+                                    return (
+                                        <div className={`col-12 col-md-6 col-sm-6 p-md-2 p-sm-2`} style={{ padding: '0' }} key={`filter_list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
+                                            <div className={`row ${styles.current_affairs_card}`}>
+                                                <div className="col-2 d-flex align-items-center flex-column justify-content-center pe-0">
+                                                    <div className='d-flex flex-column align-items-center flex-column justify-content-center h-auto' style={{ background: 'White', fontSize: '10px', padding: '5px 10px', borderRadius: '5px' }}>
+                                                        <div style={{ fontSize: '12px' }}><b>{dateFormat(ca[3], "mmm")}</b></div>
+                                                        <div style={{ color: '#B40000', fontSize: '14px' }}><b>{dateFormat(ca[3], "dd")}</b></div>
+                                                        <div style={{ fontSize: '11px' }}>{dateFormat(ca[3], "yyyy")}</div>
+                                                    </div>
+                                                </div>
+                                                <div className="col-10 align-self-center">
+                                                    <div className={styles.current_affairs_name} style={overflow_multiline_text_style}>{ca[1]}</div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div className="col-10">
-                                            <div className={styles.current_affairs_name}>{ca[1]}</div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })}
+                            </div>
                         </div>
                         : null
                     }
@@ -106,25 +112,26 @@ export class CurrentAffairs extends Component {
                                 useWindow={false}
                                 initialLoad={false}
                             >
-                                {this.props.ca_list_data.map((ca, idx_ca) => {
-                                    return (
-                                        <div className={`row ${styles.current_affairs_card}`} key={`list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
-                                            <div className={`col-2 ${styles.calendar_container}`}>
-                                                <div className={`${styles.vertical_text_container}`}>
-                                                    <div className={styles.vertical_text}>{dateFormat(ca[3], "yyyy")}</div>
-                                                </div>
-                                                <div className={` ${styles.horizontal_text_container}`}>
-                                                    {/* accessed date here using "ca" instead of using dateFormat to achieve uniformity and avoid design issues in UI*/}
-                                                    <div className={styles.horizontal_text_1}>{ca[3].split('-')[2]}</div>
-                                                    <div className={styles.horizontal_text_2}>{dateFormat(ca[3], "mmm")}</div>
+                                <div className='row'>
+                                    {this.props.ca_list_data.map((ca, idx_ca) => {
+                                        return (
+                                            <div className={`col-12 col-md-6 col-sm-6 p-md-2 p-sm-2`} style={{ padding: '0px' }} key={`list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
+                                                <div className={`row ${styles.current_affairs_card}`}>
+                                                    <div className="col-2 d-flex align-items-center flex-column justify-content-center pe-0">
+                                                        <div className='d-flex flex-column align-items-center flex-column justify-content-center h-auto' style={{ background: 'White', fontSize: '10px', padding: '5px 10px', borderRadius: '5px' }}>
+                                                            <div style={{ fontSize: '12px' }}><b>{dateFormat(ca[3], "mmm")}</b></div>
+                                                            <div style={{ color: '#B40000', fontSize: '14px' }}><b>{dateFormat(ca[3], "dd")}</b></div>
+                                                            <div style={{ fontSize: '11px' }}>{dateFormat(ca[3], "yyyy")}</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="col-10 align-self-center">
+                                                        <div className={styles.current_affairs_name} style={overflow_multiline_text_style}>{ca[1]}</div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div className="col-10">
-                                                <div className={styles.current_affairs_name}>{ca[1]}</div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    })}
+                                </div>
                             </InfiniteScroll>
                         </Modal.Body>
                     </Modal>

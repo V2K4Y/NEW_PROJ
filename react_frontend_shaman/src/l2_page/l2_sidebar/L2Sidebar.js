@@ -10,18 +10,19 @@ import { IoHeartCircleOutline } from 'react-icons/io5';
 import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword } from '../../Constant';
+import { CgNotes } from "react-icons/cg";
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, getParamValueOrPathNameFromMwebURL } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
+import { AiOutlineSchedule } from "react-icons/ai";
 
 export default class L2Sidebar extends Component {
     constructor(props) {
         super(props)
 
         this.state = {
-            myprofile_data: [],
             sidebar_header_heading: "",
             hide_report_modal_header: false,
             hide_profile_header_info: true,
@@ -66,6 +67,7 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
         this.ref_modal_wl_admin = createRef();
         this.ref_iframe_wl_admin = createRef();
+        this.is_called_from_homepage = false;
     }
 
     alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true, custom_modal_css = false) {
@@ -93,25 +95,21 @@ export default class L2Sidebar extends Component {
         }
     }
 
-    updateProfileData() {
-        let url = "/api/v2/userprofile?action=myaccount";
-        let callback = (eg_this, resp) => {
-            eg_this.setState({
-                myprofile_data: resp.result.data,
-            });
-        }
-        egAPICall(url, callback, this);
-    }
-
     componentWillMount() {
-        this.updateProfileData();
         // API call to get the app url.
+        // Argument value 'false' has been passed for 'login_error_handling' as this API will give the false status if app url not set and that will lead to auto logout in case of mWeb also.
         let url = '/api/v1/generic_handler?action=get_ios_app_url';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({ app_url: resp.result.data });
             }
-        }, this);
+        }, this, {}, null, true, !isIosMwebOpened());
+
+        // Open 'My Account' screen if control came from mweb's homepage
+        if (getParamValueOrPathNameFromMwebURL() === '/my_profile') {
+            this.generateSidebarUrlAndOpenModal("My Account");
+            this.is_called_from_homepage = true;
+        }
     }
 
     async callSupportTeam() {
@@ -385,16 +383,22 @@ export default class L2Sidebar extends Component {
                 'wv_action': 'get_app_notification_setting_state'
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else if (heading_name === "Admin Panel") {
+            // Open the WL Admin page on mWeb
+            window.open(BASE_URL + "/wl_admin?action=initial_call", "_self")
         } else {
             let url = BASE_URL;
             if (heading_name === "My Account") {
-                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates&old_mweb_page=1`;
             } else if (heading_name === "Attempted Tests And Quizzes") {
-                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests&old_mweb_page=1`;
             } else if (heading_name === "My Packages") {
-                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions&old_mweb_page=1`;
             } else if (heading_name === `${getCourseOrExamKeyword()} Calendar`) {
-                url += '/exam_calendar'
+                // Sending pextn as query parameter to hide header and footer in case when it is opened from React code
+                url += '/exam_calendar?pextn=true'
+            } else if (heading_name === "Scheduled Tests") {
+                url += '/my_profile?bottom_tab_class_identifier=TSfbLink_upExam&open_activity_argument=Upcoming_exam&bottom_nav_ng_click_handler=getSchedule&old_mweb_page=1'
             }
             // Update the state "iframe_url_sidebar"
             this.setState({
@@ -439,6 +443,13 @@ export default class L2Sidebar extends Component {
     }
 
     sidebarToggleModal() {
+        if (this.state.show_modal_sidebar && this.is_called_from_homepage) {
+            // If the sidebar modal is already and it is the case of homepage, navigate the user back to the homepage.
+            // The back functionality is triggered twice because a single back action doesn't navigate to the homepage.
+            window.history.back();
+            window.history.back();
+            this.is_called_from_homepage = false;
+        }
         this.setState({
             show_modal_sidebar: !this.state.show_modal_sidebar,
         }, () => {
@@ -453,7 +464,7 @@ export default class L2Sidebar extends Component {
                 const ev_sign = randString(); this.ref_sidebar_iframe.current.setAttribute('ev_sign', ev_sign);
                 getIframeEventHandler(this.ref_sidebar_modal, this.ref_sidebar_iframe, ev_sign, (e) => {
                     // Event based actions
-                    if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests', 'page_loaded_exam_calendar'].includes(e.data.if_action)) {
+                    if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests', 'page_loaded_exam_calendar', 'page_loaded_scheduled_exams'].includes(e.data.if_action)) {
                         this.setState({ show_loader_sidebar_modal: false });
                         if (e.data.if_action === 'page_loaded_my_account') {
                             this.setState({ hide_profile_header_info: false });
@@ -480,7 +491,11 @@ export default class L2Sidebar extends Component {
                         // Open the L2 page.
                         this.props.toggleL2Modal(e.data.if_data.l2_id, e.data.if_data.l2_name, true);
                         this.setState({ show_modal_sidebar: false });
-                    }   
+                    } else if (e.data.if_action === 'test_attempt_link_clicked') {
+                        // Open the test.
+                        let test_url_iphone = `${BASE_URL}/testapp/${e.data.if_data}`;
+                        this.props.testAppToggleModal(test_url_iphone);
+                    }
                 });
             }
         });
@@ -544,6 +559,12 @@ export default class L2Sidebar extends Component {
         }, this, opt_req_parameters)
     }
 
+    showLoginModalAndHideL2Modal() {
+        // The login modal will open only if the user opted for log out, or if it is a case of mWeb and the user has chosen to log in.
+        this.props.toggleLoginModal();
+        this.props.toggleL2Modal(null, null, false);
+    }
+
     logoutFunctionality() {
         const logoutCallbacks = async () => {
             // Functions that needs to be executed when user logged out.
@@ -551,8 +572,7 @@ export default class L2Sidebar extends Component {
             // No need to check whether user is login or not in this case as this is a logout case and user will obviously land to login page.
             await egAPICall(`/logout`, null, null, {}, null, true, false);
             removeCookie(['eg_user', 'eg_coi']);
-            this.props.toggleLoginModal();
-            this.props.toggleL2Modal(null, null, false);
+            this.showLoginModalAndHideL2Modal();
         }
 
         this.setState({ show_loader_api_call: true }, () => {
@@ -600,79 +620,115 @@ export default class L2Sidebar extends Component {
                 <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12" customCrossIcon={false} isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
                     <div className="sidebar_pannel_container sidebar_top_container ">
                         <div className="ratio-1x1 ratio" style={{width: "25%"}}>
-                            <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
+                            <img src={`${BASE_URL}/${this.props.user_data.profile_image !== null ? this.props.user_data.profile_image : 'static/images/user_profile.png'}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
                         </div>
-                        <div className="sidebar_top_text">{this.state.myprofile_data.name}</div>
+                        {/* If user is logged in, then show the user name else show the option for login/singup */}
+                        {this.props.user_data.email !== null
+                            ? <div className="sidebar_top_text">{this.props.user_data.name}</div>
+                            : <div className="sidebar_top_text" onClick={() => this.showLoginModalAndHideL2Modal()}> Log In | Sign Up </div>
+                        }
                     </div>
                     <div className="sidebar_hr_line">.</div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Account")}>
-                        <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
-                        <div className="sidebar_text"> My Account </div>
-                    </div>
-                    {isAppUpdatedToLatestVersion(4.2) && (this.props.user_level <= 7 || this.props.user_level === 10) 
-                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
-                            <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
-                            <div className="sidebar_text"> Live Class Admin </div>
-                        </div>
-                        : null
-                    }
-                    {isAppUpdatedToLatestVersion(5.0)
-                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Downloads")}>
-                            <div className="sidebar_icons"><IoMdDownload></IoMdDownload></div>
-                            <div className="sidebar_text"> My Downloads </div>
-                        </div>
-                        : null
-                    }
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
-                        <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
-                        <div className="sidebar_text"> Attempted Tests And Quizzes </div>
-                    </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal(`${getCourseOrExamKeyword()} Calendar`)}>
-                        <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
-                        <div className="sidebar_text"> {getCourseOrExamKeyword()} Calendar </div>
-                    </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
-                        <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
-                        <div className="sidebar_text"> My Packages </div>
-                    </div>
-                    {/* This option will show only if app has been updated to the new build */}
-                    {isAppUpdatedToLatestVersion(4.1)
-                        ? <>
-                            {this.state.app_url
-                                ? <>
-                                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
-                                        <div className="sidebar_icons"><HiShare></HiShare></div>
-                                        <div className="sidebar_text"> Share App </div>
-                                    </div>
-                                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
-                                        <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
-                                        <div className="sidebar_text"> Rate us on App Store </div>
-                                    </div>
-                                </>
-                                : null
-                            }
-                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
-                                <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
-                                <div className="sidebar_text"> Contact Us </div>
+                    <div className='overflow-auto' style={{ flexGrow: '1' }}>
+                        {this.props.user_data.email !== null
+                            ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Account")}>
+                                <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
+                                <div className="sidebar_text"> My Account </div>
                             </div>
-                        </>
-                        : null
-                    }
-                    {apn_data.apn_device_token !== null && apn_data.apn_key_id !== null
-                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Settings")}>
-                            <div className="sidebar_icons"><IoIosSettings /></div>
-                            <div className="sidebar_text"> Settings </div>
-                        </div>
-                        : null
-                    }
-                    <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
-                        <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
-                        <div className="sidebar_text"> Logout </div>
+                            : null
+                        }
+                        {isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10) && !isIosMwebOpened()
+                            ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
+                                <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
+                                <div className="sidebar_text"> Live Class Admin </div>
+                            </div>
+                            : null
+                        }
+                        {this.props.user_data.level !== 9 && isIosMwebOpened() && this.props.user_data.email !== null
+                            ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Admin Panel")}>
+                                <div className="sidebar_icons"><CgNotes></CgNotes></div>
+                                <div className="sidebar_text"> Admin Panel </div>
+                            </div>
+                            : null
+                        }
+                        {isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened()
+                            ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Downloads")}>
+                                <div className="sidebar_icons"><IoMdDownload></IoMdDownload></div>
+                                <div className="sidebar_text"> My Downloads </div>
+                            </div>
+                            : null
+                        }
+                        {this.props.user_data.email !== null
+                            ? <>
+                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
+                                    <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
+                                    <div className="sidebar_text"> Attempted Tests And Quizzes </div>
+                                </div>
+                                {isIosMwebOpened() && this.props.app_features_data.active_classroom_assistant && this.props.user_data.email !== null && this.props.classroom_assistance_schedule_test_count
+                                    ? <div className="sidebar_pannel_container" style={{ justifyContent: 'space-between' }} onClick={() => this.generateSidebarUrlAndOpenModal("Scheduled Tests")}>
+                                        <div className='d-flex w-100'>
+                                            <div className="sidebar_icons"><AiOutlineSchedule></AiOutlineSchedule></div>
+                                            <div className="sidebar_text"> Scheduled Tests </div>
+                                        </div>
+                                        <div className="classroom_assistance_schedule_test_count"><span>{this.props.classroom_assistance_schedule_test_count}</span></div>
+                                    </div>
+                                    : null
+                                }
+                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal(`${getCourseOrExamKeyword()} Calendar`)}>
+                                    <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
+                                    <div className="sidebar_text"> {getCourseOrExamKeyword()} Calendar </div>
+                                </div>
+                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
+                                    <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
+                                    <div className="sidebar_text"> My Packages </div>
+                                </div>
+                            </>
+                            : null
+                        }
+                        {/* This option will show only if app has been updated to the new build */}
+                        {isAppUpdatedToLatestVersion(4.1)
+                            ? <>
+                                {this.state.app_url && !isIosMwebOpened()
+                                    ? <>
+                                        <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
+                                            <div className="sidebar_icons"><HiShare></HiShare></div>
+                                            <div className="sidebar_text"> Share App </div>
+                                        </div>
+                                        <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
+                                            <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
+                                            <div className="sidebar_text"> Rate us on App Store </div>
+                                        </div>
+                                    </>
+                                    : null
+                                }
+                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
+                                    <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
+                                    <div className="sidebar_text"> Contact Us </div>
+                                </div>
+                            </>
+                            : null
+                        }
+                        {apn_data.apn_device_token !== null && apn_data.apn_key_id !== null
+                            ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Settings")}>
+                                <div className="sidebar_icons"><IoIosSettings /></div>
+                                <div className="sidebar_text"> Settings </div>
+                            </div>
+                            : null
+                        }
+                        {this.props.user_data.email !== null
+                            ? <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
+                                <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
+                                <div className="sidebar_text"> Logout </div>
+                            </div>
+                            : null
+                        }
                     </div>
-                    {isAppUpdatedToLatestVersion(4.3)
+                    {isAppUpdatedToLatestVersion(4.3) && this.props.app_data.app_logo !== null && this.props.app_data.app_name !== null
                         ? <div className='d-flex justify-content-center'>
-                            <div className="d-flex flex-column justify-content-center align-items-center" style={{ position: 'fixed', bottom: '0.2em' }}>
-                                <img src={this.props.app_data.app_logo} alt='app_logo' style={{ width: '2.5em', height: '2.5em' }} />
+                            <div className="d-flex flex-column justify-content-center align-items-center" style={{flexShrink: '0', marginBottom: '0.2em', width: isIosMwebOpened() ? '8.5em' : ''}}>
+                                <div style={{ height: '2.5em', maxwidth: '100%', width: !isIosMwebOpened() ? '2.5em' : ''}}>
+                                    <img src={this.props.app_data.app_logo} alt='app_logo' style={{ width: '100%', height: '100%' }} />
+                                </div>
                                 <div style={{ color: 'rgba(255, 255, 255, 0.5)', fontWeight: '500', fontSize: '0.55em' }}>{this.props.app_data.app_name}</div>
                             </div>
                         </div>

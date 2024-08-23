@@ -2,8 +2,8 @@ import { Component, createRef } from 'react';
 import styles from './DailyNewsAndCurrentAffairs.module.css'
 import { error_dialog_button } from '../Constant';
 import { Modal } from 'react-bootstrap';
-import CurrentAffairsImg from './l2_assets/current_affairs.png';
-import DailyNewsImg from './l2_assets/daily_news.png';
+import CurrentAffairsImg from './l2_assets/current_affairs.svg';
+import DailyNewsImg from './l2_assets/daily_news.svg';
 import CurrentAffairs from './current_affairs/CurrentAffairs';
 import DailyNews from './daily_news/DailyNews';
 
@@ -41,18 +41,17 @@ export class DailyNewsAndCurrentAffairs extends Component {
     render() {
         return (
             <>
-                <div className={`row ${styles.daily_news_current_affairs_container}`}>
-                    <div className="col-6 text-center">
-                        <div className={styles.image_container} onClick={() => this.openDailyNewsPage()}>
+                <div className={styles.dn_ca_heading}> STAY UPDATED WITH THESE FEATURES </div>
+                <div className={`row flex-nowrap overflow-auto ${styles.daily_news_current_affairs_container}`}>
+                    <div className="col-11 col-md-6 col-sm-6 text-center">
+                        <div onClick={() => this.openDailyNewsPage()}>
                             <img className={styles.image} src={DailyNewsImg} alt="daily_news" ></img>
                         </div>
-                        <div className={styles.text}>Daily News</div>
                     </div>
-                    <div className="col-6 text-center" onClick={() => this.openCaListPage()} >
-                        <div className={styles.image_container}>
+                    <div className="col-11 col-md-6 col-sm-6 text-center" onClick={() => this.openCaListPage()} >
+                        <div>
                             <img className={styles.image} src={CurrentAffairsImg} alt="current_affairs"></img>
                         </div>
-                        <div className={styles.text}>Current Affairs</div>
                     </div>
                 </div>
                 <CurrentAffairs ref={this.ref_current_affair} ca_list_data={this.props.ca_list_data} concatNewCurrentAffairPageData={this.props.concatNewCurrentAffairPageData} hide_ca_mini_list={true} />

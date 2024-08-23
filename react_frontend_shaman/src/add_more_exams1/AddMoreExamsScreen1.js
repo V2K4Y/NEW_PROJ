@@ -67,7 +67,7 @@ export class AddMoreExamsScreen1 extends Component {
         if (is_popular_exam_tab) {
             $('.show_all_exam_category').css('display', 'none');        // Hide the tab for all exams
             $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
-            $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
+            $('.all_exam_category_button').css('display', 'flex');      // Hide the bottom button relevant to all exam tab
             // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
             $('#select_exam').text(`Select ${getCourseOrExamKeyword(false, false, true)}`).css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
             // Add decoration on selected tab and remove from unselected
@@ -78,7 +78,7 @@ export class AddMoreExamsScreen1 extends Component {
         } else {
             $('.show_all_exam_category').css('display', 'block');       // Show the tab for all exams
             $('.show_popular_exams').css('display', 'none');            // Hide the tab for popular exams
-            $('.all_exam_category_button').css('display', 'block');     // Show the bottom button relevant to all exam tab
+            $('.all_exam_category_button').css('display', 'flex');     // Show the bottom button relevant to all exam tab
             $('#select_exam').css('display', 'none');                   // Hide the button for popular exams
             // Add decoration on selected tab and remove from unselected
             $('.show_all_exam_category_heading').addClass('heading_active');
@@ -101,13 +101,15 @@ export class AddMoreExamsScreen1 extends Component {
     };
    
     openL2PageCommonScreen1Screen2(l2_id, l2_name) {
-        // Update user's COI by sending the selection data to server
-        let opt_req_parameters = {
-            data: JSON.stringify({ 'coi': l2_id }),
-            method: 'POST'
+        if (this.props.user_data.email !== null) {
+            // Update user's COI by sending the selection data to server only if user is logged in
+            let opt_req_parameters = {
+                data: JSON.stringify({ 'coi': l2_id }),
+                method: 'POST'
+            }
+            let url = '/api/v2/get_update_coi?action=append_coi';
+            egAPICall(url, null, null, opt_req_parameters);
         }
-        let url = '/api/v2/get_update_coi?action=append_coi';
-        egAPICall(url, null, null, opt_req_parameters);
         // Open L2 page by passing the selected data, close the current modal and also close the COI modal if it was opened.
         // Normally COI modal will not be opened for cases, when app is opened for the first time, which is why we conditionally check as well.
         this.props.toggleL2Modal(l2_id, l2_name);
@@ -145,23 +147,25 @@ export class AddMoreExamsScreen1 extends Component {
                         <Modal.Body>
                             <div className="text-center">
                                 <div className={`row ${this.state.popular_exams_data.length ?  '' : 'd-none'}`}>
-                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular {getCourseOrExamKeyword(false, true)}</div>
-                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All {getCourseOrExamKeyword()} Category</div>
+                                    <div className="col-6 mb-3 p-0 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular {getCourseOrExamKeyword(false, true)}</div>
+                                    <div className="col-6 mb-3 p-0 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All {getCourseOrExamKeyword()} Category</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>
                                 </div>
                                 <div className="show_popular_exams" style={{ display: "block" }}>
                                     <div className="row modal_margin_bottom">
                                         {this.state.popular_exams_data.map((data, idx) => {
                                             return (
-                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(idx)} id={`card_${idx}`} key={`popular_exams${idx}`}>
-                                                    <RiCheckboxCircleFill id={`card_tick_${idx}`} className="card_tick" style={{ opacity: "0" }}></RiCheckboxCircleFill>
-                                                    <div className="choose_exam_cards_content">
-                                                        <div className="exam_cards_img_container">
-                                                            <CardImages image_src={`${BASE_URL}${data.image}`} />
+                                                <div className="col-4 col-md-3 col-sm-3 d-flex align-items-stretch" key={`popular_exams${idx}`} style={{ padding: '0px 10px'}}>
+                                                    <Card className="w-100 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(idx)}>
+                                                        <RiCheckboxCircleFill id={`card_tick_${idx}`} className="card_tick" style={{ opacity: "0" }}></RiCheckboxCircleFill>
+                                                        <div className="choose_exam_cards_content">
+                                                            <div className="exam_cards_img_container">
+                                                                <CardImages image_src={`${BASE_URL}${data.image}`} />
+                                                            </div>
+                                                            <div className="choose_popular_cards_exam_name" id={`choose_popular_cards_exam_name${idx}`}>{data.name}</div>
                                                         </div>
-                                                        <div className="choose_popular_cards_exam_name" id={`choose_popular_cards_exam_name${idx}`}>{data.name}</div>
-                                                    </div>
-                                                </Card>
+                                                    </Card>
+                                                </div>
                                             );
                                         })}
                                     </div>
@@ -170,25 +174,27 @@ export class AddMoreExamsScreen1 extends Component {
                                     <div className="row modal_margin_bottom">
                                         {this.state.all_exams_data.map((data, idx) => {
                                             return (
-                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)} key={`all_exams${idx}`}>
-                                                    <div className="choose_exam_cards_content" >
-                                                        <div className="exam_cards_img_container">
-                                                            <CardImages image_src={`${BASE_URL}${data.image_url}`} />
+                                                <div className="col-4 col-md-3 col-sm-3" key={`all_exams${idx}`} style={{ padding: '0px 10px'}}>
+                                                    <Card className="w-100 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)}>
+                                                        <div className="choose_exam_cards_content" >
+                                                            <div className="exam_cards_img_container">
+                                                                <CardImages image_src={`${BASE_URL}${data.image_url}`} />
+                                                            </div>
+                                                            <div className="choose_popular_cards_exam_name">{data.name}</div>
                                                         </div>
-                                                        <div className="choose_popular_cards_exam_name">{data.name}</div>
-                                                    </div>
-                                                </Card>
+                                                    </Card>
+                                                </div>
                                             );
                                         })}
                                     </div>
                                 </div>
                             </div>
                         </Modal.Body>
-                        <div className="add_more_exams_button_bottom_nav" >
+                        <div className="d-flex justify-content-center add_more_exams_button_bottom_nav" >
                             <button className="add_more_examsl0_button" onClick={() => this.openL2Page()} id="select_exam" style={{ display: "block" }} >Select {getCourseOrExamKeyword(false, false, true)}</button>
                         </div>
-                        <div className="add_more_exams_button_bottom_nav all_exam_category_button" style={{ display: "none" }}>
-                            <button className="add_more_examsl0_button" >Select {getCourseOrExamKeyword(false, false, true)} Category</button>
+                        <div className="justify-content-center add_more_exams_button_bottom_nav all_exam_category_button" style={{ display: "none" }}>
+                            <button className="d-block add_more_examsl0_button" >Select {getCourseOrExamKeyword(false, false, true)} Category</button>
                         </div>
                     </Modal>
                     <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}></AddMoreExamsScreen2>

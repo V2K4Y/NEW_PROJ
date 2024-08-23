@@ -14,7 +14,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
     if (called_from_android_web_view) {
         let default_video_quality = 240;
         let html;
-        if (cookie_for_iPhone !== null) {
+        if (cookie_for_iPhone === '1') {
             if ('multi_temp_links_ds' in api_response_data) {
                 // If multi-quality is available for videos then 2nd highest quality will be used
                 if (api_response_data.multi_temp_links_ds.length > 1) {
@@ -95,7 +95,23 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             if (api_response_data.start_time !== 0) {
                 player.forward(api_response_data.start_time);
             }
+            if (cookie_for_iPhone === '2') {
+                // Autoplay of video behaviour is an issue in mWeb compared to iOS because there we can over-ride the security.
+                // Therefore to prevent loader of React getting stuck, we send an event that video is playing to hide the React loader.
+                let msg_parent = {
+                    'if_action': 'video_playing'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
         });
+        if (cookie_for_iPhone === '2') {
+            // Below change is important for mWeb cases because the fullscreen experience is created manually by us for mWeb.
+            // In non-mWeb cases, e.g. Android, the dimension change will be taken care by WebView and for iOS the native player takes up.
+            // Hence for mWeb case, we need to reset the height ourselves after orientation change.
+            screen.orientation.addEventListener("change", (event) => {
+                document.getElementsByClassName("plyr__video-wrapper")[0].style.height = `${window.innerHeight}px`;
+            });
+        }
         player.on('seeked', event => {
             // Hide buttons again after seeking is done.
             document.getElementById('backward_button').style.display = "none";

@@ -1,9 +1,10 @@
 import { Component, createRef } from 'react';
 import { Card } from 'react-bootstrap';
 import styles from './ProgressList.module.css';
-import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import { getCourseOrExamKeyword } from '../../Constant';
+import totalIcons from './assets/total_test_icons.svg'
+import examBanner from './assets/exam_banner.svg'
 
 export class ProgressList extends Component {
     constructor(props) {
@@ -51,7 +52,7 @@ export class ProgressList extends Component {
                 let card_nodes = this.ref_progress_card_container.current.children;
                 if (card_nodes.length > 0) {
                     let max_height = Math.max(...Array.from(card_nodes).map((node) => {
-                        return node.firstChild.firstChild.clientHeight;
+                        return node.firstChild.children[1].clientHeight;
                     }));
                     this.setState({ l3_heading_height: max_height });
                 }
@@ -63,18 +64,31 @@ export class ProgressList extends Component {
     render() {
         return (
             <div className="row">
-                <div className="col-12" >
-                    <div className={styles.test_series_heading}> TEST SERIES</div>
-                    <div className={styles.test_series_sub_content}>Complete prepration with latest {getCourseOrExamKeyword(true)} pattern</div>
+                <div className="col-12">
+                    <div className={styles.test_series_heading}>TEST SERIES</div>
+                    <div className={styles.test_series_sub_content}>Complete prepration as per the latest {getCourseOrExamKeyword(true)} pattern</div>
                     <div className="row">
                         <div className={`text-center d-flex flex-row flex-nowrap overflow-auto ${styles.progress_card_container}`} ref={this.ref_progress_card_container}>
                             {this.props.l3_insight.map((data, idx) => {
                                 return (
                                     <div key={`progress_list${idx}`}>
-                                        <Card className={styles.progress_card}>
-                                            <div className={styles.progress_cards_heading_container} style={{ height: this.state.l3_heading_height }}>{data[0]}</div>
-                                            <div className={styles.circle_container} style={{ width: 70, height: 70 }}>
-                                                <CircularProgressbar value={data[1] * 100 / data[2]} text={`${data[1]}/${data[2]}`} />
+                                        <Card className={`position-relative ${styles.progress_card}`}>
+                                            <img className={`${styles.card_icon}`} src={examBanner} alt="icon" />
+                                            <div style={{ height: this.state.l3_heading_height }}>
+                                                <div className={styles.progress_cards_heading_container}>{data[0]}</div>
+                                            </div>
+                                            <div className={`${styles.total_tests} d-flex align-items-center justify-content-center`}>
+                                                    <img src={totalIcons} alt="icon" />
+                                                    <span className={styles.total_test_count}>{data[2]}</span>
+                                                    <span style={{ marginTop: '1px' }}>Tests</span>
+                                                </div>
+                                            <div className={styles.percent_completed}>
+                                                <div style={{ margin: '3px 0px' }}><b>{Math.ceil(data[1] * 100 / data[2])}%</b> Completed</div>
+                                                <div>
+                                                    <div style={{ backgroundColor: '#efc9c1' }}>
+                                                        <div style={{ width: `${data[1] * 100 / data[2]}%`, height: '2px', backgroundColor: 'rgb(189, 18, 45)' }}></div>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <button onClick={() => this.openTestTab(data[3])} style={{ display: data[1] === 0 ? 'block' : 'none' }} className={styles.start_button}> Start </button>
                                             <button onClick={() => this.openTestTab(data[3])} style={{ display: data[1] !== 0 ? 'block' : 'none' }} className={styles.start_button}> Resume </button>

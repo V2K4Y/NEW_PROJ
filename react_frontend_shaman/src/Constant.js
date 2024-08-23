@@ -19,7 +19,7 @@ export let CREATOR_MODE = {
 };
 
 export function updateLoaderCounterState(global_loader_state) {
-    if (isAppUpdatedToLatestVersion(6.0)) {
+    if (isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened()) {
         // Send message to Swift either to increment or decrement loader count
         let msg_wv = {
             'wv_action': global_loader_state ? 'increment_loader_counter' : 'decrement_loader_counter'
@@ -69,7 +69,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
     let url = BASE_URL + rel_url
 
     // If app is updated, then we set the value as true otherwise depends on the Global loader
-    const is_global_loader_active = isAppUpdatedToLatestVersion(6.0) ? true : GLOBAL_LOADER_READY.active;
+    const is_global_loader_active = isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened() ? true : GLOBAL_LOADER_READY.active;
 
     const options = {
         url: url,
@@ -81,21 +81,13 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
             }
         },
         success: (resp) => {
-            if (!login_error_handling) {
-                // Preserve old flow if API call doesn't want login error handling
-                if (resp.status) {
-                    // If callback is present then we will handle the success response here, otherwise calling component will handle the success response.
-                    if (callback) {
-                        callback(eg_this, resp);
-                    }
+            // Execute callback if response status is true else check whether user is logged in or not only if flag 'login_error_handling' is true.
+            if (resp.status) {
+                if (callback) {
+                    callback(eg_this, resp);
                 }
             } else {
-                // Checking user value also, because in some API calls, the response status is true, but the user is null if not logged in.
-                if (resp.status && resp.result.user !== null) {
-                    if (callback) {
-                        callback(eg_this, resp);
-                    }
-                } else {
+                if (login_error_handling) {
                     apiCallUserNotLoggedInHandling(() => {
                         callback(eg_this, resp);
                     });
@@ -158,7 +150,7 @@ export function getIframeEventHandler(ref_modal, ref_iframe, ev_sign, handler, h
             3. This is done to centrally manage the auto logged out and general flow of login/signup page.
         */
         if (e.data.if_action === 'get_ios_app_build_version_and_google_config_client_id') {
-            if (isAppUpdatedToLatestVersion(5.4)) {
+            if (isAppUpdatedToLatestVersion(5.4) && !isIosMwebOpened()) {
                 window.getGoogleClientId = (google_client_id) => {
                     // Send event to Angular JS to check app version and google client id and then update UI accordingly.
                     // As Apple Login released in version 4.4 and control here implies that app is updated to 5.4 so we set the 'is_app_updated' value to true here.
@@ -232,8 +224,8 @@ export const custom_modal_styles = {
 export const banner_styles = {
     // CSS for banners
     display: 'block',
-    margin: '0% auto 4%',
-    height: '25vh',
+    margin: '0 auto 0.95em',
+    height: '10.4em',
     maxWidth: '100%'
 }
 
@@ -353,6 +345,20 @@ export function formatDate(date_string) {
 }
 
 export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateLoaderStateCallback, updateLoaderTextCallback, errorCallback, downloadCompletedCallback) {
+    if (isIosMwebOpened()) {
+        // Special function dedicated to mWeb flow but is totally generic.
+        window.mWebCallbackAfterDownloadStart = () => {
+            updateLoaderTextCallback("Starting download in your browser");
+            setTimeout(() => {
+                updateLoaderTextCallback(null);
+                updateLoaderStateCallback(false);
+                // As the download is started, we call the complete callback. Idea behind, is that as the download is offloaded to browser itself we cannot track progress.
+                // Hence to keep changes minimal any logic which was supposed to be executed at the end of download (e.g. removing download icon, etc.) can be executed at the start time itself.
+                downloadCompletedCallback();
+            }, 1500);
+        }
+    }
+
     window.downloadSuccess = (ns_user_default, core_data, document_file_path) => {
         // Function to be called post successful download.
         function updateNSDefaultData(ns_user_default, core_data, document_file_path, ns_user_default_key_name){
@@ -505,7 +511,9 @@ export function isAppUpdatedToLatestVersion(version) {
         1. Function returns boolean value based on the app build version.
         2. If build version contains two decimal i.e. in format like '5.6.2' then it will convert it into 5.62.
         3. We are wrapping the app_version in string literals to handle the case when app version obtained from Swift is of type 'number' i.e. old build.
+        4. It will return true if opened in mWeb.
     */
+    if (isIosMwebOpened()) return true;
     const app_version = window.eg_new_app_build_version_check;
     if (app_version !== null && app_version !== undefined) {
         const version_strings = `${app_version}`.split('.');
@@ -562,14 +570,17 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
     egAPICall(url, (eg_this, resp) => {
         if (resp.status) {
             // Sending event to Swift with zoom credentials
+            // Response varies based on whether the request comes from an app or a browser. If the request originates from a browser, the response will include only the live class URL. Otherwise, the response data will be in dictionary format.
             let msg_wv = {
                 'wv_action': 'join_zoom_meeting',
-                'wv_data': JSON.stringify({
-                    "username": username,
-                    "meeting_id": zoom_meeting_id,
-                    "meeting_password": zoom_meeting_password,
-                    "jwt_token": resp.result.data.jwt_token
-                })
+                'wv_data': !isIosMwebOpened()
+                        ? JSON.stringify({
+                            "username": username,
+                            "meeting_id": zoom_meeting_id,
+                            "meeting_password": zoom_meeting_password,
+                            "jwt_token": resp.result.data.jwt_token
+                        })
+                        : resp.result.data
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
@@ -627,4 +638,43 @@ export function convertMinutes(time_in_minutes) {
         result += `${minutes} ${minutes === 1 ? 'min' : 'mins'}`;
     }
     return result;
+}
+
+export function isSafariBrowser() {
+    /*
+        1. Function to check if browser is safari or not
+        2. If response of navigator includes 'safari' and 'version' string both, then only the browser is safari
+        3. Navigator response of different browser:
+            (i) Chrome - 'mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/125.0.0.0 safari/537.36'
+            (ii) Edge - 'mozilla/5.0 (x11; linux x86_64) applewebkit/537.36 (khtml, like gecko) chrome/125.0.0.0 safari/537.36 edg/125.0.0.0'
+            (iii) Safari - 'mozilla/5.0 (iphone; cpu iphone os 17_5_1 like mac os x) applewebkit/605.1.15 (khtml, like gecko) version/17.5 mobile/15e148 safari/604.1'
+    */
+    let nav = navigator.userAgent.toLowerCase();
+    return nav.includes('safari') && nav.includes('version');
+}
+
+export function isIosMwebOpened() {
+    // To check whether opened in app or mWeb
+    return getCookie('pextn') === '2';
+}
+
+export function getParamValueOrPathNameFromMwebURL(param_name = null) {
+    /*
+        1. This function is defined to get the value of query parameter from mweb_url or to get the path of mweb_url
+        2. If param_name is null, then it implies that this function is called to get the path of 'mweb_url'
+        3. Else, this function is called to get the value of parameter present in 'mweb_url'
+    */
+    if (param_name) {
+        const mweb_url_params = new URLSearchParams(window.location.search);
+        return mweb_url_params.get(param_name);
+    } else {
+        return window.location.pathname;
+    }
+}
+
+export function removeAllQueryParameterFromURL() {
+    // If search parameter present in the url then replace it with empty string
+    if (window.location.search !== '') {
+        window.history.replaceState({}, '', window.location.pathname);
+    }
 }

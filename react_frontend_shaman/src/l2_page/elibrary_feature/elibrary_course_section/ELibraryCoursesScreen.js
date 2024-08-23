@@ -1,51 +1,44 @@
 import { Component } from 'react'
-import { custom_modal_styles } from '../../../Constant';
-import { Modal } from 'react-bootstrap';
-import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
-import ErrorHandling from '../../../general_components/ErrorHandling';
+import { getParamValueOrPathNameFromMwebURL, isIosMwebOpened } from '../../../Constant';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
-import ELibraryListScreenBase from '../elibrary_list_section/ELibraryListScreenBase';
-import ParentFolderScreen from '../../../general_components/parent_folder_screen/ParentFolderScreen';
+import ShowParentOrListScreenModal from '../../../general_components/ShowParentOrListScreen';
 
 export default class ELibraryCoursesScreen extends Component {
     constructor(props) {
         super(props);
 
         this.state = {
-            show_api_call_error_msg: null,
-            show_modal_elibrary_screen: false
+            show_next_modal: false
         }
         this.elibrary_course_id = null;
     }
 
     toggleModalELibraryScreen = (elibrary_course_id) => {
-        // Close the modal and return if "toggleModalELibraryScreen" was called when modal was already open
-        if (this.state.show_modal_elibrary_screen) {
-            this.setState({
-                show_modal_elibrary_screen: false
-            });
-            return;
-        }
         // Avoid api call if same elibrary course opened twice consecutively
         if (this.elibrary_course_id === elibrary_course_id) {
             this.setState({
-                show_modal_elibrary_screen: true
+                show_next_modal: true
             });
             return;
         }
         this.elibrary_course_id = elibrary_course_id;
         this.props.updateELibraryCourseDataInState(elibrary_course_id, () => {
             this.setState({
-                show_modal_elibrary_screen: true
+                show_next_modal: true
             });
         });
     }
 
-    errorStateHandler = (error_msg = null, return_error_msg = false) => {
-        // It will either set/reset the error message state or return the error message based on the arguments it received.
-        if (return_error_msg) { return this.state.show_api_call_error_msg; }
-        this.setState({ show_api_call_error_msg: error_msg });
+    componentDidMount() {
+        // If opened in mWeb, then only we will check the url parameters and execute further
+        if (isIosMwebOpened()) {
+            // This code is written to check whether we need to open the list screen or not. This case implies that user navigates here from homepage.
+            const course_id = getParamValueOrPathNameFromMwebURL('ebco_id');
+            if (course_id) {
+                this.toggleModalELibraryScreen(course_id);
+            }
+        }
     }
 
     render() {
@@ -55,23 +48,8 @@ export default class ELibraryCoursesScreen extends Component {
                     <CourseBanners banner_data={this.props.elibrary_courses_data} bannerClickHandler={this.toggleModalELibraryScreen} />
                     <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature='E-Book' courseClickHandler={this.toggleModalELibraryScreen} />
                 </div>
-                {this.props.elibrary_course_api_response !== null
-                    ? <Modal show={this.state.show_modal_elibrary_screen} fullscreen={true}>
-                        <Modal.Header style={{ justifyContent: 'unset' }}>
-                            <MdArrowBackIosNew onClick={() => this.toggleModalELibraryScreen(null)}></MdArrowBackIosNew>
-                            <div style={{ fontWeight: '600' }}>{this.props.elibrary_course_api_response.ebook_course_details[1]}</div>
-                        </Modal.Header>
-                        <Modal.Body style={custom_modal_styles.modal_body}>
-                            {this.props.elibrary_course_api_response.folder_details !== undefined
-                                ? <ParentFolderScreen course_api_response={this.props.elibrary_course_api_response} refreshParentResponseState={this.props.updateELibraryCourseDataInState} is_video_course={false} />
-                                : <ELibraryListScreenBase elibrary_course_api_response={this.props.elibrary_course_api_response.ebook_course_details} refreshParentResponseState={this.props.updateELibraryCourseDataInState} folder_id={null} />
-                            }
-                        </Modal.Body>
-                    </Modal>
-                    : null
-                }
-                {this.state.show_api_call_error_msg !== null
-                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                {this.state.show_next_modal
+                    ? <ShowParentOrListScreenModal course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} refreshParentResponseState={this.props.updateELibraryCourseDataInState} is_elib={true} />
                     : null
                 }
             </div>

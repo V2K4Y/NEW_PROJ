@@ -1,5 +1,7 @@
 import { Button } from 'react-bootstrap';
+import { isIosMwebOpened } from '../../Constant';
 import LoaderImg from '../loader/iPhone_loading.gif';
+import mweb_loader_img from '../loader/iOS_mweb_loading.gif';
 import styles from './Loader.module.css';
 import { useEffect, useState } from 'react';
 
@@ -28,8 +30,8 @@ export function Loader({ loader_text = null, hideLoaderAndCancelButton = null })
     }, [loader_text]);
 
     return (
-        <div className={styles.loading}>
-            <img className={styles.loading_img} src={LoaderImg} alt="loader_img" />
+        <div className={`${styles.loading} ${isIosMwebOpened() ? styles.mweb_styles : ''}`}>
+            <img src={isIosMwebOpened() ? mweb_loader_img : LoaderImg} style={{ width: isIosMwebOpened() ? '37.5px' : '27px' }} alt="loader_img" />
             {/* The importance of wiriting logic using "loader_text" and not just relying on "loader_internal_text" is to show animation for initial case when "loader_text" is supplied for first time */}
             {(loader_text || loader_internal_text) ? <div className={`text-muted ${add_loader_text_hide_class ? styles.loader_text_hide : ''}`} style={loader_text_style(transition_ms)}>{loader_internal_text}</div> : null}
             {hideLoaderAndCancelButton !== null

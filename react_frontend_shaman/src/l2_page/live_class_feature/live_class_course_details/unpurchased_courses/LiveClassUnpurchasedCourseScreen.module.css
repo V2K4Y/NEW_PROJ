@@ -1,12 +1,12 @@
 .demo_video_card {
-    margin-bottom: 3.5%;
+    margin-bottom: 0.8em;
     box-shadow:  1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1);
     border-radius: 0.25rem !important;
 }
 
 .demo_video_img_container {
     position: relative;
-    height: 17vw;
+    height: 4em;
 }
 
 .demo_video_img {
@@ -29,7 +29,7 @@
     font-size: 0.75em;
     background-color: rgba(247, 200, 200, 0.75);
     border: 1px solid #9f1d1d;
-    width: 22vw;
+    width: 6.9em;
     border-radius: 3px;
     text-align: center;
 }
@@ -51,13 +51,13 @@
 }
 
 .free_live_class {
-    max-width: 80%;
-    min-width: 80% !important;
+    max-width: 17em;
+    min-width: 17em !important;
     margin-right: 1.1rem;
     margin-bottom: 1rem;
     padding: 0.8rem;
-    min-height: 30%;
-    max-height: 30%;
+    min-height: 9.68em;
+    max-height: 9.68em;
     box-shadow:  1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1);
     border-radius: 0.25rem;
 }
@@ -108,7 +108,7 @@
     font-size: 0.8rem;
     border-radius: 3px;
     padding: 1px 5px;
-    width: 13vw
+    width: 4em;
 }
 
 .live_class_text {

@@ -27,8 +27,8 @@ function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey }) {
                 </div>
                 <div className='col-2 d-flex justify-content-end'>
                     {!is_current_event_key
-                        ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
-                        : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
+                        ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' style={{ width: '1.38em' }} />
+                        : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' style={{ width: '1.38em' }} />
                     }
                 </div>
             </div>
@@ -157,16 +157,16 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                     ? <Card className={styles.demo_video_card} onClick={() => { this.playDemoOrRecordedVideo() }}>
                         <Card.Body style={{ padding: '0rem' }}>
                             <div className="row">
-                                <div className={`col-3 ${styles.demo_video_img_container}`}>
+                                <div className={`col-3 col-sm-2 col-md-2 ${styles.demo_video_img_container}`}>
                                     <img className={styles.img_loader} loading='lazy' src={image_loader} alt='img-loader' style={{ display: this.state.show_loader_img ? 'block' : 'none', width: '1.7em' }}></img>
                                     <img className={styles.demo_video_img} loading='lazy' src={this.props.live_class_unpurchased_course_details[10].replace("www.dropbox.com", "dl.dropbox.com")} alt='demo-img' onLoad={() => { this.setState({ show_loader_img: false }) }}></img>
                                 </div>
-                                <div className="col-7 d-flex flex-column" style={{ margin: 'auto 0' }}>
+                                <div className="col-7 col-sm-9 col-md-9 d-flex flex-column justify-content-center" style={{ margin: 'auto 0' }}>
                                     <span className={`${styles.demo_video_title} ${styles.overflow_text}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{JSON.parse(this.props.live_class_unpurchased_course_details[9])[0]}</span>
                                     <span className={`${styles.free_demo_text}`}>Free Demo</span>
                                 </div>
-                                <div className="col-2 m-auto">
-                                    <img style={{ width: '65%' }} src={video_arrow} alt='video-arrow'></img>
+                                <div className="col-2 col-sm-1 col-md-1 m-auto">
+                                    <img style={{ width: '1.5em' }} src={video_arrow} alt='video-arrow'></img>
                                 </div>
                             </div>
                         </Card.Body>
