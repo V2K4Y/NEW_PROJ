@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
-import { importAllImages } from '../../Constant';
+import { importAllImages, isIosMwebOpened } from '../../Constant';
 
 const images = importAllImages(require.context('../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -21,8 +21,8 @@ export class BottomNavigation extends Component {
         ];
         this.last_active_tab = null;
         this.style_bottom_tab= {
-            active_tab: { color: 'rgb(167, 18, 18)' },
-            inactive_tab: { color: 'rgb(99, 95, 95)' }
+            active_tab: { color: '#a71212', fontWeight: '600', padding: '0 0.5em' },
+            inactive_tab: { color: '#4B4B4B', fontWeight: '400', padding: '0 0.5em' }
         };
     }
 
@@ -30,9 +30,11 @@ export class BottomNavigation extends Component {
         // Deactivcate last active tab
         if (this.last_active_tab !== null && this.navigation_tabs[this.last_active_tab].current !== null) {
             this.navigation_tabs[this.last_active_tab].current.style.color = this.style_bottom_tab.inactive_tab.color;
+            this.navigation_tabs[this.last_active_tab].current.style.fontWeight = this.style_bottom_tab.inactive_tab.fontWeight;
         }
         // Activate passed tab index
         this.navigation_tabs[idx_tab].current.style.color = this.style_bottom_tab.active_tab.color;
+        this.navigation_tabs[idx_tab].current.style.fontWeight = this.style_bottom_tab.active_tab.fontWeight;
         // Update last index
         this.last_active_tab = idx_tab;
         // Update active tab
@@ -46,10 +48,10 @@ export class BottomNavigation extends Component {
                     <div className={styles.bottom_nav} fixed="bottom">
                         <div className="row">
                             {this.props.app_features_data.tests_available
-                                ? <div className="col text-center" ref={this.navigation_tabs[0]}>
+                                ? <div className="col text-center" ref={this.navigation_tabs[0]} style={{ padding: '0 0.5em' }}>
                                     <div onClick={() => this.props.tabSwitchL2Page(0)}>
-                                        <img className={styles.icons} src={this.state.active_tab === 0 ? images['home_active.svg'] : images['home.svg']} alt="home" />
-                                        <div className={styles.icons_name}>Home</div>
+                                        <img className={styles.icons} src={this.state.active_tab === 0 ? images[isIosMwebOpened() ? 'dashboard_active.svg' : 'home_active.svg'] : images[isIosMwebOpened() ? 'dashboard.svg' : 'home.svg']} alt="home" />
+                                        <div className={styles.icons_name}>{isIosMwebOpened() ? 'Dashboard' : 'Home'}</div>
                                     </div>
                                 </div>
                                 : null

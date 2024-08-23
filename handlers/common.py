@@ -18,7 +18,8 @@ from .api import getPackageDetails
 class DailyNews(BaseHandler):
     def get(self):
         if self.isMobile():
-            self.render("mobile/daily_news.html", r_data=self.eg_hosttable_meta)
+            # Render React code for iOS mWeb
+            self.render("../static/react_frontend_shaman/index.html", r_data=self.eg_hosttable_meta)
         else:
             self.render("daily_news.html", r_data=self.eg_hosttable_meta)
 
@@ -29,7 +30,8 @@ class DailyNews(BaseHandler):
 class CurrentAffairs(BaseHandler):
     def get(self):
         if self.isMobile():
-            self.render("mobile/current_affairs.html", r_data=self.eg_hosttable_meta)
+            # Render React code for iOS mWeb
+            self.render("../static/react_frontend_shaman/index.html", r_data=self.eg_hosttable_meta)
         else:
             self.render("current_affairs.html", r_data=self.eg_hosttable_meta)
 
@@ -236,7 +238,9 @@ class ECatalog_L0Single(BaseHandler):
                 return self.redirect(redirect_url) # Redirecting to correct seo_transform url
 
             if self.isMobile():
-                self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+                # L0 page is currently not supported by React so if it is opened, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
+                r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
+                self.render('mobile/ecatalog_L0Single.html', data=data, r_data=r_data)
             else:
                 if self.eg_hosttable_prefix == 369:
                     self.render('cdi_iprep/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -283,7 +287,9 @@ class ECatalog_L1Single(BaseHandler):
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+                # L1 page is currently not supported by React so if it is opened, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
+                r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
+                self.render('mobile/ecatalog_L1Single.html', data=data, r_data=r_data)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -341,7 +347,11 @@ class ECatalog_L2Single(BaseHandler):
             elif self.eg_hosttable_prefix == 1006:
                 self.render('cdi_zaossa/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+                # If 'old_mweb_page' argument is present in the url, then render the mWeb URL else render the React code for iOS mWeb
+                if self.get_argument('old_mweb_page', None):
+                    self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+                else:
+                    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -684,7 +694,11 @@ class MyProfile(BaseHandler):
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/mobile/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta)
+                # If 'old_mweb_page' argument is present in the url, then render the mWeb URL else render the React code for iOS mWeb
+                if self.get_argument('old_mweb_page', None):
+                    self.render('mobile/user_profile.html', r_data=self.eg_hosttable_meta)
+                else:
+                    self.render('../static/react_frontend_shaman/index.html')
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/user_profile.html", r_data=self.eg_hosttable_meta)
@@ -978,9 +992,13 @@ class ExamCalendar(BaseHandler):
         if action is None:
             if self.isMobile():
                 r_data = self.eg_hosttable_meta
+                # When the page will open in android or iOS app or through iOS React code, the header and footer will be hidden
+                # But if page is opened directly outside of React, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
                 if pextn:
                     r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
-                    
+                else:
+                    r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
+
                 self.render("mobile/exam_calendar.html", r_data=r_data)
             else:
                 self.render("exam_calendar.html", r_data=self.eg_hosttable_meta)
@@ -1074,10 +1092,13 @@ class ExamArticle(BaseHandler):
 
                 if self.isMobile():
                     r_data = self.eg_hosttable_meta
-                    # When the page will open in android the header and footer will be hidden 
+                    # When the page will open in android or iOS app or through iOS React code, the header and footer will be hidden
+                    # But if page is opened directly, outside of React, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
                     if pextn:
                         r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
-                        
+                    else:
+                        r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
+
                     self.render("mobile/exam_article.html", data=data, r_data=r_data)
                 else:
                     self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)

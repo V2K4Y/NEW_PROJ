@@ -768,7 +768,8 @@ EG_GR_HELPER = {
                                 <span style="margin:0 3px; font-weight: 600;">${testseries_course_data.total_tests_count}</span>${testseries_course_data.total_tests_count > 1 ? 'Tests' : 'Test'}
                             </div>
                         </div>
-                        <div style="padding: 4px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="EG_GR_HELPER.redirectToL2Url('${testseries_course_data.l2_url}')" >
+                        <!-- To open the test screen of iOS mWeb, 'test_id' query parameter is passed in the URL which differentiates it from the trending exams URL as both are of same nature -->
+                        <div style="padding: 4px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="EG_GR_HELPER.redirectToL2Url('${testseries_course_data.l2_url}?test_id=1')" >
                             <div style="background: rgba(255, 255, 255, 0); text-align: center;">
                                 <div style="color: white; ${is_mobile ? 'font-size: 14px' : 'font-size: 16px'}; font-family: 'Poppins'; font-weight: 400; word-wrap: break-word">Explore</div>
                             </div>

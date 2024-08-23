@@ -1,0 +1,84 @@
+.course_heading {
+    font-family: poppins;
+    font-size: 16px;
+    font-weight: 600;
+    color: #B40000;
+}
+
+.course_sub_heading {
+    font-family: poppins;
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: #000000b0;
+}
+
+.custom_video_card {
+    width: 100%;
+    margin-left: 3px;
+    margin-right: 3px;
+    margin-bottom: 1px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 11%);
+    border-radius: 10px !important;
+}
+
+.play_btn {
+    position: absolute;
+    top: 96%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.video_course_name {
+    width: 100%;
+    margin: 12px 3px 0;
+    font-family: poppins;
+    text-align: center;
+    color: #000000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.video_course_validity {
+    font-family: poppins;
+    color: #000000;
+    font-size: 11px;
+}
+
+.total_videos {
+    margin: 7px 0;
+    padding: 3px 5px;
+    background-color: #FFC224;
+    border-radius: 5px;
+}
+
+.total_videos_count {
+    margin: 0 3px;
+    font-family: poppins;
+    color: #000000;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.videos_heading {
+    font-family: poppins;
+    color: #000000;
+    font-size: 10px;
+}
+
+.view_course_btn {
+    padding: 3px 15px;
+    text-align: center;
+    font-size: 11px;
+    display: inline-block;
+    background: #B40000;
+    color: #fff;
+    font-family: poppins;
+    font-weight: 600;
+    border-radius: 4.8px;
+    border: 1px #B40000 solid;
+    cursor: pointer;
+}

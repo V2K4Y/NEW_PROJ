@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertMinutes } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertMinutes, isIosMwebOpened } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -47,7 +47,7 @@ export default class VideosListScreenBase extends Component {
         super(props);
 
         this.state = {
-            api_call_data_loading: isAppUpdatedToLatestVersion(5.5) ? true : false,
+            api_call_data_loading: isAppUpdatedToLatestVersion(5.5) && !isIosMwebOpened() ? true : false,
             show_iframe_loader_video_player: false,
             show_iframe_modal_video_player: false,
             show_video_player_error_dialog: null,
@@ -177,33 +177,36 @@ export default class VideosListScreenBase extends Component {
                             </div>
                         </div>
                     </div>
-                    <div style={{ margin: '3.5% 3%' }}>
-                        {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data) => {
-                            return (
-                                <VideoListCard
-                                    key={data[0]}
-                                    video_course_api_response={this.props.video_course_api_response}
-                                    data={data}
-                                    getLatestVideoPlayDataFromCookies={this.getLatestVideoPlayDataFromCookies}
-                                    getCookieJSONVideoKeyName={this.getCookieJSONVideoKeyName}
-                                    updateIframeVideoPlayerStates={this.updateIframeVideoPlayerStates}
-                                    openCartPage={this.openCartPage}
-                                    updateLoaderState={this.updateLoaderState}
-                                    updateVideoCoursePlayResumeCookieData={() => this.setState({ vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies() })}
-                                    showVideoPlayerErrorDialogMsg={
-                                        (duration) => this.setState({ show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${duration + ' hrs'}.`}</> })
-                                    }
-                                    showStudyMaterialModal={this.showStudyMaterialModal}
-                                    refs={{
-                                        ref_iframe_video_player: this.ref_iframe_video_player, 
-                                        ref_modal_video_player: this.ref_modal_video_player
-                                    }}
-                                    errorStateHandler={this.errorStateHandler}
-                                    updateLoaderText={this.updateLoaderText}
-                                    downloaded_videos_ids={this.state.downloaded_videos_ids}
-                                />
-                            )
-                        })}
+                    <div style={{ margin: '0.83em 0.7em' }}>
+                        <div className='row'>
+                            {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data, index) => {
+                                return (
+                                    <div className={`col-12 col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                        <VideoListCard
+                                            video_course_api_response={this.props.video_course_api_response}
+                                            data={data}
+                                            getLatestVideoPlayDataFromCookies={this.getLatestVideoPlayDataFromCookies}
+                                            getCookieJSONVideoKeyName={this.getCookieJSONVideoKeyName}
+                                            updateIframeVideoPlayerStates={this.updateIframeVideoPlayerStates}
+                                            openCartPage={this.openCartPage}
+                                            updateLoaderState={this.updateLoaderState}
+                                            updateVideoCoursePlayResumeCookieData={() => this.setState({ vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies() })}
+                                            showVideoPlayerErrorDialogMsg={
+                                                (duration) => this.setState({ show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${duration + ' hrs'}.`}</> })
+                                            }
+                                            showStudyMaterialModal={this.showStudyMaterialModal}
+                                            refs={{
+                                                ref_iframe_video_player: this.ref_iframe_video_player,
+                                                ref_modal_video_player: this.ref_modal_video_player
+                                            }}
+                                            errorStateHandler={this.errorStateHandler}
+                                            updateLoaderText={this.updateLoaderText}
+                                            downloaded_videos_ids={this.state.downloaded_videos_ids}
+                                        />
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>
                 </div>
                 <Modal ref={this.ref_modal_video_player} show={this.state.show_iframe_modal_video_player} fullscreen={true}>
@@ -439,8 +442,8 @@ class VideoListCard extends Component {
         return (
             <Card className={styles.video_list_card} key={this.props.data[0]}>
                 <Card.Body style={{ padding: '0rem' }}>
-                    <div className="row">
-                        <div className={`col-3  ${styles.video_list_card_img_container}`} onClick={() => this.handleVideoClick(this.props.data[0], this.props.data[4], this.props.data[2])}>
+                    <div className="row m-0">
+                        <div className={`col-3 p-0 ${styles.video_list_card_img_container}`} onClick={() => this.handleVideoClick(this.props.data[0], this.props.data[4], this.props.data[2])}>
                             <VideoListImages video_thumbnail={this.props.data[3]} vc_cookie_value={this.props.getLatestVideoPlayDataFromCookies()[this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], this.props.data[0])]} show_play_button={this.props.video_course_api_response.video_course_details[7] || this.props.data[4]} />
                         </div>
                         <div className="col-6" style={{ margin: 'auto 0' }}>
@@ -482,7 +485,7 @@ class VideoListCard extends Component {
                                     ? <img loading='lazy' src={study_material} alt='study_material' style={{ width: '32px', height: '32px' }} onClick={() => this.props.showStudyMaterialModal([ this.props.data[5][0][0], this.props.data[5][0][1], this.props.data[0], this.props.data[1] ])}></img>
                                     : null
                                 }
-                                {(isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4])) 
+                                {(isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4]) && !isIosMwebOpened())
                                     ? this.state.video_download_completed || this.props.downloaded_videos_ids.includes(`${this.props.data[0]}`)
                                         ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '32px', marginLeft: '6px' }} ></img>
                                         : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>

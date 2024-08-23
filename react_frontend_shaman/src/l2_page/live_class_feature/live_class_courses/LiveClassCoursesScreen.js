@@ -1,34 +1,20 @@
 import { Component } from 'react';
-import { egAPICall, importAllImages } from '../../../Constant';
-import styles from './LiveClassCoursesScreen.module.css';
+import { egAPICall } from '../../../Constant';
 import LiveClassCoursesCards from './LiveClassCoursesCards';
-
-const images = importAllImages(require.context('../assets', false, /\.(gif|jpe?g|svg)$/));
+import CourseBanners from '../../../general_components/CourseBanners';
+import LiveClassCourseDetails from '../live_class_course_details/LiveClassCourseDetails';
 
 export default class LiveClassCoursesScreen extends Component {
     constructor(props) {
         super(props);
 
         this.state = {
-            live_class_unpurchased_courses_data: [],
-            live_class_purchased_courses_data: [],
-            active_tab: null
+            live_class_course_data: null
         };
         this.l2_id = null;
     }
 
-    toggleLiveClassScreen(is_unpurchased_screen) {
-        // Set the active tab
-        this.setState({
-            active_tab: is_unpurchased_screen ? 0 : 1
-        });
-    }
-
-    async load(l2_id, force_refresh = false) {
-        // If data is already available for the L2, then this function avoids doing API call.
-        if (this.l2_id === l2_id && (this.state.live_class_unpurchased_courses_data.length > 0 || this.state.live_class_purchased_courses_data.length > 0) && !force_refresh) {
-            return;
-        }
+    load(l2_id, callback) {
         this.l2_id = l2_id;
         // Get data of live class courses and update state
         let opt_req_parameters = {
@@ -39,65 +25,38 @@ export default class LiveClassCoursesScreen extends Component {
             method: 'POST'
         };
         let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
-        // Separating the purchased and unpurchased courses through state
-        this.setState({
-            live_class_unpurchased_courses_data: resp.result.data.live_class_course_details.filter(data => data[10] === false),
-            live_class_purchased_courses_data: resp.result.data.live_class_course_details.filter(data => data[10] === true)
-        }, () => {
-            if (this.state.live_class_purchased_courses_data.length > 0) {
-                // To show the 'My Learning' (Purchased Courses) initially if available
-                this.toggleLiveClassScreen(false);
-            } else {
-                this.toggleLiveClassScreen(true);
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                callback(resp.result.data.live_class_course_details);
             }
-        });
-    }
-
-    refreshData = async () => {
-        await this.load(this.l2_id, true);
+        }, this, opt_req_parameters)
     }
 
     render() {
         return (
-            <div>
-                <div className={`row  ${styles.live_class_header_tab}`}>
-                    <div className={`col text-center ${this.state.active_tab === 0 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(true)}>Courses</div>
-                    <div className={`col text-center ${this.state.active_tab === 1 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false)}>My Learning</div>
-                </div>
-                {this.state.active_tab === 0 && this.state.live_class_unpurchased_courses_data.length !== 0
-                    ? <div className={`row ${styles.journey_title}`}>
-                        <span className='col-12'>Start your preparation journey</span>
-                    </div>
-                    : null
-                }
-                <div style={{ margin: '3.5% 3%' }}>
-                    <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
-                        {this.state.live_class_unpurchased_courses_data.length !== 0
-                            ? this.state.live_class_unpurchased_courses_data.map((data) => {
-                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.refreshData} username={this.props.username} />
-                            })
-                            : <div className={styles.courses_not_availabe}>
-                                <div className={styles.courses_not_available_msg}>COURSES ARE <br /> NOT AVAILABLE</div>
-                                <img className={styles.courses_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
-                                <div className={styles.courses_update_msg}>We will update you soon</div>
+            this.props.live_class_course_cards_data !== null
+                ? <>
+                    <div className="h-100" style={{ margin: '0.8em' }}>
+                        <div className='row'>
+                            <div className="col-12">
+                                <CourseBanners banner_data={this.props.live_class_course_cards_data} bannerClickHandler={(course_data) => this.setState({ live_class_course_data: course_data })} is_live_class_banner={true} />
                             </div>
-                        }
+                            {this.props.live_class_course_cards_data.map((data, index) => {
+                                return (
+                                    <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                        <LiveClassCoursesCards data={data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} />
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>
-                    <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
-                        {this.state.live_class_purchased_courses_data.length !== 0
-                            ? this.state.live_class_purchased_courses_data.map((data) => {
-                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} username={this.props.username} />
-                            })
-                            : <div className={styles.courses_not_availabe}>
-                                <div className={styles.courses_not_available_msg}>YOU HAVE NO <br /> LIVE CLASSES</div>
-                                <img className={styles.courses_not_available_img} loading='lazy' src={images['purchased_course.svg']} alt='course not availabe'></img>
-                                <div className={styles.courses_update_msg}>Purchase the live courses <br /> and start learning</div>
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
+                    {this.state.live_class_course_data !== null
+                        ? <LiveClassCourseDetails course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })} />
+                        : null
+                    }
+                </>
+                : null
+            
         )
     }
 }

@@ -4,7 +4,7 @@ import ArticleImg from "../l2_assets/exam_updates.png";
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
-import { randString, getIframeEventHandler, getCourseOrExamKeyword } from '../../Constant';
+import { randString, getIframeEventHandler, getCourseOrExamKeyword, overflow_multiline_text_style } from '../../Constant';
 
 export default class Articles extends Component {
     constructor(props) {
@@ -77,14 +77,13 @@ export default class Articles extends Component {
                 {(() => {
                     return (
                         <div className="col-12">
-                            <div className={styles.articles_heading}> About {getCourseOrExamKeyword()} </div>
-                            <div className={styles.articles_sub_content}>Get to know about the {getCourseOrExamKeyword(true)} you are preparing</div>
-                            <div className={`row ${styles.artciles_section_container}`}>
-                                <div className="col-2 align-self-center" style={{ padding: "0" }}>
+                            <div className={styles.articles_heading}> ABOUT {getCourseOrExamKeyword().toUpperCase()} </div>
+                            <div className={`row m-0 ${styles.artciles_section_container}`}>
+                                <div className="col-2 col-md-1 col-sm-1 align-self-center" style={{ padding: "0" }}>
                                     <img className={styles.articles_img} src={ArticleImg} alt="exam_update_img" />
                                 </div>
-                                <div className={`col-7 align-self-center ${styles.artciles_name}`}>{this.props.l2_name}</div>
-                                <div className="col-3 align-self-center" style={{ padding: "0" }}><button className={styles.get_articles_detail_button} onClick={() => this.toggleModal()}> Get details </button></div>
+                                <div className={`col-7 col-md-9 col-sm-9 align-self-center ${styles.artciles_name}`} style={overflow_multiline_text_style}>{this.props.l2_name}</div>
+                                <div className="col-3 col-md-2 col-sm-2 align-self-center" style={{ textAlign: 'right' }}><button className={styles.get_articles_detail_button} onClick={() => this.toggleModal()}> Details </button></div>
                             </div>
                             <Modal ref={this.ref_article_modal} show={this.state.show} fullscreen={true} onHide={() => this.toggleModal} onEntered={() => { this.modalOnEnteredCallback() }}>
                                 {this.state.show_loader ? <Loader /> : null}

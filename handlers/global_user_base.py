@@ -358,10 +358,12 @@ class GlobalUser_BaseHandler(RequestHandler):
                 else:
                     print('web_desktop')
         '''
-        # If 'pextn' cookie is available, then its coming from iphone app
+        # If 'pextn' cookie is available, then it implies that request is coming from iPhone app or mobile web powered by iOS react code
         pextn = self.get_cookie('pextn')
         if pextn == '1':
             return 'ios'
+        elif pextn == '2':
+            return 'ios_web_mobile'
 
         UA = self.request.headers.get('User-Agent')
         if UA:

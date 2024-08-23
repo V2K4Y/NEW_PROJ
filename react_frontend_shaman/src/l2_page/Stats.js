@@ -1,0 +1,106 @@
+import { Component } from 'react';
+import styles from './Stats.module.css';
+import { getCourseOrExamKeyword, importAllImages } from '../Constant';
+
+const images = importAllImages(require.context('./l2_assets', false, /\.(gif|jpe?g|svg|png)$/));
+
+export default class Stats extends Component {
+
+    convertToNumberSystem(number) {
+		if (this.props.currency !== '₹') {
+			// Convert count into international number system format
+			if (number > 1000000000) {
+				number = Math.floor(number/1000000000);
+				number = `${number} Billion+`;
+			}
+			else if (number > 1000000) {
+				number = Math.floor(number/1000000);
+				number = `${number} Million+`;
+			}
+			else if (number) {
+				number = number.toLocaleString('en-US');
+			}
+		} else {
+			// Convert count into indian number system format
+			if (number > 10000000) {
+				number = Math.floor(number/10000000);
+				number = `${number} Crore+`;
+			}
+			else if (number > 100000) {
+				number = Math.floor(number/100000);
+				number = `${number} Lakh+`;
+			}
+			else if (number) {
+				number = number.toLocaleString('en-IN');
+			}
+		}
+		return number;
+	}
+
+    render() {
+        return (
+            <div className="row justify-content-evenly" style={{ padding: '20px 10px', marginBottom: '1em', overflowX: 'auto', flexWrap: 'nowrap', background: 'linear-gradient(180deg, #FEEBE7 0%, #FFF 100%)' }}>
+                {this.props.app_features_data.ft_allow_live_classes
+                    ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
+                        <div className={styles.stats_card}>
+                            <img className={styles.stats_img} src={images['total_live_class.png']} alt="" />
+                            <div className={styles.count} style={{ color: 'rgb(156, 42, 97)' }}>{this.convertToNumberSystem(this.props.app_features_data.ft_allow_live_classes)}</div>
+                            <div className={styles.icons_name}>Live Classes</div>
+                        </div>
+                    </div>
+                    : null
+                }
+                {this.props.app_features_data.ft_allow_video_course && this.props.app_features_data.video_course_ids.length > 0
+                    ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
+                        <div className={styles.stats_card}>
+                            <img className={styles.stats_img} src={images['total_vdo.png']} alt="" />
+                            <div className={styles.count} style={{ color: 'rgb(12, 132, 24)' }} >{this.convertToNumberSystem(this.props.app_features_data.video_course_ids.length)}</div>
+                            <div className={styles.icons_name}>Video Courses</div>
+                        </div>
+                    </div>
+                    : null
+                }
+                {this.props.app_features_data.ft_allow_e_library
+                    ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
+                        <div className={styles.stats_card}>
+                            <img className={styles.stats_img} src={images['total_ebook.png']} alt="" />
+                            <div className={styles.count} style={{ color: 'rgb(3, 141, 133)' }}>{this.convertToNumberSystem(this.props.app_features_data.ft_allow_e_library)}</div>
+                            <div className={styles.icons_name}>E-Library</div>
+                        </div>
+                    </div>
+                    : null
+                }
+                {this.props.app_features_data.ft_show_quizes && this.props.l2_details_ds && this.props.l2_details_ds.quizes.length > 0
+                    ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
+                        <div className={styles.stats_card}>
+                            <img className={styles.stats_img} src={images['total_exam.png']} alt="" />
+                            <div className={styles.count} style={{ color: 'rgb(130, 17, 219)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.quizes.length)}</div>
+                            <div className={styles.icons_name}>Quizzes</div>
+                        </div>
+                    </div>
+                    : null
+                }
+                {this.props.app_features_data.tests_available && this.props.l2_details_ds
+                    ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
+                        <div className={styles.stats_card}>
+                            <img className={styles.stats_img} src={images['total_test.png']} alt="" />
+                            <div className={styles.count} style={{ color: 'rgb(153, 129, 0)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.tests_available)}</div>
+                            <div className={styles.icons_name} >{getCourseOrExamKeyword(false, true) === 'Courses' ? 'Courses' : 'Tests'} Available</div>
+                        </div>
+                    </div>
+                    : null
+                }
+                {this.props.app_features_data.tests_available && this.props.l2_details_ds
+                    ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
+                        <div className={styles.stats_card}>
+                            <img className={styles.stats_img} src={images['total_user.png']} alt="" />
+                            <div className={styles.count} style={{ color: 'rgb(207, 37, 0)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.students)}</div>
+                            <div className={styles.icons_name} >Students</div>
+                        </div>
+                    </div>
+                    : null
+                }
+            </div>
+        )
+    }
+}

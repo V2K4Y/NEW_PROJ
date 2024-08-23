@@ -88,7 +88,7 @@
                     return keyValue ? keyValue[2].replace(/"/g, '') : null;
                 }
                 // Show loader in mobile when the device is not an iPhone
-                if (getCookie("pextn") === null) {
+                if (getCookie("pextn") !== 1) {
                     // Add display flex for loader horizontal and vertically center
                     $('#ajax_loading_base_mobile').css('display', 'flex');
                     // Disable scrolling when loader is showing
@@ -217,12 +217,12 @@
             <!-- ############################ New Design Starts from here ################################ -->
             <!-- ######### New Menu Design ############ -->
             <div id="menu_overlay"></div>
-            <div id="tsN_sidebar" class="tsN_sidenav lozad" data-background-image="{{ static_url('images/mobile_header/bg_all_object.png') }}">
+            <div id="tsN_sidebar" class="tsN_sidenav lozad" style="background: #3e4369;">
                 <ul class="tsN_Slide_Menu">
                     <li>
-                        <div class="eg_user_section">
+                        <div class="eg_user_section" style="border-bottom: 0.2px solid #fff;">
                             <img class="img-responsive eg_user_img lozad" data-src="{{ static_url('images/user_profile.png') }}" alt="Profileimage"> 
-                            <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
+                            <div class="eg_user_info_wrapper" style="margin-left: 14px;"> 
                                 <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
                                     <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Log In</a> 
@@ -240,39 +240,54 @@
                             </div>
                         </div>
                     </li>
-                    <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span><span  class="lang" key="home">Home</span></a> </li>
-                    <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="exammenu">Exam Menu</span></a></li>
-                    <li id="ex_courses"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="coursemenu">Course Menu</span></a></li>
-                    <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"><span>My Profile</a> </li>
-                    <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><span class="tsN_leftIcons tsN_leftIC-9"></span><span class="lang" style="margin-left:10px;"><span>Institute</a> </li>
-                    <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="admin">Admin Panel</span></a></li>
-                    {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                    <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span><span  class="lang" key="activation">Activation Key</span></a> </li>
-                    {% end %}
-                    <li>
-                        {% if r_data.get('contact_no') %}
-                        {% if r_data.get('whitelabel_priviledge_client') %}
-                        <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}');ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
-                        {% else %}
-                        <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}')"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
+                    <ul style="padding: 0; height: 38%; overflow: auto; margin: 8px 0px;">
+                        <li><a target="_self" href="/"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M946.5 505L560.1 118.8l-25.9-25.9a31.5 31.5 0 0 0-44.4 0L77.5 505a63.9 63.9 0 0 0-18.8 46c.4 35.2 29.7 63.3 64.9 63.3h42.5V940h691.8V614.3h43.4c17.1 0 33.2-6.7 45.3-18.8a63.6 63.6 0 0 0 18.7-45.3c0-17-6.7-33.1-18.8-45.2zM568 868H456V664h112v204zm217.9-325.7V868H632V640c0-22.1-17.9-40-40-40H432c-22.1 0-40 17.9-40 40v228H238.1V542.3h-96l370-369.7 23.1 23.1L882 542.3h-96.1z"></path></svg></div><span  class="lang" key="home">Home</span></a> </li>
+                        <!-- Hiding Exam/Course Menu for iOS mWeb's first version -->
+                        <!-- We have chosen to comment it out rather than to remove it entirely because we may add it in future -->
+                        <!-- <li id="ex_exams"><a><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h2v20H3zm7 4h7v2h-7zm0 4h7v2h-7z"></path><path d="M19 2H6v20h13c1.103 0 2-.897 2-2V4c0-1.103-.897-2-2-2zm0 18H8V4h11v16z"></path></svg></div></span><span  class="lang" key="exammenu">Exam Menu</span></a></li>
+                        <li id="ex_courses"><a><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h2v20H3zm7 4h7v2h-7zm0 4h7v2h-7z"></path><path d="M19 2H6v20h13c1.103 0 2-.897 2-2V4c0-1.103-.897-2-2-2zm0 18H8V4h11v16z"></path></svg></div><span  class="lang" key="coursemenu">Course Menu</span></a></li> -->
+                        <li ng-show="root_user_data"><a target="_self" href="/my_profile"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg></div><span class="lang" key="myprofile"><span>My Account</a> </li>
+                        <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M622.34 153.2L343.4 67.5c-15.2-4.67-31.6-4.67-46.79 0L17.66 153.2c-23.54 7.23-23.54 38.36 0 45.59l48.63 14.94c-10.67 13.19-17.23 29.28-17.88 46.9C38.78 266.15 32 276.11 32 288c0 10.78 5.68 19.85 13.86 25.65L20.33 428.53C18.11 438.52 25.71 448 35.94 448h56.11c10.24 0 17.84-9.48 15.62-19.47L82.14 313.65C90.32 307.85 96 298.78 96 288c0-11.57-6.47-21.25-15.66-26.87.76-15.02 8.44-28.3 20.69-36.72L296.6 284.5c9.06 2.78 26.44 6.25 46.79 0l278.95-85.7c23.55-7.24 23.55-38.36 0-45.6zM352.79 315.09c-28.53 8.76-52.84 3.92-65.59 0l-145.02-44.55L128 384c0 35.35 85.96 64 192 64s192-28.65 192-64l-14.18-113.47-145.03 44.56z"></path></svg></div><span class="lang"><span>Institute</a> </li>
+                        <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><div><svg stroke="currentColor" fill="none" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M6 6C6 5.44772 6.44772 5 7 5H17C17.5523 5 18 5.44772 18 6C18 6.55228 17.5523 7 17 7H7C6.44771 7 6 6.55228 6 6Z" fill="currentColor"></path><path d="M6 10C6 9.44771 6.44772 9 7 9H17C17.5523 9 18 9.44771 18 10C18 10.5523 17.5523 11 17 11H7C6.44771 11 6 10.5523 6 10Z" fill="currentColor"></path><path d="M7 13C6.44772 13 6 13.4477 6 14C6 14.5523 6.44771 15 7 15H17C17.5523 15 18 14.5523 18 14C18 13.4477 17.5523 13 17 13H7Z" fill="currentColor"></path><path d="M6 18C6 17.4477 6.44772 17 7 17H11C11.5523 17 12 17.4477 12 18C12 18.5523 11.5523 19 11 19H7C6.44772 19 6 18.5523 6 18Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4C2 2.34315 3.34315 1 5 1H19C20.6569 1 22 2.34315 22 4V20C22 21.6569 20.6569 23 19 23H5C3.34315 23 2 21.6569 2 20V4ZM5 3H19C19.5523 3 20 3.44771 20 4V20C20 20.5523 19.5523 21 19 21H5C4.44772 21 4 20.5523 4 20V4C4 3.44772 4.44771 3 5 3Z" fill="currentColor"></path></svg></div><span  class="lang" key="admin">Admin Panel</span></a></li>
+                        {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
+                        <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 1l8.217 1.826a1 1 0 0 1 .783.976v9.987a6 6 0 0 1-2.672 4.992L12 23l-6.328-4.219A6 6 0 0 1 3 13.79V3.802a1 1 0 0 1 .783-.976L12 1zm0 2.049L5 4.604v9.185a4 4 0 0 0 1.781 3.328L12 20.597l5.219-3.48A4 4 0 0 0 19 13.79V4.604L12 3.05zM12 7a2 2 0 0 1 1.001 3.732L13 15h-2v-4.268A2 2 0 0 1 12 7z"></path></g></svg></div><span  class="lang" key="activation">Activation Key</span></a> </li>
                         {% end %}
-                        {% elif r_data.get('contact_email') %}
-                        <a id="phoneMenu" href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span><span  class="lang" key="contactus">Contact Us</span></a>
-                        {% end %}
-                    </li>
-                    <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><span class="tsN_leftIcons tsN_leftIC-7"></span><span  class="lang" key="logout">Logout</span></a> </li>
+                        <!-- We are not showing 'Contact Us' option as of now in homepage sidebar as this option will be avaible in sidebar of L2 Page (iOS React Code) and is also accessible in the homepage footer. -->
+                        <!-- We have chosen to comment it out rather than to remove it entirely due to its complex conditions, which may be useful in future versions. -->
+                        <!-- <li>
+                            {% if r_data.get('contact_no') %}
+                            {% if r_data.get('whitelabel_priviledge_client') %}
+                            <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}');ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
+                            {% else %}
+                            <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}')"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
+                            {% end %}
+                            {% elif r_data.get('contact_email') %}
+                            <a id="phoneMenu" href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span><span  class="lang" key="contactus">Contact Us</span></a>
+                            {% end %}
+                        </li> -->
+                        <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M5 22a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3h-2V4H6v16h12v-2h2v3a1 1 0 0 1-1 1H5zm13-6v-3h-7v-2h7V8l5 4-5 4z"></path></g></svg></div><span  class="lang" key="logout">Logout</span></a> </li>
+                    </ul>
                 </ul>
+                <div id="sidebar_logo" style="display: none; justify-content: center; width: 100%;">
+                    <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url" style="position: fixed; bottom: 5px; width: 155px; display: flex; flex-direction: column; align-items: center;">
+                        <div style="height: 48px;">
+                            <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%;">
+                        </div>
+                        <div style="color: #ffffff75; font-weight: 500; font-size: 10.5px;">{{r_data['name_brand']}}</div>
+                    </a>
+                </div>
             </div>
 
             <!-- ################## New Header ##################### -->
             <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
                 <div class="tsN_head-one" id="Tst_Fixed_navbar">
-                    <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url">
-                        <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%;">
-                    </a>
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
+                            <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
+                            <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url">
+                                <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%;">
+                             </a>
                             <span class="H_container">
                                 <div class="TS_search header_text" ng-click="showSearch = true"></div>
                             </span>
@@ -324,7 +339,6 @@
                                 <a href="" class="changeLang tsN_eng"></a>
                                 <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
                             </span>
-                            <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
                         </div>
                     </div>
                 </div>
@@ -751,13 +765,15 @@
 
 <script>
        function openNav() {
-          document.getElementById("tsN_sidebar").style.width = "270px"; 
+          document.getElementById("tsN_sidebar").style.width = "300px"; 
           document.getElementById("menu_overlay").style.display = "block";
+          document.getElementById("sidebar_logo").style.display = "flex";
         }
 
         function closeNav() {
             document.getElementById("tsN_sidebar").style.width = "0";
             document.getElementById("menu_overlay").style.display = "none";
+            document.getElementById("sidebar_logo").style.display = "none";
         }
         //phone nob
         function mob_ts_mobNob() {
@@ -1184,8 +1200,8 @@
             if (event_success) {
                 getUserProfileData().done(function(response){
                     if (response.status) {
-                        if (getCookieValueByName("pextn") !== null) {
-                            // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                        if (getCookieValueByName("pextn") !== null && window.location !== window.parent.location) {
+                            // Control here implies iphone cases and opened in iframe as iframe check is necesaary for iOS mWeb case, so parent event handler will take care of the rest. Hence returning control.
                             let msg_parent = {
                                 'if_action': 'login_success'
                             }
@@ -1220,8 +1236,8 @@
                         }
                     }
                 }).fail(function(error) {
-                    if (getCookieValueByName("pextn") !== null) {
-                        // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                    if (getCookieValueByName("pextn") !== null && window.location !== window.parent.location) {
+                        // Control here implies iphone cases and opened in iframe as iframe check is necesaary for iOS mWeb case, so parent event handler will take care of the rest. Hence returning control.
                         let msg_parent = {
                             'if_action': 'login_failed',
                             'if_data': `Error HTTP Status: ${error.status}`
@@ -1242,8 +1258,8 @@
                 });
             }
             else {
-                if (getCookieValueByName("pextn") !== null) {
-                    // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                if (getCookieValueByName("pextn") !== null && window.location !== window.parent.location) {
+                    // Control here implies iphone cases and opened in iframe as iframe check is necesaary for iOS mWeb case, so parent event handler will take care of the rest. Hence returning control.
                     let msg_parent = {
                         'if_action': 'login_failed',
                         'if_data': error_msg
@@ -1320,7 +1336,7 @@
         Moengage.add_user_attribute("dashboard", window.location.href);
 
         // Inject UI fixes style tags relevant for iPhone
-        if (getCookieValueByName("pextn") !== null) {
+        if (getCookieValueByName("pextn") === '1') {
             document.head.insertAdjacentHTML("beforeend", '<style>::-webkit-scrollbar { display: none; } * { -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior-y: none; } </style>');
         }
 
@@ -1334,6 +1350,12 @@
         }
 	</script>
     <script>
+    // Set the key in session storage when homepage is visited. If user navigates to homepage from L2 page and key is present, then avoid unnecessary server requests and open the homepage using history.
+    if (window.location.pathname === '/') {
+        sessionStorage.setItem('is_homepage_visited', true);
+        // Hide 'Home' option from side menubar when 'Homepage' is opened.
+        $('#tsN_sidebar ul ul li:first-child').hide();
+    }
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {
         let html = '';

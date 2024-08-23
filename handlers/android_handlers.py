@@ -410,7 +410,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     FROM eg_live_class_courses
                     WHERE l2_id = $1 AND origin_wl_id = $2 AND active;
                     '''
-                if self.isMobile() == 'ios':
+                if self.isMobile() == 'ios' or self.isMobile() == 'ios_web_mobile':
                     response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix)
                 else:
                     response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0

@@ -1,0 +1,93 @@
+.course_heading {
+    font-family: poppins;
+    font-size: 16px;
+    font-weight: 600;
+    color: #B40000;
+}
+
+.course_sub_heading {
+    font-family: poppins;
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: #000000b0;
+}
+
+.ebook_course_name {
+    width: 90%;
+    margin: 12px 3px 0;
+    font-family: poppins;
+    text-align: center;
+    color: #000000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pdf_icon {
+    height: 10px;
+    margin-bottom: 1px;
+}
+
+.total_pdfs {
+    margin: 10px 0;
+    padding: 3px 5px;
+    background-color: #FFC224;
+    border-radius: 5px;
+}
+
+.total_pdf_count {
+    margin: 0 3px;
+    font-family: poppins;
+    color: #000000;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.pdf_heading {
+    font-family: poppins;
+    color: #000000;
+    font-size: 10px;
+}
+
+.view_course_btn {
+    padding: 3px 10px;
+    text-align: center;
+    font-size: 11px;
+    display: inline-block;
+    background: #B40000;
+    color: #fff;
+    font-family: poppins;
+    font-weight: 600;
+    border-radius: 4.8px;
+    border: 1px #B40000 solid;
+    cursor: pointer;
+    margin-bottom: 1.5em;
+}
+
+.ebook_cards_container {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    padding: 0 0.5em 0.5em 0.5em !important;
+}
+
+.ebook_bg_image {
+    background-image: url('./assets/e_book_card_bg.png');
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    border-radius: 5px;
+}
+
+.card_banner_conatiner {
+    height: 4em;
+    width: 95%;
+    padding-top: 1em;
+}
+
+.card_data_container {
+    border: 1px solid #dbdbdb99;
+     margin-left: 2.5px;
+}

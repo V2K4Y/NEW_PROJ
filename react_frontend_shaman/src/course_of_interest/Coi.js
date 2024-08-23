@@ -27,6 +27,11 @@ export class Coi extends Component {
     }
 
     toggleModal() {
+        if (this.props.user_data.email === null) {
+            // If user not logged in, then open the exam selection screen
+            this.openAddMoreExamsPage();
+            return;
+        }
         this.setState({ show: !this.state.show }, () => {
             if (this.state.show) {
                 let url = "/api/v2/userprofile?action=myaccount";
@@ -77,32 +82,36 @@ export class Coi extends Component {
                     <Modal show={this.state.show} fullscreen={true}>
                         <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>Course of Interest</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom}>
-                            {this.state.myprofile_data.map((data, idx) => {
-                                return (
-                                    <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])} key={`coi_${idx}`} style={{ border: data[0] !== this.props.l2_id ? '0px' : '1px solid  rgb(228, 29, 29)' }}>
-                                        <Card.Body>
-                                            <div className="row m-0">
-                                                <div className={`col-2 m-auto ${styles.coi_data_cards_img_container}`}>
-                                                    <CardImages image_src={`${BASE_URL}${data[3]}`} />
-                                                </div>
-                                                <div className="col-10 d-flex align-items-center pe-0">
-                                                    <span className={styles.coi_data_cards_examname}>{data[1]}</span>
-                                                    {data[0] !== this.props.l2_id ?
-                                                        <img style={{ marginLeft: "auto", width: '14.5px', height: '14.5px' }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img'></img>
-                                                        : null
-                                                    }
-                                                </div>
-                                            </div>
-                                        </Card.Body>
-                                    </Card>
-                                );
-                            })}
+                            <div className='row'>
+                                {this.state.myprofile_data.map((data, idx) => {
+                                    return (
+                                        <div className={`col-md-6 col-sm-6 ${idx % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={`coi_${idx}`}>
+                                            <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])} style={{ border: data[0] !== this.props.l2_id ? '0px' : '1px solid  rgb(228, 29, 29)' }}>
+                                                <Card.Body>
+                                                    <div className="row m-0">
+                                                        <div className={`col-2 m-auto ${styles.coi_data_cards_img_container}`}>
+                                                            <CardImages image_src={`${BASE_URL}${data[3]}`} />
+                                                        </div>
+                                                        <div className="col-10 d-flex align-items-center pe-0">
+                                                            <span className={styles.coi_data_cards_examname}>{data[1]}</span>
+                                                            {data[0] !== this.props.l2_id ?
+                                                                <img style={{ marginLeft: "auto", width: '14.5px', height: '14.5px' }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img'></img>
+                                                                : null
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </Card.Body>
+                                            </Card>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </Modal.Body>
-                        <div className={styles.add_more_exams_button_bottom_nav}>
+                        <div className={`d-flex justify-content-center ${styles.add_more_exams_button_bottom_nav}`}>
                             <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more {getCourseOrExamKeyword(true)}</Button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={() => { this.toggleModal() } } show_back_arrow={true}></AddMoreExamsScreen1>
+                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={() => { this.toggleModal() } } show_back_arrow={true} user_data={this.props.user_data}></AddMoreExamsScreen1>
                 </div>
             </div>
         )

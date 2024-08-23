@@ -245,8 +245,9 @@ class BaseHandler(RequestHandler):
             if self.eg_hosttable_prefix is None:
                 raise HTTPError(403, "Host not authenticated")
 
-        if self.isMobile() == 'ios':
-            # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app
+        # Mobile version of homepage is a special case and should continue to show header & footer even when opened for "ios_web_mobile" case
+        if self.isMobile() == 'ios' or (self.isMobile() == 'ios_web_mobile' and self.request.path != '/'):
+            # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app or mobile web powered by iOS react code
             self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
         else:
             self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
@@ -447,10 +448,12 @@ class BaseHandler(RequestHandler):
                 else:
                     print('web_desktop')
         '''
-        # If 'pextn' cookie is available, then its coming from iphone app
+        # If 'pextn' cookie is available, then it implies that request is coming from iPhone app or mobile web powered by iOS react code
         pextn = self.get_cookie('pextn')
         if pextn == '1':
             return 'ios'
+        elif pextn == '2':
+            return 'ios_web_mobile'
 
         UA = self.request.headers.get('User-Agent')
         if UA:

@@ -70,7 +70,7 @@
 			</div>
 		</div>
 		<!-- Modal End-->
-		<div ng-if="!cookie_for_iPhone" class="TS_pay_heading" style="padding-top: 55px;">
+		<div ng-if="!cookie_for_iPhone" class="TS_pay_heading" ng-style="{'padding-top': cookie_for_iPhone ? '0px'; '55px'}">
 			<div class="container">
 				<p ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][0]"></p>
 			</div>
@@ -407,7 +407,7 @@
 											<h3 ng-bind="vernacularStaticTextContent['TS_Payment_Method'][1]"></h3>
 											<p ng-bind=" vernacularStaticTextContent['TS_Payment_Method'][2]"></p>	
 										</div>
-										<div class="TS_PayMethod_text" ng-if="cookie_for_iPhone">
+										<div class="TS_PayMethod_text" ng-if="cookie_for_iPhone === '1'">
 											<h3>Apple In-App Purchase</h3>
 										</div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice==0">

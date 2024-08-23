@@ -115,7 +115,7 @@ export default class SearchExams extends Component {
                 <Modal show={true} fullscreen={true}>
                     <Modal.Header className={styles.search_header} style={{ justifyContent: 'unset', borderBottomLeftRadius: this.state.searched_exam_data.length !== 0 ? '0px' : '28px' }}>
                         <MdArrowBackIosNew onClick={() => this.props.showHideSearchModal(false)} />
-                        <input id="search_exam" ref={this.input_element} type='search' placeholder={`Search ${getCourseOrExamKeyword()} (ex. SSC CGL)`} style={{ width: '100%', outline: 'none' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
+                        <input id="search_exam" ref={this.input_element} type='search' placeholder={`Search ${getCourseOrExamKeyword()} (ex. SSC CGL)`} style={{ width: '100%', outline: 'none', border: 'none', backgroundColor: '#ffffff' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
                         {this.state.search_text !== '' ? <IoMdClose onClick={() => this.clearInputText()} style={{ width: '25px', height: '25px', opacity: '0.6' }} /> : null}
                     </Modal.Header>
                     <Modal.Body>
@@ -125,10 +125,10 @@ export default class SearchExams extends Component {
                                     <Card className={styles.search_data_cards} key={`l2_exams${idx}`} onClick={() => this.toggleL2Exams(parseInt(data.url.split('/')[2]), data.name)}>
                                         <Card.Body>
                                             <div className="row m-0">
-                                                <div className={`col-2 m-auto ${styles.search_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '1px solid red' : '1px solid #897c7c' }}>
+                                                <div className={`col-2 col-md-1 col-sm-1 m-auto ${styles.search_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '1px solid red' : '1px solid #897c7c' }}>
                                                     <CardImages image_src={`${BASE_URL}${data.image_url}`} />
                                                 </div>
-                                                <div className="col-10 d-flex align-items-center">
+                                                <div className="col-10 col-md-11 col-sm-11 d-flex align-items-center">
                                                     <div className={styles.search_data_cards_examname} style={{ fontWeight: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '600' : '' }}>{data.name}</div>
                                                 </div>
                                             </div>
@@ -138,14 +138,14 @@ export default class SearchExams extends Component {
                             })
                             : <div className='h-100 d-flex'>
                                 <div className='m-auto'>
-                                    <img src={search_exam} alt="search_exam" style={{ width: '320px' }} />
+                                    <img src={search_exam} alt="search_exam" />
                                     <div className='text-center' style={{ fontWeight: '600' }}>{this.state.modal_body_search_text}</div>
                                 </div>
                             </div>
                         }
                     </Modal.Body>
                     {this.state.selected_l2_id !== null
-                        ? <div className={styles.select_exams_button_container}>
+                        ? <div className={`d-flex justify-content-center ${styles.select_exams_button_container}`}>
                             <button className={styles.select_exams_button} onClick={() => this.openL2Page()}>
                                 Start preparing for {this.state.selected_l2_name}
                             </button>

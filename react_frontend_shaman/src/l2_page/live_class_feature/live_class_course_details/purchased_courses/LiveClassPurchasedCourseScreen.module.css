@@ -24,12 +24,11 @@
 .live_class_not_available {
     font-family: poppins;
     text-align: center;
-    margin-top: 17%;
 }
 
 .live_class_not_available_img {
-    width: 65vw;
-    height: 28vh;
+    width: 15.2em;
+    height: 11.5em;
 }
 
 .live_class_not_available_msg {

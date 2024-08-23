@@ -1,0 +1,42 @@
+.icons_name {
+    width: 100%;
+    font-size: 12px;
+    font-family: 'Poppins';
+    text-align: center;
+    word-wrap: break-word;
+    padding: 0 5px;
+}
+
+.count {
+    font-size: 18px;
+    margin-top: 25px;
+    font-weight: 600;
+}
+
+.stats_container {
+    padding: 0 6px !important;
+}
+
+.stats_card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    word-wrap: break-word;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 15px 0 rgba(180, 0, 0, .08);
+    padding: 0 3px 8px 3px;
+    margin-top: 8px;
+    position: relative;
+}
+
+.stats_img {
+    width: 60px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -40%);
+    z-index: 999;
+}

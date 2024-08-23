@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -23,6 +23,12 @@ import ELibraryListScreenBase from './elibrary_feature/elibrary_list_section/ELi
 import ErrorHandling from '../general_components/ErrorHandling';
 import ParentFolderScreen from '../general_components/parent_folder_screen/ParentFolderScreen';
 import GlobalLoader from '../general_components/loader/GlobalLoader';
+import DailyNews from './daily_news/DailyNews';
+import L2Sidebar from './l2_sidebar/L2Sidebar';
+import Stats from './Stats';
+import VideoCourseCards from './dashboard_feature_cards/VideoCourseCards';
+import ELibraryCourseCards from './dashboard_feature_cards/ELibraryCourseCards';
+import LiveClassCourseCardsDashboard from './dashboard_feature_cards/LiveClassCourseCardsDashboard';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -45,6 +51,8 @@ export default class L2Page extends Component {
             app_features_data: {},
             lang_data: {},
             video_course_api_response: null,
+            video_courses_data: null,
+            live_class_course_cards_data: null,
             currency: '₹',
             elibrary_courses_data: [],
             elibrary_course_api_response: null,
@@ -54,6 +62,12 @@ export default class L2Page extends Component {
             app_data: {
                 app_logo: null,
                 app_name: null
+            },
+            user_data: {
+                email: null,
+                name: null,
+                level: null,
+                profile_image: null
             },
             // Iframe URLs
             iframe_url_test_tab: null,
@@ -66,17 +80,15 @@ export default class L2Page extends Component {
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
             show_loader_test_app_modal: false,
-            show_loader_login: false
+            show_loader_login: false,
+            // Page needs to open in mWeb
+            mweb_page: null,
+            l2_details_ds: null
         }
         this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
         this.is_notification_request_granted = false;
-        this.user_data = {
-            email: null,
-            name: null,
-            level: null
-        };
         // Ref to bottom navigation HTML DOMs
         this.ref_bottom_navigation_tabs = [
             createRef(),
@@ -108,7 +120,7 @@ export default class L2Page extends Component {
         if (l3_id !== null) {
             q_args['l3_id'] = l3_id;
         };
-        url += `?${$.param(q_args)}`;
+        url += `?${$.param(q_args)}&old_mweb_page=1`;
         /*
         We skip updating the URL in 2 cases to avoid un-necessary reloading:
             1. If URL is same as the one currently opened
@@ -140,15 +152,25 @@ export default class L2Page extends Component {
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
-                    video_course_api_response: resp.result.data
+                    video_course_api_response: resp.result.data,
+                    // Below state is set for 'VideoCourseCards' component in case if only single course is available.
+                    // If video course id is null, then it imples the case of single course i.e. called from L2 page only and we need to set the video_courses_data, else it is the case of multiple course and called from other component to get the video list, so no need to update the state of video_courses_data
+                    video_courses_data: video_course_id !== null ? this.state.video_courses_data : [[...resp.result.data.video_course_details]]
                 }, () => {
                     if (callback) { callback(); }
+                    // This function is called by the 'getAppFeatureStatus' function along with other functions
+                    // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
+                    // As only one query parameter will be present at a time, we ensure that the specific parameter exists before removing it.
+                    if (isIosMwebOpened() && getParamValueOrPathNameFromMwebURL('vdco_id')) {
+                        // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
+                        removeAllQueryParameterFromURL();
+                    }
                 });
             }
         }, this);
     }
 
-    async updateElibraryCourses() {
+    updateElibraryCourses() {
         // To avoid api call if state is already updated
         if (this.state.elibrary_courses_data.length > 0) {
             return;
@@ -162,19 +184,20 @@ export default class L2Page extends Component {
         }
         // APi call for elibrary courses data
         let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
-        if (resp.status) {
-            this.setState({
-                elibrary_courses_data: resp.result.data
-            }, () => {
-                if (this.state.elibrary_courses_data.length === 1) {
-                    // If only one course is available then will open the List Screen directly
-                    this.updateELibraryCourseDataInState(this.state.elibrary_courses_data[0][0]);
-                }
-            });
-        } else {
-            this.errorStateHandler(resp.msg);
-        }
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                eg_this.setState({
+                    elibrary_courses_data: resp.result.data
+                }, () => {
+                    if (eg_this.state.elibrary_courses_data.length === 1) {
+                        // If only one course is available then will open the List Screen directly
+                        eg_this.updateELibraryCourseDataInState(this.state.elibrary_courses_data[0][0]);
+                    }
+                });
+            } else {
+                eg_this.errorStateHandler(resp.msg);
+            }
+        }, this, opt_req_parameters);
     }
 
     updateELibraryCourseDataInState = (elib_course_id, callback = null) => {
@@ -186,11 +209,25 @@ export default class L2Page extends Component {
                     elibrary_course_api_response: resp.result.data
                 }, () => {
                     if (callback) { callback(); }
+                    // This function is called by the 'getAppFeatureStatus' function along with other functions
+                    // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
+                    // As only one query parameter will be present at a time, we ensure that the specific parameter exists before removing it.
+                    if (isIosMwebOpened() && getParamValueOrPathNameFromMwebURL('ebco_id')) {
+                        // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
+                        removeAllQueryParameterFromURL();
+                    }
                 });
             } else {
                 eg_this.errorStateHandler(resp.msg);
             }
         }, this);
+    }
+
+    updateLiveClassCourseDataInState = () => {
+        // Call the load function of live class courses screen to get course data
+        this.ref_live_class_courses_screen.current.load(this.state.l2_id, (data) => {
+            this.setState({ live_class_course_cards_data: data });
+        });
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -199,10 +236,13 @@ export default class L2Page extends Component {
         this.setState({ show_api_call_error_msg: error_msg });
     }
 
-    async updateLanguagesJSONData() {
+    async updateLanguagesJSONData(callback = null) {
         // API call for language JSON
-        let language_json = await egAPICall('/static/json/languages_map.json', null, null);
-        this.setState({ language_json: language_json });
+        // This API returns a JSON response that does not include a status key. So, our response status check during API calls always returns false. This will lead users to the login page on mWeb also if they are not logged in. To fix this, we will set the 'login_error_handling' to false for mWeb.
+        let language_json = await egAPICall('/static/json/languages_map.json', null, null, {}, null, true, !isIosMwebOpened());
+        this.setState({ language_json: language_json }, () => {
+            if (callback) { callback(); }
+        });
     }
 
     async tabSwitch(idx_tab, l3_id = null) {
@@ -241,24 +281,10 @@ export default class L2Page extends Component {
             }
         } else if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
-        } else if (idx_tab === 2) {
-            // Calling E-Library courses API
-            await this.updateElibraryCourses();
-        } else if (idx_tab === 3) {
-            if (this.state.app_features_data.video_course_ids.length === 1) {
-                // Show loader
-                this.updateVideoCourseDataInState(false);
-            } else {
-                // Open course screen if video course ids are more than 1
-                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids);
+            if (isIosMwebOpened()) {
+                // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
+                removeAllQueryParameterFromURL();
             }
-        } else if (idx_tab === 4) {
-            if (Object.keys(this.state.language_json).length === 0) {
-                // Calling language API here in case if it's not available
-                await this.updateLanguagesJSONData();
-            }
-            // Open Live Class courses screen
-            this.ref_live_class_courses_screen.current.load(this.state.l2_id);
         }
     }
 
@@ -278,11 +304,24 @@ export default class L2Page extends Component {
         this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
     }
 
+    updateUserDataState(email = null, name = null, level = null, profile_image_url = null) {
+        this.setState({
+            user_data: {
+                email: email,
+                name: name,
+                level: level,
+                profile_image: profile_image_url
+            }
+        });
+    }
+
     toggleLoginModal(called_due_to_autologout_with_event_data = false) {
         this.setState({
             show_modal_login: !this.state.show_modal_login,
         }, () => {
             if (this.state.show_modal_login) {
+                // Reset the user data state
+                this.updateUserDataState();
                 // Show loader as the modal is opened
                 this.setState({ show_loader_login: true });
                 // Add event listener to iframe
@@ -396,14 +435,11 @@ export default class L2Page extends Component {
         */
         const nonLoggedInCallback = () => {
             // This Function will be called when user not logged in.
-            this.user_data.email = null;
-            this.user_data.name = null;
-            this.user_data.level = null;
             this.toggleLoginModal();
         }
 
         // Condition to check whether the app is opened for the first time or not.
-        if (getCookie('eg_fto') !== "1") {
+        if (getCookie('eg_fto') !== "1" && !isIosMwebOpened()) {
             // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly.
             nonLoggedInCallback();
             // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
@@ -422,22 +458,47 @@ export default class L2Page extends Component {
                     return;
                 }
                 let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
-                // If user is not logged, then open the login modal
-                if (logged_in === false) {
+                // If user is not logged and page is not opened in mWeb, then open the login modal
+                if (logged_in === false && !isIosMwebOpened()) {
                     nonLoggedInCallback();
                 } else {
-                    // Save user's email, name and level, if login is successfull, as we will be using it later
-                    this.user_data.email = xhr.responseJSON.result.data.email;
-                    this.user_data.name = xhr.responseJSON.result.data.name;
-                    this.user_data.level = xhr.responseJSON.result.user.level;
+                    if (logged_in) {
+                        // Save user's email, name and level, if login is successfull, as we will be using it later
+                        this.updateUserDataState( xhr.responseJSON.result.data.email, xhr.responseJSON.result.data.name, xhr.responseJSON.result.user.level, xhr.responseJSON.result.data.profile_image);
+                    }
                     // If notiifcation request granted, then we will call the function to store device token
                     if (this.is_notification_request_granted) {
                         getAPNDeviceTokenAndKeyID()
                         // Global function to join zoom meeting from notification
                         window.joinLiveClassFromNotification = (zoom_meeting_id, zoom_meeting_password, live_class_schedule_id) => {
-                            joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.user_data.name, (error_msg) => {
+                            joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.state.user_data.name, (error_msg) => {
                                 this.errorStateHandler(error_msg);
                             });
+                        }
+                    }
+                    // If opened in mWeb, then check the url and open the page accordingly
+                    if (isIosMwebOpened()) {
+                        const mweb_url = getParamValueOrPathNameFromMwebURL();
+                        // If route is of daily_news or current_affairs, then we will open that modal directly and return control from there as we don't have L2 data in this case
+                        if (mweb_url === '/current_affairs') {
+                            this.concatNewCurrentAffairPageData(1);
+                            this.setState({ mweb_page: 'current_affairs' });
+                            removeAllQueryParameterFromURL();
+                            return;
+                        } else if (mweb_url === '/daily_news') {
+                            this.concatDailyNewsPageData(1);
+                            this.setState({ mweb_page: 'daily_news' });
+                            removeAllQueryParameterFromURL();
+                            return;
+                        }  else if (mweb_url === '/my_profile') {
+                            // If route is of my_profile, then we will open 'My Account' modal directly and return control from there as we don't have L2 data in this case
+                            this.setState({ mweb_page: 'my_profile' });
+                            return;
+                        } else if (mweb_url.match(/\/tests\/(\d+)\/[\S]+/)) {
+                            // Matched url pattern like this - "/tests/71/rrb-ntpc"
+                            // Unlike the cases above where we remove the query parameter, here we keep it because it is not fully consumed yet and is needed for further decisions. We will remove the query parameter once it has been fully used and is no longer needed.
+                            // Set the coi cookie with empty L2 name as at this point of time we don't have l2 name
+                            setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([mweb_url.match(/\/tests\/(\d+)\/[\S]+/)[1], ''])));
                         }
                     }
                     if (!called_due_to_autologout) {
@@ -524,6 +585,10 @@ export default class L2Page extends Component {
 
     async apiCallForQuizAndTests(l2_id, tabSwitchPostReady) {
         let l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
+        if (isIosMwebOpened()) {
+            // If opened in mWeb, set state of L2 details to show stats
+            this.setState({ l2_details_ds: l2_details_ds });
+        }
         this.updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady);
         this.updateQuizzesCard(l2_id, l2_details_ds);
     }
@@ -621,17 +686,44 @@ export default class L2Page extends Component {
                 'l2_id': l2_id
             }
         }
+        // If L2 name is not set or empty then we will pass an additional query parameter to get L2 name also in response
+        if (!this.state.l2_name) {
+            opt_req_parameters['data']['also_send_l2_name'] = true;
+        }
         let url = '/api/v1/android/app_feature_status';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         if (resp.status) {
             this.setState({ 
-                app_features_data: resp.result.data
+                app_features_data: resp.result.data,
+                l2_name: this.state.l2_name ? this.state.l2_name : resp.result.data.l2_name
             }, () => {
                 if (this.state.app_features_data.currency !== undefined) {
                     // If currency key is present then set the currency otherwise it is Indian
                     this.setState({ currency: this.state.app_features_data.currency });
                 } 
                 if (callback !== null) { callback(); }
+                // If video course ids are more than 1, then we will call the load function of Video Course component to get courses data else we will call 'updateVideoCourseDataInState'.
+                if (this.state.app_features_data.video_course_ids.length > 1) {
+                    this.ref_video_courses_screen.current.load(this.state.app_features_data.video_course_ids, (data) => {
+                        this.setState({ video_courses_data: data });
+                    });
+                } else {
+                    this.updateVideoCourseDataInState();
+                }
+                if (this.state.app_features_data.ft_allow_e_library) {
+                    // API call for e-library data
+                    this.updateElibraryCourses();
+                }
+                if (this.state.app_features_data.ft_allow_live_classes) {
+                    if (Object.keys(this.state.language_json).length === 0) {
+                        // Calling language API here in case if it's not available and then called the function to update live class course data
+                        this.updateLanguagesJSONData(() => {
+                            this.updateLiveClassCourseDataInState();
+                        });
+                    } else {
+                        this.updateLiveClassCourseDataInState();
+                    }
+                }
             });
             if (resp.result.data.ft_allow_l2_single === true) {
                 // API call for Articles
@@ -732,13 +824,44 @@ export default class L2Page extends Component {
                 setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
                     // State reset
-                    this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [], article_exam_page_data: [], article_url: null })
-                    
+                    this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [], article_exam_page_data: [], article_url: null, video_courses_data: null })
+
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.getAppFeatureStatus(this.state.l2_id, () => {
                         // Call the Classroom Assistance API if it's enabled.
                         if (this.state.app_features_data.active_classroom_assistant) {
                             this.getClassroomAssitanceScheduledTestsCount();
+                        }
+                        if (isIosMwebOpened()) {
+                            // Update the browser url with selected l2 id and name
+                            const formatL2Name = (l2_name) => {
+                                // Here we are formatting the L2 name to show in URL 
+                                // Convert the input to lowercase
+                                let formatted_l2_name = l2_name.toLowerCase();
+                                // Replace special characters with hyphens
+                                formatted_l2_name = formatted_l2_name.replace(/[^a-z0-9]+/g, '-');
+                                // Trim hyphens from the beginning and end
+                                formatted_l2_name = formatted_l2_name.replace(/^-+|-+$/g, '');
+                                return formatted_l2_name;
+                            }
+                            const current_url = new URL(window.location.href);
+                            // Update the browser URL
+                            window.history.replaceState(null, '', `${current_url.origin}/tests/${l2_id}/${formatL2Name(this.state.l2_name)}${current_url.search}`);
+
+                            // Open the page based on the query parameter present in mweb url
+                            const idx_map = { 'test_id': 1, 'ebco_id': 2, 'vdco_id': 3, 'lcco_id': 4 };
+                            for (const param of Object.keys(idx_map)) {
+                                // Open the corresponding tab and return if any parameter from 'idx_map' dictionary is present in mweb url else execute the general flow
+                                if (getParamValueOrPathNameFromMwebURL(param)) {
+                                    this.tabSwitch(idx_map[param]);
+                                    return;
+                                }
+                            }
+                            /* 
+                                1. The URLs for trending exams and the test sections in "Explore All Exams" are of similar nature. For trending exams, we need to open the L2 page of the exam, while for test sections, we need to open the test screen of that L2, that is handled above
+                                2. If control reaches here then it means mweb_url does not contain any query parameter from 'idx_map' dictionary and it is the case of trending exams and hence query parameter is removed here as it is no longer needed
+                            */
+                            removeAllQueryParameterFromURL();
                         }
                         if (this.state.app_features_data.tests_available) {
                             // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
@@ -764,7 +887,7 @@ export default class L2Page extends Component {
                             if (e.data.if_action === 'page_loaded') {
                                 this.setState({ show_loader_l2_page_modal: false });
                                 // As per user's email, tell AngularJS to hide the payment's section
-                                if (this.user_data.email === 'androiddemosupport@testseries.com') {
+                                if (this.state.user_data.email === 'androiddemosupport@testseries.com') {
                                     let msg_child = {
                                         'if_action': 'iphone_no_packages',
                                     }
@@ -807,7 +930,7 @@ export default class L2Page extends Component {
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 // If live class feature is enabled for the app and app is updated then only we will request for notification preference.
-                if (resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8)) {
+                if (resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8) && !isIosMwebOpened()) {
                     // Callback function called from Swift to get the user ntoification preference.
                     window.requestNotificationPermisssionCallback = (is_request_granted) => {
                         eg_this.is_notification_request_granted = is_request_granted;
@@ -839,84 +962,98 @@ export default class L2Page extends Component {
             }
         }
 
-        // Send event to Swift to get app logo and name.
-        let msg_wv = {
-            'wv_action': 'get_app_logo_and_name'
-        }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         // Global function to be called from Swift for app logo and name.
         window.appLogoAndName = (app_logo, app_name) => {
             this.setState({
                 app_data: {
                     app_logo: app_logo,
-                    app_name: atob(app_name)
+                    app_name: isIosMwebOpened() ? app_name : atob(app_name)
                 }
             });
         }
+        // Send event to Swift to get app logo and name.
+        let msg_wv = {
+            'wv_action': 'get_app_logo_and_name'
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }
 
     render() {
         return (
             <div className="container-fluid">
-                {!this.state.is_eg_coi_set
-                    ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} />
-                    : <div>
-                        <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
-                            {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_level={this.user_data.level} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count}  app_features_data={this.state.app_features_data} app_data={this.state.app_data} />
-                            <Modal.Body style={custom_modal_styles.modal_body}>
-                                <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
-                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
-                                    {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
-                                    <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                    <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} language_json={this.state.language_json} lang_data={this.state.lang_data} />
-                                    {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
-                                    {this.state.app_features_data.ft_allow_l2_single && (this.state.article_exam_page_data.length !== 0 || this.state.article_url !== null) ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} article_data={this.state.article_exam_page_data} /> : null}
-                                </div>
-                                <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
-                                    <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
-                                </div>
-                                <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
-                                    {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length > 1
-                                     ? <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} elibrary_course_api_response={this.state.elibrary_course_api_response} />
-                                     : this.state.elibrary_course_api_response !== null
-                                        ? this.state.elibrary_course_api_response.folder_details !== undefined
-                                            ? <ParentFolderScreen course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} is_video_course={false} />
-                                            : <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} refreshParentResponseState={this.updateELibraryCourseDataInState} folder_id={null}/>
-                                        : null
-                                    }
-                                </div>
-                                <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
-                                    {
-                                        this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
-                                        ? <VideoCoursesScreen ref={this.ref_video_courses_screen} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
-                                        : ( this.state.video_course_api_response !== null
-                                            ? ( this.state.video_course_api_response.folder_details !== undefined
-                                                ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
-                                                : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
-                                            )
+                {this.state.mweb_page
+                    ? ({
+                        'current_affairs' : <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => this.concatNewCurrentAffairPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
+                        'daily_news'      : <DailyNews dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => this.concatDailyNewsPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
+                        'my_profile'      : <L2Sidebar user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} />
+                    }[this.state.mweb_page])
+                    : !this.state.is_eg_coi_set
+                        ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} user_data={this.state.user_data} />
+                        : <div>
+                            <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
+                                {this.state.show_loader_l2_page_modal ? <Loader /> : null}
+                                <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_data={this.state.user_data} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} app_features_data={this.state.app_features_data} app_data={this.state.app_data} />
+                                <Modal.Body style={custom_modal_styles.modal_body}>
+                                    <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
+                                        <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
+                                        {isIosMwebOpened() ? <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} /> : null }
+                                        {/* Show Live Course Cards */}
+                                        {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} currency={this.state.currency} username={this.state.user_data.name} /> : null}
+                                        {/* Show Video Course Cards */}
+                                        {this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0 ? <VideoCourseCards video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} /> : null}
+                                        {/* Show E-Library Course Cards */}
+                                        {this.state.app_features_data.ft_allow_e_library ?<ELibraryCourseCards elibrary_courses_data={this.state.elibrary_courses_data} elibrary_course_api_response={this.state.elibrary_course_api_response} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} /> : null}
+                                        <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
+                                        {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
+                                        <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} language_json={this.state.language_json} lang_data={this.state.lang_data} />
+                                        {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
+                                        {this.state.app_features_data.ft_allow_l2_single && (this.state.article_exam_page_data.length !== 0 || this.state.article_url !== null) ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} article_data={this.state.article_exam_page_data} /> : null}
+                                    </div>
+                                    <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
+                                        <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                                    </div>
+                                    <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
+                                        {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length > 1
+                                            ? <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} elibrary_course_api_response={this.state.elibrary_course_api_response} />
+                                            : this.state.elibrary_course_api_response !== null
+                                                ? this.state.elibrary_course_api_response.folder_details !== undefined
+                                                    ? <ParentFolderScreen course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} is_video_course={false} />
+                                                    : <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} refreshParentResponseState={this.updateELibraryCourseDataInState} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
+                                                : null
+                                        }
+                                    </div>
+                                    <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
+                                        {
+                                            this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
+                                                ? <VideoCoursesScreen ref={this.ref_video_courses_screen} video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                                : (this.state.video_course_api_response !== null
+                                                    ? (this.state.video_course_api_response.folder_details !== undefined
+                                                        ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
+                                                        : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                                    )
+                                                    : null
+                                                )
+                                        }
+                                    </div>
+                                    {/* Height 100% is necessary here to show the images of courses not available in center on live class screen */}
+                                    <div ref={this.ref_bottom_navigation_tabs[4]} style={{ display: 'none', height: '100%' }}>
+                                        {this.state.app_features_data.ft_allow_live_classes
+                                            ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.state.user_data.name} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} />
                                             : null
-                                        )
-                                    }
-                                </div>
-                                <div ref={this.ref_bottom_navigation_tabs[4]} style={{ display: 'none' }}>
-                                    {this.state.app_features_data.ft_allow_live_classes
-                                        ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.user_data.name} />
-                                        : null
-                                    }
-                                </div>
-                            </Modal.Body>
-                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} app_features_data={this.state.app_features_data} />
-                        </Modal>
-                        <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
-                            {this.state.show_loader_test_app_modal ? <Loader /> : null}
-                            <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.testAppToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
-                            <Modal.Body style={{ padding: "0", height: "100%" }}>
-                                <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
-                            </Modal.Body>
-                        </Modal>
-                        {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
-                    </div>
+                                        }
+                                    </div>
+                                </Modal.Body>
+                                <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} app_features_data={this.state.app_features_data} />
+                            </Modal>
+                            <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
+                                {this.state.show_loader_test_app_modal ? <Loader /> : null}
+                                <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.testAppToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
+                                <Modal.Body style={{ padding: "0", height: "100%" }}>
+                                    <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                                </Modal.Body>
+                            </Modal>
+                            {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
+                        </div>
                 }
                 <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>
                     {this.state.show_loader_login ? <Loader /> : null}

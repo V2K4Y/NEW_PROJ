@@ -1,10 +1,10 @@
 .live_class_course_cards {
-    margin-bottom: 3.5%;
-    padding: 2% 3%;
+    margin-bottom: 0.8em;
+    padding: 0.4em 0.65em;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
     border-radius: 10px !important;
     overflow: hidden;
-    min-height: 8rem;
+    min-height: 7.2em;
 }
 
 .live_class_course_card_body {
@@ -13,9 +13,7 @@
 
 .live_class_course_cards_img_container {
     height: 5rem;
-    border: 1px solid rgb(180, 184, 180);
-    border-radius: 7px;
-    background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
+    padding: 0.4em !important;
 }
 
 .live_class_course_cards_section {
@@ -25,8 +23,7 @@
 
 .live_class_course_name {
     font-weight: 600;
-    font-size: 1.1em;
-    line-height: 1;
+    font-size: 0.9em;
     max-width: 90%;
 }
 
@@ -38,7 +35,7 @@
 
 .live_class_discount {
     color: white;
-    font-weight: 700;
+    font-weight: 600;
     border-radius: 3px;
     padding: 1px 5px;
     margin: 0px 3px;
@@ -47,14 +44,13 @@
 
 .live_class_discount_price {
     font-weight: 600;
-    font-size: 1.15em;
 }
 
 .free_demo_tag {
     font-family: poppins;
     position: absolute;
-    top: 18px;
-    right: -25px;
+    top: 12px;
+    right: -34px;
     transform: rotate(45deg);
     width: 100px;
     border-radius: 0rem;

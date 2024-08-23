@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PDF Viewer</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" integrity="sha512-5A8nwdMOWrSz20fDsjczgUidUBR8liPYU+WymTZP1lmY9G6Oc7HlZv156XqnsgNUzTyMefFTcsFH/tnJE/+xBg==" crossorigin="anonymous" />
+    <style>
+        html, body {
+            /* To disable refresh */
+            overscroll-behavior: none;
+        }
+        .update_loading {
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: #25343cd1;
+            z-index: 9999;
+            margin: auto;
+            top: 0;
+            left: 0;
+        }
+
+        .update_loading img {
+            width: 35px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #pdf_container, #pdf-viewer {
+            height: 100vh !important;
+        }
+
+        #pdf-canvas {
+            padding-top: 0 !important;
+        }
+
+        #pdf-tool-bar {
+            border-radius: 0 !important;
+        }
+
+        #pdf-tool-bar div {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 0 !important;
+        }
+
+        #pdf-tool-bar .btn {
+            padding-block-end: 1px !important;
+            padding-block-start: 1px !important;
+            padding-bottom: 1px !important;
+            padding-inline-end: 6px !important;
+            padding-inline-start: 6px !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+            padding-top: 1px !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="pdf_loader" class="update_loading" style="display: none; border-radius: 0px 35px 0px 0px;">
+        <img src="/static/images/gif/loading.gif" alt="loader_img">
+    </div>
+    <div id="pdf_container"></div>
+    <script src="/static/js/pdf_viewer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.js"></script>
+    <script>
+        let pdf_url = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+        pdfViewer(pdf_url, true);
+        // To disable browsers zoom-in/zoom-out functionality
+        document.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+        });
+        // Hiding button for fullscreen mode in case of iOS's mobile browsers(as this page rendered for mWeb only), because as of now it is not detectable whether browser's screen is in fullscreen mode or not.
+        if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
+            document.getElementById('show_full_screen_pdf').style.display = 'none';
+            document.getElementById('hide_full_screen_pdf').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+

@@ -11,7 +11,7 @@ export class DailyNews extends Component {
         super(props)
 
         this.state = {
-            show: false
+            show: this.props.mweb_page === 'daily_news' ? true : false
         }
     }
 
@@ -20,7 +20,12 @@ export class DailyNews extends Component {
     }
 
     toggleDailyNewsModal() {
-        this.setState({ show: !this.state.show });
+        this.setState({ show: !this.state.show }, () => {
+            // This case occurs on mWeb when a user navigates directly to the Daily News section from the home page and then attempts to return to the previous page.
+            if (!this.state.show && this.props.mweb_page === 'daily_news') {
+                window.history.back();
+            }
+        });
     }
 
     render() {

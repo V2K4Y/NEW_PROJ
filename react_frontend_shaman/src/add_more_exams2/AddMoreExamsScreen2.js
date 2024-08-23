@@ -86,7 +86,7 @@ export class AddMoreExamsScreen2 extends Component {
                     <Modal show={this.state.show_modal} fullscreen={true}>
                         <Modal.Header className={styles.l1_modal_header}><MdArrowBackIosNew className={styles.back_arrow_l1} onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
                         <Modal.Body className={styles.l1_modal_body}>
-                            <Accordion alwaysOpen>
+                            <Accordion alwaysOpen style={{ marginBottom: '3.1em' }}>
                                 {this.state.l1_ds_array.map((data_l1, idx_l1) => {
                                     return (
                                         <Accordion.Item className={styles.details_pannel} eventKey={`${idx_l1}`} key={`l1_exams${idx_l1}`}>
@@ -94,22 +94,26 @@ export class AddMoreExamsScreen2 extends Component {
                                             <Accordion.Body className={styles.pannel_body}>
                                                 {this.state.show_accordion_loader && this.state.active_accordion_idx === idx_l1
                                                     ? <img src={accordion_loader} alt='img-loader' style={{ display: 'block', margin: 'auto', width: '30px' }}></img>
-                                                    : this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
+                                                    : <div className='row'>
+                                                        {this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
                                                         return (
-                                                            <div onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0] )} key={`l2_exams${idx_l2}`}>
-                                                                <div>
-                                                                    <div className="row m-0" style={{ paddingTop: idx_l2 === 0 ? '0px': '10px', paddingBottom: idx_l2 === this.state.l1_ds_array[idx_l1].L2.length - 1 ? '0px': '10px', borderBottom: idx_l2 === this.state.l1_ds_array[idx_l1].L2.length - 1 ? '' : '1px solid rgba(128, 128, 128, 0.13)'}}>
-                                                                        <div className={`col-2 m-auto ${styles.l2_data_cards_img_container}`}  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
-                                                                            <CardImages image_src={`${BASE_URL}${data_l2[3]}`} />
-                                                                        </div>
-                                                                        <div className="col-10 d-flex align-items-center">
-                                                                            <div className={styles.l2_data_cards_examname} style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
+                                                            <div className='col-md-6 col-sm-6' key={`l2_exams${idx_l2}`}>
+                                                                <div onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0])}>
+                                                                    <div>
+                                                                        <div className="row m-0" style={{ paddingTop: idx_l2 === 0 ? '0px' : '10px', paddingBottom: idx_l2 === this.state.l1_ds_array[idx_l1].L2.length - 1 ? '0px' : '10px', borderBottom: idx_l2 === this.state.l1_ds_array[idx_l1].L2.length - 1 ? '' : '1px solid rgba(128, 128, 128, 0.13)' }}>
+                                                                            <div className={`col-2 m-auto ${styles.l2_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c' }}>
+                                                                                <CardImages image_src={`${BASE_URL}${data_l2[3]}`} />
+                                                                            </div>
+                                                                            <div className="col-10 d-flex align-items-center">
+                                                                                <div className={styles.l2_data_cards_examname} style={{ fontWeight: this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : '' }}>{data_l2[0]}</div>
+                                                                            </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         )
-                                                    })
+                                                    })}
+                                                    </div>
                                                 }
                                             </Accordion.Body>
                                         </Accordion.Item>
@@ -117,8 +121,8 @@ export class AddMoreExamsScreen2 extends Component {
                                 })}
                             </Accordion>
                         </Modal.Body>
-                        <div className={styles.add_more_exams_button_bottom_nav}>
-                            <button className={styles.add_more_examsl0_button} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : `Select ${getCourseOrExamKeyword(false, false, true)}`}</button>
+                        <div className={`d-flex justify-content-center ${styles.add_more_exams_button_bottom_nav}`}>
+                            <button className={`d-block ${styles.add_more_examsl0_button}`} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : `Select ${getCourseOrExamKeyword(false, false, true)}`}</button>
                         </div>
                     </Modal>
                 </div>

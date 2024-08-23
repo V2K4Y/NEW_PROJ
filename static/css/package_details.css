@@ -30,7 +30,7 @@ body{
 .TS_pay_tabHeading li {
     background: #f2f2f2;
     margin: 15px 0;
-    padding: 15px 15px 0;
+    padding: 15px 15px 15px;
     cursor: pointer;
     color: #bd4048;
 }
@@ -42,7 +42,7 @@ body{
 }
 .TS_pay_SignUp {
     background: #f6f6f6;
-    margin: 15px -15px 0;
+    margin: 0;
     padding: 0 30px;
     cursor: auto;
 }
@@ -551,7 +551,7 @@ body{
     /* transform: translate(0px,-4px); */
 }
 .toggle_cards {
-    visibility: hidden;
+    display: none;
     height: 0;
 }
 .disable-card {
