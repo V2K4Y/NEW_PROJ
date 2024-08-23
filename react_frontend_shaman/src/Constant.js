@@ -627,9 +627,16 @@ export function getCourseOrExamKeyword(is_lower_case = false, is_plural = false,
     return keyword;
 }
 
-export function convertMinutes(time_in_minutes) {
-    const hours = Math.floor(time_in_minutes / 60);
-    const minutes = Math.floor(time_in_minutes % 60);
+export function convertTimeIntoHrsMinsOrSecs(time, is_time_in_secs = false) {
+    if (is_time_in_secs) {
+        if (time < 60) {
+            const seconds = Math.floor(time);
+            return `${seconds} ${seconds === 1 ? 'sec' : 'secs'}`;
+        }
+        time = time / 60;
+    }  
+    const hours = Math.floor(time / 60);
+    const minutes = Math.floor(time % 60);
     let result = '';
     if (hours > 0) {
         result += `${hours} ${hours === 1 ? 'hr' : 'hrs'} `;

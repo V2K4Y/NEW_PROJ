@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { Card } from 'react-bootstrap';
-import { convertMinutes, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai"
@@ -109,7 +109,7 @@ export default class LiveClassScheduleData extends Component {
                                                 </div>
                                                 <div>
                                                     <img src={images['clock.svg']} alt='' style={{ marginLeft: '0px', marginRight: '2px' }} />
-                                                    <span style={{ fontSize: '0.8rem', color: '#838383', marginTop: '0' }}> {convertMinutes(this.props.live_class_data[6])}</span>
+                                                    <span style={{ fontSize: '0.8rem', color: '#838383', marginTop: '0' }}> {convertTimeIntoHrsMinsOrSecs(this.props.live_class_data[6])}</span>
                                                 </div>
                                             </div>
                                         </>
