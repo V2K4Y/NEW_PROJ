@@ -28,8 +28,12 @@ function init() {
     attachL3UpdateEventListener();
     $('.card_001').fadeIn(500);
     $.getJSON('/static/json/languages_map.json', function(json_data) {
+        // For International clients, show only international languages as an option.
+        let international_currency = getCurrencySymbol() === '₹'? false : true;
         for(var key in json_data)
-            LANG_MAP[key] = json_data[key]['fullname'];
+            if (!international_currency || (international_currency & checkInternationalLanguages(json_data[key]['lang_code']))) {
+                LANG_MAP[key] = json_data[key]['fullname'];
+            }
         updateLanguage();
     });
     $(`#lang_supported`).select2({

@@ -670,13 +670,17 @@ function initializeTaxonomyBand(card_id) {
 }
 
 function updateSupportedLanguageList() {
+    let international_currency = getCurrencySymbol() === '₹'? false : true;
     // Initialize the select options with supported languages. Later it is to be obtained through API call.
     var url = '/static/json/languages_map.json';
     $.getJSON(url, function(json_data) {
         var html = "";
         $.each(json_data, function(key, value) {
             LANG_MAP[key] = value;
-            html += `<option value="${key}">${value['fullname']}</option>`;
+            // For International clients, show only international languages as an option.
+            if (!international_currency || (international_currency & checkInternationalLanguages(json_data[key]['lang_code']))) {
+                html += `<option value="${key}">${value['fullname']}</option>`;
+            } 
         });
         $('#lang_supported').html(html);
         $(`#lang_supported`).select2({
