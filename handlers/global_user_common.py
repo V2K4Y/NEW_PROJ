@@ -67,27 +67,65 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
             else:
                 optional_q.append("(PSD.is_website_delivered IS FALSE OR PSD.is_app_delivered IS FALSE OR PSD.is_notes_delivered IS FALSE)")
 
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT WLCM.meta_value AS client_name, WLC.lead_squared_customer_id, MIN(PSD.date_created) AS oldest_deal_date, BOOL_AND(COALESCE(PSD.is_website_delivered, TRUE)) AS is_website_delivered, BOOL_AND(COALESCE(PSD.is_app_delivered, TRUE)) AS is_app_delivered, BOOL_AND(COALESCE(PSD.is_notes_delivered, TRUE)) AS is_notes_delivered
+            async with self.settings["pool"].acquire() as connection:
+                # Response data structure
+                response_ds = {
+                    "client_deals_data": [],
+                    "client_name_data": {},
+                    "client_feature_data": {},
+                }
+
+                ################### Get client deals data ####################
+                q = """
+                    SELECT WLC.ID, WLC.lead_squared_customer_id, MIN(PSD.date_created) AS oldest_deal_date,
+                        BOOL_AND(COALESCE(PSD.is_website_delivered, TRUE)) AS is_website_delivered,
+                        BOOL_AND(COALESCE(PSD.is_app_delivered, TRUE)) AS is_app_delivered,
+                        BOOL_AND(COALESCE(PSD.is_notes_delivered, TRUE)) AS is_notes_delivered
                     FROM eg_whitelabel_clients AS WLC
                     INNER JOIN eg_client_deals_for_post_sales AS PSD ON PSD.lead_squared_id = WLC.lead_squared_customer_id
-                    LEFT JOIN eg_whitelabel_client_meta AS WLCM ON WLC.ID = WLCM.client_id AND WLCM.meta_key = 'name_brand'
                     WHERE %s
-                    GROUP BY WLC.ID, WLCM.meta_value, WLC.lead_squared_customer_id;
-                    ''' % (' AND '.join(optional_q) if optional_q else '')
+                    GROUP BY WLC.ID;
+                    """ % (" AND ".join(optional_q) if optional_q else "")
                 db_result_clients = await connection.fetch(q, *optional_args)
-            response_ds = [
-                {
-                    'client_name': row['client_name'],
-                    'lead_squared_customer_id': row['lead_squared_customer_id'],
-                    'oldest_deal_date': str(row['oldest_deal_date']),
-                    'is_website_delivered': row['is_website_delivered'],
-                    'is_app_delivered': row['is_app_delivered'],
-                    'is_notes_delivered': row['is_notes_delivered'],
-                } for row in db_result_clients
-            ]
+
+                response_ds["client_deals_data"] = [
+                    {
+                        "id": row["id"],
+                        "lead_squared_customer_id": row["lead_squared_customer_id"],
+                        "oldest_deal_date": str(row["oldest_deal_date"]),
+                        "is_website_delivered": row["is_website_delivered"],
+                        "is_app_delivered": row["is_app_delivered"],
+                        "is_notes_delivered": row["is_notes_delivered"],
+                    }
+                    for row in db_result_clients
+                ]
+
+                ################### Get client name data #####################
+
+                q = """
+                    SELECT client_id, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = 'name_brand'
+                    """
+                db_result_client_name = await connection.fetch(q)
+                response_ds["client_name_data"] = {
+                    row["client_id"]: row["meta_value"] for row in db_result_client_name
+                }
+
+                ################### Get client feature data ###################
+
+                q = """
+                    SELECT client_id, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = 'ft_allow_runtime_revenue_sharing';
+                    """
+                db_result_client_feature_data = await connection.fetch(q)
+                response_ds["client_feature_data"] = {
+                    row["client_id"]: row["meta_value"] for row in db_result_client_feature_data
+                }
+
             return self.write_api_response(response_ds)
+
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager

@@ -13,7 +13,7 @@ function getClientsDetails(product_category = null) {
     let data = {
         'action': 'get_all_clients'
     };
-    
+
     let brand_name = $('input[name="brand_name"]').val().trim();
     if (brand_name) {
         data['brand_name'] = brand_name;
@@ -30,16 +30,16 @@ function getClientsDetails(product_category = null) {
         const resp_data = resp.result.data;
 
         let html = null;
-        if (!resp_data.length) {
+        if (!Object.keys(resp_data.client_deals_data).length) {
             html = `<div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                     <div class="text-muted">No Clients</div>
                 </div>`;
         } else {
-            html = resp_data.map(client => `
+            html = resp_data.client_deals_data.map(client => `
                 <tr>
                     <td>${client.lead_squared_customer_id}</td>
-                    <td>${client.client_name}</td>
+                    <td>${resp_data.client_name_data[client.id]}</td>
                     <td>
                         ${
                             client.is_website_delivered
@@ -55,6 +55,11 @@ function getClientsDetails(product_category = null) {
                             client.is_notes_delivered
                             ? ``
                             : `<span class="badge badge-light">Notes Undelivered</span>`
+                        }
+                        ${
+                            resp_data.client_feature_data[client.id]
+                            ? ``
+                            : `<span class="badge badge-danger">T+2 Not Activated</span>`
                         }
                     </td>
                     <td>
