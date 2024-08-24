@@ -10,7 +10,7 @@ let EBOOK_COURSE_PACK_TYPE = null;
 let LIVE_CLASS_COURSE_PACK_TYPE = null;
 let ERP_SCHOOL_FEES_PACK_TYPE = null;
 
-var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
+var GRAPH = {                                       // Store Instance of Transaction and Activation Key Usage Graph.
     'tab_payment_transactions': null,
     'tab_coupon_usage': null,
 };
@@ -186,9 +186,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     }
     $('#bank_account_details_submit_button').fadeOut();
     $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
-    // Coupons Allotted Tab Reset
+    // Activation Key Allotted Tab Reset
     $('#tab_allotted_coupon_group_details').html('');
-    // Coupons Group Prices Reset
+    // Activation Key Group Prices Reset
     $('#tab_coupon_group_prices').html('');
     $('#coupon_group_price_submit_button').fadeOut();
     $('#coupon_group_price_edit_icon').fadeTo(400,1).tooltip('enable');
@@ -315,8 +315,8 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             </div>
         `;
         
-        /* Coupon affiliate Dashboard */
-        coupon_affiliate_dashboard += genFormHTML(null, "Number Of Coupon Affiliates", 'affiliate_dashboard_count', "", "number", false, false, 1);
+        /* Activation Key affiliate Dashboard */
+        coupon_affiliate_dashboard += genFormHTML(null, "Number Of Activation Key Affiliates", 'affiliate_dashboard_count', "", "number", false, false, 1);
         coupon_affiliate_dashboard += genFormHTML(null, "Amount<div class='small text-muted'>Exclusive of GST</div>",'affiliate_dashboard_amount',  "", "number", false, false, 0.01);    
         
         certificate_generation_form_htm += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>",'ceretificate_generation_feature_amount',  "", "number", false, false, 0.01);
@@ -671,7 +671,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
                             <i class="cui-credit-card"></i>
-                            <b class="d-block">Coupon Affiliate</b>
+                            <b class="d-block">Activation Key Affiliate</b>
                         </label>
                         <div class="col-md-9">
                             <input id="enable_coupon_affiliate_dashboard" type="checkbox" onclick="displayCouponAffiliateForm()">
@@ -851,7 +851,7 @@ function disableTPlus2(client_id) {
 }               
 
 function tabAggregatedCouponsMenu() {
-    // This function should correspond to the first tab in the aggregated coupons sub-menu
+    // This function should correspond to the first tab in the aggregated activation key sub-menu
     tabAllottedCouponGroupDetails();
 }
 
@@ -1273,7 +1273,7 @@ function editAffiliateDashboardCoupon(edit) {
         $('#coupon_affiliate_dashboard_submit_button').show();
         $('#coupon_affiliate_dashboard_edit_icon').hide();
     } else {
-        $('#coupon_affiliate_dashboard label div:first').html('<b>Number Of Coupon Affiliates</b>');
+        $('#coupon_affiliate_dashboard label div:first').html('<b>Number Of Activation Key Affiliates</b>');
         $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', true);
         $('#coupon_affiliate_dashboard_submit_button').hide();
         $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
@@ -1773,7 +1773,7 @@ function enableDIYKit() {
 // ####################################################################################################
 
 
-// ######################################## Coupon's Tab Functions ####################################
+// ######################################## Activation Key's Tab Functions ####################################
 
 function tabCouponUsage() {
     let tab_id = 'tab_coupon_usage';
@@ -1801,7 +1801,7 @@ function tabCouponUsage() {
             
             // Push coupon_usage_data
             graph_ds['data'].push({
-                label: 'Coupon Usage',
+                label: 'Activation Key Usage',
                 data: coupon_usage_data,
                 fill: false,
                 borderColor: "#ff6384",
@@ -1810,7 +1810,7 @@ function tabCouponUsage() {
 
             // Push availabel_coupon_data
             graph_ds['data'].push({
-                label: 'Available Coupons',
+                label: 'Available Activation Key',
                 data: availabel_coupon_data,
                 fill: false,
                 borderColor: "#36a2eb",
@@ -1826,7 +1826,7 @@ function tabCouponUsage() {
                     id: 'y-axis-1',
                     scaleLabel: {
                         display: true,
-                        labelString: 'Coupon Usage',
+                        labelString: 'Activation Key Usage',
                     }
                 },
                 {
@@ -1839,7 +1839,7 @@ function tabCouponUsage() {
                     },
                     scaleLabel: {
                         display: true,
-                        labelString: 'Available Coupons',
+                        labelString: 'Available Activation Key',
                     }
                 }
             ];
@@ -1865,7 +1865,7 @@ function tabAllottedCouponGroupDetails() {
                 if(row[0] in PURCHASABLE_COUPON_GROUP_DETAILS) {
                     exams_covered = PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ');
                 } else {
-                    // This may happen for some coupon groups to achieve a functionlity but are otherwise not purchasable
+                    // This may happen for some activation key groups to achieve a functionlity but are otherwise not purchasable
                     // Such group may cover all packages, hence no point of "validity" or "level_applicable".
                     exams_covered = '-';
                 }
@@ -1887,7 +1887,7 @@ function tabAllottedCouponGroupDetails() {
                 <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th>Coupon Group Name</th>
+                            <th>Activation Key Group Name</th>
                             <th>Validity (days)</th>
                             <th>Level Applicable</th>
                             <th>Exams Covered</th>
@@ -1903,7 +1903,7 @@ function tabAllottedCouponGroupDetails() {
             html = `
                 <div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No Coupons Allotted</div>
+                    <div class="text-muted">No Activation Key Allotted</div>
                 </div>`;
         }
         $('#tab_allotted_coupon_group_details').html(html);
@@ -1934,7 +1934,7 @@ function tabCouponGroupPricesViewUpdate() {
                             </button>
                         </td>
                         <td>
-                            <input class="form-control ${row.length > 5 ? 'non_editable_coupon_price' : 'editable_coupon_price'}" type="number" name="${row[0]}" value="${row[4]}" data-toggle="${row.length > 5 ? 'tooltip' : ''}" data-original-title="${row.length > 5 ? 'Not allowed to edit Live Classes, Video Course and E-Library Coupon Prices' : ''}" disabled>
+                            <input class="form-control ${row.length > 5 ? 'non_editable_coupon_price' : 'editable_coupon_price'}" type="number" name="${row[0]}" value="${row[4]}" data-toggle="${row.length > 5 ? 'tooltip' : ''}" data-original-title="${row.length > 5 ? 'Not allowed to edit Live Classes, Video Course and E-Library Activation Key Prices' : ''}" disabled>
                         </td>
                     </tr>`;
             });
@@ -1942,13 +1942,13 @@ function tabCouponGroupPricesViewUpdate() {
                 <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th>Coupon Group Name</th>
+                            <th>Activation Key Group Name</th>
                             <th>Validity (days)</th>
                             <th>Level Applicable</th>
                             <th>Exams Covered</th>
                             <th>
-                                <span>Price Per Coupon</span>
-                                <button class="btn btn-square" id="coupon_group_price_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit coupon group prices" style="background-color: transparent;" onclick="couponGroupPriceEdit()">
+                                <span>Price Per Activation Key</span>
+                                <button class="btn btn-square" id="coupon_group_price_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit activation key group prices" style="background-color: transparent;" onclick="couponGroupPriceEdit()">
                                     <i class="icon-pencil icons mb-1"></i>
                                 </button>
                             </th>
@@ -1967,7 +1967,7 @@ function tabCouponGroupPricesViewUpdate() {
             html = `
                 <div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">Price is not set for any coupons. Client will not be able to purchase any coupon from the WL Admin Dashboard</div>
+                    <div class="text-muted">Price is not set for any activation key. Client will not be able to purchase any activation key from the WL Admin Dashboard</div>
                 </div>`;
         }
         $('#tab_coupon_group_prices').html(html);
@@ -2003,8 +2003,8 @@ function tabManualAllotCoupon() {
     $('#manual_created_coupons_table').html('');
     $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val('');
     $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val('');
-    updateCreatedCouponsTable();                                            // Update Created Coupons Table
-    updateCouponGroupDropdown();                                            // Update Coupon Group Dropdown
+    updateCreatedCouponsTable();                                            // Update Created Activation Key Table
+    updateCouponGroupDropdown();                                            // Update Activation Key Group Dropdown
 }
 
 function couponGroupPriceEdit() {
@@ -2064,7 +2064,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[3])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')" data-toggle="${node[8] ? 'tooltip' : ''}" data-original-title="${node[8] ? 'These coupons can be used by the client from the WL-Admin panel Coupons> Allot/Remove section.' : ''}" ${node[8] ? 'disabled' : ''}>Download</button>
+                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')" data-toggle="${node[8] ? 'tooltip' : ''}" data-original-title="${node[8] ? 'These activation key can be used by the client from the WL-Admin panel Activation Key> Allot/Remove section.' : ''}" ${node[8] ? 'disabled' : ''}>Download</button>
                         </td>
                     </tr>`;
             });
@@ -2076,9 +2076,9 @@ function updateCreatedCouponsTable(page_id = 1) {
                                 <th>#</th>
                                 <th>Admin User</th>
                                 <th>Sales Representative</th>
-                                <th>Coupon Group</th>
+                                <th>Activation Key Group</th>
                                 <th>Validity(Days)</th>
-                                <th>Coupon Count</th>
+                                <th>Activation Key Count</th>
                                 <th>
                                     <div>Sales Amount</div>
                                     <div class="small text-muted">Exclusive of GST</div>
@@ -2132,7 +2132,7 @@ function updateCreatedCouponsTable(page_id = 1) {
 }
 
 function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupon_group_name) {
-    // Disable the download button to prevent repeated clicks. This is important because for large coupons, files will be generated in batches.
+    // Disable the download button to prevent repeated clicks. This is important because for large activation key, files will be generated in batches.
     $(btn_node).prop('disabled', true);
 
     let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
@@ -2144,7 +2144,7 @@ function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupo
             for(let st_idx = 0; st_idx < json_data.length; st_idx += per_page_max_rows) {
                 let end_idx = Math.min(json_data.length, st_idx + per_page_max_rows);
                 let curr_batch_data = json_data.slice(st_idx, end_idx);
-                let csv_data = "S. No.,Coupon Code,Validity(Days)\n";
+                let csv_data = "S. No.,Activation Key Code,Validity(Days)\n";
                 $.each(curr_batch_data, function(idx, row) {
                     csv_data += `${(splitted_batch_number-1)*per_page_max_rows + (idx+1)},${row[0]},${row[1]}\n`;
                 });
@@ -2160,7 +2160,7 @@ function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupo
                     $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
                 }
                 let hiddenElement = document.getElementById("csvHiddenLink");
-                hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv_data);           // Add the string formated coupon data into the href in encoded URI format
+                hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv_data);           // Add the string formated activation key data into the href in encoded URI format
                 hiddenElement.target = '_blank';
                 hiddenElement.download = file_name;                                                  // File name
                 hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
@@ -2209,25 +2209,25 @@ function manualAllotCouponFormSubmit() {
         request_ds['coupon_type'] = coupon_type;
     }
 
-    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
+    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot activation key button
     let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
+            updateCreatedCouponsTable();                                                            // Update created activation key table to show recently created activation key
             generateAlert(true, 'Successfully Alloted');
-            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot activation key button
             $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
             $(`#tab_manual_allot_coupon input[name="coupon_quantity"]`).val('');                    // Reset coupon_quantity dropdown
-            $(`#tab_manual_allot_coupon input[name="coupon_creation_reason"]`).val('');             // Reset coupon creation reason
-            $(`#tab_manual_allot_coupon input[name="coupon_sales_amount"]`).val('');                // Reset coupon sales amount
+            $(`#tab_manual_allot_coupon input[name="coupon_creation_reason"]`).val('');             // Reset activation key creation reason
+            $(`#tab_manual_allot_coupon input[name="coupon_sales_amount"]`).val('');                // Reset activation key sales amount
             $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
         } else {
             generateAlert(false, 'Something went wrong');
-            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot activation key button
         }
     }).fail(function() {
         generateAlert(false, 'Something went wrong');
-        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
+        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot activation key button
     });
 }
 
@@ -2724,7 +2724,7 @@ function generateRequestDS() {
 function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
-    // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
+    // for maximum generalization and also the fact this API calls result needs to group the data obtained by activation key-groups
     let url = "/api/v1/global_user/ajax_clients?action=get_purchasable_coupon_groups_details";
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
