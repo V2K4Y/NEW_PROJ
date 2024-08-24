@@ -12929,15 +12929,17 @@ class LiveClasses(BaseHandler):
         elif action == "update_host_join_time":
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
+                # Get device id used to store xda_device_id about device information
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 async with connection.transaction():
                     # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                     # an extra security measure from exploits happening from API
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
-                        SET host_join_time = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = $1 AND host_join_time IS NULL;
+                        SET host_join_time = NOW() AT TIME ZONE 'UTC', xda_device_id = $1
+                        WHERE ID = $2 AND host_join_time IS NULL;
                         '''
-                    await connection.execute(q, live_class_schedule_id)
+                    await connection.execute(q, xda_device_ids_ds['xda_device_id'], live_class_schedule_id)
                     q = '''
                         SELECT meta_value
                         FROM eg_%s_usermeta
