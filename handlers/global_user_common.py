@@ -80,14 +80,15 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
             async with self.settings["pool"].acquire() as connection:
                 ################### Get client deals data ####################
                 q = """
-                    SELECT WLC.ID, WLC.lead_squared_customer_id, MIN(PSD.date_created) AS oldest_deal_date,
+                    SELECT WLC.ID, PSD.lead_squared_id, MIN(PSD.date_created) AS oldest_deal_date,
                         BOOL_AND(COALESCE(PSD.is_website_delivered, TRUE)) AS is_website_delivered,
                         BOOL_AND(COALESCE(PSD.is_app_delivered, TRUE)) AS is_app_delivered,
                         BOOL_AND(COALESCE(PSD.is_notes_delivered, TRUE)) AS is_notes_delivered
-                    FROM eg_whitelabel_clients AS WLC
-                    INNER JOIN eg_client_deals_for_post_sales AS PSD ON PSD.lead_squared_id = WLC.lead_squared_customer_id
+                    FROM eg_client_deals_for_post_sales AS PSD
+                    LEFT JOIN eg_whitelabel_clients AS WLC ON WLC.lead_squared_customer_id = PSD.lead_squared_id
+                    LEFT JOIN eg_whitelabel_client_meta AS WLCM ON WLCM.client_id = WLC.ID AND WLCM.meta_key = 'name_brand'
                     WHERE %s
-                    GROUP BY WLC.ID
+                    GROUP BY WLC.ID, PSD.lead_squared_id
                     ORDER BY oldest_deal_date DESC;
                     """ % (" AND ".join(optional_q) if optional_q else "")
                 db_result_clients = await connection.fetch(q, *optional_args)
@@ -95,7 +96,7 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 response_ds["client_deals_data"] = [
                     [
                         row["id"],
-                        row["lead_squared_customer_id"],
+                        row["lead_squared_id"],
                         str(row["oldest_deal_date"]),
                         row["is_website_delivered"],
                         row["is_app_delivered"],

@@ -2735,6 +2735,45 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     if not all_paid:
                         return self.write_api_response("", False, "All amount has not been received yet. Thus, cannot mark the T+2 product as delivered.")
 
+                if incoming_prod_id == "Website":
+                    async def isWebsiteUp(client_fqdn):
+                        if not client_fqdn:
+                            return False
+
+                        # Check if the website has been delivered by pinging the website
+                        async with aiohttp.ClientSession() as session:
+                            try:
+                                async with session.get(client_fqdn) as resp:
+                                    if resp.status != 200:
+                                        return False
+                                    # Download the base.css file and check if it has the "#ajax_loading_base" string available
+                                    async with session.get("%s/static/css/base.css" % client_fqdn) as resp:
+                                        if resp.status != 200:
+                                            return False
+                                        base_css_content = await resp.text()
+                                        if "#ajax_loading_base" not in base_css_content:
+                                            return False
+                            except Exception:
+                                return False
+                        return True
+
+                    # Check if the website has been delivered
+                    async with self.settings["pool"].acquire() as connection:
+                        q = """
+                            SELECT fqdn
+                            FROM eg_whitelabel_clients
+                            WHERE lead_squared_customer_id = $1;
+                            """
+                        client_fqdn = await connection.fetchval(q, customer_id)
+
+                    if not client_fqdn:
+                        return self.write_api_response("", False, "Client not found. Thus, cannot mark the Website product as delivered.")
+
+                    is_website_up = await isWebsiteUp(client_fqdn)
+
+                    if not is_website_up:
+                        return self.write_api_response("", False, "Website not delivered yet. Thus, cannot mark the Website product as delivered.")
+
                 # Mark the product as delivered
                 deal_data['sold_products'][incoming_prod_id]['is_delivered'] = True
 
