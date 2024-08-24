@@ -124,7 +124,7 @@ th, td {
                             <a class="nav-link" data-toggle="tab" href="#tab_deatils">Details</a>
                         </li>
                         <li class="nav-item" onclick="tabAggregatedCouponsMenu()">
-                            <a class="nav-link" href="#tab_aggregated_coupons_menu" data-toggle="tab">Coupons</a>
+                            <a class="nav-link" href="#tab_aggregated_coupons_menu" data-toggle="tab">Activation Keys</a>
                         </li>
                         <li class="nav-item" onclick="tabPaymentTransactions()">
                             <a class="nav-link" href="#tab_payment_transactions" data-toggle="tab">Payment Transactions</a>
@@ -251,31 +251,31 @@ th, td {
                                 </form>
                             </div>
                         </div>
-                        <!-- Aggregated Coupons Tab -->
+                        <!-- Aggregated Activation Key Tab -->
                         <div class="tab-pane" id="tab_aggregated_coupons_menu">
                             <ul class="nav nav-tabs">
                                 <!-- In case of making another menu as the first option inside, make sure to update its name in the onclick action function "tabAggregatedCouponsMenu()" -->
                                 <li class="nav-item" onclick="tabAllottedCouponGroupDetails()">
-                                    <a class="nav-link active" href="#tab_allotted_coupon_group_details" data-toggle="tab">Alloted Coupon Groups</a>
+                                    <a class="nav-link active" href="#tab_allotted_coupon_group_details" data-toggle="tab">Alloted Activation Key Groups</a>
                                 </li>
                                 <li class="nav-item" onclick="tabCouponGroupPricesViewUpdate()">
-                                    <a class="nav-link" href="#tab_coupon_group_prices" data-toggle="tab">Coupon Group Prices</a>
+                                    <a class="nav-link" href="#tab_coupon_group_prices" data-toggle="tab">Activation Key Group Prices</a>
                                 </li>
                                 <li class="nav-item" onclick="tabCouponUsage()">
-                                    <a class="nav-link" href="#tab_coupon_usage" data-toggle="tab">Coupon Usage</a>
+                                    <a class="nav-link" href="#tab_coupon_usage" data-toggle="tab">Activation Key Usage</a>
                                 </li>
                                 <li class="nav-item" onclick="tabManualAllotCoupon()">
-                                    <a class="nav-link" href="#tab_manual_allot_coupon" data-toggle="tab">Manual Allot Coupons</a>
+                                    <a class="nav-link" href="#tab_manual_allot_coupon" data-toggle="tab">Manual Allot Activation Key</a>
                                 </li>
                             </ul>
                             <div class="tab-content">
-                                <!-- Alloted Coupons tab -->
+                                <!-- Alloted Activation Key tab -->
                                 <div class="tab-pane active" id="tab_allotted_coupon_group_details">
                                 </div>
-                                <!-- Coupon-group Prices tab -->
+                                <!-- Activation Key-group Prices tab -->
                                 <div class="tab-pane" id="tab_coupon_group_prices">
                                 </div>
-                                <!-- Coupon Usage Graph -->
+                                <!-- Activation Key Usage Graph -->
                                 <div class="tab-pane" id="tab_coupon_usage">
                                     <!-- This construct allows for scrolling -->
                                     <div class="canvasWrapper">
@@ -286,35 +286,35 @@ th, td {
                                         <div style="display: none;" class="no_data text-center">
                                             <div class="text-center">
                                                 <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                                                <div class="text-muted">No Coupon Usage</div>
+                                                <div class="text-muted">No Activation Key Usage</div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <!-- Manual Allot New Coupons -->
+                                <!-- Manual Allot New Activation Key -->
                                 <div class="tab-pane" id="tab_manual_allot_coupon">
                                     <div class="row">
                                         <!-- Allot New -->
                                         <div class="col-12">
                                             <form>
-                                                <!-- Coupon Group -->
+                                                <!-- Activation Key Group -->
                                                 <div class="form-group row justify-content-center">
-                                                    <label class="col-md-3 col-form-label">Coupon Group</label>
+                                                    <label class="col-md-3 col-form-label">Activation Key Group</label>
                                                     <div class="col-md-6">
                                                         <select class="form-control" name="coupon_group" required>
                                                         </select>
                                                     </div>
                                                 </div>
-                                                <!-- Coupon Quantity -->
+                                                <!-- Activation Key Quantity -->
                                                 <div class="form-group row justify-content-center">
-                                                    <label class="col-md-3 col-form-label">Coupon Quantity</label>
+                                                    <label class="col-md-3 col-form-label">Activation Key Quantity</label>
                                                     <div class="col-md-6">
                                                         <input class="form-control" type="number" min="1" name="coupon_quantity" required>
                                                     </div>
                                                 </div>
                                                 <!-- Amount paid by client -->
                                                 <div class="form-group row justify-content-center">
-                                                    <label class="col-md-3 col-form-label">Coupon Sales Amount<div class="small text-muted">Exclusive of GST</div></label>
+                                                    <label class="col-md-3 col-form-label">Activation Key Sales Amount<div class="small text-muted">Exclusive of GST</div></label>
                                                     <div class="col-md-6">
                                                         <input class="form-control" type="number" min="0" step="0.01" name="coupon_sales_amount" required>
                                                     </div>
@@ -327,11 +327,11 @@ th, td {
                                                         </select>
                                                     </div>
                                                 </div>
-                                                <!-- Reason for creating coupons -->
+                                                <!-- Reason for creating activation key -->
                                                 <div class="form-group row justify-content-center">
                                                     <label class="col-md-3 col-form-label">Reason</label>
                                                     <div class="col-md-6">
-                                                        <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
+                                                        <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating activation key" required>
                                                     </div>
                                                 </div>
                                                 <div class="text-center">
@@ -428,8 +428,8 @@ th, td {
                                 <div class="text-center mb-3" id="">
                                     <div style="display:none;">
                                         <i class="cui-credit-card"></i>
-                                        <b>Coupon Affiliates</b>
-                                        <button class="btn btn-square" id="coupon_affiliate_dashboard_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to add new coupon affiliates." style="background-color: transparent;" onclick="editAffiliateDashboardCoupon(true)">
+                                        <b>Activation Key Affiliates</b>
+                                        <button class="btn btn-square" id="coupon_affiliate_dashboard_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to add new activation key affiliates." style="background-color: transparent;" onclick="editAffiliateDashboardCoupon(true)">
                                             <i class="icon-pencil icons mb-1"></i>
                                         </button>
                                     </div>

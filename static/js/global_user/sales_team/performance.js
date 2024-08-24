@@ -261,7 +261,7 @@ function getCardHTML(card_id, card_title, joinig_date) {
                                 <small class="text-muted">Earnings Display Mode</small>
                                 <select class="form-control" id="display_mode" onchange="loadSalesTeamPerformanceData('${card_id}', this.value);">
                                     <option value="aggregated">Aggregated</option>
-                                    <option value="individual">Individual (Client Onboarding + Package + Coupon + Features)</option>
+                                    <option value="individual">Individual (Client Onboarding + Package + Activation Key + Features)</option>
                                 </select>
                             </div>
                         </div>
