@@ -959,10 +959,10 @@ class Clients(GlobalUser_BaseHandler):
         if client_id is not None:
             client_id = int(client_id)
 
-        # Below actions have been carefully picked to only allow for sales team mangers (access level 6), as POST access has been given to both access level 4 and 6.
+        # Below actions have been carefully picked to only allow for sales team mangers (access level 6) and Support Team Members (access level 3), as POST access has been given to both access level 4 and 6.
         # This security is needed because ones a client is assigned to CSE (access level 4), they need access to some form action in them which shouldn't be the case.
         actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client', 'client_live_class_renewal_date_submit']
-        if self.access_level not in [0, 6] and action in actions_only_for_sales_team_managers:
+        if self.access_level not in [0, 3, 6] and action in actions_only_for_sales_team_managers:
             return self.write_api_response("", False, "You are not allowed for this action. Contact your manager.")
 
         if action == 'owner_detail_submit':
