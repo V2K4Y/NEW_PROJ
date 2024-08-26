@@ -120,7 +120,15 @@ async def main():
             print("Processing deal ID: %s" % deal_data["id"])
             deal_data_json = escape.json_decode(deal_data["deal_data"])
 
-            optional_q, optional_q_vals = [], []
+            # Check if sold_products is present but is empty then add the default deliverables under plan
+            if "selected_plan_name" in deal_data_json and "sold_products" in deal_data_json and not deal_data_json["sold_products"]:
+                deal_data_json["sold_products"] = {
+                    "Website": {"price": 0, "is_delivered": False},
+                    "Android": {"price": 0, "is_delivered": False},
+                    "T+2": {"price": 0, "is_delivered": False},
+                }
+
+            optional_q, optional_q_vals = ['deal_data'], [escape.json_encode(deal_data_json)]
             # Update query for marking columns as False if products under those categories have been sold
             if any(prod_id_or_name in post_sales_products_categorization["notes"] for prod_id_or_name in deal_data_json["sold_products"]):
                 optional_q.append("is_notes_delivered")
