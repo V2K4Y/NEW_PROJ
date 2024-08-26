@@ -333,6 +333,11 @@ export default class L2Page extends Component {
                         this.setState({ show_loader_login: true });
                     } else if (e.data.if_action === 'login_success') {
                         this.setState({ show_modal_login: false });
+                        // Remove the key from session storage if it exists to ensure the homepage refreshes after login
+                        // This is crucial for the homepage sidebar to reflect the user's logged-in status
+                        if (sessionStorage.getItem('is_homepage_visited')) {
+                            sessionStorage.removeItem("is_homepage_visited");
+                        }
                         // When this event is received, it indicates that the user is not on the L2 page. Therefore, we call 'verifyLoginAndOpenNext'.
                         // The 'verifyLoginAndOpenNext' function takes a parameter to distinguish between an auto-logout scenario and a general case. If it is an auto-logout case, we pass 'true' as the argument.
                         // If "called_due_to_autologout_with_event_data" is true, it means the user was auto logged out and then logged in again. So, we send an event to resume the flow from that point.
