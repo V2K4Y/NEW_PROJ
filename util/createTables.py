@@ -3140,8 +3140,12 @@ This is meant for following global users. As of now following kinds of users exi
        have most of the views associated with it visible to them
        user level: 6
 
-    3. Super Admins (above whitelabel admins)
+    4. Super Admins (above whitelabel admins)
        user level: 0
+
+    5. Support Team Members who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 3
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
@@ -3257,6 +3261,8 @@ Important column notes:
                     "<product_id>": {
                         "price": <product_deal_amount>,
                         "units": <product_units>,
+                        "is_delivered": <is_delivered | 'false' by defult and updated to 'true' if the product is marked delivered by the support team>,
+                        "remarks": <remarks | Remaks entered by the support team>,
                     },
                     .....
                 }
@@ -3278,6 +3284,21 @@ Important column notes:
         This information is used to determine the deadline by which the pending amount must be settled.
         This column plays a vital role in managing the payment schedule for deals.
         By specifying the number of days in this column, the system can calculate the deadline for receiving pending payments and ensure timely settlement.
+    • is_app_delivered
+        Store the app delivery status.
+        NULL: App isn't sold.
+        FALSE: App isn't delivered.
+        TRUE: App is delivered.
+    • is_website_delivered
+        Store the website delivery status.
+        NULL: Website isn't sold.
+        FALSE: Website isn't delivered.
+        TRUE: Website is delivered.
+    • is_notes_delivered
+        Store the notes delivery status.
+        NULL: Notes aren't sold.
+        FALSE: Notes aren't delivered.
+        TRUE: Notes are delivered.
 '''
 eg_client_deals_for_post_sales = '''
 CREATE TABLE eg_client_deals_for_post_sales (
@@ -3288,6 +3309,9 @@ CREATE TABLE eg_client_deals_for_post_sales (
     total_gst NUMERIC(10, 2) NOT NULL,
     gst_exclusive_amount NUMERIC(10, 2) NOT NULL;
     due_date_validity INTEGER NOT NULL,
+    is_app_delivered BOOLEAN,
+    is_website_delivered BOOLEAN,
+    is_notes_delivered BOOLEAN,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID)
 );

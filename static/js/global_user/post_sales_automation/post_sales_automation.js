@@ -11,6 +11,7 @@ const DECIMAL_PRECISION = 2;
 let PURCHASED_PRODUCTS = new Set();
 let WL_ID_OF_CUSTOMER = null;
 let PRODUCT_DETAILS_FOR_CLIENT = {};
+let IS_SUPPORT_TEAM_USER = null;
 
 function parseFloatWithLimitedPrecision(text) {
     return parseFloat(parseFloat(text || 0).toFixed(DECIMAL_PRECISION) || 0);
@@ -83,19 +84,21 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
     let total_dealed_amount = 0;
     let total_amount_received = 0;
     let total_requested_not_paid_amount = 0;
-
-    $(`#payment_history_card .card-body`).html('');
     let html = '';
     for (let i = 0; i < payment_history_data_list.length; i++) {
-        deal_details = payment_history_data_list[i];
+        // Iterating for each deal
+        let deal_details = payment_history_data_list[i];
+        const deal_id = deal_details[0];
         let total_amount_received_in_deal = 0;
         let total_requested_not_paid_amount_in_deal = 0;
         let temp_html = '';
         let payment_history = deal_details[3]
         total_dealed_amount += deal_details[1];
         let is_all_txn_paid = true;
+        const is_deal_delivered = Object.values(JSON.parse(deal_details[2]).sold_products).every(value => value.is_delivered);
         for (let j = 0; j < payment_history.length; j++) {
-            payment_history_details = payment_history[j];
+            // Iterating for each transaction in the deal
+            let payment_history_details = payment_history[j];
             let is_paid_text = 'Not Paid';
             let payment_received_date_html = '';
             let payment_mode_html = '-';
@@ -129,6 +132,16 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
         let deal_pending_amount_due_date = new Date(deal_date).setDate(deal_date.getDate() + deal_details[5]);
         let due_date_left_in_days = Math.ceil((new Date(deal_pending_amount_due_date).getTime() - (new Date()).getTime()) / (1000 * 60 * 60 * 24));
         let due_date_html = (total_pending_amount_in_deal > 0 || !is_all_txn_paid) ? `<span class="blink">Due Date: ${localDatetimeString(convertEpochTimeInUTC(deal_pending_amount_due_date), false)} (${due_date_left_in_days} Day Left)</span>` : ``;
+
+        // Create the undelivered items html for support team
+        let undelivered_items_html_for_support_team = '';
+        if (IS_SUPPORT_TEAM_USER) {
+            let sold_products = deal_details[2];
+            if (sold_products.length > 0) {
+                undelivered_items_html_for_support_team = ShowSelectedProductListInDeal(sold_products, deal_id);
+            }
+        }
+
         html += `
             <div class="row">
                 <div class="col-sm-12 text-center">
@@ -136,14 +149,20 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                         <div class="card-header p-0">
                             <table class="table table-bordered m-0 table-fixed">
                                 <tr class="font-weight-bold text-left bg-info text-dark">
-                                    <td class="align-middle border-0" style="font-size:medium;">
-                                        Deal ${i + 1} <i class="fa fa-info-circle ml-2" title="Click to see Deal Description" data-deal_details="${btoa(deal_details[2])}" onclick="ShowSelectedProductListInDeal(this);" style="cursor: pointer;"></i>
+                                    <td class="align-middle border-0" style="font-size:medium;">Deal ${i + 1}
+                                        <i class="fa fa-info-circle ml-2 hide_for_support" title="Click to see Deal Description" data-deal_details="${btoa(deal_details[2])}" onclick="ShowSelectedProductListInDeal(this);" style="cursor: pointer;"></i>
                                     </td>
                                     <td colspan="4" class="align-middle border-0 text-right" style="font-size:medium;">
+                                        ${IS_SUPPORT_TEAM_USER
+                                            ? is_deal_delivered
+                                                ? `<span class="badge badge-success mr-3">Delivered</span>`
+                                                : `<span class="badge badge-danger mr-3">Not Delivered</span>`
+                                            : ''
+                                        }
                                         ${due_date_html}
                                     </td>
                                 </tr>
-                                <tr>
+                                <tr class="hide_for_support">
                                     <td class="align-middle">
                                         <b>Total Deal Amount:</b> ₹${deal_details[1].toLocaleString('en-IN')}
                                     </td>
@@ -163,7 +182,8 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                             </table>
                         </div>
                         <div class="card-body p-0">
-                            <table class="table table-responsive-sm table-bordered m-0">
+                            ${ IS_SUPPORT_TEAM_USER ? `${undelivered_items_html_for_support_team}` : `` }
+                            <table class="table table-responsive-sm table-bordered m-0 hide_for_support">
                                 <tr>
                                     <th class="align-middle th-sm-1">#</th>
                                     <th class="align-middle th-sm-3">Request By</th>
@@ -181,7 +201,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
             </div>`;
     }
     html = `
-        <div class="row">
+        <div class="row hide_for_support">
             <div class="col-sm-12 text-center">
                 <table class="table table-bordered table-responsive-sm">
                     <tr>
@@ -211,25 +231,66 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
     $(`#payment_history_card`).show();
 }
 
-function ShowSelectedProductListInDeal(elem) {
-    let deal_details = JSON.parse(atob(elem.dataset.deal_details));
-    let post_sales_automation_modal = $(`#post_sales_automation_modal`);
-    post_sales_automation_modal.find('.modal-title').html('Deal Description');
-    let modal_body_html = '';
+function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = null) {
+    // Since support team needs to see only the product list sold under the deal, we need not show the modal.
+    // If IS_SUPPORT_TEAM_USER is true, then return the html instead of showing the modal and hide the amount related columns.
+    const post_sales_automation_modal = $(`#post_sales_automation_modal`);
+
+    let deal_details = {};
+    if (IS_SUPPORT_TEAM_USER) {
+        deal_details = elem_or_sold_products_data;
+    } else {
+        deal_details = atob(elem_or_sold_products_data.dataset.deal_details);
+        post_sales_automation_modal.find('.modal-title').html('Deal Description');
+    }
+    deal_details = JSON.parse(deal_details);
+    let modal_body_html = '';    
     $.each(deal_details.sold_products, function (prod_id, prod_details) {
+        // Get the product name
+        let prod_name = '';
+        if (getProductDetailsForProductID(prod_id) && getProductDetailsForProductID(prod_id).name) {
+            prod_name = getProductDetailsForProductID(prod_id).name;
+        } else if (prod_id === 'T+2') {
+            if (deal_details.hasOwnProperty('zero_cut_amount')) {
+                prod_name = `Enable T+2 with Transaction Amount: ${deal_details.zero_cut_amount}`;
+            } else if (deal_details.hasOwnProperty('zero_cut_transactions')) {
+                prod_name = `Enable T+2 with Transaction Count: ${deal_details.zero_cut_transactions}`;
+            } else if (deal_details.selected_plan_name.includes('Unlimited')) {
+                prod_name = `Enable T+2 with Unlimited Transactions for ${deal_details.selected_plan_name.split(' ').slice(1).join(' ')}`;
+            }
+        } else if (prod_id === 'gibboncombo') {
+            prod_name = 'Combo Price - Essential Addons';
+        } else {
+            prod_name = prod_id;
+        }
+
         modal_body_html += `
             <tr>
                 <td class="text-center align-middle">
-                    <b>${
-                            getProductDetailsForProductID(prod_id) && getProductDetailsForProductID(prod_id).name
-                                ? getProductDetailsForProductID(prod_id).name
-                                : prod_id === 'gibboncombo'
-                                    ? 'Combo Price - Essential Addons'
-                                    : prod_id
-                        } ${prod_details.units ? `X ${prod_details.units}` : ``}</b>
+                    ${prod_name} ${prod_details.units ? `X ${prod_details.units}` : ``}
+                </td>
+                <td class="text-center align-middle hide_for_support">
+                    ₹${prod_details.price.toLocaleString('en-IN')}
                 </td>
                 <td class="text-center align-middle">
-                    ₹${prod_details.price.toLocaleString('en-IN')}
+                    ${ prod_details.is_delivered ? `<span class="badge badge-success">Delivered</span>` : `<span class="badge badge-danger">Not Delivered</span>` }
+                </td>
+                <td class="text-center align-middle hide_for_sales">
+                    ${ prod_details.is_delivered ? `` : `<button class="btn btn-sm btn-primary" onclick="updateProductStat(this, ${deal_id}, '${prod_id}');">Mark Delivered</button>` }
+                </td>
+                <td class="text-left align-middle hide_for_sales">
+                    <form style="min-width: 8rem;">
+                        <div class="input-group">
+                            <input class="form-control" type="text" name="remaks" placeholder="Add Remarks ..." value="${ prod_details.remarks || '' }" disabled required>
+                            <button class="btn btn-square" type="button" onclick="editRemarks(this)">
+                                <i class="icon-pencil icons"></i>
+                            </button>
+                            <button class="btn btn-square" type="button" style="display: none;" onclick="updateProductStat(this, ${deal_id}, '${prod_id}', true);" data-toggle="tooltip" data-placement="top" data-original-title="Update Remarks">
+                                <i class="fa fa-save"></i>
+                            </button>
+                            <input type="submit" style="display: none;">
+                        </div>
+                    </form>
                 </td>
             </tr>`;
     });
@@ -239,7 +300,10 @@ function ShowSelectedProductListInDeal(elem) {
                 <thead>
                     <tr>
                         <th class="text-center align-middle">Product Name</th>
-                        <th class="text-center align-middle">Product Amount</th>
+                        <th class="text-center align-middle hide_for_support">Product Amount</th>
+                        <th class="text-center align-middle">Delivery Status</th>
+                        <th class="text-center align-middle hide_for_sales">Mark Delivered</th>
+                        <th class="text-center align-middle hide_for_sales">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -247,6 +311,11 @@ function ShowSelectedProductListInDeal(elem) {
                 </tbody>
             </table>
         </div>`;
+
+    if (IS_SUPPORT_TEAM_USER) {
+        return modal_body_html;
+    }
+
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
     showModal();
 }
@@ -501,7 +570,7 @@ function updateProductDealAmount(prod_id, called_from_units = false) {
                                 }
                             }
                         }
-                    }   
+                    }
                 } else {    // Before portal sold
                     if (prod_id === gibbon_prod_id) {
                         // Give discounts based on the number of addons selected
@@ -823,7 +892,7 @@ function addDescendantProducts(descendant_product_details, root_prod_id, called_
         has_nested_descendant = false,
         nested_descendant_modal = $('#post_sales_automation_modal'),
         modal_body_html = '';
-    
+
     if (called_from_the_first_deal_reserved_addon_card) {
         has_nested_descendant = true;
     } else {
@@ -880,6 +949,11 @@ function addDescendantProducts(descendant_product_details, root_prod_id, called_
 }
 
 function getLeadDetails(callback=null) {
+    function isSupportTeamUser(user_level) {
+        const support_team_access_level = 3;
+        return user_level === support_team_access_level;
+    }
+
     CUSTOMER_ID = $(`#customer_id`).val().trim();
     if (!CUSTOMER_ID) {
         generateAlert(false, 'Please enter the Customer ID.');
@@ -894,6 +968,8 @@ function getLeadDetails(callback=null) {
         }
         const data = resp_data.result.data;
         WL_ID_OF_CUSTOMER = data.lead_details.origin_wl_id || null;
+        IS_SUPPORT_TEAM_USER = isSupportTeamUser(resp_data.result.user.level);
+        $(`body`).addClass(IS_SUPPORT_TEAM_USER ? 'is_support_team_user' : 'is_sales_team_user');
 
         // Update the lead details card
         const key_list = ['ProspectAutoId', 'FirstName', 'Mobile', 'EmailAddress', 'ClientFQDN', 'OwnerIdEmailAddress'];
@@ -901,7 +977,7 @@ function getLeadDetails(callback=null) {
             $(`input[name="${key_name}"]`).val(data.lead_details[key_name]);
         });
         $(`#lead_details`).show();
-    
+
         // Update global variables "PRODUCT_DETAILS_FOR_CLIENT" & "PURCHASED_PRODUCTS" for later references
         PRODUCT_DETAILS_FOR_CLIENT['live_class_license_count'] = data.lead_details.live_class_license_count || null;
         data.payment_history.forEach(row => {
@@ -913,7 +989,7 @@ function getLeadDetails(callback=null) {
         generatePaymentRequestHistoryTableHtml(data.payment_history);
         generateCardForNewDeal(null);
 
-        if (callback) {
+        if (callback && !IS_SUPPORT_TEAM_USER) {
             callback();
         }
     });
@@ -1054,6 +1130,61 @@ function submitForm(client_deal_id=null) {
             $('#add_loader').css('display', 'none');
         }
     });
+}
+
+function updateProductStat(el, deal_id, prod_id, update_remark_over_delivery = false) {
+    if (!CUSTOMER_ID || !deal_id) {
+        generateAlert(false, 'Invalid Lead ID or Product ID');
+        return;
+    }
+
+    let data = {
+        action: 'update_product_stat',
+        customer_id: CUSTOMER_ID,
+        deal_id,
+        prod_id
+    };
+
+    if (update_remark_over_delivery) {
+        const form_handle = $(el).parent().parent();
+        if (!form_handle[0].checkValidity()) {
+            form_handle.find(':submit').click();
+            return;
+        }
+
+        let remarks = $(el).parent().find('input[name="remaks"]').val().trim();
+        if (!remarks) return;
+        data.sub_action = 'update_remarks';
+        data.remarks = remarks;
+    } else {
+        const isConfirmed = confirm('Please confirm to mark the product as delivered.');
+        if (!isConfirmed) return;
+        data.sub_action = 'mark_as_delivered';
+    }
+
+    $('#ajax_loader').fadeIn();
+    $.post('/api/v1/global_user/post_sales_automation', data).done(resp_data => {
+        if (resp_data.status) {
+            let url = new URL(window.location.href);
+            url.searchParams.set('customer_id_post_submit', CUSTOMER_ID);
+            window.history.replaceState(null, null, url);
+            window.location.reload();
+        } else {
+            generateAlert(false, resp_data.msg);
+        }
+    }).fail(() => {
+        generateAlert(false, update_remark_over_delivery ? 'Failed to update remarks.' : 'Failed to mark product as delivered.');
+    }).always(() => {
+        $('#ajax_loader').fadeOut();
+    });
+}
+
+function editRemarks(el) {
+    /* This function will do two task:
+        1. Enable input field
+        2. Hide icon button and show submit button */
+    $(el).parent().parent().find('input').prop('disabled', false);
+    $(el).parent().find('button').toggle();
 }
 
 $('#post_sales_automation_modal').on('hidden.bs.modal', function () {   // if the modal is being closed, clear the modal body and remove the footer

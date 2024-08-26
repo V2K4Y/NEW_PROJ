@@ -31,7 +31,7 @@ function stBack(node) {
            class "plan_selection_card", and show the previous card that was hidden with using custom jQuery function "stFadeOut".
     */
     node.disabled = true;
-    $(node.closest('.plan_selection_card')).fadeOut(() => { 
+    $(node.closest('.plan_selection_card')).fadeOut(() => {
         STATE_MANAGEMENT_STACK.pop().fadeIn();
         node.disabled = false;
     });
@@ -474,7 +474,9 @@ function generateCardForNewDeal(step, dont_fadein_fadeout = false) {
             'Content',
             'Books'
         ], 'Select a Product');
-        $('#selection_card_product').html(card_html).fadeIn();
+        if (!IS_SUPPORT_TEAM_USER) {
+            $('#selection_card_product').html(card_html).fadeIn();
+        }
     } else if (step === 'Gibbon') {
         $('#selection_card_product').stFadeOut(() => {
             if (gibbon_sold) {
@@ -1030,18 +1032,24 @@ function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_o
         final_form_data['client_deal_id'] = client_deal_id;
         final_form_data['amount_to_recieve'] = $(`input[name="amount_to_receive_from_due_amount"]`).val();
     } else {
-        let sellable_items_prefix = [
+        const sellable_items_prefix = [
             'free_essential_addon_',
             'non_free_essential_addon_',
             'free_reserved_addon_',
             'non_free_reserved_addon_'
         ];
+        const default_deliverables_under_plan = [
+            'Website',
+            'Android',
+            'T+2'
+        ];
 
         let data = {
             'sold_products': {}
-        }
+        };
         const from_data   = new FormData(element),
               global_keys = ['total_deal_amount', 'amount_to_recieve', 'total_gst', 'gst_exclusive_amount'];
+
         for (const pair of from_data.entries()) {
             if (pair[1] === "") continue;
             let matched = false;
@@ -1049,8 +1057,9 @@ function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_o
                 if (pair[0].includes(prefix)) {
                     const prod_id = pair[0].split('_').pop();
                     data['sold_products'][prod_id] = {
-                        'price': parseFloat(pair[1])
-                    }
+                        'price': parseFloat(pair[1]),
+                        'is_delivered': false
+                    };
                     if (prod_id === 'gibboncombo') {
                         data['sold_products'][prod_id]['units'] = parseInt($(`input[name="combo_units_sold"]`).val());
                     } else if ($(`input[name="${prod_id}_units_sold"]`).length) {
@@ -1061,10 +1070,20 @@ function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_o
                 }
             }
             if (matched) continue;
-            if (!isNaN(parseFloat(pair[1]))) {
+            if (!isNaN(parseFloat(pair[1]))) {  // If the value is a number
                 data[pair[0]] = parseFloatWithLimitedPrecision(pair[1]);
             } else {
                 data[pair[0]] = pair[1];
+            }
+
+            // Add the deliverables under the selected plan to the sold_products if plan is being sold
+            if (pair[0] === 'selected_plan_name') {
+                default_deliverables_under_plan.forEach(deliverable => {
+                    data['sold_products'][deliverable] = {
+                        'price': 0,
+                        'is_delivered': false
+                    };
+                });
             }
         }
 

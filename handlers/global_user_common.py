@@ -35,6 +35,57 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
         self.render("global_user/post_sales_automation.html")
 
 
+class PostSalesAutomationSupport(GlobalUser_BaseHandler):
+    # TODO: Merge this with PostSalesAutomation
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("global_user/post_sales_automation_support.html")
+
+        elif action == 'get_all_clients':
+            brand_name = self.get_argument('brand_name', None)
+            product_category = self.get_argument("product_category", None)
+
+            # Optional query parameters
+            optional_q, optional_args = [], []
+            if brand_name:
+                brand_name = '%' + brand_name + '%'
+                optional_q.append("(WLCM.meta_value ILIKE $1 OR WLC.domain ILIKE $1)")
+                optional_args.append(brand_name)
+
+            if product_category:
+                product_category_to_column_map = {
+                    "website": "is_website_delivered",
+                    "app": "is_app_delivered",
+                    "notes": "is_notes_delivered",
+                }
+                product_category_column = product_category_to_column_map.get(product_category)
+                if product_category_column:
+                    optional_q.append("PSD.%s IS FALSE" % product_category_column)
+            else:
+                optional_q.append("(PSD.is_website_delivered IS FALSE OR PSD.is_app_delivered IS FALSE OR PSD.is_notes_delivered IS FALSE)")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT WLCM.meta_value AS client_name, WLC.lead_squared_customer_id, MIN(PSD.date_created) AS oldest_deal_date, ARRAY_AGG(PSD.deal_data) AS deals
+                    FROM eg_whitelabel_clients AS WLC
+                    INNER JOIN eg_client_deals_for_post_sales AS PSD ON PSD.lead_squared_id = WLC.lead_squared_customer_id
+                    LEFT JOIN eg_whitelabel_client_meta AS WLCM ON WLC.ID = WLCM.client_id AND WLCM.meta_key = 'name_brand'
+                    WHERE %s
+                    GROUP BY WLC.ID, WLCM.meta_value, WLC.lead_squared_customer_id;
+                    ''' % (' AND '.join(optional_q) if optional_q else '')
+                db_result_clients = await connection.fetch(q, *optional_args)
+            response_ds = [
+                {
+                    'client_name': row['client_name'],
+                    'lead_squared_customer_id': row['lead_squared_customer_id'],
+                    'oldest_deal_date': str(row['oldest_deal_date'])
+                } for row in db_result_clients
+            ]
+            return self.write_api_response(response_ds)
+
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
