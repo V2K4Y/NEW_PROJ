@@ -41,6 +41,23 @@ function getClientsDetails(product_category = null) {
                     <td>${client.lead_squared_customer_id}</td>
                     <td>${client.client_name}</td>
                     <td>
+                        ${
+                            client.is_website_delivered
+                            ? ``
+                            : `<span class="badge badge-primary">Website Undelivered</span>`
+                        }
+                        ${
+                            client.is_app_delivered
+                            ? ``
+                            : `<span class="badge badge-secondary">App Undelivered</span>`
+                        }
+                        ${
+                            client.is_notes_delivered
+                            ? ``
+                            : `<span class="badge badge-light">Notes Undelivered</span>`
+                        }
+                    </td>
+                    <td>
                         <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>
                     </td>
                     <td>${showFormattedDate(client.oldest_deal_date)}
@@ -54,6 +71,7 @@ function getClientsDetails(product_category = null) {
                         <tr>
                             <th>Customer ID</th>
                             <th>Client Name</th>
+                            <th>Status</th>
                             <th>Actions</th>
                             <th>Oldest Undelivered Deal Date</th>
                         </tr>
