@@ -129,7 +129,7 @@
 					gtagFired = true;
 				}
 			},1000);
-			if (!$scope.loggedin && $scope.cookie_for_iPhone === 1) {
+			if (!$scope.loggedin && $scope.cookie_for_iPhone !== null) {
 				// If user is not logged in, then it will redirect the user to the login page and once login then will open the cart page.
 				let url = `${window.location.origin}/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 				window.location.href = url;
