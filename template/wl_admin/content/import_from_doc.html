@@ -102,8 +102,15 @@
             <!-- TEST DETAILS INPUT -->
             <div class="card">
                 <div class="card-header">
-                    <i class="fa fa-align-justify"></i>
-                    <strong>Test Details</strong>
+                    <div class="row">
+                        <div class="col col-md-10">
+                            <i class="fa fa-align-justify"></i>
+                            <strong>Test Details</strong>
+                        </div>
+                        <div class="col col-md-2 d-flex justify-content-end align-items-center">
+                            <img title="Create And Schedule Live Class Course Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_videos_modal"/>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-body text-center test_input_card">
                     <div class="form-group row">
@@ -201,6 +208,58 @@
     </div>
 </form>
 
+<!-- Video Tutorial Modal -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>How to Create Test on your portal using CSV and Docx file</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1">
+                <iframe class="embedded-video-large" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/mMFz-mGXROY?start=40&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2" style="height: 500px; width: 100%;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="full_screen_video_player_container" style="display: none;"></div>
+
+<!-- How To Use Annotation Videos Modal -->
+<div class="modal fade" id="teaser_videos_modal" tabindex="-1" role="dialog" aria-labelledby="label_modal_use_annotation" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-info" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tutorial Videos</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr>
+                            <td>1.</td>
+                            <td>How to Create Test on your portal using CSV file</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('play_csv');">Watch</button>
+                            </td>
+                        </tr>
+                        <tr id="annotation_video">
+                            <td>2.</td>
+                            <td>How to Create Test on your portal using Docx file</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('play_docx');">Watch</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">

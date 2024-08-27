@@ -831,3 +831,7 @@ function resetAllowedSiteSettings() {
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
 });
+
+$("#teaser_modal_2").on("hidden.bs.modal", function() {
+    $("#teaser_modal_2 iframe").attr("src", $("#teaser_modal_2 iframe").attr("src"));
+});
