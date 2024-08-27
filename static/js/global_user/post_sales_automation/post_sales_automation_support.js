@@ -66,6 +66,11 @@ function getClientsDetails(product_category = null) {
                             ? ``
                             : `<span class="badge badge-warning">App Not Created</span>`
                         }
+                        ${
+                            resp_data.live_class_license_data[client.id]
+                            ? `<span class="badge badge-success">Live Class Expiry: ${getTimeDifference(resp_data.live_class_license_data[client.id])}</span>`
+                            : ``
+                        }
                     </td>
                     <td>
                         <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>

@@ -73,6 +73,7 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 "client_name_data": {},
                 "client_feature_data": {},
                 "app_created_data": {},
+                "live_class_license_data": {},
             }
 
             async with self.settings["pool"].acquire() as connection:
@@ -135,6 +136,19 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 db_result_app_created_data = await connection.fetch(q)
                 response_ds["app_created_data"] = {
                     row["origin_wl_id"]: row["is_app_created"] for row in db_result_app_created_data
+                }
+
+                ################# Get live class license data #################
+
+                q = """
+                    SELECT origin_wl_id, MAX(feature_expiry_date) AS live_class_license_expiry_date
+                    FROM eg_global_user_transaction
+                    WHERE transaction_type = 2
+                    GROUP BY origin_wl_id;
+                    """
+                db_result_live_class_license_data = await connection.fetch(q)
+                response_ds["live_class_license_data"] = {
+                    row["origin_wl_id"]: str(row["live_class_license_expiry_date"]) for row in db_result_live_class_license_data
                 }
 
             return self.write_api_response(response_ds)
