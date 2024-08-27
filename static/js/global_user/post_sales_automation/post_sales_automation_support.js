@@ -13,7 +13,7 @@ function getClientsDetails(product_category = null) {
     let data = {
         'action': 'get_all_clients'
     };
-    
+
     let brand_name = $('input[name="brand_name"]').val().trim();
     if (brand_name) {
         data['brand_name'] = brand_name;
@@ -30,16 +30,48 @@ function getClientsDetails(product_category = null) {
         const resp_data = resp.result.data;
 
         let html = null;
-        if (!resp_data.length) {
+        if (!Object.keys(resp_data.client_deals_data).length) {
             html = `<div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                     <div class="text-muted">No Clients</div>
                 </div>`;
         } else {
-            html = resp_data.map(client => `
+            html = resp_data.client_deals_data.map(client => `
                 <tr>
                     <td>${client.lead_squared_customer_id}</td>
-                    <td>${client.client_name}</td>
+                    <td>${resp_data.client_name_data[client.id]}</td>
+                    <td>
+                        ${
+                            client.is_website_delivered
+                            ? ``
+                            : `<span class="badge badge-primary">Website Undelivered</span>`
+                        }
+                        ${
+                            client.is_app_delivered
+                            ? ``
+                            : `<span class="badge badge-secondary">App Undelivered</span>`
+                        }
+                        ${
+                            client.is_notes_delivered
+                            ? ``
+                            : `<span class="badge badge-light">Notes Undelivered</span>`
+                        }
+                        ${
+                            resp_data.client_feature_data[client.id]
+                            ? ``
+                            : `<span class="badge badge-danger">T+2 Not Activated</span>`
+                        }
+                        ${
+                            resp_data.app_created_data[client.id]
+                            ? ``
+                            : `<span class="badge badge-warning">App Not Created</span>`
+                        }
+                        ${
+                            resp_data.live_class_license_data[client.id]
+                            ? `<span class="badge badge-success">Live Class Expiry: ${getTimeDifference(resp_data.live_class_license_data[client.id])}</span>`
+                            : ``
+                        }
+                    </td>
                     <td>
                         <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>
                     </td>
@@ -54,6 +86,7 @@ function getClientsDetails(product_category = null) {
                         <tr>
                             <th>Customer ID</th>
                             <th>Client Name</th>
+                            <th>Status</th>
                             <th>Actions</th>
                             <th>Oldest Undelivered Deal Date</th>
                         </tr>
