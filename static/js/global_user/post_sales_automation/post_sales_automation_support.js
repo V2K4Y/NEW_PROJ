@@ -61,6 +61,11 @@ function getClientsDetails(product_category = null) {
                             ? ``
                             : `<span class="badge badge-danger">T+2 Not Activated</span>`
                         }
+                        ${
+                            resp_data.app_created_data[client.id]
+                            ? ``
+                            : `<span class="badge badge-warning">App Not Created</span>`
+                        }
                     </td>
                     <td>
                         <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>

@@ -67,14 +67,15 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
             else:
                 optional_q.append("(PSD.is_website_delivered IS FALSE OR PSD.is_app_delivered IS FALSE OR PSD.is_notes_delivered IS FALSE)")
 
-            async with self.settings["pool"].acquire() as connection:
-                # Response data structure
-                response_ds = {
-                    "client_deals_data": [],
-                    "client_name_data": {},
-                    "client_feature_data": {},
-                }
+            # Response data structure
+            response_ds = {
+                "client_deals_data": [],
+                "client_name_data": {},
+                "client_feature_data": {},
+                "app_created_data": {},
+            }
 
+            async with self.settings["pool"].acquire() as connection:
                 ################### Get client deals data ####################
                 q = """
                     SELECT WLC.ID, WLC.lead_squared_customer_id, MIN(PSD.date_created) AS oldest_deal_date,
@@ -122,6 +123,18 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 db_result_client_feature_data = await connection.fetch(q)
                 response_ds["client_feature_data"] = {
                     row["client_id"]: row["meta_value"] for row in db_result_client_feature_data
+                }
+
+                ################### Get app created data ######################
+
+                q = """
+                    SELECT origin_wl_id, COUNT(1) > 0 AS is_app_created
+                    FROM eg_android_app_packages
+                    GROUP BY origin_wl_id;
+                    """
+                db_result_app_created_data = await connection.fetch(q)
+                response_ds["app_created_data"] = {
+                    row["origin_wl_id"]: row["is_app_created"] for row in db_result_app_created_data
                 }
 
             return self.write_api_response(response_ds)
