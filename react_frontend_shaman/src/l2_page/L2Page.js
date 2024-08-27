@@ -281,7 +281,7 @@ export default class L2Page extends Component {
             }
         } else if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
-            if (isIosMwebOpened()) {
+            if (isIosMwebOpened() && getParamValueOrPathNameFromMwebURL('test_id')) {
                 // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                 removeAllQueryParameterFromURL();
             }
