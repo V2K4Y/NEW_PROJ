@@ -102,14 +102,17 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                     for row in db_result_clients
                 ]
 
+                # Create a list of client IDs for further queries
+                client_ids = [row["id"] for row in db_result_clients]
+
                 ################### Get client name data #####################
 
                 q = """
                     SELECT client_id, meta_value
                     FROM eg_whitelabel_client_meta
-                    WHERE meta_key = 'name_brand'
+                    WHERE client_id = ANY($1::INT[]) AND meta_key = 'name_brand';
                     """
-                db_result_client_name = await connection.fetch(q)
+                db_result_client_name = await connection.fetch(q, client_ids)
                 response_ds["client_name_data"] = {
                     row["client_id"]: row["meta_value"] for row in db_result_client_name
                 }
@@ -119,9 +122,9 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 q = """
                     SELECT client_id, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE meta_key = 'ft_allow_runtime_revenue_sharing';
+                    WHERE client_id = ANY($1::INT[]) AND meta_key = 'ft_allow_runtime_revenue_sharing';
                     """
-                db_result_client_feature_data = await connection.fetch(q)
+                db_result_client_feature_data = await connection.fetch(q, client_ids)
                 response_ds["client_feature_data"] = {
                     row["client_id"]: row["meta_value"] for row in db_result_client_feature_data
                 }
@@ -131,9 +134,10 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 q = """
                     SELECT origin_wl_id, COUNT(1) > 0 AS is_app_created
                     FROM eg_android_app_packages
+                    WHERE origin_wl_id = ANY($1::INT[])
                     GROUP BY origin_wl_id;
                     """
-                db_result_app_created_data = await connection.fetch(q)
+                db_result_app_created_data = await connection.fetch(q, client_ids)
                 response_ds["app_created_data"] = {
                     row["origin_wl_id"]: row["is_app_created"] for row in db_result_app_created_data
                 }
@@ -143,10 +147,10 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 q = """
                     SELECT origin_wl_id, MAX(feature_expiry_date) AS live_class_license_expiry_date
                     FROM eg_global_user_transaction
-                    WHERE transaction_type = 2
+                    WHERE origin_wl_id = ANY($1::INT[]) AND transaction_type = 2
                     GROUP BY origin_wl_id;
                     """
-                db_result_live_class_license_data = await connection.fetch(q)
+                db_result_live_class_license_data = await connection.fetch(q, client_ids)
                 response_ds["live_class_license_data"] = {
                     row["origin_wl_id"]: str(row["live_class_license_expiry_date"]) for row in db_result_live_class_license_data
                 }
