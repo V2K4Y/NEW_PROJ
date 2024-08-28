@@ -10072,6 +10072,23 @@ class GenericHandler(BaseHandler):
             if sub_action == 'get_admin_features':
                 if not self.current_user or self.access_level == 9:
                     return self.write_api_response("", False, "User not authenticated")
+                
+                # Keeping it True by default since it will be True in most of the cases
+                response_ds['ft_allow_test_series'] = True
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT key_value
+                        FROM eg_cached_data_per_portal
+                        WHERE key_name = 'total_tests' AND origin_wl_id = $1;
+                        '''
+                    total_tests = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if total_tests:
+                    total_tests = escape.json_decode(total_tests)
+                    total_tests_sum = sum(total_tests.values())
+                    if total_tests_sum == 0:
+                        response_ds['ft_allow_test_series'] = False
+                else:
+                    response_ds['ft_allow_test_series'] = False
 
                 urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
                 urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]

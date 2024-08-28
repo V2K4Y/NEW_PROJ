@@ -411,38 +411,8 @@
                         </ul>
                     </li>
                     {% end %}
-                    <li class="nav-item tab-option nav-dropdown">
-                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Packages</a>
-                        <ul class="nav-dropdown-items">
-                            <li class="nav-item tab-option">
-                                <a class="nav-link" href="/wl_admin/packages/view">
-                                    {% if rdata.get('whitelabel_priviledge_client') %}
-                                    <i class="nav-icon icon-grid"></i>View TS Packages
-                                    {% else %}
-                                    <i class="nav-icon icon-grid"></i>View
-                                    {% end %}
-                                </a>
-                            </li>
-                            <li class="nav-item tab-option">
-                                <a class="nav-link" href="/wl_admin/packages/edit_price">
-                                    {% if rdata.get('whitelabel_priviledge_client') %}
-                                    <i class="nav-icon cui-graph"></i>Edit TS Packages
-                                    {% else %}
-                                    <i class="nav-icon icon-grid"></i>Edit
-                                    {% end %}
-                                </a>
-                            </li>
-                            {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item tab-option">
-                                <a class="nav-link" href="/wl_admin/packages/pi_packages">
-                                    <i class="nav-icon icon-people"></i>PI Packages
-                                </a>
-                            </li>
-                            {% end %}
-                        </ul>
-                    </li>
                     <li class="nav-item tab-option nav-dropdown" id="li_courses" style="display: none;">
-                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Courses</a>
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Courses & Packages</a>
                         <ul class="nav-dropdown-items">
                             <li class="nav-item tab-option" id="li_recorded_classes" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/packages/video_course_packages">
@@ -459,6 +429,18 @@
                                     <i class="nav-icon fa fa-street-view"></i>Live Class Courses
                                 </a>
                             </li>
+                            <li class="nav-item tab-option" id="ts_packages" style="display: none;">
+                                <a class="nav-link" href="/wl_admin/packages/edit_price">
+                                    <i class="nav-icon icon-grid"></i>Testseries Packages
+                                </a>
+                            </li>
+                            {% if rdata.get('whitelabel_priviledge_client') %}
+                            <li class="nav-item tab-option">
+                                <a class="nav-link" href="/wl_admin/packages/pi_packages">
+                                    <i class="nav-icon icon-people"></i>PI Packages
+                                </a>
+                            </li>
+                            {% end %}
                         </ul>
                     </li>
                     {% if rdata.get('whitelabel_priviledge_client') %}

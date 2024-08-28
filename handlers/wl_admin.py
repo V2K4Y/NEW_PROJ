@@ -333,11 +333,6 @@ class ImportFromDoc(BaseHandler):
             self.write_api_response(1)
 
 
-class PackagesView(BaseHandler):
-    @userAccessByRole
-    def get(self):
-        return self.render("wl_admin/packages/view.html", rdata=self.eg_hosttable_meta)
-
 class CreateOffers(BaseHandler):
     @userAccessByRole
     def get(self):
