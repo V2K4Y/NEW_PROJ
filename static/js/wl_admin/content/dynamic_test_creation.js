@@ -637,6 +637,7 @@ function attachL5UpdateEventListener() {
                     <span style="vertical-align: middle;"> ${nm}</span>
                 </label>`;
         });
+        html = html ? html : '<div class="text-center"><div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div><div class="text-muted">No Test Available</div></div>'
         $('#new_taxonomy_l5_ui_to_select').html(html);
     });
 }
