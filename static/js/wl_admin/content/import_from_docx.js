@@ -451,10 +451,10 @@ function deleteFailedAndPendingImportTest(import_id) {
 
 function playTeaserVideo(which_video=null) {
     if (which_video == 'play_csv') {
-        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial On How To Create And Schedule Live Class Course');
+        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial on how to create Test on your portal using CSV file');
         $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/LDeLK8QokY4?si=10Uac3XU94WcCmb_');
     } else if (which_video == 'play_docx') {
-        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial On How To Install And Use Annotation');
+        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial on how to create Test on your portal using Docx file');
         $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/uCCPJslnliE?si=GEciwQ3b9KrVuwXa');
     }
     $('#teaser_modal').modal('show');
