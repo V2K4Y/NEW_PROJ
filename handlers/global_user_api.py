@@ -3074,7 +3074,14 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
                     clients_meta_organized = {1: 'Total'}
                 else:
                     clients_meta_organized = {cm['client_id']:cm['meta_value']  for cm in clients_meta}
-                remodelled_dataset = [(res['truncated_date'], clients_meta_organized[res['origin_wl_id']], res['edugorilla_earning']) for res in result_dataset]
+                remodelled_dataset = [
+                    (
+                        res['truncated_date'],
+                        clients_meta_organized[res['origin_wl_id']],
+                        res['edugorilla_earning'],
+                        res['origin_wl_id']
+                    ) for res in result_dataset
+                ]
             else:
                 remodelled_dataset = []
 
