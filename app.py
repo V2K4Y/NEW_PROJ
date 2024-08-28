@@ -181,7 +181,6 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/recent_exams", handlers.wl_admin.RecentExams),
             (r"/wl_admin/content/exams_calendar", handlers.wl_admin.ExamsCalendar),
             (r"/wl_admin/content/activity_history", handlers.wl_admin.ActivityHistory),
-            (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/orders", handlers.wl_admin.OrderStatus),
             (r"/wl_admin/packages/pi_packages", handlers.wl_admin.PiPackages),

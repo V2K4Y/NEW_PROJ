@@ -25,6 +25,11 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         if (!$('#li_courses ul li').length) {
             $('#li_courses').remove();
         }
+        if(api_response_data['ft_allow_test_series']) {
+            $('#li_courses, #ts_packages').show();
+        } else {
+            $('#ts_packages').remove();
+        }
         if(api_response_data['ft_show_news_and_current_affairs']) {
             $('#li_daily_news').show();
             $('#li_current_affair').show();

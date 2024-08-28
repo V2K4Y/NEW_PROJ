@@ -128,7 +128,6 @@ USER_LEVEL_7 = {
 USER_LEVEL_6 = {
     'handlers.wl_admin': OrderedDict([*[
         ('HomePage', {'get'}),
-        ('PackagesView', {'get'}),
         ('CreateOffers', {'get'}),
         ('OrderStatus', {'get', 'post'}),
         ('AddExamImages', {'get', 'post'}),
