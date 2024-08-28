@@ -46,6 +46,7 @@ function updateEduGorillaEarning() {
                 client_idx_map[data[1]] = client_idx;
                 graph_dataset.push({
                     'label': data[1],
+                    'client_id': data[3],
                     'fill': false,
                     'borderWidth': 2,
                     'data': [],
@@ -133,11 +134,17 @@ function updateEduGorillaEarningGraphCanvas(card_id, graph_dataset, max_legend_c
                         // Allow legends only when we are showing for individual clients, as in aggergated it will be meaningless
                         if ($('#display_mode').val() == 'individual')
                         {
-                            // Allow only top trending legends
-                            if (item.datasetIndex < max_legend_count) {
-                                let legend_weight = round2DecimalPlaces((data['datasets'][item.datasetIndex]['client_footprint'] * 100) / total_clients_footprint)
-                                item['text'] = `${item['text']} (${legend_weight}%)`;
-                                return item;
+                            const client_to_be_exclude = [
+                                685,    // Bhanu Academy
+                                932     // Gibbon For School
+                            ];
+                            if (!client_to_be_exclude.includes(data['datasets'][item.datasetIndex]['client_id'])){
+                                // max_legend_count will be varies according to the list of clients_to_be_excluded.
+                                if (item.datasetIndex < max_legend_count + client_to_be_exclude.length) {
+                                    let legend_weight = round2DecimalPlaces((data['datasets'][item.datasetIndex]['client_footprint'] * 100) / total_clients_footprint)
+                                    item['text'] = `${item['text']} (${legend_weight}%)`;
+                                    return item;
+                                }
                             }
                         }
                     }
