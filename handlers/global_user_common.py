@@ -74,6 +74,7 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 "client_feature_data": {},
                 "app_created_data": {},
                 "live_class_license_data": {},
+                "zero_transaction_client_portals": [],
             }
 
             async with self.settings["pool"].acquire() as connection:
@@ -154,6 +155,16 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 response_ds["live_class_license_data"] = {
                     row["origin_wl_id"]: str(row["live_class_license_expiry_date"]) for row in db_result_live_class_license_data
                 }
+
+                ############ Get client's portal making money data ############
+
+                q = """
+                    SELECT ARRAY_AGG(DISTINCT origin_wl_id)
+                    FROM all_wl_client_payment_transactions
+                    WHERE origin_wl_id = ANY($1::INT[]);
+                    """
+                zero_transaction_client_portals = await connection.fetchval(q, client_ids)
+                response_ds["zero_transaction_client_portals"] = zero_transaction_client_portals
 
             return self.write_api_response(response_ds)
 

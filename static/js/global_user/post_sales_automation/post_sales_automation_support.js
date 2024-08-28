@@ -71,6 +71,11 @@ function getClientsDetails(product_category = null) {
                             ? `<span class="badge badge-success">Live Class Expiry: ${getTimeDifference(resp_data.live_class_license_data[client.id])}</span>`
                             : ``
                         }
+                        ${
+                            resp_data.zero_transaction_client_portals.includes(client.id)
+                            ? ``
+                            : `<span class="badge badge-info">0 Transaction on Client Portal</span>`
+                        }
                     </td>
                     <td>
                         <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>
