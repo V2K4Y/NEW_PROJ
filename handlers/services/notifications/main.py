@@ -11,6 +11,7 @@ from .registered_delivery_agents import (
 )
 
 from os import getenv
+from settings import getDefaultUsers
 import json
 
 ####################################################################################################################
@@ -158,8 +159,8 @@ class Mail_Notification:
             await self.updateMailData()                                         # Update mail_data
             if self.mail_data:
                 # Currently Amazon SES paused our account due to high bounce rate coming from emails being sent to "androiddemosupport@testseries.com" in large volumes.
-                # Until we detect why is that case, we are disabling sending any emails to this account. Anyway this account was hypothetical, so no point of sending emails to it.
-                if self.mail_data['to']['email'].lower() == 'androiddemosupport@testseries.com':
+                # Until we detect why is that case, we are disabling sending any emails to these account. Anyway these accounts are hypothetical and used for android consoles, so no point of sending emails to it.
+                if self.mail_data['to']['email'].lower() in ['androiddemosupport@testseries.com', 'admin2@testseries.com', 'androidsupports@learningsolutions.com', 'educationdemo@education.com', 'smartlearning@learn.com', 'demoadvanceeducation@education.com', 'edusphere@sphere.com', 'learningera@learning.com', 'shikshasansthan@shiksha.com', 'studymate@study.com', 'galaxyeducation@galaxy.com', 'studentsolution@student.com', 'cosmiclearningcenter@cosmic.com', 'nexgeneducation@nexgen.com', 'educationmantra@mantra.com', 'edueducation@edu.com', 'insightbox@insight.com', 'visionbox@vision.com', 'wisdomvault@wisdom.com', 'claritycube@clarity.com', 'visionaryacademy@academy.com', 'learninggravity@gravitylearning.com']:
                     return
                 await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
                 status = await self.send()                                                  # Send mail
