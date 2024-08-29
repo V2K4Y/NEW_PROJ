@@ -2037,7 +2037,8 @@ class GenericHandler(BaseHandler):
                                     # This parameter decides a new set of event completely independent of any old architecture and its baggage.
                                     "eg_notif_type": "eg_x",
                                     # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
-                                    "eg_activity_code": "3"
+                                    "eg_activity_code": "3",
+                                    "screen_capture_seconds": screen_capture_time_in_seconds
                                 }
                             }
                         }
