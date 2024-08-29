@@ -414,6 +414,11 @@
                     <li class="nav-item tab-option nav-dropdown" id="li_courses" style="display: none;">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Courses & Packages</a>
                         <ul class="nav-dropdown-items">
+                            <li class="nav-item tab-option" id="li_live_classes" style="display: none;">
+                                <a class="nav-link" href="/wl_admin/live_classes">
+                                    <i class="nav-icon fa fa-street-view"></i>Live Class Courses
+                                </a>
+                            </li>
                             <li class="nav-item tab-option" id="li_recorded_classes" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/packages/video_course_packages">
                                     <i class="nav-icon fa fa-play-circle"></i>Video Courses
@@ -424,20 +429,15 @@
                                     <i class="nav-icon icon-book-open"></i>E-Library
                                 </a>
                             </li>
-                            <li class="nav-item tab-option" id="li_live_classes" style="display: none;">
-                                <a class="nav-link" href="/wl_admin/live_classes">
-                                    <i class="nav-icon fa fa-street-view"></i>Live Class Courses
-                                </a>
-                            </li>
                             <li class="nav-item tab-option" id="ts_packages" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/packages/edit_price">
-                                    <i class="nav-icon icon-grid"></i>Testseries Packages
+                                    <i class="nav-icon fa fa-file-text-o"></i>Test Series
                                 </a>
                             </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
                             <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/packages/pi_packages">
-                                    <i class="nav-icon icon-people"></i>PI Packages
+                                    <i class="nav-icon icon-people"></i>Personal Interview
                                 </a>
                             </li>
                             {% end %}
