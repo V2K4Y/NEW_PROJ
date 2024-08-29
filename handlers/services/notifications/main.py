@@ -11,7 +11,6 @@ from .registered_delivery_agents import (
 )
 
 from os import getenv
-from settings import getDefaultUsers
 import json
 
 ####################################################################################################################
