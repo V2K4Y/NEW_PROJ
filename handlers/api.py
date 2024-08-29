@@ -6393,6 +6393,12 @@ class PaymentHandler(BaseHandler):
                 Update this only for non-zero payment gateways as no webhook will be called for zero amount payments.
         '''
         async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT meta_value
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            custom_razorpay = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_custom_razorpay')
             async with connection.transaction():
                 # Get device headers
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
@@ -6401,7 +6407,9 @@ class PaymentHandler(BaseHandler):
                     extra_order_data = escape.json_encode(extra_order_data)
 
                 # Get earning values if applicable
-                client_earning, client_earning_relationship_id = None, None
+                client_earning_relationship_id = None
+                # Consider client_earning as a final_amount if custom_razorpay enabled for the client
+                client_earning = final_amount if custom_razorpay else None
                 if account_route_ds is not None:
                     client_earning = account_route_ds['client_revenue']
                     client_earning_relationship_id = affiliate_client_revenue_relationship['id']
