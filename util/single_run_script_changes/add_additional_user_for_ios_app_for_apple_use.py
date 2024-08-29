@@ -46,20 +46,29 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix):
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-
-    additional_user_for_ios_app_for_apple_use = {
-        "user_name": "Galaxy Education",
-        "user_email": "galaxyeducation@galaxy.com",
-        "user_pass": "Galaxy@05",
-        "user_phone": "1111220700",
-        "access_level": 9,
-        "allow_to_activate_all_tests": True
-    }
+    additional_user_for_ios_app_for_apple_use = [
+        {
+            "user_name": "Visionary Academy",
+            "user_email": "visionaryacademy@academy.com",
+            "user_pass": "BrainHub#8888",
+            "user_phone": "3564893156",
+            "access_level": 9,
+            "allow_to_activate_all_tests": True
+        },
+        {
+            "user_name": "Gravity Learning",
+            "user_email": "learninggravity@gravitylearning.com",
+            "user_pass": "LearningGravity#8888",
+            "user_phone": "1234971993",
+            "access_level": 9,
+            "allow_to_activate_all_tests": True
+        }
+    ]
     async with pool.acquire() as connection:
         q = 'SELECT meta_value FROM eg_general_configurations_data where meta_key = $1;'
         additional_users = await connection.fetchval(q, 'additional_users')
         additional_users = escape.json_decode(additional_users)
-        additional_users.append(additional_user_for_ios_app_for_apple_use)
+        additional_users.extend(additional_user_for_ios_app_for_apple_use)
         # fetch all origin_wl_id
         q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
         db_result_origin_wl_ids = await connection.fetch(q)
@@ -74,7 +83,8 @@ async def main():
             xda_device_id = await connection.fetchval(q, 'web_desktop')
             for row in db_result_origin_wl_ids:
                 print('Creating useres for wl_id', row['id'])
-                await createUser(connection, additional_user_for_ios_app_for_apple_use, xda_device_id, row['id'])
+                for additional_user_data in additional_user_for_ios_app_for_apple_use:
+                    await createUser(connection, additional_user_data, xda_device_id, row['id'])
 
 
 if __name__ == "__main__":

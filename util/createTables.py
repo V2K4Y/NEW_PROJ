@@ -5809,6 +5809,22 @@ async def addMainTables(pool):
                     'user_phone': '0030101992',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    "user_name": "Visionary Academy",
+                    "user_email": "visionaryacademy@academy.com",
+                    "user_pass": getRandomPassword(),
+                    "user_phone": "3564893156",
+                    "access_level": 9,
+                    "allow_to_activate_all_tests": True
+                },
+                {
+                    "user_name": "Gravity Learning",
+                    "user_email": "learninggravity@gravitylearning.com",
+                    "user_pass": getRandomPassword(),
+                    "user_phone": "1234971993",
+                    "access_level": 9,
+                    "allow_to_activate_all_tests": True
                 }
             ]
             q = '''
