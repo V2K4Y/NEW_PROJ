@@ -243,9 +243,15 @@ class BaseHandler(RequestHandler):
             self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
             if self.eg_hosttable_prefix is None:
                 raise HTTPError(403, "Host not authenticated")
+        
+        # STEP 2: Set x_device_auth_mech
+        self.set_x_device_auth_mech()
 
+        # Hide footer and nav menu icon for the case of Android and iOS homepage
+        if self.x_device_auth_mech == 'header_based' or (self.isMobile() == 'ios' and self.request.path == '/'):
+            self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_nav_menu_icon': True, 'hide_footer': True}}
         # Mobile version of homepage is a special case and should continue to show header & footer even when opened for "ios_web_mobile" case
-        if self.isMobile() == 'ios' or (self.isMobile() == 'ios_web_mobile' and self.request.path != '/'):
+        elif self.isMobile() == 'ios' or (self.isMobile() == 'ios_web_mobile' and self.request.path != '/'):
             # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app or mobile web powered by iOS react code
             self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
         else:
@@ -258,9 +264,6 @@ class BaseHandler(RequestHandler):
                 not_allowed_routes_class_names = ['HomePage', 'DailyNews', 'CurrentAffairs', 'ECatalog_L2Single', 'ExamArticle', 'TestApp', 'MyTests', 'BookQueryLandingPage', 'AgentDashboard', 'PromotionalLandingPage']
                 if self.__class__.__name__ in not_allowed_routes_class_names:
                     return self.redirect('/my_profile')
-
-        # STEP 2: Set x_device_auth_mech
-        self.set_x_device_auth_mech()
 
         # STEP 3: User Authentication
         auth_data = self.auth_data_get(mode=1)
