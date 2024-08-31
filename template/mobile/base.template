@@ -284,9 +284,7 @@
                 <div class="tsN_head-one" id="Tst_Fixed_navbar">
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
-                            {% if not r_data.get('hide_nav_menu_icon')  %}
                             <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
-                            {% end %}
                             <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url">
                                 <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%;">
                              </a>
