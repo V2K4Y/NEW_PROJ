@@ -1159,6 +1159,16 @@
 		};
 		$scope.add_shipping_address = function() {
 			let { name, email, phone, address, city, state, pincode, landmark, alternate_phone } = $scope.shippingDetails;
+			empty_details = []
+			if (!name) empty_details.push('Name');			
+			if (!address) empty_details.push('Address');
+			if (!city) empty_details.push('City');
+			if (!state) empty_details.push('State');
+			if (!landmark) empty_details.push('Landmark');
+			// Prevent store empty fields to submit.
+			if (empty_details.length !== 0) {
+				return alert(`Please fill the required field${empty_details.length > 1 ? 's' : ''} ${empty_details.join(', ')}.`);
+			}
 			$scope.shippingDetails = {
 				name: name,
 				email: email,
