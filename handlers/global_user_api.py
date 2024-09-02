@@ -2649,15 +2649,29 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 <p>Thanks for being part of our community.<br/><br/></p>
                 ''' % (name, "{:,}".format(txn_cur_amount_to_recieve), outer_html, pay_info, all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
 
+            ################### Send email to the customer, deal owner and reporting manager ###################
+
+            cc_user_emails = [customer_deal_owner_email]
+
+            leadsquared_user_hierarchy_flattened_file_path = "util/generate/leadsquared_user_hierarchy_flattened.json"
+            with open(leadsquared_user_hierarchy_flattened_file_path, "r", encoding="utf-8") as f:
+                leadsquared_user_hierarchy_flattened = escape.json_decode((f.read()))
+
+            reporting_manager_email = leadsquared_user_hierarchy_flattened.get(customer_deal_owner_email)
+            if reporting_manager_email:
+                cc_user_emails.append(reporting_manager_email)
+
             email_ds = {
                 'generic_mail_subject': 'EduGorilla requests payment of ₹%s' % "{:,}".format(txn_cur_amount_to_recieve),
                 'generic_mail_body': email_body,
                 'user_email': email,
                 'user_name': name,
-                'cc_user_emails' : [customer_deal_owner_email],
+                'cc_user_emails' : cc_user_emails,
                 'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
             }
             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
+
+            #####################################################################################################
 
             return self.write_api_response(all_payment_mode_details)
 
