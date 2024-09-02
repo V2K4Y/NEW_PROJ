@@ -278,7 +278,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 `;
 
             client_earning_tooltip_button_html = ` 
-                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-custom-class="my_earning_tooltip" data-html="true" data-original-title="${tooltip_html}" style="vertical-align: baseline;">
+                <button class="btn btn-square btn-link p-0" type="button" data-toggle="tooltip" data-placement="right" data-custom-class="my_earning_tooltip" data-html="true" data-original-title="${tooltip_html}" style="vertical-align: baseline;">
                     <i class="fa fa-info-circle fa-lg"></i>
                 </button>`;
         }
