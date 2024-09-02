@@ -8668,6 +8668,18 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
             'gibbonaccounts@edugorilla.com',    # Accounts Team
             'bhanupratap@edugorilla.org'        # Support Team
         ]
+
+        ################### Send email to the deal owner's reporting manager too ###################
+
+        leadsquared_user_hierarchy_flattened_file_path = "util/generate/leadsquared_user_hierarchy_flattened.json"
+        with open(leadsquared_user_hierarchy_flattened_file_path, "r", encoding="utf-8") as f:
+            leadsquared_user_hierarchy_flattened = escape.json_decode((f.read()))
+
+        reporting_manager_email = leadsquared_user_hierarchy_flattened.get(bda_email_id)
+        if reporting_manager_email:
+            email_ds["cc_user_emails"].append(reporting_manager_email)
+
+        #############################################################################################
     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
 
     email_body = '''
