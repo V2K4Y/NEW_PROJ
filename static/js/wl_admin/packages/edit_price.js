@@ -350,11 +350,11 @@ function resetFormData(tr_handle) {
 function getBundleIDInfo(bid) {
     var html = "";
     $.each(BUNDLE_ID_INFO[bid], function(_, location) {
-        html += `<li class="small text-muted">${location.join(' > ')}</li>`;
+        html += `<li class="col-lg-6 col-xl-4 small text-muted" style="padding-left: 5px;">${location.join(' > ')}</li>`;
     });
     if(html) {
         // For not false cases;
-        html = `<ul style="margin-bottom: 0;">${html}</ul>`;
+        html = `<ul class="row" style="margin-bottom: 0;">${html}</ul>`;
     }
     return html;
 }
