@@ -2531,7 +2531,8 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     ''' % (deal_details['selected_plan_name'], "{:,}".format(deal_details['selected_plan_actual_price']))
 
             for prod_id_or_name, prod_details in deal_details['sold_products'].items():
-                prod_name = ''
+                # Get the product name
+                prod_name = prod_id_or_name
                 if prod_id_or_name == 'gibboncombo':
                     prod_name = 'Combo Price - Essential Addons'
                 elif prod_id_or_name in post_sales_products_json_flattended:
