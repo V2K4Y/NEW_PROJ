@@ -937,7 +937,10 @@ function submitOwnerDetails() {
         'birthday': $('#owner_details').find('[name="owner_birthday"]').val()
     };
     if (!$('#owner_details').find('input[name="leadsquared_customer_id"]').is(':disabled')) {   // If the field is not disabled, then only update it
-        data['leadsquared_customer_id'] = $('#owner_details').find('input[name="leadsquared_customer_id"]').val();
+        let leadsquared_customer_id = $('#owner_details').find('input[name="leadsquared_customer_id"]').val();
+        if (leadsquared_customer_id) {
+            data['leadsquared_customer_id'] = leadsquared_customer_id
+        }
     }
     let url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
