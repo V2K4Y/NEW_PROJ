@@ -164,7 +164,8 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                     WHERE origin_wl_id = ANY($1::INT[]);
                     """
                 zero_transaction_client_portals = await connection.fetchval(q, client_ids)
-                response_ds["zero_transaction_client_portals"] = zero_transaction_client_portals
+                if zero_transaction_client_portals:
+                    response_ds["zero_transaction_client_portals"] = zero_transaction_client_portals
 
             return self.write_api_response(response_ds)
 
