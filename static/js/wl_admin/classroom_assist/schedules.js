@@ -443,13 +443,6 @@ function convertSec2time(obj) {
     return total_time_taken;
 }
 
-function updateCheckbox() {
-    let cur_selected_l2_val = $('#ML2').find(':selected').val();
-    let current_L2_option_count = $(`#ML5 option.${cur_selected_l2_val}`).length;
-    let current_L2_option_count_in_model = $(`#selected_exams_in_modal button.${cur_selected_l2_val}`).length;
-    $('input[name="select_all"]').prop('checked', current_L2_option_count === current_L2_option_count_in_model);
-}
-
 function getL5FromL2(obj) {
     let url = `/wl_admin/classroom_assist/schedules?action=get_l5_from_L2&L2_id=${obj}`;
     $.getJSON(url, function(resp) {
@@ -459,72 +452,34 @@ function getL5FromL2(obj) {
             $.each($('input[name="btn_ids"]'), function() {
                 scheduled_L2s.push(parseInt($(this).val()));
             });
-            
             $.each(resp.result.data, function(idx, value){
-                if (!scheduled_L2s.includes(value[0])) {
-                    html += `<option class="${obj}" value="${value[0]}" >${value[1]}</option>`;
+                if (!scheduled_L2s.includes(value[0])){
+                    html += `<option value="${value[0]}" >${value[1]}</option>`;
                 }
             });
             $('#ML5').html(html);
-            $('input[name="select_all"]').prop('checked', false);
         }
-        updateCheckbox();
     });
 }
 
-function toggleSelectAll() {
-        let cur_selected_l2 = $('#ML2').find(':selected');
-        let selected_l5s = [];
-        $('#selected_exams_in_modal button').each((_, val) => {
-            selected_l5s.push($(val).val());
-        });
-        if($(this).is(':checked')) {
-            $(`#ML5 option.${cur_selected_l2.val()}`).each(function() {
-                $(this).prop('selected', true);
-                if (!selected_l5s.includes($(this).val())) {
-                    addL5TestsInModal();
-                }
-            });
-        } else {
-            $('#ML5 option').each(function() {
-                $(this).prop("disabled", false);
-            });
-            $(`#selected_exams_in_modal button.${cur_selected_l2[0].attributes.value.value}`).remove();
-        }
-    }
-
-$('#ML5').change(() => {
-    let selected_l5s = [];
-    $('#selected_exams_in_modal button').each((_, val) => {
-        selected_l5s.push($(val).val());
-    });
-    
-    let cur_selected_l5 = $('#ML5').find(':selected');
-    if (!selected_l5s.includes(cur_selected_l5.val())) {
-        addL5TestsInModal();
-        cur_selected_l5.prop("disabled", true);
-    }
-    updateCheckbox();
-});
-
-function addL5TestsInModal() {
-    let cur_selected_l5 = $('#ML5').find(':selected');
+$('#ML5').change(function addL5TestsInModal() {
+    let obj = $('#ML5').find(':selected');
+    obj.prop("disabled", true);
     let html = `
-        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1 ${cur_selected_l5[0].className}" type="button" value="${cur_selected_l5.val()}">
-            <span style="vertical-align: middle;">${cur_selected_l5.text()}</span>
+        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.val()}">
+            <span style="vertical-align: middle;">${obj.text()}</span>
             <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromOpenTests(this)" style="vertical-align: middle;"></i>
         </button>
-        <input name="modal_btn_ids" type="text" class="modal_btn_ids" value="${cur_selected_l5.val()}" style="display:none;">
+        <input name="modal_btn_ids" type="text" class="modal_btn_ids" value="${obj.val()}" style="display:none;">
         `;
     $('#selected_exams_in_modal').fadeIn(500);
     $('#selected_exams_in_modal .card-body').append(html);
-}
+});
 
 function removeL5FromOpenTests(obj) {
     $(`#ML5 option[value="${$(obj).parent().val()}"]`).prop("disabled", false);
     $(obj).parent().next().remove();
     $(obj).parent().remove();
-    updateCheckbox();
 }
 
 function modalClose() {
