@@ -977,6 +977,48 @@ function freeSubAdminAddonsUtils(type, prod_id=null) {
     }
 }
 
+function editEmailAddress() {
+    // Edit the email address of the customer
+    const email_address = $('[name="EmailAddress"]');
+    email_address.removeAttr('readonly').focus();
+    $('#edit_email_address').hide();
+    $('#save_email_address').show();
+}
+
+function saveEmailAddress(element) {
+    // Get the form closest to the element and validate the email address
+    const form = element.closest('form');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    // Save the email address of the customer
+    const email_address = $('[name="EmailAddress"]');
+    email_address.attr('readonly', true);
+    $('#save_email_address').hide();
+    $('#edit_email_address').show();
+
+    // Make an API call to update the email address
+    const data = {
+        action: 'update_email_address',
+        customer_id: CUSTOMER_ID,
+        customer_email: email_address.val()
+    };
+    $.post('/api/v1/global_user/post_sales_automation', data)
+        .done((resp_data) => {
+            if (resp_data.status) {
+                generateAlert(true, 'Email address updated successfully');
+                window.location.href = `${window.location.href}?customer_id_post_submit=${CUSTOMER_ID}`;
+            } else {
+                generateAlert(false, resp_data.msg);
+            }
+        })
+        .fail(() => {
+            generateAlert(false, 'Failed to update email address');
+        });
+}
+
 // ############################################## Event Listeners ##############################################
 
 // Event listener updating the total price on change of the product price
