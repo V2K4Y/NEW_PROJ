@@ -10,6 +10,7 @@ from uuid import uuid4
 from dateutil import tz
 from hashlib import sha256
 import dns.resolver
+import asyncio
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers, getWhitelabelClientMediaLocation
 
@@ -2763,6 +2764,59 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 return self.write_api_response("", False, 'Failed to update remarks.')
             else:
                 return self.write_api_response("", False, 'Invalid sub-action.')
+
+        elif action == "update_email_address":
+            """
+                Update the email address of the customer by making an API call to LeadSquared
+            """
+            new_email = self.get_body_argument("customer_email")
+
+            # Get the leadsquared keys
+            async with self.settings["pool"].acquire() as connection:
+                q = """
+                    SELECT key_name, key_value
+                    FROM eg_cached_data_per_portal
+                    WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);
+                    """
+                db_result_leadsquared_data = await connection.fetch(q, 1, ["leadsquared_access_key", "leadsquared_secret_key"])
+                leadsqured_keys = {res["key_name"]: res["key_value"] for res in db_result_leadsquared_data}
+
+            # Set the headers and params common for both the requests
+            while True:
+                async with aiohttp.ClientSession() as session:
+                    headers = {"Content-Type": "application/json"}
+                    params = {
+                        "accessKey": leadsqured_keys["leadsquared_access_key"],
+                        "secretKey": leadsqured_keys["leadsquared_secret_key"],
+                    }
+
+                    # Get ProspectID for the current customer
+                    url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Leads.Get"
+                    data = {
+                        "Parameter": {
+                            "LookupName": "ProspectAutoId",
+                            "LookupValue": customer_id,
+                            "SqlOperator": "=",
+                        },
+                        "Columns": {"Include_CSV": "ProspectAutoId, ProspectID"},
+                    }
+                    resp = await session.post(url, headers=headers, params=params, json=data)
+                    if resp.status != 200:
+                        await asyncio.sleep(2)
+                        continue
+                    resp_json = await resp.json()
+                    prospect_id = resp_json[0]["ProspectID"]
+
+                    while True:
+                        url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Lead.Update"
+                        params["leadId"] = prospect_id
+                        data = [{"Attribute": "EmailAddress", "Value": new_email}]
+                        resp = await session.post(url, headers=headers, params=params, json=data)
+                        if resp.status != 200:
+                            await asyncio.sleep(2)
+                            continue
+                        if await resp.json():
+                            return self.write_api_response(1)
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
