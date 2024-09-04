@@ -2754,6 +2754,11 @@ Optional key added in table:
             "certificate_image_path": <string>,
         }
     ]
+
+• testing_email_ids:
+    This key holds the email Ids of the testing users which are to be used for testing from android side.
+    [<email_id1>, <email_id2>, <email_id3>, ...]
+
 '''
 
 eg_whitelabel_client_meta = '''

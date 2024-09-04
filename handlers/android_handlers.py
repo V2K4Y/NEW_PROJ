@@ -2076,6 +2076,18 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response('', False, "User doesn't exist")
             return self.write_api_response(user_name)
 
+        elif action == 'get_testing_emails':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                client_testing_emails = await connection.fetchval(q, 'testing_email_ids', self.eg_hosttable_prefix)
+            if not client_testing_emails:
+                return self.write_api_response('', False, "No testing email registered.")
+            return self.write_api_response(client_testing_emails)
+
         else:
             # We are using non-presence of action as a special case to conditionally handle PayU payments for android WebView.
             # Unfortunately as extra POST arguments were not mangeable for PayU redirects in the limited time, we had to resort to this way.
