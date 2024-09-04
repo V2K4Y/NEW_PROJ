@@ -94,10 +94,10 @@ async def dumpHierarchyJson():
         def recursivelyFlatten(flattened_json, parent_id, obj):
             for key, value in obj.items():
                 flattened_json[key] = parent_id
-                if value['descendant'] is not None:
+                if value.get('descendant') is not None:
                     recursivelyFlatten(flattened_json, key, value['descendant'])
         flattened_json = {}
-        recursivelyFlatten(flattened_json, None, data);
+        recursivelyFlatten(flattened_json, None, data)
         return flattened_json
 
     def getReporteeArray(hierarchy):
