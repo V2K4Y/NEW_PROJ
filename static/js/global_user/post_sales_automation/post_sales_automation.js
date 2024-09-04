@@ -835,6 +835,18 @@ function addSelectedProductsToMainTable(called_from_the_first_deal_reserved_addo
     // Select all the checked products and add them to the main table
     let grand_parent_id = $(`#grand_parent_id`).val(),
         children_selected_products = $(`input[data-parent_prod_id="${grand_parent_id}"]:checked`);
+    
+    if (BOOKS_PROD_IDS.includes(root_prod_id.toString())) {
+        const total_units_in_set = post_sales_products[root_prod_id].total_unit_in_set;
+        let total_units = 0;
+        $.each(children_selected_products, (_, elem) => {
+            total_units += parseInt($(`input[name="unit_${elem.value}"]`).val());
+        });
+
+        if (total_units % total_units_in_set) {
+            return generateAlert(false, `Total units should be a multiple of ${total_units_in_set}.`);
+        }
+    }
 
     if (children_selected_products.length === 0) {
         return generateAlert(false, 'Please select products for the deal.');
