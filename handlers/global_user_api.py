@@ -14,6 +14,15 @@ import asyncio
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers, getWhitelabelClientMediaLocation
 
+def getLeadSquaredReporteeEmailsList(user_email):
+    # returns a list of the emails of the users who are under the current user from the leadsquared_user_hierarchy_reportee_array.json file
+    reportee_list = [user_email]    # Adding current user email in the list since self email will be needed as well
+    leadsquared_user_hierarchy_reportee_array_file_path = "util/generate/leadsquared_user_hierarchy_reportee_array.json"
+    with open(leadsquared_user_hierarchy_reportee_array_file_path) as f:
+        data = escape.json_decode(f.read())
+        if user_email in data:
+            reportee_list.extend(data[user_email])
+    return reportee_list
 
 class LoginHandler(GlobalUser_BaseHandler):
     async def post(self):
@@ -783,10 +792,24 @@ class Clients(GlobalUser_BaseHandler):
             # CASE: Access Level (We have defined onlye below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
             db_left_join_query_as_per_access_level = ""
             if self.access_level == 7:
-                # Get those clients list who are allotted to the current user.
-                q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_arg_start_idx)
-                optional_q.append(q); optional_q_args.append(self.current_user)
-                db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID"
+                # Get those clients list who are allotted to the current user or their reportees.
+                q = 'GU.user_email = ANY($%s::TEXT[])' %  (len(optional_q) + optional_arg_start_idx)
+                optional_q.append(q)
+
+                # Get the email of the current user
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT user_email
+                        FROM eg_global_users
+                        WHERE ID = $1;
+                        '''
+                    current_user_email = await connection.fetchval(q, self.current_user)
+                emails_to_lookup = await IOLoop.current().run_in_executor(None, getLeadSquaredReporteeEmailsList, current_user_email)
+                optional_q_args.append(emails_to_lookup)
+                db_left_join_query_as_per_access_level = """
+                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID
+                    LEFT JOIN eg_global_users AS GU ON GU.ID = EGUAC.global_user_id
+                    """
             elif self.access_level == 4:
                 # Get those clients list who are allotted to the current customer success representative user.
                 q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_arg_start_idx)
