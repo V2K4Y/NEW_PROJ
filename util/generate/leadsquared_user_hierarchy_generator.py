@@ -17,6 +17,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 LEDSQUARED_AUTH_KEYS = dict()
 LEADSQUARED_HIERARCHY_JSON_FILE_PATH_RAW = 'leadsquared_user_hierarchy.json'
 LEADSQUARED_HIERARCHY_JSON_FILE_PATH_FLATTENED = 'leadsquared_user_hierarchy_flattened.json'
+LEADSQUARED_HIERARCHY_JSON_FILE_PATH_REPORTEE_ARRAY = 'leadsquared_user_hierarchy_reportee_array.json'
 
 
 async def dumpHierarchyJson():
@@ -99,6 +100,30 @@ async def dumpHierarchyJson():
         recursivelyFlatten(flattened_json, None, data);
         return flattened_json
 
+    def getReporteeArray(hierarchy):
+        def recursivelyFlatten(flattened_json, obj):
+            for key, value in obj.items():
+                flattened_json[key] = value
+                if value['descendant'] is not None:
+                    recursivelyFlatten(flattened_json, value['descendant'])
+
+        def recursivelyConvertObjectIntoArray(obj, curr_array):
+            if obj['descendant']:
+                for key, value in obj['descendant'].items():
+                    curr_array.append(key)
+                    recursivelyConvertObjectIntoArray(value, curr_array)
+
+        # Flatten the JSON first, so that we can iterare
+        flattened_json = {}
+        recursivelyFlatten(flattened_json, hierarchy)
+
+        # Turn the internal value of objects into an array
+        for key, value in flattened_json.items():
+            curr_array = []
+            recursivelyConvertObjectIntoArray(value, curr_array)
+            flattened_json[key] = curr_array
+        return flattened_json
+
     # Vipul's user id
     hierarchy = {
         "vipulmishra@edugorilla.com": {
@@ -126,6 +151,9 @@ async def dumpHierarchyJson():
 
     with open(LEADSQUARED_HIERARCHY_JSON_FILE_PATH_FLATTENED, 'w', encoding='utf-8') as f:
         f.write(json.dumps(getFlattenedJSON(hierarchy), indent=4))
+
+    with open(LEADSQUARED_HIERARCHY_JSON_FILE_PATH_REPORTEE_ARRAY, 'w', encoding='utf-8') as f:
+        f.write(json.dumps(getReporteeArray(hierarchy), indent=4))
 
 
 def getManagerEmails(user_email):
