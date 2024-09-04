@@ -2900,10 +2900,24 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
         # CASE: Get clients list as per access level (We have defined only below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
         db_inner_join_query_as_per_access_level = ""
         if self.access_level == 7:
-            # BDAs
-            q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(self.current_user)
-            db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = WCM.client_id"
+            # Get those clients list who are allotted to the current user or their reportees.
+            q = 'GU.user_email = ANY($%s::TEXT[])' %  (len(optional_q) + optional_argument_start_idx)
+            optional_q.append(q)
+
+            # Get the email of the current user
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT user_email
+                    FROM eg_global_users
+                    WHERE ID = $1;
+                    '''
+                current_user_email = await connection.fetchval(q, self.current_user)
+            emails_to_lookup = await IOLoop.current().run_in_executor(None, getLeadSquaredReporteeEmailsList, current_user_email)
+            optional_q_args.append(emails_to_lookup)
+            db_inner_join_query_as_per_access_level = """
+                INNER JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = WCM.client_id
+                INNER JOIN eg_global_users AS GU ON GU.ID = EGUAC.global_user_id
+                """
         elif self.access_level == 4:
             # Customer success representative
             q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
