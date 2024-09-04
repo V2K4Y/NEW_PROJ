@@ -1343,9 +1343,9 @@
 			}, 1000);
 		}
 
-		var ckeckRightButton = function () {
+		let ckeckRightButton = function () {
 			$timeout(function(){
-				if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
+				if($(".NwQs_ExamName_scroll")[0].offsetWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
 					$(".right-NwQs_paddle").css('display', 'block');
 				}
 			}, 500);

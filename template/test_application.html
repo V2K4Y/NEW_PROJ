@@ -955,22 +955,22 @@
 	jQuery(document).ready(function($){
 		$("#optional_sec_error_id").show();
 		$(".left-NwQs_paddle").click (function(){
-			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+			let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].offsetWidth;
 			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
 		});
 		$(".right-NwQs_paddle").click (function(){
-			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+			let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].offsetWidth;
 			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
 		});
 		$(".NwQs_ExamName_scroll").scroll(function(){
-			var element = $(".NwQs_ExamName_scroll");
+			let element = $(".NwQs_ExamName_scroll");
 			if(element.scrollLeft() > 0) {
 				$(".left-NwQs_paddle").show();
 			}
 			else {
 				$(".left-NwQs_paddle").hide();
 			}
-			if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+			if(element[0].offsetWidth + element.scrollLeft() < element[0].scrollWidth ) {
 				$(".right-NwQs_paddle").show();
 			}
 			else {
