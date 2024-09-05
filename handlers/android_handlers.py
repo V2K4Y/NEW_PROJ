@@ -2084,8 +2084,11 @@ class GenericHandler(BaseHandler):
                     WHERE meta_key = $1 AND client_id = $2;
                     '''
                 client_testing_emails = await connection.fetchval(q, 'testing_email_ids', self.eg_hosttable_prefix)
+                if client_testing_emails is not None:
+                    client_testing_emails = escape.json_decode(client_testing_emails)
+                else:
+                    client_testing_emails = []
                 default_testing_credentials = ["androiddemosupport@testseries.com", "androidsupports@learningsolutions.com", "smartlearning@learn.com", "edusphere@sphere.com", "educationdemo@education.com", "demoadvanceeducation@education.com", "learningera@learning.com", "shikshasansthan@shiksha.com", "studymate@study.com", "galaxyeducation@galaxy.com", "cosmiclearningcenter@cosmic.com", "studentsolution@student.com", "nexgeneducation@nexgen.com", "edueducation@edu.com", "educationmantra@mantra.com", "insightbox@insight.com", "visionbox@vision.com", "wisdomvault@wisdom.com"]
-                client_testing_emails = escape.json_decode(client_testing_emails)
                 client_testing_emails.extend(default_testing_credentials)
             if not client_testing_emails:
                 return self.write_api_response('', False, "No testing email registered.")
