@@ -2659,7 +2659,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                             </div>
                         </li>
                         <li style="margin-bottom: 10px;">
-                            <b>Bank Transfer:</b> If you prefer the method of bank transfer, please find our bank account details below:<br/><br/>
+                            <b>Bank Transfer (Requires First Party Bank Application):</b> If you prefer the method of bank transfer, please find our bank account details below:<br/><br/>
                             <table border="1" cellspacing="0" align="center" cellpadding="5">
                                 <tr><th><b>Bank Name:</b></th><td>%s</td></tr>
                                 <tr><th><b>Account Holder:</b></th><td>%s</td></tr>
