@@ -37,6 +37,10 @@ function updateEduGorillaEarning() {
     let request_ds = generateRequestDS(card_id);
     let url = "/api/v1/global_user/wl_client_analytics/earnings?action=edugorilla_earnings";
     $.post(url, request_ds, function (resp) {
+        if (!resp.status) {
+            return alert(resp.msg);
+        }
+
         let json_data = resp.result.data;
         let graph_dataset = [], client_idx_map = {}, total_clients_footprint = 0;
         $.each(json_data['data'], function (_, data) {

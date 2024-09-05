@@ -3106,18 +3106,18 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
         if display_mode == 'aggregated':
             group_by_clause = 1
         elif display_mode == 'individual':
-            group_by_clause = 'origin_wl_id'
+            group_by_clause = 'WCPT.origin_wl_id'
         else:
             return self.write_api_response("", False, "Inavlid display_mode")
 
         # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
-        additional_select_q, additional_condition = '', 'AND WCPT.origin_wl_id != %s' % self.settings['whitelabel_priviledge_client_id']
+        additional_select_q, additional_condition = '', ' AND WCPT.origin_wl_id != %s' % self.settings['whitelabel_priviledge_client_id']
         if metric_type == 'earnings':
             additional_select_q = 'SUM(edugorilla_earning)::FLOAT'
-            additional_condition += 'AND WCPT.edugorilla_earning > 0'
+            additional_condition += ' AND WCPT.edugorilla_earning > 0'
         elif metric_type == 'sales':
             additional_select_q = 'SUM(sale_amount)::FLOAT'
-            additional_condition += 'AND WCPT.sale_amount > 0'
+            additional_condition += ' AND WCPT.sale_amount > 0'
         elif metric_type == 'transactions':
             additional_select_q = 'COUNT(1)'
         else:
@@ -3154,15 +3154,30 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
                     # Get date unit
                     date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
 
+                    optional_q_args = []
+                    if self.access_level == 7:
+                        q = """
+                            SELECT user_email
+                            FROM eg_global_users
+                            WHERE ID = $1;
+                            """
+                        current_user_email = await connection.fetchval(q, self.current_user)
+                        emails_to_lookup = await IOLoop.current().run_in_executor(None, getLeadSquaredReporteeEmailsList, current_user_email)
+
+                        additional_condition += " AND GU.user_email = ANY($3::TEXT[])"
+                        optional_q_args.append(emails_to_lookup)
+
                     # Get data
                     q = '''
                         SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, %s AS edugorilla_earning
                         FROM all_wl_client_payment_transactions AS WCPT
+                        INNER JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = WCPT.origin_wl_id
+                        INNER JOIN eg_global_users AS GU ON GU.ID = EGUAC.global_user_id
                         WHERE WCPT.date_created BETWEEN $1 AND $2 %s
                         GROUP BY truncated_date, %s
                         ORDER BY truncated_date;
                         ''' % (date_unit, group_by_clause, additional_select_q, additional_condition, group_by_clause)
-                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'], *optional_q_args)
 
                     # Get clients meta
                     q = '''
