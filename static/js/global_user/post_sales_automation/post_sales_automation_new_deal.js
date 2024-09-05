@@ -1061,6 +1061,11 @@ function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_o
         element.reportValidity();
     }
 
+    // Confirm the submission of the form
+    if (!get_sold_product_ids_only && !confirm('Are you sure you want to Create the Deal? Please double check the details before submitting.')) {
+        return;
+    }
+
     let final_form_data = {
         'action': 'init_payment',
         'customer_id': CUSTOMER_ID,
