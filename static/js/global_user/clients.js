@@ -699,6 +699,15 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     });
 }
 
+function validatePattern(ifsc_code) {
+    var pattern = /[A-Z]{4}0[A-Z0-9]{6}$/;
+    if (!pattern.test(ifsc_code)) {
+      alert("IFSC must be as it is given in passbook.");
+      return false; // Prevent form submission
+    }
+    return true; // Allow form submission
+  }
+
 // enable t+2 modal 
 function enableTPlus2(client_name, client_id, payment_method_label, currency_symbol) {
     let html = `
@@ -964,7 +973,7 @@ function submitOwnerDetails() {
 
 function bankAccountDetailsEdit() {
     // Remove diabled
-    $('#bank_account_details').find('input').removeAttr('disabled');
+    $('#bank_account_details').find('input').removeAttr('disabled').attr('required', 'required');
     // Fade out the pencil icon (hiding would shake elements. hence fading out
     // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
     $('#bank_account_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
@@ -973,10 +982,30 @@ function bankAccountDetailsEdit() {
 }
 
 function submitBankAccountDetails() {
+    const form_handle = $('#bank_account_details').parent();
+    if(!form_handle[0].checkValidity()) {
+        form_handle[0].reportValidity();
+        return;
+    }
     let data = {};
+    let is_valid = true;
     $.each($('#bank_account_details input'), function(_, node) {
-        data[node.name] = node.value;
+        if(node.name !== "bank_ifsc") {
+            data[node.name] = node.value;
+        }
+        else {
+            if(validatePattern(node.value)) {
+                data[node.name] = node.value;
+            } else {
+                is_valid = false;
+            }
+        }
     });
+    // Here adding this condition as we can't return in case of validity fail inside the each loop.
+    if (!is_valid){
+        return;
+    }
+
     let url = `/api/v1/global_user/ajax_clients?action=bank_account_details_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {
@@ -987,8 +1016,9 @@ function submitBankAccountDetails() {
             // Hide the submit button
             $('#bank_account_details_submit_button').fadeOut();
             // Show notification
-            generateAlert(true, "Updated Successfully !");
-        } else {
+            generateAlert(true, "Updated Successfully !");  
+        } 
+        else {
             generateAlert(false, resp.msg);
         }
     }).fail(function() {

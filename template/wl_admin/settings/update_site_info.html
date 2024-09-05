@@ -203,48 +203,48 @@
             </div>
         </div>
         <div class="card">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Bank Details</b>
-            </div>
-            <div class="card-body">
-                <form class="form-horizontal" action="" method="post" id="form_3">
+            <form class="form-horizontal" id="form_3" onclick="return false">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>
+                    <b>Bank Details</b>
+                </div>
+                <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Account Holder Name</label>
                         <div class="col-md-9">
-                            <input class="form-control" id="bank_ac_holder_name" type="text" name="bank_ac_holder_name" placeholder="A/c name">
+                            <input class="form-control" id="bank_ac_holder_name" type="text" name="bank_ac_holder_name" placeholder="A/c name" required>
                             <span class="small text-muted">Your bank account name</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Account Number</label>
                         <div class="col-md-9">
-                            <input class="form-control" id="bank_ac_no" type="text" name="bank_ac_no" placeholder="A/c number">
+                            <input class="form-control" id="bank_ac_no" type="text" name="bank_ac_no" placeholder="A/c number" required>
                             <span class="small text-muted">Your bank account number</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">IFSC Code</label>
                         <div class="col-md-9">
-                            <input class="form-control" id="bank_ifsc" type="text" name="bank_ifsc" placeholder="IFSC">
+                            <input class="form-control" id="bank_ifsc" type="text" name="bank_ifsc" placeholder="IFSC" required>
                             <span class="small text-muted">Bank IFSC code</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Bank Name</label>
                         <div class="col-md-9">
-                            <input class="form-control" id="bank_name" type="text" name="bank_name" placeholder="Bank name">
+                            <input class="form-control" id="bank_name" type="text" name="bank_name" placeholder="Bank name" required>
                             <span class="small text-muted">Bank name</span>
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="submit" onclick="sendPaymentInfo();">
-                    <i class="fa fa-dot-circle-o"></i> Submit</button>
-                <button class="btn btn-sm btn-danger" type="reset" onclick="resetPaymentInfo();">
-                    <i class="fa fa-ban"></i> Reset</button>
-            </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="submit" onclick="sendPaymentInfo();">
+                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-danger" type="reset" onclick="resetPaymentInfo();">
+                        <i class="fa fa-ban"></i> Reset</button>
+                </div>
+            </form>
         </div>
         <div class="card">
             <div class="card-header">
