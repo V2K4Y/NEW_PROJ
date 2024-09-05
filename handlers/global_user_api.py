@@ -3668,6 +3668,14 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
             date_unit = None
 
             async with self.settings['pool'].acquire() as connection:
+                q = """
+                    SELECT user_email
+                    FROM eg_global_users
+                    WHERE ID = $1;
+                    """
+                current_user_email = await connection.fetchval(q, self.current_user)
+                emails_to_lookup = await IOLoop.current().run_in_executor(None, getLeadSquaredReporteeEmailsList, current_user_email)
+
                 # Get all the sales people for current organization
                 q = '''
                     SELECT ID, user_name, date_created::TEXT
@@ -3675,10 +3683,11 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     WHERE access_level=7 AND origin_wl_id = (
                         SELECT origin_wl_id
                         FROM eg_global_users
-                        WHERE ID=$1
-                    ) %s;
+                        WHERE ID = $1
+                    ) AND user_email = ANY($2::TEXT[])
+                    %s;
                     ''' % ('AND ID=%s' % sales_team_memeber_id if sales_team_memeber_id else '')
-                filtered_sales_team_members = await connection.fetch(q, self.current_user)
+                filtered_sales_team_members = await connection.fetch(q, self.current_user, emails_to_lookup)
                 filtered_sales_team_members_ids = [_['id'] for _ in filtered_sales_team_members]
 
                 # Below strings array is targetted to filter data from 3 tables: "all_wl_client_payment_transactions", "eg_global_user_sales_target", "eg_whitelabel_client"

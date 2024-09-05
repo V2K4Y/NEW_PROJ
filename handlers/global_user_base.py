@@ -53,11 +53,13 @@ USER_ROLES = {
                 'Clients': {'get'},
                 'PostSalesAutomation': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
+                'Sales_Team_Performance': {'get'},
             },
             'handlers.global_user_api': {
                 'Clients': {'get'},
                 'PostSalesAutomation': {'get', 'post'},
-                'WL_Client_Analytics_Sales': {'get', 'post'}
+                'WL_Client_Analytics_Sales': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
             }
         },
     },
