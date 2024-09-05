@@ -1066,7 +1066,7 @@ function showRecieverDetails(amount_to_recieve, reciever_details) {
                 </tr>
                 <tr>
                     <td class="font-weight-bold" colspan="2">
-                        Bank Details (Requires First Party Bank Application) <span class="fa fa-copy ml-2" style="cursor: pointer;" title="Click to Copy Bank Details" onclick="copClipboardData('bank_account_data');"></span>
+                        Bank Details (Requires First Party Bank Application rather than 3rd party Apps linked to Bank via UPI like PhonePe or Google Pay) <span class="fa fa-copy ml-2" style="cursor: pointer;" title="Click to Copy Bank Details" onclick="copClipboardData('bank_account_data');"></span>
                         <textarea id="bank_account_data" class="clipboard_custom_textarea">Name: ${reciever_details.bank_account.name}\nBank Name: ${reciever_details.bank_account.bank_name || ''}\nIFSC: ${reciever_details.bank_account.ifsc}\nAccount Number: ${reciever_details.bank_account.account_number}</textarea>
                     </td>
                 </tr>
