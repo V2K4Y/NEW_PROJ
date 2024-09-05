@@ -324,24 +324,29 @@ function generateAlert(status, msg) {
 function sendPaymentInfo () {
     if ($("#bank_ac_holder_name").attr("disabled") && $("#bank_ac_no").attr("disabled") && $("#bank_ifsc").attr("disabled") && $("#bank_name").attr("disabled")) {
         generateAlert(false, "Please contact Edugorilla to update your bank details");
-    }
-    else {
+    } else {
+        if (!document.getElementById('form_3').checkValidity()) {
+            document.getElementById('form_3').reportValidity()
+            return;
+        }
         let formData = new FormData($('#form_3')[0]);
-        let url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
-        $.ajax({
-            type: 'POST',
-            url: url,
-            data: formData,
-            processData: false,
-            contentType: false,
-            cache: false,
-            success: function () {
-                generateAlert(true, "Succesfully Updated");
-            },
-            error: function (xhr, status, err) {
-                generateAlert(false, "Something went wrong");
-            }
-        });
+        if (validatePattern($('#bank_ifsc').val())) {
+            let url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: formData,
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function () {
+                    generateAlert(true, "Succesfully Updated");
+                },
+                error: function (xhr, status, err) {
+                    generateAlert(false, "Something went wrong");
+                }
+            });
+        }
     }
 }
 
@@ -831,6 +836,15 @@ function resetAllowedSiteSettings() {
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
 });
+
+function validatePattern(ifsc_code) {
+    var pattern = /[A-Z]{4}0[A-Z0-9]{6}$/;
+    if (!pattern.test(ifsc_code)) {
+      alert("IFSC must be as it is given in passbook.");
+      return false; // Prevent form submission
+    }
+    return true; // Allow form submission
+}
 
 $("#teaser_modal_2").on("hidden.bs.modal", function() {
     $("#teaser_modal_2 iframe").attr("src", $("#teaser_modal_2 iframe").attr("src"));
