@@ -101,13 +101,13 @@ async def updateRevenueEarning(pool):
     async with pool.acquire() as connection:
         q = '''
             SELECT WC.ID, WC.domain, WC.fqdn, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown
-            FROM eg_affiliate_client_revenue_relationship CRR
-            INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = CRR.origin_wl_id
+            FROM eg_whitelabel_clients AS WC 
+            LEFT JOIN eg_affiliate_client_revenue_relationship AS CRR ON CRR.origin_wl_id = WC.ID AND CRR.currently_active IS TRUE
             WHERE WC.ID NOT IN (
                 SELECT client_id
                 FROM eg_whitelabel_client_features
                 WHERE meta_key = 'ft_disable_portal'
-            ) AND CRR.currently_active = true
+            )
             ORDER BY WC.ID;
             '''
         wl_clients = await connection.fetch(q)
@@ -117,7 +117,6 @@ async def updateRevenueEarning(pool):
         current_wl_ids = wl_clients[batch_start_index: batch_start_index + batch_size]
         for wlc in current_wl_ids:
             revenue_relationship_model_code = wlc['revenue_relationship_model_code']
-            revenue_relationship_breakdown = json.loads(wlc['revenue_relationship_breakdown'])
             curr_client_all_rows_ds = []
 
             async with pool.acquire() as connection:
@@ -155,56 +154,63 @@ async def updateRevenueEarning(pool):
                     if not row['amount']:
                         continue
 
-                    sales_amount = row['amount']
-
-                    # Below logic of payment gateway charge calculation is written with the exact same idea as already written in payment handler of "api.py"
-                    payment_gateway_charge = None
-                    if row['gateway_type'] == 'razor':
-                        payment_gateway_charge = 0.02 * sales_amount
-                    elif row['gateway_type'] == 'stripe':
-                        payment_gateway_charge = 0.05074 * sales_amount if international_currency_enabled else 0.0354 * sales_amount
-                    elif row['gateway_type'] == 'apple':
-                        payment_gateway_charge = float(os.getenv('APPLE_GATEWAY_CHARGE_PERCENTAGE')) * sales_amount
-                    else:
-                        # Instead of rasining exception we have choosen to skip transaction in order to prevent this cron script from stopping.
-                        continue
-
                     unaccounted_sales, client_earning, edugorilla_earning_without_gst = None, None, None
+                    if revenue_relationship_model_code is None:
+                        # Revenue relationship will not be present when custom gateway is enabled, edugorilla earning will be 0 and client earning will be saved without any calculation
+                        edugorilla_earning_without_gst = 0
+                        client_earning = row['client_earning']
 
-                    if row['client_earning']:
-                        client_revenue_released_by_edugorilla = row['client_earning']
                     else:
-                        # Control here implies that these are old transactions when the payment settlement relationship was not activated
-                        if row['ts_pack_type'] is not None:
-                            pack_type = row['ts_pack_type']
-                            validity = row['validity']
-                        else:
-                            pack_type = os.getenv('VIDEO_COURSE_PACK_TYPE')
-                            # The deafualt validity for video course packages are considered to be 365. Same is hard-coded in "global_user_api.py" when revenue relationship gets added into new clients.
-                            validity = '365'
+                        revenue_relationship_breakdown = json.loads(wlc['revenue_relationship_breakdown'])
+                        sales_amount = row['amount']
 
-                        if revenue_relationship_model_code == 1:
-                            if pack_type not in revenue_relationship_breakdown:
-                                unaccounted_sales = sales_amount
+                        # Below logic of payment gateway charge calculation is written with the exact same idea as already written in payment handler of "api.py"
+                        payment_gateway_charge = None
+                        if row['gateway_type'] == 'razor':
+                            payment_gateway_charge = 0.02 * sales_amount
+                        elif row['gateway_type'] == 'stripe':
+                            payment_gateway_charge = 0.05074 * sales_amount if international_currency_enabled else 0.0354 * sales_amount
+                        elif row['gateway_type'] == 'apple':
+                            payment_gateway_charge = float(os.getenv('APPLE_GATEWAY_CHARGE_PERCENTAGE')) * sales_amount
+                        else:
+                            # Instead of rasining exception we have choosen to skip transaction in order to prevent this cron script from stopping.
+                            continue
+
+
+                        if row['client_earning']:
+                            client_revenue_released_by_edugorilla = row['client_earning']
+                        else:
+                            # Control here implies that these are old transactions when the payment settlement relationship was not activated
+                            if row['ts_pack_type'] is not None:
+                                pack_type = row['ts_pack_type']
+                                validity = row['validity']
                             else:
-                                if validity not in revenue_relationship_breakdown[pack_type]:
-                                    # In case you are thinking why its not written with if-else, please jump out of any window nearest to you
+                                pack_type = os.getenv('VIDEO_COURSE_PACK_TYPE')
+                                # The deafualt validity for video course packages are considered to be 365. Same is hard-coded in "global_user_api.py" when revenue relationship gets added into new clients.
+                                validity = '365'
+
+                            if revenue_relationship_model_code == 1:
+                                if pack_type not in revenue_relationship_breakdown:
                                     unaccounted_sales = sales_amount
                                 else:
-                                    curr_pack_base_price = revenue_relationship_breakdown[pack_type][validity]
-                                    client_revenue_released_by_edugorilla = max(0, sales_amount - payment_gateway_charge - curr_pack_base_price)
-                        elif revenue_relationship_model_code == 2:
-                            client_revenue_released_by_edugorilla = (sales_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
-                        else:
-                            msg = "Invalid revenue relationship model: %s" % repr(revenue_relationship_model_code)
-                            raise Exception(msg)
+                                    if validity not in revenue_relationship_breakdown[pack_type]:
+                                        # In case you are thinking why its not written with if-else, please jump out of any window nearest to you
+                                        unaccounted_sales = sales_amount
+                                    else:
+                                        curr_pack_base_price = revenue_relationship_breakdown[pack_type][validity]
+                                        client_revenue_released_by_edugorilla = max(0, sales_amount - payment_gateway_charge - curr_pack_base_price)
+                            elif revenue_relationship_model_code == 2:
+                                client_revenue_released_by_edugorilla = (sales_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
+                            else:
+                                msg = "Invalid revenue relationship model: %s" % repr(revenue_relationship_model_code)
+                                raise Exception(msg)
 
-                    if unaccounted_sales is None:
-                        client_revenue_released_by_edugorilla = round(client_revenue_released_by_edugorilla, 2)
-                        dynamic_settlement_charge = round(client_revenue_released_by_edugorilla * 0.00295, 2)
-                        client_earning = round(client_revenue_released_by_edugorilla - dynamic_settlement_charge, 2)
-                        edugorilla_earning = sales_amount - payment_gateway_charge - client_revenue_released_by_edugorilla
-                        edugorilla_earning_without_gst = round(edugorilla_earning / 1.18, 2)
+                        if unaccounted_sales is None:
+                            client_revenue_released_by_edugorilla = round(client_revenue_released_by_edugorilla, 2)
+                            dynamic_settlement_charge = round(client_revenue_released_by_edugorilla * 0.00295, 2)
+                            client_earning = round(client_revenue_released_by_edugorilla - dynamic_settlement_charge, 2)
+                            edugorilla_earning = sales_amount - payment_gateway_charge - client_revenue_released_by_edugorilla
+                            edugorilla_earning_without_gst = round(edugorilla_earning / 1.18, 2)
 
                     curr_row_ds = [
                         client_earning,
