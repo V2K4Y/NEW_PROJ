@@ -278,14 +278,14 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
                 <td class="text-center align-middle hide_for_sales">
                     ${ prod_details.is_delivered ? `` : `<button class="btn btn-sm btn-primary" onclick="updateProductStat(this, ${deal_id}, '${prod_id}');">Mark Delivered</button>` }
                 </td>
-                <td class="text-left align-middle hide_for_sales">
+                <td class="text-left align-middle">
                     <form style="min-width: 8rem;">
                         <div class="input-group">
                             <input class="form-control" type="text" name="remaks" placeholder="Add Remarks ..." value="${ prod_details.remarks || '' }" disabled required>
-                            <button class="btn btn-square" type="button" onclick="editRemarks(this)">
+                            <button class="btn btn-square hide_for_sales" type="button" onclick="editRemarks(this)">
                                 <i class="icon-pencil icons"></i>
                             </button>
-                            <button class="btn btn-square" type="button" style="display: none;" onclick="updateProductStat(this, ${deal_id}, '${prod_id}', true);" data-toggle="tooltip" data-placement="top" data-original-title="Update Remarks">
+                            <button class="btn btn-square hide_for_sales" type="button" style="display: none;" onclick="updateProductStat(this, ${deal_id}, '${prod_id}', true);" data-toggle="tooltip" data-placement="top" data-original-title="Update Remarks">
                                 <i class="fa fa-save"></i>
                             </button>
                             <input type="submit" style="display: none;">
@@ -303,7 +303,7 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
                         <th class="text-center align-middle hide_for_support">Product Amount</th>
                         <th class="text-center align-middle">Delivery Status</th>
                         <th class="text-center align-middle hide_for_sales">Mark Delivered</th>
-                        <th class="text-center align-middle hide_for_sales">Remarks</th>
+                        <th class="text-center align-middle">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -317,7 +317,7 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
     }
 
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
-    showModal();
+    showModal(true);
 }
 
 function openCollectDueAmountModal(client_deal_id, total_pending_amount) {
