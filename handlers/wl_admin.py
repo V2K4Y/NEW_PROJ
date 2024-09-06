@@ -5671,7 +5671,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             # Get coupons that are active and are only activation code type
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CG.ID, CG.group_name, CG.group_code, COUNT(EC.coupongroup_id) AS active_count, COUNT(DISTINCT CPM.package_id) AS packages_count
+                    SELECT CG.ID, CG.group_name, CG.group_code, COUNT(DISTINCT EC.ID) AS active_count, COUNT(DISTINCT CPM.package_id) AS packages_count
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
                     INNER JOIN eg_coupongroup_package_map AS CPM ON CPM.coupongroup_id = CG.ID
