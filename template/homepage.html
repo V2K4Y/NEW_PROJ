@@ -244,7 +244,7 @@
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<h3 class="tst_banner_text">Save your study time upto 40%</h3>
 				{% else %}
-				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{% raw r_data['homepage_masthead']['tagline'] %}</h3>
 				{% end %}
 				<div class="row tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
