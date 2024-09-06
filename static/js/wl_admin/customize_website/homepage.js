@@ -8,6 +8,7 @@ const TEMPLATE_INITIALIZATION_STATE = {
 }
 let BLOCK_DRAG_HAPPENED_BY_USER = false;
 let LAST_AUTOSCROLL_TIMESTAMP = 0;
+let IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
 
 window.onload = init();
 
@@ -714,7 +715,8 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         
         // Adjusts the minimum height of the container fluid to match the current template's height. This prevents additional space in other templates caused by setting the container fluid's minimum height to a value greater than the current template's height.
         if (template === '1') {
-            document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_1`).style.height;
+            document.querySelector("main div.container-fluid").style.minHeight = 'initial';
+            document.querySelector("#gjs .gjs-editor").style.minHeight = 'initial';
             // Initialize template 1 if not already initialized
             if (!TEMPLATE_INITIALIZATION_STATE['1']) {
                 initializeTemplate1();
@@ -725,7 +727,8 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
             $('#template_1').show();
             $('#template_2').hide();
         } else {
-            document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_2`).style.height;
+            document.querySelector("main div.container-fluid").style.minHeight = 'initial';
+            document.querySelector("#gjs .gjs-editor").style.minHeight = 'initial';
             if (homepage_customization_data) {
                 allowTheme3IfTheme2Purchased(homepage_customization_data);
             }
@@ -1160,25 +1163,12 @@ function initializeGJEditor() {
     // iFrame and overall container needs to be resized so that scrolling doesn't happen.
     // If scrolling will happen, then line arrow UI gets broken and it wasn't getting fixed by using the re-rendering option.
     const editor_iframe_node = document.querySelector("#gjs iframe");
-    window.setInterval(() => {
-        // Finding only content element that are inside the wrapper element.
-        let wrapper_children = editor_iframe_node.contentWindow.document.querySelectorAll('[data-gjs-type=wrapper] > div');
-        // Iterate through each descendant element and get its height
-        let total_content_height = 0;
-        wrapper_children.forEach((element, index) => {
-            let height = element.offsetHeight; // Get the height of the descendant element
-            total_content_height += height;
-        });
-        if (total_content_height === 0) {
-            // Section for preview of UI
-            let iframe_preview_node = document.querySelector("#template_2_non_customizable_iframe iframe");
-            let iframe_preview_main_element = iframe_preview_node.contentWindow.document.querySelector('#main');
-            if (iframe_preview_main_element) {
-                total_content_height = iframe_preview_main_element.clientHeight;
-                iframe_preview_node.style.minHeight = total_content_height + 5 +'px';
-            }
-        }
-        editor_iframe_node.style.minHeight = total_content_height + 'px';
+    if (IFRAME_HEIGHT_ADJUSTER_INTERVAL) {
+        clearInterval(IFRAME_HEIGHT_ADJUSTER_INTERVAL);
+        IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
+    }
+    IFRAME_HEIGHT_ADJUSTER_INTERVAL = setInterval(() => {
+        const total_content_height = editor_iframe_node.contentWindow.document.body.offsetHeight;
         document.querySelector("#gjs .gjs-editor").style.minHeight = total_content_height + 'px';
         // Adding more 105px to make inner page non-scrollable
         document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#homepage_theme_2_title_container').height() + $('#template_toggle_buttons').height() + 'px';
