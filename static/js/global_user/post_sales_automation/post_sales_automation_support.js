@@ -30,7 +30,7 @@ function getClientsDetails(product_category = null) {
         const resp_data = resp.result.data;
 
         let html = null;
-        if (!Object.keys(resp_data.client_deals_data).length) {
+        if (!resp_data.client_deals_data.length) {
             html = `<div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                     <div class="text-muted">No Clients</div>
@@ -38,50 +38,50 @@ function getClientsDetails(product_category = null) {
         } else {
             html = resp_data.client_deals_data.map(client => `
                 <tr>
-                    <td>${client.lead_squared_customer_id}</td>
-                    <td>${resp_data.client_name_data[client.id]}</td>
+                    <td>${client[1]}</td>
+                    <td>${resp_data.client_name_data[client[0]]}</td>
                     <td>
                         ${
-                            client.is_website_delivered
+                            client[3]
                             ? ``
                             : `<span class="badge badge-primary">Website Undelivered</span>`
                         }
                         ${
-                            client.is_app_delivered
+                            client[4]
                             ? ``
                             : `<span class="badge badge-secondary">App Undelivered</span>`
                         }
                         ${
-                            client.is_notes_delivered
+                            client[5]
                             ? ``
                             : `<span class="badge badge-light">Notes Undelivered</span>`
                         }
                         ${
-                            resp_data.client_feature_data[client.id]
+                            resp_data.client_feature_data[client[0]]
                             ? ``
                             : `<span class="badge badge-danger">T+2 Not Activated</span>`
                         }
                         ${
-                            resp_data.app_created_data[client.id]
+                            resp_data.app_created_data[client[0]]
                             ? ``
                             : `<span class="badge badge-warning">App Not Created</span>`
                         }
                         ${
-                            resp_data.live_class_license_data[client.id]
-                            ? `<span class="badge badge-success">Live Class Expiry: ${getTimeDifference(resp_data.live_class_license_data[client.id])}</span>`
+                            resp_data.live_class_license_data[client[0]]
+                            ? `<span class="badge badge-success">Live Class Expiry: ${getTimeDifference(resp_data.live_class_license_data[client[0]])}</span>`
                             : ``
                         }
                         ${
-                            resp_data.zero_transaction_client_portals.includes(client.id)
+                            resp_data.zero_transaction_client_portals.includes(client[0])
                             ? ``
                             : `<span class="badge badge-info">0 Transaction on Client Portal</span>`
                         }
                     </td>
                     <td>
-                        <a href="/global_user/post_sales_automation?customer_id_post_submit=${client.lead_squared_customer_id}" target="_blank" class="btn btn-primary">Show Deliverables</a>
+                        <a href="/global_user/post_sales_automation?customer_id_post_submit=${client[1]}" target="_blank" class="btn btn-primary">Show Deliverables</a>
                     </td>
-                    <td>${showFormattedDate(client.oldest_deal_date)}
-                        <div class="small text-muted">${client.oldest_deal_date ? getTimeDifference(client.oldest_deal_date) : ""}</div>
+                    <td>${showFormattedDate(client[2])}
+                        <div class="small text-muted">${client[2] ? getTimeDifference(client[2]) : ""}</div>
                     </td>
                 </tr>`).join('');
 
