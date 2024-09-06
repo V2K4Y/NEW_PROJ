@@ -87,19 +87,20 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_clients AS WLC
                     INNER JOIN eg_client_deals_for_post_sales AS PSD ON PSD.lead_squared_id = WLC.lead_squared_customer_id
                     WHERE %s
-                    GROUP BY WLC.ID;
+                    GROUP BY WLC.ID
+                    ORDER BY oldest_deal_date DESC;
                     """ % (" AND ".join(optional_q) if optional_q else "")
                 db_result_clients = await connection.fetch(q, *optional_args)
 
                 response_ds["client_deals_data"] = [
-                    {
-                        "id": row["id"],
-                        "lead_squared_customer_id": row["lead_squared_customer_id"],
-                        "oldest_deal_date": str(row["oldest_deal_date"]),
-                        "is_website_delivered": row["is_website_delivered"],
-                        "is_app_delivered": row["is_app_delivered"],
-                        "is_notes_delivered": row["is_notes_delivered"],
-                    }
+                    [
+                        row["id"],
+                        row["lead_squared_customer_id"],
+                        str(row["oldest_deal_date"]),
+                        row["is_website_delivered"],
+                        row["is_app_delivered"],
+                        row["is_notes_delivered"],
+                    ]
                     for row in db_result_clients
                 ]
 
