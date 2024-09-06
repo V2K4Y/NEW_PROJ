@@ -819,6 +819,11 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                     <br><p>Thank you for your cooperation.</p>
                     ''' % owner_details['name']
 
+                # Generating default_mail_credentials_ds to notify the clients of their email service failure with EduGorilla credentials
+                default_mail_credentials_ds = {
+                    "notif_delivery_agent" : getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'),
+                    "notif_email" : getenv('DEFAULT_NOTIFICATION_EMAIL')
+                }
                 for email in owner_details['emails']:
                     ds_userdetails = {
                         'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
@@ -829,7 +834,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                     }
 
                     notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
-                    await notification.main(getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'))
+                    await notification.main(default_mail_credentials_ds)
             return mail_sent
     if current_credentials:
         return await asyncio.ensure_future(slave())
