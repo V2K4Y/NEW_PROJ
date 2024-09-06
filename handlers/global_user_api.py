@@ -85,7 +85,8 @@ class Homepage(GlobalUser_BaseHandler):
                     SELECT origin_wl_id, SUM(sale_amount) AS total
                     FROM all_wl_client_payment_transactions
                     WHERE origin_wl_id = ANY($1::INT[])
-                    GROUP BY origin_wl_id;
+                    GROUP BY origin_wl_id
+                    ORDER BY total DESC;
                     '''
                 res_total_sales_dist = await connection.fetch(q, clients)
 

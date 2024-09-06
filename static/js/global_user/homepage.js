@@ -39,11 +39,23 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, 
         client_count: total_clients,
         total_sales: 0
     }
-    $.each(total_sales_dist, function (_, sales) {
-        param_pie_chart.name.push(clients_meta_reformed[sales[0]].name_brand);
-        param_pie_chart.sales_sum.push(parseFloat(sales[1]));
-        param_cards.total_sales += parseFloat(sales[1]);
+    let others_sales_sum = 0;
+    $.each(total_sales_dist, function (index, sales) {
+        if (index < 50) {
+            param_pie_chart.name.push(clients_meta_reformed[sales[0]].name_brand);
+            param_pie_chart.sales_sum.push(parseFloat(sales[1]));
+        } else {
+            others_sales_sum += parseFloat(sales[1]);
+        }
+        param_cards.total_sales += parseFloat(sales[1]);  
     });
+
+    // Adding "Other" category
+    if (others_sales_sum > 0) {
+        param_pie_chart.name.push('Others');
+        param_pie_chart.sales_sum.push(others_sales_sum);
+    }
+
     if (param_cards.total_sales !== 0) {
         new Chart($('#total_sales_dist canvas'), {
             type: 'pie',
