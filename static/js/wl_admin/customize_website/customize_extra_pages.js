@@ -1,6 +1,7 @@
 "use strict";
 
-window.onload = init();
+window.onload = init;
+let IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
 
 
 function init() {
@@ -21,6 +22,7 @@ function init() {
         generateAlert(false, "Server side error");
     });
     $('[data-toggle="tooltip"]').tooltip();
+    adjustIframeHeight('card_contact_us');
 }
 // Implement graperjs editor
 const grapejsEditorContainers = document.querySelectorAll('.grapejs_editor');
@@ -73,20 +75,7 @@ grapejsEditorContainers.forEach(container => {
             }
         }
     });
-    // Scrooling functionality
-    window.setInterval(() => {
-        let wrapper_children = document.querySelector(`#${editorId} iframe`).contentWindow.document.querySelectorAll('[data-gjs-type=wrapper]');
-        // Iterate through each descendant element and get its height
-        let total_content_height = 0;
-        wrapper_children.forEach((element, index) => {
-            let height = element.offsetHeight; // Get the height of the descendant element
-            total_content_height += height;
-        });
-        document.querySelector(`#${editorId} iframe`).style.minHeight = total_content_height + 'px';
-        document.querySelector(`#${editorId} .gjs-editor`).style.minHeight = total_content_height + 'px';
-        // Adding more 105px to make inner page non-scrollable
-        document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#template_btn_grp').height() + $('.radio_btn_container').height() + 105 + 'px';
-    }, 1000);
+
     container.grapesEditor = gJeditor;
     gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
     gJeditor.Panels.addButton('options', {
@@ -159,11 +148,35 @@ function showHideSaveButton(show) {
     }
 }
 
+function adjustIframeHeight(template_id) {
+    let card_handle = $(`#${template_id}`);
+    let grapejs_editor_data_html = card_handle.find('.grapejs_editor')[0].grapesEditor.getComponents();
+    let active_editor_id = grapejs_editor_data_html.em.attrsOrig.id;
+    const editor_iframe_node = document.querySelector(`#${active_editor_id} iframe`);
+    if (IFRAME_HEIGHT_ADJUSTER_INTERVAL) {
+        clearInterval(IFRAME_HEIGHT_ADJUSTER_INTERVAL);
+        IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
+    }
+    IFRAME_HEIGHT_ADJUSTER_INTERVAL = setInterval(() => {
+        const total_content_height = editor_iframe_node.contentWindow.document.body.offsetHeight + 40;
+        document.querySelector(`#${active_editor_id} .gjs-editor`).style.minHeight = total_content_height + 'px';
+        document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#template_btn_grp').height() + $('.radio_btn_container').height() + 55 + 'px';
+    }, 1000);
+}
+
 function toggleTemplate(event, templateId) {
     showHideSaveButton(false);
     // Remove active class from all tabs
     let tabs = document.getElementsByClassName("customizations_tab");
     for (let i = 0; i < tabs.length; i++) {
+        let card_handle = $(`#${tabs[i].getAttribute('data-toggle')}`);
+        let grapejs_editor_data_html = card_handle.find('.grapejs_editor')[0].grapesEditor.getComponents();
+        let active_editor_id = grapejs_editor_data_html.em.attrsOrig.id;
+        if (tabs[i].classList.contains("active")) {
+            // Reset min height
+            document.querySelector("main div.container-fluid").style.minHeight = 'initial';
+            document.querySelector(`#${active_editor_id} .gjs-editor`).style.minHeight = 'initial';
+        }
         tabs[i].classList.remove("active");
     }
 
@@ -179,6 +192,7 @@ function toggleTemplate(event, templateId) {
     setTimeout(() => {
         current_element.classList.add("active")
     });
+    adjustIframeHeight(templateId);
 }
 
 function toggleInputFields(type, card_id) {
