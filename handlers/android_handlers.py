@@ -2083,7 +2083,7 @@ class GenericHandler(BaseHandler):
                     FROM eg_whitelabel_client_meta
                     WHERE meta_key = $1 AND client_id = $2;
                     '''
-                client_testing_emails = await connection.fetchval(q, 'testing_email_ids', self.eg_hosttable_prefix)
+                client_testing_emails = await connection.fetchval(q, 'android_testing_email_ids', self.eg_hosttable_prefix)
                 if client_testing_emails is not None:
                     client_testing_emails = escape.json_decode(client_testing_emails)
                 else:
