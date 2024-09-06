@@ -885,18 +885,58 @@ function tabPaymentTransactions() {
             'date_format': date_format,
             'yAxis': []
         };
-
         if(api_response['data'].length) {
-            let data = [];
+            let transaction_amount = [];
+            let transaction_count = [];
             $.each(api_response['data'], function(_, node) {
-                data.push({x: node[0], y: node[1]});
+                transaction_amount.push({x: node[0], y:node[1]});
+                transaction_count.push({x: node[0], y: node[2]});
             });
+
+            // Push transaction_amount_data
             graph_ds['data'].push({
                 label: 'Amount',
-                data: data,
-                borderColor: "#36a2eb",
+                data: transaction_amount,
                 fill: false,
+                borderColor: "#ff6384",
+                yAxisID: 'y-axis-1',
             });
+
+            // Push transaction_count_data
+            graph_ds['data'].push({
+                label: 'Number of Transactions',
+                data: transaction_count,
+                fill: false,
+                borderColor: "#36a2eb",
+                yAxisID: 'y-axis-2',
+            });
+
+            // Configuration for y-axis
+            graph_ds['yAxis'] = [
+                {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    id: 'y-axis-1',
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Amount',
+                    }
+                },
+                {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    id: 'y-axis-2',
+                    gridLines: {
+                        drawOnChartArea: false,     // only want the grid lines for one axis to show up
+                    },
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Number of Transactions',
+                    }
+                }
+            ];
         }
         // Draw graph
         drawLineGraph(graph_ds, tab_id);

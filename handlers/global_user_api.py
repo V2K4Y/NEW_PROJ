@@ -517,13 +517,13 @@ class Clients(GlobalUser_BaseHandler):
                     # Get payment data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     q = '''
-                        SELECT date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(amount)::FLOAT AS amount
+                        SELECT date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(amount)::FLOAT AS amount, COUNT(ID) AS count
                         FROM eg_%s_payment_transactions
                         WHERE amount != 0
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, client_id)
                     results = await connection.fetch(q)
-                    response_ds['data'] = [(_['truncated_date'], _['amount']) for _ in results]
+                    response_ds['data'] = [(_['truncated_date'], _['amount'], _['count']) for _ in results]
                     response_ds['date_unit'] = date_unit
             return self.write_api_response(response_ds)
 
