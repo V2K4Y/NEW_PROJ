@@ -149,11 +149,11 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
                                 # Remove the questions form the selected section if those questions are already used to make quizes, do have iframe and qtmpl is not 1 or 3 & do have passage
                                 if l5_id in used_questions:
                                     # When the current L5 already used to make quizes
-                                    single_section_questions = list(filter(lambda x: x['qid'] not in used_questions[l5_id] and not x.get('fid') and not x.get('pid') and (x.get('qtmpl') == 1 or x.get('qtmpl') == 3), single_section_data['sec_questions']))
+                                    single_section_questions = list(filter(lambda x: x['qid'] not in used_questions[l5_id] and not x.get('fname') and not x.get('pid') and (x.get('qtmpl') == 1 or x.get('qtmpl') == 3), single_section_data['sec_questions']))
                                 else:
                                     # Add current l5_id into used_question
                                     used_questions[l5_id] = list()
-                                    single_section_questions = list(filter(lambda x: not x.get('fid') and not x.get('pid') and (x.get('qtmpl') == 1 or x.get('qtmpl') == 3), single_section_data['sec_questions']))
+                                    single_section_questions = list(filter(lambda x: not x.get('fname') and not x.get('pid') and (x.get('qtmpl') == 1 or x.get('qtmpl') == 3), single_section_data['sec_questions']))
                                 # if remaining questions count is greter than question_limit_per_l5 then proceed next 
                                 if len(single_section_questions) >= question_limit_per_l5:
                                     # Chose random questions from the remaining questions
