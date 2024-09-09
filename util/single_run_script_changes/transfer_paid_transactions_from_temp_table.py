@@ -80,7 +80,7 @@ async def main():
             db_result_payments = await connection.fetch(q, paid_order_ids)
             paid_ids_in_temp_session.extend([_['gateway_txnid'] for _ in db_result_payments])
             for payment in db_result_payments:
-                web_hook_url = "http://localhost:8001/payment/webhook/5c5294562b90a/razor"
+                web_hook_url = "https://testseries.edugorilla.com/payment/webhook/5c5294562b90a/razor"
                 data = {
                     'payload': {
                         'payment': {
