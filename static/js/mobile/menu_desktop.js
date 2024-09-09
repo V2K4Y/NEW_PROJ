@@ -594,26 +594,23 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             $http(req).then(function(response){
                 if(response.data.status) {
                     ajaxSerchOngoing = false;
-                    var data = response.data.result.data;
-                    $scope.searchExamResultHead = [];
-                    for (var i = 0; i < data.length; i++) {
-                        $scope.searchExamResultHead.push({
-                            name: data[i].name,
-                            url: data[i].url,
-                            image_url: data[i].image_url
-                        });
-                    }
-                    if($scope.searchExamResultHead.length > 0) {
-                        $scope.showNoDataInSearchResult = false;
-                    }
-                    else {
-                        $scope.showNoDataInSearchResult = true;
-                    }
+                    let data = response.data.result.data;
+                    // Hide L0 and L1 exams when Homepage is opened in apps
+                    let hideL0L1FromSearch = new URLSearchParams(window.location.search).has('app_homepage');
+                    // Filter data based on hideL0L1FromSearch
+                    $scope.searchExamResultHead = data.filter(item => {
+                        return !hideL0L1FromSearch || item.url.split("/")[1].includes("tests");
+                    }).map(item => ({
+                        name: item.name,
+                        url: item.url,
+                        image_url: item.image_url
+                    }));
+                    $scope.showNoDataInSearchResult = $scope.searchExamResultHead.length === 0;
                     $scope.examSearchLoadingHead = false;
                 }
             },
             function (error) {
-                console.log("..");
+                console.log("Error occurred during exam search:", error);
             });
         }
 

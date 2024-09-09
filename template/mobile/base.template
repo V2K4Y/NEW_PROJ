@@ -1355,6 +1355,12 @@
         sessionStorage.setItem('is_homepage_visited', true);
         // Hide 'Home' option from side menubar when 'Homepage' is opened.
         $('#tsN_sidebar ul ul li:first-child').hide();
+        let q_args = new URLSearchParams(window.location.search);
+        // Hide footer and nav menu icon when 'Homepage' is opened in apps
+        if (q_args.get('app_homepage')) {
+            $("footer").hide();
+            $(".tsN_openTab").hide();
+        }
     }
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {

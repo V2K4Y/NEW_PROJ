@@ -106,7 +106,11 @@
                 observer.observe();
                 angular.element('.mbH_testSeies_head').show(50);
                 angular.element('.Nw_mbHomeContent').show(100);
-                angular.element('footer').slideDown(200);
+                let q_args = new URLSearchParams(window.location.search);
+                // This condition is added here since slideDown explicitly shows the footer section even if we had hidden it for the case of app homepage
+                if (!q_args.get('app_homepage')) {
+                    angular.element('footer').slideDown(200);
+                }
                 if ($scope.ft_active_creator_mode) {
                     $(`#question-count`).remove();
                     $(`#test-count`).remove();
