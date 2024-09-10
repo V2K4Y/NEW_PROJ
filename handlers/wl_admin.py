@@ -6053,10 +6053,11 @@ class ClassroomAssistSchedules(BaseHandler):
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_sections AS L4 ON L4.exam_id= L2.id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
                     INNER JOIN eg_test_meta AS ETM ON ETM.id = L5.id
                     WHERE L2.id = $1 AND ETM.visibility = 9;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_l5 = await connection.fetch(q, int(L2_id))
             data = [(x['id'], x['test_name']) for x in db_result_l5]
             return self.write_api_response(data)
