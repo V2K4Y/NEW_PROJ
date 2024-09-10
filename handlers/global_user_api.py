@@ -71,7 +71,23 @@ class Homepage(GlobalUser_BaseHandler):
                     clients = await connection.fetch(q, self.current_user)
                 else:
                     return self.write_api_response("", False, "Invalid access level")
+                
+                q = '''
+                    SELECT origin_wl_id, SUM(sale_amount) AS total
+                    FROM all_wl_client_payment_transactions
+                    WHERE origin_wl_id = ANY($1::INT[])
+                    GROUP BY origin_wl_id
+                    ORDER BY total DESC
+                    LIMIT 50;
+                    '''
+                res_top50_sales_dist = await connection.fetch(q, clients)
 
+                q = '''
+                    SELECT SUM(sale_amount)::FLOAT AS total
+                    FROM all_wl_client_payment_transactions
+                    WHERE origin_wl_id = ANY($1::INT[]);
+                    '''
+                total_sum_total_sales_dist = await connection.fetchval(q, clients)
                 # Get clients meta
                 q = '''
                     SELECT client_id, meta_key, meta_value
@@ -80,14 +96,6 @@ class Homepage(GlobalUser_BaseHandler):
                     AND meta_key = ANY($2::text[]);
                     '''
                 clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
-
-                q = '''
-                    SELECT origin_wl_id, SUM(sale_amount) AS total
-                    FROM all_wl_client_payment_transactions
-                    WHERE origin_wl_id = ANY($1::INT[])
-                    GROUP BY origin_wl_id;
-                    '''
-                res_total_sales_dist = await connection.fetch(q, clients)
 
                 q = '''
                     SELECT origin_wl_id, sale_amount, date_created
@@ -102,15 +110,22 @@ class Homepage(GlobalUser_BaseHandler):
                 db_result_dynamic_cards = await connection.fetchval(q)
 
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
-            total_sales_dist = [(row['origin_wl_id'], float(row['total'])) for row in res_total_sales_dist]
             recent_sales = [(row['origin_wl_id'], str(row['date_created']), float(row['sale_amount'])) for row in res_recent_sales]
+            # top 50 sales dist
+            top50_sales_dist = [(row['origin_wl_id'], float(row['total'])) for row in res_top50_sales_dist]
+            # sum of top 50 sales dist
+            total_sum_top50_sales_dist = sum([t[1] for t in top50_sales_dist])
+            # sum of other sales dist
+            other_sum_total_sales_dist = total_sum_total_sales_dist - total_sum_top50_sales_dist
 
             data = {
-                'total_sales_dist': total_sales_dist,
+                'top50_sales_dist': top50_sales_dist,
                 'recent_sales': recent_sales,
                 'clients_meta': clients_meta,
                 'dynamic_cards': db_result_dynamic_cards,
-                'total_clients': len(clients)
+                'total_clients': len(clients),
+                'other_sum_total_sales_dist': other_sum_total_sales_dist,
+                'total_sum_total_sales_dist': total_sum_total_sales_dist
             }
             return self.write_api_response(data)
 

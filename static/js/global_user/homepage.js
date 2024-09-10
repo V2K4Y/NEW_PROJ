@@ -23,12 +23,12 @@ function update() {
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
         // Update recent sales
-        updateTopCardsTotalSalesGraph(clients_meta_reformed, resp.result.data.total_sales_dist, resp.result.data.dynamic_cards, resp.result.data.total_clients);
+        updateTopCardsTotalSalesGraph(clients_meta_reformed, resp.result.data.top50_sales_dist, resp.result.data.dynamic_cards, resp.result.data.total_clients, resp.result.data.other_sum_total_sales_dist, resp.result.data.total_sum_total_sales_dist);
         updateRecentSales(clients_meta_reformed, resp.result.data.recent_sales);
     });
 }
 
-function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, dynamic_cards, total_clients) {
+function updateTopCardsTotalSalesGraph(clients_meta_reformed, top50_sales_dist, dynamic_cards, total_clients, sum_of_other_sales, sum_of_total_sales) {
     // Update top 2 cards and total sales pie chart
     var param_pie_chart = {
         name: [],
@@ -37,13 +37,19 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, 
     }
     var param_cards = {
         client_count: total_clients,
-        total_sales: 0
+        total_sales: sum_of_total_sales
     }
-    $.each(total_sales_dist, function (_, sales) {
+    $.each(top50_sales_dist, function (_, sales) {
         param_pie_chart.name.push(clients_meta_reformed[sales[0]].name_brand);
         param_pie_chart.sales_sum.push(parseFloat(sales[1]));
-        param_cards.total_sales += parseFloat(sales[1]);
     });
+
+    // Adding "Other" category
+    if (sum_of_other_sales > 0) {
+        param_pie_chart.name.push('Others');
+        param_pie_chart.sales_sum.push(sum_of_other_sales);
+    }
+
     if (param_cards.total_sales !== 0) {
         new Chart($('#total_sales_dist canvas'), {
             type: 'pie',
