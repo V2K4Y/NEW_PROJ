@@ -1923,6 +1923,8 @@ class GenericHandler(BaseHandler):
             return self.render("admin/allow_screen_recording.html")
         elif action == 'live_class_clients_feedback':
             return self.render("admin/get_live_class_clients_feedback.html")
+        elif action == 'insert_testing_emails_for_android':
+            return self.render("admin/insert_android_testing_emails.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -2128,6 +2130,31 @@ class GenericHandler(BaseHandler):
                 'date_unit': date_unit,
             }
             return self.write_api_response(response_ds)
+
+        elif action == 'insert_testing_emails_for_android':
+            wl_client_id = int(self.get_body_argument('wl_client_id'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                testing_emails = await connection.fetchval(q, 'android_testing_email_ids', wl_client_id)
+                if testing_emails is not None:
+                    email_data = escape.json_decode(testing_emails)
+                    email_data.append(user_email)
+                else:
+                    email_data = [user_email]
+                async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                            '''
+                        await connection.execute(q, wl_client_id, 'android_testing_email_ids', escape.json_encode(email_data))
+                        return self.write_api_response('', True, 'Email Added Successfully')
+
 #################################################
 #################################################
 
