@@ -25,7 +25,7 @@ async def main():
         q = '''
             SELECT origin_wl_id, ARRAY_AGG(local_primary_key) AS transaction_id
             FROM all_wl_client_payment_transactions
-            WHERE sale_amount < 0 AND date_created > $1
+            WHERE edugorilla_earning < 0 AND date_created > $1
             GROUP BY origin_wl_id;
             '''
         db_result_corrupted_data = await connection.fetch(q, last_date)
