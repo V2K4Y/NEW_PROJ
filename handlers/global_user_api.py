@@ -2735,7 +2735,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     if not all_paid:
                         return self.write_api_response("", False, "All amount has not been received yet. Thus, cannot mark the T+2 product as delivered.")
 
-                if incoming_prod_id == "Website":
+                elif incoming_prod_id == "Website":
                     async def isWebsiteUp(client_fqdn):
                         if not client_fqdn:
                             return False
@@ -2773,6 +2773,39 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
 
                     if not is_website_up:
                         return self.write_api_response("", False, "Website not delivered yet. Thus, cannot mark the Website product as delivered.")
+
+                elif incoming_prod_id == "Android":
+                    async def isAppDelivered(client_app_url):
+                        if not client_app_url:
+                            return False
+
+                        # Check if the app has been delivered by pinging the app
+                        async with aiohttp.ClientSession() as session:
+                            try:
+                                async with session.get(client_app_url) as resp:
+                                    if resp.status != 200:
+                                        return False
+                            except Exception:
+                                return False
+                        return True
+
+                    # Check if the app has been delivered
+                    async with self.settings["pool"].acquire() as connection:
+                        q = """
+                            SELECT WLCM.meta_value
+                            FROM eg_whitelabel_clients AS WLC
+                            INNER JOIN eg_whitelabel_client_meta AS WLCM ON WLC.ID = WLCM.client_id AND WLCM.meta_key = 'android_main_app_url'
+                            WHERE WLC.lead_squared_customer_id = $1;
+                            """
+                        client_app_url = await connection.fetchval(q, customer_id)
+
+                    if not client_app_url:
+                        return self.write_api_response("", False, "Client not found. Thus, cannot mark the Android Application product as delivered.")
+
+                    is_app_delivered = await isAppDelivered(client_app_url)
+
+                    if not is_app_delivered:
+                        return self.write_api_response("", False, "Android Application not delivered yet. Thus, cannot mark the Android Application product as delivered.")
 
                 # Mark the product as delivered
                 deal_data['sold_products'][incoming_prod_id]['is_delivered'] = True
