@@ -87,7 +87,7 @@ async def main():
                             'entity': {
                                 'status': 'captured',
                                 'order_id': payment['gateway_txnid'],
-                                'amount': payment['amount']
+                                'amount': int(payment['amount']) * 100
                             }
                         }
                     },
