@@ -62,11 +62,6 @@ function getClientsDetails(product_category = null) {
                             : `<span class="badge badge-danger">T+2 Not Activated</span>`
                         }
                         ${
-                            resp_data.app_created_data[client[0]]
-                            ? ``
-                            : `<span class="badge badge-warning">App Not Created</span>`
-                        }
-                        ${
                             resp_data.live_class_license_data[client[0]]
                             ? `<span class="badge badge-success">Live Class Expiry: ${getTimeDifference(resp_data.live_class_license_data[client[0]])}</span>`
                             : ``

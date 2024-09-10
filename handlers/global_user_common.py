@@ -72,7 +72,6 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 "client_deals_data": [],
                 "client_name_data": {},
                 "client_feature_data": {},
-                "app_created_data": {},
                 "live_class_license_data": {},
                 "zero_transaction_client_portals": [],
             }
@@ -129,19 +128,6 @@ class PostSalesAutomationSupport(GlobalUser_BaseHandler):
                 db_result_client_feature_data = await connection.fetch(q, client_ids)
                 response_ds["client_feature_data"] = {
                     row["client_id"]: row["meta_value"] for row in db_result_client_feature_data
-                }
-
-                ################### Get app created data ######################
-
-                q = """
-                    SELECT origin_wl_id, COUNT(1) > 0 AS is_app_created
-                    FROM eg_android_app_packages
-                    WHERE origin_wl_id = ANY($1::INT[])
-                    GROUP BY origin_wl_id;
-                    """
-                db_result_app_created_data = await connection.fetch(q, client_ids)
-                response_ds["app_created_data"] = {
-                    row["origin_wl_id"]: row["is_app_created"] for row in db_result_app_created_data
                 }
 
                 ################# Get live class license data #################
