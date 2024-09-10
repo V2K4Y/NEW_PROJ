@@ -5530,6 +5530,7 @@ class ClassroomAssistUsers(BaseHandler):
             user = self.get_argument('user', None)
             advance_search = escape.json_decode(self.get_argument('advance_search', None))
             page_no = int(self.get_argument('page', 1))
+            additional_users = await getDefaultUsers(self)
             # Get general info at page load
             DS = {
                 'user_count': None,
@@ -5542,35 +5543,35 @@ class ClassroomAssistUsers(BaseHandler):
             optional_username_sub_q = []
             if user:
                 if user.isdigit():
-                    q = 'U.user_phone = $%s' % str(len(optional_q) + 1)
+                    q = 'U.user_phone = $%s' % str(len(optional_q) + 2)
                 else:
                     if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
-                        username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                        username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 2)
                         optional_q_args.append('%'+user+'%')
                         optional_username_sub_q.append(username_sub_query)
-                    username_sub_query = 'U.user_email %s $%s' % ('ILIKE' if advance_search == True else '=',  str(len(optional_q) + len(optional_username_sub_q) + 1))
+                    username_sub_query = 'U.user_email %s $%s' % ('ILIKE' if advance_search == True else '=',  str(len(optional_q) + len(optional_username_sub_q) + 2))
                     optional_username_sub_q.append(username_sub_query)
                     q = '(%s)' % ' OR '.join(optional_username_sub_q)  
                 optional_q.append(q); optional_q_args.append('%' + user + '%' if advance_search == True else user)
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
 
             async with self.settings['pool'].acquire() as connection:
                 offset = (page_no - 1) * 50
-                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s;" % (self.eg_hosttable_prefix, mod_optional_q)
+                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U WHERE NOT U.user_email = ANY($1::TEXT[])%s;" % (self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
                     SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, ARRAY_AGG(G.name) AS g_names, ARRAY_AGG(P.user_group_id) AS g_ids
                     FROM eg_%s_users AS U
                     LEFT JOIN eg_%s_group_user_map AS P ON P.user_id = U.id
                     LEFT JOIN eg_%s_user_groups AS G ON G.id = P.user_group_id
-                    %s
+                    WHERE NOT U.user_email = ANY($1::TEXT[])%s
                     GROUP BY u_id
                     ORDER BY u_id DESC LIMIT %s OFFSET %s
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
-                count = await connection.fetchval(q_count, *optional_q_args)
-                res = await connection.fetch(q_data, *optional_q_args)
+                count = await connection.fetchval(q_count, additional_users, *optional_q_args)
+                res = await connection.fetch(q_data, additional_users, *optional_q_args)
             DS['user_count'] = count
             for data in res:
                 DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], data['g_names'] if data['g_names'] != [None] else '-', data['g_ids']]
