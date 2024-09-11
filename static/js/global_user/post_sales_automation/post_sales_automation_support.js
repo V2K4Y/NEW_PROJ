@@ -39,7 +39,7 @@ function getClientsDetails(product_category = null) {
             html = resp_data.client_deals_data.map(client => `
                 <tr>
                     <td>${client[1]}</td>
-                    <td>${resp_data.client_name_data[client[0]]}</td>
+                    <td>${resp_data.client_name_data[client[0]] || 'N/A'}</td>
                     <td>
                         ${
                             client[3]
@@ -85,7 +85,7 @@ function getClientsDetails(product_category = null) {
                     <thead class="thead-light">
                         <tr>
                             <th>Customer ID</th>
-                            <th>Client Name</th>
+                            <th>Brand Name</th>
                             <th>Status</th>
                             <th>Actions</th>
                             <th>Oldest Undelivered Deal Date</th>
