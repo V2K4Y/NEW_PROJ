@@ -35,7 +35,7 @@ async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date):
         'skip': 0      # Start at the first record
     }
 
-    all_paid_order_ids = []
+    razorpay_paid_order_ids_details = dict()
     while True:
         async with aiohttp.ClientSession() as session:
             async with session.get(url, auth=aiohttp.BasicAuth(API_KEY, API_SECRET), params=params) as response:
@@ -43,7 +43,7 @@ async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date):
                 if payments['items']:
                     for item in payments['items']:
                         if item['status'] == 'paid':
-                            all_paid_order_ids.append(item['id'])
+                            razorpay_paid_order_ids_details[item['id']] = item
 
                     # Check if there are more payments to fetch
                     if len(payments['items']) < params['count']:
@@ -53,56 +53,88 @@ async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date):
                 else:
                     break  # No payments found, exit loop
 
-    return all_paid_order_ids
+    return razorpay_paid_order_ids_details
 
-async def main():
+async def main(do_for_psa = False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     # Razorpay API key and secret
-    API_KEY = os.getenv('RAZORPAY_API_KEY')
-    API_SECRET = os.getenv('RAZORPAY_API_SECRET')
-    WEB_HOOK_SECRET = os.getenv('RAZORPAY_WEBHOOK_SECRET')
+    if do_for_psa:
+        psa_razorpay_creds = {'razor_pay_credentials_psa_key': None, 'razor_pay_credentials_psa_secret': None}
+        async with pool.acquire() as connection:
+            q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
+            db_result = await connection.fetch(q, psa_razorpay_creds.keys())
+            psa_razorpay_creds = {_['meta_key']: _['meta_value'] for _ in db_result}
+        API_KEY = psa_razorpay_creds['razor_pay_credentials_psa_key']
+        API_SECRET = psa_razorpay_creds['razor_pay_credentials_psa_secret']
+        WEB_HOOK_SECRET = os.getenv('RAZORPAY_WEBHOOK_SECRET')
+    else:
+        API_KEY = os.getenv('RAZORPAY_API_KEY')
+        API_SECRET = os.getenv('RAZORPAY_API_SECRET')
+        WEB_HOOK_SECRET = os.getenv('RAZORPAY_WEBHOOK_SECRET')
 
-    # Date range for the payments
+    # Getting paid order ids details from Razorpay between the given payment done dates
+    print(">> Getting paid ids...")
     start_date = '2024-09-04'
-    end_date = '2024-09-10'
+    end_date = '2024-09-11'
+    razorpay_paid_order_ids_details = await getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date)
 
-    print(">>> Getting paid ids...")
-    # Getting paid order ids.
-    paid_order_ids = await getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date)
+    # Get temp paid IDs which are not paid
     paid_ids_in_temp_session = []
     async with pool.acquire() as connection:
-        q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
-        clients = await connection.fetch(q)
-        for client in clients:
-            print(">>> Checking for client: ", client['id'])
-            q = "SELECT amount::FLOAT, gateway_txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = ANY($1::TEXT[]);" % client['id']
-            db_result_payments = await connection.fetch(q, paid_order_ids)
-            paid_ids_in_temp_session.extend([_['gateway_txnid'] for _ in db_result_payments])
-            for payment in db_result_payments:
-                web_hook_url = "https://testseries.edugorilla.com/payment/webhook/5c5294562b90a/razor"
-                data = {
-                    'payload': {
-                        'payment': {
-                            'entity': {
-                                'status': 'captured',
-                                'order_id': payment['gateway_txnid'],
-                                'amount': int(payment['amount']) * 100
-                            }
-                        }
-                    },
-                    'event': 'captured'
+        if do_for_psa:
+            pending_txn_id_order_id_mappping = {
+                value['notes']['txn_id']: value['id']
+                for value in razorpay_paid_order_ids_details.values()
+                if isinstance(value['notes'], dict) and value['notes'].get('txn_id')
+            }
+            q = "SELECT txn_id FROM eg_client_post_sales_transactions WHERE txn_id = ANY($1::TEXT[]) AND gateway_id IS NULL;"
+            db_result_pending_payments = await connection.fetch(q, pending_txn_id_order_id_mappping.keys())
+            paid_ids_in_temp_session.extend([pending_txn_id_order_id_mappping[_['txn_id']] for _ in db_result_pending_payments])
+        else:
+            q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
+            db_result_clients = await connection.fetch(q)
+            for db_row_client in db_result_clients:
+                print(">>> Checking for client: ", db_row_client['id'])
+                q = "SELECT gateway_txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = ANY($1::TEXT[]);" % db_row_client['id']
+                db_result_pending_payments = await connection.fetch(q, razorpay_paid_order_ids_details.keys())
+                paid_ids_in_temp_session.extend([_['gateway_txnid'] for _ in db_result_pending_payments])
+
+    print('>> Pending payments:', len(paid_ids_in_temp_session))
+    for gateway_txnid in paid_ids_in_temp_session:
+        print('  | Approving temp transaction:', gateway_txnid)
+        data = {
+            'payload': {
+                'payment': {
+                    'entity': {
+                        'order_id': gateway_txnid,
+                        'status': razorpay_paid_order_ids_details[gateway_txnid]['status'],
+                        'amount': razorpay_paid_order_ids_details[gateway_txnid]['amount_paid'],
+                        'notes': razorpay_paid_order_ids_details[gateway_txnid]['notes']
+                    }
                 }
-                razorpay_hash = lambda msg: hmac.new(bytes(WEB_HOOK_SECRET, 'utf-8'), msg, sha256)
-                sha = await IOLoop.current().run_in_executor(None, razorpay_hash, escape.json_encode(data).encode('utf-8'))
-                headers = {
-                    'Content-Type': 'application/json',
-                    'X-Razorpay-Signature': sha.hexdigest()
-                }
-                async with aiohttp.ClientSession() as session:
-                    async with session.post(web_hook_url, json=data, headers=headers) as response:
-                        resp = await response.json()
-    print(">>>> Payment Ids that were paid but in payment temp session: ", paid_ids_in_temp_session)
+            },
+            'event': 'captured'
+        }
+        if do_for_psa:
+            # To prevent additonal API call to Razorpay we are assuming that the payment was made by "payment_link" method
+            data['event'] = 'payment_link.paid'
+            data['payload']['payment_link'] = data['payload'].pop('payment')
+            data['payload']['payment_link']['entity']['id'] = data['payload']['payment_link']['entity'].pop('order_id')
+
+        razorpay_hash = lambda msg: hmac.new(bytes(WEB_HOOK_SECRET, 'utf-8'), msg, sha256)
+        sha = await IOLoop.current().run_in_executor(None, razorpay_hash, escape.json_encode(data).encode('utf-8'))
+        headers = {
+            'Content-Type': 'application/json',
+            'X-Razorpay-Signature': sha.hexdigest()
+        }
+
+        web_hook_url = "https://testseries.edugorilla.com/payment/webhook/5c5294562b90a/razor"
+        async with aiohttp.ClientSession() as session:
+            async with session.post(web_hook_url, json=data, headers=headers) as response:
+                resp = await response.json()
+
+    print(">> Payment Ids that approved from payment temp session: ", paid_ids_in_temp_session)
 
 
 if __name__ == "__main__":
