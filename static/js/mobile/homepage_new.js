@@ -324,16 +324,24 @@
         //Trigger when the user click on Explore Test Series tab
         $scope.exploreYourExamMoengageEvent = function (event) {
             event.preventDefault();
-            let explore_your_exam_url = '#explore_your_exam';
+            function scrollToExploreYourExam() {
+                let fixed_header_height = document.getElementById('Tst_Fixed_navbar').offsetHeight;
+                // In offsetTop calculation, subtract the header heights since the fixed header does not contribute to the offsetTop value, and its height is considered 0.
+                let offset_top = document.getElementById('explore_your_exam').offsetTop - fixed_header_height;
+                document.documentElement.style.scrollBehavior = 'smooth';
+                document.body.scrollTop = offset_top;
+                document.documentElement.scrollTop = offset_top;
+                return;
+            }
             if ($scope.is_priveledged_client) {
                 CUSTOM_MOENGAGE_NAMESPACE.moengageCurrentAffairs(error_msg = null).then((_) => {
-                    location.href = explore_your_exam_url;
+                    scrollToExploreYourExam();
                 }).catch((err) => {
                     return err;
                 });
             }
             else {
-                location.href = explore_your_exam_url;
+                scrollToExploreYourExam();
             }
         }
 
