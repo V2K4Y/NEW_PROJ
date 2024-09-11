@@ -14641,14 +14641,17 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
 
             elif sub_action == 'update_exampage_details':
-                def saveFile(l2_id, l2_page_data):
+                def saveFile(l2_id, l2_page_data, l2_page_title, l2_page_hide_breadcrumb):
                     path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
                     if not os.path.exists( path ):
                         # If folder doesn't exist then create new for this client
                         os.mkdir(path)
                     file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
+                    l2_data = {"page_data":l2_page_data, "page_title":l2_page_title}
+                    if (l2_page_hide_breadcrumb):
+                            l2_data['hide_breadcrumb'] = l2_page_hide_breadcrumb
                     with open(file_abspath, 'w', encoding='utf-8') as f:
-                        f.write(escape.json_encode({"page_data":l2_page_data}))
+                        f.write(escape.json_encode(l2_data))
 
                 l2_id = int(self.get_body_argument('l2_id'))
                 DS = {
@@ -14732,7 +14735,7 @@ class CustomizeWebPages(BaseHandler):
 
                 else:
                     # Update the JSON file in case of other clients.
-                    saveFile(l2_id, DS['page_data'])
+                    saveFile(l2_id, DS['page_data'], DS['page_title'], DS.get('hide_breadcrumb'))
                     
                     # Update the DataBase column meta_tag_data in case of other clients.
                     if DS['meta_data']:
