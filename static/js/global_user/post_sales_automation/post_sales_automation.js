@@ -159,7 +159,6 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                                                 : `<span class="badge badge-danger mr-3">Not Delivered</span>`
                                             : ''
                                         }
-                                        ${due_date_html}
                                     </td>
                                 </tr>
                                 <tr class="hide_for_support">
