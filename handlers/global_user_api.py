@@ -2747,8 +2747,20 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                             GROUP BY PSD.ID;
                             """
                         all_paid = await connection.fetchval(q, deal_id)
+
+                        q = """
+                            SELECT COUNT(1)
+                            FROM eg_affiliate_client_revenue_relationship AS ACRR
+                            INNER JOIN eg_whitelabel_clients AS WLC ON WLC.ID = ACRR.origin_wl_id
+                            WHERE ACRR.currently_active AND WLC.lead_squared_customer_id = $1;
+                            """
+                        revenue_relationship_active = await connection.fetchval(q, customer_id)
+
                     if not all_paid:
                         return self.write_api_response("", False, "All amount has not been received yet. Thus, cannot mark the T+2 product as delivered.")
+
+                    if not revenue_relationship_active:
+                        return self.write_api_response("", False, "Revenue relationship is not active. Thus, cannot mark the T+2 product as delivered.")
 
                 elif incoming_prod_id == "Website":
                     async def isWebsiteUp(client_fqdn):
