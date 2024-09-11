@@ -2,7 +2,7 @@ import { Component } from 'react';
 import styles from './CurrentAffairs.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
-import { egAPICall, overflow_multiline_text_style } from '../../Constant';
+import { egAPICall, isIosMwebOpened, overflow_multiline_text_style } from '../../Constant';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
 import dateFormat from 'dateformat';
@@ -23,7 +23,7 @@ export class CurrentAffairs extends Component {
         this.setState({ show_ca_list: !this.state.show_ca_list }, () => {
             // This case occurs on mWeb when a user navigates directly to the Current Affairs section from the home page and then attempts to return to the previous page.
             if (!this.state.show_ca_list && this.props.mweb_page === 'current_affairs') {
-                window.history.back();
+                isIosMwebOpened() ? window.history.back() : window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
             }
         });
     }

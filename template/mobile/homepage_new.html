@@ -143,13 +143,13 @@
 						<ul id="NwBanner-Slider-Offer">
 							<li ng-repeat="offer in offerData">
 								<div class="Nw_offerImage">
-									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}">
+									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event, 1);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}">
 										<div class="img_container">
 											<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive main_image_img" alt="Offer Img" />
 											<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive bleed_blur_img" alt="Offer Img" />
 										</div>
 									</a>
-									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}">
+									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event, 2);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}">
 										<div class="img_container">
 											<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive main_image_img" alt="Offer Img">
 											<img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive bleed_blur_img" alt="Offer Img">
@@ -360,7 +360,7 @@
 					<div class="cards-list-cnt" ng-if="!client_configurations.demo_multitutor">
 						{% if r_data.get('whitelabel_priviledge_client') %}
 						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt">
-							<a class="Nw_sec-card ts-card" style="display: block; padding:6px 15px;" href="https://publication.edugorilla.com/?src=testseries">
+							<a class="Nw_sec-card ts-card eg_publication" style="display: block; padding:6px 15px;" ng-click="handleClickForAppOrWeb('https://publication.edugorilla.com/?src=testseries', false);" href="https://publication.edugorilla.com/?src=testseries" >
 								<div class="row" style="display: flex; align-items: center;">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
@@ -749,7 +749,7 @@
 									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="Icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][1]'></span></li>
 									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="Icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][2]'></span></li>
 								</ul>
-								<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="https://gibbon.edugorilla.com/?src=homepage" class="wht_moreLink"><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></span></a>
+								<a target="_blank" ng-click="handleClickForAppOrWeb('https://gibbon.edugorilla.com/?src=homepage');" href="https://gibbon.edugorilla.com/?src=homepage" class="wht_moreLink"><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></span></a>
 							</div>
 						</div>
 					</div>

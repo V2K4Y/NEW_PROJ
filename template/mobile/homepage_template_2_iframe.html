@@ -142,6 +142,20 @@
                     adjustIframeHeight();
                 }
                 if (e.data.if_action == 'redirect_url') {
+                    if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
+                        // Control here implies homepage is opened in iOS app
+                        // Defined function to check if it's an external URL by checking if it is starting with 'http://' or 'https://'', and the domain name does not contain the current host (window.location.host)
+                        const isExternalUrl = (url) => url.match(`^https?:\/\/(?!${window.location.host.replace(/\./g, '\\.')})([\\w.-]+)`);
+                        // If external URL then send message to open the page outside app
+                        if (isExternalUrl(e.data.redirect_url)) {
+                            let msg_parent = {
+                                'if_action': 'open_url_outside_app',
+                                'if_data': e.data.redirect_url
+                            }
+                            parent.postMessage(msg_parent, "*");
+                            return;
+                        }
+                    }
                     window.location.href = e.data.redirect_url;
                 }
                 if (e.data.if_action == 'set_iframe_height') {
@@ -247,6 +261,13 @@
                         if (targetElement) {
                             adjustIframeHeight()
                             let mobile_loader = document.getElementById("ajax_loading_base_mobile");
+                            if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
+                                // Control here implies homepage is opened in iOS app
+                                let msg_parent = {
+                                    'if_action': 'homepage_loaded'
+                                }
+                                parent.postMessage(msg_parent, "*");
+                            }
                             mobile_loader.style.display = 'none';
                             clearInterval(checkContentInterval);
                         }

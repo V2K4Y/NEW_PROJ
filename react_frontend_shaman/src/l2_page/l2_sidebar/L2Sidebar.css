@@ -154,3 +154,13 @@
     margin-right: 9px;
     background-color: rgb(167, 18, 18);
 }
+
+.class_schedule_indicator {
+    width: 6px !important;
+    height: 6px;
+    border-radius: 50%;
+    background: #f10f0f;
+    position: absolute;
+    top: 1px;
+    left: 48px;
+}

@@ -106,9 +106,13 @@
                 observer.observe();
                 angular.element('.mbH_testSeies_head').show(50);
                 angular.element('.Nw_mbHomeContent').show(100);
-                let q_args = new URLSearchParams(window.location.search);
-                // This condition is added here since slideDown explicitly shows the footer section even if we had hidden it for the case of app homepage
-                if (!q_args.get('app_homepage')) {
+                if (url_all_params.get('app_homepage')) {
+                    // Hide footer and nav menu icon when 'Homepage' is opened in apps
+                    $("footer").hide();
+                    $(".tsN_openTab").hide();
+                    // Add target as blank for 'Edugorilla Publication' anchor tag else security error occurred due to domain change
+                    $(".eg_publication").attr('target', '_blank');
+                } else {
                     angular.element('footer').slideDown(200);
                 }
                 if ($scope.ft_active_creator_mode) {
@@ -279,11 +283,16 @@
         };
 
         //Moengage event to open when clicked on banner
-        $scope.clickBannerMoengageEvent = function (offer, event) {
+        $scope.clickBannerMoengageEvent = function (offer, event, branding_offer_or_package_based_offer) {
             event.preventDefault();
             let url = $(event.currentTarget)[0].href;
             if (url === '') {
                 return false;
+            }
+            if (branding_offer_or_package_based_offer === 1 && url_all_params.get('app_homepage') && getCookie('pextn') === '1') {
+                // Send message to React to open page outside app if clicked on branding offer
+                openURLOutsideApp(url);
+                return;
             }
             if ($scope.is_priveledged_client) {
                 let parsed_offer_data = JSON.parse(offer[0]);
@@ -356,6 +365,18 @@
         $scope.showTestseriesCard = function () {
             let clients_portal = ["visankhya.com", "testseries.multitutor.in", "theperfectlearning.com", , "mocktests.thecatalystz.com"];
             return clients_portal.includes(window.location.host) ? false : true
+        }
+
+        $scope.handleClickForAppOrWeb = function(url, is_know_more_option = true) {
+            if (url_all_params.get('app_homepage') && getCookie('pextn') === '1') {
+                // Send message to React to open page outside app
+                openURLOutsideApp(url);
+            } else  {
+                // As this function is currently gettign called from two places, i.e, when clicked on 'Know More' option and when clciked on 'EduGorilla Publication'. So to differentiate between two when it is not opened in app, we checked the value of 'is_know_more_option'
+                if (is_know_more_option) {
+                    ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');
+                }
+            }
         }
 
         //############################################################################
@@ -582,6 +603,10 @@
 
         // Set '_top' in a tag when the site is accessed from iframe
         function modifyAtagForIframe() {
+            // Return if opened in iOS app
+            if (getCookie('pextn') === '1' && url_all_params.get('app_homepage')) {
+                return;
+            }
             function inIframe() {
                 try {
                     return window.self !== window.top;
@@ -600,6 +625,15 @@
         function getCookie(key) {
             let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+
+        function openURLOutsideApp(url) {
+            // Send message to React to open the url outside of app
+            let msg_parent = {
+                'if_action': 'open_url_outside_app',
+                'if_data': url
+            }
+            parent.postMessage(msg_parent, "*");
         }
 
         CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function() {

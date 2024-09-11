@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { BASE_URL, getParamValueOrPathNameFromMwebURL, isIosMwebOpened, overflow_multiline_text_style, removeAllQueryParameterFromURL } from '../../../Constant';
+import { BASE_URL, getParamValueOrPathNameFromMwebURL, overflow_multiline_text_style, removeAllQueryParameterFromURL } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './LiveClassCoursesCards.module.css';
 import LiveClassCourseDetails from '../live_class_course_details/LiveClassCourseDetails';
@@ -15,16 +15,13 @@ export default class LiveClassCoursesCards extends Component {
     }
 
     componentDidMount() {
-        // If opened in mWeb, then only we will check the url parameters and execute further
-        if (isIosMwebOpened()) {
-            // This code is written to check whether we need to open the list screen or not. This case implies that user navigates here from homepage.
-            const course_id = getParamValueOrPathNameFromMwebURL('lcco_id');
-            if (course_id !== null) {
-                if (`${this.props.data[0]}` === course_id) {
-                    this.setState({ live_class_course_data: this.props.data });
-                    // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
-                    removeAllQueryParameterFromURL();
-                }
+        // This code is written to check whether we need to open the list screen or not. This case implies that user navigates here from homepage.
+        const course_id = getParamValueOrPathNameFromMwebURL('lcco_id');
+        if (course_id !== null) {
+            if (`${this.props.data[0]}` === course_id) {
+                this.setState({ live_class_course_data: this.props.data });
+                // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
+                removeAllQueryParameterFromURL();
             }
         }
     }

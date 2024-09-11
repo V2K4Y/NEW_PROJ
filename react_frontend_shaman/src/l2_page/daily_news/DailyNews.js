@@ -5,6 +5,7 @@ import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
 import DailyNewsSingleItem from './DailyNewsSingleItem'
+import { isIosMwebOpened } from '../../Constant';
 
 export class DailyNews extends Component {
     constructor(props) {
@@ -23,7 +24,7 @@ export class DailyNews extends Component {
         this.setState({ show: !this.state.show }, () => {
             // This case occurs on mWeb when a user navigates directly to the Daily News section from the home page and then attempts to return to the previous page.
             if (!this.state.show && this.props.mweb_page === 'daily_news') {
-                window.history.back();
+                isIosMwebOpened() ? window.history.back() : window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
             }
         });
     }

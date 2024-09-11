@@ -616,7 +616,12 @@ export default class L2Sidebar extends Component {
 
     render() {
         return (
-            <div className="row">
+            <div className="row position-relative">
+                {/* Show red dot indicator over emnu icon if any class is schedule */}
+                {this.props.app_features_data.active_classroom_assistant && this.props.user_data.email !== null && this.props.classroom_assistance_schedule_test_count
+                    ? <div className="class_schedule_indicator p-0"></div>
+                    : null
+                }
                 <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12" customCrossIcon={false} isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
                     <div className="sidebar_pannel_container sidebar_top_container ">
                         <div className="ratio-1x1 ratio" style={{width: "25%"}}>
@@ -664,7 +669,7 @@ export default class L2Sidebar extends Component {
                                     <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                                     <div className="sidebar_text"> Attempted Tests And Quizzes </div>
                                 </div>
-                                {isIosMwebOpened() && this.props.app_features_data.active_classroom_assistant && this.props.user_data.email !== null && this.props.classroom_assistance_schedule_test_count
+                                {this.props.app_features_data.active_classroom_assistant && this.props.user_data.email !== null && this.props.classroom_assistance_schedule_test_count
                                     ? <div className="sidebar_pannel_container" style={{ justifyContent: 'space-between' }} onClick={() => this.generateSidebarUrlAndOpenModal("Scheduled Tests")}>
                                         <div className='d-flex w-100'>
                                             <div className="sidebar_icons"><AiOutlineSchedule></AiOutlineSchedule></div>
