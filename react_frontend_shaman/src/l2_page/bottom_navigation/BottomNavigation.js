@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
-import { importAllImages, isIosMwebOpened } from '../../Constant';
+import { importAllImages } from '../../Constant';
 
 const images = importAllImages(require.context('../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -48,10 +48,10 @@ export class BottomNavigation extends Component {
                     <div className={styles.bottom_nav} fixed="bottom">
                         <div className="row">
                             {this.props.app_features_data.tests_available
-                                ? <div className="col text-center" ref={this.navigation_tabs[0]} style={{ padding: '0 0.5em' }}>
+                                ? <div className="col text-center" ref={this.navigation_tabs[0]} style={{ padding: '0 1em' }}>
                                     <div onClick={() => this.props.tabSwitchL2Page(0)}>
-                                        <img className={styles.icons} src={this.state.active_tab === 0 ? images[isIosMwebOpened() ? 'dashboard_active.svg' : 'home_active.svg'] : images[isIosMwebOpened() ? 'dashboard.svg' : 'home.svg']} alt="home" />
-                                        <div className={styles.icons_name}>{isIosMwebOpened() ? 'Dashboard' : 'Home'}</div>
+                                        <img className={styles.icons} src={this.state.active_tab === 0 ? images['dashboard_active.svg'] : images['dashboard.svg']} alt="home" />
+                                        <div className={styles.icons_name}>Dashboard</div>
                                     </div>
                                 </div>
                                 : null

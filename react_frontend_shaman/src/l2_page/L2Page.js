@@ -9,7 +9,7 @@ import Quizzes from './latest_quizzes/Quizzes';
 import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
-import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
+import OpenHomepageModal from './OpenHomepageModal';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
@@ -99,7 +99,6 @@ export default class L2Page extends Component {
         ];
         // Refs of the other imported components whose internal functions we need to call in this component
         this.ref_bottom_navigation = createRef();
-        this.ref_add_more_exam_page1 = createRef();
         this.ref_cart_page = createRef();
         this.ref_video_courses_screen = createRef();
         this.ref_live_class_courses_screen = createRef();
@@ -161,7 +160,7 @@ export default class L2Page extends Component {
                     // This function is called by the 'getAppFeatureStatus' function along with other functions
                     // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
                     // As only one query parameter will be present at a time, we ensure that the specific parameter exists before removing it.
-                    if (isIosMwebOpened() && getParamValueOrPathNameFromMwebURL('vdco_id')) {
+                    if (getParamValueOrPathNameFromMwebURL('vdco_id')) {
                         // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                         removeAllQueryParameterFromURL();
                     }
@@ -212,7 +211,7 @@ export default class L2Page extends Component {
                     // This function is called by the 'getAppFeatureStatus' function along with other functions
                     // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
                     // As only one query parameter will be present at a time, we ensure that the specific parameter exists before removing it.
-                    if (isIosMwebOpened() && getParamValueOrPathNameFromMwebURL('ebco_id')) {
+                    if (getParamValueOrPathNameFromMwebURL('ebco_id')) {
                         // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                         removeAllQueryParameterFromURL();
                     }
@@ -281,7 +280,7 @@ export default class L2Page extends Component {
             }
         } else if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
-            if (isIosMwebOpened() && getParamValueOrPathNameFromMwebURL('test_id')) {
+            if (getParamValueOrPathNameFromMwebURL('test_id')) {
                 // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                 removeAllQueryParameterFromURL();
             }
@@ -429,6 +428,20 @@ export default class L2Page extends Component {
         });
     }
 
+    resetStates(reset_l2_page_modal_state = false) {
+        this.setState({ 
+            show_modal_l2_page: reset_l2_page_modal_state ? false : this.state.show_modal_l2_page,
+            iframe_url_test_tab: null, 
+            video_course_api_response: null, 
+            elibrary_courses_data: [], 
+            article_exam_page_data: [], 
+            article_url: null, 
+            video_courses_data: null, 
+            live_class_course_cards_data: null,
+            app_features_data: {}
+        });
+    }
+
     verifyLoginAndOpenNext(called_due_to_autologout = false) {
         /*
             Objective of this function:
@@ -481,8 +494,25 @@ export default class L2Page extends Component {
                             });
                         }
                     }
-                    // If opened in mWeb, then check the url and open the page accordingly
-                    if (isIosMwebOpened()) {
+
+                    window.redirectToPassedURLOrOpenL2AsPerCOICookie = (url = null, ignore_everything_and_open_homepage = false) => {
+                        if (ignore_everything_and_open_homepage) {
+                            /* 
+                                1. Set mweb page state to 'homepage'
+                                2. Reset all other states along with l2 page modal state as well so that no further flow will get affect due to previously set data
+                            */ 
+                            this.setState({ mweb_page: 'homepage' });
+                            this.resetStates(true);
+                            return;
+                        }
+
+                        if (url !== null) {
+                            // If url is not null, then we will overwrite the url with the received one, so that we can extract required parameter directly from URL
+                            const redirect_url = new URL(url);
+                            const new_ios_app_url = redirect_url.pathname + redirect_url.search;
+                            window.history.replaceState({}, '', new_ios_app_url);
+                        }
+                        // Check the url and open the page accordingly
                         const mweb_url = getParamValueOrPathNameFromMwebURL();
                         // If route is of daily_news or current_affairs, then we will open that modal directly and return control from there as we don't have L2 data in this case
                         if (mweb_url === '/current_affairs') {
@@ -495,9 +525,19 @@ export default class L2Page extends Component {
                             this.setState({ mweb_page: 'daily_news' });
                             removeAllQueryParameterFromURL();
                             return;
-                        }  else if (mweb_url === '/my_profile') {
+                        } else if (mweb_url === '/my_profile') {
                             // If route is of my_profile, then we will open 'My Account' modal directly and return control from there as we don't have L2 data in this case
                             this.setState({ mweb_page: 'my_profile' });
+                            return;
+                        } else if (mweb_url.match(/^\/cart\/exam_package\/\d+$/) && getParamValueOrPathNameFromMwebURL('source') === 'homepage_banner') {
+                            // Matched url pattern like - "/cart/exam_package/374" and checked query parameter 'source' is of value 'homepage_banner' and then open the cart page
+                            this.setState({
+                                mweb_page: 'cart_page',
+                                iframe_url_cart_page: `${mweb_url}?source=homepage_banner`
+                            }, () => {
+                                this.ref_cart_page.current.cartPageToggleModal();
+                            });
+                            removeAllQueryParameterFromURL();
                             return;
                         } else if (mweb_url.match(/\/tests\/(\d+)\/[\S]+/)) {
                             // Matched url pattern like this - "/tests/71/rrb-ntpc"
@@ -505,22 +545,24 @@ export default class L2Page extends Component {
                             // Set the coi cookie with empty L2 name as at this point of time we don't have l2 name
                             setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([mweb_url.match(/\/tests\/(\d+)\/[\S]+/)[1], ''])));
                         }
-                    }
-                    if (!called_due_to_autologout) {
-                        // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
-                        let eg_coi_selection_data = this.getCOISavedInCookie();
-                        if (eg_coi_selection_data !== null) {
-                            // Update state
-                            this.setState({ is_eg_coi_set: true });
-                            // Show the modal
-                            this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
-                        } else {
-                            // Send user to COI page
-                            this.setState({ is_eg_coi_set: false }, () => {
-                                this.ref_add_more_exam_page1.current.toggleModal();
-                            });
+
+                        // Idea is that if cookie is not set, then we cannot open L2 page, hence we open Homepage as alternative. Not to be confused by the function name.
+                        if (!called_due_to_autologout) {
+                            // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
+                            let eg_coi_selection_data = this.getCOISavedInCookie();
+                            if (eg_coi_selection_data !== null) {
+                                // Update state
+                                this.setState({ is_eg_coi_set: true });
+                                // Show the modal
+                                this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
+                            } else {
+                                // Setting this false will automatically send user to Homepage
+                                this.setState({ is_eg_coi_set: false });
+                            }
                         }
                     }
+
+                    window.redirectToPassedURLOrOpenL2AsPerCOICookie();
                 }
                 // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
                 let msg_wv = {
@@ -829,7 +871,7 @@ export default class L2Page extends Component {
                 setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
                     // State reset
-                    this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [], article_exam_page_data: [], article_url: null, video_courses_data: null })
+                    this.resetStates();
 
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.getAppFeatureStatus(this.state.l2_id, () => {
@@ -837,37 +879,35 @@ export default class L2Page extends Component {
                         if (this.state.app_features_data.active_classroom_assistant) {
                             this.getClassroomAssitanceScheduledTestsCount();
                         }
-                        if (isIosMwebOpened()) {
-                            // Update the browser url with selected l2 id and name
-                            const formatL2Name = (l2_name) => {
-                                // Here we are formatting the L2 name to show in URL 
-                                // Convert the input to lowercase
-                                let formatted_l2_name = l2_name.toLowerCase();
-                                // Replace special characters with hyphens
-                                formatted_l2_name = formatted_l2_name.replace(/[^a-z0-9]+/g, '-');
-                                // Trim hyphens from the beginning and end
-                                formatted_l2_name = formatted_l2_name.replace(/^-+|-+$/g, '');
-                                return formatted_l2_name;
-                            }
-                            const current_url = new URL(window.location.href);
-                            // Update the browser URL
-                            window.history.replaceState(null, '', `${current_url.origin}/tests/${l2_id}/${formatL2Name(this.state.l2_name)}${current_url.search}`);
-
-                            // Open the page based on the query parameter present in mweb url
-                            const idx_map = { 'test_id': 1, 'ebco_id': 2, 'vdco_id': 3, 'lcco_id': 4 };
-                            for (const param of Object.keys(idx_map)) {
-                                // Open the corresponding tab and return if any parameter from 'idx_map' dictionary is present in mweb url else execute the general flow
-                                if (getParamValueOrPathNameFromMwebURL(param)) {
-                                    this.tabSwitch(idx_map[param]);
-                                    return;
-                                }
-                            }
-                            /* 
-                                1. The URLs for trending exams and the test sections in "Explore All Exams" are of similar nature. For trending exams, we need to open the L2 page of the exam, while for test sections, we need to open the test screen of that L2, that is handled above
-                                2. If control reaches here then it means mweb_url does not contain any query parameter from 'idx_map' dictionary and it is the case of trending exams and hence query parameter is removed here as it is no longer needed
-                            */
-                            removeAllQueryParameterFromURL();
+                        // Update the browser url with selected l2 id and name
+                        const formatL2Name = (l2_name) => {
+                            // Here we are formatting the L2 name to show in URL 
+                            // Convert the input to lowercase
+                            let formatted_l2_name = l2_name.toLowerCase();
+                            // Replace special characters with hyphens
+                            formatted_l2_name = formatted_l2_name.replace(/[^a-z0-9]+/g, '-');
+                            // Trim hyphens from the beginning and end
+                            formatted_l2_name = formatted_l2_name.replace(/^-+|-+$/g, '');
+                            return formatted_l2_name;
                         }
+                        const current_url = new URL(window.location.href);
+                        // Update the browser URL
+                        window.history.replaceState(null, '', `${current_url.origin}/tests/${l2_id}/${formatL2Name(this.state.l2_name)}${current_url.search}`);
+
+                        // Open the page based on the query parameter present in mweb url
+                        const idx_map = { 'test_id': 1, 'ebco_id': 2, 'vdco_id': 3, 'lcco_id': 4 };
+                        for (const param of Object.keys(idx_map)) {
+                            // Open the corresponding tab and return if any parameter from 'idx_map' dictionary is present in mweb url else execute the general flow
+                            if (getParamValueOrPathNameFromMwebURL(param)) {
+                                this.tabSwitch(idx_map[param]);
+                                return;
+                            }
+                        }
+                        /* 
+                            1. The URLs for trending exams and the test sections in "Explore All Exams" are of similar nature. For trending exams, we need to open the L2 page of the exam, while for test sections, we need to open the test screen of that L2, that is handled above
+                            2. If control reaches here then it means mweb_url does not contain any query parameter from 'idx_map' dictionary and it is the case of trending exams and hence query parameter is removed here as it is no longer needed
+                        */
+                        removeAllQueryParameterFromURL();
                         if (this.state.app_features_data.tests_available) {
                             // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
                             this.tabSwitch(0);
@@ -990,10 +1030,15 @@ export default class L2Page extends Component {
                     ? ({
                         'current_affairs' : <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => this.concatNewCurrentAffairPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
                         'daily_news'      : <DailyNews dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => this.concatDailyNewsPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
-                        'my_profile'      : <L2Sidebar user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} />
+                        'my_profile'      : <L2Sidebar user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} />,
+                        'homepage'        : <OpenHomepageModal resetMwebPageState={() => this.setState({ mweb_page: null })} />,
+                        'cart_page'       : <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) }} mweb_page={this.state.mweb_page} />
                     }[this.state.mweb_page])
                     : !this.state.is_eg_coi_set
-                        ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} user_data={this.state.user_data} />
+                        // The login modal check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
+                        ? !this.state.show_modal_login
+                            ? <OpenHomepageModal />
+                            : null
                         : <div>
                             <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                                 {this.state.show_loader_l2_page_modal ? <Loader /> : null}

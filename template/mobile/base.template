@@ -100,6 +100,15 @@
                     // Enable scrolling when loader is hidden
                     $('body').css('overflow-y', 'auto');
                 });
+                if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
+                    // Control here implies that homepage opened in iOS app
+                    // As 'removeBaseLoader' function is getting called from multiple places so we are aslo checking the query argument to amke sure that it only send the event when homepage is opened in iOS app
+                    // This function is used by theme 1 homepage to remove loader, hence sending message from here
+                    let msg_parent = {
+                        'if_action': 'homepage_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
             }
         </script>
         <!-- Mo Engage End -->

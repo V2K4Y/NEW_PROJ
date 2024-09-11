@@ -3,7 +3,7 @@ import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
-import { egAPICall, randString, BASE_URL, getIframeEventHandler, isAppUpdatedToLatestVersion } from '../../Constant';
+import { egAPICall, randString, BASE_URL, getIframeEventHandler, isAppUpdatedToLatestVersion, isIosMwebOpened } from '../../Constant';
 
 export class CartPage extends Component {
     constructor(props) {
@@ -223,6 +223,11 @@ export class CartPage extends Component {
                         this.cartPageToggleModal();
                     }
                 });
+            } else {
+                // This case occurs on app when user navigates directly to cart page from homepage banner and then attempts to return to the previous page
+                if (!isIosMwebOpened() && this.props.mweb_page === 'cart_page') {
+                    window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
+                }
             }
         });
     }
