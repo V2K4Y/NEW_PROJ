@@ -19,13 +19,17 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date):
+
+async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date, choose_qr_payments=False):
     # Convert dates to timestamps
     start_timestamp = int(datetime.strptime(start_date, '%Y-%m-%d').timestamp())
     end_timestamp = int(datetime.strptime(end_date, '%Y-%m-%d').timestamp())
 
     # Razorpay API endpoint for fetching payments
-    url = 'https://api.razorpay.com/v1/orders'
+    if choose_qr_payments:
+        url = 'https://api.razorpay.com/v1/payments/qr_codes'
+    else:
+        url = 'https://api.razorpay.com/v1/orders'
 
     # Parameters for the date range
     params = {
@@ -42,8 +46,12 @@ async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date):
                 payments = await response.json()
                 if payments['items']:
                     for item in payments['items']:
-                        if item['status'] == 'paid':
-                            razorpay_paid_order_ids_details[item['id']] = item
+                        if choose_qr_payments:
+                            if item['close_reason'] == 'paid':
+                                razorpay_paid_order_ids_details[item['id']] = item
+                        else:
+                            if item['status'] == 'paid':
+                                razorpay_paid_order_ids_details[item['id']] = item
 
                     # Check if there are more payments to fetch
                     if len(payments['items']) < params['count']:
@@ -54,6 +62,7 @@ async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date):
                     break  # No payments found, exit loop
 
     return razorpay_paid_order_ids_details
+
 
 async def main(do_for_psa = False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -83,6 +92,10 @@ async def main(do_for_psa = False):
     paid_ids_in_temp_session = []
     async with pool.acquire() as connection:
         if do_for_psa:
+            # Razorpay doesn't create order IDs for QR based payments. Hence we need to get those as well by doing API call.
+            razorpay_qr_order_ids_details = await getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date, True)
+            razorpay_paid_order_ids_details.update(razorpay_qr_order_ids_details)
+
             pending_txn_id_order_id_mappping = {
                 value['notes']['txn_id']: value['id']
                 for value in razorpay_paid_order_ids_details.values()
@@ -103,24 +116,51 @@ async def main(do_for_psa = False):
     print('>> Pending payments:', len(paid_ids_in_temp_session))
     for gateway_txnid in paid_ids_in_temp_session:
         print('  | Approving temp transaction:', gateway_txnid)
-        data = {
-            'payload': {
-                'payment': {
-                    'entity': {
-                        'order_id': gateway_txnid,
-                        'status': razorpay_paid_order_ids_details[gateway_txnid]['status'],
-                        'amount': razorpay_paid_order_ids_details[gateway_txnid]['amount_paid'],
-                        'notes': razorpay_paid_order_ids_details[gateway_txnid]['notes']
-                    }
-                }
-            },
-            'event': 'captured'
-        }
         if do_for_psa:
-            # To prevent additonal API call to Razorpay we are assuming that the payment was made by "payment_link" method
-            data['event'] = 'payment_link.paid'
-            data['payload']['payment_link'] = data['payload'].pop('payment')
-            data['payload']['payment_link']['entity']['id'] = data['payload']['payment_link']['entity'].pop('order_id')
+            if razorpay_paid_order_ids_details[gateway_txnid].get('type') == 'upi_qr':
+                # In this case as we are sure that payment was made by QR, we create payload as per "qr_code" method only.
+                data = {
+                    'event': 'qr_code.credited',
+                    'payload': {
+                        'qr_code': {
+                            'entity': {
+                                'id': gateway_txnid,
+                                'payments_amount_received': razorpay_paid_order_ids_details[gateway_txnid]['payments_amount_received'],
+                                'notes': razorpay_paid_order_ids_details[gateway_txnid]['notes']
+                            }
+                        }
+                    },
+                }
+            else:
+                # To prevent additonal API call to Razorpay we are assuming that all non-QR based payment was made by "payment_link" method only.
+                data = {
+                    'event': 'payment_link.paid',
+                    'payload': {
+                        'payment_link': {
+                            'entity': {
+                                'id': gateway_txnid,
+                                'status': razorpay_paid_order_ids_details[gateway_txnid]['status'],
+                                'amount': razorpay_paid_order_ids_details[gateway_txnid]['amount_paid'],
+                                'notes': razorpay_paid_order_ids_details[gateway_txnid]['notes']
+                            }
+                        }
+                    },
+                }
+        else:
+            # These are non-psa events which we know are only for "captured" events only
+            data = {
+                'event': 'captured',
+                'payload': {
+                    'payment': {
+                        'entity': {
+                            'order_id': gateway_txnid,
+                            'status': razorpay_paid_order_ids_details[gateway_txnid]['status'],
+                            'amount': razorpay_paid_order_ids_details[gateway_txnid]['amount_paid'],
+                            'notes': razorpay_paid_order_ids_details[gateway_txnid]['notes']
+                        }
+                    }
+                },
+            }
 
         razorpay_hash = lambda msg: hmac.new(bytes(WEB_HOOK_SECRET, 'utf-8'), msg, sha256)
         sha = await IOLoop.current().run_in_executor(None, razorpay_hash, escape.json_encode(data).encode('utf-8'))
