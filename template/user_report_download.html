@@ -84,6 +84,12 @@
         getAllTestIDBetweenDate();
     }
 
+    // This function is for making safe data for csv.
+    function dataForCSV(data) {
+        data = data.toString().replaceAll(/"/g,'""');
+        return `"${data}"`;
+    }
+
     function downloadTestsReport() {
         let form_handle = $('#user_report_download') 
         if (!form_handle[0].checkValidity()) {
@@ -122,7 +128,7 @@
                     });
                     count += 1;
                     marks_scored = values[3] + " / " + total_marks;
-                    csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
+                    csvData += `"${values[0]}","${values[1]}", ${values[2]}, "${section_data} ${marks_scored}","${values[4]}", ${count},${dataForCSV(`=HYPERLINK("${link.href}", "${link.href}")`)}\n`;
                 } else {
                     /*Creating a structured DS to filter the students attempted the multiple exams
                     Sample DS:
