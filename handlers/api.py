@@ -7920,9 +7920,9 @@ class PaymentWebhook(BaseHandler):
                         amount_received_in_inr = int(data['payload']['payment']['entity']['base_amount'])/100
 
                 if not status:
-                    return
+                    return self.write_api_response("", code=204)
             else:
-                return
+                return self.write_api_response("", code=204)
 
         elif gateway_type == 'paytm':
             # Webhook Docs:- https://developer.paytm.com/docs/payment-success-webhook/
@@ -8031,7 +8031,7 @@ class PaymentWebhook(BaseHandler):
             if paid_via_payment_link_or_smart_collect:
                 q = "SELECT COUNT(1) FROM eg_client_post_sales_transactions WHERE txn_id = $1;"
                 if await connection.fetchval(q, txnid) ==  0:
-                    return
+                    return self.write_api_response("", code=204)
                 target_user = "post_sales_client"
                 origin_wl_id = self.settings['whitelabel_priviledge_client_id']
             else:
@@ -8043,7 +8043,7 @@ class PaymentWebhook(BaseHandler):
                     origin_wl_id = await connection.fetchval(q, gateway_txnid)
                     target_user = "admin"
                     if origin_wl_id is None:
-                        return
+                        return self.write_api_response("", code=204)
 
         # Create a self replica to be used by "genPaySuccessAttrs()" to create proper variables.
         # "genPaySuccessAttrs()" was created to prevent filter out the required variables from a real "self" (instance of BaseHandler).
@@ -8154,7 +8154,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     gateway_type, transaction_id = result['gateway_type'], result['id']
                 else:
                     # Return control as "gateway_txnid" is invalid
-                    return handler_api_response("", False, "Invalid transaction")
+                    return handler_api_response("", msg="Invalid transaction", code=204)
 
             # Delete the temp reference saved in webhook table
             if called_by_webhook:
@@ -8559,6 +8559,7 @@ async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
+    return self.write_api_response(1)
 
 
 async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, amount):
@@ -8590,7 +8591,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
                 '''
             db_result_txn_details = await connection.fetchrow(q, payment_mode, gateway_id, txnid, str(amount))
         if not db_result_txn_details:
-            return
+            return self.write_api_response("", code=204)
         q = "SELECT user_name, user_email FROM eg_global_users WHERE ID = $1;"
         db_result_bda_details = await connection.fetchrow(q, db_result_txn_details['global_user_raised_by'])
 
@@ -8610,7 +8611,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
             '''
         db_result_razorpay_credentials = await connection.fetch(q)
         if not db_result_razorpay_credentials:
-            return
+            return self.write_api_response("", code=204)
         razor_pay_credentials_psa = {row['meta_key']: row['meta_value'] for row in db_result_razorpay_credentials}
 
     client_name = db_result_txn_details['name']
@@ -8748,15 +8749,16 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         # Add all the products being sold in the deal
         product_description += '%s %s |' % (prod_name, 'X %s' % prod_details['units'] if 'units' in prod_details else '')
 
-    while True:
+    # Leadsquared currently has 1 req/sec rate limit and therefore chances are high for failure. That is why we are doing via "while" loop.
+    # Set the headers and params common for both the requests
+    headers = {'Content-Type': 'application/json'}
+    params = {
+        'accessKey': leadsqured_keys['leadsquared_access_key'],
+        'secretKey': leadsqured_keys['leadsquared_secret_key']
+    }
+    prospect_id = None
+    while prospect_id is None:
         async with aiohttp.ClientSession() as session:
-            # Set the headers and params common for both the requests
-            headers = {'Content-Type': 'application/json'}
-            params = {
-                'accessKey': leadsqured_keys['leadsquared_access_key'],
-                'secretKey': leadsqured_keys['leadsquared_secret_key']
-            }
-
             # Get ProspectID for the current customer
             url = 'https://api-in21.leadsquared.com/v2/LeadManagement.svc/Leads.Get'
             data = {
@@ -8772,30 +8774,36 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
             resp = await session.post(url, headers=headers, params=params, json=data)
             if resp.status != 200:
                 await asyncio.sleep(2)
-                continue
-            resp_json = await resp.json()
-            prospect_id = resp_json[0]['ProspectID']
+            else:
+                resp_json = await resp.json()
+                prospect_id = resp_json[0]['ProspectID']
 
-            while True:
-                # Create the sales activity
-                url = 'https://api-in21.leadsquared.com/v2/SalesActivity.svc/Create'
-                data = {
-                    'ProspectId': prospect_id,
-                    'Status': 'Won',
-                    'ProductSku': '13',
-                    'Revenue': float(txn_cur_bda_sales_amount),
-                    'SalesOwnerEmail': bda_email_id,
-                    'mx_Custom_13': product_description,
-                    'mx_Custom_9': float(deal_gst_exclusive_amount),
-                    'mx_Custom_10': float(deal_gst_exclusive_due_payment),
-                    'SalesDate': payment_received_datetime,
-                    'mx_Custom_12': txnid
-                }
-                resp = await session.post(url, headers=headers, params=params, json=data)
-                if resp.status != 200:
-                    await asyncio.sleep(2)
-                    continue
-                return
+    # Leadsquared currently has 1 req/sec rate limit and therefore chances are high for failure. That is why we are doing via "while" loop.
+    sales_activity_marked = False
+    while not sales_activity_marked:
+        async with aiohttp.ClientSession() as session:
+            # Create the sales activity
+            url = 'https://api-in21.leadsquared.com/v2/SalesActivity.svc/Create'
+            data = {
+                'ProspectId': prospect_id,
+                'Status': 'Won',
+                'ProductSku': '13',
+                'Revenue': float(txn_cur_bda_sales_amount),
+                'SalesOwnerEmail': bda_email_id,
+                'mx_Custom_13': product_description,
+                'mx_Custom_9': float(deal_gst_exclusive_amount),
+                'mx_Custom_10': float(deal_gst_exclusive_due_payment),
+                'SalesDate': payment_received_datetime,
+                'mx_Custom_12': txnid
+            }
+            resp = await session.post(url, headers=headers, params=params, json=data)
+            if resp.status != 200:
+                await asyncio.sleep(2)
+            else:
+                sales_activity_marked = True
+
+    return self.write_api_response(1)
+
 
 # Ajax Exam Name Search
 class ExamNameAjaxSearch(BaseHandler):
