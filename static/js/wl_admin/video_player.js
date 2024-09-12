@@ -47,8 +47,8 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             html_div.style = ''
             if (showBackdropOnEgVideoPlayer()) {
                 logo_html = `
-                    <div class="col-4 col-md-3 col-lg-2" style="text-align: start; margin-right: auto;">
-                        <img src="${api_response_data.logo_url}" id="video_player_logo_img" class="img-fluid col-6 min-vh-10" alt="logo_img"/>
+                    <div class="col-4 col-md-3 col-lg-2" style="text-align: start; margin-right: auto; max-height:7vh;">
+                        <img src="${api_response_data.logo_url}" id="video_player_logo_img" class="img-fluid col-6 min-vh-10" alt="logo_img" style="height:100%; object-fit:contain;"/>
                     </div>;`
             }
             // Android team gave back arrow support only in video courses, and not in live classes. Until they fix it at their end, we are rolling out a solution ourselves so that its immediately available to all students.
@@ -157,8 +157,8 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
                 let html = `
                     <div class="container mw-100 pt-3" style="z-index:10; position: absolute;">
                         <div class="row">
-                            <div class="col-4 col-md-3 col-lg-2" style="text-align: start; margin-right: auto;">
-                                <img src="${video_player_logo_img}" id="video_player_logo_img" class="img-fluid" alt="logo_img"/>
+                            <div class="col-4 col-md-3 col-lg-2" style="text-align: start; margin-right: auto; max-height: 7vh;">
+                                <img src="${video_player_logo_img}" id="video_player_logo_img" class="img-fluid" alt="logo_img" style="height: 100%; object-fit: contain;"/>
                             </div>
                         </div>
                     </div>`;
