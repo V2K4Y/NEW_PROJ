@@ -12116,10 +12116,20 @@ class LiveClasses(BaseHandler):
                 }
             url = "https://api.zoom.us/v2/users/me/meetings"
             async with aiohttp.ClientSession() as session:
-                resp = await session.post(url, headers=req_headers, json=req_body)
+                # Check for live meetings
+                live_meetings_url = url + '?type=live'
+                resp = await session.get(live_meetings_url , headers=req_headers)
                 resp_json = await resp.json()
-                # As per the Zoom documentation, we get 201 code on success. Documentation : https://developers.zoom.us/docs/api/rest/reference/zoom-api/methods/#operation/meetingCreate
-                if resp.status != 201:
+                # Reassigning account in case of API error or other classes in progress
+                reassign_account = True if resp.status != 200 or resp_json['total_records'] != 0 else False
+                if not reassign_account:
+                    # Create meeting
+                    resp = await session.post(url, headers=req_headers, json=req_body)
+                    resp_json = await resp.json()
+                    # As per the Zoom documentation, we get 201 code on success. Documentation : https://developers.zoom.us/docs/api/rest/reference/zoom-api/methods/#operation/meetingCreate
+                    reassign_account = resp.status != 201
+                if reassign_account:
+                    # Construct Email body to notify
                     email_body = '''
                         <p>An error was encountered while starting a live class.</p>
                         <br><b>Error Details</b>
