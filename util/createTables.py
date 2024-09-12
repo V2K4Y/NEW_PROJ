@@ -5830,6 +5830,22 @@ async def addMainTables(pool):
                     "user_phone": "1234971993",
                     "access_level": 9,
                     "allow_to_activate_all_tests": True
+                },
+                {
+                    "user_name": "Brain Hub Media",
+                    "user_email": "928nFW@brainhubmedia.com",
+                    "user_pass": "HJoXcfeqFm",
+                    "user_phone": "0038141994",
+                    "access_level": 9,
+                    "allow_to_activate_all_tests": True
+                },
+                {
+                    "user_name": "Art of Study",
+                    "user_email": "E73YK8@artofstudy.com",
+                    "user_pass": "9S0SnNMeKd",
+                    "user_phone": "0035101684",
+                    "access_level": 9,
+                    "allow_to_activate_all_tests": True
                 }
             ]
             q = '''
