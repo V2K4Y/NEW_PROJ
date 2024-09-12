@@ -23,7 +23,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def getPaidOrderIds(API_KEY, API_SECRET, start_date, end_date, choose_qr_payments=False):
     # Convert dates to timestamps
     start_timestamp = int(datetime.strptime(start_date, '%Y-%m-%d').timestamp())
-    end_timestamp = int(datetime.strptime(end_date, '%Y-%m-%d').timestamp())
+    end_timestamp = int(datetime.strptime(end_date, '%Y-%m-%d').replace(hour=23, minute=59, second=59).timestamp())
 
     # Razorpay API endpoint for fetching payments
     if choose_qr_payments:
