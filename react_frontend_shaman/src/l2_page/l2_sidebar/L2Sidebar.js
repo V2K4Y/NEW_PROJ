@@ -17,6 +17,7 @@ import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { AiOutlineSchedule } from "react-icons/ai";
+import { TbDeviceDesktopAnalytics } from "react-icons/tb";
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -399,6 +400,8 @@ export default class L2Sidebar extends Component {
                 url += '/exam_calendar?pextn=true'
             } else if (heading_name === "Scheduled Tests") {
                 url += '/my_profile?bottom_tab_class_identifier=TSfbLink_upExam&open_activity_argument=Upcoming_exam&bottom_nav_ng_click_handler=getSchedule&old_mweb_page=1'
+            } else if (heading_name === "Live Class") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_live_class&open_activity_argument=live_class_card&old_mweb_page=1`;
             }
             // Update the state "iframe_url_sidebar"
             this.setState({
@@ -687,6 +690,13 @@ export default class L2Sidebar extends Component {
                                     <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
                                     <div className="sidebar_text"> My Packages </div>
                                 </div>
+                                {isIosMwebOpened() && this.props.app_features_data.ft_allow_live_classes
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class")}>
+                                        <div className="sidebar_icons"><TbDeviceDesktopAnalytics /></div>
+                                        <div className="sidebar_text">Live Class</div>
+                                    </div>
+                                    : null
+                                }
                             </>
                             : null
                         }
