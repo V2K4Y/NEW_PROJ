@@ -154,12 +154,12 @@ async def main(do_for_psa = False):
                     'payment': {
                         'entity': {
                             'order_id': gateway_txnid,
-                            'status': razorpay_paid_order_ids_details[gateway_txnid]['status'],
+                            'status': 'captured',
                             'amount': razorpay_paid_order_ids_details[gateway_txnid]['amount_paid'],
                             'notes': razorpay_paid_order_ids_details[gateway_txnid]['notes']
                         }
                     }
-                },
+                }
             }
 
         razorpay_hash = lambda msg: hmac.new(bytes(WEB_HOOK_SECRET, 'utf-8'), msg, sha256)
@@ -173,6 +173,10 @@ async def main(do_for_psa = False):
         async with aiohttp.ClientSession() as session:
             async with session.post(web_hook_url, json=data, headers=headers) as response:
                 resp = await response.json()
+                if resp['code'] != 200:
+                    raise Exception("Webhook didn't approve the payment")
+                else:
+                    print('  | Approved by webhook')
 
     print(">> Payment Ids that approved from payment temp session: ", paid_ids_in_temp_session)
 
