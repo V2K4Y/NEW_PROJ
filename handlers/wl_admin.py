@@ -12120,9 +12120,16 @@ class LiveClasses(BaseHandler):
                 live_meetings_url = url + '?type=live'
                 resp = await session.get(live_meetings_url , headers=req_headers)
                 resp_json = await resp.json()
-                # Reassigning account in case of API error or other classes in progress
-                reassign_account = True if resp.status != 200 or resp_json['total_records'] != 0 else False
-                if not reassign_account:
+                reassign_account = False
+                # Reassigning account in case of API error
+                if resp.status != 200:
+                    reassign_account = True
+                # Reassigning account in case of other classes in progress
+                elif resp_json['total_records'] != 0:
+                    reassign_account = True
+                    # Custom error message to be sent in the mail
+                    resp_json['message'] = 'Other meetings are in progress from this account = %s' % resp_json['total_records']
+                else:
                     # Create meeting
                     resp = await session.post(url, headers=req_headers, json=req_body)
                     resp_json = await resp.json()
