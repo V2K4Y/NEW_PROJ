@@ -1392,7 +1392,9 @@
 			}
 			// Click handler for iPhone
 			openActivity(eg_event, open_activity_argument);
-			// ng-Click handler is also written but its covered inside "$scope.load". Its written in that fashion because "$(document).ready" doesn't necessarily ensures that angular is also ready.
+			// Make current date clicked on page load in profile page mweb.
+			let current_date = new Date();
+			showClass(current_date.getFullYear(), current_date.getMonth() + 1, current_date.getDate());
 		}
 	});
 
