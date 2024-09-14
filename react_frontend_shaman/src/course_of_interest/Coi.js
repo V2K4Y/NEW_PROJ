@@ -38,6 +38,11 @@ export class Coi extends Component {
                 let callback = (eg_this, resp) => {
                     // Reversing data so that newly added courses appear first
                     let coi = resp.result.data.coi.reverse();
+                    if (coi.length === 0) {
+                        // Open exam selection screen if coi array is empty
+                        this.openAddMoreExamsPage();
+                        return;
+                    }
                     // If active L2 not at first position, bring it to first
                     if (coi[0][0] !== this.props.l2_id) {
                         const current_l2_index = coi.map(a => a[0]).indexOf(this.props.l2_id);
