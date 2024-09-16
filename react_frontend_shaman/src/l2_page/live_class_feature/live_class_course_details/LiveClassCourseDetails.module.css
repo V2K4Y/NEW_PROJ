@@ -61,10 +61,8 @@
 
 .live_class_course_img_container {
     height: 9vh; 
-    border: 1px solid rgb(180, 184, 180); 
     border-radius: 5px; 
     padding: 0 !important;
-    background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
 }
 
 .back_arrow div {
