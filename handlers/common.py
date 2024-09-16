@@ -77,7 +77,14 @@ class Signup(BaseHandler):
         if action is None:
             # If user already logged in, redirect to homepage
             if self.current_user is not None:
-                return self.redirect("/")
+                '''
+                Below code is used to prevent the redirection on homepage page instead of target page
+                due to the issue in third party tool (like MS Excel 2010).
+                '''
+                if self.get_argument('next', None) is not None:
+                    return self.redirect(self.get_argument('next'))
+                else:
+                    return self.redirect("/")
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
                 db_result_check_signup_disabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disable_signup')
