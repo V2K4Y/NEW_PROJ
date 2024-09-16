@@ -43,7 +43,7 @@ class SliderLayoutMaster extends Component {
                 <Carousel.Item >
                     <Lottie animationData={Slide4} />
                     <Carousel.Caption>
-                        <button className="crousel_button" onClick={() => this.openApplication()} > TAKE ME TO THE TESTS</button>
+                        <button className="crousel_button" onClick={() => this.openApplication()} >START LEARNING</button>
                     </Carousel.Caption>
                 </Carousel.Item>
             </Carousel>
