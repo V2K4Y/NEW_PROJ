@@ -128,17 +128,24 @@ class Mail_Notification:
         results = await self.connection.fetch(q, self.eg_hosttable_prefix, meta_data.keys())
         for res in results: meta_data[res['meta_key']] = res['meta_value']
 
+        use_default_credentials = False
         # Update "send to email" & "delivery agent info"
         # The meta keys "notif_email" & "notif_delivery_agent" are not yet decided in whitelabel_clients_meta.
         # That's why they are obtained by get.
         if current_credentials is not None:
             meta_data['notif_delivery_agent'] = current_credentials.get("notif_delivery_agent")
             meta_data['notif_email'] = current_credentials.get("notif_email")
+        else:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+            otp_delivery_method = await self.connection.fetchval(q, self.eg_hosttable_prefix, 'otp_delivery_method')
+            # Send mail via default EduGorilla Credentials if the otp delivery method is 5 (EduGorilla OTP) or not set.
+            if not otp_delivery_method or otp_delivery_method == '5':
+                use_default_credentials = True
         self.mail_data['from'] = {'name': meta_data['name_brand'], 'email': meta_data.get('notif_email')}
         self.delivery_agent_info = meta_data.get('notif_delivery_agent')
 
-        #If 'send to email' and 'delivery_agent_info' are not defined (both required from the same service provider), default to using EduGorilla for sending the details.
-        if not (self.mail_data['from']['email'] and self.delivery_agent_info):
+        # If use_default_credentials is True or 'send to email' and 'delivery_agent_info' are not defined (both required from the same service provider), default to using EduGorilla for sending the details.
+        if use_default_credentials or not (self.mail_data['from']['email'] and self.delivery_agent_info):
             self.mail_data['from']['email'] = getenv('DEFAULT_NOTIFICATION_EMAIL')
             self.delivery_agent_info = getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT')
 

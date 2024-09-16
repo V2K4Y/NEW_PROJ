@@ -6,13 +6,12 @@ let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression 
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
 function init() {
-    checkAllowedSMSServiceForClient();
+    resetAllowedOtpMethod();
     updateSupportedLanguageList();
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
     resetSEOMetaInfo();
-    resetEmailServiceProviderInfo();
     hideUnhideDynamicName();
     resetAllowedSiteSettings();
     $('#allowed_languages').select2({
@@ -198,7 +197,6 @@ function resetCompanyDetails() {
                 $(`.img-responsive.${key}`).attr('src', value);
             }
         });
-        resetSmsServiceProviderAndTemplateInfo();
     });
 }
 
@@ -217,15 +215,39 @@ function updateSupportedLanguageList() {
     });
 }
 
-function checkAllowedSMSServiceForClient() {
-    let url = "/api/v1/wl_admin/ajax_update_siteinfo?allowed_sms_provider";
-    $.getJSON(url, function (json_data) {
-        if (!json_data['enabled_sms_provider']) {
-            $('#card_sms_service').remove();
-        } else {
-            $('#enable_disable_otp_verification').prop("checked", json_data['enabled_sms_provider'] == '2' ? true : false);
+function resetAllowedOtpMethod() {
+    const url = "/api/v1/wl_admin/ajax_update_siteinfo?enabled_otp_delivery_method";
+    $.getJSON(url, function(json_data) {
+        // If 'enabled_otp_delivery_method' is not available, select edugorilla mail OTP by default
+        let otp_method = '5';
+        if ('otp_delivery_method' in json_data) {
+            otp_method = json_data['otp_delivery_method']
+        } else if (('signup_form_fields' in json_data) && ('ft_allow_signup_customisation' in json_data)) {
+            const field = JSON.parse(json_data['signup_form_fields'])
+            console.log('field', field[1][3])
+            if (field[1][3] === false) {   // When Email is not mandatory in signup customization, disable Email OTP
+                otp_method = '3';
+                const email_option = $('#otp_delivery_method option[value="2"]');
+                email_option.prop('disabled', true).addClass('disabled-option');
+                $('#otp_delivery_method').next('span.text-muted').after('<br><span class="small text-danger">*** Cannot enable Email OTP since Signup customization is enabled and Email is not a mandatory field***</span>');
+            }
         }
+        if (!('ft_allow_sms_provider' in json_data)) {
+            // When sms provider featuture is not enabled for the client, disable SMS OTP
+            const sms_option = $('#otp_delivery_method option[value="1"]');
+            sms_option.prop('disabled', true).addClass('disabled-option');
+            $('#otp_delivery_method').next('span.text-muted').after('<br><span class="small text-danger">*** Cannot enable SMS OTP since SMS Service Provider Feature is not enabled. <a href="/wl_admin/purchase_add_on?purchase=sms_service_provider">Click</a> to Purchase from Add-ons Marketplace***</span>');
+        }
+        const delivery_method = otp_method === '4' ? '1' : otp_method === '5' ? '2' : otp_method;
+        const service_provider = otp_method === '4' || otp_method === '5' ? 'edugorilla' : 'custom';
+        // Set the delivery method and change event
+        $('#otp_delivery_method').val(delivery_method).change();
+        // Set the service provider and change event
+        $('input[name="service_provider"][value="' + service_provider + '"]').prop('checked', true).change();
+
     });
+    resetSmsServiceProviderAndTemplateInfo();
+    resetEmailServiceProviderInfo();
 }
 
 function validateUrls(url, id) {
@@ -447,9 +469,10 @@ function selectService(val) {
     // hide all input fields
     $('.mail_service').hide();
     // Keep all Required attributes false for input fields hide and show
-    $(`#form_5 input`).prop("required", false);
+    $(`#otp_form input`).prop("required", false);
     $(`#${mail_services_div_ids[val]}`).show();
     $(`#${mail_services_div_ids[val]} input`).prop("required", true);
+    toggleRequiredAttributes();
 }
 
 function testAndSaveEmailServiceProviderInfo(form_data) {
@@ -463,7 +486,7 @@ function testAndSaveEmailServiceProviderInfo(form_data) {
             contentType: false,
             cache: false,
             success: function (response) {
-                $("#card_5_submit").prop("disabled", false);
+                $("#otp_form").prop("disabled", false);
                 if (response.result.data === false) {
                     generateAlert(false, 'Wrong credentials entered! Kindly recheck and submit again.');
                     resolve(false);
@@ -476,7 +499,7 @@ function testAndSaveEmailServiceProviderInfo(form_data) {
                 }
             },
             error: function () {
-                $("#card_5_submit").prop("disabled", false);
+                $("#otp_form").prop("disabled", false);
                 generateAlert(false, 'Something went wrong! Please try again later.');
             }
         })
@@ -487,10 +510,7 @@ function testAndSaveEmailServiceProviderInfo(form_data) {
     });
 }
 
-function generateFormData(e) {
-    // From the data coming from form generates data in the required form for further processing in API 
-    e.preventDefault();
-    $("#card_5_submit").prop("disabled", true);
+function generateEmailFormData() {
     let formdata = new FormData();
     let email = $("#notif_email").val();
     let html_id_selected_serivce = $("#service_name").val();
@@ -520,6 +540,7 @@ function generateFormData(e) {
     send_form_ds = {"agent_code": agent_code, "agent_data": agent_data}
     formdata.append("notif_email", email);
     formdata.append("notif_delivery_agent", JSON.stringify(send_form_ds));
+    formdata.append("otp_delivery_method", $('#otp_delivery_method').val())
     testAndSaveEmailServiceProviderInfo(formdata);
 }
 
@@ -540,11 +561,11 @@ function sendEmailServiceProviderInfo(formData) {
             else {
                 generateAlert(false, "Failed!");
             }
-            $("#card_5_submit").prop("disabled", false);
+            $("#otp_form").prop("disabled", false);
         },
         error: function() {
             generateAlert(false, "Something went wrong");
-            $("#card_5_submit").prop("disabled", false);
+            $("#otp_form").prop("disabled", false);
         }
     });
 }
@@ -562,12 +583,11 @@ function selectSMSService(val){
     $(`#${sms_services_div_ids[val]} input`).prop("required", true);
 }
 
-function sendSMSServiceProviderAndTemplateInfo(e){
-    e.preventDefault();    
+function sendSMSServiceProviderAndTemplateInfo(){
     let formdata = new FormData();
-    formdata.append("otp_verification_status", $('#enable_disable_otp_verification').is(":checked") ? '2' : '1')
+    formdata.append("otp_delivery_method", $('#otp_delivery_method').val())
     let agent_code = $("#sms_service_dropdown").val();
-    if ($('#enable_disable_otp_verification').is(":checked") && agent_code === "Select SMS Service") {
+    if (agent_code === "Select SMS Service") {
         generateAlert(false, "Please configure SMS delivery service.");
         $('#enable_disable_otp_verification').prop('checked', false);
         return;
@@ -595,7 +615,7 @@ function sendSMSServiceProviderAndTemplateInfo(e){
     }
     formdata.append("sms_cred_and_templates", JSON.stringify(send_form_ds));
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?send_sms_service";
-    $("#card_6_submit").prop("disabled", true);
+    $("#otp_form").prop("disabled", true);
     $.post({
         url: url,
         data: formdata,
@@ -610,11 +630,11 @@ function sendSMSServiceProviderAndTemplateInfo(e){
             else {
                 generateAlert(false, "Failed!");
             }
-            $("#card_6_submit").prop("disabled", false);
+            $("#otp_form").prop("disabled", false);
         },
         error: function() {
             generateAlert(false, "Something went wrong");
-            $("#card_6_submit").prop("disabled", false);
+            $("#otp_form").prop("disabled", false);
         }
     });
 }
@@ -674,6 +694,7 @@ function resetSmsServiceProviderAndTemplateInfo() {
             });
         }
     });
+    toggleRequiredAttributes();
 }
 
 function updateTemplate(dynamic_brand_name) {
@@ -702,23 +723,21 @@ function resetEmailServiceProviderInfo() {
                             // hide all input fields
                             $('.mail_service').hide();
                             // Keep al Required attributes false for input fields hide and show
-                            $(`#form_5 input`).prop("required", false);
+                            $(`#otp_form input`).prop("required", false);
                             $(`#${selected_service_id}`).prop('selectedIndex', delivery_agent[agent_key]);
                             $(`#${mail_services_div_ids[delivery_agent[agent_key]]}`).show();
                             $(`#${mail_services_div_ids[delivery_agent[agent_key]]} input`).prop("required", true);
-                        }
-
-                        else if(agent_key == "agent_data") {
+                        } else if(agent_key == "agent_data") {
                             for(let agent_data_key in delivery_agent[agent_key]) {
                                 $(`#${mail_services_div_ids[delivery_agent["agent_code"]]} input[name=${agent_data_key}]`).val(delivery_agent[agent_key][agent_data_key]);
                             }
                         }
                     }
-                    $('#test_email_service_btn').css('display', 'inline-block');
                 }
             }
         });
     });
+    toggleRequiredAttributes();
 }
 
 function testEmailService(){
@@ -832,6 +851,111 @@ function resetAllowedSiteSettings() {
         }
     });
 }
+
+function toggleServiceProvider(selected) {
+    const custom_sms_configuration = $("#custom_sms_configuration");
+    const custom_email_configuration = $("#custom_email_configuration");
+    const selected_delivery_method = $('#otp_delivery_method').val();
+    if (selected === 'custom') {
+        if (selected_delivery_method === '1') {
+            custom_sms_configuration.show();
+            custom_email_configuration.hide();
+        } else if (selected_delivery_method === '2') {
+            custom_email_configuration.show();
+            custom_sms_configuration.hide();
+        }
+    } else {
+        custom_sms_configuration.hide();
+        custom_email_configuration.hide();
+    }
+    toggleRequiredAttributes();
+}
+
+
+
+function toggleOtpMethod(selected_method) {
+    const otp_service_provider_section = $("#otp_service_provider_section");
+    const custom_sms_configuration = $("#custom_sms_configuration");
+    const custom_email_configuration = $("#custom_email_configuration");
+    const selected_provider = $('input[name="service_provider"]:checked').val();
+    if (selected_method !== '3') {
+        otp_service_provider_section.show();
+        if (selected_provider === 'custom') {
+            if (selected_method === '1') {
+                custom_sms_configuration.show();
+                custom_email_configuration.hide();
+            } else if (selected_method === '2') {
+                custom_email_configuration.show();
+                custom_sms_configuration.hide();
+            }
+        } else {
+            custom_sms_configuration.hide();
+            custom_email_configuration.hide();
+        }
+    } else {
+        otp_service_provider_section.hide();
+        custom_sms_configuration.hide();
+        custom_email_configuration.hide();
+    }
+    toggleRequiredAttributes();
+}
+
+
+function toggleRequiredAttributes() {
+    $('#otp_form').find('input, select').each(function() {
+        if ($(this).is(':visible')) {
+            $(this).prop('required', true);
+        } else {
+            $(this).prop('required', false);
+        }
+    });
+}
+
+function saveOtpConfiguration(event) {
+    event.preventDefault();
+    let otp_delivery_method = $('#otp_delivery_method').val();
+    let service_provider = $('input[name="service_provider"]:checked').val();
+
+    if (otp_delivery_method === '1' && service_provider === 'custom') {
+        sendSMSServiceProviderAndTemplateInfo();
+    } else if (otp_delivery_method === '2' && service_provider === 'custom') {
+        generateEmailFormData();
+    } else {
+        saveUpdatedOtpDeliveryMethod();
+    }
+}
+
+
+function saveUpdatedOtpDeliveryMethod() {
+    let otp_method = $('#otp_delivery_method').val();
+    const method_mapping = {
+        '1': '4', // EduGorilla SMS
+        '2': '5'  // EduGorilla Email
+    };
+    let mapped_method = method_mapping[otp_method] || otp_method;
+    let form_data = new FormData();
+    form_data.append("otp_delivery_method", mapped_method);
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?update_otp_delivery_method";
+    $("#otp_form").prop("disabled", true);
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data: form_data,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function(response) {
+            generateAlert(response ? true : false, response ? "Successfully Updated" : "Failed!");
+        },
+        error: function() {
+            generateAlert(false, "Something went wrong");
+        },
+        complete: function() {
+            $("#otp_form").prop("disabled", false);
+        }
+    });
+}
+
 
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));

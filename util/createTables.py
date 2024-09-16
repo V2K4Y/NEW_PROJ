@@ -1345,6 +1345,19 @@ Currently listed configurations:
 
     • razor_pay_credentials_psa_secret:
         This key holds the Razorpay payment gateway secret for PSA.
+
+    • default_sms_cred_and_templates:
+        This key holds the default EduGorilla SMS credentials template currently configured for EduMarc
+        {
+            "gateway_credentials":{
+                "agent_code":2,
+                "access_key":"<API access key>",
+                "sender_id":"<sender_id>"
+            },
+            "sms_template_ids":{
+                "4":"<SMS Template ID>"
+            }
+        }
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2967,10 +2980,7 @@ Currently below are the defined feature keys:
 
     • ft_allow_sms_provider
         Idea:
-            Presence of this key in this table enables SMS service provider
-        values are:
-        1 : SMS service provider is enabled with unverified template
-        2 : SMS service provider is enabled with verified template
+            Presence of this key in this table enables SMS service provider feature to the client
     
     • sms_cred_and_templates
         Idea:
@@ -3116,6 +3126,16 @@ Currently below are the defined feature keys:
     
     • ft_active_creator_mode
         Presence of this key is used to on creater mode, which will replace content "Exam" with "Course" in the portal.
+    
+    • otp_delivery_method
+        Presence of this key is used to determine which service provider is configured in the client portal for sending OTP.
+        Values: 
+        1 : SMS OTP with custom service provider
+        2 : Email OTP with custom service provider
+        3 : Bypass OTP
+        4 : SMS OTP with EduGorilla service provider
+        5 : Email OTP with EduGorilla service provider
+        
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

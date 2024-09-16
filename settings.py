@@ -819,11 +819,15 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                     <br><p>Thank you for your cooperation.</p>
                     ''' % owner_details['name']
 
-                # Generating default_mail_credentials_ds to notify the clients of their email service failure with EduGorilla credentials
+                # Generating default_mail_credentials_ds to notify the clients of their email service failure and sending the mail with EduGorilla credentials as a fallback
                 default_mail_credentials_ds = {
                     "notif_delivery_agent" : getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'),
                     "notif_email" : getenv('DEFAULT_NOTIFICATION_EMAIL')
                 }
+                # Sending the mail using EG credentials as a fallback
+                notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
+                await notification.main(default_mail_credentials_ds)
+                # Notifying the owners of their email service failure
                 for email in owner_details['emails']:
                     ds_userdetails = {
                         'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
@@ -1874,7 +1878,8 @@ async def createMenuJson(pool, eg_hosttable_prefix):
 def getSmsTemplates(is_priviledge_client=False):
     template_ds = {
         1 : 'Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone.',
-        2 : 'Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login'
+        2 : 'Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login',
+        4 : "Use OTP %s to log in to your account. It's valid for 2 minutes. Protect it and avoid sharing. - By TEACHING COMPANY"
     }
     if is_priviledge_client:
         template_ds[3] = 'Dear Client, %s has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days'
@@ -1901,13 +1906,22 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
             }
         })
         '''
-        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key='sms_cred_and_templates' AND client_id=$1;"
-        if m_type == 3:
-            db_result_sms_data = await connection.fetchval(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
-            template_msg = getSmsTemplates(is_priviledge_client=True)[m_type]
-        else:
-            db_result_sms_data = await connection.fetchval(q, eg_hosttable_prefix)
+        if m_type == 4:
+            q = '''
+                SELECT meta_value
+                FROM eg_general_configurations_data
+                WHERE meta_key = $1;
+                '''
+            db_result_sms_data = await connection.fetchval(q, 'default_sms_cred_and_templates')
             template_msg = getSmsTemplates()[m_type]
+        else:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key='sms_cred_and_templates' AND client_id=$1;"
+            if m_type == 3:
+                db_result_sms_data = await connection.fetchval(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
+                template_msg = getSmsTemplates(is_priviledge_client=True)[m_type]
+            else:
+                db_result_sms_data = await connection.fetchval(q, eg_hosttable_prefix)
+                template_msg = getSmsTemplates()[m_type]
 
     if db_result_sms_data:
         ds_sms_cred_and_templates = escape.json_decode(db_result_sms_data)
@@ -1923,6 +1937,8 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
             template_msg = template_msg % (name_brand_for_otp_template, msg_args_ds['password'], msg_args_ds['site_url'])
         elif m_type == 3:
             template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['client_earning'])
+        elif m_type == 4:
+            template_msg = template_msg % (msg_args_ds['otp'])
 
         if agent_code == 0:
             request_headers = {
@@ -1937,17 +1953,17 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
                 'numbers': [mobile_no],
                 'templateId' : template_id
             }
-            
-
             async with aiohttp.ClientSession() as session:
-                await session.post(getenv('FAST2SMS_GATEWAY_URL'), data=request_payload, headers=request_headers)
+                resp = await session.post(getenv('FAST2SMS_GATEWAY_URL'), data=request_payload, headers=request_headers)
+                # On Error with service provide, use default service provider of EduGorilla
+                if resp.status != 200:
+                    await sendSMS(pool, mobile_no, 4, eg_hosttable_prefix, msg_args_ds)
 
-        elif agent_code == 1:
+        elif agent_code in [1, 2]:
             request_headers = {
                 'Content-Type': 'application/json',
                 'apikey'      : access_key
             }
-
             request_payload = {
                 'senderId': sender_id,                # Sender ID assigned to the account
                 'number'  : [mobile_no],
@@ -1955,7 +1971,10 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
                 'templateId' : template_id
             }
             async with aiohttp.ClientSession() as session:
-                await session.post(getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
+                resp = await session.post(getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
+                # On Error with service provide, use default service provider of EduGorilla
+                if resp.status != 200 and agent_code == 1:
+                    await sendSMS(pool, mobile_no, 4, eg_hosttable_prefix, msg_args_ds)
 
 
 async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=None, l5_id=None, report_id=None):

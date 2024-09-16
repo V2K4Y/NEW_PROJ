@@ -102,7 +102,7 @@ class Signup(BaseHandler):
             response_data = dict()
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_login_signup_tag_line_heading', 'ft_allow_sms_provider', 'signup_form_fields', 'ft_allow_signup_customisation'])
+                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_login_signup_tag_line_heading', 'otp_delivery_method', 'signup_form_fields', 'ft_allow_signup_customisation'])
 
                 client_features = dict()
                 for row in db_result_client_features:
@@ -111,12 +111,14 @@ class Signup(BaseHandler):
                 ''' 
                     Values assigned to 'enabled_sms_provider' for following:
                         # If sms service proivder is enabled then '1' is sent in api response for sending OTP over Phone.
+                        # If bypass otp is selected or email is not required then '3' is sent in api response for signup without verification.
                         # If sms service proivder is disabled and email is required then '2' is sent in api response for sending OTP over mail.
-                        # If sms service proivder is disabled and email is not required then '3' is sent in api response for signup without verification.
                 '''
                 response_data['enabled_sms_provider'] =  2
-                if client_features.get('ft_allow_sms_provider') == '2':
+                if client_features.get('otp_delivery_method') in ['1', '4']:    # 1 for custom SMS and 4 for edugorilla SMS provider
                     response_data['enabled_sms_provider'] =  1
+                elif client_features.get('otp_delivery_method') == '3': # Bypass OTP is selected
+                    response_data['enabled_sms_provider'] =  3
                 else:
                     if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
                         field = escape.json_decode(client_features['signup_form_fields'])
