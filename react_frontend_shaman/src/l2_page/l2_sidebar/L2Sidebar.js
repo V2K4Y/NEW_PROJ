@@ -182,30 +182,21 @@ export default class L2Sidebar extends Component {
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else if (heading_name === "Share App") {
-            /* 
-             If 'Share App' is  clicked then, React will get the app name from Swift and update the message accordingly.
-             And then again send message to Swift to show the share sheet of apps from where user can share the app link.
-            */
+            // If 'Share App' is  clicked then, send message to Swift to show the share sheet of apps from where user can share the app link.
+            let custom_message;
+            if (this.props.app_data.app_name === "EduGorilla") {
+                custom_message = `Ready to start your educational journey? Install the ${this.props.app_data.app_name} app now and unlock a diverse range of learning resources, with seamless access to ${this.props.app_data.app_name} Test Series, Previous Year Papers, Video Courses, e-Books, Mock Interviews, Daily Quizzes, and Daily Current Affairs, making learning enjoyable and effective.`
+            } else {
+                custom_message = `Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the ${this.props.app_data.app_name} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.`
+            }
             let msg_wv = {
-                'wv_action': 'get_app_name'
+                'wv_action': 'share_app',
+                'wv_data': JSON.stringify({
+                    "app_url": this.state.app_url,
+                    "custom_message": custom_message
+                })
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-            window.getAppMessageAndURL = (app_name) => {
-                let custom_message;
-                if (app_name === "EduGorilla") {
-                    custom_message = `Ready to start your educational journey? Install the ${app_name} app now and unlock a diverse range of learning resources, with seamless access to ${app_name} Test Series, Previous Year Papers, Video Courses, e-Books, Mock Interviews, Daily Quizzes, and Daily Current Affairs, making learning enjoyable and effective.`
-                } else {
-                    custom_message = `Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the ${app_name} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.`
-                }
-                let msg_wv = {
-                    'wv_action': 'share_app',
-                    'wv_data': JSON.stringify({
-                        "app_url": this.state.app_url,
-                        "custom_message": custom_message
-                    })
-                }
-                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-            }
         } else if (heading_name === "Contact Us") {
             // Open the contact modal
             this.alertDialogHandler(
