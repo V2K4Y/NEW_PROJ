@@ -75,7 +75,7 @@ SETTINGS_META_KEYS = {
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id', 'seo_gtm_code'),
         'card_6': ('notif_email', 'notif_delivery_agent'),
-        'card_7': ('sms_cred_and_templates',),
+        'card_7': ('sms_cred_and_templates', 'otp_delivery_method'),
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
@@ -6852,11 +6852,11 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}")
 
             return self.write(template_ds)
-        elif self.get_argument('allowed_sms_provider', None) is not None:
+        elif self.get_argument('enabled_otp_delivery_method', None) is not None:
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                enabled_sms_provider = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_sms_provider')
-                data = {'enabled_sms_provider' : enabled_sms_provider}
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['otp_delivery_method', 'signup_form_fields', 'ft_allow_signup_customisation', 'ft_allow_sms_provider'])
+                data = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
                 return self.write(data)
         elif self.get_argument('allowed_portal_settings', None) is not None:
             async with self.settings['pool'].acquire() as connection:
@@ -6909,7 +6909,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         sub_action = self.get_argument('sub_action', None)
         if action is None:
             data = []
-            otp_verification_status = await self.sanitize_input(self.get_body_argument('otp_verification_status', None))
+            otp_delivery_method = await self.sanitize_input(self.get_body_argument('otp_delivery_method', None))
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
                                     SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6'] + SETTINGS_META_KEYS['site_info']['card_7']
             if self.eg_hosttable_meta['payu_exclusive']:
@@ -7038,13 +7038,14 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         SET meta_value=$1;
                         """ % target_table
                     await connection.executemany(q, data)
-                    if otp_verification_status:
-                        q = '''
-                            UPDATE eg_whitelabel_client_features
-                            SET meta_value = $1
-                            WHERE meta_key = $2 AND client_id = $3;
-                            '''
-                        await connection.execute(q, otp_verification_status, 'ft_allow_sms_provider', self.eg_hosttable_prefix)
+                    if otp_delivery_method:
+                        q = """
+                            INSERT INTO eg_whitelabel_client_features (meta_value, meta_key, client_id)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(meta_key, client_id) DO UPDATE
+                            SET meta_value=$1;
+                            """
+                        await connection.execute(q, otp_delivery_method, 'otp_delivery_method', self.eg_hosttable_prefix)
                     # Here adding auto_load value "true" to some given inserted meta values, so that these keys can render easily.
                     # In future more keys can be added to this list.
                     renderable_keys_to_update = [_[1] for _ in data if _[1] in ['seo_gtm_code', 'seo_facebook_pixel_id']]

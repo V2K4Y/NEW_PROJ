@@ -26,24 +26,6 @@ from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
 from .wl_admin import chain_subscribe
 
 
-# Function to send Password to registered Mobile Number
-async def sendPassword(code, mobile_no):
-    msg = 'Your temporary new password for https://testseries.edugorilla.com/ is: %s\n\nKindly update it from "My Profile" after next login.' % code
-    request_headers = {
-        'Content-Type': 'application/json',
-        'apikey'      : os.getenv('MSG_GATEWAY_API_KEY')                # 'apikey' must be into header
-    }
-
-    request_payload = {
-        'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
-        'number'  : [mobile_no],
-        'message' : msg
-    }
-
-    async with aiohttp.ClientSession() as session:
-        await session.post(os.getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
-
-
 async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_marking_data = None):
     def getUpdatedL5MarkingData(source_l5_data, l5_marking_data):
         # Update Marking for qdata and sect_data

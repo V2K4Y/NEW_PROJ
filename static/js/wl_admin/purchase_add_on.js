@@ -232,7 +232,12 @@ function init() {
             `;
         });
         $('#reserved_add_ons_body').html(reserved_addon_html);
-   });
+        let q_args = new URLSearchParams(window.location.search);
+        if (q_args.get('purchase') === 'sms_service_provider') {
+            // Click on the purchase SMS service provider button explixitly
+            $('input[value="ft_allow_sms_provider"]').siblings('button').trigger('click');
+        }
+    });
 }
 
 
