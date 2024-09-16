@@ -690,3 +690,11 @@ export function removeAllQueryParameterFromURL() {
         window.history.replaceState({}, '', `${HOSTED_URL}/l2_page`);
     }
 }
+
+export function addCommaInPrice(currency_symbol, price) {
+    if (currency_symbol === '₹') {
+        return currency_symbol + (price).toLocaleString('en-IN');
+    } else {
+        return currency_symbol + (price).toLocaleString('en-US');
+    }
+}

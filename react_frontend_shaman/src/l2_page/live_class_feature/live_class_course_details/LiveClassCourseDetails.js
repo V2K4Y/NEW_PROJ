@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -387,14 +387,14 @@ export default class LiveClassCourseDetails extends Component {
                                 <div className={`col-6 ${styles.course_price_section}`}>
                                     <div style={{ margin: 'auto' }}>
                                         <div style={{ paddingTop: this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6] ? '6px' : '0px' }}>
-                                            <span className={styles.live_class_discount_price}>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[5])}</span>
+                                            <span className={styles.live_class_discount_price}>{addCommaInPrice(this.props.currency, Math.ceil(this.state.live_class_unpurchased_course_details[5]))}</span>
                                             {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
                                                 ? <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% OFF</span>
                                                 : null
                                             }
                                         </div>
                                         {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
-                                            ? <div className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[6])}</del></div>
+                                            ? <div className={styles.live_class_original_price}><del>{addCommaInPrice(this.props.currency, Math.ceil(this.state.live_class_unpurchased_course_details[6]))}</del></div>
                                             : null
                                         }
                                     </div>
