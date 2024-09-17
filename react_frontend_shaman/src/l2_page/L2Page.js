@@ -1035,8 +1035,9 @@ export default class L2Page extends Component {
                         'cart_page'       : <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) }} mweb_page={this.state.mweb_page} />
                     }[this.state.mweb_page])
                     : !this.state.is_eg_coi_set
-                        // The login modal check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
-                        ? !this.state.show_modal_login
+                        // User login check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
+                        // Also when the app is launched, hoempage might appear for sometime before login page gets loaded
+                        ? this.state.user_data.email !== null
                             ? <OpenHomepageModal />
                             : null
                         : <div>
