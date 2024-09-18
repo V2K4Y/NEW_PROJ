@@ -53,9 +53,10 @@ TestSeries.service('anchorSmoothScroll', function(){
 
 // Filter to show the package price per month
 TestSeries.filter('packagePrice', function() {
-	return function(pack_price, duration) {
+	return function(pack_price, duration, currency_symbol) {
 		let pack_price_per_month = parseFloat(pack_price) / Math.round((parseInt(duration)/30));
-		let pack_price_string = `${Math.round(pack_price_per_month)}/Month`;
+		// We use "price.toLocaleString('en-IN')" to add comma in price.
+		let pack_price_string = `${currency_symbol === '₹' ? Math.round(pack_price_per_month).toLocaleString('en-IN') : Math.round(pack_price_per_month).toLocaleString('en-US')}/Month`;
 		return pack_price_string;
 	};
 });
@@ -95,6 +96,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.$evalAsync(function() {
 			$scope.current_article_id = id;
 		});
+	}
+	$scope.addCommaInPrice = function (price) {
+		if ($scope.currency_symbol === '₹') {
+			return (parseInt(price)).toLocaleString('en-IN');
+		} else {
+			return (parseInt(price)).toLocaleString('en-US');
+		}
 	}
 	$scope.slide_to = function(id){
 		$(".navbar_about").removeClass("active");
