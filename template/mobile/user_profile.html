@@ -433,7 +433,8 @@
 
 											</p>
 										</div>
-										<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests"
+										<!-- Added display block to fix class room assitance ui, "tsMt_exam_details" used multiple places so we can not update styles by css.-->
+										<div class="tsMt_exam_details" style="display: block;" ng-repeat="tests in upcomingTests"
 											ng-init="s_index = $index;" ng-show="upcomingTests.length > 0">
 											<div class="tsMt_upcomingTime">
 												<div class="tsMt_UpC_exam">
