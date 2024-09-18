@@ -471,6 +471,16 @@
 			analyticsProductData['coupon'] = ""; // removed coupon code
 			analyticsProductData['price'] = ts_pack_price;
 		};
+		$scope.addCommaInPrice = function (price) {
+			if(price === undefined){
+				return;
+			}
+			if ($scope.currency_symbol === '₹') {
+				return (price).toLocaleString('en-IN');
+			} else {
+				return (price).toLocaleString('en-US');
+			}
+		}
 		$scope.login = function(username, password) {
 			$scope.loginMSG = "Please Wait...";
 			$(".login_signup_msg").css('border-color', 'lightgreen');

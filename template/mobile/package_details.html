@@ -96,10 +96,10 @@
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
 								{% if r_data.get('whitelabel_priviledge_client') %}
-								<span class="TS_pkgPrice" ng-bind="(currency_symbol) + (package.ts_package[2] | packagePrice: package.ts_package[4])"></span><br>
-								<span ng-if="is_v2_url">Total: {{!currency_symbol}}{{!package.ts_package[2]}}</span>
+								<span class="TS_pkgPrice" ng-bind="(currency_symbol) + (addCommaInPrice(package.ts_package[2]) | packagePrice: package.ts_package[4])"></span><br>
+								<span ng-if="is_v2_url">Total: {{!currency_symbol}}{{!addCommaInPrice(package.ts_package[2])}}</span>
 								{% else %}
-								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.ts_package[2]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + addCommaInPrice(package.ts_package[2])"></span>
 								{% end %}
 							</div>
 							<div class="pay_borderBottom"></div>
@@ -119,7 +119,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.book_package[1]}}" ng-bind="package.book_package[1]"></p>
 									<p class="TS_pkgDesText">Book</p>
 								</span>
-								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.book_package[2]"></span></span>
+								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + addCommaInPrice(package.book_package[2])"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -131,7 +131,7 @@
 									<p class="TS_pkgDesText"><span ng-bind="package.pi_package[1]"></span><span>&nbsp;Sessions</span></p>
 									
 								</span>
-								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.pi_package[2]"></span></span>
+								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + addCommaInPrice(package.pi_package[2])"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -142,7 +142,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.ebco_package[1]}}" ng-bind="package.ebco_package[1]"></p>
 									<p class="TS_pkgDesText">Total E-Books: {{!package.ebco_package[6].length}}</p>
 								</span>
-								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.ebco_package[4]"></span></span>
+								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + addCommaInPrice(package.ebco_package[4])"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -154,7 +154,7 @@
 									<p class="TS_pkgDesText" ng-if="package.vdco_package[8] !== null" ng-bind="'Validity: ' + package.vdco_package[8] + (package.vdco_package[8] === 1 ?' Day' : ' Days')"></p>
 									<p class="TS_pkgDesText">Total Videos: {{!package.vdco_package[6].length}}</p>
 								</span>
-								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.vdco_package[4]"></span></span>
+								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + addCommaInPrice(package.vdco_package[4])"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -165,7 +165,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.lcco_package[1]}}" ng-bind="package.lcco_package[1]"></p>
 									<p class="TS_pkgDesText">Total Live Classes: {{!package.lcco_package[11].length}}</p>
 								</span>
-								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.lcco_package[5]"></span></span>
+								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + addCommaInPrice(package.lcco_package[5])"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -204,10 +204,10 @@
 										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][11]"></td>
 										<td class="TS_Table_Data TS_Table_rgtData">
 											<div ng-if="!is_v2_url">
-												<span ng-bind="currency_symbol + (package.ts_package[2] | packagePrice: package.ts_package[4]: false)"></span>
+												<span ng-bind="currency_symbol + (addCommaInPrice(package.ts_package[2]) | packagePrice: package.ts_package[4]: false)"></span>
 												<span ng-bind="package.ts_package[4] | calMonths: true"></span>
 											</div>
-											<span ng-if="is_v2_url">{{!currency_symbol}}{{!getTotalPackPrice()}}</span>
+											<span ng-if="is_v2_url">{{!currency_symbol}}{{!addCommaInPrice(getTotalPackPrice())}}</span>
 										</td>
 									</tr>
 								</tbody>
@@ -220,15 +220,15 @@
 								<tbody>
 									<tr class="text-success" ng-if="couponResponse.status">
 										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][9]"></td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'-' + currency_symbol + couponResponse.discount"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'-' + currency_symbol + addCommaInPrice(couponResponse.discount)"></td>
 									</tr>
 									<tr ng-if="ios_final_amount_delta">
 										<td class="TS_Table_Data">Apple Price Tier Charge</td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="currency_symbol + ios_final_amount_delta"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="currency_symbol + addCommaInPrice(ios_final_amount_delta)"></td>
 									</tr>
 									<tr>
 										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][10]"></td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="currency_symbol + totalPrice"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="currency_symbol + addCommaInPrice(totalPrice)"></td>
 									</tr>
 								</tbody>
 							</table>
