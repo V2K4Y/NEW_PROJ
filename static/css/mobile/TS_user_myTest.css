@@ -183,6 +183,13 @@
   line-height: 30px;
   margin-left: 5px;
 }
+.no_package_content_style {
+  height: 97.5vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 .tsMt_startLink {
   color: #44c25f;
   border: 1px solid #44c25f;
@@ -1856,11 +1863,11 @@ background-position: 0px -157px;
     line-height: 28px;
   }
   .UpC_no-data img {
-    margin: 0px auto 18px;
+    margin: 0px 20px 0px 0px;
     height: 130px;
   }
   .UpC_no-data {
-    padding: 20px 15px 30px 15px;
+    padding: 20px 15px 90px 15px;
   }
  }
 
