@@ -51,7 +51,7 @@ grapejsEditorContainers.forEach(container => {
                 {
                     name: 'Typography',
                     open: false,
-                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background']
+                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background', 'vertical-align']
                 },
                 {
                     name: 'Decorations',
