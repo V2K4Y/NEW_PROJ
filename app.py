@@ -159,6 +159,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/edugorilla_client_api", handlers.api.EdugorillaClientsAPI),
             # Zoom Webhook endpoint
             (r"/api/v1/zoom_webhook", handlers.api.ZoomWebhook),
+            # iOS Asset Linking Endpoint
+            (r"/\.well-known/apple-app-site-association", handlers.api.AssetLinksHandlerIOS),
             ##########################################################################################
             ##################
             # WL Admin
