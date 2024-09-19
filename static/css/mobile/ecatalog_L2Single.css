@@ -1370,6 +1370,7 @@ padding: 0 0 0 27px;
   font-size: 17px;
 }
 .lang_style {
+  display: flex;
   margin: 0 12px 15px 0;
   font-size: 15px;
 }
@@ -1379,9 +1380,13 @@ padding: 0 0 0 27px;
   margin-left: 5px;
   border-color: #45c35f;
   border-radius: 50%;
-  padding: 3px 8px;
   cursor: default;
   color: #fff;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 #sidebarWrap {
     position: relative;
