@@ -11465,6 +11465,37 @@ class GenericHandler(BaseHandler):
                         '''
                     await connection.execute(q, client_id, 'ft_ios_app_created', escape.json_encode({"ios_main_app_url":"", "app_id" : ios_app_id}))
             return self.write_api_response("Success")
+        
+        elif action == 'register_ios_asset_link_file':
+            api_key = self.get_body_argument('api_key')
+            team_id = self.get_body_argument('team_id')
+            bundle_id = self.get_body_argument('bundle_id')
+            client_id = int(self.get_body_argument('client_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                ios_app_id_updation_api_key = await connection.fetchval(q, 'ios_app_id_updation_api_key')
+
+                q = "SELECT user_email FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
+                user_email = await connection.fetchval(q, self.current_user)
+                if user_email not in ['shalinisingh@edugorilla.org', 'shashwat@edugorilla.com'] or api_key != ios_app_id_updation_api_key:
+                    return self.write_api_response('', False, 'Invalid credentials')
+            app_id = "%s.%s" % (team_id, bundle_id)
+            asset_link_json = {
+                            "applinks": {
+                                "details": [{
+                                    "appIDs": [app_id],
+                                    "components": [{
+                                        "/": "/*",
+                                        "comment": "Matches all URLs under the domain and opens them in the app."
+                                    }]
+                                }]
+                            }
+                        }
+            assetlink_file_path = getWhitelabelClientMediaLocation('ios_asset_link_file', client_id) + '.json'
+            with open(assetlink_file_path, 'w') as f:
+                f.write(escape.json_encode(asset_link_json))
+            return self.write_api_response("Asset link JSON file registered successfully")
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
@@ -11714,3 +11745,17 @@ class ZoomWebhook(BaseHandler):
             response_message = {'message': 'Unauthorized request to Zoom Webhook.'}
             self.set_status(401)
             self.write(response_message)
+
+
+class AssetLinksHandlerIOS(BaseHandler):
+    async def get(self):
+        # Open and read the assetlinks.json file
+        assetlink_file_path = getWhitelabelClientMediaLocation('ios_asset_link_file', self.eg_hosttable_prefix) + '.json'
+        if not os.path.exists(assetlink_file_path):
+            return self.write('Asset Link file is not registered')
+        with open(assetlink_file_path, 'r') as f:
+            assetlinks_content = f.read()
+        # Set the content type to application/json
+        self.set_header("Content-Type", "application/json")
+        # Write the content of the assetlinks.json file
+        self.write(assetlinks_content)

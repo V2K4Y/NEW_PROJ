@@ -75,7 +75,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'live_class_course_images': 'live_class_course_images',
     'current_news': 'current_news',
     'global_question_tag_article_pdf': 'global_question_tag_article_pdf',
-    'certificates' : 'certificates'
+    'certificates' : 'certificates',
+    'ios_asset_link_file': 'ios_asset_file_json'
 }
 
 async def getDropboxAppsBasePaths(pool):
