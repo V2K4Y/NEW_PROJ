@@ -264,8 +264,12 @@
 								</h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][1]"></p>
 							</div>
+							<div class="ts_MT_content_not_available" ng-if="attemptedExams.length === 0 && attemptedQuizes.length === 0">
+									<img src="{{ static_url('images/my_test_page/no_test_quiz.svg')}}" class="img-responsive" alt="ExamLogo">
+									<div class="no_test_or_quize_text">No test or quiz has been attempted</div>
+							</div>
 							<div class="ts_MT_content">
-								<ul class="nav nav-tabs ts_MT_examTabs">
+								<ul class="nav nav-tabs ts_MT_examTabs" ng-if="attemptedExams.length > 0 || attemptedQuizes.length > 0">
 									<!--Attempted test tab-->
 									<li ng-class="attemptedExams.length > 0?'active':''"><a data-toggle="tab"
 											href="#Attempted_test"><span
@@ -279,9 +283,12 @@
 								</ul>
 								<div class="tab-content">
 									<!--Attempted test section-->
-									<div id="Attempted_test" class="tab-pane fade in active"
-										ng-show="attemptedExams.length > 0">
-										<div class="tsMt_Attempted_test">
+									<div id="Attempted_test" class="tab-pane fade in active">
+										<div class="ts_MT_content_not_available" style="height: 88.8vh;" ng-if="attemptedExams.length === 0 && attemptedQuizes.length > 0">
+											<img src="{{ static_url('images/my_test_page/no_test.svg')}}" class="img-responsive" alt="ExamLogo">
+											<div class="no_test_or_quize_text">No test has been attempted</div>
+										</div>
+										<div class="tsMt_Attempted_test" ng-show="attemptedExams.length > 0">
 											<div class="tsMt_exam_details" ng-repeat="exams in attemptedExams">
 												<div class="tsMt_examLeft_p">
 													<h3 ng-bind="exams[0]" title="{{!exam[0]}}" style="margin-top: 0;"></h3>
@@ -312,7 +319,11 @@
 									<!--Attempted quiz section-->
 									<div id="Attempted_quiz" class="tab-pane fade"
 										ng-class="attemptedExams.length == 0?'in active':''">
-										<div class="tsMt_Attempted_quiz">
+											<div class="ts_MT_content_not_available" style="height: 88.8vh;" ng-if="attemptedQuizes.length === 0 && attemptedExams.length > 0">
+												<img src="{{ static_url('images/my_test_page/no_quize.svg')}}" class="img-responsive" alt="ExamLogo">
+												<div class="no_test_or_quize_text">No quiz has been attempted</div>
+											</div>
+										<div class="tsMt_Attempted_quiz" ng-if="attemptedQuizes.length > 0">
 											<div class="tsMt_exam_details" ng-repeat="quizes in attemptedQuizes">
 												<div class="tsMt_examLeft_p">
 													<h3 ng-bind="quizes[0]" title="{{!quizes[0]}}" style="margin-top: 0;"></h3>

@@ -106,6 +106,19 @@
   border: none;
   border-bottom: 3px solid #e34e47;
 }
+.ts_MT_content_not_available {
+  height: 97.5vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 100px;
+}
+.no_test_or_quize_text {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(48, 125, 181);
+}
 .tsMt_exam_details {
   border: 1px solid #efefef;
   background: #fff;
