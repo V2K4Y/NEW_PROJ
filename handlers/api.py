@@ -7279,7 +7279,8 @@ class AppleInAppPostPayment(BaseHandler):
         if transaction_details is not None:
             transaction_details = escape.json_decode(transaction_details)
             if transaction_details['environment'] == 'Sandbox':
-                return self.write_api_response("", False, "Sandbox transactions are not allowed to complete on live server.")
+                # If environment is sandbox then send message that it is validated on server else Apple rejects the app.
+                return self.write_api_response("", False, "Payment is successfully validated on server against the test environment. But the package will remain locked as unlocking require actual transaction in our live database.")
             if transaction_details['inAppOwnershipType'] != 'PURCHASED':
                 return self.write_api_response("", False, "Invalid product ownership in API.")
 
