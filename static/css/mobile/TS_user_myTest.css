@@ -202,6 +202,15 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  
+}
+.no_package_content_style img {
+  height: auto !important;
+}
+.no_package_content_style p {
+  font-size: 14px !important;
+  font-weight: 700;
+  color: rgb(48, 125, 181) !important;
 }
 .tsMt_startLink {
   color: #44c25f;
