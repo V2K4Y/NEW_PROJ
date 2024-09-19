@@ -684,8 +684,10 @@ export function removeAllQueryParameterFromURL() {
         1. This function updates the URL by removing the search parameter in case of mWeb.
         2. For the iOS app, it modifies the URL to reset it to the original iOS app route i.e. `/l2_page`. This reset is crucial because, after processing the URL, we need to revert it to the original state to avoid issues in subsequent actions. For instance, if a user logs out and then logs back in, the presence of the modified URL could cause the app to incorrectly redirect based on the previous user's data. By restoring the original URL, we prevent such issues from affecting the app's flow.
     */
-    if (window.location.search !== '' && isIosMwebOpened()) {
-        window.history.replaceState({}, '', window.location.pathname);
+    if (isIosMwebOpened()) {
+        if (window.location.search !== '') {
+            window.history.replaceState({}, '', window.location.pathname);
+        }
     } else {
         window.history.replaceState({}, '', `${HOSTED_URL}/l2_page`);
     }
