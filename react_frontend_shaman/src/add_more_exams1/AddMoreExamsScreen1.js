@@ -67,7 +67,7 @@ export class AddMoreExamsScreen1 extends Component {
         if (is_popular_exam_tab) {
             $('.show_all_exam_category').css('display', 'none');        // Hide the tab for all exams
             $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
-            $('.all_exam_category_button').css('display', 'flex');      // Hide the bottom button relevant to all exam tab
+            $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
             // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
             $('#select_exam').text(`Select ${getCourseOrExamKeyword(false, false, true)}`).css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
             // Add decoration on selected tab and remove from unselected
