@@ -826,6 +826,7 @@ padding: 0;
 list-style: none;
 font-size: 16px;
 color: #404040;
+margin-bottom: 0px;
 }
 .tsUn_KeyInfo ul li {
 display: table-row;
