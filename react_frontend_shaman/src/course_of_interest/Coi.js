@@ -41,6 +41,8 @@ export class Coi extends Component {
                     if (coi.length === 0) {
                         // Open exam selection screen if coi array is empty
                         this.openAddMoreExamsPage();
+                        // Call 'toggleModal' so that show state will become false, else if user goes back from exam selection screen, then empty COI page will get opened
+                        this.toggleModal();
                         return;
                     }
                     // If active L2 not at first position, bring it to first
@@ -116,7 +118,7 @@ export class Coi extends Component {
                             <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more {getCourseOrExamKeyword(true)}</Button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={() => { this.toggleModal() } } show_back_arrow={true} user_data={this.props.user_data}></AddMoreExamsScreen1>
+                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={this.state.myprofile_data.length ? () => { this.toggleModal() } : null } show_back_arrow={true} user_data={this.props.user_data}></AddMoreExamsScreen1>
                 </div>
             </div>
         )
