@@ -175,6 +175,7 @@ function generateReport(sch_id, test_id, download_pdf=false, download_csv=false)
     $.getJSON(url, function(resp) {
         let raw_data = resp.result.data;
         let html = "";
+        let sections_header_keys = []
         if(Object.keys(raw_data.users).length) {
             let data = sortAccMarkScored(raw_data.users);
             let html_sec_th = "";
@@ -185,13 +186,20 @@ function generateReport(sch_id, test_id, download_pdf=false, download_csv=false)
                 let html_sec_td = "";
                 let total_marks = 0;
                 let html_clg_name_td = ''
+                let section_data = JSON.parse(dt[4]);
                 // This loop is used to fill number of sections with names and sectional marks specifically
-                $.each(JSON.parse(dt[4]), function(idx, insight) {
+                $.each(section_data, function(idx, insight) {
                     total_marks +=insight['total_marks'];
-                    if(count==1)
+                    if(count==1) {
+                        sections_header_keys.push(idx);
                         html_sec_th +=`<th class="align-middle">${insight['sec_name']}</th>`;
-                    html_sec_td +=`<td class="align-middle">${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']}</td>`;
+                    }
                 });
+                // Used to add students data as per sections name in table
+                $.each(sections_header_keys, function(idx, key) {
+                    html_sec_td +=`<td class="align-middle">${parseFloat(section_data[key]['marks_scored']).toFixed(2)} / ${section_data[key]['total_marks']}</td>`;
+                })
+                
                 if(dt[6]){
                     if(count==1) html_clg_name_th +=`<th class="align-middle">College Name</th>`;
                     html_clg_name_td = `<td class="align-middle">${dt[6]}</td>`;
