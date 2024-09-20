@@ -283,8 +283,8 @@
 								</ul>
 								<div class="tab-content">
 									<!--Attempted test section-->
-									<div id="Attempted_test" class="tab-pane fade in active">
-										<div class="ts_MT_content_not_available" style="height: 88.8vh;" ng-if="attemptedExams.length === 0 && attemptedQuizes.length > 0">
+									<div id="Attempted_test" class="tab-pane fade" ng-class="attemptedExams.length > 0 ? 'active in' : '' ">
+										<div class="ts_MT_content_not_available" style="height: 88.8vh;" ng-if="attemptedExams.length === 0">
 											<img src="{{ static_url('images/my_test_page/no_test.svg')}}" class="img-responsive" alt="ExamLogo">
 											<div class="no_test_or_quize_text">No test has been attempted</div>
 										</div>
@@ -319,7 +319,7 @@
 									<!--Attempted quiz section-->
 									<div id="Attempted_quiz" class="tab-pane fade"
 										ng-class="attemptedExams.length == 0?'in active':''">
-											<div class="ts_MT_content_not_available" style="height: 88.8vh;" ng-if="attemptedQuizes.length === 0 && attemptedExams.length > 0">
+											<div class="ts_MT_content_not_available" style="height: 88.8vh;" ng-if="attemptedQuizes.length === 0">
 												<img src="{{ static_url('images/my_test_page/no_quize.svg')}}" class="img-responsive" alt="ExamLogo">
 												<div class="no_test_or_quize_text">No quiz has been attempted</div>
 											</div>
