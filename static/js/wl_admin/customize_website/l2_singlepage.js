@@ -478,7 +478,7 @@ function generateSEODataFromFormData(form_data) {
     let title = null, hide_breadcrumb = false, logo_redirection_link = null;
     let DS = {};
     if (form_data.has('page_title')) {
-        DS['page_title'] = form_data.get('page_title');
+        DS['page_title'] = form_data.get('page_title').trim();
     }
     if (form_data.has('hide_breadcrumb')) {
         DS['hide_breadcrumb'] = true;
@@ -531,9 +531,12 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
         }
     }
     // Ensure form validation
-    if (!isPageDataFormValid() || !isMetaDataFormValid()) {
-        return;
-    }
+    if (keys_edit && !isSeoDataFormValid()) return;
+
+    if (page_edit && !isPageDataFormValid()) return;
+            
+    if (meta_edit && !isMetaDataFormValid()) return;
+        
     var l2_id = $('#l2_id_getting_edited').val();
     // #########################################################################
     var slide_ids = [];
@@ -744,6 +747,16 @@ function isPageDataFormValid() {
 function isMetaDataFormValid() {
     // Checks whether the meta editing layout form fields are valid
     var form_handle = $('#edit_meta_layout').parent();
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+    return true;
+}
+
+function isSeoDataFormValid() {
+    // Checks whether the seo data layout form fields are valid
+    let form_handle = $('#edit_seo_page_layout').parent();
     if(!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return false;

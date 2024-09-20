@@ -14659,7 +14659,7 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
 
             elif sub_action == 'update_exampage_details':
-                def saveFile(l2_id, l2_page_data, l2_page_title, l2_page_hide_breadcrumb):
+                def saveFile(l2_id, l2_page_data=None, l2_page_title=None, l2_page_hide_breadcrumb=None):
                     path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
                     if not os.path.exists( path ):
                         # If folder doesn't exist then create new for this client
@@ -14753,8 +14753,7 @@ class CustomizeWebPages(BaseHandler):
 
                 else:
                     # Update the JSON file in case of other clients.
-                    saveFile(l2_id, DS['page_data'], DS['page_title'], DS.get('hide_breadcrumb'))
-                    
+                    saveFile(l2_id, l2_page_data=DS.get('page_data'), l2_page_title=DS.get('page_title'), l2_page_hide_breadcrumb=DS.get('hide_breadcrumb'))     
                     # Update the DataBase column meta_tag_data in case of other clients.
                     if DS['meta_data']:
                         async with self.settings['pool'].acquire() as connection:
