@@ -608,6 +608,12 @@ export default class L2Sidebar extends Component {
         }
     }
 
+    hideSettingsModal() {
+        this.setState({ show_modal_settings: false });
+        // Reset the function to null else once initialized, it will get called everytime when app came to foreground and open the settings modal
+        window.appNotificationSettingsSwiftCallback = null;
+    }
+
     render() {
         return (
             <div className="row position-relative">
@@ -814,7 +820,7 @@ export default class L2Sidebar extends Component {
                 {/* Settings Modal */}
                 <Modal show={this.state.show_modal_settings} fullscreen={true}>
                     <Modal.Header className="sidebar_modal_header">
-                        <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.setState({ show_modal_settings: false })}></MdArrowBackIosNew>
+                        <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.hideSettingsModal()}></MdArrowBackIosNew>
                         <span>Settings</span>
                     </Modal.Header>
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
