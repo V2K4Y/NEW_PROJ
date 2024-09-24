@@ -246,7 +246,7 @@ export class ELibraryCard extends Component {
             this.props.updateLoaderState(false);
         }
 
-        if (!is_video_pdf && Object.keys(this.props.downloaded_ebook_data).includes(dropbox_ebook_file_id)) {
+        if (!is_video_pdf && isAppUpdatedToLatestVersion(6.4) && Object.keys(this.props.downloaded_ebook_data).includes(dropbox_ebook_file_id)) {
             // If ebook id present, then open from downloade storage
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
