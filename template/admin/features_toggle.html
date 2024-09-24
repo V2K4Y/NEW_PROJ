@@ -183,7 +183,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
-                        <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitAllowTestLimit(this)" ${dt[9] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disallow_test_reattempt" onclick="submitForm(this, true)" ${'ft_disallow_test_reattempt' in dt[10] ? '':'checked'}></td>
                         <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_hide_popular_exams" onclick="submitForm(this, true)" ${'ft_hide_popular_exams' in dt[10] ? '':'checked'}></td>
@@ -320,6 +320,18 @@ function askForAmount() {
     return amount_charged;
 }
 
+function askForLimit() {
+    entered_limit = prompt("Please enter the test limit.");
+    if (entered_limit == null) {
+        return false;
+    }
+    if (!(entered_limit && entered_limit.trim()) || parseInt(entered_limit) < 0 || !Number.isInteger(Number(entered_limit))) {
+        alert("Please entered the valid number for test limit.");
+        askForLimit();
+    }
+    return entered_limit;
+}
+
 function submitAppThemeCustomization(obj) {
     if ($(obj).prop("checked") === true) {
         let amount = askForAmount();
@@ -348,6 +360,18 @@ function submitSignupFormCustomisation(obj) {
     }
 }
 
+function submitAllowTestLimit(obj) {
+    if ($(obj).prop("checked") === true) {
+        let test_limit = askForLimit();
+        if (!test_limit){
+            $(obj)[0].checked = false;
+            return;
+        }
+        obj.value = test_limit;
+    }
+    submitForm(obj, false, false);
+}
+
 function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='Confirm ?') {
     let feature = $(obj).attr('name');
 
@@ -372,6 +396,9 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
                 $(obj).prop("checked", !$(obj).prop("checked"));
                 return;
             }
+        }
+        if (feature === 'ft_allow_package_l5_test_limit' && $(obj).prop('checked')) {
+            data.test_limit_value = `${obj.value}`;
         }
         if (new_feature) {
             if (feature === 'ft_allow_package' || feature === 'ft_allow_international_currency' || feature === 'ft_allow_sub_admin_access' || feature === 'ft_allow_app_theme_customisation' || feature === 'ft_allow_signup_customisation') {
@@ -399,9 +426,7 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
                     }
                 }
                 let alert_message = "";
-                if (feature === 'ft_allow_package_l5_test_limit' && $(obj).prop('checked')) {
-                    alert_message = "Please inform the client to increase the Test limit  which is set to 0 in WL admin > Packages > Edit Package.";
-                } else if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
+                if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
                     $(obj).parent().find('#pg_no_paytm, #pg_no_razorpay').prop('checked', false);
                 } else if (['pg_no_paytm', 'pg_no_razorpay'].includes(feature) && $(obj).prop('checked')) {
                     $(obj).parent().find('#ft_stripe_enabled').prop('checked', false);
