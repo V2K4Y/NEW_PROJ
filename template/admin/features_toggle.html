@@ -325,7 +325,7 @@ function askForLimit() {
     if (entered_limit == null) {
         return false;
     }
-    if (!(entered_limit && entered_limit.trim()) || parseInt(entered_limit) < 0 || !Number.isInteger(Number(entered_limit))) {
+    if (!(entered_limit && entered_limit.trim()) || parseInt(entered_limit) <= 0 || !Number.isInteger(Number(entered_limit))) {
         alert("Please entered the valid number for test limit.");
         askForLimit();
     }
