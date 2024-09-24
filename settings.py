@@ -186,7 +186,7 @@ async def get_config():
     config_dict = {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
-        'pool': await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1),
+        'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'l2_ids_that_must_show_only_l2_package': L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE,
         'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Type B category and were eventually moved into Type A. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
