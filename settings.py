@@ -186,7 +186,7 @@ async def get_config():
     config_dict = {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
-        'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
+        'pool': await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'l2_ids_that_must_show_only_l2_package': L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE,
         'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Type B category and were eventually moved into Type A. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
@@ -2167,7 +2167,10 @@ async def toggleFeature(self, action, wc_id):
                             DO NOTHING;
                             '''
                         await connection.execute(q, client_name, client_id, client_secret, token_endpoint_auth_method, response_type, grant_type, redirect_uri, scope, wc_id, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name)
-
+                    if feature_name == 'ft_allow_package_l5_test_limit':
+                        feature_value = self.get_body_argument("test_limit_value")
+                        q = "UPDATE eg_%s_exam_package_wl_client SET l5_nonfree_tests_allowed=$1;" % wc_id
+                        await connection.execute(q, int(feature_value))
                 # Create record of user who has changed feature for the client. Store UserID, feature name, activity type and client ID.
                 q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                 await connection.execute(q, self.current_user, wc_id, feature_name, activity_type)
