@@ -19,22 +19,26 @@ export default class ELibraryListScreenBase extends Component {
             iframe_url_cart_page: null,
             api_call_data_loading: false,
             show_api_call_error_msg: null,
-            downloaded_ebooks_ids: [],
+            downloaded_ebook_data: isIosMwebOpened() ? [] : null,
             loader_text: null
         };
         this.ref_cart_page = createRef();
         if (isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened()) {
             // Only get executed when app is updated.
             this.state.api_call_data_loading = true;
-            this.state.downloaded_ebooks_ids = null;
-            // Get the downloaded data and remove loader.
-            getDownloadedData('elib_ds', this.props.elibrary_course_api_response[0], (downloaded_ebooks_ids) => {
-                this.setState({ 
-                    downloaded_ebooks_ids: downloaded_ebooks_ids,
-                    api_call_data_loading: false
-                });
-            })
+            this.state.downloaded_ebook_data = null;
+            this.updateDownloadedData();
         }
+    }
+
+    updateDownloadedData = () => {
+        // Get the downloaded data and remove loader.
+        getDownloadedData('elib_ds', this.props.elibrary_course_api_response[0], (downloaded_ebook_data) => {
+            this.setState({ 
+                downloaded_ebook_data: downloaded_ebook_data,
+                api_call_data_loading: false
+            });
+        })
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -76,7 +80,7 @@ export default class ELibraryListScreenBase extends Component {
                     ? <Loader loader_text={this.state.loader_text} />
                     : null
                 }
-                {this.props.elibrary_course_api_response.length > 0 && this.state.downloaded_ebooks_ids !== null
+                {this.props.elibrary_course_api_response.length > 0 && this.state.downloaded_ebook_data !== null
                     ? <div className="col-12">
                         <div style={banner_styles}>
                             <CardImages image_src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} />
@@ -93,8 +97,9 @@ export default class ELibraryListScreenBase extends Component {
                                                     updateLoaderText={this.updateLoaderText}
                                                     errorStateHandler={this.errorStateHandler}
                                                     openCartPage={this.openCartPage}
-                                                    downloaded_ebooks_ids={this.state.downloaded_ebooks_ids}
+                                                    downloaded_ebook_data={this.state.downloaded_ebook_data}
                                                     allow_e_books_download={this.props.allow_e_books_download}
+                                                    updateDownloadedData={this.updateDownloadedData}
                                             />
                                         </div>
                                     )
@@ -142,7 +147,7 @@ export class ELibraryCard extends Component {
             (iv) updateLoaderText - Function responsible to update loader text
             (v) errorStateHandler - Function responsible to show error dialog
             (vi) openCartPage - Function responsible to open the cart page for purchase
-            (vii) downloaded_ebooks_ids - Ids of downloaded ebooks
+            (vii) downloaded_ebook_data - Data of downloaded ebooks
         2. When called from VideoListScreenBase-
             (i) course_api_response - Video Course Data
                 DS-
@@ -232,18 +237,27 @@ export class ELibraryCard extends Component {
     }
 
     async eBookClickHandler(dropbox_ebook_file_id, is_video_pdf = false) {
-        // Open the e-book pdf.
+        // Add a global function which Swift can call when passing control to React
+        window.eBookViewClose = (valid_pdf) => {
+            if (!valid_pdf) {
+                // Show the error message if pdf is invalid
+                this.props.errorStateHandler("Invalid PDF");
+            }
+            this.props.updateLoaderState(false);
+        }
+
+        if (!is_video_pdf && Object.keys(this.props.downloaded_ebook_data).includes(dropbox_ebook_file_id)) {
+            // If ebook id present, then open from downloade storage
+            let msg_wv = {
+                'wv_action': 'open_ebook_pdf',
+                'wv_data': this.props.downloaded_ebook_data[dropbox_ebook_file_id][1]
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            return;
+        }
+
         this.props.updateLoaderState(true);
         await this.getEbookData(dropbox_ebook_file_id, (ebook_data) => {
-            // Add a global function which Swift can call when passing control to React
-            window.eBookViewClose = (valid_pdf) => {
-                if (!valid_pdf) {
-                    // Show the error message if pdf is invalid
-                    this.props.errorStateHandler("Invalid PDF");
-                }
-                this.props.updateLoaderState(false);
-            };
-
             // Sending msg to Swift to open pdf
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
@@ -261,7 +275,10 @@ export class ELibraryCard extends Component {
         await this.getEbookData(download_item_id, (ebook_data) => {
             // Message send to Swift to start the download and execute post download function.
             downloadData(ebook_data.l2_id, ebook_data.l2_name, course_id, course_name, download_item_id, download_item_name, ebook_data.dropbox_temp_link, 'elib_ds', this.props.updateLoaderState, this.props.updateLoaderText, this.props.errorStateHandler, () => {
-                this.setState({ ebook_download_completed: true });
+                this.setState({ ebook_download_completed: true }, () => {
+                    // Update state with downloaded data
+                    this.props.updateDownloadedData();
+                });
             })
         }, true);
     }
@@ -288,7 +305,7 @@ export class ELibraryCard extends Component {
                                 : this.props.data[2] || this.props.course_api_response[7]
                                     ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
                                         {isAppUpdatedToLatestVersion(5.0)
-                                            ? this.state.ebook_download_completed || this.props.downloaded_ebooks_ids.includes(this.props.data[0])
+                                            ? this.state.ebook_download_completed || Object.keys(this.props.downloaded_ebook_data).includes(this.props.data[0])
                                                 ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
                                                 /* Show the download icon under these conditions:
                                                     1. Opened in the iOS app
