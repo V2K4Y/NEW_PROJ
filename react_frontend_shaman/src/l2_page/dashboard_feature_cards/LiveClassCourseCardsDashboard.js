@@ -63,7 +63,7 @@ export default class LiveClassCourseCardsDashboard extends Component {
                                                         <span className={styles.class_heading}>{data[12] > 1 ? 'Classes' : 'Class'}</span>
                                                     </div>
                                                     <div className={`${styles.live_class_language} d-flex align-items-center justify-content-center ml-2`}>
-                                                        {this.props.language_json[1].lang_code}
+                                                        {this.props.language_json[parseInt(data[3])].lang_code}
                                                     </div>
                                                 </div>
                                                 <div className={styles.view_course_btn}>View Course</div>
