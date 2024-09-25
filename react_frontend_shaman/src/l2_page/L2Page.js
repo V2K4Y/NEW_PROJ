@@ -83,7 +83,8 @@ export default class L2Page extends Component {
             show_loader_login: false,
             // Page needs to open in mWeb
             mweb_page: null,
-            l2_details_ds: null
+            l2_details_ds: null,
+            is_live_class_enabled: false
         }
         this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
@@ -974,6 +975,7 @@ export default class L2Page extends Component {
         let url = '/api/v1/android/app_feature_status';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
+                this.setState({ is_live_class_enabled: resp.result.data.ft_allow_live_classes });
                 // If live class feature is enabled for the app and app is updated then only we will request for notification preference.
                 if (resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8) && !isIosMwebOpened()) {
                     // Callback function called from Swift to get the user ntoification preference.
@@ -1043,7 +1045,7 @@ export default class L2Page extends Component {
                         : <div>
                             <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                                 {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                                <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_data={this.state.user_data} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} app_features_data={this.state.app_features_data} app_data={this.state.app_data} />
+                                <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_data={this.state.user_data} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} app_features_data={this.state.app_features_data} app_data={this.state.app_data} is_live_class_enabled={this.state.is_live_class_enabled}/>
                                 <Modal.Body style={custom_modal_styles.modal_body}>
                                     <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                         <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />

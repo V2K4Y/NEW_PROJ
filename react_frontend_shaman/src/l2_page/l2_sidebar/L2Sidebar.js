@@ -687,7 +687,7 @@ export default class L2Sidebar extends Component {
                                     <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
                                     <div className="sidebar_text"> My Packages </div>
                                 </div>
-                                {isIosMwebOpened() && this.props.app_features_data.ft_allow_live_classes
+                                {isIosMwebOpened() && this.props.is_live_class_enabled
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class")}>
                                         <div className="sidebar_icons"><TbDeviceDesktopAnalytics /></div>
                                         <div className="sidebar_text">Live Class</div>
