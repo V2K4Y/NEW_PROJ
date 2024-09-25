@@ -481,13 +481,13 @@ export function getDownloadedData(ns_user_default_key_name, course_id, callback)
             for (let data of ns_user_default_data) {
                 // Retrieving data of selected active course only.
                 if (data['data'][course_id] !== undefined) {
-                    downloaded_data_ids = Object.keys(data['data'][course_id]['data']);
+                    downloaded_data_ids = data['data'][course_id]['data'];
                     callback(downloaded_data_ids);
                     break;
                 }
             }
             // As in case of downloaded data, we only render the component once we retrieve the downloaded data ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
-            if (!downloaded_data_ids.length) {
+            if (!Object.keys(downloaded_data_ids).length) {
                 callback(downloaded_data_ids);
             }
         } else {
