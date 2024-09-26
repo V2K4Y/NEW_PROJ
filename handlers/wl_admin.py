@@ -16967,7 +16967,7 @@ class ELibraryPackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active, CDEB.share_with_other_domains
+                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active, CDEB.share_with_other_domains, CDEB.dropbox_ebook_file_id
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -16980,7 +16980,7 @@ class ELibraryPackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid course id")
             else:
                 response_ds, folder_details = dict(), dict()
-                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id'], True if row['share_with_other_domains'] and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] else False] for row in db_result_ebooks]
+                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id'], True if row['share_with_other_domains'] and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] else False, row['dropbox_ebook_file_id']] for row in db_result_ebooks]
                 # Create folder_details
                 if db_result_ebooks[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'

@@ -913,7 +913,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         </div>
                         <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>
-                    <td><a href="${row[7]}" target="_blank">${row[6]}</a></td>
+                    <td><a id="course_exam_name" href="${row[7]}" target="_blank">${row[6]}</a></td>
                     <td>
                         <div>${showFormattedDate(row[8], true)}</div>
                         <div class="small text-muted">${getTimeDifference(row[8])}</div>
@@ -1375,6 +1375,8 @@ function changeEbookVisibilityStatus(element, course_id, ebook_id) {
         $.post(url, request_ds, function(resp) {
             if (resp.status) {
                 alert("Successfully Updated");
+                // Show or hide share ebook button according to the ebook visibility status changed.
+                $(element).parent().parent().find('.share_ebook_url_button').toggle(element.checked);
             } else {
                 alert(resp.msg);
                 $(element).prop('checked', !element.checked);
@@ -1401,8 +1403,16 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                 4: active
                 5: parent_id
                 6: duplicated_ebook_status
+                7: dropbox_ebook_file_id
             `
 
+            let ebook_share_url = '';
+            if (row[4]) {
+                ebook_share_url = `
+                    <button class="btn btn-sm btn-success mb-1 share_ebook_url_button" type="button" onclick="copyELibraryCourseShareURL(${course_id}, '${encodeDataToString(row[7])}')" data-toggle="tooltip" data-placement="top" data-original-title="Copy ebook share URL">
+                        <i class="fa fa-share-alt"></i>
+                    </button>`;
+            }
             html += `
                 <tr class="existing_ebook_row_in_ebook_modal">
                     <td>${idx + 1}</td>
@@ -1425,6 +1435,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                         <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrEbookOrFolder(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete ebook">
                             <i class="fa fa-trash"></i>
                         </button>
+                        ${ebook_share_url}
                     </td>
                 </tr>`;
         });
@@ -2007,9 +2018,19 @@ function updateTempDropBoxConfigVariable(callback) {
     });
 }
 
-function copyELibraryCourseShareURL(course_id, e_book_id=null, exam_url=null) {
+function copyELibraryCourseShareURL(course_id, ebook_file_id=null, exam_url=null) {
     $(`#tr_existing_course_id_${course_id}`).find(".ebook_share_link").tooltip("hide");
-    if (course_id !== null) {
+    if (ebook_file_id !== null) {
+        ebook_file_id = decodeStringToObject(ebook_file_id)
+        let data = {
+        'act_code': 12,
+        'act_data': [course_id, ebook_file_id],
+        'exam_url': $(`#tr_existing_course_id_${course_id} a#course_exam_name`).attr('href')
+    };
+    let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+    navigator.clipboard.writeText(share_url);
+    generateAlert(true, 'E-Book share URL copied to clipboard.');
+    } else {
         let data = {
             'act_code': 11,
             'act_data': course_id,
@@ -2018,14 +2039,6 @@ function copyELibraryCourseShareURL(course_id, e_book_id=null, exam_url=null) {
         let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
         navigator.clipboard.writeText(share_url);
         generateAlert(true, 'Course share URL copied to clipboard.');
-    } else if (e_book_id !== null) {
-        let data = {
-            'act_code': 12,
-            'act_data': e_book_id
-        };
-        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
-        navigator.clipboard.writeText(share_url);
-        generateAlert(true, 'E-Book share URL copied to clipboard.');
     }
 }
 
