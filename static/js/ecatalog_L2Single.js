@@ -937,6 +937,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if (q_args.get('ebco_id') || q_args.get('vdco_id') || q_args.get('lcco_id')) {
 			if (q_args.get('ebco_id')) {
 				$scope.getDetailsELibraryData(q_args.get('ebco_id'), true);
+				// If ebook_file_id is present in url, open modal to E-library PDF 
+				if (q_args.get('ebook_file_id')) {
+					$scope.e_library_course_details_data[q_args.get('ebco_id')][0][6].forEach((ebook_data) => {
+						if (ebook_data[0] == q_args.get('ebook_file_id')) {
+							$scope.openPdfViewer(this, q_args.get('ebco_id'), ebook_data[0], ebook_data[2], $scope.e_library_course_details_data[q_args.get('ebco_id')][0][7])
+						}
+					});
+				}
 			} else if (q_args.get('vdco_id')) {
 				$scope.togglePopupVideoCourses(q_args.get('vdco_id'));
 				// Open modal to play video course video, if video_id persists in url
