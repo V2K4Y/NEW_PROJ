@@ -436,6 +436,14 @@ export default class L2Sidebar extends Component {
         });
     }
 
+    updateProfileData() {
+        let url = "/api/v2/userprofile?action=myaccount";
+        let callback = (eg_this, resp) => {
+            eg_this.props.updateUserDataState(resp.result.data.email, resp.result.data.name, resp.result.user.level, resp.result.data.profile_image);
+        }
+        egAPICall(url, callback, this);
+    }
+
     sidebarToggleModal() {
         if (this.state.show_modal_sidebar && this.is_called_from_homepage) {
             // If the sidebar modal is already and it is the case of homepage, navigate the user back to the homepage.
