@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, updateLoaderCounterState } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -29,6 +29,7 @@ import Stats from './Stats';
 import VideoCourseCards from './dashboard_feature_cards/VideoCourseCards';
 import ELibraryCourseCards from './dashboard_feature_cards/ELibraryCourseCards';
 import LiveClassCourseCardsDashboard from './dashboard_feature_cards/LiveClassCourseCardsDashboard';
+import TestQuizOrReportModal from './TestQuizOrReportModal';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -41,7 +42,6 @@ export default class L2Page extends Component {
                 quizzes: []
             },
             language_json: {},
-            hide_test_report_page_header: true,
             hide_cart_page_header: false,
             hide_login_page_header: true,
             offer_banner_data: [],
@@ -75,11 +75,9 @@ export default class L2Page extends Component {
             iframe_url_cart_page: null,
             // "show" states of modals
             show_modal_l2_page: false,
-            show_modal_test_app: false,
             show_modal_login: false,
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
-            show_loader_test_app_modal: false,
             show_loader_login: false,
             // Page needs to open in mWeb
             mweb_page: null,
@@ -106,11 +104,9 @@ export default class L2Page extends Component {
         this.ref_elibrary_courses_screen = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
-        this.ref_test_app_iframe = createRef();
         this.ref_login_iframe = createRef();
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_l2_modal = createRef();
-        this.ref_test_app_modal = createRef();
         this.ref_login_modal = createRef();
     }
 
@@ -160,7 +156,7 @@ export default class L2Page extends Component {
                     if (callback) { callback(); }
                     // This function is called by the 'getAppFeatureStatus' function along with other functions
                     // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
-                    // As only one query parameter will be present at a time, we ensure that the specific parameter exists before removing it.
+                    // As only one query parameter will be present at a time among different courses (video, e-library, live class), we ensure that the specific parameter exists before removing it.
                     if (getParamValueOrPathNameFromMwebURL('vdco_id')) {
                         // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                         removeAllQueryParameterFromURL();
@@ -211,7 +207,7 @@ export default class L2Page extends Component {
                     if (callback) { callback(); }
                     // This function is called by the 'getAppFeatureStatus' function along with other functions
                     // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
-                    // As only one query parameter will be present at a time, we ensure that the specific parameter exists before removing it.
+                    // As only one query parameter will be present at a time among different courses (video, e-library, live class), we ensure that the specific parameter exists before removing it.
                     if (getParamValueOrPathNameFromMwebURL('ebco_id')) {
                         // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                         removeAllQueryParameterFromURL();
@@ -304,7 +300,7 @@ export default class L2Page extends Component {
         this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
     }
 
-    updateUserDataState(email = null, name = null, level = null, profile_image_url = null) {
+    updateUserDataState(email = null, name = null, level = null, profile_image_url = null, callback = null) {
         this.setState({
             user_data: {
                 email: email,
@@ -312,6 +308,8 @@ export default class L2Page extends Component {
                 level: level,
                 profile_image: profile_image_url
             }
+        }, () => {
+            if (callback) callback();
         });
     }
 
@@ -432,12 +430,13 @@ export default class L2Page extends Component {
     resetStates(reset_l2_page_modal_state = false) {
         this.setState({ 
             show_modal_l2_page: reset_l2_page_modal_state ? false : this.state.show_modal_l2_page,
-            iframe_url_test_tab: null, 
-            video_course_api_response: null, 
-            elibrary_courses_data: [], 
-            article_exam_page_data: [], 
-            article_url: null, 
-            video_courses_data: null, 
+            iframe_url_test_tab: null,
+            video_course_api_response: null,
+            elibrary_course_api_response: null,
+            elibrary_courses_data: [],
+            article_exam_page_data: [],
+            article_url: null,
+            video_courses_data: null,
             live_class_course_cards_data: null,
             app_features_data: {}
         });
@@ -496,7 +495,7 @@ export default class L2Page extends Component {
                         }
                     }
 
-                    window.redirectToPassedURLOrOpenL2AsPerCOICookie = (url = null, ignore_everything_and_open_homepage = false) => {
+                    window.redirectToPassedURLOrOpenL2AsPerCOICookie = (url = null, ignore_everything_and_open_homepage = false, was_app_in_background = false) => {
                         if (ignore_everything_and_open_homepage) {
                             /* 
                                 1. Set mweb page state to 'homepage'
@@ -507,11 +506,27 @@ export default class L2Page extends Component {
                             return;
                         }
 
+                        const updateURLAndSetCookie = (l2_url, course_id, course_name) => {
+                            // Update the URL based on data and set the coi cookie
+                            const redirect_url = new URL(BASE_URL + l2_url + `?${course_name}=${course_id}`);
+                            window.history.replaceState({}, '', redirect_url);
+                            setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_url.match(/\/tests\/(\d+)\/[\S]+/)[1], ''])));
+                        }
+
                         if (url !== null) {
                             // If url is not null, then we will overwrite the url with the received one, so that we can extract required parameter directly from URL
                             const redirect_url = new URL(url);
                             const new_ios_app_url = redirect_url.pathname + redirect_url.search;
                             window.history.replaceState({}, '', new_ios_app_url);
+                            /*
+                                1. Send a message to Swift to reset the redirect URL after it's consumed in React
+                                2. We make this reset dependent on React instead of doing it directly in Swift because there are cases where Swift calls the function before it is defined (e.g., when the user is logged out and logs in after being redirected from a URL)
+                                3. If we reset the URL directly in Swift right after the function call, the user will not be redirected to the intended screen after log in
+                            */
+                            let msg_wv = {
+                                'wv_action': 'reset_redirect_url'
+                            }
+                            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                         }
                         // Check the url and open the page accordingly
                         const mweb_url = getParamValueOrPathNameFromMwebURL();
@@ -529,14 +544,43 @@ export default class L2Page extends Component {
                         } else if (mweb_url === '/my_profile') {
                             // If route is of my_profile, then we will open 'My Account' modal directly and return control from there as we don't have L2 data in this case
                             this.setState({ mweb_page: 'my_profile' });
+                            removeAllQueryParameterFromURL();
                             return;
-                        } else if (mweb_url.match(/^\/cart\/exam_package\/\d+$/) && getParamValueOrPathNameFromMwebURL('source') === 'homepage_banner') {
-                            // Matched url pattern like - "/cart/exam_package/374" and checked query parameter 'source' is of value 'homepage_banner' and then open the cart page
+                        } else if (mweb_url.match(/^\/cart\/exam_package\/\d+$/)) {
+                            // Matched url pattern like - "/cart/exam_package/374" and open the cart page
                             this.setState({
                                 mweb_page: 'cart_page',
-                                iframe_url_cart_page: `${mweb_url}?source=homepage_banner`
+                                iframe_url_cart_page: window.location.href
                             }, () => {
                                 this.ref_cart_page.current.cartPageToggleModal();
+                            });
+                            removeAllQueryParameterFromURL();
+                            return;
+                        } else if (mweb_url === '/static/media/appx_dl.html') {
+                            const decode_data = JSON.parse(atob(getParamValueOrPathNameFromMwebURL('digest')))
+                            if (decode_data.act_code === 2) {
+                                // Join live class
+                                this.updateUserDataState( xhr.responseJSON.result.data.email, xhr.responseJSON.result.data.name, xhr.responseJSON.result.user.level, xhr.responseJSON.result.data.profile_image, () => {
+                                    joinZoomMeeting(null, null, decode_data.act_data, this.state.user_data.name, (error_msg) => {
+                                        this.errorStateHandler(error_msg);
+                                    });
+                                });
+                                return;
+                            } else if (decode_data.act_code === 1) {
+                                // Open Live Class Course
+                                updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data, 'lcco_id');
+                            } else if (decode_data.act_code === 11 || decode_data.act_code === 12) {
+                                // Open E-Book Course
+                                updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data, 'ebco_id');
+                            } else if (decode_data.act_code === 22 || decode_data.act_code === 21) {
+                                // Open Video Course
+                                updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data, 'vdco_id');
+                            }
+                        } else if (mweb_url.match(/\/testapp\/\d+/) || mweb_url.match(/\/quizapp\/\d+/) || mweb_url.match(/\/my_report\/\d+\/\d+/)) {
+                            // Matches the URL path like - "/testapp/20732" or "/quizapp/846" or "/my_report/0/109889"
+                            this.setState({
+                                mweb_page: 'test_or_quiz_app',
+                                iframe_url_test_app: mweb_url
                             });
                             removeAllQueryParameterFromURL();
                             return;
@@ -555,7 +599,7 @@ export default class L2Page extends Component {
                                 // Update state
                                 this.setState({ is_eg_coi_set: true });
                                 // Show the modal
-                                this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
+                                this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1], was_app_in_background ? true : false);
                             } else {
                                 // Setting this false will automatically send user to Homepage
                                 this.setState({ is_eg_coi_set: false });
@@ -563,7 +607,10 @@ export default class L2Page extends Component {
                         }
                     }
 
-                    window.redirectToPassedURLOrOpenL2AsPerCOICookie();
+                    // Called only when opened in mWeb or app not updated else it will get called from Swift
+                    if (isIosMwebOpened() || !isAppUpdatedToLatestVersion(6.4)) {
+                        window.redirectToPassedURLOrOpenL2AsPerCOICookie();
+                    }
                 }
                 // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
                 let msg_wv = {
@@ -814,51 +861,7 @@ export default class L2Page extends Component {
     }
 
     testAppToggleModal(test_url_iphone = null) {
-        this.setState({ show_modal_test_app: !this.state.show_modal_test_app }, () => {
-            if (this.state.show_modal_test_app) {
-                // Show loader as the modal is opened
-                this.setState({ show_loader_test_app_modal: true });
-                // Set the test url if not null (Classroom Assistance case.)
-                if (test_url_iphone !== null) {
-                    this.setState({ iframe_url_test_app: test_url_iphone })
-                }
-                // Add the event listener to iframe
-                const ev_sign = randString(); this.ref_test_app_iframe.current.setAttribute('ev_sign', ev_sign);
-                getIframeEventHandler(this.ref_test_app_modal, this.ref_test_app_iframe, ev_sign, (e) => {
-                    // Event based actions
-                    if (e.data.if_action === 'test_start_link_page_loaded') {
-                        // There is a reason why we are calling it "test_start_link_page_loaded" instead of "test_application_loaded".
-                        // Its because clicking on start test link, a user can land on multiple pages depending on the sites configuration.
-                        this.setState({ show_loader_test_app_modal: false });
-                    } else if (e.data.if_action === 'test_submitted_proceed_to_report') {
-                        this.setState({ show_loader_test_app_modal: true });
-                    } else if (e.data.if_action === 'test_report_page_loaded') {
-                        this.setState({
-                            show_loader_test_app_modal: false,
-                            hide_test_report_page_header: false
-                        });
-                    } else if (e.data.if_action === 'test_exit') {
-                        this.testAppToggleModal();
-                    } else if (e.data.if_action === 'contact_administrator') {
-                        // Send message to Swift to open the mail app
-                        let msg_wv = {
-                            'wv_action': 'open_branding_offer_url',
-                            'wv_data': `mailto:${e.data.if_data}`
-                        }
-                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                        this.testAppToggleModal();
-                    }
-                });
-            } else {
-                /*
-                Its important to set the associated state values of the modal back to original when modal is closed. Otherwise next time when modal will open, old state values can create issues.
-                Currently if you remove below line, immediate side-effect will come for cases when test is getting re-attempted, then header of report page will start to show inside test application.
-                */
-                this.setState({
-                    hide_test_report_page_header: true
-                });
-            }
-        });
+        this.setState({ iframe_url_test_app: test_url_iphone });
     }
 
     toggleModal(l2_id = 907, l2_name = "Axis Bank CSO", preserve_modal_show_state = false) {
@@ -940,10 +943,7 @@ export default class L2Page extends Component {
                                     this.ref_test_page_iframe.current.contentWindow.postMessage(msg_child, '*');
                                 }
                             } else if (e.data.if_action === 'test_start_link_clicked') {
-                                this.testAppToggleModal();
-                                this.setState({
-                                    iframe_url_test_app: e.data.if_data,
-                                });
+                                this.setState({ iframe_url_test_app: e.data.if_data });
                             } else if (e.data.if_action === 'checkout_button_clicked') {
                                 // Update the state "iframe_url_cart_page". This will also result in opening the cart page modal.
                                 this.setState({ iframe_url_cart_page: BASE_URL + e.data.if_data }, () => {
@@ -1032,9 +1032,10 @@ export default class L2Page extends Component {
                     ? ({
                         'current_affairs' : <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => this.concatNewCurrentAffairPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
                         'daily_news'      : <DailyNews dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => this.concatDailyNewsPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
-                        'my_profile'      : <L2Sidebar user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} />,
+                        'my_profile'      : <L2Sidebar user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} mweb_page={this.state.mweb_page} />,
                         'homepage'        : <OpenHomepageModal resetMwebPageState={() => this.setState({ mweb_page: null })} />,
-                        'cart_page'       : <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) }} mweb_page={this.state.mweb_page} />
+                        'cart_page'       : <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) }} mweb_page={this.state.mweb_page} />,
+                        'test_or_quiz_app': <TestQuizOrReportModal iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} mweb_page={this.state.mweb_page} />
                     }[this.state.mweb_page])
                     : !this.state.is_eg_coi_set
                         // User login check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
@@ -1098,13 +1099,10 @@ export default class L2Page extends Component {
                                 </Modal.Body>
                                 <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} app_features_data={this.state.app_features_data} />
                             </Modal>
-                            <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
-                                {this.state.show_loader_test_app_modal ? <Loader /> : null}
-                                <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.testAppToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
-                                <Modal.Body style={{ padding: "0", height: "100%" }}>
-                                    <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
-                                </Modal.Body>
-                            </Modal>
+                            {this.state.iframe_url_test_app !== null
+                                ? <TestQuizOrReportModal iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} />
+                                : null
+                            }
                             {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
                         </div>
                 }

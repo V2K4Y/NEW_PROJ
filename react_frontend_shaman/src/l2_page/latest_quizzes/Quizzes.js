@@ -1,11 +1,10 @@
-import { Component, createRef } from 'react';
+import { Component } from 'react';
 import styles from './Quizzes.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { BASE_URL, overflow_multiline_text_style } from '../../Constant';
-import { Loader } from '../../general_components/loader/Loader';
-import { randString, getIframeEventHandler } from '../../Constant';
 import dateFormat from 'dateformat';
+import TestQuizOrReportModal from '../TestQuizOrReportModal';
 
 export default class Quizzes extends Component {
     constructor(props) {
@@ -13,13 +12,8 @@ export default class Quizzes extends Component {
 
         this.state = {
             show_quiz_list_modal: false,
-            show_quiz_app_modal: false,
             iframe_url_quiz_app: null,
-            hide_report_header: true,
-            show_quiz_app_loader: false
         }
-        this.ref_quiz_app_iframe = createRef();
-        this.ref_quiz_app_modal = createRef();
     }
 
     quizStartAndResultsFunctionality = (quiz_id, report_id) => {
@@ -27,49 +21,14 @@ export default class Quizzes extends Component {
         // Report id will be 'null' when quiz not attempted and 'undefined' when user not logged in
         if (report_id === null || report_id === undefined) {
             url += `/quizapp/${quiz_id}`;
-            this.setState({ hide_report_header: true });
         } else {
             url += `/quiz_report/${report_id}`;
-            this.setState({ hide_report_header: false });
         }
         this.setState({ iframe_url_quiz_app: url });
-        this.quizStartAndResultsModal();
     }
 
     toggleModal() {
         this.setState({ show_quiz_list_modal: !this.state.show_quiz_list_modal });
-    }
-
-    quizStartAndResultsModal() {
-        this.setState({
-            show_quiz_app_modal: !this.state.show_quiz_app_modal,
-        }, () => {
-            if (this.state.show_quiz_app_modal) {
-                // Show loader as the modal is opened
-                this.setState({ show_quiz_app_loader: true });
-
-                // Add the event listener to iframe when modal is being opened so that when user navigates to report page, header can be made visible
-                const ev_sign = randString(); this.ref_quiz_app_iframe.current.setAttribute('ev_sign', ev_sign);
-                getIframeEventHandler(this.ref_quiz_app_modal, this.ref_quiz_app_iframe, ev_sign, (e) => {
-                    if (e.data.if_action === 'quiz_application_loaded') {
-                        this.setState({ show_quiz_app_loader: false });
-                    } else if (e.data.if_action === 'open_quiz_report') {
-                        this.setState({
-                            show_quiz_app_loader: true
-                        });
-                    } else if (e.data.if_action === 'quiz_report_page_loaded') {
-                        this.setState({
-                            hide_report_header: false,
-                            show_quiz_app_loader: false
-                        });
-                    }
-                });
-            } else {
-                // Control here implies that modal is getting closed. Currently this will only happen when user goes back from report to L2 page.
-                // Therefore we are re-updating the UI.
-                this.props.refreshQuizzesData();
-            }
-        });
     }
 
     extractDateMonthYear(quiz_str, mask) {
@@ -167,13 +126,10 @@ export default class Quizzes extends Component {
                         </div>
                         </Modal.Body>
                     </Modal>
-                    <Modal ref={this.ref_quiz_app_modal} show={this.state.show_quiz_app_modal} fullscreen={true}>
-                        {this.state.show_quiz_app_loader ? <Loader /> : null}
-                        <Modal.Header style={{ display: this.state.hide_report_header ? 'none' : 'block' }} className={styles.quizzes_modal_header}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.quizStartAndResultsModal()}></MdArrowBackIosNew> My performance </Modal.Header>
-                        <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0", height: "100%" }}>
-                            <iframe ref={this.ref_quiz_app_iframe} src={this.state.iframe_url_quiz_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
-                        </Modal.Body>
-                    </Modal>
+                    {this.state.iframe_url_quiz_app !== null
+                        ? <TestQuizOrReportModal iframe_url={this.state.iframe_url_quiz_app} hideTestAppModal={() => this.setState({ iframe_url_quiz_app: null })} refreshQuizzesData={this.props.refreshQuizzesData} />
+                        : null
+                    }
                 </div>
             </div>
         )
