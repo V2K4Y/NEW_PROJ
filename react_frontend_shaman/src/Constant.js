@@ -576,8 +576,8 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
                 'wv_data': !isIosMwebOpened()
                         ? JSON.stringify({
                             "username": username,
-                            "meeting_id": zoom_meeting_id,
-                            "meeting_password": zoom_meeting_password,
+                            "meeting_id": zoom_meeting_id !== null ? zoom_meeting_id : resp.result.data.meeting_id,
+                            "meeting_password": zoom_meeting_password !== null ? zoom_meeting_password : resp.result.data.meeting_password,
                             "jwt_token": resp.result.data.jwt_token
                         })
                         : resp.result.data
@@ -608,6 +608,8 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
                 console.log(resp.msg)
             }
         }, this, opt_req_parameters, null, false);
+        // Updates the URL
+        removeAllQueryParameterFromURL();
     }
 }
 

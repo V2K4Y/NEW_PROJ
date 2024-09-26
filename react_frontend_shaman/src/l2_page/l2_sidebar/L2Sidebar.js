@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, getParamValueOrPathNameFromMwebURL } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -68,7 +68,6 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
         this.ref_modal_wl_admin = createRef();
         this.ref_iframe_wl_admin = createRef();
-        this.is_called_from_homepage = false;
     }
 
     alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true, custom_modal_css = false) {
@@ -107,9 +106,8 @@ export default class L2Sidebar extends Component {
         }, this, {}, null, true, !isIosMwebOpened());
 
         // Open 'My Account' screen if control came from mweb's homepage
-        if (getParamValueOrPathNameFromMwebURL() === '/my_profile') {
+        if (this.props.mweb_page === 'my_profile') {
             this.generateSidebarUrlAndOpenModal("My Account");
-            this.is_called_from_homepage = true;
         }
     }
 
@@ -445,12 +443,15 @@ export default class L2Sidebar extends Component {
     }
 
     sidebarToggleModal() {
-        if (this.state.show_modal_sidebar && this.is_called_from_homepage) {
+        if (this.state.show_modal_sidebar && this.props.mweb_page === 'my_profile') {
             // If the sidebar modal is already and it is the case of homepage, navigate the user back to the homepage.
-            // The back functionality is triggered twice because a single back action doesn't navigate to the homepage.
-            window.history.back();
-            window.history.back();
-            this.is_called_from_homepage = false;
+            if (!isIosMwebOpened()) {
+                window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
+            } else {
+                // The back functionality is triggered twice because a single back action doesn't navigate to the homepage.
+                window.history.back();
+                window.history.back();
+            }
         }
         this.setState({
             show_modal_sidebar: !this.state.show_modal_sidebar,
@@ -575,6 +576,8 @@ export default class L2Sidebar extends Component {
             await egAPICall(`/logout`, null, null, {}, null, true, false);
             removeCookie(['eg_user', 'eg_coi']);
             this.showLoginModalAndHideL2Modal();
+            // It will get define again after login so set the function to null after logout to avoid any side effect after login 
+            window.redirectToPassedURLOrOpenL2AsPerCOICookie = null;
         }
 
         this.setState({ show_loader_api_call: true }, () => {
