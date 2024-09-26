@@ -1164,7 +1164,12 @@
                     $('#eg_url_disclaimer').show();
                 }
                 if (local_storage_data['header_logo_redirect_url']) {
-                    $('#eg_header_logo_redirect_url, #eg_sidebar_logo_redirect_url' ).attr('href', local_storage_data['header_logo_redirect_url']);
+                    if (new URLSearchParams(window.location.search).get('app_homepage')) {
+                        // Remove href attribute if opened in app
+                        $("#eg_header_logo_redirect_url").removeAttr('href');
+                    } else {
+                        $('#eg_header_logo_redirect_url, #eg_sidebar_logo_redirect_url' ).attr('href', local_storage_data['header_logo_redirect_url']);
+                    }
                 }
                 removeEmptyFooterSection();
                 updateLanguageOption(local_storage_data);
