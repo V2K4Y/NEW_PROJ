@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { Card } from 'react-bootstrap';
-import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style, getParamValueOrPathNameFromMwebURL } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai"
