@@ -114,7 +114,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data, index) => {
                                 return (
                                     <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                        <LiveClassScheduleData live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_ids={this.props.downloaded_videos_ids} course_data={this.props.course_data} />
+                                        <LiveClassScheduleData live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_data={this.props.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.props.updateDownloadedData} />
                                     </div>
                                 )
                             })}
