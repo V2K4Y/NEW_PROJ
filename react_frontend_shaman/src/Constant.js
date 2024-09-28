@@ -17,6 +17,10 @@ export let GLOBAL_LOADER_READY = {
 export let CREATOR_MODE = {
     'active': false
 };
+// Global variable defined to save app live status
+export let LIVE_APP = {
+    'status': true
+};
 
 export function updateLoaderCounterState(global_loader_state) {
     if (isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened()) {

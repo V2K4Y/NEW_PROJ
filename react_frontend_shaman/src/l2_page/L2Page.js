@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, LIVE_APP } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -1049,7 +1049,8 @@ export default class L2Page extends Component {
                                 <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_data={this.state.user_data} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} app_features_data={this.state.app_features_data} app_data={this.state.app_data} is_live_class_enabled={this.state.is_live_class_enabled} updateUserDataState={(email, name, level, profile_image_url) => this.updateUserDataState(email, name, level, profile_image_url)}/>
                                 <Modal.Body style={custom_modal_styles.modal_body}>
                                     <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
-                                        <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
+                                        {/* Display offer banners only in live apps, as clients may include banners promoting other platforms, which can lead to Apple rejecting the app */}
+                                        {LIVE_APP.status ? <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
                                         {isIosMwebOpened() ? <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} /> : null }
                                         {/* Show Live Course Cards */}
                                         {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} currency={this.state.currency} username={this.state.user_data.name} /> : null}
