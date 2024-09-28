@@ -32,7 +32,10 @@ export default class LiveClassScheduleData extends Component {
         if (is_download) {
             // Download recorded video
             await this.props.downloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6], () => {
-                this.setState({ live_class_download_completed: true })
+                this.setState({ live_class_download_completed: true }, () => {
+                    // Update download data so that when user try to  access content, it should fetch it from local storage
+                    this.props.updateDownloadedData();
+                })
             });
         } else {
             //  To play the recorded Video
@@ -120,7 +123,7 @@ export default class LiveClassScheduleData extends Component {
                                             ? <div>
                                                 <img src={images['play_recorded_video.svg']} alt='play_video' onClick={() => this.playOrDownloadRecordedVideo()} />
                                                 {isAppUpdatedToLatestVersion(5.7) && !isIosMwebOpened()
-                                                    ? this.state.live_class_download_completed || this.props.downloaded_videos_ids.includes(`${this.props.live_class_data[0]}`)
+                                                    ? this.state.live_class_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.live_class_data[0]}`)
                                                         ? <img src={images['download_completed.svg']} alt='download_live_class' style={{ marginLeft: '12px' }}/>
                                                         : <img src={images['download.svg']} alt='download_live_class' onClick={() => this.playOrDownloadRecordedVideo(true)} />
                                                     : null

@@ -57,7 +57,7 @@ export default class VideosListScreenBase extends Component {
             show_loader_pdf_viewer: false,
             show_api_call_error_msg: null,
             loader_text: null,
-            downloaded_videos_ids: [],
+            downloaded_videos_data: [],
             iframe_video_player_url: null
         };
         this.ref_iframe_video_player = createRef();
@@ -65,14 +65,18 @@ export default class VideosListScreenBase extends Component {
         this.ref_cart_page = createRef();
         if (isAppUpdatedToLatestVersion(5.5)) {
             // Only get executed when app is updated.
-            // Get the downloaded data and remove loader.
-            getDownloadedData('video_ds', this.props.video_course_api_response.video_course_details[0], (downloaded_videos_ids) => {
-                this.setState({ 
-                    downloaded_videos_ids: downloaded_videos_ids,
-                    api_call_data_loading: false
-                });
-            })
+            this.updateDownloadedData();
         }
+    }
+
+    updateDownloadedData = () => {
+        // Get the downloaded data and remove loader.
+        getDownloadedData('video_ds', this.props.video_course_api_response.video_course_details[0], (downloaded_videos_data) => {
+            this.setState({ 
+                downloaded_videos_data: downloaded_videos_data,
+                api_call_data_loading: false
+            });
+        })
     }
 
     refreshVideoListScreen = () => {
@@ -201,7 +205,8 @@ export default class VideosListScreenBase extends Component {
                                             }}
                                             errorStateHandler={this.errorStateHandler}
                                             updateLoaderText={this.updateLoaderText}
-                                            downloaded_videos_ids={this.state.downloaded_videos_ids}
+                                            downloaded_videos_data={this.state.downloaded_videos_data}
+                                            updateDownloadedData={this.updateDownloadedData}
                                         />
                                     </div>
                                 )
@@ -265,6 +270,44 @@ class VideoListCard extends Component {
     }
 
     async handleVideoClick(video_id, is_video_free, video_duration) {
+        const openVideoPlayer = (video_url, video_id, video_duration) => {
+            // Getting cookie key to fetch the 'start_time' if available
+            let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
+            let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
+            let start_time = 0;
+            if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
+                start_time = current_video_cookie_key_value[0];
+            }
+            // Calling function to fetch relevant video data.
+            fetchVideoData(video_url, () => {
+                this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
+                this.props.updateLoaderState(false);
+            }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
+            // Global function called from Swift to store start_time of video in cookie and hide the loader.
+            window.videoPlayerClosed = (data) => {
+                let video_data = JSON.parse(data);
+                let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                if (play_resume_cookie_value !== null) {
+                    play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                } else {
+                    play_resume_cookie_value = {};
+                }
+                // Storing start time of the video.
+                play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
+                // Set the cookie for storing video player start time.
+                // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
+                setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                this.props.updateVideoCoursePlayResumeCookieData();
+                this.props.updateLoaderState(false);
+            }
+        }
+
+        if (this.cookie_for_iphone_version_4 !== null && isAppUpdatedToLatestVersion(6.4) && Object.keys(this.props.downloaded_videos_data).includes(`${video_id}`)) {
+            // If video is downloaded then play the downloaded video
+            openVideoPlayer(this.props.downloaded_videos_data[video_id][1], video_id, video_duration);
+            return;
+        }
+
         // Show video if it is free to play or user purchase the video course package
         if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
             /* 
@@ -286,35 +329,7 @@ class VideoListCard extends Component {
                 let url = '/api/v1/android/generic_handler';
                 // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
                 let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
-                // Getting cookie key to fetch the 'start_time' if available
-                let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
-                let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
-                let start_time = 0;
-                if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
-                    start_time = current_video_cookie_key_value[0];
-                }
-                // Calling function to fetch relevant video data.
-                fetchVideoData(resp.result.data, () => {
-                    this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
-                    this.props.updateLoaderState(false);
-                }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
-                // Global function called from Swift to store start_time of video in cookie and hide the loader.
-                window.videoPlayerClosed = (data) => {
-                    let video_data = JSON.parse(data);
-                    let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                    if (play_resume_cookie_value !== null) {
-                        play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
-                    } else {
-                        play_resume_cookie_value = {};
-                    }
-                    // Storing start time of the video.
-                    play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
-                    // Set the cookie for storing video player start time.
-                    // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
-                    setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                    this.props.updateVideoCoursePlayResumeCookieData();
-                    this.props.updateLoaderState(false);
-                }
+                openVideoPlayer(resp.result.data, video_id, video_duration);
             } else {
                 // Change the screen orientation to landscape when clicked on video
                 let msg_wv = {
@@ -430,7 +445,10 @@ class VideoListCard extends Component {
 
             // Message send to Swift to start the download and execute post download function.
             downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, course_id, course_name, download_item_id, download_item_name, download_video_url, 'video_ds', this.props.updateLoaderState, this.props.updateLoaderText, this.props.errorStateHandler, () => {
-                this.setState({ video_download_completed: true });
+                this.setState({ video_download_completed: true }, () => {
+                    // Update state with downloaded data
+                    this.props.updateDownloadedData();
+                });
             });
         } else {
             this.props.errorStateHandler(resp.msg);
@@ -486,7 +504,7 @@ class VideoListCard extends Component {
                                     : null
                                 }
                                 {(isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4]) && !isIosMwebOpened())
-                                    ? this.state.video_download_completed || this.props.downloaded_videos_ids.includes(`${this.props.data[0]}`)
+                                    ? this.state.video_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.data[0]}`)
                                         ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '32px', marginLeft: '6px' }} ></img>
                                         : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>
                                     : null

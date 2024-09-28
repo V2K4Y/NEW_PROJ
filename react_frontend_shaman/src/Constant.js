@@ -304,23 +304,27 @@ export function importAllImages(require_context) {
 export function fetchVideoData(video_player_url, error_callback, start_time = 0, video_id = null, course_id = null) {
     // Function to fetch video data and send message to Swift.
     // Extracting query parameter data from video url.
-    const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(video_player_url).search).get('digest')));
-    // If multi_temp_links_ds is not available and video is of webm format then run the callback function which shows the alert modal and return.
-    if (api_response_data.multi_temp_links_ds === undefined && api_response_data.container_format === 'webm') {
-        error_callback();
-        return;
-    }
-    let video_url = api_response_data.temp_link;
-    // If multi quality DS available, then will play the video in 2nd highest quality and also that means video has been converted into mp4.
-    // Here we are assigning the video url of that quality.
-    if ('multi_temp_links_ds' in api_response_data) {
-        // If multi-quality is available for videos then 2nd highest quality will be used
-        if (api_response_data.multi_temp_links_ds.length > 1) {
-            video_url = api_response_data.multi_temp_links_ds[api_response_data.multi_temp_links_ds.length - 2][1];
-        } else {
-            video_url = api_response_data.multi_temp_links_ds[0][1];
+    let video_url = video_player_url;
+    if (video_player_url.includes('https://') || video_player_url.includes('http://')) {
+        const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(video_player_url).search).get('digest')));
+        // If multi_temp_links_ds is not available and video is of webm format then run the callback function which shows the alert modal and return.
+        if (api_response_data.multi_temp_links_ds === undefined && api_response_data.container_format === 'webm') {
+            error_callback();
+            return;
+        }
+        video_url = api_response_data.temp_link;
+        // If multi quality DS available, then will play the video in 2nd highest quality and also that means video has been converted into mp4.
+        // Here we are assigning the video url of that quality.
+        if ('multi_temp_links_ds' in api_response_data) {
+            // If multi-quality is available for videos then 2nd highest quality will be used
+            if (api_response_data.multi_temp_links_ds.length > 1) {
+                video_url = api_response_data.multi_temp_links_ds[api_response_data.multi_temp_links_ds.length - 2][1];
+            } else {
+                video_url = api_response_data.multi_temp_links_ds[0][1];
+            }
         }
     }
+    
     // Sending msg to Swift to play video.
     let msg_wv = {
         'wv_action': 'open_video_player',

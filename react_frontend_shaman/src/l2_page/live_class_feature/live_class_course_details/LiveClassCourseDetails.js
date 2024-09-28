@@ -29,7 +29,7 @@ export default class LiveClassCourseDetails extends Component {
             video_player_url: null,
             show_api_call_error_msg: null,
             loader_text: null,
-            downloaded_videos_ids: []
+            downloaded_videos_data: []
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
@@ -83,15 +83,20 @@ export default class LiveClassCourseDetails extends Component {
         this.course_data = this.props.course_data;
         if (isAppUpdatedToLatestVersion(5.7)) {
             // Get the downloaded data.
-            getDownloadedData('live_class_recording_ds', this.course_data[0], (downloaded_videos_ids) => {
-                this.setState({ downloaded_videos_ids: downloaded_videos_ids });
-            })
+            this.updateDownloadedData();
         }
         if (this.props.course_data[10]) {
             await this.updatePurchasedData();
         } else {
             await this.updateUnPurchasedData();
         }
+    }
+
+    updateDownloadedData = () => {
+        // Get the downloaded data.
+        getDownloadedData('live_class_recording_ds', this.course_data[0], (downloaded_videos_data) => {
+            this.setState({ downloaded_videos_data: downloaded_videos_data });
+        })
     }
 
     updateUnPurchasedData = async () => {
@@ -160,6 +165,33 @@ export default class LiveClassCourseDetails extends Component {
 
     playVideo = async (live_class_schedule_id = null, video_duration = null) => {
         // Function which will get called to play demo or recorded video
+        const openVideoPlayer = (video_url, video_duration) => {
+            fetchVideoData(video_url, () => {
+                // Currently we don't get video duration for demo video. Until API support is not ready we can't handle it.
+                if (video_duration === null) {
+                    this.setState({
+                        show_video_player_error_dialog: "Support for WebM demo video is coming soon."
+                    });
+                    return;
+                }
+                // Open the 'webm' alert modal while video getting converted to 'mp4' format and hide the loader
+                this.setState({
+                    show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>,
+                    api_call_data_loading: false
+                });
+            })
+            // Global function called from Swift to hide the loader.
+            window.videoPlayerClosed = () => {
+                this.setState({ api_call_data_loading: false });
+            }
+        }
+
+        if (this.cookie_for_iphone_version_4 !== null && isAppUpdatedToLatestVersion(6.4) && Object.keys(this.state.downloaded_videos_data).includes(`${live_class_schedule_id}`)) {
+            // If video is downloaded then play the downloaded video
+            openVideoPlayer(this.state.downloaded_videos_data[live_class_schedule_id][1], video_duration);
+            return;
+        }
+
         /* 
         We are checking the version cookie for the time being new update has not been pushed 
         to all the apps, so that old app will not break when we release this version.
@@ -210,24 +242,7 @@ export default class LiveClassCourseDetails extends Component {
                 video_player_url: resp.result.data
             }, () => {
                 if (this.cookie_for_iphone_version_4 !== null) {
-                    fetchVideoData(this.state.video_player_url, () => {
-                        // Currently we don't get video duration for demo video. Until API support is not ready we can't handle it.
-                        if (video_duration === null) {
-                            this.setState({
-                                show_video_player_error_dialog: "Support for WebM demo video is coming soon."
-                            });
-                            return;
-                        }
-                        // Open the 'webm' alert modal while video getting converted to 'mp4' format and hide the loader
-                        this.setState({
-                            show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>,
-                            api_call_data_loading: false
-                        });
-                    })
-                    // Global function called from Swift to hide the loader.
-                    window.videoPlayerClosed = () => {
-                        this.setState({ api_call_data_loading: false });
-                    }
+                    openVideoPlayer(this.state.video_player_url, video_duration);
                 } else {
                     // Set iframe event listener
                     const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
@@ -376,7 +391,7 @@ export default class LiveClassCourseDetails extends Component {
                     <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
-                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_ids={this.state.downloaded_videos_ids} course_data={this.props.course_data} />
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_data={this.state.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.updateDownloadedData} />
                                 : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
                             : null
                         }
