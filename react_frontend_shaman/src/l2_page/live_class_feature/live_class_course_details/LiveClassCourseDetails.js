@@ -298,9 +298,8 @@ export default class LiveClassCourseDetails extends Component {
         }
     }
 
-    downloadRecordedVideo = async (live_class_schedule_id, live_class_schedule_name, video_duration, download_completed_callback) => {
+    downloadRecordedVideo = async (live_class_schedule_id, live_class_schedule_name, video_duration, download_completed_callback, updateDownloadPercent, updateProgressBarState) => {
         // Function to download live class recorded video.
-        this.setState({ api_call_data_loading: true });
         let opt_req_parameters = {
             data: {
                 'action': 'get_dropbox_recorded_video_play_url',
@@ -318,7 +317,7 @@ export default class LiveClassCourseDetails extends Component {
             // If multi_temp_links_ds is not available and video is of webm format then show the alert modal and return.
             if (download_video_api_response.multi_temp_links_ds === undefined && download_video_api_response.container_format === 'webm') {
                 this.errorStateHandler(<>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>);
-                this.setState({ api_call_data_loading: false });
+                updateProgressBarState(false);
                 return;
             }
             // If multi quality DS available, then will download the video in 2nd highest quality.
@@ -332,10 +331,10 @@ export default class LiveClassCourseDetails extends Component {
                 }
             }
             // Message send to Swift to start the download and execute post download function.
-            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, this.course_data[0], this.course_data[1], live_class_schedule_id, live_class_schedule_name, download_video_url, 'live_class_recording_ds', (loader_state) => {this.setState({ api_call_data_loading: loader_state })}, (loader_text) => {this.setState({ loader_text: loader_text })}, this.errorStateHandler, download_completed_callback);
+            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, this.course_data[0], this.course_data[1], live_class_schedule_id, live_class_schedule_name, download_video_url, 'live_class_recording_ds', updateProgressBarState, this.errorStateHandler, download_completed_callback, updateDownloadPercent);
         } else {
             this.errorStateHandler(resp.msg);
-            this.setState({ api_call_data_loading: false });
+            updateProgressBarState(false);
         }
     }
 
@@ -355,7 +354,7 @@ export default class LiveClassCourseDetails extends Component {
                 <Modal show={true} fullscreen={true}>
                     <Modal.Header style={{ padding: '0.8rem 0 0 0', flexDirection: 'column', alignItems: 'flex-start', border: '0' }}>
                         {this.state.api_call_data_loading
-                            ? <Loader loader_text={this.state.loader_text} />
+                            ? <Loader />
                             : null
                         }
                         <div className='row' style={{ width: '100%', margin: '0px', alignItems: 'center' }}>

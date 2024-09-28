@@ -1,10 +1,11 @@
 import { Component } from 'react';
 import { Card } from 'react-bootstrap';
-import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style, getParamValueOrPathNameFromMwebURL } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai"
 import ShowStudyMaterialModal from '../../../../general_components/ShowStudyMaterialModal';
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 
 const images = importAllImages(require.context('../../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -14,7 +15,9 @@ export default class LiveClassScheduleData extends Component {
 
         this.state = {
             live_class_download_completed: false,
-            study_material_data: null
+            study_material_data: null,
+            show_progress_bar: false,
+            download_percent: 0
         };
 
         // When live class started then we will get zoom meeting id and password, so checking that condition and also class is active or not
@@ -30,12 +33,18 @@ export default class LiveClassScheduleData extends Component {
 
     async playOrDownloadRecordedVideo(is_download = false) {
         if (is_download) {
-            // Download recorded video
-            await this.props.downloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6], () => {
-                this.setState({ live_class_download_completed: true }, () => {
-                    // Update download data so that when user try to  access content, it should fetch it from local storage
-                    this.props.updateDownloadedData();
-                })
+            this.setState({ show_progress_bar: true }, async () => {
+                // Download recorded video
+                await this.props.downloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6], () => {
+                    this.setState({ live_class_download_completed: true }, () => {
+                        // Update download data so that when user try to  access content, it should fetch it from local storage
+                        this.props.updateDownloadedData();
+                    });
+                }, (percent) => {
+                    this.setState({ download_percent: percent });
+                }, (show_progress_bar) => {
+                    this.setState({ show_progress_bar: show_progress_bar});
+                });
             });
         } else {
             //  To play the recorded Video
@@ -125,7 +134,17 @@ export default class LiveClassScheduleData extends Component {
                                                 {isAppUpdatedToLatestVersion(5.7) && !isIosMwebOpened()
                                                     ? this.state.live_class_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.live_class_data[0]}`)
                                                         ? <img src={images['download_completed.svg']} alt='download_live_class' style={{ marginLeft: '12px' }}/>
-                                                        : <img src={images['download.svg']} alt='download_live_class' onClick={() => this.playOrDownloadRecordedVideo(true)} />
+                                                        : !this.state.show_progress_bar
+                                                            ? <img src={images['download.svg']} alt='download_live_class' style={{ marginLeft: '12px' }} onClick={() => this.playOrDownloadRecordedVideo(true)} />
+                                                            : <div className='d-inline-block' style={{ width: '30px', height: '30px', marginLeft: '12px' }}>
+                                                                <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
+                                                                    styles={buildStyles({
+                                                                        pathColor: '#a31818',
+                                                                        textColor: '#a31818',
+                                                                        textSize: '26px',
+                                                                    })}
+                                                                />
+                                                            </div>
                                                     : null
                                                 }
                                             </div>

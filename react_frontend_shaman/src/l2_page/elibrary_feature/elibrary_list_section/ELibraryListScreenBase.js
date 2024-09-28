@@ -8,6 +8,7 @@ import { Loader } from '../../../general_components/loader/Loader';
 import ErrorHandling from '../../../general_components/ErrorHandling';
 import CardImages from '../../../general_components/CardImage';
 import arrow from '../../../assests/video_arrow.svg';
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -182,7 +183,9 @@ export class ELibraryCard extends Component {
 
         this.state = {
             ebook_download_completed: false,
-            show_api_call_error_msg: null
+            show_api_call_error_msg: null,
+            show_progress_bar: false,
+            download_percent: 0
         };
     }
 
@@ -233,6 +236,7 @@ export class ELibraryCard extends Component {
         } else {
             this.props.errorStateHandler(resp.msg);
             this.props.updateLoaderState(false);
+            this.updateProgressBarState(false);
         }
     }
 
@@ -267,19 +271,24 @@ export class ELibraryCard extends Component {
         }, false, is_video_pdf);
     }
 
+    updateProgressBarState = (show_progress_bar) => {
+        this.setState({ show_progress_bar: show_progress_bar });
+    }
+
     async downloadEbook(course_id, course_name, download_item_id, download_item_name) {
-        // Show the loader.
-        this.props.updateLoaderState(true);
+        isIosMwebOpened() ? this.props.updateLoaderState(true) : this.updateProgressBarState(true);
 
         // Get the e-book url and send message to Swift to download it.
         await this.getEbookData(download_item_id, (ebook_data) => {
             // Message send to Swift to start the download and execute post download function.
-            downloadData(ebook_data.l2_id, ebook_data.l2_name, course_id, course_name, download_item_id, download_item_name, ebook_data.dropbox_temp_link, 'elib_ds', this.props.updateLoaderState, this.props.updateLoaderText, this.props.errorStateHandler, () => {
+            downloadData(ebook_data.l2_id, ebook_data.l2_name, course_id, course_name, download_item_id, download_item_name, ebook_data.dropbox_temp_link, 'elib_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
                 this.setState({ ebook_download_completed: true }, () => {
                     // Update state with downloaded data
                     this.props.updateDownloadedData();
                 });
-            })
+            }, (percent) => {
+                this.setState({ download_percent: percent });
+            }, this.props.updateLoaderState, this.props.updateLoaderText)
         }, true);
     }
 
@@ -313,7 +322,18 @@ export class ELibraryCard extends Component {
                                                     3. Hide the download icon in Safari browser because PDFs opened only instead of downloading.
                                                 */
                                                 : !isIosMwebOpened() || (this.props.allow_e_books_download && !isSafariBrowser())
-                                                    ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                                    ? ( !this.state.show_progress_bar
+                                                        ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                                        : <div style={{ width: '30px', height: '30px' }}>
+                                                            <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
+                                                                styles={buildStyles({
+                                                                    pathColor: '#a31818',
+                                                                    textColor: '#a31818',
+                                                                    textSize: '26px',
+                                                                })}
+                                                            />
+                                                        </div>
+                                                    )
                                                     : null
                                             : null
                                         }

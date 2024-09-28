@@ -348,14 +348,14 @@ export function formatDate(date_string) {
     return formatted_date;
 }
 
-export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateLoaderStateCallback, updateLoaderTextCallback, errorCallback, downloadCompletedCallback) {
+export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateProgressBarState, errorCallback, downloadCompletedCallback, updateDownloadPercent, updateLoaderStateCallback = null, updateLoaderTextCallback = null) {
     if (isIosMwebOpened()) {
         // Special function dedicated to mWeb flow but is totally generic.
         window.mWebCallbackAfterDownloadStart = () => {
             updateLoaderTextCallback("Starting download in your browser");
             setTimeout(() => {
-                updateLoaderTextCallback(null);
-                updateLoaderStateCallback(false);
+                if (updateLoaderTextCallback !== null) updateLoaderTextCallback(null);
+                if (updateLoaderStateCallback !== null) updateLoaderStateCallback(false);
                 // As the download is started, we call the complete callback. Idea behind, is that as the download is offloaded to browser itself we cannot track progress.
                 // Hence to keep changes minimal any logic which was supposed to be executed at the end of download (e.g. removing download icon, etc.) can be executed at the start time itself.
                 downloadCompletedCallback();
@@ -412,22 +412,19 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         // Prepare Data and update user default.
         updateNSDefaultData(JSON.parse(atob(ns_user_default)), JSON.parse(atob(core_data)), document_file_path, ns_user_default_key_name);
         downloadCompletedCallback();
+        updateProgressBarState(false);
     };
 
     window.downloadProgress = (progress_percent) => {
         // To show download progress.
         if (progress_percent >= 100) {
-            updateLoaderTextCallback("Downloading Complete");
-            setTimeout(() => {
-                updateLoaderTextCallback(null);
-                updateLoaderStateCallback(false);
-            }, 2400);
+            updateDownloadPercent(100);
         } else {
             // Only update the download progress in UI if diference if greater than 2400 ms. This ensures that progress percent will be shown smoothly rather than updating it again and again, which makes the UI look bad due to continuous transition.
             if (window.last_download_update_call && (new Date()).getTime() - window.last_download_update_call < 2400) {
                 return;
             }
-            updateLoaderTextCallback(`Downloading: ${progress_percent}%`);
+            updateDownloadPercent(progress_percent);
             window.last_download_update_call = (new Date()).getTime();
         }
     }
@@ -441,7 +438,7 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
                 3: Invalid video/ebook or may be due to network.
         */
         errorCallback(`File download. Error Code ${error_code}`);
-        updateLoaderStateCallback(false);
+        updateProgressBarState(false);
     }
 
     /*
