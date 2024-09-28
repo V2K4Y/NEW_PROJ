@@ -10,6 +10,7 @@ import study_material from './assets/study_material.png'
 import CardImages from '../../../general_components/CardImage';
 import ErrorHandling from '../../../general_components/ErrorHandling';
 import ShowStudyMaterialModal from '../../../general_components/ShowStudyMaterialModal';
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -142,23 +143,15 @@ export default class VideosListScreenBase extends Component {
         });
     }
 
-    updateLoaderText = (loader_text) => {
-        this.setState({ loader_text: loader_text });
-    }
-
     updateLoaderState = (loader_state) => {
         this.setState({ api_call_data_loading: loader_state });
-        // Reset the loader text state to null.
-        if (!loader_state) {
-            this.updateLoaderText(null);
-        }
     }
 
     render() {
         return (
             <div>
                 {this.state.api_call_data_loading
-                    ? <Loader loader_text={this.state.loader_text} />
+                    ? <Loader />
                     : null
                 }
                 <div>
@@ -264,7 +257,9 @@ class VideoListCard extends Component {
         super(props);
 
         this.state = {
-            video_download_completed: false
+            video_download_completed: false,
+            show_progress_bar: false,
+            download_percent: 0
         };
         this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
     }
@@ -408,8 +403,12 @@ class VideoListCard extends Component {
         }
     }
 
+    updateProgressBarState = (show_progress_bar) => {
+        this.setState({ show_progress_bar: show_progress_bar });
+    }
+
     async downloadVideo(course_id, course_name, download_item_id, download_item_name, video_duration) {
-        this.props.updateLoaderState(true);
+        this.updateProgressBarState(true);
         let opt_req_parameters = {
             data: {
                 'action': 'get_video_course_selected_video_play_url',
@@ -429,7 +428,7 @@ class VideoListCard extends Component {
             // If multi_temp_links_ds is not available and video is of webm format then show the alert modal and return.
             if (download_video_api_response.multi_temp_links_ds === undefined && download_video_api_response.container_format === 'webm') {
                 this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
-                this.props.updateLoaderState(false);
+                this.updateProgressBarState(false);
                 return;
             }
             // If multi quality DS available, then will download the video in 2nd highest quality.
@@ -444,15 +443,17 @@ class VideoListCard extends Component {
             }
 
             // Message send to Swift to start the download and execute post download function.
-            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, course_id, course_name, download_item_id, download_item_name, download_video_url, 'video_ds', this.props.updateLoaderState, this.props.updateLoaderText, this.props.errorStateHandler, () => {
+            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, course_id, course_name, download_item_id, download_item_name, download_video_url, 'video_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
                 this.setState({ video_download_completed: true }, () => {
                     // Update state with downloaded data
                     this.props.updateDownloadedData();
                 });
+            }, (percent) => {
+                this.setState({ download_percent: percent });
             });
         } else {
             this.props.errorStateHandler(resp.msg);
-            this.props.updateLoaderState(false);
+            this.updateProgressBarState(false);
         }
     }
 
@@ -506,7 +507,17 @@ class VideoListCard extends Component {
                                 {(isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4]) && !isIosMwebOpened())
                                     ? this.state.video_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.data[0]}`)
                                         ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '32px', marginLeft: '6px' }} ></img>
-                                        : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>
+                                        : !this.state.show_progress_bar
+                                            ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>
+                                            : <div style={{ width: '30px', height: '30px', marginLeft: '6px' }}>
+                                                <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
+                                                    styles={buildStyles({
+                                                        pathColor: '#a31818',
+                                                        textColor: '#a31818',
+                                                        textSize: '26px',
+                                                    })}
+                                                />
+                                            </div>
                                     : null
                                 }
                             </div>
