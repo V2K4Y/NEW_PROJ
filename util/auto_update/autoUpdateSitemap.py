@@ -156,7 +156,7 @@ async def main():
             "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level1_filename),
             "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level2_filename)
         ]
-        
+
         if wlc['id'] == 1:
             # Ariticle sitemap is only for client id 1
             # Check if article urls are greater than 1000 then make separate mapping files
@@ -173,6 +173,11 @@ async def main():
                 create_sitemap(Exam_article_data, "%s/%s_0.xml" % (child_sitemap_dir, exam_article_filename))
                 # Add artical sitemap link in main sitemap index
                 main_sitemap_data.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, '%s_0.xml' % exam_article_filename))
+
+        elif wlc['id'] == 4958:
+            # As general solution was taking time and no bandwidth was available, we had to do this on client's request urgently.
+            # The file "sitemap_index.xml" has been manually placed in client's folder for now. When general feature is made, it needs to take care of that as well.
+            main_sitemap_data.insert(0, "%s/%s/sitemap_index.xml" % (stat_dom, child_sitemap_base_link))
 
         create_main_sitemap(main_sitemap_data, "%s/sitemap.xml" % main_sitemap_dir)
         url_sitemap_value = "%s%s/sitemap.xml" %(stat_dom , main_sitemap_base_link)
