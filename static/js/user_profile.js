@@ -1019,9 +1019,6 @@
         }
         //update profile data
         $scope.update_data = function (event) {
-            if (event.target.form[0].files[0] && event.target.form[0].files[0].size > 512000) {
-                return $scope.profileUPdateResult = 'Selected image size is more than 500KB.';
-            }
             if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
                 $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;
@@ -1051,71 +1048,106 @@
                 coi_ids.push($scope.coiID.coi[i]);
             }
 
-            let payload = new FormData();
-            ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
-            payload.append('name', $scope.userName);
-            payload.append('city', $scope.cityID);
-            payload.append('state', $scope.stateID.name ? $scope.stateID.name : $scope.stateID);
-            payload.append('coi', coi_ids);
-            $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
-				data = response.data;
-                if (data.status) {
-                    // Remove cookie of profile image
-                    $.removeCookie('profile_img_url', { path: '/' });
-					if (data.result.data == 1) {
-						$scope.ajaxLoading = false;
-                        $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][0];
-                        $scope.is_success = true;
-                        if ($scope.cookie_for_iPhone !== null) {
-							let msg_parent = {
-								'if_action': 'profile_updated',
-							}
-							parent.postMessage(msg_parent, "*");
-						}
-						$('.TsH_rightMenu_nav .TsH_prof img, #tsN_sidebar .eg_user_section img').attr("src", $scope.updated_image);
-					}
-					else {
-						$scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
-						$scope.is_success = false;
+            const updateProfile = (payload) => {
+                $http({ method: 'POST', url: '/api/v1/profile/profileupdate', data: payload, headers: { 'Content-Type': undefined } }).then(function (response) {
+                    let data = response.data;  // Use response data
+                    if (data.status) {
+                        // Remove cookie of profile image
+                        $.removeCookie('profile_img_url', { path: '/' });
+                        if (data.result.data == 1) {
+                            $scope.ajaxLoading = false;
+                            $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][0];
+                            $scope.is_success = true;
+                            if ($scope.cookie_for_iPhone !== null) {
+                                let msg_parent = {
+                                    'if_action': 'profile_updated',
+                                }
+                                parent.postMessage(msg_parent, "*");
+                            }
+                            $('.TsH_rightMenu_nav .TsH_prof img, #tsN_sidebar .eg_user_section img').attr("src", $scope.updated_image);
+                        }
+                        else {
+                            $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                            $scope.is_success = false;
+                        }
+                        // Function to hide the update profile status
+                        $timeout(() => $scope.profileUPdateResult = "", 1500);
+                    } else {
+                        $scope.profileUPdateResult = data.msg;
                     }
-                    // Function to hide the update profile status
-                    $timeout(() => $scope.profileUPdateResult = "", 1500);
-				}
-				else {
-					$scope.profileUPdateResult = data.msg;
-				}
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
+                },
+                function (error) {
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
+
+            const appendCommonFields = (payload) => {
+                payload.append('name', $scope.userName);
+                payload.append('city', $scope.cityID);
+                payload.append('state', $scope.stateID.name || $scope.stateID);
+                payload.append('coi', coi_ids);
+            }
+
+            let payload = new FormData();
+            if (event.target.form[0].files[0] && event.target.form[0].files[0].size > 512000) {
+                // Compress the image if image size is greater than 500kb
+                $scope.compressImage(event.target.form[0].files[0], function (compressedFile) {
+                    if (compressedFile) {
+                        payload.append('profile_pic', compressedFile);  // Use existing payload
+                        appendCommonFields(payload);
+                        updateProfile(payload);
+                    }
+                });
+            } else {
+                ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
+                appendCommonFields(payload);
+                updateProfile(payload);
+            }
         }
 
         // Function to compress the image
-        $scope.compressImage = function (image_file) {
+        $scope.compressImage = function (image_file, callback = null) {
             let reader = new FileReader();
             // Max file size
             let max_size_in_bytes = 500000;
-            let profile_img = new Image();
-            profile_img.onload = function() {
-                let canvas = document.createElement('canvas');
-                let width = profile_img.width;
-                let height = profile_img.height;
-                let scale_factor = 1;
-                // If the image is larger than 500kb, scale it down
-                if (reader.result.length > max_size_in_bytes) {
-                    scale_factor = Math.min(Math.sqrt(max_size_in_bytes / reader.result.length), 1);
-                    width = Math.floor(width * scale_factor);
-                    height = Math.floor(height * scale_factor);
-                }
-                canvas.width = width;
-                canvas.height = height;
-                let ctx = canvas.getContext('2d');
-                ctx.drawImage(profile_img, 0, 0, width, height);
-                // Convert the canvas to a Blob and set it as the value of the input file element
-                canvas.toBlob(function (blob) {
-                    image_file = new File([blob], image_file.name, { type: 'image/jpeg' });
-                }, 'image/jpeg', 0.9);
-            }
+            let quality = 0.9;
+            reader.onload = function(e) {
+                let profile_img = new Image();
+                profile_img.onload = function() {
+                    let canvas = document.createElement('canvas');
+                    let width = profile_img.width;
+                    let height = profile_img.height;
+                    let scale_factor = 1;
+                    let compressImage = function() {
+                        // Set canvas size to the scaled dimensions
+                        canvas.width = width;
+                        canvas.height = height;
+                        let ctx = canvas.getContext('2d');
+                        ctx.drawImage(profile_img, 0, 0, width, height);
+                        // Convert canvas to a Blob and check the size
+                        canvas.toBlob(function(blob) {
+                            if (blob.size > max_size_in_bytes && quality > 0.1) {
+                                // If the image is still larger than 500 KB, resize again
+                                quality -= 0.1;
+                                scale_factor = Math.sqrt(max_size_in_bytes / blob.size); // Adjust scale factor
+                                width = Math.floor(width * scale_factor);
+                                height = Math.floor(height * scale_factor);
+                                compressImage(); // Retry compression
+                            }
+                            else {
+                                // Return the compressed image as a File
+                                let compressedFile = new File([blob], image_file.name, { type: image_file.type });
+                                if(callback) {
+                                    callback(compressedFile)
+                                }
+                            }
+                        }, 'image/jpeg', quality);
+                    };
+                    compressImage(); // Start compression
+                };
+                profile_img.src = e.target.result;
+            };
+            reader.readAsDataURL(image_file);
         }
 
         //upload and show changed profile image
@@ -1124,7 +1156,6 @@
             let reader = new FileReader();
             if (input_file_element.files[0].type == 'image/jpeg' || input_file_element.files[0].type == 'image/png') {
                 reader.onload = function (event) {
-                    $scope.compressImage(input_file_element.files[0]);
                     $scope.$apply(function () {
                         $scope.updated_image = event.target.result;
                     });
