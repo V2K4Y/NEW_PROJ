@@ -680,10 +680,7 @@ export default class L2Page extends Component {
 
     async apiCallForQuizAndTests(l2_id, tabSwitchPostReady) {
         let l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
-        if (isIosMwebOpened()) {
-            // If opened in mWeb, set state of L2 details to show stats
-            this.setState({ l2_details_ds: l2_details_ds });
-        }
+        this.setState({ l2_details_ds: l2_details_ds });
         this.updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady);
         this.updateQuizzesCard(l2_id, l2_details_ds);
     }
@@ -1051,7 +1048,7 @@ export default class L2Page extends Component {
                                     <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                         {/* Display offer banners only in live apps, as clients may include banners promoting other platforms, which can lead to Apple rejecting the app */}
                                         {LIVE_APP.status ? <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
-                                        {isIosMwebOpened() ? <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} /> : null }
+                                        <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} />
                                         {/* Show Live Course Cards */}
                                         {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} currency={this.state.currency} username={this.state.user_data.name} /> : null}
                                         {/* Show Video Course Cards */}

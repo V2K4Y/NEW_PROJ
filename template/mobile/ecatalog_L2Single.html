@@ -71,7 +71,7 @@
 		<div ng-if="ajaxLoading" class="update_mobile_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" /></center>
 		</div>
-		<div style="background: url('static/images/l2_page/header_background.jpg'); background-position: center; background-repeat: no-repeat;" ng-if="cookie_for_iPhone !== '2'">
+		<div style="background: url('static/images/l2_page/header_background.jpg'); background-position: center; background-repeat: no-repeat;" ng-if="!cookie_for_iPhone">
 			<div class="mobEx_Series_Breadcrumb" ng-if="!cookie_for_iPhone">
 				<div class="container-fluid">
 					<div class="row">
