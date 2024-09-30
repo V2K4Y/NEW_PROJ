@@ -441,7 +441,7 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
                 2: Error in downloading video/ebook or in moving dwonloaded video/ebook to the location.
                 3: Invalid video/ebook or may be due to network.
         */
-        errorCallback(`File download. Error Code ${error_code}`);
+        errorCallback(`The file download failed (Error: ${error_code}). Please try again after a while.`);
         updateProgressBarState(false);
     }
 
