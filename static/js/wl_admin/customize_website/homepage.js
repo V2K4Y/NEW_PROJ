@@ -223,6 +223,8 @@ function initializeTemplate1() {
     resetMastheadDetails(true);
     resetBannerDetails();
     resetSliderDetails();
+    resetStatsBannerDetail();
+    showHideHomepageStats();
     resetHomepageMeatDesc();
     resetHeaderFooterBackgroundColor();
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
@@ -426,6 +428,49 @@ function sendSliderDetails() {
         processData: false,
         contentType: false,
         cache: false
+    });
+}
+
+function resetStatsBannerDetail() {
+    let checkbox = $("#homepage_stats_checkbox")[0];
+    let banner = $("#stats_grid");
+    let user_cnt_checkbox = $("input[name='user_count_checkbox']");
+    let custom_user_count_select = $("select.count_div");
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=stats";
+    $.ajax({
+        type: 'GET',
+        url: url,
+        success: function (response) {
+            let hide_homepage_stats = response.result.data.ft_hide_homepage_stats;
+            if (hide_homepage_stats == '1') {
+                checkbox.checked = false;
+                banner.css('opacity', '0.5');
+                user_cnt_checkbox.prop('disabled', true); 
+                custom_user_count_select.prop('disabled', true);
+            } else {
+                checkbox.checked = true;
+                banner.css('opacity', '1');
+                user_cnt_checkbox.prop('disabled', false);
+                custom_user_count_select.prop('disabled', false);
+            }
+        },
+        error: function (error) {
+            console.error("Error fetching homepage stats visibility", error);
+        }
+    });
+}
+
+function sendStatsBannerDetail() {
+    let form_data = new FormData();
+    form_data.append('ft_hide_homepage_stats', document.getElementById('homepage_stats_checkbox').checked ? '0' : '1');
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=stats";
+    return $.ajax({
+        type: 'POST',
+        url: url,
+        data: form_data,
+        processData: false,
+        contentType: false,
+        cache: false,
     });
 }
 
@@ -946,11 +991,31 @@ function updateCustomUserUI(is_checked, called_from_reset_flow = false) {
     $("#users_tests_container .user_count_shimmer").css('display', is_checked ? 'none' : '');
     // Hide/Show select dropdown.
     $("#users_tests_container select[name='custom_user_count_percent_dropdown']").css('display', is_checked ? '' : 'none');
-    // Update tooltip message
-    $("#users_tests_container input[name='user_count_checkbox']").parent().attr('data-original-title', is_checked ? "Click to enable original count on homepage" : "Click to enter % of custom user's count");
+    // Update tooltip messages
+    $("#users_tests_container input[name='user_count_checkbox']").attr('data-original-title', is_checked ? "Click to enable original count on homepage" : "Click to enter % of custom user's count");
     // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
     if (!called_from_reset_flow) {
-        $("#users_tests_container input[name='user_count_checkbox']").parent().tooltip('hide').tooltip('show');
+        $("#users_tests_container input[name='user_count_checkbox']").tooltip('hide').tooltip('show');
+    }
+}
+
+function showHideHomepageStats(called_from_reset_flow = false) {
+    let is_checked = $('#homepage_stats_checkbox')[0].checked;
+    // Enable/Disable check on checkbox.
+    $("#users_tests_container input[name='homepage_stats_checkbox']").attr('checked', is_checked ? true : false);
+    // Hide/Show homepage stats contain
+    $("#stats_grid").css('opacity', is_checked ? '1' : '0.65');
+    // opcity of the checkbox.
+    $('#homepage_stats_checkbox').css('opacity', is_checked ? '1' : '0.65');
+    // Disable/Enable the user count checkbox based on homepage stats checkbox
+    $("input[name='user_count_checkbox']").prop('disabled', !is_checked);
+    $("select.count_div").prop('disabled', !is_checked);
+    // Update tooltip message
+    $("#users_tests_container input[name='user_count_checkbox']").attr('data-original-title', is_checked ? "Click to enable original count on homepage" : "");
+    $("#users_tests_container input[name='homepage_stats_checkbox']").parent().attr('data-original-title', is_checked ? "Click to hide the homepage stats" : "Click to show the homepage stats");
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+    if (!called_from_reset_flow) {
+        $("#users_tests_container input[name='homepage_stats_checkbox']").parent().tooltip('show').tooltip('hide');
     }
 }
 
@@ -995,7 +1060,7 @@ function saveHomePageDetails() {
         // Disabling "SAVE" button during API call.
         v2_ui_save_icon.disabled = true;
         Pace.track(function () {
-            $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails(), sendTitleDetails())
+            $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails(), sendTitleDetails(), sendStatsBannerDetail())
             .done(() => {
                     // Hiding "SAVE" button after changes are saved.
                     showHideSaveButton(false);

@@ -23,6 +23,7 @@
     TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', '$interval', function ($scope, $rootScope, $http, $timeout, $q,  $interval) {
 
         // Initialized variables inside '$scope'
+        $scope.hide_homepage_stats = false;
         $scope.offerData = {};
         $scope.analyticsData = {};
         $scope.popularExamsData = [];
@@ -62,7 +63,6 @@
         $scope.oxfordonlineacademy = location.host === 'oxfordonlineacademy.com';
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
         $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
-        $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'meritbodhi.com', 'purpleframes.net', 'namoics.com', 'theinvestmaster.in', 'learn.devincept.com', 'www.prodigytech.in', 'pranavayoga.online', 'sharebazarshastra.com', 'mannpreetmusicacademy.com', 'jyotihydroponics.com', 'deepakbadade.com', 'moohdrah.com', 'learn.eduvision.website', 'proschool.org.in', 'thetradetrainer.org', 'englishalltheway.in'].includes(location.host);
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
         let url_param = {
@@ -482,6 +482,9 @@
                             }
                             if (data.ft_homepage_exam_vertical_data) {
                                 $scope.ft_homepage_exam_vertical_data = data.ft_homepage_exam_vertical_data;
+                            }
+                            if(data.ft_hide_homepage_stats){
+                                $scope.hide_homepage_stats = data.ft_hide_homepage_stats;
                             }
                         }
                         resolve(1);

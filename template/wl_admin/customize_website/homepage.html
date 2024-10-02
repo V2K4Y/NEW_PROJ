@@ -593,6 +593,8 @@
         <button class="btn float-md-right mb-1" id="template_activation_button" style="margin-top: 0.2%;" data-active_template="" onclick="homepageTemplate2Utilities(2)"></button>
     </div>
 </div>
+
+<!-- Template 1 UI -->
 <div class="row justify-content-center" id="template_1" style="display: none;">
     <div class="col-md-11 col-sm-11">
         <div class="card" style="background-color: #e4e5e6; border: 2px solid #282828;">
@@ -711,13 +713,16 @@
                         </div>
                     </div>
                 </div>
-                <div id="users_tests_container" class="row ml-0 mr-0" style="margin-top: 2px;">
-                    <div class="col-12" style="background-color: #fff; padding: 30px 15px;">
+                <div id="users_tests_container" class="row ml-0 mr-0" style="margin-top: 2px; position: relative;">
+                    <div id="stats_grid" class="col-12" style="background-color: #fff; padding: 30px 15px;">
                         <div class="row">
                             <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
                                 <div class="count_icon shimmer"></div>
-                                <div class="count_div shimmer user_count_shimmer" style="width: 65%;"></div>
-                                <select class="count_div" name="custom_user_count_percent_dropdown" style="border-radius: 9px; background: none; border: 3px solid #0808085c; width: 65%; text-align-last:center; display: none;"></select>
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <div class="count_div shimmer user_count_shimmer" style="width: 65%;"></div>
+                                    <select class="count_div" name="custom_user_count_percent_dropdown" style="border-radius: 9px; background: none; border: 3px solid #0808085c; width: 65%; text-align-last:center; display: none;"></select>
+                                    <input name="user_count_checkbox" data-toggle="tooltip" type="checkbox" style="width: 25px; height: 25px" onclick="updateCustomUserUI(this.checked);"/>
+                                </div>
                                 <div class="count_div" style="color: #282828; font-size: 18px; height: 27px">Users</div>
                             </div>
                             <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
@@ -736,10 +741,10 @@
                                 <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px"></div>
                             </div>
                         </div>
-                        <div class="row" style="position: absolute; left: 102%; top: 50%;">
-                            <div class="col-12" data-toggle="tooltip">
-                                <input name="user_count_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="updateCustomUserUI(this.checked);"/>
-                            </div>
+                    </div>
+                    <div class="row" style="position: absolute; left: 102%; top: 20%; margin-top: 40px;">
+                        <div class="col-12">
+                            <input id="homepage_stats_checkbox" name="homepage_stats_checkbox" data-toggle="tooltip" type="checkbox" style="width: 25px; height: 25px" onclick="showHideHomepageStats();"/>
                         </div>
                     </div>
                 </div>
