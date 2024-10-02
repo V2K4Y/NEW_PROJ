@@ -14413,6 +14413,13 @@ class CustomizeWebPages(BaseHandler):
                         ''' 
                     color_meta_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'header_footer_color_data')
                 return self.write_api_response(color_meta_data)
+            
+            elif sub_action == 'stats':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_hide_homepage_stats';"
+                        res = await connection.fetchval(q, self.eg_hosttable_prefix)
+                return self.write_api_response({'ft_hide_homepage_stats': res if res else '0'})
 
             elif sub_action == 'homepage_black_strip':
                 # Single Handle for Homapage black strip
@@ -14896,7 +14903,30 @@ class CustomizeWebPages(BaseHandler):
                         await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
                 self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-
+            
+            elif sub_action == 'stats':
+                ft_hide_homepage_stats = self.get_body_argument('ft_hide_homepage_stats')
+                # Update the database
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        if ft_hide_homepage_stats == '1':
+                            # Insert or update the meta_key with the value
+                            q = """
+                                INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                                VALUES ($1, $2, $3)
+                                ON CONFLICT (client_id, meta_key)
+                                DO UPDATE SET meta_value = $3;
+                                """
+                            await connection.execute(q, self.eg_hosttable_prefix, 'ft_hide_homepage_stats', ft_hide_homepage_stats)
+                        elif ft_hide_homepage_stats == '0':
+                            # Delete the meta_key if it exists
+                            q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_hide_homepage_stats';"
+                            await connection.execute(q, self.eg_hosttable_prefix)
+                # Clear the relevant cookie
+                self.clear_cookie(name = "client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path = "/")
+                # Broadcast the update to all necessary systems
+                await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+               
             elif sub_action == 'background_color':
                 color_data = escape.json_decode(self.request.body)
                 async with self.settings['pool'].acquire() as connection:
