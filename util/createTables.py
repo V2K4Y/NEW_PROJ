@@ -3126,6 +3126,9 @@ Currently below are the defined feature keys:
     
     • ft_active_creator_mode
         Presence of this key is used to on creater mode, which will replace content "Exam" with "Course" in the portal.
+
+    • ft_hide_homepage_stats
+        Presence of this key represents that the client has decided to hide the homepage stats section in theme 1.
     
     • otp_delivery_method
         Presence of this key is used to determine which service provider is configured in the client portal for sending OTP.
