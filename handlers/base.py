@@ -706,7 +706,7 @@ def techTeam(method):
             # 4370791   - Shivam
             user_ids = [1, 901, 4627617, 4771721, 4370791]
             if self.request.host == 'stgtestseries.edugorilla.com':
-                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541])
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
@@ -739,7 +739,7 @@ def techManager(method):
             # 4771721   - Rajat Yadav
             user_ids = [1, 901, 4771721]
             if self.request.host == 'stgtestseries.edugorilla.com':
-                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541])
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
@@ -780,7 +780,7 @@ def salesTeam(method):
             # 4673781   - Shaban Khan
             user_ids = [1, 120, 901, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 4988429, 5164526, 4673781]
             if self.request.host == 'stgtestseries.edugorilla.com':
-                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541])
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
