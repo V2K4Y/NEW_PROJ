@@ -951,7 +951,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.zoom_account_id, SLC.is_free, ZAP.is_meeting_active, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
@@ -982,7 +982,7 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response(response_ds)
                 if db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
-                elif db_result_data['is_meeting_active'] is None or db_result_data['host_explicitly_ended_meeting']:
+                elif db_result_data['zoom_account_id'] is None or db_result_data['host_explicitly_ended_meeting']:
                     return self.write_api_response("", False, "Meeting has already ended")
                 else:
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
