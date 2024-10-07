@@ -49,12 +49,12 @@ $(document).ready(function(){
 
 function openGoogleCalender(training_type) {
     if (training_type === '1') {
-        $("#caleder_view_training_1 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1qIqmvmpTFVwQDRGDh20uLuoOnm_3OuETkSS-I_q5BdOAue5O8e4G8ZSCVIGwxvZrysvD1OwDw?gv=true");
+        $("#caleder_view_training_1 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1uTwi0zFJXsbZDt33r1JTT13AXSIZmW1BY_oKQV72Brtn9BXhIbQZ-hk3pWz339mDuRvKIFqas?gv=true");
         $("#caleder_view_training_2 iframe, #caleder_view_marketing iframe").attr("src", "");
     }
     else if (training_type === '2') {
         $("#caleder_view_training_1 iframe, #caleder_view_marketing iframe").attr("src", "");
-        $("#caleder_view_training_2 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1eXfgrw3WVHBwYk9aAu3UFJnSbovxEC0WpR5bhIeGpYrzyfz-S_gwP2zxvhMBnvV7sEyZsnLOh?gv=true");
+        $("#caleder_view_training_2 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1o1mH3UnWa_drHEMR4-Hk7VlGIX2j84yIvWI_fDBhl9ierSyt9HEs5rI5v1q892WZEHoehGupj?gv=true");
     }
     else if (training_type === '3') {
         $("#caleder_view_training_1 iframe, #caleder_view_training_2 iframe").attr("src", "");
