@@ -389,7 +389,7 @@ export default class L2Page extends Component {
                         // Add a function to global scope which the iOS can call after apple login has been clicked.
                         window.iOSAppleSigninPostHandler = (data = null, error_code = null) => {
                             const parsed_data = JSON.parse(data);
-                            if (parsed_data.email == "" && (JSON.parse(atob(parsed_data['id_token'].split('.')[1]))).email === undefined) {
+                            if (parsed_data.email === "" && (JSON.parse(atob(parsed_data['id_token'].split('.')[1]))).email === undefined) {
                                 // If user's apple account doesn't include email, then show message to user either to use account having email address ro sign in manually
                                 this.errorStateHandler("Apple sign-in is unavailable because your account is missing an email. Please sign in manually or use an Apple account that has an email linked to it.");
                                 return;
