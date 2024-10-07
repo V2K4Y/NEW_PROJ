@@ -1,0 +1,158 @@
+import asyncpg, asyncio
+from dotenv import load_dotenv
+import os, json
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+REFERENCE_MANIFEST_FILE = "pwa_android_app/reference_manifest.xml"
+if not os.path.exists(REFERENCE_MANIFEST_FILE):
+    print('@@ REFERENCE_MANIFEST_FILE not present')
+    exit()
+
+with open(REFERENCE_MANIFEST_FILE, 'r', encoding='utf-8') as f:
+    REFERENCE_MANIFEST_FILE_DATA = json.loads(f.read())
+
+
+def dumpManifestFolder(client_id, base_url, brand_name, logo_url, features_data):
+    dump_manifest_file_path = "../../%s/%s/%s" % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_id + 251994, 'manifest.json')
+
+    REFERENCE_MANIFEST_FILE_DATA['short_name'] = brand_name
+    REFERENCE_MANIFEST_FILE_DATA['name'] = brand_name + " Prep App"
+    REFERENCE_MANIFEST_FILE_DATA['description'] = "Presenting our %s, the ultimate platform for exam preparation! Access comprehensive test series, take mock tests, track progress, and view detailed reports—all on one screen. Check leaderboards, explore multilingual support, and customize your profile with ease." % brand_name
+
+    REFERENCE_MANIFEST_FILE_DATA['icons'] = [{
+        "src": logo_url,
+        "sizes": "any",
+        "type": "image/%s" % os.path.splitext(logo_url)[1][1:].lower()
+    }]
+
+    screenshots_paths_array = []
+    if features_data.get("ft_allow_live_classes"):
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_liveclass.png')
+
+    if features_data.get("video_course_ids"):
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_video.png')
+
+    if features_data.get("ft_allow_e_library"):
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_elibrary.png')
+
+    if features_data["tests_available"] > 0:
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_test_engine.png')
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_test_series.png')
+
+    # These screenshots are added in case if no add-ons are enabled and we are checking length to keep minimal screenshots
+    if len(screenshots_paths_array) < 4:
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_profile.png')
+        screenshots_paths_array.append('/static/pwa_android/images/screenshots/ss_setting.png')
+
+    REFERENCE_MANIFEST_FILE_DATA['screenshots'] = []
+    for path in screenshots_paths_array:
+        REFERENCE_MANIFEST_FILE_DATA['screenshots'].append({
+            'src': path,
+            "type": "image/png",
+            "sizes": "720x1280",
+        })
+
+    REFERENCE_MANIFEST_FILE_DATA['url_handlers'][0]['origin'] = base_url
+
+    # Create folder if it doesn't exist
+    if not os.path.exists(os.path.dirname(dump_manifest_file_path)):
+        os.makedirs(os.path.dirname(dump_manifest_file_path))
+
+    with open(dump_manifest_file_path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(REFERENCE_MANIFEST_FILE_DATA))
+
+    print('  | Manifest file dumped at:', dump_manifest_file_path)
+    return dump_manifest_file_path.split('../..')[1]
+
+
+async def main():
+    clients_ids_array = [1, 4639, 4519, 3991, 4079, 4293]
+
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+
+    async with pool.acquire() as connection:
+        for client_id in clients_ids_array:
+            print('>> Preparing manifest file for client id:', client_id)
+            # Get the domain URL for client
+            q = '''
+                SELECT fqdn
+                FROM eg_whitelabel_clients
+                WHERE ID = $1;
+                '''
+            fqdn = await connection.fetchval(q, client_id)
+
+            # Get data from client's meta table
+            client_meta_data = {'logo_header': '', 'name_brand': ''}
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+            db_result_meta_data = await connection.fetch(q, client_id, client_meta_data.keys())
+            for db_row in db_result_meta_data:
+                client_meta_data[db_row['meta_key']] = db_row['meta_value']
+
+            '''
+            Start gathering data for "features_data". It currently holds 4 keys:
+                - tests_available
+                - video_course_ids
+                - ft_allow_e_library
+                - ft_allow_live_classes
+            '''
+            features_data = dict()
+
+            q = '''
+                SELECT COUNT(1) FROM eg_tests AS L5
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L4.exam_id
+                WHERE ETM.visibility = 9;
+                ''' % (client_id, client_id)
+            features_data['tests_available'] = (await connection.fetchval(q)) > 0
+
+            # Get video course data
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_video_courses AS VC
+                INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                WHERE VC.origin_wl_id = $1 AND VC.active;
+                '''
+            video_course_ids_count = await connection.fetchval(q, client_id)
+            features_data['video_course_ids'] = list(range(video_course_ids_count))
+
+            # Get e-libray data
+            q = '''
+                SELECT COUNT(1) OVER()
+                FROM eg_ebook_courses AS EBC
+                INNER JOIN eg_ebook_course_and_ebook_mapping AS EBCM ON EBCM.course_id = EBC.ID
+                WHERE origin_wl_id = $1 AND active
+                GROUP BY EBC.ID;
+                '''
+            features_data['ft_allow_e_library'] = await connection.fetchval(q, client_id)
+
+            # Get live class data
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_live_class_courses
+                WHERE origin_wl_id = $1 AND active;
+                '''
+            features_data['ft_allow_live_classes'] = await connection.fetchval(q, client_id)
+
+            manifest_file_url = dumpManifestFolder(client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], features_data)
+            print('  | manifest_file_url:', manifest_file_url)
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())

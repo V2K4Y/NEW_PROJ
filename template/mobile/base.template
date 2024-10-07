@@ -36,6 +36,7 @@
         <meta name="twitter:type" content="website"/>
         <meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
         <meta name="twitter:creator" content="@edugorilla" />
+        <link rel="manifest" href="{{ '/static/media/wl_client/%s/manifest.json' % (r_data.get('id')+251994) }}">
         <link rel="manifest" href="/edugorilla-manifest.json">
         {% else %}
         <link rel="manifest" href="/whitelabel-manifest.json">
@@ -183,7 +184,7 @@
         {% if not r_data.get('hide_header_menu_and_popup')  %}
         <div class="TS_mob_menu" id="mob_nav_menu">
             {% if r_data.get('whitelabel_priviledge_client') %}
-            <div class="mob_app_Div">
+            <div class="mob_app_Div" style="display: none;">
                 <div class="mobAppDesp">
                     <div class="AppDesp-Img">
                         <img src="static/images/Edugorilla-app-logo1.png" class="img-responsive" alt="app_logo">
@@ -192,8 +193,7 @@
                         <h4 class="App_text1">Get the App and Start practicing!</h4>
                         <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
                         <div class="AppDesp-rating">
-                            <img src="static/images/Edugorilla-app-rating.png" class="img-responsive" alt="rating"><span class="AppRate-count">(4.8)</span>
-                            <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en;end" class="get_AppLink">Get now</a>
+                            <a id="install_app_btn" href="javascript:void(0);" class="get_AppLink">Install now</a>
                         </div>
                     </div>
                     <div class="AppDesp-crossBtn">
@@ -203,7 +203,7 @@
             </div>
             {% else %}
             {% if r_data.get('android_main_app_url') %}
-            <div class="mob_app_Div">
+            <div class="mob_app_Div" style="display: none;">
                 <div class="mobAppDesp">
                     <div class="AppDesp-Img">
                         <img data-src="{{ r_data['logo_favicon'] }}" class="img-responsive lozad" alt="app_logo" style="margin: 0 auto; transform: translateY(-2px);">
@@ -212,8 +212,7 @@
                         <h4 class="App_text1">Get the App and Start practicing!</h4>
                         <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
                         <div class="AppDesp-rating">
-                            <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad" alt="rating"><span class="AppRate-count">(4.8)</span>
-                            <a href="{{ r_data['android_main_app_url'] }}" class="get_AppLink">Get now</a>
+                            <a id="install_app_btn" href="javascript:void(0);" class="get_AppLink">Get now</a>
                         </div>
                     </div>
                     <div class="AppDesp-crossBtn">
