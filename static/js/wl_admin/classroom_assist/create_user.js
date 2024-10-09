@@ -375,7 +375,7 @@ function importUsers() {
                 data.shift();
                 let index = 0;
                 data.forEach(element => {
-                    if (element.length < 9) {
+                    if (element.length < 8) {
                         return;
                     }
                     index = 0;
@@ -394,7 +394,7 @@ function importUsers() {
                         school_college = element[index + 5],
                         course = element[index + 6],
                         qualification = element[index + 7],
-                        coupon_group_code = element[index + 8],
+                        coupon_group_code = element[index + 8] !== undefined ? element[index + 8] : "",
                         packages_id = element[index + 9] !== undefined ? element[index + 9] : "";
                     // [Name, Email, Phone, Password, Branch, School / College, Course, Qualification]
                     if (!verifyUserData('email', email)) {
@@ -514,6 +514,7 @@ function fillBulkImportCouponAvailibiltyData() {
                         </tr>`;
                 });
                 html = `
+                    <p>Note : The <code><u>Coupon Group Code</u></code> is optional.</p>
                     <p>Below is the data of available coupons.</p>
                     <ul>
                         <li>Use the <code><u>Coupon Group Code</u></code> from the table directly in the CSV file for bulk import to activate the coupon for a student.</li>
