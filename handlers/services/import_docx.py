@@ -135,6 +135,9 @@ def importDoc(session_id , user_cookie , testData):
 	docx_file_folder_path    = testData['docx_file_folder_path']
 	finalFname_list            = testData['finalFname_list']
 	languages_map            = testData['languages_map']
+	section_wise_optional_questions_list = testData[
+        "section_wise_optional_questions_list"
+    ]
 
 
 	test_array_dump = dict()
@@ -149,6 +152,7 @@ def importDoc(session_id , user_cookie , testData):
 	test_array_dump['origin_source'] = origin_source
 
  
+	# Create the sections data for the test
 	for idx in range(len(section_name)):
 		# If multiple DOCX files are getting imported, then the media dump folder should also change with test section
 		# because filename remains the same as pandoc always starts image names from 1, 2, ...
@@ -156,6 +160,7 @@ def importDoc(session_id , user_cookie , testData):
 		# Create a dict to store data for the current section
 		temp_section = dict()
 		temp_section['sec_name'] = section_name[idx]
+		temp_section["optional_que_in_sec"] = section_wise_optional_questions_list[idx]
 		temp_section['positiveMarks'] = positiveMarks[idx]
 		temp_section['negativeMarks'] = negativeMarks[idx]
 		temp_section['sec_questions'] = list()

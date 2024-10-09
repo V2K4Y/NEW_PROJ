@@ -260,6 +260,20 @@ function addSectionInput() {
                     <select class="form-control question_marks" type="text" name="negative_marks_${SECTION_COUNT}" style="width:100% !important; height:100% !important" required></select>
                 </div>
             </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Allow Optional Questions <sup class="optional">optional</sup></label>
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <input type="checkbox" class="pull-left-md" id="toggle_optional_que_in_sec_${SECTION_COUNT}" name="toggle_optional_que_in_sec_${SECTION_COUNT}" onclick="toggleOptionalQuestionsInSection(${SECTION_COUNT})" value="1">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group row" style="display: none;">
+                <label class="col-md-3 col-form-label">Select Maximum Optional Questions <sup class="red">*</sup></label>
+                <div class="col-md-9">
+                    <input class="form-control" type="number" name="optional_que_in_sec_${SECTION_COUNT}" placeholder="Enter Number" min="1">
+                </div>
+            </div>
         </div>`;
     $('.test_input_card').append(html);
     $('.sec_details_card:last').append(upload_option_html);
@@ -459,6 +473,11 @@ function playTeaserVideo(which_video=null) {
     }
     $('#teaser_modal').modal('show');
     $('#teaser_videos_modal').modal('hide');
+}
+
+function toggleOptionalQuestionsInSection(section_idx) {
+    // Toggle the optional questions input field based on the checkbox value.
+    $(`input[name=optional_que_in_sec_${section_idx}]`).val('').parent().parent().toggle();
 }
 
 $("#teaser_modal").on("hidden.bs.modal", function() {
