@@ -980,9 +980,11 @@ async def userTestAccessEligibility(self, test_id):
                     error_code = 412
                     q = '''
                         SELECT COUNT(1)
-                        FROM eg_%s_user_report
-                        WHERE user_id = $1 AND test_id =  $2;
-                        ''' % self.eg_hosttable_prefix
+                        FROM eg_%s_user_report AS EUR
+                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = EUR.test_id
+                        INNER JOIN eg_%s_test_schedules AS ETS ON ETS.id = ETSLM.sch_id
+                        WHERE EUR.user_id = $1 AND EUR.test_id = $2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     test_report_count = await connection.fetchval(q, self.current_user, test_id)
                     if current_datetime < db_result_classroom['sch_start']:
                         msg = "The test has not started yet"
@@ -1079,10 +1081,12 @@ async def userTestAccessEligibility(self, test_id):
                             return (False, error_code, msg)
                         else:
                             q = '''
-                                SELECT ID
-                                FROM eg_%s_user_report
-                                WHERE user_id = $1 AND test_id = $2;
-                                ''' % self.eg_hosttable_prefix
+                                SELECT COUNT(1)
+                                FROM eg_%s_user_report AS EUR
+                                INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = EUR.test_id
+                                INNER JOIN eg_%s_test_schedules AS ETS ON ETS.id = ETSLM.sch_id
+                                WHERE EUR.user_id = $1 AND EUR.test_id = $2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end;
+                                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                             test_report_id = await connection.fetchval(q, self.current_user, test_id)
                             if test_report_id:
                                 # Prevent user to re-attempt test. Used 414 to show heading of Re-attempt not allowed.
