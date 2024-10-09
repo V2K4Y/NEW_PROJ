@@ -79,7 +79,7 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, features_data)
 
 
 async def main():
-    clients_ids_array = [1, 4639, 4519, 3991, 4079, 4293]
+    clients_ids_array = [1, 4639, 4519, 3991, 4079, 4293, 4359, 4310,3985,4333,4597,2868,4245,3383,4046,3871,4464,4414,4354,4548,4971,4988]
 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 

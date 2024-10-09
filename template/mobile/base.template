@@ -206,13 +206,13 @@
             <div class="mob_app_Div" style="display: none;">
                 <div class="mobAppDesp">
                     <div class="AppDesp-Img">
-                        <img data-src="{{ r_data['logo_favicon'] }}" class="img-responsive lozad" alt="app_logo" style="margin: 0 auto; transform: translateY(-2px);">
+                        <img data-src="{{ r_data['logo_favicon'] or r_data['logo_header'] }}" class="img-responsive lozad" alt="app_logo" style="margin: 0 auto; transform: translateY(-2px);">
                     </div>
                     <div class="AppDesp-text">
                         <h4 class="App_text1">Get the App and Start practicing!</h4>
                         <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
                         <div class="AppDesp-rating">
-                            <a id="install_app_btn" href="javascript:void(0);" class="get_AppLink">Get now</a>
+                            <a id="install_app_btn" href="javascript:void(0);" class="get_AppLink">Install now</a>
                         </div>
                     </div>
                     <div class="AppDesp-crossBtn">
