@@ -6895,6 +6895,11 @@ class ajaxUpdateSiteInfo(BaseHandler):
                             WHERE meta_key = $1;
                             '''
                         data['allowed_languages'] = await connection.fetchval(q, 'default_languages_for_footer')
+                        
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 and meta_key = $2;"
+                time_delay = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay')
+                if time_delay is not None:
+                    data['time_delay'] = time_delay
                 return self.write(data)
         else:
             return
@@ -7119,7 +7124,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
             ft_hide_packages = self.get_body_argument('ft_hide_packages') == 'true'
             ft_active_creator_mode = self.get_body_argument('ft_active_creator_mode') == 'true'
             allowed_languages = self.get_body_argument('allowed_languages')
-
+            ft_allow_test_report_delay = self.get_body_argument('ft_time_delay', None)
             add_keys_list, delete_keys_list = [], []
             if ft_hide_packages:
                 add_keys_list.append([self.eg_hosttable_prefix, 'ft_hide_packages', '1'])
@@ -7150,6 +7155,17 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'allowed_languages', allowed_languages)
+                    
+                    if ft_allow_test_report_delay is not None:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT (client_id, meta_key) DO UPDATE SET meta_value = $3;
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay', ft_allow_test_report_delay)
+                    else:
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay')
             self.write_api_response(1)
 
 

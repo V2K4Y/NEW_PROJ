@@ -197,7 +197,6 @@ async def get_config():
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541, 1096},
         'recruitment_client_id': 28,
-        'show_test_report_client_id_with_delay_time': {28: "15 DAY", 558: "1 DAY", 2575: "1 DAY", 3574: "1 DAY", 4929: "3 HOURS"},     # The idea is that a user can access test report and re attempt test after the given time interval in the key value, and the keys are represting the client's id. The values in keys are strictly written in SQL compatible format.
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
@@ -1979,9 +1978,16 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
 
 
 async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=None, l5_id=None, report_id=None):
+    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
+    if connection is None:
+        # Acquiring as a separate variable as to not distrub the previous connection
+        async with self.settings['pool'].acquire() as conn:
+            show_test_report_client_id_with_delay_time = await conn.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay')
+    else:
+        show_test_report_client_id_with_delay_time = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay')
     # For admins allow to open test independant of previous history
     # Checking if interval to show test or test report is added for the client
-    if self.access_level <= 8 or self.eg_hosttable_prefix not in self.settings['show_test_report_client_id_with_delay_time']:
+    if self.access_level <= 8 or not show_test_report_client_id_with_delay_time:
         return False
 
     # Allow to open test or report only of the past given test was after interval added for client
@@ -1993,7 +1999,7 @@ async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=
                 WHERE user_id=$1
                     AND test_id=$2
                     AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
-                ''' % (self.eg_hosttable_prefix, self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix])
+                ''' % (self.eg_hosttable_prefix, show_test_report_client_id_with_delay_time)
             db_result = await conn.fetchval(q, self.current_user, l5_id)
             if db_result:
                 return True
@@ -2004,7 +2010,7 @@ async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=
                 FROM eg_%s_user_report
                 WHERE ID=$1
                     AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
-                ''' % (self.eg_hosttable_prefix, self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix])
+                ''' % (self.eg_hosttable_prefix, show_test_report_client_id_with_delay_time)
             db_result_test_report = await conn.fetchval(q, report_id)
             if db_result_test_report:
                 return True

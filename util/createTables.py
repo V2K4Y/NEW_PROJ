@@ -3138,7 +3138,9 @@ Currently below are the defined feature keys:
         3 : Bypass OTP
         4 : SMS OTP with EduGorilla service provider
         5 : Email OTP with EduGorilla service provider
-        
+    
+    • ft_allow_test_report_delay
+        Presence of this key is used to store the delay time of test report of students. 
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
