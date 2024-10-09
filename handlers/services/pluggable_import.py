@@ -287,7 +287,8 @@ def create_exams_and_sections_for_exams( file_content ):
 		current_section_data = {
 			"name": index_value[ "sec_name" ],
 			"positiveMarks": index_value["positiveMarks"],
-			"negativeMarks": index_value["negativeMarks"]
+			"negativeMarks": index_value["negativeMarks"],
+			"optional_que_in_sec": index_value["optional_que_in_sec"],
 		}
 		if enable_sectional_timing :
 			current_section_data[ "sec_time" ] = index_value[ "sec_time" ]
@@ -513,7 +514,16 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 	section_index=0
 	if ( enable_sectional_timing ) :
 		data[ "enable_sec_timing" ] = "1"
-	for section in sections:
+	for sec_idx, section in enumerate(sections):
+		# Setting the items for the optional questions in section
+		if section["optional_que_in_sec"]:
+			# Marking the test as having optional questions
+			data["optional_que_in_sec"] = "1"
+			# Marking the section as having optional questions
+			data["toggle_optional_que_in_sec_%s" % sec_idx] = "1"
+			# Setting the number of optional questions in the section
+			data["mx_que_attempt_%s" % sec_idx] = section["optional_que_in_sec"]
+
 		for lang_id in langs_supported :
 			data.update({ "sect_name_" + str( section_index ) + "_" + str( lang_id ) : section[ "name" ][ lang_id ] })
 		data.update({ "mark_pos_" + str( section_index ) : section[ "positiveMarks" ] })

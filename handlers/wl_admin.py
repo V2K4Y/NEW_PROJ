@@ -209,6 +209,7 @@ class ImportFromDoc(BaseHandler):
             base_api_url        = self.get_body_argument('base_api_url')
             duration            = self.get_body_argument('duration')
 
+            # Check extension of the uploaded file
             wrong_extension = False
             for lang_idx in range(len(lang_supported)):
                 upload_doc_file = self.request.files['upload_doc_file_%s' %lang_supported[lang_idx]]
@@ -227,6 +228,7 @@ class ImportFromDoc(BaseHandler):
             neg_marks_list = []
             section_name_list = []
             finalFname_list = []
+            # We are starting sec_idx from 1 because we are considering 1 as the first section.
             sec_idx = 1
 
             origin_wl_id = self.eg_hosttable_prefix
@@ -235,6 +237,8 @@ class ImportFromDoc(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
                 import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
+            if not import_id:
+                return self.write_api_response("", False, "Import ID not generated!")
 
             import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
             docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
@@ -242,14 +246,29 @@ class ImportFromDoc(BaseHandler):
             if not os.path.exists(docx_file_folder_path):
                 os.makedirs(docx_file_folder_path)
 
+            # DS: [0, 1, 2, 3]
+            # 0: NO max questions to attempt | X: X max questions to attempt
+            section_wise_optional_questions_list = []
             while True:
+                # For each section we are creating test data
                 positiveMarks = self.get_body_arguments('positive_marks_%s' % sec_idx)
                 negativeMarks = self.get_body_arguments('negative_marks_%s' % sec_idx)
                 if len(positiveMarks) == 0:
                     break
 
+                # Check if optional questions are provided for the section
+                toggle_optional_que_in_cur_sec = self.get_body_argument(
+                    "toggle_optional_que_in_sec_%s" % sec_idx, False
+                )
+                optional_que_in_sec = (
+                    int(float(self.get_body_argument("optional_que_in_sec_%s" % sec_idx)))
+                    if toggle_optional_que_in_cur_sec
+                    else 0
+                )
+
                 # Check that correct marks are provided
                 try:
+                    # Check that marks aren't negative or zero
                     for marks in positiveMarks:
                         max_marks = float(marks)
                         if max_marks <= 0:
@@ -278,6 +297,7 @@ class ImportFromDoc(BaseHandler):
 
                 section_name_list.insert(sec_idx - 1, sec_name_lang_wise)
                 finalFname_list.insert(sec_idx - 1, upload_doc_file_lang_wise)
+                section_wise_optional_questions_list.append(optional_que_in_sec)
 
                 sec_idx += 1
 
@@ -298,7 +318,8 @@ class ImportFromDoc(BaseHandler):
                 "finalFname_list" : finalFname_list,
                 "base_api_url" : base_api_url,
                 "eg_hosttable_prefix" : origin_wl_id,
-                "languages_map" : {lang_id: self.settings['languages_supported'][lang_id]['fullname'] for lang_id in lang_supported}
+                "languages_map" : {lang_id: self.settings['languages_supported'][lang_id]['fullname'] for lang_id in lang_supported},
+                "section_wise_optional_questions_list": section_wise_optional_questions_list,
             }
 
             data = {
