@@ -44,14 +44,14 @@ export default class LiveClassCoursesScreen extends Component {
                             {this.props.live_class_course_cards_data.map((data, index) => {
                                 return (
                                     <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                        <LiveClassCoursesCards data={data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} />
+                                        <LiveClassCoursesCards paymentSuccessCallback={this.props.paymentSuccessCallback} data={data} language_json={this.props.language_json} currency={this.props.currency} username={this.props.username} />
                                     </div>
                                 )
                             })}
                         </div>
                     </div>
                     {this.state.live_class_course_data !== null
-                        ? <LiveClassCourseDetails course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })} />
+                        ? <LiveClassCourseDetails paymentSuccessCallback={this.props.paymentSuccessCallback} course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })} />
                         : null
                     }
                 </>

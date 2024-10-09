@@ -42,7 +42,7 @@ export class CartPage extends Component {
                 // Add the event listener to iframe
                 const ev_sign = randString(); this.ref_iframe.current.setAttribute('ev_sign', ev_sign);
                 getIframeEventHandler(this.ref_modal, this.ref_iframe, ev_sign, (e) => {
-                    if (e.data.if_action === 'cart_page_loaded') {
+                    if (['page_loaded', 'cart_page_loaded'].includes(e.data.if_action)) {
                         this.closeLoader();
                         this.setState({
                             hide_header: false
@@ -221,6 +221,8 @@ export class CartPage extends Component {
                         this.props.paymentSuccessCallback();
                         // Close the current modal
                         this.cartPageToggleModal();
+                    }else if (['open_l2_page', 'checkout_button_clicked'].includes(e.data.if_action)) {
+                        this.setState({ show_loader: true });
                     }
                 });
             } else {

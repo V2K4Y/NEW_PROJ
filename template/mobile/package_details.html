@@ -70,12 +70,20 @@
 			</div>
 		</div>
 		<!-- Modal End-->
-		<div ng-if="!cookie_for_iPhone" class="TS_pay_heading" ng-style="{'padding-top': cookie_for_iPhone ? '0px' : '55px'}">
+		<div ng-if="!cookie_for_iPhone" class="TS_pay_heading" style="display: none;" ng-style="{'padding-top': cookie_for_iPhone ? '0px': '55px'}">
 			<div class="container">
 				<p ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][0]"></p>
 			</div>
 		</div>
 		<div class="container">
+			<div class="row package_details_card_container" ng-if="!check_source_homepage">
+				<div class="col package_details_card_name ">
+					Power up your journey: Unlock complete package collection of this exam!
+				</div>
+				<div>
+					<button class="package_details_card_button" ng-click="backToL2Page()">Explore</button>
+				</div>
+			</div>
 			<div class="row">
 				<div class="col-xs-12 col-sm-4 col-md-3 TS_payRight_Section">
 					<div class="TS_payOrder_Details TS_pay_RightPart ">

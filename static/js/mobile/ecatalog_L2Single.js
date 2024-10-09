@@ -163,6 +163,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_more_quizes=1;
 	$scope.show_quizes_section=0;
 	$scope.begin=0;
+	$scope.show_unlock_package = false;
 	$scope.show_article_individually = false;
 	$scope.article_mapping_with_nav_bar_ids = null;
 	$scope.language_code = null;
@@ -172,6 +173,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.articles_data = [];
 	$scope.host_name = window.location.host;
 	$scope.start_test_button_key = null;
+	$scope.bundle_packages_count = 0;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -222,6 +224,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
 	$scope.cookie_for_iPhone = getCookie("pextn");
 	$scope.iPhone_no_packages_case = false;
+	// Display all unlock packages if the 'cookie_for_iPhone' is present and the 'show_packages' query parameter exists
+	$scope.show_unlock_package = new URLSearchParams(window.location.search).get('show_packages') && $scope.cookie_for_iPhone !== null;
 
 	let selection_rating_data = getSelectionsAndRating(location.pathname.split('/')[2], url_all_params.get('text4'));
 	$scope.rating = selection_rating_data.rating;
@@ -238,6 +242,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.ft_active_creator_mode = checkCreatorModeStatus();
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
+		$scope.show_pk();
 		$scope.loadDesc();
 		$scope.language_code = getLanguageCode();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
@@ -361,6 +366,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 								$scope.load_another_data($scope.all_test.L3[L3IndexId].name, $scope.all_test.L3[L3IndexId].url);
 							}
 						}
+						$scope.show_pk();
 					}
 					$('.exam_course_pattern').show(100);
 					$('.mobExm_tab').show(200);
@@ -373,7 +379,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						is_iOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 					if ($scope.all_test.tests_available === 0) {
-						$('.no_testseries_container').css('display', 'flex');
 						if (is_iOS && 'ft_ios_app_created' in client_features_status_cookie_value && client_features_status_cookie_value['ft_ios_app_created'] || is_android && 'android_main_app_url' in client_meta_cookie_value && client_meta_cookie_value['android_main_app_url']) {
 							$('.app_redirect_container').css('display', 'grid');
 							$scope.showRedirectDataToApp();
@@ -394,7 +399,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					} else {
 						$scope.start_test_button_key = $scope.ft_active_creator_mode ? 'start_free_courses' : 'start_free_test';
 					}
-					$scope.show_pk();
 					var temp = [];
 					for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 						$scope.sub_data.L4[i].free = 0;
@@ -430,7 +434,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
-			$scope.show_pk();
 		}
 		else {
 			$scope.ajaxLoading = true;
@@ -477,7 +480,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.noPackMsg = "";
 		$scope.ajaxLoadingPk = true;
 		$scope.package_loader_animation = true;
-		let url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
+		let url = `/api/v2/ecatalog/unlock/${current_subdata_id ? current_subdata_id : `0?l2_id=${$scope.l2_id}`}`;
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
@@ -500,7 +503,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$scope.bundlePackName = "";
 				if(data.result.data.new_multi_type_bundle != null) {
 					let rawMultiTypeBundlePackage = data.result.data.new_multi_type_bundle;
-					if ($scope.cookie_for_iPhone) {
+					if ($scope.cookie_for_iPhone && !$scope.show_unlock_package) {
 						// Overwrite the lengths of ebook, video course, and live class to 0 to hide these features purchase option from tests screen in case of iOS app and mWeb 
 						rawMultiTypeBundlePackage.ebook_course.length = 0;
 						rawMultiTypeBundlePackage.video_course.length = 0;
@@ -526,16 +529,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook'), refreshDataEBookDescription();
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Course');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Course');
+					$scope.bundle_packages_count = $scope.bundlePackage.ts_package_bundle_id != '' ? bundle_package_names.length - 1 : bundle_package_names.length;
 					if ($scope.ft_active_creator_mode) bundle_package_names.push('Courses');
 
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
 
 					// Selected value of test series pack in bundle package is saved here
 					$scope.selectedTsPack = {
-						id: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3],
-						pack: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1]
+						id: $scope.tsBundlePackageArray.length !== 0 ? $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3] : 0,
+						pack: $scope.tsBundlePackageArray.length !== 0 ? $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1] : null
 					}
-					if ($scope.is_priveledged_client) {	// Show cheapest package for priviledged client
+					if ($scope.is_priveledged_client  && $scope.tsBundlePackageArray.length !== 0) {	// Show cheapest package for priviledged client
 						$scope.selectedTsPack.id = $scope.tsBundlePackageArray[0][3];
 						$scope.selectedTsPack.pack = $scope.tsBundlePackageArray[0];
 					}
@@ -807,11 +811,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 						getSelectedPackageName();
 					}
-					
-					$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
-					$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
-					$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
-					$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshData(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
+					if (!$.isEmptyObject(rawPackagesMeta)) {
+						$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
+						$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
+						$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
+						$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshData(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
+					}
 				}
 				rawPackages.forEach(function(rawPackage, _) {
 					if ($scope.minimumPackPrice > rawPackage[0]) {
@@ -848,11 +853,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$('#right-button').parent().show();
 					}
 				});
-
-				$scope.freshSinglePackageData = $scope.freshPackageData[0];
-				$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
-				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
-				$scope.setTestNo($scope.packPrice);
+				if (rawPackages.length !== 0) {
+					$scope.freshSinglePackageData = $scope.freshPackageData[0];
+					$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
+					$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
+					$scope.setTestNo($scope.packPrice);
+				}
 
 				// Slider related to the package information
 				$timeout(function(){
@@ -932,7 +938,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				let msg_parent = {
 					'if_action': 'page_loaded'
 				}
-				parent.postMessage(msg_parent, "*");
+				setTimeout(() => {
+					parent.postMessage(msg_parent, "*");
+				}, 3000);
 			}
 			$timeout(function(){
 				observer.observe();
@@ -986,9 +994,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.max_discount = function () {
 		let maximun_discount = 0;
-		for(let single_element of $scope.freshSinglePackageData.varieties) {
-			let discount = $scope.pack_discount(single_element[0], single_element[1]);
-			maximun_discount = discount > maximun_discount ? discount : maximun_discount;
+		if ($scope.freshSinglePackageData.varieties) {
+			for(let single_element of $scope.freshSinglePackageData.varieties) {
+				let discount = $scope.pack_discount(single_element[0], single_element[1]);
+				maximun_discount = discount > maximun_discount ? discount : maximun_discount;
+			}
 		}
 		return maximun_discount;
 	};
@@ -1081,7 +1091,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			query_parameters['lcco_id'] = lccoPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
-		if ($scope.cookie_for_iPhone !== null) {
+		if ($scope.cookie_for_iPhone !== null && !$scope.show_unlock_package) {
 			let msg_parent = {
 				'if_action': 'checkout_button_clicked',
 				'if_data': url
@@ -1090,6 +1100,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		} else {
 			// I used this error handling because sometimes the moengage is not working and we are unable to redirect to the given URL.
 			try {
+				if($scope.show_unlock_package) {
+					let msg_parent = {
+						'if_action': 'checkout_button_clicked',
+					}
+					parent.postMessage(msg_parent, "*");
+					url += `&l2_id=${$scope.l2_id}`;
+				}
 				CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
 			}
 			catch (err) {

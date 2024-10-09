@@ -19,10 +19,10 @@ export default class ShowParentOrListScreenModal extends Component {
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {(this.props.course_api_response.folder_details !== undefined)
-                                ? <ParentFolderScreen course_api_response={this.props.course_api_response} refreshParentResponseState={this.props.refreshParentResponseState} is_video_course={this.props.is_video_course} />
+                                ? <ParentFolderScreen course_api_response={this.props.course_api_response} is_video_course={this.props.is_video_course} paymentSuccessCallback={this.props.paymentSuccessCallback} />
                                 : this.props.is_video_course
-                                    ? <VideosListScreenBase refreshParentResponseState={this.props.refreshParentResponseState} video_course_api_response={this.props.course_api_response} folder_id={null} />
-                                    : <ELibraryListScreenBase refreshParentResponseState={this.props.refreshParentResponseState} elibrary_course_api_response={this.props.course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.props.course_api_response.allow_e_books_download} />
+                                    ? <VideosListScreenBase paymentSuccessCallback={this.props.paymentSuccessCallback} video_course_api_response={this.props.course_api_response} folder_id={null} />
+                                    : <ELibraryListScreenBase paymentSuccessCallback={this.props.paymentSuccessCallback} elibrary_course_api_response={this.props.course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.props.course_api_response.allow_e_books_download} />
                             }
                         </Modal.Body>
                     </Modal>

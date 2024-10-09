@@ -4921,33 +4921,47 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
 ###########################################################################################
 # Test Packages
 
-async def getPackageDetails(self, version, L3_id):
+async def getPackageDetails(self, version, L3_id, l2_id = None):
     async with self.settings['pool'].acquire() as connection:
         '''
         Below order by ensures that the if package exists for both L1 & L2,
         then all L1 will exist together with sorting based on days, instead of getting mixed with
         L2 also having the same validity.
         '''
-        q = '''
-            SELECT L1.parent_id AS l0_id, L2.ID AS l2_id
-            FROM eg_sections AS L3
-            INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-            WHERE L3.ID = $1;
-            '''
-        db_result_exam_level = await connection.fetchrow(q, L3_id)
-        current_l0_id, current_l2_id = db_result_exam_level['l0_id'], db_result_exam_level['l2_id']
+        current_l0_id, current_l2_id = 0, 0
+        # If l2_id is provided, we will not attempt to retrieve l1_id.
+        if l2_id:
+            q = '''
+                SELECT L1.parent_id
+                FROM eg_exams AS L2
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                WHERE L2.ID = $1;
+                '''
+            current_l0_id = await connection.fetchval(q, l2_id)
+            current_l2_id = l2_id
+        else:
+            q = '''
+                SELECT L1.parent_id AS l0_id, L2.ID AS l2_id
+                FROM eg_sections AS L3
+                INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                WHERE L3.ID = $1;
+                '''
+            db_result_exam_level = await connection.fetchrow(q, L3_id)
+            current_l0_id, current_l2_id = db_result_exam_level['l0_id'], db_result_exam_level['l2_id']
 
-        q = '''
-            SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
-            FROM eg_exam_packages AS EP
-            INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-            WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
-            AND EP.visibility = 9
-            ORDER BY EPWL.l5_test_count, EPWL.pack_name, EP.validity;
-            ''' % self.eg_hosttable_prefix
-        db_result_ts_packages = await connection.fetch(q, L3_id)
-        self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
+        db_result_ts_packages = []
+        if not l2_id:
+            q = '''
+                SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
+                FROM eg_exam_packages AS EP
+                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
+                AND EP.visibility = 9
+                ORDER BY EPWL.l5_test_count, EPWL.pack_name, EP.validity;
+                ''' % self.eg_hosttable_prefix
+            db_result_ts_packages = await connection.fetch(q, L3_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
 
         db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = [], [], [], [], []
         if version == '2':
@@ -4958,23 +4972,21 @@ async def getPackageDetails(self, version, L3_id):
                     SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT, PIP.orig_price::FLOAT
                     FROM eg_personal_interview_packages AS PIP
                     INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
-                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                    WHERE L3.ID = $1 AND active
+                    WHERE L2.ID = $1 AND active
                     ORDER BY PIP.curr_price;
                     '''
-                db_result_pi_packages = await connection.fetch(q, L3_id)
+                db_result_pi_packages = await connection.fetch(q, current_l2_id)
 
                 q = '''
                     SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT, BD.all_img_links
                     FROM eg_book_details AS BD
                     LEFT JOIN eg_book_id_and_exam_id_mapping AS BDEM ON BDEM.book_id = BD.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
-                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID OR L3.exam_id = BDEM.exam_id
-                    WHERE L3.ID = $1 AND BD.flipkart_pod_status
+                    WHERE L2.ID = $1 AND BD.flipkart_pod_status
                     GROUP BY BD.ID
                     ORDER BY curr_price;
                     '''
-                db_result_books = await connection.fetch(q, L3_id)
+                db_result_books = await connection.fetch(q, current_l2_id)
 
             q = '''
                 SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status, VC.validity
@@ -5059,16 +5071,15 @@ async def getPackageDetails(self, version, L3_id):
     # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
     # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
 
-    ts_package_bundle_id = None
-    DS = dict()
+    ts_package_bundle_id = []
+    DS = {
+        'meta': dict(),     # Following keys are present: name, desc, test_total
+        'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
+        'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
+    }
     if db_result_ts_packages:
         # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
         # Otherwise it should be picked from the "meta" key
-        DS = {
-            'meta': dict(),     # Following keys are present: name, desc, test_total
-            'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
-            'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
-        }
         pack_type_bundle_ids_map = dict()
         max_element = [0, db_result_ts_packages[0]['pack_curr_price']]
         for idx_pack, pack in enumerate(db_result_ts_packages):
@@ -5124,6 +5135,8 @@ class EC_UnlockAjax(BaseHandler):
         if not L3_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L3_id = int(L3_id)
+        l2_id = int(self.get_argument('l2_id', None)) if self.get_argument('l2_id', None) else None
+
 
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT count(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_hide_packages' AND client_id = $1;"
@@ -5131,8 +5144,8 @@ class EC_UnlockAjax(BaseHandler):
             if db_result:
                 return self.write_api_response("", False, "No packages available")
 
-        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = await getPackageDetails(self, version, L3_id)
-        if db_result_ts_packages and self.eg_hosttable_prefix != 123:
+        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = await getPackageDetails(self, version, L3_id, l2_id)
+        if self.eg_hosttable_prefix != 123:
             if version == '2':
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,

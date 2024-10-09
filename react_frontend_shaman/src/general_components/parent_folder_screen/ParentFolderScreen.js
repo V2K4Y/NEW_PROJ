@@ -70,8 +70,8 @@ export default class ParentFolderScreen extends Component {
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {this.props.is_video_course
-                                ? <VideosListScreenBase refreshParentResponseState={this.props.refreshParentResponseState} video_course_api_response={this.props.course_api_response} folder_id={+this.state.select_folder_ds[0]} />
-                                : <ELibraryListScreenBase refreshParentResponseState={this.props.refreshParentResponseState} elibrary_course_api_response={this.props.course_api_response[this.course_details_key]} folder_id={+this.state.select_folder_ds[0]} allow_e_books_download={this.props.course_api_response.allow_e_books_download}/>
+                                ? <VideosListScreenBase paymentSuccessCallback={this.props.paymentSuccessCallback} video_course_api_response={this.props.course_api_response} folder_id={+this.state.select_folder_ds[0]} />
+                                : <ELibraryListScreenBase paymentSuccessCallback={this.props.paymentSuccessCallback} elibrary_course_api_response={this.props.course_api_response[this.course_details_key]} folder_id={+this.state.select_folder_ds[0]} allow_e_books_download={this.props.course_api_response.allow_e_books_download}/>
                             }
                         </Modal.Body>
                     </Modal>
