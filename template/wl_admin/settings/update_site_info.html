@@ -288,10 +288,31 @@
                             <div class="small text-muted">Selected languages will be shown in the dropdown of the portal's footer</div>
                         </div>
                     </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label mt-2">Test Report Delay </label>
+                        <div class="col-md-9 mt-2">
+                            <div class="d-flex align-items-center">
+                                <label class="switch-sm switch-label switch-pill switch-primary mt-2">
+                                    <input class="switch-input" type="checkbox" id="delay_checkbox" name="time_delay_in_courses" value="0" onchange="showHideDelayInputFields()">
+                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                </label>
+                                <div class="col-md-10 d-flex justify-content-around" id="time_delay_input_fields">
+                                    <input class="form-control col-md-5" id="time_delay_input" min="1" type="number" style="display: none;">
+                                    <select class="form-control col-md-5" id="time_dropdown" style="display: none;">
+                                        <option value="" disabled selected>choose time</option>
+                                        <option value="DAYS">DAYS</option>
+                                        <option value="HOURS">HOURS</option>
+                                    </select>   
+                                </div>
+                            </div>
+                            <span class="small text-muted">Enable this feature to delay test report for users as per the selected time.</span>
+                            
+                        </div>
+                    </div>
                 </form>
             </div>
             <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="submit" onclick="updatePortalSettings(this);">
+                <button class="btn btn-sm btn-primary" id="portal_submit_btn" type="submit" onclick="updatePortalSettings(this);">
                     <i class="fa fa-dot-circle-o"></i> Submit</button>
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetAllowedSiteSettings();">
                     <i class="fa fa-ban"></i> Reset</button>

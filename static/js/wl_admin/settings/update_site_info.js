@@ -801,9 +801,44 @@ function togglePassword(node) {
     }
 }
 
+function delayInputFieldValidation() {
+    let entered_time_delay = $('#time_delay_input').val()
+    let entered_time_delay_unit = $('#time_dropdown').val()
+    // validating entered time in input field is valid or not.
+    if (!(entered_time_delay) || parseInt(entered_time_delay) <= 0 || entered_time_delay.includes('.')) {
+        $('#portal_submit_btn').prop('disabled', true);
+        generateAlert(false, "Please enter a valid number.");
+        return false;
+    } else if (entered_time_delay_unit === null) {
+        $('#portal_submit_btn').prop('disabled', true);
+        generateAlert(false, "Please choose a valid duration.");
+        return false;
+    }
+    if (entered_time_delay === '1'){
+        // Here we want to store 1 DAY or 1 HOUR for 1 input.
+        entered_time_delay_unit = entered_time_delay_unit.slice(0, -1); 
+    }
+    return `${entered_time_delay} ${entered_time_delay_unit}`;
+}
+
+function showHideDelayInputFields() {
+    let is_checked = $('#delay_checkbox').prop('checked');
+    $('#time_delay_input_fields').children().each(function() {
+        $(this).toggle(is_checked);
+    });
+}
+
 function updatePortalSettings(btn) {
     $(btn).prop('disabled', true);
     let formData = new FormData();
+    if(document.getElementById('delay_checkbox').checked) {
+        let entered_delay_input =  delayInputFieldValidation();
+        if(!entered_delay_input) { 
+            $('#portal_submit_btn').prop('disabled', false);
+            return;
+        }
+        formData.append('ft_time_delay', entered_delay_input);
+    }
     formData.append('ft_hide_packages', $('input[name="enable_disable_packages_pricing"').is(':checked'));
     formData.append('ft_active_creator_mode', $('input[name="update_content_course_with_exam"').is(':checked'));
     formData.append('allowed_languages', JSON.stringify($('#allowed_languages').val()));
@@ -848,6 +883,25 @@ function resetAllowedSiteSettings() {
             });
             $('#allowed_languages').val(selected_languages);
             $('#allowed_languages').trigger('change');
+        }
+        if (json_data['time_delay']) {
+            $('#delay_checkbox').prop('checked', true);
+            let is_checked = $('#delay_checkbox').prop('checked');
+            let children = $('#time_delay_input_fields').children();
+            children.each(function() {
+                $(this).toggle(is_checked);
+            });
+            let [time_delay_input_fields, entered_time_delay_unit] = json_data['time_delay'].split(" ");
+            $('#time_delay_input').val(time_delay_input_fields);
+            // Conditionally append 'S' to entered_time_delay_unit and set the value
+            $('#time_dropdown').val(time_delay_input_fields === '1' ? `${entered_time_delay_unit}S` : entered_time_delay_unit);
+        } else {
+            $('#delay_checkbox').prop('checked', false);
+            let children = $('#time_delay_input_fields').children();
+            children.each(function() {
+                $(this).val('');
+                $(this).hide();
+            });
         }
     });
 }
