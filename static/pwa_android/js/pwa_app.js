@@ -13,7 +13,7 @@ pwa_install_btn.on("click", async function () {
 		const result = await pwa_install_prompt.userChoice;
 		if (result.outcome === "accepted") {
 			pwa_install_prompt = null;
-			pwa_install_btn.hide()
+			$('.mob_app_Div').hide();
 		}
 	}
 });
