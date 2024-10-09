@@ -86,7 +86,7 @@ export default class ELibraryCourseCards extends Component {
                     : null
                 }
                 {this.state.show_next_modal
-                    ? <ShowParentOrListScreenModal course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} refreshParentResponseState={this.props.updateELibraryCourseDataInState} />
+                    ? <ShowParentOrListScreenModal l2_id={this.props.l2_id} paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} />
                     : null
                 }
             </>

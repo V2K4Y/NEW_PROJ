@@ -183,6 +183,17 @@
 			$(".tsPay_profSetOpenNext").slideToggle();
 			$('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
 		}
+		$scope.check_source_homepage = getUrlArgument("source") === 'homepage_banner';
+		const l2_id = new URL(window.location.href).searchParams.get('l2_id');
+		let l2_page_url = `/tests/${l2_id}/id?pextn=1&old_mweb_page=1&show_packages=1`
+		$scope.backToL2Page = function () {
+			let msg_parent = {
+				'if_action': 'open_l2_page'
+			}
+			parent.postMessage(msg_parent, "*");
+			location.href = l2_page_url;
+		}
+
 		let get_product_details = function () {
 			let query_parameters = {};
 			$scope.package.book_package = null;

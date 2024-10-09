@@ -298,6 +298,12 @@ export function removeCookie(cookies_to_remove) {
     }
 }
 
+export function getL2IdAndNameFromCOICookie() {
+    // It will return the array containing l2_id and l2_name
+    // [l2_id, l2_name]
+    return JSON.parse(atob(getCookie('eg_coi')));
+}
+
 export function importAllImages(require_context) {
     // Function to import images
     let images = {};

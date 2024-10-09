@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -149,18 +149,9 @@ export default class LiveClassCourseDetails extends Component {
     }
 
     buyCourse = () => {
-        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_data[0]}` }, () => {
+        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_data[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}` }, () => {
             this.ref_cart_page.current.cartPageToggleModal();
         });
-    }
-
-    buyCourseSuccessCallback = () => {
-        // We are doing the check, because when control comes to this page from a purchased course, then in that case this prop is not defined.
-        if (this.props.refreshCoursesScreen) {
-            // Hide the course details screen to prevent the modal from appearing after purchase
-            this.props.hideCourseDetailsScreen();
-            this.props.refreshCoursesScreen();
-        }
     }
 
     playVideo = async (live_class_schedule_id = null, video_duration = null) => {
@@ -434,7 +425,7 @@ export default class LiveClassCourseDetails extends Component {
                         <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
-                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.buyCourseSuccessCallback} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null

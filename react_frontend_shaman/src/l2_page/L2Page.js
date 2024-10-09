@@ -949,7 +949,7 @@ export default class L2Page extends Component {
                                 this.setState({ iframe_url_test_app: e.data.if_data });
                             } else if (e.data.if_action === 'checkout_button_clicked') {
                                 // Update the state "iframe_url_cart_page". This will also result in opening the cart page modal.
-                                this.setState({ iframe_url_cart_page: BASE_URL + e.data.if_data }, () => {
+                                this.setState({ iframe_url_cart_page: BASE_URL + e.data.if_data + `&l2_id=${this.state.l2_id}` }, () => {
                                     this.ref_cart_page.current.cartPageToggleModal();
                                 });
                             }
@@ -1056,11 +1056,11 @@ export default class L2Page extends Component {
                                         {LIVE_APP.status ? <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
                                         <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} />
                                         {/* Show Live Course Cards */}
-                                        {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} currency={this.state.currency} username={this.state.user_data.name} /> : null}
+                                        {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} currency={this.state.currency} username={this.state.user_data.name} /> : null}
                                         {/* Show Video Course Cards */}
-                                        {this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0 ? <VideoCourseCards video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} /> : null}
+                                        {this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0 ? <VideoCourseCards paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} /> : null}
                                         {/* Show E-Library Course Cards */}
-                                        {this.state.app_features_data.ft_allow_e_library ?<ELibraryCourseCards elibrary_courses_data={this.state.elibrary_courses_data} elibrary_course_api_response={this.state.elibrary_course_api_response} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} /> : null}
+                                        {this.state.app_features_data.ft_allow_e_library ?<ELibraryCourseCards paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_courses_data={this.state.elibrary_courses_data} elibrary_course_api_response={this.state.elibrary_course_api_response} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} /> : null}
                                         <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                         {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                         <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} language_json={this.state.language_json} lang_data={this.state.lang_data} />
@@ -1072,22 +1072,22 @@ export default class L2Page extends Component {
                                     </div>
                                     <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
                                         {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length > 1
-                                            ? <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} elibrary_course_api_response={this.state.elibrary_course_api_response} />
+                                            ? <ELibraryCoursesScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_courses_data={this.state.elibrary_courses_data} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} elibrary_course_api_response={this.state.elibrary_course_api_response} />
                                             : this.state.elibrary_course_api_response !== null
                                                 ? this.state.elibrary_course_api_response.folder_details !== undefined
-                                                    ? <ParentFolderScreen course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} is_video_course={false} />
-                                                    : <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} refreshParentResponseState={this.updateELibraryCourseDataInState} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
+                                                    ? <ParentFolderScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} course_api_response={this.state.elibrary_course_api_response} is_video_course={false} />
+                                                    : <ELibraryListScreenBase paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
                                                 : null
                                         }
                                     </div>
                                     <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
                                         {
                                             this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
-                                                ? <VideoCoursesScreen ref={this.ref_video_courses_screen} video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                                ? <VideoCoursesScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} ref={this.ref_video_courses_screen} video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
                                                 : (this.state.video_course_api_response !== null
                                                     ? (this.state.video_course_api_response.folder_details !== undefined
-                                                        ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
-                                                        : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                                        ? <ParentFolderScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} course_api_response={this.state.video_course_api_response} is_video_course={true} />
+                                                        : <VideosListScreenBase paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
                                                     )
                                                     : null
                                                 )
@@ -1096,7 +1096,7 @@ export default class L2Page extends Component {
                                     {/* Height 100% is necessary here to show the images of courses not available in center on live class screen */}
                                     <div ref={this.ref_bottom_navigation_tabs[4]} style={{ display: 'none', height: '100%' }}>
                                         {this.state.app_features_data.ft_allow_live_classes
-                                            ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.state.user_data.name} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} />
+                                            ? <LiveClassCoursesScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.state.user_data.name} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} />
                                             : null
                                         }
                                     </div>

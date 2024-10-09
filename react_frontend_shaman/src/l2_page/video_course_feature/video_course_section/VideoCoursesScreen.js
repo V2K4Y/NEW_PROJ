@@ -64,7 +64,7 @@ export default class VideoCoursesScreen extends Component {
                     : null
                 }
                 {this.state.show_next_modal
-                    ? <ShowParentOrListScreenModal course_api_response={this.props.video_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} refreshParentResponseState={this.props.updateVideoCourseDataInState} is_video_course={true} />
+                    ? <ShowParentOrListScreenModal paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.video_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_video_course={true} />
                     : null
                 }
             </div>

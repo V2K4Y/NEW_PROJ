@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -60,11 +60,6 @@ export default class ELibraryListScreenBase extends Component {
         this.setState({ loader_text: loader_text });
     }
 
-    refreshELibraryListScreen = () => {
-        // It will refresh the api after course purchase.
-        this.props.refreshParentResponseState(this.props.elibrary_course_api_response[0]);
-    }
-
     openCartPage = (cart_page_url) => {
         // Open the cart page when to purchase the course.
         this.setState({
@@ -110,7 +105,7 @@ export default class ELibraryListScreenBase extends Component {
                     </div>
                     : null
                 }
-                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshELibraryListScreen} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
@@ -340,7 +335,7 @@ export class ELibraryCard extends Component {
                                         <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>
                                     </div>
                                     : <div>
-                                        <img className="d-block m-auto" loading='lazy' src={images['lock.svg']} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}`); }}></img>
+                                        <img className="d-block m-auto" loading='lazy' src={images['lock.svg']} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}`); }}></img>
                                     </div>
                             }
                         </div>

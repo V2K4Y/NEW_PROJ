@@ -77,7 +77,7 @@ export default class LiveClassCourseCardsDashboard extends Component {
                     : null
                 }
                 {this.state.live_class_course_data !== null
-                    ? <LiveClassCourseDetails course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })}/>
+                    ? <LiveClassCourseDetails course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} paymentSuccessCallback={this.props.paymentSuccessCallback} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })}/>
                     : null
                 }
             </>

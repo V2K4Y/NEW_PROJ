@@ -1,6 +1,32 @@
 body{
     font-size:16px;
 }
+.package_details_card_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    padding: 0.8em 0.6em;
+    border-radius: 6px;
+    margin: 15px 0px 0px 0px !important;
+    background: #fababa33;
+}
+.package_details_card_name {
+    font-family: poppins;
+    font-weight: 500;
+    font-size: 0.8em;
+    padding-right: 5px !important;
+}
+.package_details_card_button {
+    font-size: 0.7em;
+    padding: 3px 6px;
+    background: #B40000;
+    color: #fff;
+    font-family: poppins;
+    border-radius: 4.8px;
+    border: 1px #B40000 solid;
+    font-weight: 500;
+}
 .iti {
     width: 100%;
 }

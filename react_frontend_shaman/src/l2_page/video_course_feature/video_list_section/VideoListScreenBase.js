@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, getL2IdAndNameFromCOICookie } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -18,7 +18,7 @@ export default class VideosListScreenBase extends Component {
     /*
         This class is defined to show the list of videos present inside a course.
         Props received by this class-
-        1. refreshParentResponseState - It's a function which is called to refresh the parent response after purchase.
+        1. paymentSuccessCallback - It's a function which is called to refresh the L2 page after purchase
         2. folder_id - It's value depends on the parent component:
             (i) null - when received from L2Page or from VideoCourseScreen component because in these cases, it is obvious that video course has no folders in it.
             (ii) not null - when received from ParentFolderScreen component.
@@ -78,10 +78,6 @@ export default class VideosListScreenBase extends Component {
                 api_call_data_loading: false
             });
         })
-    }
-
-    refreshVideoListScreen = () => {
-        this.props.refreshParentResponseState(true, this.props.video_course_api_response.video_course_details[0]);
     }
 
     getCookieJSONVideoKeyName = (video_course_id, video_id) => {
@@ -227,7 +223,7 @@ export default class VideosListScreenBase extends Component {
                     ? <ShowStudyMaterialModal course_api_response={this.props.video_course_api_response.video_course_details} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={true} />
                     : null
                 }
-                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshVideoListScreen} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
@@ -399,7 +395,7 @@ class VideoListCard extends Component {
             }
         } else {
             // If video is not free then open the cart page
-            this.props.openCartPage(BASE_URL + `/cart/exam_package/0?vdco_id=${this.props.video_course_api_response.video_course_details[0]}`);
+            this.props.openCartPage(BASE_URL + `/cart/exam_package/0?vdco_id=${this.props.video_course_api_response.video_course_details[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}`);
         }
     }
 

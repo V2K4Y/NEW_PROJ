@@ -208,6 +208,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.alert_message = '';
 	$scope.additional_course_data = '';
 	$scope.total_ebooks_count = 0;
+	$scope.bundle_packages_count = 0;
 	
 	let mi_pack_name = "Mock Interviews"
 	let url_all_params = new URLSearchParams(window.location.search);
@@ -253,6 +254,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		getVernacularTextContent(getLanguageCode());
 		$scope.language_code = getLanguageCode();
 		$scope.langLoad();
+		$scope.show_pk();
 
 		let promise1 = $scope.showLiveClaassCourse().then(function (_) { return _; });
 		let promise2 = $scope.showVideoCourses().then(function (_) { return _; });
@@ -1269,7 +1271,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
-			$scope.show_pk();
 			$scope.updateCord(1);
 		}
 		else {
@@ -1295,7 +1296,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.load_packages = function (scroll_to_package_section = false) {
 		$scope.ajaxLoadingPk = true;
 		$scope.package_loader_animation = true;
-		let url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
+		let url = `/api/v2/ecatalog/unlock/${current_subdata_id ? current_subdata_id : `0?l2_id=${$scope.l2_id}`}`;
 		
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
@@ -1326,15 +1327,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('E-Library'), refreshDataEBookDescription();
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Courses');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Courses');
+					$scope.bundle_packages_count = $scope.bundlePackage.ts_package_bundle_id != '' ? bundle_package_names.length - 1 : bundle_package_names.length;
 					if ($scope.ft_active_creator_mode) bundle_package_names.push('Courses');
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
 
 					// Selected value of test series pack in bundle package is saved here
 					$scope.selectedTsPack = {
-						id: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3],
-						pack: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1]
+						id: $scope.tsBundlePackageArray.length !== 0 ? $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3] : 0,
+						pack: $scope.tsBundlePackageArray.length !== 0 ? $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1] : null
 					}
-					if ($scope.is_priveledged_client) {	// Show cheapest package for priviledged client
+					if ($scope.is_priveledged_client && $scope.tsBundlePackageArray.length !== 0) {	// Show cheapest package for priviledged client
 						$scope.selectedTsPack.id = $scope.tsBundlePackageArray[0][3];
 						$scope.selectedTsPack.pack = $scope.tsBundlePackageArray[0];
 					}
@@ -1605,10 +1607,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 						getSelectedPackageName();
 					}
-					$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
-					$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
-					$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
-					$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshDataTsBundleDescription(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
+					if (!$.isEmptyObject(rawPackagesMeta)) {
+						$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
+						$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
+						$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
+						$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshDataTsBundleDescription(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
+					}
 				}
 				rawPackages.forEach(function(rawPackage, _) {
 					if ($scope.minimumPackPrice > rawPackage[0]) {
@@ -1637,10 +1641,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 				});
 
-				$scope.freshSinglePackageData = $scope.freshPackageData[0];
-				$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
-				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
-				$scope.setTestNo($scope.packPrice);
+				if (rawPackages.length !== 0) {
+					$scope.freshSinglePackageData = $scope.freshPackageData[0];
+					$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
+					$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
+					$scope.setTestNo($scope.packPrice);
+				}
+
 				
 				if ($scope.is_priveledged_client) {
 					generateStructureData();
@@ -1648,33 +1655,33 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.ajaxLoadingPk = false;
 				$timeout(function(){
 					$('.tsP_package').show(100);
-					if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].clientWidth) {
-						$('#right-button').parent().show();
-					}
-					$('#right-button').click(function() {
-						event.preventDefault();
-						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
-					});
-					$('#left-button').click(function() {
-						event.preventDefault();
-						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
-					});
-					$('#Nhm_content').scroll(function() {
-						if ($('#Nhm_content')[0].scrollLeft > 0) {
-							$('#left-button').parent().show();
-						}
-						else {
-							$('#left-button').parent().hide();
-						}
-
-						if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].scrollLeft + $('#Nhm_content')[0].clientWidth) {
+					if (document.querySelector('#Nhm_content')) {
+						if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].clientWidth) {
 							$('#right-button').parent().show();
 						}
-						else {
-							$('#right-button').parent().hide();
-						}
-					});
-					if (document.querySelector('#Nhm_content')) {
+						$('#right-button').click(function() {
+							event.preventDefault();
+							$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
+						});
+						$('#left-button').click(function() {
+							event.preventDefault();
+							$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
+						});
+						$('#Nhm_content').scroll(function() {
+							if ($('#Nhm_content')[0].scrollLeft > 0) {
+								$('#left-button').parent().show();
+							}
+							else {
+								$('#left-button').parent().hide();
+							}
+
+							if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].scrollLeft + $('#Nhm_content')[0].clientWidth) {
+								$('#right-button').parent().show();
+							}
+							else {
+								$('#right-button').parent().hide();
+							}
+						});
 						const slider = document.querySelector('#Nhm_content');
 						let isDown = false, startX, scrollLeft;
 						slider.addEventListener('mousedown', (e) => {
@@ -1740,9 +1747,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	}
 	$scope.max_discount = function () {
 		let maximun_discount = 0;
-		for(let single_element of $scope.freshSinglePackageData.varieties) {
-			let discount = $scope.pack_discount(single_element[0], single_element[1]);
-			maximun_discount = discount > maximun_discount ? discount : maximun_discount;
+		if ($scope.freshSinglePackageData.varieties) {
+			for(let single_element of $scope.freshSinglePackageData.varieties) {
+				let discount = $scope.pack_discount(single_element[0], single_element[1]);
+				maximun_discount = discount > maximun_discount ? discount : maximun_discount;
+			}
 		}
 		return maximun_discount;
 	};
