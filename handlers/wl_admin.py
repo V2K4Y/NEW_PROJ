@@ -5888,36 +5888,38 @@ class ajaxClassroomCreateUser(BaseHandler):
                     msg = "Invalid phone"
                     error_data.append([*single_user, msg])
                     continue
-                if coupon_group_code and not coupon_group_code.isnumeric():
-                    msg = "Invalid coupon group code"
-                    error_data.append([*single_user, msg])
-                    continue
-                async with self.settings['pool'].acquire() as connection:
-                    # Get package ids and coupon_group_id using the coupon group code
-                    q = '''
-                        SELECT ARRAY_AGG(CPM.package_id) AS package_ids, CG.ID AS coupon_group_id
-                        FROM eg_coupongroup_package_map AS CPM
-                        INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
-                        INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
-                        WHERE CG.group_code=$1
-                        GROUP BY CG.ID;
-                        ''' % self.eg_hosttable_prefix
-                    package_with_coupon = await connection.fetchrow(q, coupon_group_code)
-                if package_with_coupon:
-                    coupon_group_code_and_id_map[coupon_group_code] = package_with_coupon['coupon_group_id']
-                    package_id = int(package_id) if package_id else package_id
-                    if package_with_coupon['package_ids'] and len(package_with_coupon['package_ids']) > 1 and (not package_id or package_id not in package_with_coupon['package_ids']):
-                        if package_id not in package_with_coupon['package_ids']:
-                            msg = "The Package ID is incorrect. Please select the correct Coupon Group Package ID from the list."
-                        else:
-                            msg = "Multiple coupon group package IDs are available. Please specify one."
+                # Checking if coupon_group_code is present then only execute further code.
+                if coupon_group_code:
+                    if not coupon_group_code.isnumeric():
+                        msg = "Invalid coupon group code"
                         error_data.append([*single_user, msg])
                         continue
-                    if not package_id: package_id = package_with_coupon['package_ids'][0]
-                else:
-                    msg = "No package available for the coupon group. Please provide the correct coupon group from the list."
-                    error_data.append([*single_user, msg])
-                    continue
+                    async with self.settings['pool'].acquire() as connection:
+                        # Get package ids and coupon_group_id using the coupon group code
+                        q = '''
+                            SELECT ARRAY_AGG(CPM.package_id) AS package_ids, CG.ID AS coupon_group_id
+                            FROM eg_coupongroup_package_map AS CPM
+                            INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
+                            INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
+                            WHERE CG.group_code=$1
+                            GROUP BY CG.ID;
+                            ''' % self.eg_hosttable_prefix
+                        package_with_coupon = await connection.fetchrow(q, coupon_group_code)
+                    if package_with_coupon:
+                        coupon_group_code_and_id_map[coupon_group_code] = package_with_coupon['coupon_group_id']
+                        package_id = int(package_id) if package_id else package_id
+                        if package_with_coupon['package_ids'] and len(package_with_coupon['package_ids']) > 1 and (not package_id or package_id not in package_with_coupon['package_ids']):
+                            if package_id not in package_with_coupon['package_ids']:
+                                msg = "The Package ID is incorrect. Please select the correct Coupon Group Package ID from the list."
+                            else:
+                                msg = "Multiple coupon group package IDs are available. Please specify one."
+                            error_data.append([*single_user, msg])
+                            continue
+                        if not package_id: package_id = package_with_coupon['package_ids'][0]
+                    else:
+                        msg = "No package available for the coupon group. Please provide the correct coupon group from the list."
+                        error_data.append([*single_user, msg])
+                        continue
 
                 # Save the validated data
                 index = 0
@@ -5931,11 +5933,13 @@ class ajaxClassroomCreateUser(BaseHandler):
                 # Aggregating the valid email & phone no to check if that email or phone no already is in database or not
                 aggregate_all_user_emails.append(user_email)
                 aggregate_all_user_phones.append(user_phone)
-                # Aggregating the valid coupon group ids with the count to check if the available coupons count is not less than the count of mentailed in the user's file
-                if coupon_group_code in aggregate_all_coupon_group_ids:
-                    aggregate_all_coupon_group_ids[coupon_group_code] += 1
-                else:
-                    aggregate_all_coupon_group_ids[coupon_group_code] = 1
+                # Checking if coupon_group_code is present or not.
+                if coupon_group_code:
+                    # Aggregating the valid coupon group ids with the count to check if the available coupons count is not less than the count of mentailed in the user's file
+                    if coupon_group_code in aggregate_all_coupon_group_ids:
+                        aggregate_all_coupon_group_ids[coupon_group_code] += 1
+                    else:
+                        aggregate_all_coupon_group_ids[coupon_group_code] = 1
 
             # Check if the email or phone no already in database
             msg = "Duplicate Data"
