@@ -1,6 +1,7 @@
 import asyncpg, asyncio
-from dotenv import load_dotenv
 import os, json
+from dotenv import load_dotenv
+from PIL import Image
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -24,19 +25,56 @@ if not os.path.exists(REFERENCE_MANIFEST_FILE):
 with open(REFERENCE_MANIFEST_FILE, 'r', encoding='utf-8') as f:
     REFERENCE_MANIFEST_FILE_DATA = json.loads(f.read())
 
+def get_image_size(image_url):
+    try:
+        with Image.open(image_url) as img:
+            return img.size
+    except Exception as e:
+        print("Error getting image size: %s" % e)
+        return None
 
-def dumpManifestFolder(client_id, base_url, brand_name, logo_url, features_data):
+
+def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, features_data):
     dump_manifest_file_path = "../../%s/%s/%s" % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_id + 251994, 'manifest.json')
 
     REFERENCE_MANIFEST_FILE_DATA['short_name'] = brand_name
     REFERENCE_MANIFEST_FILE_DATA['name'] = brand_name + " Prep App"
     REFERENCE_MANIFEST_FILE_DATA['description'] = "Presenting our %s, the ultimate platform for exam preparation! Access comprehensive test series, take mock tests, track progress, and view detailed reports—all on one screen. Check leaderboards, explore multilingual support, and customize your profile with ease." % brand_name
 
-    REFERENCE_MANIFEST_FILE_DATA['icons'] = [{
-        "src": logo_url,
-        "sizes": "any",
-        "type": "image/%s" % os.path.splitext(logo_url)[1][1:].lower()
-    }]
+    icons = []
+    if favicon_url:
+        icons.append({
+            "src": favicon_url,
+            "sizes": "any",
+            "type": "image/%s" % os.path.splitext(favicon_url)[1][1:].lower()
+        })
+
+    if logo_url:
+        logo_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../', logo_url.lstrip('/'))).replace('\\', '/')
+        logo_size = get_image_size(logo_path)
+
+        if logo_size and (logo_size[0] < 144 or logo_size[1] < 144):
+            width_scale = 144 / logo_size[0] if logo_size[0] < 144 else 1
+            height_scale = 144 / logo_size[1] if logo_size[1] < 144 else 1
+            scaling_factor = max(width_scale, height_scale)
+            new_logo_size = (int(logo_size[0] * scaling_factor), int(logo_size[1] * scaling_factor))
+
+            # Resize the image using Pillow
+            with Image.open(logo_path) as img:
+                resized_img = img.resize(new_logo_size, Image.ANTIALIAS)
+                new_logo_path = os.path.splitext(logo_path)[0] + "_resized.png"
+                resized_img.save(new_logo_path)
+
+                # Update logo_url to point to the new resized image
+                logo_url = logo_url.replace('.png', '_resized.png')
+
+        icons.append({
+            "src": logo_url,
+            "sizes": "any",
+            "type": "image/%s" % os.path.splitext(logo_url)[1][1:].lower()
+        })
+
+    REFERENCE_MANIFEST_FILE_DATA['icons'] = icons
 
     screenshots_paths_array = []
     if features_data.get("ft_allow_live_classes"):
@@ -95,7 +133,7 @@ async def main():
             fqdn = await connection.fetchval(q, client_id)
 
             # Get data from client's meta table
-            client_meta_data = {'logo_header': '', 'name_brand': ''}
+            client_meta_data = {'logo_header': '', 'name_brand': '', 'logo_favicon': ''}
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
             db_result_meta_data = await connection.fetch(q, client_id, client_meta_data.keys())
             for db_row in db_result_meta_data:
@@ -149,7 +187,7 @@ async def main():
                 '''
             features_data['ft_allow_live_classes'] = await connection.fetchval(q, client_id)
 
-            manifest_file_url = dumpManifestFolder(client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], features_data)
+            manifest_file_url = dumpManifestFolder(client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], client_meta_data['logo_favicon'], features_data)
             print('  | manifest_file_url:', manifest_file_url)
 
 
