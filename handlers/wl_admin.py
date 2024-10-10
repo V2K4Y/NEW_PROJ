@@ -6868,6 +6868,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_7']
         elif self.get_argument('get_allowed_msg_templates', None) is not None:
             template_ds = getSmsTemplates(self.eg_hosttable_prefix==self.settings['whitelabel_priviledge_client_id'])
+            # Removing template 4 since we don't need it to be shown to the clients.
+            del template_ds[4]
             for temp_id in template_ds:
                 if temp_id == 1:
                     template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}")
