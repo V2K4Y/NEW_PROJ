@@ -299,6 +299,8 @@ export default class L2Sidebar extends Component {
                                 
                                 // Global function called from Swift when host successfully starts the meeting.
                                 window.meetingStartedAsHost = () => {
+                                    // Hide Loader
+                                    this.setState({ show_loader_live_class: false });
                                     // Update server about the join time of the host.
                                     egHostPingService('update_host_join_time');
                                     // Call the "update_host_last_ping" action first time as the same action written with "setInterval" will not be called immediately.
@@ -315,16 +317,11 @@ export default class L2Sidebar extends Component {
                                     clearInterval(window.meeting_interval_status);
                                     // API call to notify the DB that the meeting has concluded.
                                     egHostPingService('class_explicitly_ended_by_user', () => {
-                                        // Hide the loader.
-                                        this.setState({
-                                            show_loader_live_class: false
-                                        }, () => {
-                                            // Sending event to JS to refresh the live class courses modal.
-                                            let msg_child = {
-                                               'if_action': 'live_class_ended'
-                                            }
-                                            this.ref_iframe_wl_admin.current.contentWindow.postMessage(msg_child, '*');
-                                        });
+                                        // Sending event to JS to refresh the live class courses modal.
+                                        let msg_child = {
+                                            'if_action': 'live_class_ended'
+                                         }
+                                        this.ref_iframe_wl_admin.current.contentWindow.postMessage(msg_child, '*');
                                     });
                                 }
                             } else {
