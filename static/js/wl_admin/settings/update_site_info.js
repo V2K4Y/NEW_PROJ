@@ -224,7 +224,6 @@ function resetAllowedOtpMethod() {
             otp_method = json_data['otp_delivery_method']
         } else if (('signup_form_fields' in json_data) && ('ft_allow_signup_customisation' in json_data)) {
             const field = JSON.parse(json_data['signup_form_fields'])
-            console.log('field', field[1][3])
             if (field[1][3] === false) {   // When Email is not mandatory in signup customization, disable Email OTP
                 otp_method = '3';
                 const email_option = $('#otp_delivery_method option[value="2"]');
