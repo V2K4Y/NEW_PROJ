@@ -38,6 +38,9 @@ def convertImageToPngAndReturnUrlAndPath(image_url, image_path):
     new_image_url = os.path.splitext(image_url)[0] + "_converted.png"
     new_image_path = ABSOLUTE_PATH_PREFIX + new_image_url
     with Image.open(image_path) as img:
+        # Convert image to RGB if it's in CMYK mode
+        if img.mode == 'CMYK':
+            img = img.convert('RGB')
         img.save(new_image_path, "PNG")
         return new_image_url, new_image_path
 
