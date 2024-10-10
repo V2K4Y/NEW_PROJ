@@ -16,7 +16,7 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-
+ABSOLUTE_PATH_PREFIX = "../.."
 REFERENCE_MANIFEST_FILE = "pwa_android_app/reference_manifest.xml"
 if not os.path.exists(REFERENCE_MANIFEST_FILE):
     print('@@ REFERENCE_MANIFEST_FILE not present')
@@ -25,13 +25,21 @@ if not os.path.exists(REFERENCE_MANIFEST_FILE):
 with open(REFERENCE_MANIFEST_FILE, 'r', encoding='utf-8') as f:
     REFERENCE_MANIFEST_FILE_DATA = json.loads(f.read())
 
-def get_image_size(image_url):
+def getImageSizeAndFormat(image_path):
     try:
-        with Image.open(image_url) as img:
-            return img.size
+        with Image.open(image_path) as img:
+            return img.size, img.format.lower()
     except Exception as e:
         print("Error getting image size: %s" % e)
         return None
+
+
+def convertImageToPngAndReturnUrlAndPath(image_url, image_path):
+    new_image_url = os.path.splitext(image_url)[0] + "_converted.png"
+    new_image_path = ABSOLUTE_PATH_PREFIX + new_image_url
+    with Image.open(image_path) as img:
+        img.save(new_image_path, "PNG")
+        return new_image_url, new_image_path
 
 
 def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, features_data):
@@ -43,16 +51,31 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
 
     icons = []
     if favicon_url:
+        favicon_path = ABSOLUTE_PATH_PREFIX + favicon_url
+        _, favicon_extension = getImageSizeAndFormat(favicon_path)
+
+        if favicon_extension not in ['.png', '.svg', '.xml']:
+            favicon_url, _ = convertImageToPngAndReturnUrlAndPath(favicon_url, favicon_path)
+            favicon_extension = ".png"
+
         icons.append({
             "src": favicon_url,
             "sizes": "any",
-            "type": "image/%s" % os.path.splitext(favicon_url)[1][1:].lower()
+            "type": "image/%s" % favicon_extension
         })
 
     if logo_url:
-        logo_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../', logo_url.lstrip('/'))).replace('\\', '/')
-        logo_size = get_image_size(logo_path)
+        logo_path = ABSOLUTE_PATH_PREFIX + logo_url
+        logo_size, logo_extension = getImageSizeAndFormat(logo_path)
 
+        # If the logo extension is not png, svg, or xml, convert it to png
+        is_converted = False
+        if logo_extension not in ['.png', '.svg', '.xml']:
+            logo_url, logo_path = convertImageToPngAndReturnUrlAndPath(logo_url, logo_path)
+            logo_extension = ".png"
+            is_converted = True
+
+        # If the image size is less than 144x144, resize it
         if logo_size and (logo_size[0] < 144 or logo_size[1] < 144):
             width_scale = 144 / logo_size[0] if logo_size[0] < 144 else 1
             height_scale = 144 / logo_size[1] if logo_size[1] < 144 else 1
@@ -62,11 +85,12 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
             # Resize the image using Pillow
             with Image.open(logo_path) as img:
                 resized_img = img.resize(new_logo_size, Image.ANTIALIAS)
-                new_logo_path = os.path.splitext(logo_path)[0] + "_resized.png"
+                new_logo_path = os.path.splitext(logo_path)[0] + "_resized" + logo_extension
                 resized_img.save(new_logo_path)
-
-                # Update logo_url to point to the new resized image
-                logo_url = logo_url.replace('.png', '_resized.png')
+                logo_url = logo_url.replace(logo_extension, "_resized" + logo_extension)
+                # If the image was converted, delete the converted image
+                if is_converted and os.path.exists(logo_path):
+                    os.remove(logo_path)
 
         icons.append({
             "src": logo_url,
