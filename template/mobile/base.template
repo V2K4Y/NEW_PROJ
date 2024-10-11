@@ -202,7 +202,6 @@
                 </div>
             </div>
             {% else %}
-            {% if r_data.get('android_main_app_url') %}
             <div class="mob_app_Div" style="display: none;">
                 <div class="mobAppDesp">
                     <div class="AppDesp-Img">
@@ -220,7 +219,6 @@
                     </div>
                 </div>
             </div>
-            {% end %}
             {% end %}
             <!-- ############################ New Design Starts from here ################################ -->
             <!-- ######### New Menu Design ############ -->
