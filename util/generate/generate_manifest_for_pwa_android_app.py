@@ -55,7 +55,7 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
     icons = []
     if favicon_url:
         favicon_path = ABSOLUTE_PATH_PREFIX + favicon_url
-        _, favicon_extension = getImageSizeAndFormat(favicon_path)
+        favicon_size, favicon_extension = getImageSizeAndFormat(favicon_path)
 
         if favicon_extension not in ['.png', '.svg', '.xml']:
             favicon_url, _ = convertImageToPngAndReturnUrlAndPath(favicon_url, favicon_path)
@@ -63,8 +63,8 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
 
         icons.append({
             "src": favicon_url,
-            "sizes": "any",
-            "type": "image/%s" % favicon_extension
+            "sizes": "%sx%s" % (favicon_size[0], favicon_size[1]),
+            "type": "image/%s" % os.path.splitext(favicon_url)[1][1:].lower()
         })
 
     if logo_url:
@@ -83,11 +83,11 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
             width_scale = 144 / logo_size[0] if logo_size[0] < 144 else 1
             height_scale = 144 / logo_size[1] if logo_size[1] < 144 else 1
             scaling_factor = max(width_scale, height_scale)
-            new_logo_size = (int(logo_size[0] * scaling_factor), int(logo_size[1] * scaling_factor))
+            logo_size = (int(logo_size[0] * scaling_factor), int(logo_size[1] * scaling_factor))
 
             # Resize the image using Pillow
             with Image.open(logo_path) as img:
-                resized_img = img.resize(new_logo_size, Image.ANTIALIAS)
+                resized_img = img.resize(logo_size, Image.ANTIALIAS)
                 new_logo_path = os.path.splitext(logo_path)[0] + "_resized" + logo_extension
                 resized_img.save(new_logo_path)
                 logo_url = logo_url.replace(logo_extension, "_resized" + logo_extension)
@@ -97,7 +97,7 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
 
         icons.append({
             "src": logo_url,
-            "sizes": "any",
+            "sizes": "%sx%s" % (logo_size[0], logo_size[1]),
             "type": "image/%s" % os.path.splitext(logo_url)[1][1:].lower()
         })
 
