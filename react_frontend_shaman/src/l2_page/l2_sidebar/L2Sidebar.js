@@ -156,8 +156,8 @@ export default class L2Sidebar extends Component {
     messageSupportTeam() {
         // Send message to Swift to open the messaging app
         let msg_wv = {
-            'wv_action': 'open_branding_offer_url',
-            'wv_data': `sms:${this.props.app_features_data.contact_no}`
+            'wv_action': isAppUpdatedToLatestVersion(6.5) ? 'open_messaging_app' : 'open_branding_offer_url',
+            'wv_data': isAppUpdatedToLatestVersion(6.5) ? this.props.app_features_data.contact_no : `sms:${this.props.app_features_data.contact_no}`
         }
         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }
