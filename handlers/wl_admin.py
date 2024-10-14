@@ -2757,6 +2757,8 @@ class TaxonomyCreateL5(BaseHandler):
                     return self.write("<h1>Supply non-numeric origin_source name</h1>")
                 # Currently the visibility is set to 7 as content team need to evaluate ones and only then imported test should go live
                 test_visibilty = 7
+                if origin_source in ["oliveboard", "testbook", "adda247", "sanfoundry", "examsnet"]:
+                    test_visibilty = 4
 
             # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
             if enable_optional_sec:
@@ -8159,6 +8161,7 @@ class ContentAllTest(BaseHandler):
             'in_review': 7,
             'question_drafting': 6,
             'archived': 5,
+            'imported': 4,
             'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
         }
 
@@ -8805,9 +8808,9 @@ class EditCategories(BaseHandler):
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2 AND ETM.visibility != 0;
+                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2 AND ETM.visibility != ALL($3::INT[]);
                     ''' % (self.eg_hosttable_prefix)
-                db_data = await connection.fetch(q, allowed_origin_wl_ids, level_id)
+                db_data = await connection.fetch(q, allowed_origin_wl_ids, level_id, [0, 4])
             response_ds = [(_['id'], _['test_name']) for _ in db_data]
             return self.write_api_response(response_ds)
 
@@ -14366,10 +14369,10 @@ class CustomizeWebPages(BaseHandler):
                         q = '''
                             SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count, post_url_slug
                             FROM eg_l2_exam_article_data
-                            WHERE l2_id = $1 AND visibility != 3
+                            WHERE l2_id = $1 AND visibility != ALL($2::INT[])
                             ORDER BY popularity;
                             '''
-                        db_result_articles_data = await connection.fetch(q, l2_id)
+                        db_result_articles_data = await connection.fetch(q, l2_id, [3, 4])
 
                     response_ds = dict()
                     response_ds['paged_results'] = [[_['id'], _['post_title'], _['visibility'], _['last_update'], _['post_url_slug']] for _ in db_result_articles_data]

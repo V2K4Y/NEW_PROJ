@@ -1,17 +1,14 @@
 import requests
-import glob
 import json
-import codecs
-import io
 import sys
 import cv2
 import numpy as np
 import re
-from time import sleep
 import bs4
 from bs4 import Tag
 from io import BytesIO
 import shutil, os
+import traceback
 # from eg_settings import *
 
 L0=""
@@ -167,13 +164,18 @@ def read_json_file_and_submit( start, limit, base_api_url, import_id, user_cooki
 		section_name = ""
 		curr_exam_json = json.loads( json.loads( files_content[ index ] ) )
 		check_var = is_grd_check_L1_name_L2_name_correct( curr_exam_json )
-		if check_var == False :
+		if check_var is False:
 			print( "Skipping file "+ str( json.loads( files_content[ index ] ) ) )
 			index+=1
 			continue
 		curr_exam_json[ "lang_supported" ] = Eg_Lang_Supported
 		if ( create_new_exam ) :
-			section_name, test_name = create_exams_and_sections_for_exams( curr_exam_json )
+			result = create_exams_and_sections_for_exams(curr_exam_json)
+			if result is False:
+				# "No section or questions found"
+				index += 1
+				continue
+			section_name, test_name = result
 		print( "paper created with name = " + test_name )
 		glob_read_question( curr_exam_json, section_name, test_name, base_api_url, import_id, user_cookie )
 		index+=1
@@ -249,34 +251,29 @@ def create_exams_and_sections_for_exams( file_content ):
 	global defined_L4_name
 	all_sections=current_json[ "sections" ]
 	test_name=current_json[ "test_name" ]
-	global hindi_only
-	global english_only
-	global create_new_L4_if_exists
-	global create_defined_L4_name
-	global defined_L4_name
 	global paper_index
 	test_name=test_name.replace( "2018 ", "" ).replace( "2018:", ":" ).replace( "(FREE)", "" ).replace( "(Based On NCERT)", "" ).replace( "Previous Year ", "" ).strip()
 	global defined_test_name
 	if len( defined_test_name ) > 0 :
 		test_name = defined_test_name.replace( "$$$", str( paper_index ) )
 	L4_name = test_name
-	if L4 is None:
-		if hindi_only == False and english_only == False :
-			L4_name = defined_L4_name
-		if create_defined_L4_name == True:
-			L4_name = defined_L4_name
-		if create_defined_L4_name == False:
-			L4_name = test_name
-		is_created_ = get_level_id_under( 4, L3, L4_name )
-		if create_new_L4_if_exists == True :
-			if is_created_ != -1:
-				L4_name += " ( updated )"
-			is_created_ = get_level_id_under( 4, L3, L4_name )
-			if is_created_ != -1:
-				L4_name += " ( updated )"
-		if is_created_ == -1:
-			create_l4_for_name_under( L0, L1, L2, L3, L4_name )
-		L4 = get_level_id_under( 4, L3, L4_name )
+
+	# Create L4 or put under existing L4
+	if create_defined_L4_name or (hindi_only is False and english_only is False):
+		L4_name = defined_L4_name
+	if create_defined_L4_name is False:
+		L4_name = test_name
+	is_created_ = get_level_id_under(4, L3, L4_name)
+	if create_new_L4_if_exists is True:
+		if is_created_ != -1:
+			L4_name += " ( updated )"
+		is_created_ = get_level_id_under(4, L3, L4_name)
+		if is_created_ != -1:
+			L4_name += " ( updated )"
+	if is_created_ == -1:
+		create_l4_for_name_under(L0, L1, L2, L3, L4_name)
+	L4 = get_level_id_under(4, L3, L4_name)
+
 	test_duration = current_json[ "duration" ]
 	sections = []
 	index = 0
@@ -284,16 +281,22 @@ def create_exams_and_sections_for_exams( file_content ):
 	if current_json[ "sectional_timing" ] == True :
 		enable_sectional_timing = True
 	for index_value in all_sections:
+		if "sec_questions" not in index_value or not index_value["sec_questions"]:
+			continue
 		current_section_data = {
 			"name": index_value[ "sec_name" ],
 			"positiveMarks": index_value["positiveMarks"],
 			"negativeMarks": index_value["negativeMarks"],
-			"optional_que_in_sec": index_value["optional_que_in_sec"],
 		}
+		if "optional_que_in_sec" in index_value:
+			current_section_data["optional_que_in_sec"] = index_value["optional_que_in_sec"]
 		if enable_sectional_timing :
 			current_section_data[ "sec_time" ] = index_value[ "sec_time" ]
 		sections.append(current_section_data)
 		index+=1
+	if not sections:
+		# "No section or questions found"
+		return False
 	is_created_ = get_l5_id_from_name( L4, test_name )
 	if is_created_ != -1:
 		test_name += " ( updated )"
@@ -516,7 +519,7 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 		data[ "enable_sec_timing" ] = "1"
 	for sec_idx, section in enumerate(sections):
 		# Setting the items for the optional questions in section
-		if section["optional_que_in_sec"]:
+		if "optional_que_in_sec" in section and section["optional_que_in_sec"]:
 			# Marking the test as having optional questions
 			data["optional_que_in_sec"] = "1"
 			# Marking the section as having optional questions
@@ -525,7 +528,8 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 			data["mx_que_attempt_%s" % sec_idx] = section["optional_que_in_sec"]
 
 		for lang_id in langs_supported :
-			data.update({ "sect_name_" + str( section_index ) + "_" + str( lang_id ) : section[ "name" ][ lang_id ] })
+			if lang_id in section["name"]:
+				data.update({ "sect_name_" + str( section_index ) + "_" + str( lang_id ) : section[ "name" ][ lang_id ] })
 		data.update({ "mark_pos_" + str( section_index ) : section[ "positiveMarks" ] })
 		data.update({ "mark_neg_" + str( section_index ) : section[ "negativeMarks" ] })
 		if ( disable_shuffling ) :
@@ -649,9 +653,6 @@ def pluggable_import_init(session_id, user_cookie):
 def pluggable_import_exit(session_id, user_cookie):
 	if not session_id:
 		return
-	# UPDATE import status in success state   
-	update_import_status(2, session_id, user_cookie)
-
 	shutil.rmtree("%s/%s" % (os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH"), session_id))
 
 def is_test_book_image( image_link ) :
@@ -684,7 +685,12 @@ if __name__ == "__main__":
 	data_map[ "user_cookie" ] = user_cookie
 	try:
 		import_json_with(data_map, session_id)
-	except Exception as e:
+		# Update import status based on the response
+		update_import_status(2, session_id, user_cookie)
+	except Exception:
+		# log the exception e and the traceback in error_log file
+		error_log = "%s\n\n" % traceback.format_exc()
+		print_log_file("pluggable_import_error.log", error_log)
 		# UPDATE import status in error state when any error will occure due to any reason,   
 		update_import_status(3, session_id, user_cookie)
 	finally:
