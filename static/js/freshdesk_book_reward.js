@@ -15,7 +15,7 @@ function getBookData() {
     $.get(url, {"book_id": BOOK_ID}, function(resp) {
         if(resp.status) {
             book_data = resp.result.data;
-            $("#book_image").attr("src", `http://testseriesbooksproject.edugorilla.com/${book_data['cover_page_minified_image_path']}`);
+            $("#book_image").attr("src", `https://testseriesbooksproject.edugorilla.com/${book_data['cover_page_minified_image_path']}`);
             BOOK_TITLE = book_data['book_title'];
             BOOK_SUBTITLE = book_data['book_subtitle'];
             $("#book_title").html(BOOK_TITLE);
