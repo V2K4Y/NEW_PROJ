@@ -3,6 +3,7 @@ let pwa_install_prompt = null
 window.addEventListener("beforeinstallprompt", (e) => {
 	pwa_install_prompt = e;
 	e.preventDefault();
+	showHidePWAInstallBanner();
 });
 
 // Open install prompt on clicking install button
@@ -19,27 +20,25 @@ pwa_install_btn.on("click", async function () {
 });
 
 // Self calling function to show hide install banner
-(function showHideInstallBanner() {
+function showHidePWAInstallBanner() {
 	function getCookie(key) {
 		let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
 		return keyValue ? keyValue[2] : null;
-	}
-	setTimeout(() => {
-		let OSName = "Unknown OS";
-		if (navigator.userAgent.includes("Android"))
-			OSName = "Android";
-		if(OSName == "Android"){
-			if(getCookie('pwa_hide_install_banner') || typeof Android !== "undefined"){
-				$('.mob_app_Div').hide();
-				$('header').css('margin-bottom', "");
-			}
-			else if(pwa_install_prompt !== null){
-				$('.mob_app_Div').css('display', "block");
-				$('header').css('margin-bottom', "150px");
-			}
+}
+	let OSName = "Unknown OS";
+	if (navigator.userAgent.includes("Android"))
+		OSName = "Android";
+	if(OSName === "Android"){
+		if(getCookie('pwa_hide_install_banner') || typeof Android !== "undefined"){
+			$('.mob_app_Div').hide();
+			$('header').css('margin-bottom', "");
 		}
-	}, 3000);
-})();
+		else if(pwa_install_prompt !== null){
+			$('.mob_app_Div').css('display', "block");
+			$('header').css('margin-bottom', "150px");
+		}
+	};
+};
 
 // Save cookie on clicking close button
 $('.app_TextClose').click(function (event) {
