@@ -249,6 +249,8 @@ To store meta data of tests
                                   visibility - 6
             4. Archieve         : Test just kept for historical purpose
                                   visibility - 5
+            5. Imported         : Imported from other source(Testbook, Examsnet, Oliveboard, Adda247, Sanfoundry)
+                                  visibility - 4
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"

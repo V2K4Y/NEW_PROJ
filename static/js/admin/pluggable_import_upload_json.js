@@ -46,9 +46,10 @@ function read_files_and_render_details() {
 				}
 				var tr_data = {
 					"Test-Name": test_name,
-					"L4-Name": test_name,
 					"Languages": language_available_text,
-					"Test-Time": test_json[ "duration" ] + " Seconds",
+					"Test-Time": test_json["duration"],
+					"Positive-Marks": "",
+					"Negative-Marks": "",
 					"Sectional-Time" : test_json[ "sectional_timing" ],
 					"Available-Sections" : sections_name,
 					"Merge-Five-Option" : "1",
@@ -60,7 +61,8 @@ function read_files_and_render_details() {
 				var th = document.createElement('th');
 				th.style.background = "aliceblue";
 				var thr = document.createElement('tr');
-				th.appendChild( document.createTextNode( test_name ) );
+				// Write the test name and the selectedFile name
+				th.appendChild(document.createTextNode(`${test_name} (${selectedFile.name})`));
 				th.setAttribute( 'colSpan', '2' );
 				thr.appendChild( th );
 				tbdy.appendChild( thr );
@@ -76,7 +78,7 @@ function read_files_and_render_details() {
 						tr.appendChild(td);
 						var td = document.createElement('td');
 						td.setAttribute( "style", "max-height: 200px;display: inline-block;border:none;" );
-						if ( td_key == "Test-Name" || td_key == "L4-Name" || td_key == "Json-Val" ) {
+						if ( td_key == "Test-Name" || td_key == "Json-Val" || td_key == "Test-Time" || td_key == "Positive-Marks" || td_key == "Negative-Marks" ) {
 							var input = document.createElement( "input" );
 							input.setAttribute( "name", td_key );
 							input.setAttribute( "type", "input" );
@@ -162,6 +164,7 @@ function submit_data_to_url() {
 	var L1 = jQuery( "*[name='L1']" ).val();
 	var L2 = jQuery( "*[name='L2']" ).val();
 	var L3 = jQuery( "*[name='L3']" ).val();
+	let L4 = jQuery( "*[name='L4']" ).val();    // Set the L4 ID from the selected value in the dropdown
 	var L5_name_arr = [];
 	var Test_Languages = [];
 	var L4_name_arr = [];
@@ -170,7 +173,7 @@ function submit_data_to_url() {
 	var turn_on_shuffling_arr = [];
 	for ( var i = 0; i < data_tables.length; i++ ) {
 		var L5_name = data_tables.eq(i).find( "input[name=Test-Name]" ).val();
-		var L4_name = data_tables.eq(i).find( "input[name=L4-Name]" ).val();
+		let L4_name = ($('#L4').find('option:selected').html() || L5_name).trim();  // Set the L4 name
 		var json_val = data_tables.eq(i).find( "input[name=Json-Val]" ).val();
 		var merge_five_opt = data_tables.eq(i).find( "input[name=Merge-Five-Option]" ).prop( "checked" )?'1':'0';
 		var shuffle_on = data_tables.eq(i).find( "input[name=Shuffle-ON]" ).prop( "checked" )?'1':'0';
@@ -179,6 +182,27 @@ function submit_data_to_url() {
 		for ( var ind=0; ind<this_langs.length; ind++ ) {
 			lang_vals.push( this_langs.eq(ind).val() );
 		}
+
+		// Parse the JSON data, set the test time, positive and negative marks
+		json_parsed_data = JSON.parse(json_val);
+		// Set the test time from the input field
+		json_parsed_data["duration"] = jQuery("*[name='Test-Time']").val();
+		// Set the positive and negative marks from the input fields in each section
+		for (let section of json_parsed_data["sections"]) {
+			pos_marks = jQuery("*[name='Positive-Marks']").val();
+			neg_marks = jQuery("*[name='Negative-Marks']").val();
+			section["positiveMarks"] = [pos_marks];
+			section["negativeMarks"] = [neg_marks];
+
+			// Set the "max_marks" and "neg_marks" for each question in the section
+			for (let question of section["sec_questions"]) {
+				question["max_marks"] = pos_marks;
+				question["neg_marks"] = neg_marks;
+			}
+		}
+		// Stringify the JSON data again
+		json_val = JSON.stringify(json_parsed_data);
+
 		L5_name_arr.push( L5_name );
 		L4_name_arr.push( L4_name );
 		json_val_arr.push( json_val );
@@ -191,6 +215,7 @@ function submit_data_to_url() {
 		"L1"			: L1,
 		"L2"			: L2,
 		"L3"			: L3,
+		"L4"			: L4,
 		"base_api_url"	: location.origin + '/',
 		"user_cookie"	: "cookie_value",
 		"L5_name"		: L5_name_arr,

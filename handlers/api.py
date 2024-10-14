@@ -10958,9 +10958,9 @@ class GenericHandler(BaseHandler):
                         INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                        WHERE L5.ID = $1 AND ETM.visibility != 0 AND ETM.origin_wl_id = ANY($2::int[]);
+                        WHERE L5.ID = $1 AND ETM.visibility != ALL($2::INT[]) AND ETM.origin_wl_id = ANY($3::int[]);
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    db_result_taxonomy_data = await connection.fetchrow(q, int(L5_id), allowed_origin_ids)
+                    db_result_taxonomy_data = await connection.fetchrow(q, int(L5_id), [0, 4], allowed_origin_ids)
                 
                 taxonomy_data = dict()
                 if db_result_taxonomy_data:

@@ -28,6 +28,9 @@ function init() {
         // Select `In Review` in 'test_visibility' dropdown to show only test which are pending for review
         $('#test_visibility').val('in_review');
     }
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#test_visibility').append('<option value="imported">Imported</option>');
+    }
 
     let video_tutorial_html = `
         <div class="icon_margin_md ${WHITELABEL_PRIVILEDGE_CLIENT ? 'ml-2' : ''}" style="${WHITELABEL_PRIVILEDGE_CLIENT ? '' : 'float: right;'}">
@@ -276,6 +279,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                             <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
                             <option value="question_drafting" ${(da[12] == 6)? 'selected': ''}>Question Drafting</option>
                             <option value="archived" ${(da[12] == 5)? 'selected': ''}>Archived</option>
+                            <option value="imported" ${(da[12] == 4)? 'selected': ''} style="display:${WHITELABEL_PRIVILEDGE_CLIENT ? '' : 'none'}">Imported</option>
                         </optgroup>
                         <optgroup label="Pricing" data-max-options="1">
                             <option value="free" ${(da[17] == 1)? 'selected': ''}>Free</option>
