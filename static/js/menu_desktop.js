@@ -247,7 +247,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             }
         };
 
-        let lang = $.cookie('lang') || getDefaultLang();
+        let lang = getCookie('lang') || getDefaultLang();
         $('body').on('language_set', () => {
             lang = getDefaultLang();
             setLanguage()
@@ -793,7 +793,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         }
 
         function generateHTMLforMenu() {
-            let lang = $.cookie('lang') || 1;
+            let lang = getCookie('lang') || 1;
             let text = {
                 '1' : {
                     'courses': "Courses",

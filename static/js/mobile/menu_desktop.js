@@ -279,7 +279,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'search_courses': 'Buscar Cursos'
         }
           };
-        let lang = $.cookie('lang') || getDefaultLang();
+        let lang = getCookie('lang') || getDefaultLang();
         $('body').on('language_set', () => {
             lang = getDefaultLang();
             setLanguage()
