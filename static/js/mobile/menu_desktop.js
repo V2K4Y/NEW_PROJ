@@ -287,10 +287,14 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         });
 
         function setLanguage() {
+            if (arrLang[lang]) {
             $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
             });
+            } else {
+                console.log(`Language '${lang}' not found in arrLang.`);
+            }
         }
         setLanguage()
         // Update content Exam to Course on creator mode active

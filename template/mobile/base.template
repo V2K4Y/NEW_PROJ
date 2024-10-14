@@ -548,7 +548,10 @@
         const mob_nav_menu_offset_height = document.getElementById('mob_nav_menu').offsetHeight;
 
         // This is used to set margin top dynamically according to nav menu height in the login page.
-        document.getElementById("login_main_content").style.marginTop = mob_nav_menu_offset_height + 11 + 'px';
+        let login_main_content = document.getElementById("login_main_content")
+        if(login_main_content){
+            login_main_content.style.marginTop = mob_nav_menu_offset_height + 11 + 'px';
+        }
     </script>
     {% if not r_data.get('hide_footer') %}
     <footer>
