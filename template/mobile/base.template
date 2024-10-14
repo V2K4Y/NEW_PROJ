@@ -1184,7 +1184,7 @@
                 }
             });
             $('#langSwitcher').html(html);
-            $("#langSwitcher").val($.cookie("lang") || $('#langSwitcher option:first').val());
+            $("#langSwitcher").val(getCookieValueByName("lang") || $('#langSwitcher option:first').val());
             $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
             $('body').trigger('language_set')
         }
