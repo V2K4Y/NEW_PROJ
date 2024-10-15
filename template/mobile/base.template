@@ -1379,16 +1379,22 @@
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {
         let html = '';
-        let client_meta_data = JSON.parse(getLocalStorageByName('client_meta_data'));
-        if ('header_footer_color_data' in client_meta_data  && client_meta_data.header_footer_color_data !== null) {
-            let header_footer_color = JSON.parse(client_meta_data.header_footer_color_data);
-            if (header_footer_color[3]) {
-                html = `<span class="dividersMobo" style="color: ${header_footer_color[3]} !important;">|</span>`;
+        let client_meta_data_raw = getLocalStorageByName('client_meta_data');
+        // Check if client_meta_data is not null or undefined
+        if (client_meta_data_raw) {
+            let client_meta_data = JSON.parse(client_meta_data_raw);
+            if ('header_footer_color_data' in client_meta_data  && client_meta_data.header_footer_color_data !== null) {
+                let header_footer_color = JSON.parse(client_meta_data.header_footer_color_data);
+                if (header_footer_color[3]) {
+                    html = `<span class="dividersMobo" style="color: ${header_footer_color[3]} !important;">|</span>`;
+                } else {
+                    html = `<span class="dividersMobo" ${header_footer_color[1] ? `style="color: ${header_footer_color[1]} !important; filter: invert(1);"` : ''}>|</span>`;
+                }
             } else {
-                html = `<span class="dividersMobo" ${header_footer_color[1] ? `style="color: ${header_footer_color[1]} !important; filter: invert(1);"` : ''}>|</span>`;
+                html = '<span class="dividersMobo">|</span>';
             }
         } else {
-            html = '<span class="dividersMobo">|</span>';
+            console.log("Unable to fetch client meta data.");
         }
         $(elem).append(html);
     });
