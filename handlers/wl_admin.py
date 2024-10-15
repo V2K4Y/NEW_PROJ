@@ -2735,6 +2735,7 @@ class TaxonomyCreateL5(BaseHandler):
             all_que_mandatory = self.get_body_argument('all_que_mandatory', None) == '1'
             mn_non_comp = self.get_body_argument('mn_non_comp', None)
             mx_non_comp = self.get_body_argument('mx_non_comp', None)
+            source_file_name = self.get_body_argument('source_file_name', None)
             # Bevioural change based on "origin_source"
             if origin_source is None:
                 '''
@@ -2918,8 +2919,16 @@ class TaxonomyCreateL5(BaseHandler):
                     new_l5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                     self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % new_l5_id)
                     # Update eg_testmeta
-                    q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
-                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
+                    custom_features = (
+                        escape.json_encode({"source_file_name": source_file_name})
+                        if source_file_name
+                        else None
+                    )
+                    q = """
+                        INSERT INTO eg_test_meta (ID, origin_source, origin_wl_id, visibility, lang_supported, custom_features)
+                        VALUES ($1, $2, $3, $4, $5, $6);
+                        """
+                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported), custom_features)
                     self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % new_l5_id)
 
             # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.

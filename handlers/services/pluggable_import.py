@@ -303,8 +303,12 @@ def create_exams_and_sections_for_exams( file_content ):
 	is_created_ = get_l5_id_from_name( L4, test_name )
 	if is_created_ != -1:
 		test_name += " ( updated )"
-	paper_details={ "test_name":test_name, "duration": test_duration }
-	paper_details[ "lang_supported" ] = supported_langs
+	paper_details = {
+        "test_name": test_name,
+        "duration": test_duration,
+        "lang_supported": supported_langs,
+        "source_file_name": current_json["source_file_name"],
+    }
 	create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details )
 	return L4_name, test_name
 
@@ -511,7 +515,17 @@ def create_l4_for_name_under( l0_id, l1_id, l2_id, l3_id, l4_name ):
 def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 	create_exam_link=base_api_url+"wl_admin/content/add_test"
 	global origin_source, enable_sectional_timing, disable_shuffling
-	data={ "L0": L0, "L1": L1, "L2": L2, "L3": L3, "L4": str( L4 ), "test_name": paper_details['test_name'], "duration": paper_details['duration'], "origin_source": origin_source }
+	data = {
+        "L0": L0,
+        "L1": L1,
+        "L2": L2,
+        "L3": L3,
+        "L4": str(L4),
+        "test_name": paper_details["test_name"],
+        "duration": paper_details["duration"],
+        "origin_source": origin_source,
+        "source_file_name": paper_details["source_file_name"],
+    }
 	langs_supported = paper_details[ "lang_supported" ]
 	data[ "lang_supported" ] = langs_supported
 	section_index=0

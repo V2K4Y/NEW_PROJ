@@ -159,6 +159,18 @@ jQuery( "#upload_json_files" ).on( "change", function() {
 });
 
 function submit_data_to_url() {
+	function extractTextInParentheses(input) {
+		// Extract the text in parentheses
+		// Example: "Test Name (input_file_name)" => "input_file_name"
+		const start = input.indexOf('('),
+			  end 	= input.indexOf(')');
+
+		if (start !== -1 && end !== -1 && start < end) {
+			return input.substring(start + 1, end);
+		}
+		return null;
+	}
+
 	var data_tables = jQuery( "#json_file_content" ).find( "tbody" );
 	var L0 = jQuery( "*[name='L0']" ).val();
 	var L1 = jQuery( "*[name='L1']" ).val();
@@ -178,6 +190,9 @@ function submit_data_to_url() {
 		var merge_five_opt = data_tables.eq(i).find( "input[name=Merge-Five-Option]" ).prop( "checked" )?'1':'0';
 		var shuffle_on = data_tables.eq(i).find( "input[name=Shuffle-ON]" ).prop( "checked" )?'1':'0';
 		var this_langs = data_tables.eq(i).find( "input[name=Languages]:checked" );
+		// Get the file name from which the test will be made
+		let raw_input_file_name = data_tables.eq(i).find("th[colspan='2']").text(),
+			input_file_name 	= extractTextInParentheses(raw_input_file_name);
 		var lang_vals = [];
 		for ( var ind=0; ind<this_langs.length; ind++ ) {
 			lang_vals.push( this_langs.eq(ind).val() );
@@ -187,6 +202,8 @@ function submit_data_to_url() {
 		json_parsed_data = JSON.parse(json_val);
 		// Set the test time from the input field
 		json_parsed_data["duration"] = jQuery("*[name='Test-Time']").val();
+		// Set the self_name from the input field
+		json_parsed_data["source_file_name"] = input_file_name;
 		// Set the positive and negative marks from the input fields in each section
 		for (let section of json_parsed_data["sections"]) {
 			pos_marks = jQuery("*[name='Positive-Marks']").val();
