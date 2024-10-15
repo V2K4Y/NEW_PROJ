@@ -20,34 +20,34 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-
-RESOURCSES = dict()
+LANG_MAPPING = {"1":{"fullname":"English","lang_code":"ENG","symbol":"E"},"2":{"fullname":"हिन्दी","lang_code":"HIN","symbol":"ह"},"3":{"fullname":"Bi-Lingual","lang_code":"BIL","symbol":"BL"},"4":{"fullname":"తెలుగు","lang_code":"TEL","symbol":"తే"},"5":{"fullname":"संस्कृत","lang_code":"SAN","symbol":"सं"},"6":{"fullname":"বাংলা","lang_code":"BEN","symbol":"ব"},"7":{"fullname":"मराठी","lang_code":"MAR","symbol":"म"},"8":{"fullname":"ગુજરાતી","lang_code":"GUJ","symbol":"ગુ"},"9":{"fullname":"ಕನ್ನಡ","lang_code":"KAN","symbol":"ಕ"},"10":{"fullname":"ଓଡ଼ିଆ","lang_code":"ODI","symbol":"ଓ"},"11":{"fullname":"മലയാളം","lang_code":"MLYM","symbol":"മീ"},"12":{"fullname":"தமிழ்","lang_code":"TAML","symbol":"டி"},"13":{"fullname":"اردو","lang_code":"URD","symbol":"ار"}}
 
 
 def initResources():
-    global RESOURCSES
-
+    # We are initlizing resource everytime rather than ones globally, because for large number of tests it was observerd that some garbage value gets accumulated in the instance,
+    # which affects the accuracy of duplicate detection, and even when data is duplicate, its starts getting shown as not duplicate.
+    resources = dict()
     # We are using "HTML2Text" instead of other libraries like "BeautifulSoup" because it is faster than them
     h2t = html2text.HTML2Text()
     h2t.ignore_images, h2t.ignore_links = False, True
-    RESOURCSES['h2t'] = h2t
+    resources['h2t'] = h2t
 
     table_punctaion_remove = str.maketrans('', '', string.punctuation)
-    RESOURCSES['table_punctaion_remove'] = table_punctaion_remove
+    resources['table_punctaion_remove'] = table_punctaion_remove
 
     table_whitespace_remove = str.maketrans('', '', string.whitespace)
-    RESOURCSES['table_whitespace_remove'] = table_whitespace_remove
-
-    RESOURCSES['lang_mapping'] = {"1":{"fullname":"English","lang_code":"ENG","symbol":"E"},"2":{"fullname":"हिन्दी","lang_code":"HIN","symbol":"ह"},"3":{"fullname":"Bi-Lingual","lang_code":"BIL","symbol":"BL"},"4":{"fullname":"తెలుగు","lang_code":"TEL","symbol":"తే"},"5":{"fullname":"संस्कृत","lang_code":"SAN","symbol":"सं"},"6":{"fullname":"বাংলা","lang_code":"BEN","symbol":"ব"},"7":{"fullname":"मराठी","lang_code":"MAR","symbol":"म"},"8":{"fullname":"ગુજરાતી","lang_code":"GUJ","symbol":"ગુ"},"9":{"fullname":"ಕನ್ನಡ","lang_code":"KAN","symbol":"ಕ"},"10":{"fullname":"ଓଡ଼ିଆ","lang_code":"ODI","symbol":"ଓ"},"11":{"fullname":"മലയാളം","lang_code":"MLYM","symbol":"മീ"},"12":{"fullname":"தமிழ்","lang_code":"TAML","symbol":"டி"},"13":{"fullname":"اردو","lang_code":"URD","symbol":"ار"}}
+    resources['table_whitespace_remove'] = table_whitespace_remove
+    return resources
 
 
 def preprocessText(string_data):
+    resources = initResources()
     # Get text from HTML
-    str1 = RESOURCSES['h2t'].handle(string_data)
+    str1 = resources['h2t'].handle(string_data)
     # Remove punctuations
-    str2 = str1.translate(RESOURCSES['table_punctaion_remove'])
+    str2 = str1.translate(resources['table_punctaion_remove'])
     # Remove whitespaces
-    str3 = str2.translate(RESOURCSES['table_whitespace_remove'])
+    str3 = str2.translate(resources['table_whitespace_remove'])
     return str3
 
 
@@ -56,7 +56,7 @@ def getStringHash(string_data):
 
 
 def getLangNameFromCode(lang_code):
-    return RESOURCSES['lang_mapping'][lang_code]['fullname']
+    return LANG_MAPPING[lang_code]['fullname']
 
 
 def getFreshdeskLink(test_id, sec_id, qid):
