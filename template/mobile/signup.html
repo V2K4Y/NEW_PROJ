@@ -56,8 +56,11 @@
 				<div class="ts_lg_rightPart ts_resize_form" ng-style="cookie_for_iPhone && {'position': 'fixed'}">
 					<div class="tS_center_form">
 						<div class="tS_Form_Scroll">
-							<div class="Ts_loginPage">
-								<div class="SignUp_Section_tst">
+							<div class="Ts_loginPage" style="text-align: center;">
+								<div ng-show="cookie_for_iPhone" style="display: inline-block; width: 36%; height: 60px;">
+									<img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%; object-fit: contain;">
+								</div>
+								<div class="SignUp_Section_tst" style="margin-top: 10px;">
 									<div class="ts_lgText_section">
 										<span id="heading_1" class="ts_lg_heading"></span>
 										<span id="heading_2" class="ts_lg_text"></span>
