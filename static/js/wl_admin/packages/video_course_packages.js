@@ -14,6 +14,10 @@ let ATTACHED_VIDEO_DS = {};
 let FOLDERS = [];
 let CURRENCY_SYMBOL = '₹';
 let VIDEO_COURSE_DAFALUT_HIGHLIGHTS = null;
+let MULTI_VIDEO_SELECT = {
+    'existing_course' : [],
+    'new_course': {}
+}
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -202,6 +206,9 @@ function removeVideosFolder() {
     if (ATTACHED_VIDEO_DS[parseInt($(`#create_video_course_step_1_5 .row .eg_video_parent_folder`).length) - 1]) {
         delete ATTACHED_VIDEO_DS[parseInt($(`#create_video_course_step_1_5 .row .eg_video_parent_folder`).length) - 1];
     }
+    if (MULTI_VIDEO_SELECT['new_course'][parseInt($(`#create_video_course_step_1_5 .row .eg_video_parent_folder`).length) - 1]) {
+        delete MULTI_VIDEO_SELECT['new_course'][parseInt($(`#create_video_course_step_1_5 .row .eg_video_parent_folder`).length) - 1];
+    }
     $(`#create_video_course_step_1_5 .row .eg_video_parent_folder:last`).remove();
 }
 
@@ -259,6 +266,12 @@ function addVideosInFolder(folder_index, folder_icon) {
         });
     }
     $(`#create_video_course_step_1_5 .row .eg_video_parent_folder input:not(:disabled)`).attr("disabled", true);
+    $('#card_create_new_video_course').data('folder_index', folder_index)
+    if (MULTI_VIDEO_SELECT['new_course'][folder_index]) {
+        $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][folder_index])
+    } else {
+        $('#modal_add_video_from_gallery').removeData('new_course_temp_array');
+    }
 }
 
 function generateAlert(status, msg) {
@@ -284,10 +297,17 @@ function previousStepEditCourseDetails() {
             let [folder_index, curr_folder_name, attached_video_data] = [parseInt($("#curr_folder_idx").html()), $("#curr_folder_name").html(), []];
             $.each($(".new_course_video_callout"), function (_, video_callout_node) {
                 let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
-                let is_active = $(video_callout_node).find("input[name='is_free']").is(":checked");
-                attached_video_data.push([video_id, is_active,  $(video_callout_node).find("img").attr('src'), $(video_callout_node).find(`input[name="video_title"]`).val(), curr_folder_name]);
+                // To prevent the stroing of empty data in the array
+                if (video_id) {
+                    let is_active = $(video_callout_node).find("input[name='is_free']").is(":checked");
+                    attached_video_data.push([video_id, is_active,  $(video_callout_node).find("img").attr('src'), $(video_callout_node).find(`input[name="video_title"]`).val(), curr_folder_name]);
+                }
             });
-            ATTACHED_VIDEO_DS[folder_index] = attached_video_data;
+            if (attached_video_data.length===0) {
+                delete ATTACHED_VIDEO_DS[folder_index];
+            } else {
+                ATTACHED_VIDEO_DS[folder_index] = attached_video_data;
+            }
         }
         $("#create_video_course_step_2").fadeOut(400, () => {
             $("#create_video_course_step_1_5").fadeIn();
@@ -367,7 +387,7 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
             });
         });
     } else {
-        $.each($(".new_course_video_callout"), function (_, video_callout_node) {
+        $.each($("#card_create_new_video_course .new_course_video_callout"), function (_, video_callout_node) {
             let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
             let is_active = $(video_callout_node).find("input[name='is_free']").is(":checked");
             attached_video_data.push([video_id, is_active]);
@@ -458,6 +478,14 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
         // Show an alert if desktop or mobile image not found.
         alert(error);
     });
+    if(!NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        if($('.checkbox_filter').prop('checked') === false) {
+            MULTI_VIDEO_SELECT['new_course'][0] = [];
+            $('#modal_add_video_from_gallery').removeData('new_course_temp_array');
+        } else {
+            MULTI_VIDEO_SELECT['new_course'] = {};
+        }
+    }
 }
 
 function uploadNewVideo(slide_index, trigger_file_select) {
@@ -510,8 +538,8 @@ function uploadNewVideo(slide_index, trigger_file_select) {
     }
 }
 
-function useVideoFromGallery() {
-    $("#modal_add_video_from_gallery").modal("show");
+function useVideoFromGallery(course_id, folder_index) {
+    $("#modal_add_video_from_gallery").modal("show").find('.modal-body').data({'course_id' : course_id, 'folder_index' : folder_index});
 }
 
 function useVideoFromLiveClass(slide_index) {
@@ -526,10 +554,10 @@ function useVideoFromLiveClass(slide_index) {
     $("#modal_add_video_from_live_class_recordings").modal("show");
 }
 
-function resetSearchGalleryVideoFilters(called_by_button_click=false) {
+function resetSearchGalleryVideoFilters(called_by_button_click=false, course_id) {
     updateNextTaxonomyDropdownLevels("search_video", -1, null);
     $("#modal_add_video_from_gallery input[name='video_name']").val("");
-    applySearchVideoFromGalleryFilters(1, called_by_button_click);
+    applySearchVideoFromGalleryFilters(1, called_by_button_click, course_id);
 }
 
 function resetExistingCoursesFilters() {
@@ -596,10 +624,34 @@ function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) 
     temp_video_element.play();
 }
 
-function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=false) {
+function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=false, course_id = null) {
     function getExamTaggedVideoDataHTML(dataset, max_entries_per_page, current_selected_page) {
         let html = "";
+        let temp_course_videos_array = [];
         if (dataset.length > 0) {
+            let course_videos_array = [];
+            if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+                course_videos_array = MULTI_VIDEO_SELECT['existing_course'];
+                temp_course_videos_array = $('#modal_add_video_from_gallery').data('existing_course_temp_array');
+            } else {
+                if ($('.checkbox_filter').prop('checked') === false) {
+                    course_videos_array = MULTI_VIDEO_SELECT['new_course'][0]
+                } else {
+                    if (Object.keys(MULTI_VIDEO_SELECT['new_course']).length) {
+                        Object.values(MULTI_VIDEO_SELECT['new_course']).forEach(value => {
+                            course_videos_array.push(...value)
+                        });
+                    } else {
+                        temp_course_videos_array = $('#modal_add_video_from_gallery').data('new_course_temp_array');
+                    }
+                }
+                if (course_videos_array && $('#modal_add_video_from_gallery').data('new_course_temp_array')) {
+                    temp_course_videos_array = $('#modal_add_video_from_gallery').data('new_course_temp_array');
+                    temp_course_videos_array = temp_course_videos_array.filter((element) => !course_videos_array.includes(element));
+                } else if ($('#modal_add_video_from_gallery').data('new_course_temp_array')) {
+                    temp_course_videos_array = $('#modal_add_video_from_gallery').data('new_course_temp_array');
+                }
+            }
             $.each(dataset, function (idx, row) {
                 `
                 "row" DS is an array having below indexes:
@@ -616,16 +668,14 @@ function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=fals
                         <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                         <td>${row[1]}${html_play_button}</td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
-                        <td>${showFormattedDate(row[4], true)}</td>
+                        <td>${showFormattedDate(row[4], true)}</td> 
                         <td>
                             <div class="img_loading_background">
                                 ${html_img}
                             </div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" type="button" onclick="videoSelectionFromExamTaggedVideoModal('${encodeDataToString(row)}')">
-                                <i class="fa fa-dot-circle-o"></i> <span>Select</span>
-                            </button>
+                            <input type="checkbox" id="select_video_to_upload" name="select_video_to_upload" class="select_video_to_upload" onclick="showHideFooter(this)" ${temp_course_videos_array && temp_course_videos_array.includes(encodeDataToString(row)) ? 'checked' : ''} ${course_videos_array && course_videos_array.includes(encodeDataToString(row)) ? 'checked disabled' : '' } data-upload_video_data="${encodeDataToString(row)}">
                         </td>
                     </tr>`
             });
@@ -638,12 +688,13 @@ function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=fals
                             <th>Duration</th>
                             <th>Date Created</th>
                             <th>Click Image to Play Video</th>
-                            <th></th>
+                            <th>Select Videos<br><span  style="font-size:10px;" id="selected_video_count">(0 Videos Selected)</span></th>
                         </tr>
                     </thead>
                     <tbody>${html}</tbody>
                 </table>`;
         }
+        temp_course_videos_array = [];
         return html;
     }
 
@@ -658,7 +709,11 @@ function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=fals
     let video_name = $("#modal_add_video_from_gallery input[name='video_name']").val().trim();
     let request_ds = {
         'action': 'get_uploaded_videos',
-        'page_id': page_id,
+        'page_id': page_id
+    }
+
+    if (course_id) {
+        request_ds['course_id'] = $("#modal_add_video_from_gallery .modal-body").data('course_id')
     }
 
     // Adding optional filters in DS
@@ -694,6 +749,16 @@ function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=fals
                 html += `<div class="mt-1">${html_pagiation}</div>`
             }
             $("#table_tagged_l2_videos").html(html);
+            if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE && $('#modal_add_video_from_gallery').data('existing_course_temp_array')) { 
+                $('#selected_video_count').text(`(${$('#modal_add_video_from_gallery').data('existing_course_temp_array').length} Videos Selected)`);
+                $('#modal_footer_add_video_from_gallery').css('display', $('#modal_add_video_from_gallery').data('existing_course_temp_array').length  ? 'block' : 'none');
+            } else if (!NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE && $('#modal_add_video_from_gallery').data('new_course_temp_array')) {
+                $('#selected_video_count').text(`(${$('#modal_add_video_from_gallery').data('new_course_temp_array').length} Videos Selected)`);
+                $('#modal_footer_add_video_from_gallery').css('display', $('#modal_add_video_from_gallery').data('new_course_temp_array').length  ? 'block' : 'none');
+            } else {
+                $('#selected_video_count').text(`(0 Videos Selected)`);
+                $('#modal_footer_add_video_from_gallery').css('display', 'none');
+            }
             $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
         } else {
             alert(resp.msg);
@@ -701,6 +766,47 @@ function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=fals
     }).fail(function () {
         alert("Server side error");
     });
+}
+
+function showHideFooter(node) {
+    let temp_course_array = [];
+    let new_course_temp_array = [];
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        temp_course_array = $('#modal_add_video_from_gallery').data('existing_course_temp_array') || [];
+    } else {
+        new_course_temp_array = $('#modal_add_video_from_gallery').data('new_course_temp_array') || [];
+    }
+    if ($(node).prop('checked')) {
+        if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+            if (temp_course_array.length >= 30) {
+                alert("A maximum of 30 videos can be selected at a time.");
+                return;
+            }
+            temp_course_array.push($(node).data('upload_video_data'));
+            $('#modal_add_video_from_gallery').data('existing_course_temp_array', temp_course_array)
+            $('#selected_video_count').text(`(${temp_course_array.length} Video Selected)`);
+            $('#modal_footer_add_video_from_gallery').css('display', temp_course_array.length  ? 'block' : 'none');
+        } else {
+            if (new_course_temp_array.length >= 30) {
+                alert("A maximum of 30 videos can be selected at a time.");
+                return;
+            }
+            new_course_temp_array.push($(node).data('upload_video_data'));
+            $('#modal_add_video_from_gallery').data('new_course_temp_array', new_course_temp_array)
+            $('#selected_video_count').text(`(${new_course_temp_array.length} Video Selected)`);
+            $('#modal_footer_add_video_from_gallery').css('display', new_course_temp_array.length  ? 'block' : 'none');
+        }
+    } else {
+        if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) { 
+            temp_course_array.splice(temp_course_array.indexOf($(node).data('upload_video_data')), 1);
+            $('#selected_video_count').text(`(${temp_course_array.length} Videos Selected)`);
+            $('#modal_footer_add_video_from_gallery').css('display', temp_course_array.length  ? 'block' : 'none');
+        } else {
+            new_course_temp_array.splice(new_course_temp_array.indexOf($(node).data('upload_video_data')), 1);
+            $('#selected_video_count').text(`(${new_course_temp_array.length} Videos Selected)`);
+            $('#modal_footer_add_video_from_gallery').css('display', new_course_temp_array.length  ? 'block' : 'none');
+        }
+    }
 }
 
 function updateLiveClassRecodedDataInModal(page_id) {
@@ -788,19 +894,33 @@ function updateLiveClassRecodedDataInModal(page_id) {
     });
 }
 
-function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, total_videos_in_course, encoded_course_name, folder_id=null) {
+function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, total_videos_in_course, encoded_course_name, folder_id=null, multi_save=false) {
     // Disable the button
     $(html_btn_node).attr("disabled", true);
 
     // Submit data to server
-    let url = "/wl_admin/packages/video_course_packages";
     let request_ds = {
         'action': 'add_video_to_existing_course',
         'course_id': course_id,
         // In the below design of picking up "video_id", its assumed that at any point in time only 1 un-saved video is there.
         // Because more than 1 is allowed, then only 1 will get picked up based on below logic.
-        'video_id': parseInt($(".new_course_video_callout img").attr("thumbnail_video_id")),
-        'is_free': $(".new_course_video_callout input[name='is_free']").is(":checked") ? 1 : 0
+    }
+    let url = "/wl_admin/packages/video_course_packages";
+    if (multi_save) {
+        let multi_video_data = [];
+        $('#add_video_in_existing_course_videos_modal').children().each(function () {
+            let video_data = {}
+            let current_form_node = $(`#modal_existing_video_in_selected_course #${this.id} form`);
+            video_data['video_id'] = current_form_node.data('video_id')
+            video_data['is_free'] = current_form_node.find('[name="is_free"]').prop('checked')
+            multi_video_data.push(video_data)
+        });
+        request_ds['multi_save'] = true;
+        request_ds['multi_data'] = JSON.stringify(multi_video_data);
+    }
+    else {
+        request_ds['video_id'] = parseInt($(".new_course_video_callout img").attr("thumbnail_video_id"))
+        request_ds['is_free'] = $(".new_course_video_callout input[name='is_free']").is(":checked") ? 1 : 0
     }
     if (folder_id !== null) {
         request_ds['folder_id'] = folder_id
@@ -832,12 +952,26 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
         }
     }).fail(function () {
         alert("Server side error");
+    }).always(function () {
+        $('#modal_add_video_from_gallery').removeData('existing_course_temp_array');
+        MULTI_VIDEO_SELECT['existing_course'] = []
     });
 }
 
 function removeUnwantedDivForm(slide_index, NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
-    $(`#new_course_video_callout_slide_${slide_index}`).remove();
-    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+    if (!NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        let video_data = $(`#new_course_video_callout_slide_${slide_index} form`).data('video_data');
+        if ($('.checkbox_filter').prop('checked') == false) {
+            MULTI_VIDEO_SELECT['new_course'][0].splice(MULTI_VIDEO_SELECT['new_course'][0].indexOf(video_data), 1);
+            $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][0]);
+        } else {
+            let folder_index = $('#card_create_new_video_course').data('folder_index');
+            MULTI_VIDEO_SELECT['new_course'][folder_index].splice(MULTI_VIDEO_SELECT['new_course'][folder_index].indexOf(video_data),1);
+            $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][folder_index]);
+        }
+    }
+    $(`#${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? 'add_video_in_existing_course_videos_modal' : 'card_create_new_video_course'} #new_course_video_callout_slide_${slide_index}`).remove();
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE && $('#add_video_in_existing_course_videos_modal').children().length == 0) {
         $("#btn_add_video_in_existing_course_videos_modal_save_and_add_new").hide();
         $("#btn_add_video_in_existing_course_videos_modal_add_new").show();
     }
@@ -896,7 +1030,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
                 <div class="row form-group justify-content-center row_video_source">
                     <label class="col-md-3 col-form-label">Video Source <sup class="red">*</sup></label>
                     <div class="col-md-6">
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromGallery()">
+                        <button id='my_video_btn' class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromGallery(${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? $("#modal_existing_video_in_selected_course .modal-body").data('course_id') : null}, ${!NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? $("#modal_existing_video_in_selected_course .modal-body").data('folder_index') : null})">
                             <i class="fa fa-folder-open"></i>&nbsp;<span>My Videos</span>
                         </button>
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="uploadNewVideo(${slide_index}, true)">
@@ -937,42 +1071,94 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
     }
 }
 
-function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url) {
-    let form_node = $(`#new_course_video_callout_slide_${slide_index} form`);
-    form_node.find('input[name="video_title"]').attr("disabled", true).val(video_title);
-    form_node.find('input[name="video_title"]').attr("disabled", true);
-    form_node.find('.row_video_source').remove();
-    form_node.find('button').attr("disabled", true);
-    let html = `
-        <div class="row form-group justify-content-center finalized_video_selection">
-            <label class="col-md-3 col-form-label">Preview</label>
-            <div class="col-md-6">
-                <div class="img_loading_background" style="max-width: 20%";>
-                    <img src="${getDropboxDownloadURL(video_thumbnail_preview_url)}" style="max-width: 100%; cursor: pointer;" onclick="playRecordedVideo(this, ${video_id}, '${encodeDataToString(video_title)}')" thumbnail_video_id="${video_id}"/>
+function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url, multi_save=false) {
+    let video_data_array = [];
+    let new_video_parent_container_id = getNewVideoParentContainerId();
+    let last_callout_node_data = $(`#${new_video_parent_container_id} .callout:last`).data('last_node_data') ? parseInt($(`#${new_video_parent_container_id} .callout:last`).data('last_node_data')) : 0;
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE && multi_save == true) {
+        MULTI_VIDEO_SELECT['existing_course'] =  [...$('#modal_add_video_from_gallery').data('existing_course_temp_array')];
+        video_data_array = MULTI_VIDEO_SELECT['existing_course'];
+    } else if (multi_save) {
+        let new_course_temp_array = $('#modal_add_video_from_gallery').data('new_course_temp_array');
+        video_data_array = new_course_temp_array
+        if ($('.checkbox_filter').prop('checked')=== false) {
+            MULTI_VIDEO_SELECT['new_course'] = {0 : [...new_course_temp_array]}
+            video_data_array =  MULTI_VIDEO_SELECT['new_course'][0];
+        } else {
+            let folder_index = $('#card_create_new_video_course').data('folder_index');
+            if (folder_index && MULTI_VIDEO_SELECT['new_course']) {
+                MULTI_VIDEO_SELECT['new_course'][folder_index] = [...new_course_temp_array]
+            } else {
+                MULTI_VIDEO_SELECT['new_course'][0] = [...new_course_temp_array]
+            }
+        }
+    }
+    
+    function generateHtml(index, video_id, video_title, video_duration, video_thumbnail_preview_url, multi_save) {
+        let html = ''
+        let form_node = $(`#${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? 'add_video_in_existing_course_videos_modal' : 'card_create_new_video_course'} #new_course_video_callout_slide_${index} form`);
+        form_node.find('input[name="video_title"]').attr("disabled", true).val(video_title);
+        form_node.find('input[name="video_title"]').attr("disabled", true);
+        form_node.find('.row_video_source').remove();
+        form_node.find('button').attr("disabled", true);
+        html += `
+            <div class="row form-group justify-content-center finalized_video_selection">
+                <label class="col-md-3 col-form-label">Preview</label>
+                <div class="col-md-6">
+                    <div class="img_loading_background" style="max-width: 20%";>
+                        <img src="${getDropboxDownloadURL(video_thumbnail_preview_url)}" style="max-width: 100%; cursor: pointer;" onclick="playRecordedVideo(this, ${video_id}, '${encodeDataToString(video_title)}')" thumbnail_video_id="${video_id}"/>
+                    </div>
+                    <div class="small text-muted">Click on image to play video</div>
                 </div>
-                <div class="small text-muted">Click on image to play video</div>
             </div>
-        </div>
-        <div class="row form-group justify-content-center">
-            <label class="col-md-3 col-form-label">Duration</label>
-            <div class="col-md-6">
-                <div class="form-control disabled">${new Date(video_duration * 1000).toISOString().substr(11, 8)}</div>
+            <div class="row form-group justify-content-center">
+                <label class="col-md-3 col-form-label">Duration</label>
+                <div class="col-md-6">
+                    <div class="form-control disabled">${new Date(video_duration * 1000).toISOString().substr(11, 8)}</div>
+                </div>
             </div>
-        </div>
-        <div class="row form-group justify-content-center">
-            <label class="col-md-3 col-form-label">Free to watch <sup class="optional">optional</sup></label>
-            <div class="col-md-6">
-                <input type="checkbox" name="is_free">
-                <div class="small text-muted">If the video is not marked free, then user needs to buy the course to watch it.</div>
-            </div>
-        </div>`;
-    form_node.append(html);
+            <div class="row form-group justify-content-center">
+                <label class="col-md-3 col-form-label">Free to watch <sup class="optional">optional</sup></label>
+                <div class="col-md-6">
+                    <input type="checkbox" name="is_free">
+                    <div class="small text-muted">If the video is not marked free, then user needs to buy the course to watch it.</div>
+                </div>
+            </div>`;
+            form_node.append(html);
+        if (multi_save) {
+            appendVideoUploadHTML(NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE)
+        }
+    }
+
+    if (multi_save) {
+        let alreday_added_videos = [];
+        $.each($(`#${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? 'add_video_in_existing_course_videos_modal' : 'card_create_new_video_course'} div[id*='new_course_video_callout_slide_']`), function (idx, node) {
+            if ($(node).find("img").attr("thumbnail_video_id")) {
+                alreday_added_videos.push(parseInt($(node).find("img").attr("thumbnail_video_id")));
+            }
+        });
+
+        let index = 0
+        video_data_array.forEach(function (row, idx) {
+            row = decodeStringToObject(row);
+            if (!alreday_added_videos.includes(row[0])) {
+                let final_index = index + last_callout_node_data;
+                $(`#new_course_video_callout_slide_${index} form`).data('video_data', row);
+                generateHtml(final_index, row[0], row[1], row[3], row[2], multi_save)
+                index += 1
+            }
+        })
+    } else {
+        generateHtml(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url, multi_save)
+    }
     if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
         // When 1 entry gets finalized for cases when video is getting added to existing videos, then "Save & Add New Video" button should be
         // made visible and "Add Video" should get hidden.
         $("#btn_add_video_in_existing_course_videos_modal_add_new").hide();
         $("#btn_add_video_in_existing_course_videos_modal_save_and_add_new").show();
     }
+    // This code is placed here beacuse we are updating the value of NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE to prevent the mixing up of doms of existing and new course.
+    $("#modal_add_video_from_gallery").modal("hide");
 }
 
 function showImagePreview(input_object, type=null) {
@@ -1635,7 +1821,7 @@ function showVideosInFolder(folder_id) {
                 <button class="btn btn-sm btn-warning" id="btn_add_video_in_existing_course_videos_modal_add_new" type="button" onclick="appendVideoUploadHTML(true)">
                     <i class="fa fa-plus-circle"></i>&nbsp; Add Video
                 </button>
-                <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS.course_id}, ${FOLDERS.folder_details.length}, '${FOLDERS.encoded_course_name}', ${folder_id})" style="display: none;">
+                <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS.course_id}, ${FOLDERS.folder_details.length}, '${FOLDERS.encoded_course_name}', ${folder_id}, ${true} )" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>
                 ${dataset.length > 1 ? reordering_btn : ''}
@@ -1905,7 +2091,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 <button class="btn btn-sm btn-warning" id="btn_add_video_in_existing_course_videos_modal_add_new" type="button" onclick="appendVideoUploadHTML(true)">
                     <i class="fa fa-plus-circle"></i>&nbsp; Add Video
                 </button>
-                <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}')" style="display: none;">
+                <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}', ${null}, ${true})" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>
                 ${dataset.length > 1 ? reordering_btn : ''}
@@ -1944,7 +2130,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     initializeTopicTagSelect2('.tags_input');
                 }
                 $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
-                $("#modal_existing_video_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0});    // Show the modal and scroll to the top of the modal's body
+                $("#modal_existing_video_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0}).data({'course_id': course_id});    // Show the modal and scroll to the top of the modal's body
             } else {
                 alert(resp.msg);
             }
@@ -1955,6 +2141,8 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         });
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
+        MULTI_VIDEO_SELECT['existing_course'] = [];
+        $('#modal_add_video_from_gallery').removeData('temp_course_arry');
     });
 }
 
@@ -2017,7 +2205,7 @@ function showModalToUploadVideoInFolder(course_id, encoded_course_name) {
             <button class="btn btn-sm btn-warning" id="btn_add_video_in_existing_course_videos_modal_add_new" type="button" onclick="appendVideoUploadHTML(true)">
                 <i class="fa fa-plus-circle"></i>&nbsp; Add Video
             </button>
-            <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, 0, '${encoded_course_name}')" style="display: none;">
+            <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, 0, '${encoded_course_name}', ${null}, ${true})" style="display: none;">
                 <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
             </button>
             <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${course_id})" style="display: none;">
@@ -2440,51 +2628,6 @@ function changeVideoVisibilityStatus(element, course_id, video_id) {
     }
 }
 
-function videoSelectionFromExamTaggedVideoModal(encoded_data) {
-    /*
-    Below we have assumed that the selection is happening in the latest slide for 2 reasons:
-        1. We don't allow adding new slide until the previous one is updated
-        2. We don't allow editing the data added in existing slide
-    */
-    let new_video_parent_container_id = getNewVideoParentContainerId();
-    let added_videos_container_class = getNewlyAddedVideoIdentifierClass();
-    let latest_slide_index = $(`#${new_video_parent_container_id} .callout:last`).data('last_node_data');
-    let row = decodeStringToObject(encoded_data), video_id_already_added = false;
-    $.each($(`.${added_videos_container_class}`), function (_, video_callout_node) {
-        let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
-        if (video_id === row[0]) {
-            video_id_already_added = true;
-            return false;
-        }
-    });
-    
-    if (Object.keys(ATTACHED_VIDEO_DS).length && !ATTACHED_VIDEO_DS['folder_name']) {
-        $.each(ATTACHED_VIDEO_DS, (folder_index, folder_details) => {
-            $.each(folder_details, (video_index, video_data) => {
-                if (video_data[0] === row[0]) {
-                    video_id_already_added = true;
-                    return false;
-                }
-            });
-        });
-    } else if (Object.keys(FOLDERS).length) {
-        $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
-            $.each(folder_details['video_details'], (video_index, video_details) => {
-                if (video_details[0] === row[0]) {
-                    video_id_already_added = true;
-                    return false;
-                }
-            });
-        });
-    }
-
-    if (video_id_already_added) {
-        alert("Cannot add this video, because its already added in the course.");
-    } else {
-        finalizeVideoSelectionInCallout(latest_slide_index, row[0], row[1], row[3], row[2]);
-        $("#modal_add_video_from_gallery").modal("hide");
-    }
-}
 
 function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
     function linkLiveClassVideoToCourse() {
@@ -2615,6 +2758,7 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
 
     let no_of_pages = Math.ceil(total_entries / max_entries_per_page);
     let html_pagiation = "";
+    let course_id = $("#modal_add_video_from_gallery .modal-body").data('course_id');
     if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
         let pages_with_pagination = getPaginationArrayWithDots(current_selected_page, no_of_pages);
         $.each(pages_with_pagination, function (_, page_value) {
@@ -2622,7 +2766,7 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
                 html_pagiation += `<li class="page-item"><a class="page-link dot-pagination">${page_value}</a></li>`;
             } else {
                 html_pagiation += `
-                <li onclick="${callback_function_name}(${page_value});" class="page-item ${(current_selected_page == page_value) ? 'active' : ''}">
+                <li onclick="${callback_function_name}(${page_value}, ${false}, ${course_id});" class="page-item ${(current_selected_page == page_value) ? 'active' : ''}">
                     <a class="page-link">${page_value}</a>
                 </li>`;
             }
@@ -3110,14 +3254,36 @@ function hideBaseLoader() {
 
 // Attach event listener to get existing videos when modal is getting opened/closed
 $('#modal_add_video_from_gallery').on('show.bs.modal', function (e) {
-    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
-        $("#modal_existing_video_in_selected_course").modal("hide");
-    }
-    resetSearchGalleryVideoFilters();
+    setTimeout(() => {
+        if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+            $("#modal_existing_video_in_selected_course").modal("hide");
+        }
+        resetSearchGalleryVideoFilters(false, $("#modal_add_video_from_gallery .modal-body").data('course_id'));
+    }, 100)
 });
 $('#modal_add_video_from_gallery').on('hide.bs.modal', function (e) {
     if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
         $("#modal_existing_video_in_selected_course").modal("show");
+        $('#modal_add_video_from_gallery').removeData('existing_course_temp_array');
+        if ($(`#${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? 'add_video_in_existing_course_videos_modal' : 'card_create_new_video_course'} #my_video_btn`).length) {
+            $(`#${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? 'add_video_in_existing_course_videos_modal' : 'card_create_new_video_course'} #my_video_btn`).parent().parent().parent().parent().remove();
+        }
+        NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
+    } else {
+        if ($(`#checkbox_filter`)[0].checked === false) {
+            if (MULTI_VIDEO_SELECT['new_course'][0] && MULTI_VIDEO_SELECT['new_course'][0].length) {
+                $('#modal_add_video_from_gallery').data('new_course_temp_array', [...MULTI_VIDEO_SELECT['new_course'][0]]);
+            } else {
+                $('#modal_add_video_from_gallery').removeData('new_course_temp_array')
+            }
+        } else {
+            let folder_index = $('#card_create_new_video_course').data('folder_index');
+            if (MULTI_VIDEO_SELECT['new_course'][folder_index]) {
+                $('#modal_add_video_from_gallery').data('new_course_temp_array', [...MULTI_VIDEO_SELECT['new_course'][folder_index]]);
+            } else {
+                $('#modal_add_video_from_gallery').removeData('new_course_temp_array')
+            }
+        }
     }
 });
 

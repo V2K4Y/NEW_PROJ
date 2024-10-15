@@ -15322,6 +15322,19 @@ class VideoCoursePackages(BaseHandler):
         
         if action == "get_uploaded_videos":
             page = int(self.get_body_argument('page_id', 1))
+            course_id = self.get_body_argument('course_id', None)
+            exclude_already_included_videos = ''
+            if course_id:
+                course_id = int(course_id)
+                exclude_already_included_videos = '''
+                    AND NOT EXISTS (
+                        SELECT 1 
+                        FROM eg_video_course_and_video_mapping AS VCVM2
+                        WHERE VCVM2.video_id = RCV.ID
+                            AND VCVM2.course_id = %s
+                    )
+                    ''' % course_id
+            
             max_rows_per_page = 15
             offset = (page - 1) * max_rows_per_page
             # Get exam filter args
@@ -15358,11 +15371,11 @@ class VideoCoursePackages(BaseHandler):
                     LEFT JOIN eg_exams AS L2 ON L2.ID = EGVC.l2_id
                     LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE EGVC.origin_wl_id = $1 %s
+                    WHERE EGVC.origin_wl_id = $1 %s %s
                     GROUP BY RCV.ID
                     ORDER BY date_created DESC
                     LIMIT $2 OFFSET $3;
-                    ''' % mod_optional_q
+                    ''' % (exclude_already_included_videos, mod_optional_q)
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
@@ -16208,11 +16221,16 @@ class VideoCoursePackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid sub-action")
 
         elif action == 'add_video_to_existing_course':
+            multi_save = self.get_body_argument("multi_save", None)
             course_id = int(self.get_body_argument("course_id"))
-            video_id  = int(self.get_body_argument("video_id"))
-            is_free   = int(self.get_body_argument("is_free")) == 1
             parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
             parent_name = self.get_body_argument('folder_name') if self.get_body_argument('folder_name', None) is not None else None
+            
+            if multi_save:
+                multi_data = escape.json_decode(self.get_body_argument("multi_data"))
+            else:
+                video_id  = int(self.get_body_argument("video_id"))
+                is_free   = int(self.get_body_argument("is_free")) == 1
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -16221,14 +16239,22 @@ class VideoCoursePackages(BaseHandler):
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
                 # Check if the video is owned by the user, or in case its not owned at-least its marked shareable. This is important from the API security point of view.
-                q = '''
-                    SELECT COUNT(1)
-                    FROM eg_video_courses_dropbox_videos
-                    WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE)
-                    '''
-                video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
-                if not video_owned_by_domain:
-                    return self.write_api_response("", False, "You don't have permissions to access this video.")
+                async def checkAccessPermission(video_id):
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE)
+                        '''
+                    return (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+               
+                if multi_save:
+                    for data in multi_data:
+                        if not checkAccessPermission(data['video_id']):
+                            del data
+                else:
+                    video_owned_by_domain = checkAccessPermission(video_id)
+                    if not video_owned_by_domain:
+                        return self.write_api_response("", False, "You don't have permissions to access this video.")
                 async with connection.transaction():
                     # create new folder if not exists.
                     if parent_name and not parent_id:
@@ -16239,13 +16265,18 @@ class VideoCoursePackages(BaseHandler):
                             '''
                         parent_id = await connection.fetchval(q, course_id, parent_name)
 
-
                     # Add video to the course
+                    data_to_be_submit = []
+                    if multi_save:
+                        for data in multi_data:
+                            data_to_be_submit.append([course_id, data['video_id'], data['is_free'], parent_id])
+                    else:
+                        data_to_be_submit.append([course_id, video_id, is_free, parent_id])
                     q = '''
                         INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
                         VALUES ($1, $2, $3, $4);
                         '''
-                    await connection.execute(q, course_id, video_id, is_free, parent_id)
+                    await connection.executemany(q, data_to_be_submit)
             if parent_id:
                 resp = {'parent_id': parent_id}
                 return self.write_api_response(resp)
