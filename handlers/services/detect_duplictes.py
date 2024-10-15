@@ -141,23 +141,23 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
                 '''
             l5_nodes_data_array = await connection.fetch(q, curr_batch_l5_ids)
 
-        for l5_data_node in l5_nodes_data_array:
-            qdata = json.loads(l5_data_node['qdata'])
-            answer = json.loads(l5_data_node['answer'])
-            for sec_node in qdata['sec_details']:
-                for idx_que, que_node in enumerate(sec_node['sec_questions']):
-                    for lang_key, que_data in que_node['que'].items():
-                        que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)    # "que_hash" is useful to detect sameness
-                        location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
-                        if que_hash in data_mappings:
-                            if location_hash == data_mappings[que_hash][-1][-1]:
-                                # Ignore the commoness coming due to same location but different language
-                                continue
-                            curr_que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
-                            data_mappings[que_hash].append(curr_que_location)
-                        else:
-                            que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
-                            data_mappings[que_hash] = [que_location]
+            for l5_data_node in l5_nodes_data_array:
+                qdata = json.loads(l5_data_node['qdata'])
+                answer = json.loads(l5_data_node['answer'])
+                for sec_node in qdata['sec_details']:
+                    for idx_que, que_node in enumerate(sec_node['sec_questions']):
+                        for lang_key, que_data in que_node['que'].items():
+                            que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)    # "que_hash" is useful to detect sameness
+                            location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
+                            if que_hash in data_mappings:
+                                if location_hash == data_mappings[que_hash][-1][-1]:
+                                    # Ignore the commoness coming due to same location but different language
+                                    continue
+                                curr_que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
+                                data_mappings[que_hash].append(curr_que_location)
+                            else:
+                                que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
+                                data_mappings[que_hash] = [que_location]
 
     csv_rows = [['L3', 'L4', 'L5', 'sec_name', 'que_number', 'language', 'Direct Link']]
     duplicates_count = 0
