@@ -24,11 +24,11 @@ function showHidePWAInstallBanner() {
 	function getCookie(key) {
 		let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
 		return keyValue ? keyValue[2] : null;
-}
+	}
 	let OSName = "Unknown OS";
 	if (navigator.userAgent.includes("Android"))
 		OSName = "Android";
-	if(OSName === "Android"){
+	if(OSName === "Android") {
 		if(getCookie('pwa_hide_install_banner') || typeof Android !== "undefined"){
 			$('.mob_app_Div').hide();
 			$('header').css('margin-bottom', "");
@@ -53,14 +53,22 @@ $('.app_TextClose').click(function (event) {
 
 // Events occurred after loading DOM contents
 document.addEventListener("DOMContentLoaded", function () {
-	// Disable zooming by adding meta tag dynamically
-	const meta = document.createElement("meta");
-	meta.name = "viewport";
-	meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
-	document.getElementsByTagName("head")[0].appendChild(meta);
+	function isOpenedInPWA() {
+		return (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches);
+	}
 
-	// Prevent text selection
-	document.body.addEventListener('selectstart', function(e) {
-		e.preventDefault();
-	});
+	if(isOpenedInPWA()) {
+		function disableTextSelectionZoomingOnPassedDocumentInPWA(current_document) {
+			const meta = current_document.createElement("meta");
+			meta.name = "viewport";
+			meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+			current_document.getElementsByTagName("head")[0].appendChild(meta);
+			current_document.getElementsByTagName("body")[0].addEventListener('selectstart', (e) => e.preventDefault());
+		}
+
+		disableTextSelectionZoomingOnPassedDocumentInPWA(document);
+		document.getElementById('iframe_template2_preview').addEventListener('load', () => {
+				disableTextSelectionZoomingOnPassedDocumentInPWA(this.contentWindow.document);
+		});
+	}
 });
