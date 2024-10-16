@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Immediately Invoked Function Expression (IIFE) to open the last accessed L2 page URL, if applicable in PWA
 (function openL2PageURLIfApplicablePWA() {
-	if (isOpenedInPWA()) {
+	if (isOpenedInPWA() && (window.location.pathname + window.location.search === '/?app_homepage=1')) {
 		let eg_coi_selection_data = getCookiePWA("eg_coi");
 		if (eg_coi_selection_data !== null) {
 			eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
