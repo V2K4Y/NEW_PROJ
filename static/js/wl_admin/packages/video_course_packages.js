@@ -911,16 +911,16 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
         $('#add_video_in_existing_course_videos_modal').children().each(function () {
             let video_data = {}
             let current_form_node = $(`#modal_existing_video_in_selected_course #${this.id} form`);
-            video_data['video_id'] = current_form_node.data('video_id')
-            video_data['is_free'] = current_form_node.find('[name="is_free"]').prop('checked')
-            multi_video_data.push(video_data)
+            video_data['video_id'] = parseInt(current_form_node.find("img").attr("thumbnail_video_id"));
+            video_data['is_free'] = current_form_node.find('[name="is_free"]').prop('checked');
+            multi_video_data.push(video_data);
         });
         request_ds['multi_save'] = true;
         request_ds['multi_data'] = JSON.stringify(multi_video_data);
     }
     else {
-        request_ds['video_id'] = parseInt($(".new_course_video_callout img").attr("thumbnail_video_id"))
-        request_ds['is_free'] = $(".new_course_video_callout input[name='is_free']").is(":checked") ? 1 : 0
+        request_ds['video_id'] = parseInt($(".new_course_video_callout img").attr("thumbnail_video_id"));
+        request_ds['is_free'] = $(".new_course_video_callout input[name='is_free']").is(":checked") ? 1 : 0;
     }
     if (folder_id !== null) {
         request_ds['folder_id'] = folder_id
@@ -959,15 +959,27 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
 }
 
 function removeUnwantedDivForm(slide_index, NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+    function deleteVideoAlreadyExists(current_video_id, index) {
+        let new_multi_video_select_data = [];
+        $.each(MULTI_VIDEO_SELECT['new_course'][index], function (idx, data) {            
+            let existed_video_id = (decodeStringToObject(data))[0];            
+            if (current_video_id != existed_video_id) {
+                new_multi_video_select_data.push(data);
+            }
+        });        
+        MULTI_VIDEO_SELECT['new_course'][index] = new_multi_video_select_data;
+    }
     if (!NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
-        let video_data = $(`#new_course_video_callout_slide_${slide_index} form`).data('video_data');
-        if ($('.checkbox_filter').prop('checked') == false) {
-            MULTI_VIDEO_SELECT['new_course'][0].splice(MULTI_VIDEO_SELECT['new_course'][0].indexOf(video_data), 1);
-            $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][0]);
-        } else {
-            let folder_index = $('#card_create_new_video_course').data('folder_index');
-            MULTI_VIDEO_SELECT['new_course'][folder_index].splice(MULTI_VIDEO_SELECT['new_course'][folder_index].indexOf(video_data),1);
-            $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][folder_index]);
+        let video_id = $(`#new_course_video_callout_slide_${slide_index} form`).find("img").attr("thumbnail_video_id");
+        if (video_id) {
+            if ($('.checkbox_filter').prop('checked') == false) {
+                deleteVideoAlreadyExists(video_id, 0);      // Passing 0 because of non-folder key index consider as 0.
+                $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][0]);
+            } else {
+                let folder_index = $('#card_create_new_video_course').data('folder_index');
+                deleteVideoAlreadyExists(video_id, folder_index);
+                $('#modal_add_video_from_gallery').data('new_course_temp_array', MULTI_VIDEO_SELECT['new_course'][folder_index]);
+            }
         }
     }
     $(`#${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE ? 'add_video_in_existing_course_videos_modal' : 'card_create_new_video_course'} #new_course_video_callout_slide_${slide_index}`).remove();
@@ -1011,7 +1023,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
         let website_features_status = JSON.parse(features_cookie_value);
         if (website_features_status['ft_allow_live_classes'] && website_features_status['ft_allow_live_class_recording']) {
             btn_use_video_from_live_class_html =  `
-                <button class="btn btn-sm btn-primary mb-1 use_video_from_live_class" type="button" onclick="useVideoFromLiveClass(${slide_index}, 1)">
+                <button class="btn btn-sm btn-primary mb-1 use_video_from_live_class" type="button" onclick="useVideoFromLiveClass(${slide_index})">
                     <i class="fa fa-street-view"></i>&nbsp;<span>Live Class Rec. Video</span>
                 </button>`;
         }
@@ -2636,7 +2648,7 @@ function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
             1. We don't allow adding new slide until the previous one is updated
             2. We don't allow editing the data added in existing slide
         */
-        let latest_slide_index = $(`#${getNewVideoParentContainerId()} .callout`).length - 1;
+        let latest_slide_index = $(`#${getNewVideoParentContainerId()} .callout:last`).data('last_node_data') ? parseInt($(`#${getNewVideoParentContainerId()} .callout:last`).data('last_node_data')) : 0;
         let video_title = $(`#new_course_video_callout_slide_${latest_slide_index} form`).find('input[name="video_title"]').val().trim();
         let url = "/wl_admin/packages/video_course_packages";
         let request_ds = {
@@ -3338,5 +3350,12 @@ $('.filter_courses').on('keypress', function(e) {
         updateExistingCoursesCard(1);           // Call the custom filter handler
         e.preventDefault();                     // Prevent default behaviour
         return false;
+    }
+});
+// remove video upload temp data on close existing modal
+$('#modal_existing_video_in_selected_course').on('hidden.bs.modal', function () {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $('#modal_add_video_from_gallery').removeData('existing_course_temp_array');
+        MULTI_VIDEO_SELECT['existing_course'] = []
     }
 });
