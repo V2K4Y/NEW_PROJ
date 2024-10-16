@@ -16249,6 +16249,8 @@ class VideoCoursePackages(BaseHandler):
                
                 if multi_save:
                     for data in multi_data:
+                        if not data.get('video_id'):
+                            return self.write_api_response("", False, "Invalid video ids")
                         if not checkAccessPermission(data['video_id']):
                             del data
                 else:
