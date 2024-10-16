@@ -19,21 +19,29 @@ pwa_install_btn.on("click", async function () {
 	}
 });
 
+
+function getCookiePWA(key) {
+	let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+	return keyValue ? keyValue[2] : null;
+}
+
+
+function isOpenedInPWA() {
+	return (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches);
+}
+
+
 // Self calling function to show hide install banner
 function showHidePWAInstallBanner() {
-	function getCookie(key) {
-		let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-		return keyValue ? keyValue[2] : null;
-	}
 	let OSName = "Unknown OS";
 	if (navigator.userAgent.includes("Android"))
 		OSName = "Android";
-	if(OSName === "Android") {
-		if(getCookie('pwa_hide_install_banner') || typeof Android !== "undefined"){
+	if (OSName === "Android") {
+		if (getCookiePWA('pwa_hide_install_banner') || typeof Android !== "undefined"){
 			$('.mob_app_Div').hide();
 			$('header').css('margin-bottom', "");
 		}
-		else if(pwa_install_prompt !== null){
+		else if (pwa_install_prompt !== null){
 			$('.mob_app_Div').css('display', "block");
 			$('header').css('margin-bottom', "150px");
 		}
@@ -53,11 +61,7 @@ $('.app_TextClose').click(function (event) {
 
 // Events occurred after loading DOM contents
 document.addEventListener("DOMContentLoaded", function () {
-	function isOpenedInPWA() {
-		return (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches);
-	}
-
-	if(isOpenedInPWA()) {
+	if (isOpenedInPWA()) {
 		function disableTextSelectionZoomingOnPassedDocumentInPWA(current_document) {
 			const meta = current_document.createElement("meta");
 			meta.name = "viewport";
@@ -72,3 +76,18 @@ document.addEventListener("DOMContentLoaded", function () {
 		});
 	}
 });
+
+
+// Immediately Invoked Function Expression (IIFE) to open the last accessed L2 page URL, if applicable in PWA
+(function openL2PageURLIfApplicablePWA() {
+	if (isOpenedInPWA()) {
+		let eg_coi_selection_data = getCookiePWA("eg_coi");
+		if (eg_coi_selection_data !== null) {
+			eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
+			// Remove the cookie if found null value inside it.
+			if (eg_coi_selection_data[0] !== null || eg_coi_selection_data[1] !== null) {
+				window.location = `/tests/${eg_coi_selection_data[0]}/exp_test_name`;	// Using exp_test_name as a safe URL
+			}
+		}
+	}
+})();
