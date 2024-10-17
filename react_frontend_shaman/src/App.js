@@ -111,7 +111,7 @@ function App() {
             }
         }
         // Setting cookie 'pextn' of value 2 in case of mWeb.
-        setCookie('pextn', 2);
+        setCookie('pextn', 2, 0);
     }
 
     const [app_url, updateAppURL] = useState(null);
