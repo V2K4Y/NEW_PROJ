@@ -11,7 +11,7 @@
         <meta name="author" content="{{ r_data['name_brand'] }}"/>
         <meta name="language" content="English"/>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-        <link rel="manifest" href="{{ '/static/media/wl_client/%s/manifest.json' % (r_data.get('id')+251994) }}">
+        <link id="pwa_manifest_link" rel="manifest" href="{{ '/static/media/wl_client/%s/manifest.json' % (r_data.get('id')+251994) }}">
         <!-- facebook meta start -->
         <script src="https://accounts.google.com/gsi/client" async defer></script>
         {% if r_data.get('whitelabel_priviledge_client') %}
@@ -530,6 +530,22 @@
         {% end %}
         {% end %}
     </header>
+    <!-- PWA Browser Modal -->
+    <div id="PWA_browser_modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="PWA_browser_modal">
+        <div class="modal-dialog text-center" style="top: 35%;">
+          <div class="modal-content">
+            <div class="modal-body">
+              <p class="modal-title" id="PWA_browser_modal">The browser you are using does not provide the optimal experience when using {{ r_data['name_brand'] }}</p>
+              <br>
+              <p>For the best experience, please use Chrome.</p>
+              <div class="modal-footer" style="text-align: center; border: none;">
+                <a href="https://play.google.com/store/apps/details?id=com.android.chrome" target="_blank" class="btn btn-primary btn-download">Get Chrome</a>
+                <button type="button" class="btn btn-default btn-continue" data-dismiss="modal">Continue Anyway</button>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
     <content>
         <div id="ajax_loading_base_mobile">
             <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
