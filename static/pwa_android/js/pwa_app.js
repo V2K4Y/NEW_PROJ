@@ -48,6 +48,32 @@ function showHidePWAInstallBanner() {
 	};
 };
 
+function loadPWAManifest() {
+	function onPWAManifestLoadedStatus() {
+		if (typeof BeforeInstallPromptEvent !== 'function' && navigator.userAgent.includes("Android")) {
+			// Show UI to switch to Chrome browser
+			$('#PWA_browser_modal').modal('show');
+		}
+	}
+	
+	function onPWAManifestErrorStatus() {
+		console.log('Error in loading manifest file!');
+	}
+
+	const manifest_url = $('#pwa_manifest_link').attr('href');
+	fetch(manifest_url)
+		.then(response => {
+			if (response.status === 200) {
+				onPWAManifestLoadedStatus();
+			} else {
+				onPWAManifestErrorStatus();
+			}
+		})
+		.catch(error => {
+			onPWAManifestErrorStatus();
+		});
+}
+
 // Save cookie on clicking close button
 $('.app_TextClose').click(function (event) {
 	event.preventDefault();
@@ -61,6 +87,7 @@ $('.app_TextClose').click(function (event) {
 
 // Events occurred after loading DOM contents
 document.addEventListener("DOMContentLoaded", function () {
+	loadPWAManifest();
 	if (isOpenedInPWA()) {
 		function disableTextSelectionZoomingOnPassedDocumentInPWA(current_document) {
 			const meta = current_document.createElement("meta");
