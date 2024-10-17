@@ -91,6 +91,8 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		# squashing five options into four ends
 		opt_ind = 0
 		data[ "qa_template" ] = "1"
+		# Options should be list[str]
+		correct_option = list(map(str, correct_option))
 		data[ "answer" ] = correct_option.index( "1" )
 		while opt_ind < len(options) :	
 			current_element = "option"+str(opt_ind + 1)
@@ -379,34 +381,58 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 			hindi_options = []
 			options = []
 			first_submit_call = True
-			for lang_id in supported_langs :
-				if "q_passage" in section_questions[ q_index ]["que"][lang_id]:
-					q_passage = section_questions[ q_index ]["que"][lang_id]["q_passage"]
+			for lang_id in supported_langs:
+				pickup_lang_id = (
+					lang_id if lang_id in section_questions[q_index]["que"] else "1"
+				)
+
+				if "q_passage" in section_questions[q_index]["que"][pickup_lang_id]:
+					q_passage = section_questions[q_index]["que"][pickup_lang_id]["q_passage"]
 				else:
 					q_passage = ""
 
-				if "sol_passage" in section_questions[ q_index ]["que"][lang_id]:
-					sol_passage = section_questions[ q_index ]["que"][lang_id]["sol_passage"]
+				if "sol_passage" in section_questions[q_index]["que"][pickup_lang_id]:
+					sol_passage = section_questions[q_index]["que"][pickup_lang_id]["sol_passage"]
 				else:
 					sol_passage = ""
 
-				q_string = section_questions[ q_index ]["que"][lang_id][ "q_string" ]
-				q_options = section_questions[ q_index ]["que"][lang_id][ "q_option" ]
-				q_answer = section_questions[ q_index ]["que"][lang_id][ "q_answer" ]	
-				answer_type = section_questions[ q_index ]["que"][lang_id][ "answer_type" ]
-				if answer_type == "single_select" :
-					correct_option = q_answer[ "q_ans" ]
-				elif answer_type == "range" :
-					correct_option = q_answer[ "q_ans" ]
-				elif answer_type == "input" :
-					correct_option = q_answer[ "q_ans" ]
-				solution = q_answer[ "q_exp" ]
+				q_string = section_questions[q_index]["que"][pickup_lang_id]["q_string"]
+				q_options = section_questions[q_index]["que"][pickup_lang_id]["q_option"]
+				q_answer = section_questions[q_index]["que"][pickup_lang_id]["q_answer"]
+				answer_type = section_questions[q_index]["que"][pickup_lang_id]["answer_type"]
+				if answer_type == "single_select":
+					correct_option = q_answer["q_ans"]
+				elif answer_type == "range":
+					correct_option = q_answer["q_ans"]
+				elif answer_type == "input":
+					correct_option = q_answer["q_ans"]
+				solution = q_answer["q_exp"]
 				positiveMarks = section_questions[q_index]["max_marks"]
 				negativeMarks = section_questions[q_index]["neg_marks"]
-				section_default_name = current_section_name[ lang_id ]
-				section_id = get_section_id_from_section_name( L5, section_default_name )
+				section_default_name = current_section_name[pickup_lang_id]
+				section_id = get_section_id_from_section_name(L5, section_default_name)
 				# input( "Enter something" )
-				submit_question( L0, L1, L2, L3, L4, L5, section_id, q_string, q_options, correct_option, solution, positiveMarks, negativeMarks, str( lang_id ), q_index, first_submit_call, answer_type, q_passage, sol_passage)
+				submit_question(
+				    L0,
+				    L1,
+				    L2,
+				    L3,
+				    L4,
+				    L5,
+				    section_id,
+				    q_string,
+				    q_options,
+				    correct_option,
+				    solution,
+				    positiveMarks,
+				    negativeMarks,
+				    str(lang_id),
+				    q_index,
+				    first_submit_call,
+				    answer_type,
+				    q_passage,
+				    sol_passage,
+				)
 				first_submit_call = False
 			q_index+=1
 		index+=1
@@ -547,9 +573,9 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 			# Setting the number of optional questions in the section
 			data["mx_que_attempt_%s" % sec_idx] = section["optional_que_in_sec"]
 
-		for lang_id in langs_supported :
-			if lang_id in section["name"]:
-				data.update({ "sect_name_" + str( section_index ) + "_" + str( lang_id ) : section[ "name" ][ lang_id ] })
+		for lang_id in langs_supported:
+			section_name = section["name"].get(lang_id, section["name"].get("1"))
+			data.update({"sect_name_%s_%s" % (section_index, lang_id): section_name})
 		data.update({ "mark_pos_" + str( section_index ) : section[ "positiveMarks" ] })
 		data.update({ "mark_neg_" + str( section_index ) : section[ "negativeMarks" ] })
 		if ( disable_shuffling ) :
