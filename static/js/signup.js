@@ -142,7 +142,7 @@
 									ga.getAll()[0].send('event', 'Sign up Form', 'Signup', 'Lead'); // Calling ga event tracking as signup is successful
 								}
 							}
-							let req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+							let req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.phone_no || $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
 								let auth_type = "signup";
 								if (response.data.status) {
@@ -257,12 +257,11 @@
 		}
 
 		function setTaglineHeadingTextOnBackgroundImage() {
-            let url = '/signup?action=get_login_singup_features';
+            let url = '/signup?action=get_login_singup_features&version=1';
             $.get(url, function(response) {
 				if (response.status) {
 					$scope.getSignupFormFieldsData(response);
 					response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
-					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'] === 1;
 					$scope.verificationType = response.result.data['enabled_sms_provider'];
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
@@ -449,7 +448,7 @@
 			$http(req).then(function(response) {
 				if (response.data.status) {
 					login_data = {
-						"username": $scope.phone_no,
+						"username": $scope.phone_no || $scope.email,
 						"password": $scope.password
 					}
 					// Login after OTP verification
@@ -530,13 +529,12 @@
 			
 			let country_data = $scope.intl_tel_input.getSelectedCountryData();
 			$scope.country_code = country_data.dialCode;
-		
-			if ($scope.enabled_sms_provider && $scope.country_code === '91') {
+			if ($scope.default_fields['phone'][3] && $scope.verificationType === 1 && $scope.country_code === '91') {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.default_fields['email'][3]) {
+				if ($scope.default_fields['email'][3] && $scope.verificationType === 2) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
