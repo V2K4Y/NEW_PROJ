@@ -3858,7 +3858,9 @@ class LoginSignUpWithWithoutOTPHandler(BaseHandler):
         action = self.get_argument('action')
         if action == 'send_otp':
             # Sanitize input
-            mobile_no = await sanitizePhoneNo(self.get_body_argument('phone'))
+            mobile_no = self.get_body_argument('phone', None)
+            if mobile_no:
+                mobile_no = await sanitizePhoneNo(mobile_no)
             # Check if mobile number is valid
             if mobile_no is not None and len(mobile_no) == 10:
                 async with self.settings['pool'].acquire() as connection:
@@ -3916,7 +3918,9 @@ class LoginSignUpWithWithoutOTPHandler(BaseHandler):
         
         elif action == 'without_otp':
             user_name = await self.sanitize_input(self.get_body_argument('name'))
-            mobile_no = await sanitizePhoneNo(self.get_body_argument('phone'))
+            mobile_no = self.get_body_argument('phone', None)
+            if mobile_no:
+                mobile_no = await sanitizePhoneNo(mobile_no)
             email = await self.sanitize_input(self.get_body_argument('email', ''))
             if not user_name:
                 return self.write_api_response('', False, 'User name should not be blank!')
@@ -3967,7 +3971,9 @@ class ForgotPassword_ST1(BaseHandler):
         data = escape.json_decode(self.request.body)
         # Set default values so that both the "verification_type" work properly
         email = ""
-        mobile_no = verification_type_value = await self.sanitize_input(data["phone"])
+        mobile_no = data.get("phone")
+        if mobile_no is not None:
+            mobile_no = verification_type_value = await self.sanitize_input(mobile_no)
         country_code = await self.sanitize_input(data.get('country_code'))
         additional_q, args = "", [mobile_no]
         if country_code:
@@ -4112,8 +4118,10 @@ class Signup_ST1(BaseHandler):
 
             # Sanitizing Input
             full_name = await self.sanitize_input(data["full_name"])
-            mobile_no = await self.sanitize_input(data["phone"])
-            
+            mobile_no = data.get("phone")
+            if mobile_no:
+                mobile_no = await self.sanitize_input(mobile_no)
+
             if 'country_code' in data:
                 country_code = await self.sanitize_input(data['country_code'])
                 if int(country_code) == 91:
@@ -4139,10 +4147,8 @@ class Signup_ST1(BaseHandler):
                 password = self.hash_password(email + str(random.randint(0,100000)))[:10]
 
             # Phone number sanitization
-            mobile_no = await sanitizePhoneNo(mobile_no)
-            if not mobile_no:
-                msg = 'Invalid phone number.'
-                return self.write_api_response("", False, msg)
+            if mobile_no:
+                mobile_no = await sanitizePhoneNo(mobile_no)
 
             # Hash the password
             hpassword = self.hash_password(password)
@@ -4156,13 +4162,14 @@ class Signup_ST1(BaseHandler):
             # Checking if email / phone already exist with any user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
-                    flag = await connection.fetchval(q, mobile_no)
+                    if mobile_no:
+                        q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                        flag = await connection.fetchval(q, mobile_no)
 
-                    if flag:
-                        msg = 'Phone number already registered with user.'
-                        self.settings['log'].info(msg)
-                        return self.write_api_response("", False, msg)
+                        if flag:
+                            msg = 'Phone number already registered with user.'
+                            self.settings['log'].info(msg)
+                            return self.write_api_response("", False, msg)
 
                     q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
                     flag = await connection.fetchval(q, email)
@@ -4227,7 +4234,9 @@ class Signup_ST1(BaseHandler):
             # Sanitizing Input
             user_name = await self.sanitize_input(self.get_body_argument("full_name"))
             email = await self.sanitize_input(self.get_body_argument("email"))
-            mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
+            mobile_no = self.get_body_argument("phone", None)
+            if mobile_no:
+                mobile_no = await sanitizePhoneNo(mobile_no)
             country_code = self.get_body_argument("country_code", None)
             if country_code:
                 country_code = await self.sanitize_input(country_code)

@@ -106,6 +106,7 @@ class Signup(BaseHandler):
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
 
         elif action == 'get_login_singup_features':
+            version = self.get_argument('version', None)
             response_data = dict()
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
@@ -126,14 +127,23 @@ class Signup(BaseHandler):
                     response_data['enabled_sms_provider'] =  1
                 elif client_features.get('otp_delivery_method') == '3': # Bypass OTP is selected
                     response_data['enabled_sms_provider'] =  3
-                else:
-                    if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
-                        field = escape.json_decode(client_features['signup_form_fields'])
-                        if field[1][3] == False:
-                            response_data['enabled_sms_provider'] = 3
 
                 if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
-                    response_data['signup_form_fields'] = client_features['signup_form_fields']
+                    field = escape.json_decode(client_features['signup_form_fields'])
+                    if field[1][3] == False and response_data['enabled_sms_provider'] == 2:
+                        response_data['enabled_sms_provider'] = 3
+                    elif version is not None and field[2][3] == False and response_data['enabled_sms_provider'] == 1:
+                        response_data['enabled_sms_provider'] = 2
+
+                if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
+                    if version is not None:
+                        response_data['signup_form_fields'] = client_features['signup_form_fields']
+                    else:
+                        # We are making phone number mandatory in all cases to facilitate android backward compatibility
+                        field = escape.json_decode(client_features['signup_form_fields'])
+                        field[2][3] = True
+                        response_data['signup_form_fields'] = escape.json_encode(field)
+
                 else:
                     q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
                     signup_fields_keys_data = await connection.fetchval(q,'default_signup_form_fields')

@@ -236,6 +236,9 @@ function resetSignupCustomisationForm() {
                              if (signup_field[0] === 'email') {
                                 $('#field_required_9')[0].checked = signup_field[3];
                              }
+                             if (signup_field[0] === 'phone') {
+                                $('#field_required_10')[0].checked = signup_field[3];
+                             }
                              if (default_fields_keys.includes(signup_field[0]) && signup_field[2] == 'default_dropdown') {
                                  let element = $('#default_fields_box');
                                  let input_element = element.find(`input[name="${signup_field[0]}"]`)
@@ -506,6 +509,7 @@ function createSignupCustomisationDs() {
     if (fieldValidation()) {
         let field_name, key_name, field_type, field_required = '';
         signup_custom_field_ds[1][3] = $('#field_required_9')[0].checked;
+        signup_custom_field_ds[2][3] = $('#field_required_10')[0].checked;
         $('.default_fields').each(function (_, element) {
             let field_enable = $(element).find('input.enable_disable')[0].checked;
             if (field_enable) {
@@ -572,4 +576,13 @@ function initializeSelect2(element) {
         tokenSeparators: [','],
         multiple: true,
     });
+}
+
+function toggling_atleast_one(obj) {
+    let email_field = $('#field_required_9')[0];
+    let phone_field = $('#field_required_10')[0];
+    if (!email_field.checked && !phone_field.checked) {
+        obj.checked = true;
+        generateAlert(false, "Email or phone, atleast one has to be required.");
+    }
 }

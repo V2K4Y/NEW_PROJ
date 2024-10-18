@@ -219,10 +219,12 @@ function resetAllowedOtpMethod() {
     const url = "/api/v1/wl_admin/ajax_update_siteinfo?enabled_otp_delivery_method";
     $.getJSON(url, function(json_data) {
         // If 'enabled_otp_delivery_method' is not available, select edugorilla mail OTP by default
+        let is_phone_optional = false
         let otp_method = '5';
         if ('otp_delivery_method' in json_data) {
             otp_method = json_data['otp_delivery_method']
-        } else if (('signup_form_fields' in json_data) && ('ft_allow_signup_customisation' in json_data)) {
+        } 
+        if (('signup_form_fields' in json_data) && ('ft_allow_signup_customisation' in json_data)) {
             const field = JSON.parse(json_data['signup_form_fields'])
             if (field[1][3] === false) {   // When Email is not mandatory in signup customization, disable Email OTP
                 otp_method = '3';
@@ -230,8 +232,15 @@ function resetAllowedOtpMethod() {
                 email_option.prop('disabled', true).addClass('disabled-option');
                 $('#otp_delivery_method').next('span.text-muted').after('<br><span class="small text-danger">*** Cannot enable Email OTP since Signup customization is enabled and Email is not a mandatory field***</span>');
             }
+            if (field[2][3] === false) {   // When Phone is not mandatory in signup customization, disable Phone OTP
+                otp_method = '2';
+                is_phone_optional = true
+                const phone_option = $('#otp_delivery_method option[value="1"]');
+                phone_option.prop('disabled', true).addClass('disabled-option');
+                $('#otp_delivery_method').next('span.text-muted').after('<br><span class="small text-danger">*** Cannot enable SMS OTP since Signup customization is enabled and Phone is not a mandatory field***</span>');
+            }
         }
-        if (!('ft_allow_sms_provider' in json_data)) {
+        if (!('ft_allow_sms_provider' in json_data) && !(is_phone_optional)) {
             // When sms provider featuture is not enabled for the client, disable SMS OTP
             const sms_option = $('#otp_delivery_method option[value="1"]');
             sms_option.prop('disabled', true).addClass('disabled-option');
