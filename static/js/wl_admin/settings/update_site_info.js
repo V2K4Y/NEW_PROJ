@@ -227,13 +227,17 @@ function resetAllowedOtpMethod() {
         if (('signup_form_fields' in json_data) && ('ft_allow_signup_customisation' in json_data)) {
             const field = JSON.parse(json_data['signup_form_fields'])
             if (field[1][3] === false) {   // When Email is not mandatory in signup customization, disable Email OTP
-                otp_method = '3';
+                if (otp_method === '2' || otp_method === '5') {
+                    otp_method = '3';
+                }
                 const email_option = $('#otp_delivery_method option[value="2"]');
                 email_option.prop('disabled', true).addClass('disabled-option');
                 $('#otp_delivery_method').next('span.text-muted').after('<br><span class="small text-danger">*** Cannot enable Email OTP since Signup customization is enabled and Email is not a mandatory field***</span>');
             }
             if (field[2][3] === false) {   // When Phone is not mandatory in signup customization, disable Phone OTP
-                otp_method = '2';
+                if (otp_method === '1' || otp_method === '4') {
+                    otp_method = '5';
+                }
                 is_phone_optional = true
                 const phone_option = $('#otp_delivery_method option[value="1"]');
                 phone_option.prop('disabled', true).addClass('disabled-option');
