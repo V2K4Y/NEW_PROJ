@@ -51,7 +51,10 @@ class Login(BaseHandler):
     async def get(self):
         # If user already logged in, redirect to homepage
         if self.current_user is not None:
-            return self.redirect("/")
+            if self.get_argument('next', None) is not None:
+                return self.redirect(self.get_argument('next'))
+            else:
+                return self.redirect("/")
         # login.js will take care of any 'next' argument appended in url
         if self.isMobile():
             if self.eg_hosttable_prefix == 1006:
