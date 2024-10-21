@@ -77,15 +77,15 @@
 		</div>
 		<div class="container">
 			<div class="row package_details_card_container" ng-if="!check_source_homepage">
-				<div class="col package_details_card_name ">
+				<div class="col-xs-9 col-sm-10 col-md-10 package_details_card_name ">
 					Power up your journey: Unlock complete package collection of this exam!
 				</div>
-				<div>
+				<div class="col-xs-3 col-sm-2 col-md-2" style="text-align: end">
 					<button class="package_details_card_button" ng-click="backToL2Page()">Explore</button>
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-xs-12 col-sm-4 col-md-3 TS_payRight_Section">
+				<div class="col-xs-12 col-sm-12 col-md-12 TS_payRight_Section" style="float: left;">
 					<div class="TS_payOrder_Details TS_pay_RightPart ">
 						<p class="pay_orderHeading" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][1]"></p>
 						<div class="pay_borderBottom"></div>
@@ -243,7 +243,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="col-xs-12 col-sm-8 col-md-9 TS_payLeft_Section">
+				<div class="col-xs-12 col-sm-12 col-md-12 TS_payLeft_Section">
 					<div class="TS_pay_leftPart">
 						<ul class="TS_pay_tabHeading">
 							<li ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][0]"></span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>

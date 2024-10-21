@@ -945,6 +945,12 @@ padding: 0 0 0 27px;
   overflow-y: auto;
   max-height: 312px;
 }
+@media (min-width: 280px) and (max-width: 550px) {
+  .package_section_inner {
+    margin: 0 2%;
+    padding: 0px 4px 0px 0px;
+  }
+}
 @media (min-width:260px) and (max-width:1500px){
 .tsUn_pkg_block {
     margin: 0 0px 30px 0;
@@ -968,7 +974,7 @@ padding: 0 0 0 27px;
   left: 64%;
 }
 .tsUn_featureDetails {
-  margin: 6% 2%;
+  margin: 6% 0%;
 }
 .tsUn_KeyInfo {
   width: 100%;
@@ -985,7 +991,6 @@ padding: 0 0 0 27px;
     font-size: 16px;
 }
 .package_section_inner{
-  margin: 0 2%;
   padding: 0px 4px 0px 0px;
 }
 .tsUn_pkgExamTabs{
@@ -1063,7 +1068,6 @@ padding: 0 0 0 27px;
   column-count: 1 !important;
 }
 }
-
 @media (min-width:280px) and (max-width:1500px){
 	.tsUn_pkgExamTabs li {
     display: table;
@@ -1278,7 +1282,7 @@ padding: 0 0 0 27px;
   width: 29%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: end;
   text-align: right;
 }
 .exam_course_test_paper_start a {
@@ -1372,7 +1376,7 @@ padding: 0 0 0 27px;
 }
 .lang_style {
   display: flex;
-  margin: 0 12px 15px 0;
+  margin: 0 0 15px 0;
   font-size: 15px;
 }
 .lang_style .new_abc {
@@ -1514,9 +1518,6 @@ padding: 0 0 0 27px;
   }
   .getTs_infoPoint {
     padding: 0 0 0 20px;
-  }
-  .exam_course_test_paper_name {
-    width: 66%;
   }
   .exam_course_test_paper_start {
     width: 32%;

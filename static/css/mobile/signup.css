@@ -706,7 +706,6 @@ width: 19px;
 	height: 47px;
 	box-shadow: unset;
 	border: 1px solid #d0d0d0;
-	margin-bottom: 25px;
 	font-size: 16px;
 }
 .ts_lg_seePass {
@@ -837,7 +836,6 @@ width: 19px;
 	}
 	.ts_lgForm .form-control {
 		height: 36px;
-		margin-bottom: 20px;
 		font-size: 14px;
 	}
 	.ts_log_btn,.ts_lg_text{
@@ -884,7 +882,7 @@ width: 19px;
 		width: 46%;
 	}
 	.Ts_loginPage {
-		width: 100%;
+		width: 530px;
 		margin: 0px auto 0px;
 		padding: 22px 22px;
 	}
@@ -920,7 +918,6 @@ width: 19px;
 
 .referral_code_btn {
   display: flex;
-  height: 36px;
   border-radius: 4px;
 }
 

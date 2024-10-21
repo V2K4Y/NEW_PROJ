@@ -129,6 +129,7 @@
     margin: 0 !important;
     align-items: end !important;
     height: 100%;
+    max-width: 100% !important;
 }
 
 .settings_modal .form-check-input {
