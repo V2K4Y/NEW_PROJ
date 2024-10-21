@@ -2574,6 +2574,11 @@ div.our-partners>a>span {
 	margin-right: 10px;
 	vertical-align: top
 }
+@media(min-width:480px) {
+	#ajax_loading_base_mobile img {
+		width: 4.5%;
+	}
+}
 @media(min-width:280px) and (max-width:767px) {
 	.desktop_view {
 		display: none

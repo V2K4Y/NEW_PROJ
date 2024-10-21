@@ -15,6 +15,15 @@ function getCookie(key) {
 }
 
 class SliderLayoutMaster extends Component {
+    constructor(props) {
+        super(props);
+
+        this.lottie_custom_style = {
+            height: '100vh',
+            width: '100vw'
+        };
+    }
+
     openApplication = () => {
         // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
         // "pextn" cookie is to tell AngularJS to update UI as per iPhone.
@@ -30,18 +39,18 @@ class SliderLayoutMaster extends Component {
                     // As 1st slide has EduGorilla branding we are hiding it for whitelabel client cases
                     window.location.hostname === 'testseries.edugorilla.com'
                         ? <Carousel.Item>
-                            <Lottie animationData={Slide1} />
+                            <Lottie animationData={Slide1} style={this.lottie_custom_style} />
                           </Carousel.Item>
                         : ""
                 }
                 <Carousel.Item>
-                    <Lottie animationData={Slide2} />
+                    <Lottie animationData={Slide2} style={this.lottie_custom_style} />
                 </Carousel.Item>
                 <Carousel.Item>
-                    <Lottie animationData={Slide3} />
+                    <Lottie animationData={Slide3} style={this.lottie_custom_style} />
                 </Carousel.Item>
                 <Carousel.Item >
-                    <Lottie animationData={Slide4} />
+                    <Lottie animationData={Slide4} style={this.lottie_custom_style} />
                     <Carousel.Caption>
                         <button className="crousel_button" onClick={() => this.openApplication()} >START LEARNING</button>
                     </Carousel.Caption>

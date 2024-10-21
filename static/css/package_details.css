@@ -415,6 +415,7 @@ body{
     width: 15%;
     background-size: contain;
     transform: translateY(7px);
+    background-position: center;
 }
 .TS_pkgDes {
     width: 55%;
@@ -537,6 +538,13 @@ body{
     .TS_payPkg_Info {
         padding: 7px 0px 8px;
     }
+    .TS_pkgDes {
+        width: 63%;
+    }
+    .TS_pkgPrice {
+        width: 22%;
+        text-align: end;
+    }
 }
 @media (min-width:768px) and (max-width:1024px){
     .Ts_payhalfPart {
@@ -557,6 +565,12 @@ body{
     }
     .TS_Method_Tabs li {
         margin: 0 25px 16px 0;
+    }
+    .TS_pkgDes {
+        width: 68%;
+    }
+    .TS_pkgPrice {
+        text-align: end;
     }
 }
 .desc-more {
