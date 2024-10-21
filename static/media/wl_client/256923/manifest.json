@@ -1,0 +1,52 @@
+{
+    "name": "Vishnusmartinfo Prep App",
+    "description": "Presenting our Vishnusmartinfo, the ultimate platform for exam preparation! Access comprehensive test series, take mock tests, track progress, and view detailed reports\u2014all on one screen. Check leaderboards, explore multilingual support, and customize your profile with ease.",
+    "screenshots": [
+        {
+            "sizes": "720x1280",
+            "type": "image/png",
+            "src": "/static/pwa_android/images/screenshots/ss_liveclass.png"
+        },
+        {
+            "sizes": "720x1280",
+            "type": "image/png",
+            "src": "/static/pwa_android/images/screenshots/ss_video.png"
+        },
+        {
+            "sizes": "720x1280",
+            "type": "image/png",
+            "src": "/static/pwa_android/images/screenshots/ss_elibrary.png"
+        },
+        {
+            "sizes": "720x1280",
+            "type": "image/png",
+            "src": "/static/pwa_android/images/screenshots/ss_test_engine.png"
+        },
+        {
+            "sizes": "720x1280",
+            "type": "image/png",
+            "src": "/static/pwa_android/images/screenshots/ss_test_series.png"
+        }
+    ],
+    "icons": [
+        {
+            "sizes": "any",
+            "type": "image/png",
+            "src": "/static/media/wl_client_images/vishnusmartinfo_custom_logo.png"
+        }
+    ],
+    "start_url": "/login?next=%2F%3Fapp_homepage%3D1",
+    "display": "fullscreen",
+    "short_name": "Vishnusmartinfo",
+    "url_handlers": [
+        {
+            "origin": "https://vishnusmartinfo.com"
+        }
+    ],
+    "background_color": "#ffffff",
+    "display_override": [
+        "standalone",
+        "minimal-ui"
+    ],
+    "theme_color": "#e74a2a"
+}
