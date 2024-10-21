@@ -307,6 +307,7 @@ class ImportFromDoc(BaseHandler):
                 "L2_id" : L2_id,
                 "L3_id" : L3_id,
                 "L4_id" : L4_id,
+                "L4_name": self.get_body_argument('L4_name'),
                 "test_name" : test_name,
                 "section_name" : section_name_list,
                 "duration" : duration,

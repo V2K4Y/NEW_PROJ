@@ -342,7 +342,7 @@ def importDoc(session_id , user_cookie , testData):
 	data_map['base_api_url'] = base_api_url
 	data_map['user_cookie'] = user_cookie
 	data_map['L5_name'] = [test_name]
-	data_map['L4_name'] = [test_name]
+	data_map['L4_name'] = [testData['L4_name']]
 	data_map['merge_five_opt'] = ["0"]
 	data_map['shuffle_on'] = ["1"]
 	data_map['json_val'] = [test_json_dump]

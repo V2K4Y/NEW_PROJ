@@ -175,6 +175,7 @@ jQuery(document).ready(function($) {
         let formData = new FormData($(this)[0]);
         let duration = formData.get('duration');
         formData.set('duration', duration * 60);
+        formData.set('L4_name', $('[name="L4"]').find(":selected").text().trim());
         $.ajax({
             url: '/wl_admin/content/import_from_doc?action=submit_docx_or_csv_to_import',
             type: 'POST',
