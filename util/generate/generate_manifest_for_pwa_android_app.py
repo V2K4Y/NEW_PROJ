@@ -55,27 +55,26 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
     icons = []
     if favicon_url:
         favicon_path = ABSOLUTE_PATH_PREFIX + favicon_url
-        _, favicon_extension = getImageSizeAndFormat(favicon_path)
-
-        if favicon_extension not in ['.png', '.svg', '.xml']:
+        _, favicon_format = getImageSizeAndFormat(favicon_path)
+        if favicon_format not in ['png', 'svg', 'xml']:
             favicon_url, _ = convertImageToPngAndReturnUrlAndPath(favicon_url, favicon_path)
-            favicon_extension = ".png"
+            favicon_format = "png"
 
         icons.append({
             "src": favicon_url,
             "sizes": "any",
-            "type": "image/%s" % favicon_extension
+            "type": "image/%s" % favicon_format
         })
 
     if logo_url:
         logo_path = ABSOLUTE_PATH_PREFIX + logo_url
-        logo_size, logo_extension = getImageSizeAndFormat(logo_path)
+        logo_size, logo_format = getImageSizeAndFormat(logo_path)
 
         # If the logo extension is not png, svg, or xml, convert it to png
         is_converted = False
-        if logo_extension not in ['.png', '.svg', '.xml']:
+        if logo_format not in ['png', 'svg', 'xml']:
             logo_url, logo_path = convertImageToPngAndReturnUrlAndPath(logo_url, logo_path)
-            logo_extension = ".png"
+            logo_format = "png"
             is_converted = True
 
         # If the image size is less than 144x144, resize it
@@ -88,9 +87,9 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
             # Resize the image using Pillow
             with Image.open(logo_path) as img:
                 resized_img = img.resize(new_logo_size, Image.ANTIALIAS)
-                new_logo_path = os.path.splitext(logo_path)[0] + "_resized" + logo_extension
+                new_logo_path = os.path.splitext(logo_path)[0] + "_resized." + logo_format
                 resized_img.save(new_logo_path)
-                logo_url = logo_url.replace(logo_extension, "_resized" + logo_extension)
+                logo_url = os.path.splitext(logo_url)[0] + "_resized." + logo_format
                 # If the image was converted, delete the converted image
                 if is_converted and os.path.exists(logo_path):
                     os.remove(logo_path)
@@ -98,7 +97,7 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
         icons.append({
             "src": logo_url,
             "sizes": "any",
-            "type": "image/%s" % os.path.splitext(logo_url)[1][1:].lower()
+            "type": "image/%s" % logo_format
         })
 
     REFERENCE_MANIFEST_FILE_DATA['icons'] = icons
