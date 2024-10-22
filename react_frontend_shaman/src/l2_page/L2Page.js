@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, LIVE_APP } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, LIVE_APP, DISABLE_HOMEPAGE_WEBVIEW } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -30,6 +30,7 @@ import VideoCourseCards from './dashboard_feature_cards/VideoCourseCards';
 import ELibraryCourseCards from './dashboard_feature_cards/ELibraryCourseCards';
 import LiveClassCourseCardsDashboard from './dashboard_feature_cards/LiveClassCourseCardsDashboard';
 import TestQuizOrReportModal from './TestQuizOrReportModal';
+import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -102,6 +103,7 @@ export default class L2Page extends Component {
         this.ref_video_courses_screen = createRef();
         this.ref_live_class_courses_screen = createRef();
         this.ref_elibrary_courses_screen = createRef();
+        this.ref_add_more_exam_page1 = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_login_iframe = createRef();
@@ -608,7 +610,12 @@ export default class L2Page extends Component {
                                 this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1], was_app_in_background ? true : false);
                             } else {
                                 // Setting this false will automatically send user to Homepage
-                                this.setState({ is_eg_coi_set: false });
+                                this.setState({ is_eg_coi_set: false }, () => {
+                                    // Open AddMoreExamsPageif opened in mweb or homepage webview is disabled
+                                    if (isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)) {
+                                        this.ref_add_more_exam_page1.current.toggleModal();
+                                    }
+                                });
                             }
                         }
                     }
@@ -1043,9 +1050,11 @@ export default class L2Page extends Component {
                     : !this.state.is_eg_coi_set
                         // User login check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
                         // Also when the app is launched, hoempage might appear for sometime before login page gets loaded
-                        ? this.state.user_data.email !== null
-                            ? <OpenHomepageModal />
-                            : null
+                        ? isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)
+                            ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} user_data={this.state.user_data} />
+                            : this.state.user_data.email !== null
+                                ? <OpenHomepageModal />
+                                : null
                         : <div>
                             <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                                 {this.state.show_loader_l2_page_modal ? <Loader /> : null}
