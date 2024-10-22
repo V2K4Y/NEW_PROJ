@@ -85,13 +85,20 @@ $('.app_TextClose').click(function (event) {
 	document.cookie = 'pwa_hide_install_banner=1; expires='+exp.toUTCString();
 });
 
+
+(function setpextnCookieInPWA() {
+	if (isOpenedInPWA()) {
+		document.cookie = 'pextn=2';
+	}
+})();
+
+
 // Events occurred after loading DOM contents
 document.addEventListener("DOMContentLoaded", function () {
 	loadPWAManifest();
 
 	// Function to call after opening in PWA
 	if (isOpenedInPWA()) {
-		hideHeaderFooterInPWA();
 		disableTextSelectionZoomingOnPassedDocumentInPWA(document);
 
 		/// Disable text selection and zooming for iframes
@@ -111,22 +118,6 @@ function disableTextSelectionZoomingOnPassedDocumentInPWA(current_document) {
 	meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
 	current_document.getElementsByTagName("head")[0].appendChild(meta);
 	current_document.getElementsByTagName("body")[0].addEventListener('selectstart', (e) => e.preventDefault());
-}
-
-
-function hideHeaderFooterInPWA() {
-	const footer = document.querySelector('footer');
-	if (footer) {
-		footer.style.display = 'none';
-	}
-
-	// Hide header on login and signup page only
-	if (window.location.pathname.includes('/login')  || window.location.pathname.includes('/signup')) {
-		const header = document.querySelector('header');
-		if (header) {
-			header.style.display = 'none';
-		}
-	}
 }
 
 
