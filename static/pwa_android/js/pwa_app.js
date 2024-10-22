@@ -94,9 +94,12 @@ document.addEventListener("DOMContentLoaded", function () {
 		hideHeaderFooterInPWA();
 		disableTextSelectionZoomingOnPassedDocumentInPWA(document);
 
-		// Disbale text selection and zooming for iframes
+		/// Disable text selection and zooming for iframes
 		document.getElementById('iframe_template2_preview').addEventListener('load', () => {
-				disableTextSelectionZoomingOnPassedDocumentInPWA(this.contentWindow.document);
+			const iframe = document.getElementById('iframe_template2_preview');
+			if (iframe && iframe.contentWindow && iframe.contentWindow.document) {
+				disableTextSelectionZoomingOnPassedDocumentInPWA(iframe.contentWindow.document);
+			}
 		});
 	}
 });
