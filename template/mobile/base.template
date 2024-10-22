@@ -124,6 +124,7 @@
         })(window,document,'script','dataLayer', '{{ r_data['seo_gtm_code'] }}');</script>
         <!-- End Google Tag Manager -->
         {% end %}
+        <script src="{{ static_url('pwa_android/js/pwa_app.js') }}"></script>
         {% block head %}{% end %}
         {% if not r_data.get('whitelabel_priviledge_client') %}
         <script>
@@ -555,7 +556,6 @@
             </div>
         {% block body %}{% end %}
     </content>
-    <script src="{{ static_url('pwa_android/js/pwa_app.js') }}"></script>
     <script src="{{ static_url('js/mobile/multislider.min.js') }}"></script>
     <script>
         // This constant variable is used to check that current client is priviledged client or not.
