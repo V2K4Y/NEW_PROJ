@@ -25,7 +25,12 @@ export class HeaderL2 extends Component {
         if (sessionStorage.getItem('is_homepage_visited')) {
             window.history.back();
         } else {
-            window.open(BASE_URL, '_self');
+            let target_url = BASE_URL;
+            if ((window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) {
+                // If PWA, then as per its flow of making UI same as that of iPhone app, we need to pass this query argument. In-fact the first URL which PWA app opens after login, is that of homepage with the same query argument.
+                target_url += '?app_homepage=1';
+            }
+            window.open(target_url, '_self');
         }
     }
 
