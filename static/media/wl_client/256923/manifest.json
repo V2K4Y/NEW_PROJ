@@ -35,7 +35,7 @@
             "src": "/static/media/wl_client_images/vishnusmartinfo_custom_logo.png"
         }
     ],
-    "start_url": "/login?next=%2F%3Fapp_homepage%3D1",
+    "start_url": "/login?next=%2F%3Fapp_homepage%3D1%26first_open%3D1",
     "display": "fullscreen",
     "short_name": "Vishnusmartinfo",
     "url_handlers": [
