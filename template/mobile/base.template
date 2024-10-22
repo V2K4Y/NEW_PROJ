@@ -51,6 +51,7 @@
         <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
+        <script src="{{ static_url('pwa_android/js/pwa_app.js') }}"></script>
         <script src="{{ static_url('node_modules/jquery/jquery-3.6.0-min.js') }}"></script>
         <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
@@ -124,7 +125,6 @@
         })(window,document,'script','dataLayer', '{{ r_data['seo_gtm_code'] }}');</script>
         <!-- End Google Tag Manager -->
         {% end %}
-        <script src="{{ static_url('pwa_android/js/pwa_app.js') }}"></script>
         {% block head %}{% end %}
         {% if not r_data.get('whitelabel_priviledge_client') %}
         <script>
