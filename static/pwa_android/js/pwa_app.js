@@ -76,13 +76,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
 	// Function to call after opening in PWA
 	if (isOpenedInPWA()) {
-		disableTextSelectionZoomingOnPassedDocumentInPWA(document);
+		disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(document);
 
 		/// Disable text selection and zooming for iframes
 		document.getElementById('iframe_template2_preview').addEventListener('load', () => {
 			const iframe = document.getElementById('iframe_template2_preview');
 			if (iframe && iframe.contentWindow && iframe.contentWindow.document) {
-				disableTextSelectionZoomingOnPassedDocumentInPWA(iframe.contentWindow.document);
+				disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(iframe.contentWindow.document);
 			}
 		});
 	}
@@ -115,12 +115,13 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-function disableTextSelectionZoomingOnPassedDocumentInPWA(current_document) {
+function disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(current_document) {
 	const meta = current_document.createElement("meta");
 	meta.name = "viewport";
 	meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
 	current_document.getElementsByTagName("head")[0].appendChild(meta);
 	current_document.getElementsByTagName("body")[0].addEventListener('selectstart', (e) => e.preventDefault());
+	current_document.getElementsByTagName("body")[0].addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 
