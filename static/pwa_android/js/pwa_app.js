@@ -96,6 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			if (result.outcome === "accepted") {
 				pwa_install_prompt = null;
 				document.querySelector('.mob_app_Div').style.display = 'none';
+				document.querySelector('header').style.marginBottom = "";
 			}
 		}
 	});
