@@ -67,6 +67,15 @@ class Login(BaseHandler):
                         ft_ios_google_login = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_google_login')
                     r_data = {**self.eg_hosttable_meta, 'ft_ios_google_login': ft_ios_google_login}
                 if self.get_argument("pwa", None):
+                    '''
+                    Temporary solution to hide header & footer when login page is opened.
+                    This approach was opted after facing below problems:
+                        1. If cookie was set on frontend, then after 2nd page load, header & footer is getting removed
+                        2. If cookie was set on another proxy page before we land to login page, then PWA app UI shows URL bar temporarily
+
+                    Note: If "pwa" in query argument is expected to show this behaviour on all URLs, then this logic needs to be written in "BaseHandler" defined in base.py.
+                          Currently the first URL was login page in PWA, hence its only defined here because for later navigations the cookie gets set anyway.
+                    '''
                     r_data['hide_footer'] = True
                     r_data['hide_header_menu_and_popup'] = True
                 return self.render("mobile/login.html", r_data=r_data)
