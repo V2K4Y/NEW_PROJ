@@ -100,6 +100,15 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
             "type": "image/%s" % logo_format
         })
 
+    if client_id == 4929:
+        icons = [
+            {
+                "src": "/static/media/wl_client_images/vishnusmartinfo_custom_logo.png",
+                "sizes": "any",
+                "type": "image/png"
+            }
+        ]
+
     REFERENCE_MANIFEST_FILE_DATA['icons'] = icons
 
     screenshots_paths_array = []
@@ -130,6 +139,7 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
         })
 
     REFERENCE_MANIFEST_FILE_DATA['url_handlers'][0]['origin'] = base_url
+    REFERENCE_MANIFEST_FILE_DATA['scope'] = base_url
 
     # Create folder if it doesn't exist
     if not os.path.exists(os.path.dirname(dump_manifest_file_path)):
@@ -149,7 +159,7 @@ async def main():
                          4559, 4690, 3682, 3708, 4716, 3663, 3639, 4762, 3075, 2288, 4155, 4569, 3576, 3717, 2757, 3240, 3397, 2980, 4764,
                          1046, 2738, 4745, 4763, 4757, 944, 4099, 4766, 2358, 4236, 4758, 4754, 4523, 4730, 4256, 4600, 4317, 4762, 3458,
                          4774, 4767, 4768, 4317, 4206, 4781, 1157, 3564, 2865, 741, 4783, 1541, 2536, 3012, 3458, 4774, 3891, 4736, 4770,
-                         3871, 3887, 3609, 3649, 3650, 4777, 4197, 3868]
+                         3871, 3887, 3609, 3649, 3650, 4777, 4197, 3868, 4929]
 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
