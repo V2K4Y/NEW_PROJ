@@ -68,6 +68,7 @@ class Login(BaseHandler):
                     r_data = {**self.eg_hosttable_meta, 'ft_ios_google_login': ft_ios_google_login}
                 if self.get_argument("pwa", None):
                     r_data['hide_footer'] = True
+                    r_data['hide_header_menu_and_popup'] = True
                 return self.render("mobile/login.html", r_data=r_data)
         else:
             if self.eg_hosttable_prefix == 1006:
