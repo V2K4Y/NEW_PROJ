@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { HOSTED_URL, setCookie } from './../Constant';
+import { HOSTED_URL, isIosMwebOpened, setCookie } from './../Constant';
 
 function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -25,10 +25,12 @@ class SliderLayoutMaster extends Component {
     }
 
     openApplication = () => {
-        // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
-        // "pextn" cookie is to tell AngularJS to update UI as per iPhone.
-        setCookie('pextn', 1, 10);
-        // Navigate to root page
+        if (!isIosMwebOpened()) {
+            // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
+            // "pextn" cookie is to tell AngularJS to update UI as per iPhone.
+            setCookie('pextn', 1, 10);
+            // Navigate to root page
+        }
         this.props.navigate(`${HOSTED_URL}/l2_page`);
     }
 

@@ -132,6 +132,10 @@ export function randString() {
     return Math.random().toString(36).slice(2, 8);
 }
 
+export function isPWAApp() {
+    return (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches);
+}
+
 export function getInternalBroadcastChannel() {
     const bd_comm_channel = new BroadcastChannel('eg_shaman_iphone_internal_comm_channel');
     return bd_comm_channel;
