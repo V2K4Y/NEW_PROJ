@@ -76,8 +76,7 @@ class Login(BaseHandler):
                     Note: If "pwa" in query argument is expected to show this behaviour on all URLs, then this logic needs to be written in "BaseHandler" defined in base.py.
                           Currently the first URL was login page in PWA, hence its only defined here because for later navigations the cookie gets set anyway.
                     '''
-                    r_data['hide_footer'] = True
-                    r_data['hide_header_menu_and_popup'] = True
+                    r_data = {**self.eg_hosttable_meta, 'hide_footer': True, 'hide_header_menu_and_popup': True}
                 return self.render("mobile/login.html", r_data=r_data)
         else:
             if self.eg_hosttable_prefix == 1006:
