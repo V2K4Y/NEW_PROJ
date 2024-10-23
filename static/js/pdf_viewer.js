@@ -195,6 +195,15 @@ function toggleFullScreen () {
     }
 }
 
+// Enable horizontal scrolling when the device width is 380px or less.
+document.addEventListener('DOMContentLoaded', function() {
+    if(window.innerWidth <= 380) {
+        const pdf_toolbar_container = document.getElementById('pdf-tool-bar');
+        pdf_toolbar_container.style.overflowX = 'auto';
+        pdf_toolbar_container.style.justifyContent = 'start';
+    }
+});
+
 // Add event listerner to adjust auto zoom on full screen change.  
 document.addEventListener("fullscreenchange", () => {
     if (document.fullscreenElement) {
