@@ -5,7 +5,7 @@
     "display": "fullscreen",
     "icons": [],
     "screenshots": [],
-    "start_url": "/static/pwa_android/index.html",
+    "start_url": "/login?pwa=1&next=%2F%3Fapp_homepage%3D1%26first_open%3D1",
     "theme_color": "#e74a2a",
     "background_color": "#ffffff",
     "url_handlers": [

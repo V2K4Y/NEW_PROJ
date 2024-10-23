@@ -66,6 +66,8 @@ class Login(BaseHandler):
                         q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
                         ft_ios_google_login = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_google_login')
                     r_data = {**self.eg_hosttable_meta, 'ft_ios_google_login': ft_ios_google_login}
+                if self.get_argument("pwa", None):
+                    r_data['hide_footer'] = True
                 return self.render("mobile/login.html", r_data=r_data)
         else:
             if self.eg_hosttable_prefix == 1006:
