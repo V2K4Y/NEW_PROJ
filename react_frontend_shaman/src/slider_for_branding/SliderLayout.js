@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { HOSTED_URL, isIosMwebOpened, setCookie } from './../Constant';
+import { HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
 
 function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -30,6 +30,11 @@ class SliderLayoutMaster extends Component {
             // "pextn" cookie is to tell AngularJS to update UI as per iPhone.
             setCookie('pextn', 1, 10);
             // Navigate to root page
+        }
+        if (isPWAApp()) {
+            // In a PWA, if the 'eg_fto' cookie is set, the user is required to log in again, even if the cookie indicates a logged-in state. 
+            // Therefore, the 'eg_user' cookie is removed.
+            removeCookie(["eg_user"]);
         }
         this.props.navigate(`${HOSTED_URL}/l2_page`);
     }
