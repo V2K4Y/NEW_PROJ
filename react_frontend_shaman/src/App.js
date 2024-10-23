@@ -2,7 +2,7 @@ import './App.css';
 import L2Page from './l2_page/L2Page';
 import SliderLayout from './slider_for_branding/SliderLayout';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, isIosMwebOpened, setCookie } from './Constant';
+import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, isIosMwebOpened, isPWAApp, setCookie } from './Constant';
 import { useState, useEffect } from 'react';
 
 function App() {
@@ -136,10 +136,21 @@ function App() {
         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }, [app_url]);
 
+    useEffect(() => {
+        if (isPWAApp()) {
+            const meta = document.createElement("meta");
+            meta.name = "viewport";
+            meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+            document.getElementsByTagName("head")[0].appendChild(meta);
+            document.getElementsByTagName("body")[0].addEventListener('selectstart', (e) => e.preventDefault());
+            document.getElementsByTagName("body")[0].addEventListener('contextmenu', (e) => e.preventDefault());
+        }
+    }, []);
+
     return (
         <Router>
             <Routes>
-                <Route path={HOSTED_URL} element={!isIosMwebOpened() ? <SliderLayout /> : <L2Page />} />
+                <Route path={HOSTED_URL} element={!isIosMwebOpened() || isPWAApp() ? <SliderLayout /> : <L2Page />} />
                 <Route path={`${HOSTED_URL}/l2_page`} element={<L2Page />} />
                 {/* Wild card route defined to handle mWeb python routes */}
                 <Route path='*' element={<L2Page />} />

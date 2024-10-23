@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, LIVE_APP, DISABLE_HOMEPAGE_WEBVIEW } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, LIVE_APP, DISABLE_HOMEPAGE_WEBVIEW, isPWAApp } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -465,7 +465,7 @@ export default class L2Page extends Component {
         }
 
         // Condition to check whether the app is opened for the first time or not.
-        if (getCookie('eg_fto') !== "1" && !isIosMwebOpened()) {
+        if (getCookie('eg_fto') !== "1" && (!isIosMwebOpened() || isPWAApp())) {
             // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly.
             nonLoggedInCallback();
             // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
@@ -485,7 +485,7 @@ export default class L2Page extends Component {
                 }
                 let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
                 // If user is not logged and page is not opened in mWeb, then open the login modal
-                if (logged_in === false && !isIosMwebOpened()) {
+                if (logged_in === false && (!isIosMwebOpened() || isPWAApp())) {
                     nonLoggedInCallback();
                 } else {
                     if (logged_in) {
