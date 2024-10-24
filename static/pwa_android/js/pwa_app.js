@@ -31,6 +31,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
 	pwa_install_prompt = e;
 	e.preventDefault();
 	showHidePWAInstallBanner();
+	showPWAInstallButtonInFooter();
 
 	// Delete eg_fto cookie so that slider shows on each install
 	removeCookiePWA(["eg_fto"])
@@ -109,12 +110,15 @@ document.addEventListener("DOMContentLoaded", function () {
 		disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(document);
 
 		/// Disable text selection and zooming for iframes
-		document.getElementById('iframe_template2_preview').addEventListener('load', () => {
-			const iframe = document.getElementById('iframe_template2_preview');
-			if (iframe && iframe.contentWindow && iframe.contentWindow.document) {
-				disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(iframe.contentWindow.document);
-			}
-		});
+		const iframe = document.getElementById('iframe_template2_preview')
+		if(iframe) {
+			iframe.addEventListener('load', () => {
+				const iframe = document.getElementById('iframe_template2_preview');
+				if (iframe.contentWindow && iframe.contentWindow.document) {
+					disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(iframe.contentWindow.document);
+				}
+			});
+		}
 	}
 
 	// Open install prompt on clicking install button
@@ -168,3 +172,46 @@ function disableTextSelectionZoomingContextMenuOnPassedDocumentInPWA(current_doc
 		}
 	}
 })();
+
+
+async function showPWAInstallButtonInFooter() {
+	async function checkIfANdroidAppURLPresent() {
+		let client_meta_cookie_value = getCookiePWA('client_meta');
+		if (client_meta_cookie_value != null) {
+			let client_meta_data = JSON.parse(decodeURIComponent(client_meta_cookie_value));
+			const android_app_url = client_meta_data['android_main_app_url'];
+			return android_app_url != "";
+		} else {
+			let url = "/api/v1/generic_handler?action=get_client_meta";
+			try {
+				const resp = await $.get(url);
+				if (resp.status) {
+					const cookie_response = resp.result.data.cookies_data;
+					const android_app_url = cookie_response['android_main_app_url']
+					return android_app_url != "";
+				} else {
+					console.log(resp.msg);
+				}
+			} catch (error) {
+				console.log("Error: ", error);
+			}
+		}
+	};
+
+	if (!(await checkIfANdroidAppURLPresent())) {
+		console.log("1231")
+		document.querySelector('#android_app_download img').setAttribute('data-src', '/static/images/install_instant_apk.png');
+		document.getElementById('android_app_download').style.display = 'block';
+		document.querySelector('#android_app_download a').addEventListener('click', async function(event) {
+			event.preventDefault();
+			pwa_install_prompt.prompt();
+			const result = await pwa_install_prompt.userChoice;
+
+			if (result.outcome === "accepted") {
+				pwa_install_prompt = null;
+				document.querySelector('.mob_app_Div').style.display = 'none';
+				document.querySelector('header').style.marginBottom = "";
+			}
+		});
+	}
+};
