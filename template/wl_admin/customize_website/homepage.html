@@ -2642,6 +2642,7 @@
                                                     is_mobile ? card_body_content[idx].classList.add("col-4") : card_body_content[idx].classList.add("col-2");
                                                 }
                                             } else {
+                                                doc_script.parentElement.remove();
                                                 console.error(resp.msg);
                                             }
                                         } else {
