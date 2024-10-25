@@ -203,10 +203,15 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         await connection.execute(q, DS, test_count, pack['pack_id'])
 
 
-async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
+async def updateCouponPopupJSON(connection, eg_hosttable_prefix, exclude_coupon_groups, reduce_json_data_of_coupon_grp_ids):
+    additional_q = ""
+    query_data = []
+    if exclude_coupon_groups:
+        additional_q = "AND group_code != ALL($1::TEXT[])"
+        query_data.append(exclude_coupon_groups)
     async with connection.transaction():
-        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true;"
-        groups = await connection.fetch(q)
+        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true %s;" % additional_q
+        groups = await connection.fetch(q, *query_data)
 
         for grp in groups:
             '''
@@ -226,6 +231,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_sections as _L3 ON _L3.ID = EPM.l3_id
                         INNER JOIN eg_exams as _L2 ON _L2.ID = _L3.exam_id
                         WHERE CPM.coupongroup_id=$1
+                        GROUP BY EPM.package_id, EEPWC.pack_name, l2_id
                     ) AS X
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
@@ -244,6 +250,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         WHERE CPM.coupongroup_id=$1
+                        GROUP BY EPM.package_id, EPM.l3_id, EEPWC.pack_name
                     ) AS X
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
@@ -261,6 +268,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         WHERE CPM.coupongroup_id=$1
+                        GROUP BY EPM.package_id, EPM.l3_id, EEPWC.pack_name
                     ) AS X
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
@@ -284,12 +292,23 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         order[pack_name][1][JB] = [JC]
                 else:
                     order[pack_name] = [r['package_id'], OrderedDict([(JB, [JC])])]
-            dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
+
+            dmp_data = []
+            for key, value in order.items():
+                # limiting data with for coupon group id which generates heavy JSON FILES
+                if grp['id'] in reduce_json_data_of_coupon_grp_ids:
+                    # Use list comprehension to modify the second element in each tuple
+                    data = [(k, v[:5]) for k, v in list(value[1].items())[:5]]
+                    dmp_data.append([key, value[0], data])
+                else:
+                    # Append the entire items without modification for non-matching IDs
+                    dmp_data.append([key, value[0], list(value[1].items())])
+
             with open('../../static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
 
-async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package):
+async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package, exclude_coupon_groups, reduce_json_data_of_coupon_grp_ids):
     print('\nAUTO SUBSCRIBING CLIENTS')
     # Below code is picked from the code of wl_admin.py, to maintain consistency in the process
     if client_id is None:
@@ -300,7 +319,7 @@ async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, pack
     for wlc in wl_clients:
         eg_hosttable_prefix = wlc['id']
         # Update coupon pop-up JSON in general
-        await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+        await updateCouponPopupJSON(connection, eg_hosttable_prefix, exclude_coupon_groups, reduce_json_data_of_coupon_grp_ids)
 
         # Check if the package needs to be sent to the client. It may happen that the client doesn't have the exam_ids
         if pack_level in [0, 1, 2]:
@@ -490,6 +509,8 @@ async def main():
     PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[3]
     visibility = 9                                                  # Package visibility
     COUPON_GRP_CODES_TO_UPDATE = ['1008']                           # "1008" is by default added as it covers all the packages
+    REDUCE_JSON_DATA_OF_COUPON_GRP_IDS = [178, 208]
+    EXCLUDE_COUPON_GRP_CODES = ['1098']                             # 1098 Group code is belongs to All Products Key coupon group which is excluded because its JSON is very heavy in size and it is not required.
     flavours = [(visibility, 30, 198, 99), (visibility, 90, 398, 199), (visibility, 365, 798, 399)]                       # [visibility, validity, original_price, current_price]
     ################################################################################
     PACKAGE_NAME = None                                             # When left None, the 1st exam_id name will be taken
@@ -516,7 +537,7 @@ async def main():
                     print('Updated coupon package map for coupon group:', cgi['group_name'])
 
                 # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-                await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package_on_clients_portal)
+                await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package_on_clients_portal, EXCLUDE_COUPON_GRP_CODES, REDUCE_JSON_DATA_OF_COUPON_GRP_IDS)
 
     print('Packages created:', all_packs_created)
 
