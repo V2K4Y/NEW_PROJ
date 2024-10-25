@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/static/node_modules/grapejs/grapejs-min.css">
 <script src="/static/node_modules/grapejs/grapejs.js"></script>
 <script src="/static/node_modules/grapejs/grapejs-basic-blocks.js"></script>
+<script src="https://unpkg.com/grapesjs-custom-code@1.0.2/dist/index.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leader-line/1.0.3/leader-line.min.js" integrity="sha512-aFBNsI3+D6ObLLtyKwdZPZzDbcCC6+Bh+2UNV8HC0R95BpcBT+dmmZ5NMpJi/Ic8uO0W7FGcg33IfuHg+7Ryew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
     /* ------------------- Leaderline Helper CSS ------------------ */
@@ -413,9 +414,15 @@
     .fa-cog {
         display: none;
     }
-    .gjs-block-categories {
-        /* Reverse category */
-        flex-flow: wrap-reverse;
+    /* Reverse order for the first two elements */
+    .gjs-block-category:nth-child(1) {
+        order: 2;
+    }
+    .gjs-block-category:nth-child(2) {
+        order: 1;
+    }
+    .gjs-block-category:nth-child(3) {
+        order: 3;
     }
     .gjs-pn-buttons {
         justify-content: end;
@@ -2158,9 +2165,12 @@
         // Use "protectedCss: ''" to avoid repeating body style properties.
         protectedCss: '',
         fromElement: 1,
-        plugins: ["gjs-blocks-basic"],
+        plugins: ["gjs-blocks-basic", "grapesjs-custom-code"],
         pluginsOpts: {
             "gjs-blocks-basic": {
+                category: 'Basic Components',
+            },
+            "grapesjs-custom-code": {
                 category: 'Basic Components',
             }
         },
@@ -2180,7 +2190,7 @@
                 {
                     name: 'Typography',
                     open: false,
-                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background']
+                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background', 'text-decoration']
                 },
                 {
                     name: 'Decorations',
