@@ -4466,13 +4466,12 @@ class GlobalTagging(BaseHandler):
             '''
             Allowed users to save the global tags.
             1       :   Shashwat Vikram
-            901     :   Kshitij Srivastava
             1436    :   Shubham Shukla
             124663  :   Atif Zaheer Khan
             685215  :   Sanjeev Pandey
             '''
 
-            if self.current_user not in [1, 901, 124663, 685215, 1436]:
+            if self.current_user not in [1, 124663, 685215, 1436]:
                 return self.write_api_response("", False, "You are not allowed to add global tags.")
 
             tags_list = escape.json_decode(self.get_body_argument('tags'))
@@ -5145,7 +5144,7 @@ class TechTeam(BaseHandler):
 
             master_branch_name = "whitelabel"
             local_branch = "local_%s" % master_branch_name
-            remote_name = "markkshitij"
+            remote_name = "shaman-mirror-ssh"
 
             checkout_status = executeGitCommand('git checkout %s' % local_branch, cmd_type='checkout')
             if not checkout_status:

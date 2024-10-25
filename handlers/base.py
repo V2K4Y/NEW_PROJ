@@ -700,11 +700,9 @@ def techTeam(method):
         else:
             # Check access level for the logged in user
             # 1         - Shashwat
-            # 901       - Kshitij
-            # 4627617   - Ritesh
             # 4771721   - Rajat Yadav
             # 4370791   - Shivam
-            user_ids = [1, 901, 4627617, 4771721, 4370791]
+            user_ids = [1, 4771721, 4370791]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
@@ -735,9 +733,8 @@ def techManager(method):
         else:
             # Check access level for the logged in user
             # 1         - Shashwat
-            # 901       - Kshitij
             # 4771721   - Rajat Yadav
-            user_ids = [1, 901, 4771721]
+            user_ids = [1, 4771721]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
@@ -768,7 +765,6 @@ def salesTeam(method):
             # Check access level for logged in user
             # 1         - Shashwat
             # 120       - Rohit Manglik
-            # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 41385     - Anusar Srivastava
             # 4055536   - Sahil Awasthi
@@ -777,8 +773,7 @@ def salesTeam(method):
             # 4853998   - Bhanu Pratap Singh
             # 4988429   - Anushika Saxena
             # 5164526   - Alisha Verma
-            # 4673781   - Shaban Khan
-            user_ids = [1, 120, 901, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 4988429, 5164526, 4673781]
+            user_ids = [1, 120, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 4988429, 5164526]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
@@ -808,9 +803,8 @@ def customerSupport(method):
         else:
             # Check access level for logged in user
             # 1         - Shashwat
-            # 901       - Kshitij
             # 1955      - Vipul Mishra
-            if self.current_user in [1, 901, 1955]:
+            if self.current_user in [1, 1955]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -837,13 +831,12 @@ def contentTeam(method):
         else:
             # Check access level for logged in user
             # 1         - Shashwat
-            # 901       - Kshitij
             # 1436      - Shubham
             # 124663    - Atif Zaheer Khan
             # 685215    - Sanjeev Pandey
             # 1872125   - Akansha Gupta
             # 4771721   - Rajat Yadav
-            user_ids = [1, 901, 1436, 124663, 685215, 1872125, 4771721]
+            user_ids = [1, 1436, 124663, 685215, 1872125, 4771721]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758550, 2758541])
             if self.current_user in user_ids:

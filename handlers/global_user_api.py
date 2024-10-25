@@ -1470,15 +1470,16 @@ class Clients(GlobalUser_BaseHandler):
 
                     '''
                     Send a mail notification to below mentioned team members when domain migrated.
-                    1           - Shashwat Vikram
-                    901         - Kshitij Srivastava
-                    4239327     - Ritik Dwivedi
-                    4853785     - Shalini Singh
-                    4853998     - Bhanu Pratap Singh
-                    4988429     - Anushika Saxena
+                    1           - Shashwat Vikram           ("CC" for all categories)
+                    4370791     - Shivam                    ("CC" for all categories)
+                    5205768     - Fahad                     ("CC" if ERP exists)
+                    4239327     - Ritik Dwivedi             ("CC" if Android app exists)
+                    4853785     - Shalini Singh             ("CC" if iOS app exists)
+                    4853998     - Bhanu Pratap Singh        ("To" in all categories)
+                    4988429     - Anushika Saxena           ("CC" if ERP exists)
                     '''
                     to_mail_recipient_members = 4853998
-                    cc_mail_recipient_members = [1, 901]
+                    cc_mail_recipient_members = [1, 4370791]
                     q = '''
                         SELECT meta_key
                         FROM eg_whitelabel_client_features
@@ -1486,7 +1487,7 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
                     if ft_allow_erp is not None:
-                        cc_mail_recipient_members.append(4988429)
+                        cc_mail_recipient_members.extend([4988429, 5205768])
 
                     q = '''
                         SELECT meta_key
