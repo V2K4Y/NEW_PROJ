@@ -109,12 +109,12 @@ function loadAllUserGroups() {
             $.each(resp.result.data, function(idx, dt){
                 html += `<option value="${dt[0]}">${dt[1]}</option>`;
             });
-            $('#user_batch').html(html);
-            $("#user_batch").prop("selectedIndex", -1);
+            $('#user_batch, #st_group').html(html);
+            $("#user_batch, #st_group").prop("selectedIndex", -1);
         } else {
             html = `<option disabled>-- NO USER BATCH EXISTS --</option>`;
-            $('#user_batch').html(html);
-            $("#user_batch").prop("selectedIndex", 0);
+            $('#user_batch, #st_group').html(html);
+            $("#user_batch, #st_group").prop("selectedIndex", 0);
         }
     });
 }
@@ -426,7 +426,11 @@ function importUsers() {
                 }
 
                 let url='/api/v1/wl_admin/classroom_assist/create_user?action=import_bulk_users';
-                $.post(url, {users_data: JSON.stringify(refreshed_data)})
+                let payload = {users_data: JSON.stringify(refreshed_data)};
+                if($('#st_group').val()) {
+                    payload['grp_id'] = $('#st_group').val();
+                }
+                $.post(url, payload)
                 .done(function(response) {
                     if (response.status) {
                         $('#importUsersModal').modal('hide');

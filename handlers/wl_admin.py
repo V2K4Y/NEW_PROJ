@@ -5866,6 +5866,7 @@ class ajaxClassroomCreateUser(BaseHandler):
 
         elif action == 'import_bulk_users':
             data = escape.json_decode(self.get_body_argument('users_data'))
+            group_id = self.get_body_argument('grp_id', None)
             if len(data) == 0:
                 return self.write_api_response("", False, "Empty file!")
             
@@ -6049,6 +6050,13 @@ class ajaxClassroomCreateUser(BaseHandler):
                                 ($1, 'qualification', $9);
                             ''' % self.eg_hosttable_prefix
                         await connection.execute(q, uid, city, state, coi, profile_pic, coaching_name, school_college_name, course_enrolled_for, qualification)
+                        # Assigning classroom to students on providing group_id
+                        if group_id is not None:
+                            q = '''
+                                INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                                VALUES ($1, $2);
+                                '''  %  self.eg_hosttable_prefix
+                            await connection.execute(q, uid, int(group_id))
                         if coupon_group_id and package_id:
                             data_for_package_activation.append([uid, coupon_group_id, package_id])
             
