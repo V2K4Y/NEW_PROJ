@@ -159,7 +159,7 @@ async def main():
                          4559, 4690, 3682, 3708, 4716, 3663, 3639, 4762, 3075, 2288, 4155, 4569, 3576, 3717, 2757, 3240, 3397, 2980, 4764,
                          1046, 2738, 4745, 4763, 4757, 944, 4099, 4766, 2358, 4236, 4758, 4754, 4523, 4730, 4256, 4600, 4317, 4762, 3458,
                          4774, 4767, 4768, 4317, 4206, 4781, 1157, 3564, 2865, 741, 4783, 1541, 2536, 3012, 3458, 4774, 3891, 4736, 4770,
-                         3871, 3887, 3609, 3649, 3650, 4777, 4197, 3868, 4929]
+                         3871, 3887, 3609, 3649, 3650, 4777, 4197, 3868, 4929, 4835, 1851, 613]
 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
@@ -229,8 +229,11 @@ async def main():
                 '''
             features_data['ft_allow_live_classes'] = await connection.fetchval(q, client_id)
 
-            manifest_file_url = dumpManifestFolder(client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], client_meta_data['logo_favicon'], features_data)
-            print('  | manifest_file_url:', manifest_file_url)
+            try:
+                manifest_file_url = dumpManifestFolder(client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], client_meta_data['logo_favicon'], features_data)
+                print('  | manifest_file_url:', manifest_file_url)
+            except Exception as e:
+                print("  | Unable to generate manifest for client ID: %s\n%s" % (client_id, e))
 
 
 if __name__ == '__main__':
