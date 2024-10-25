@@ -47,7 +47,8 @@ function appendExportedData(data){
                 'link': 'a',
                 'map': 'iframe',
                 'text': 'div',
-                undefined: 'div'
+                undefined: 'div',
+                'custom-code': 'div'
             };
             // The parentElement.remove() property always removes its parent. Due to this, we added a separate parent for every component.
             let parent_element = document.createElement(element_mapping[parent_component_ds.type]);
