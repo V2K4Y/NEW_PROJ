@@ -25,9 +25,9 @@ async def moveExpiredAccountToFreePool(pool, account_email):
             await connection.execute(q, account_email)
         '''
         Send a mail notification to below mentioned team members when subcription expires for a Paid Zoom Account
-        1.  1       - Shashwat Vikram
-        2.  901     - Kshitij Srivastava
-        3.  4370791 - Shivam Singh
+        1       - Shashwat Vikram
+        4370791 - Shivam Singh
+        5205768 - Shah Fahad
         '''
         q = '''
             SELECT meta_value 
@@ -41,7 +41,7 @@ async def moveExpiredAccountToFreePool(pool, account_email):
                 <br>
                 <p>Please take the necessary actions.</p>
             ''' % account_email
-        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 901])
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
         print(">> Account %s moved to free pool due to plan expiry and mail has been sent to stakeholders" % account_email)
 
 async def main():
@@ -88,9 +88,9 @@ async def main():
         zoom_cloud_storage_usage_percentage = (used_cloud_storage / db_row_zoom_account['total_zoom_cloud_space_in_mb']) * 100
         '''
         Send a mail notification to below mentioned team members when paid pool usage reaches "max_zoom_cloud_storage_usage_percentage_limit_for_notification".
-        1.  1       - Shashwat Vikram
-        2.  901     - Kshitij Srivastava
-        3.  4370791 - Shivam Singh
+        1       - Shashwat Vikram
+        4370791 - Shivam Singh
+        5205768 - Shah Fahad
         '''
         if zoom_cloud_storage_usage_percentage >= max_zoom_cloud_storage_usage_percentage_limit_for_notification:
             async with pool.acquire() as connection:
@@ -106,7 +106,7 @@ async def main():
                     <br>
                     <p>Please take the necessary actions.</p>
                 ''' % (db_row_zoom_account['account_email'], max_zoom_cloud_storage_usage_percentage_limit_for_notification, zoom_cloud_storage_usage_percentage)
-            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 901])
+            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
 
     async with pool.acquire() as connection:
         async with connection.transaction():
