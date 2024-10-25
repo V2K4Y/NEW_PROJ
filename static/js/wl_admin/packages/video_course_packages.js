@@ -3269,11 +3269,13 @@ $('#modal_add_video_from_gallery').on('show.bs.modal', function (e) {
     setTimeout(() => {
         if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
             $("#modal_existing_video_in_selected_course").modal("hide");
+            $('body').css('overflow-y', 'hidden');
         }
         resetSearchGalleryVideoFilters(false, $("#modal_add_video_from_gallery .modal-body").data('course_id'));
     }, 100)
 });
 $('#modal_add_video_from_gallery').on('hide.bs.modal', function (e) {
+    $('body').css('overflow-y', 'scroll');
     if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
         $("#modal_existing_video_in_selected_course").modal("show");
         $('#modal_add_video_from_gallery').removeData('existing_course_temp_array');
