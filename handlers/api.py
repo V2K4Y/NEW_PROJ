@@ -10219,7 +10219,7 @@ class GenericHandler(BaseHandler):
                 if header_footer_color_data[0] == '#ffffff':
                     header_footer_color_data[0] = None
                 local_storage_data['header_footer_color_data'] = escape.json_encode(header_footer_color_data)
-            if local_storage_data['allowed_languages'] is None:
+            if local_storage_data['allowed_languages'] is None or (local_storage_data['allowed_languages'] and not escape.json_decode(local_storage_data['allowed_languages'])):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT meta_value
