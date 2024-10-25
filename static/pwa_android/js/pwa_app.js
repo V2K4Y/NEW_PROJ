@@ -199,7 +199,6 @@ async function showPWAInstallButtonInFooter() {
 	};
 
 	if (!(await checkIfANdroidAppURLPresent())) {
-		console.log("1231")
 		document.querySelector('#android_app_download img').setAttribute('data-src', '/static/images/install_instant_apk.png');
 		document.getElementById('android_app_download').style.display = 'block';
 		document.querySelector('#android_app_download a').addEventListener('click', async function(event) {
