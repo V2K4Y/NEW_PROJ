@@ -482,9 +482,16 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         await connection.execute(q, DS, test_count, pack['pack_id'])
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
+    reduce_json_data_of_coupon_grp_ids = [178, 208]
+    exclude_coupon_groups_code = ['1098']    # 1098 Group code is belongs to All Products Key coupon group which is excluded because its JSON is very heavy in size and it is not required.
+    additional_q = ""
+    query_data = []
+    if exclude_coupon_groups_code:
+        additional_q = "AND group_code != ALL($1::TEXT[])"
+        query_data.append(exclude_coupon_groups_code)
     async with connection.transaction():
-        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true;"
-        groups = await connection.fetch(q)
+        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true %s;" % additional_q
+        groups = await connection.fetch(q, *query_data)
 
         for grp in groups:
             '''
@@ -504,6 +511,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_sections as _L3 ON _L3.ID = EPM.l3_id
                         INNER JOIN eg_exams as _L2 ON _L2.ID = _L3.exam_id
                         WHERE CPM.coupongroup_id=$1
+                        GROUP BY EPM.package_id, EEPWC.pack_name, l2_id
                     ) AS X
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = X.l2_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
@@ -524,6 +532,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         WHERE CPM.coupongroup_id=$1
+                        GROUP BY EPM.package_id, EPM.l3_id, EEPWC.pack_name
                     ) AS X
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
@@ -543,6 +552,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         WHERE CPM.coupongroup_id=$1
+                        GROUP BY EPM.package_id, EPM.l3_id, EEPWC.pack_name
                     ) AS X
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
@@ -568,7 +578,18 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         order[pack_name][1][JB] = [JC]
                 else:
                     order[pack_name] = [r['package_id'], OrderedDict([(JB, [JC])])]
-            dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
+            
+            dmp_data = []
+            for key, value in order.items():
+                # limiting data with for coupon group id which generates heavy JSON FILES
+                if grp['id'] in reduce_json_data_of_coupon_grp_ids:
+                    # Use list comprehension to modify the second element in each tuple
+                    data = [(k, v[:5]) for k, v in list(value[1].items())[:5]]
+                    dmp_data.append([key, value[0], data])
+                else:
+                    # Append the entire items without modification for non-matching IDs
+                    dmp_data.append([key, value[0], list(value[1].items())])
+
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
