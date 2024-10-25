@@ -25,8 +25,8 @@ function updateCard1() {
             // If no group is created, there is no point of creating schedule. So notify the user for that.
             let html = `
                 <div class="text-center text-muted">
-                    No user batch exists. Atleast add 1 Batch ( <a class="active" href="/wl_admin/classroom_assist/groups">
-                    <i class="nav-icon icon-people"></i> Batch</a> ) before you create schedule
+                    No user classroom exists. Atleast add 1 Classroom ( <a class="active" href="/wl_admin/classroom_assist/groups">
+                    <i class="nav-icon icon-people"></i> Classroom</a> ) before you create schedule
                 </div>`;
             $('#card_1 .card-body').html(html);
             $('#card_1 .card-footer').hide();
@@ -63,7 +63,7 @@ function updateCard2() {
                             <th>#</th>
                             <th style="min-width: 8em;">Name</th>
                             <th style="min-width: 8em;">Description</th>
-                            <th style="min-width: 8em;">Batch Name</th>
+                            <th style="min-width: 8em;">Classroom Name</th>
                             <th style="min-width: 8em;">Start Date-Time</th>
                             <th style="min-width: 8em;">End Date-Time</th>
                             <th style="min-width: 8em;">Actions</th>
@@ -230,7 +230,7 @@ function generateReport(sch_id, test_id, download_pdf=false, download_csv=false)
                         <td>${showFormattedDate(raw_data.details.end_time)}</td>
                     </tr>
                     <tr>
-                        <td>Batch Name:</td>
+                        <td>Classroom Name:</td>
                         <td>${raw_data.details.batch_name}</td>
                         <td></td>
                         <td></td>
