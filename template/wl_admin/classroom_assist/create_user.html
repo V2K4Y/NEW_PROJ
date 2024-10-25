@@ -281,12 +281,23 @@
                 <!-- Initial text data -->
                 <p id="import_user_modal_href"><a href='/static/demo-files/import-user-demo-file.csv'>Download</a> the sample file. Please edit that file to import your users.</p>
                 <div class="form-group row justify-content-center mb-0" id="select_package">
-                    <label class="col-md-3 col-form-label">Users CSV file <sup class="red">*</sup></label>
-                    <div class="col-md-9">
+                    <label class="col-md-5 col-form-label">Users CSV file <sup class="red">*</sup></label>
+                    <div class="col-md-7">
                         <input type="file" id="users_data_file">
                     </div>
                 </div>
                 <br>
+                <div role="tabpanel" class="tab-pane active" id="tab_add_group" aria-labelledby="nav_add_group">
+                    <form class="form-horizontal">
+                        <div class="form-group row">
+                            <div class="col-sm-12 col-md-5 mt-1">Select Classroom <sup class="optional">optional</sup></div>
+                            <div class="col-sm-12 col-md-7">
+                                <select class="form-control" id="st_group" name="st_group"></select>
+                                <span class="small text-muted">Please select the classroom to assign to all users.</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
                 <!-- Coupon group availability data -->
                 <div id="bulk_import_coupon_availibility_data">
                 </div>
