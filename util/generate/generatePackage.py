@@ -297,8 +297,20 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix, exclude_coupon_
             for key, value in order.items():
                 # limiting data with for coupon group id which generates heavy JSON FILES
                 if grp['id'] in reduce_json_data_of_coupon_grp_ids:
-                    # Use list comprehension to modify the second element in each tuple
-                    data = [(k, v[:5]) for k, v in list(value[1].items())[:5]]
+                    # Modify the data with ellipsis if needed
+                    data = [
+                        (k, (v[:5] + ['...']) if len(v) > 5 else v)
+                        for k, v in list(value[1].items())[:5]
+                    ]
+                    # Append module count text if there are more than 5 items
+                    if len(value[1]) > 5:
+                        remaining_count = len(value[1]) - 5
+                        display_count = remaining_count
+                        if remaining_count > 10:
+                            display_count = "%s+" % ((remaining_count // 10) * 10)
+                        else:
+                            display_count = str(remaining_count)
+                        data.append(("%s module%s" % (display_count, "s" if remaining_count > 1 else ""), [""]))
                     dmp_data.append([key, value[0], data])
                 else:
                     # Append the entire items without modification for non-matching IDs
