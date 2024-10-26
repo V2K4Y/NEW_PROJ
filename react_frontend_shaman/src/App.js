@@ -79,7 +79,11 @@ function App() {
                                 } else if (msg_wv.wv_data === "portrait") {
                                     if (document.exitFullscreen) {
                                         /* Chrome */
-                                        document.exitFullscreen();
+                                        if (document.fullscreenElement) {
+                                            document.exitFullscreen();
+                                        } else {
+                                            console.log('Not in fullscreen mode');
+                                        }
                                     } else if (document.webkitExitFullscreen) {
                                         /* Safari */
                                         document.webkitExitFullscreen();
