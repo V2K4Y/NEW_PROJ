@@ -8,7 +8,9 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from pypandoc import convert_file
 from collections import OrderedDict
 import aiohttp
-
+import zipfile
+import shutil
+import tempfile
 import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
@@ -5048,8 +5050,12 @@ class TechTeam(BaseHandler):
         elif action == 'get_error_logs':
             return self.render("admin/get_error_logs.html")
         elif action == 'pull_pr_on_stg_server':
+            # if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+            #     return self.write_api_response("", False, "This feature only works on STG server")
             return self.render("admin/tech_team/pull_pr_on_stg_server.html")
         elif action == 'get_git_logs':
+            # if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+            #     return self.write_api_response("", False, "This feature only works on STG server")
             return self.render("admin/tech_team/get_git_logs.html")
         else:
             return self.write_api_response("", False, "Invalid action")
@@ -5196,6 +5202,56 @@ class TechTeam(BaseHandler):
                 return self.write_api_response(out.decode('utf-8').strip())
             else:
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+            
+        elif action == 'deploy_react_build_on_stg_server':
+            # if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+            #     return self.write_api_response("", False, "This feature only works on STG server")
+            
+            if 'react_build_file' not in self.request.files:
+                return self.write_api_response("", False, "No file uploaded")
+
+            DEPLOY_DIR = 'static/react_frontend_shaman'
+
+            # Get the uploaded zip file
+            file_info = self.request.files['react_build_file'][0]
+            filename = file_info['filename']
+            file_body = file_info['body']
+
+            # Check if the file is a zip
+            if not filename.endswith('.zip'):
+                return self.write_api_response("", False, "Only .zip files are allowed")
+
+           # Create a temporary directory to extract the zip file
+            with tempfile.TemporaryDirectory() as temp_dir:
+                zip_path = os.path.join(temp_dir, filename)
+
+                # Save the uploaded file to the temp directory
+                with open(zip_path, 'wb') as f:
+                    f.write(file_body)
+
+                # Extract the zip file
+                with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+                    zip_ref.extractall(temp_dir)
+
+                extracted_items = os.listdir(temp_dir)
+                # Filter out directories from the extracted items
+                directories = [item for item in extracted_items if os.path.isdir(os.path.join(temp_dir, item))]
+                
+                # Find if there's a single top-level folder react_frontend_shaman inside the extracted content
+                if len(directories) != 1 or directories[0] != 'react_frontend_shaman':
+                    return self.write_api_response("", False, "The zip file must contain exactly one top-level directory named 'react_frontend_shaman'")
+                
+                # navigate inside the zipped folder
+                extracted_dir_path = os.path.join(temp_dir, directories[0])
+
+                # Remove the existing react_frontend_shaman directory if it exists
+                if os.path.exists(DEPLOY_DIR):
+                    shutil.rmtree(DEPLOY_DIR)
+
+                # Move the contents of the extracted folder to the react_frontend_shaman directory
+                shutil.copytree(extracted_dir_path, DEPLOY_DIR)
+
+            return self.write_api_response(1, True, "React build deployed successfully.")
 
         else:
             return self.write_api_response("", False, "Invalid action")
