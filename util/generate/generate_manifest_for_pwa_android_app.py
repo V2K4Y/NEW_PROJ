@@ -52,6 +52,13 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
     REFERENCE_MANIFEST_FILE_DATA['name'] = brand_name + " Prep App"
     REFERENCE_MANIFEST_FILE_DATA['description'] = "Presenting our %s, the ultimate platform for exam preparation! Access comprehensive test series, take mock tests, track progress, and view detailed reports—all on one screen. Check leaderboards, explore multilingual support, and customize your profile with ease." % brand_name
 
+    related_applications = []
+    related_applications.append({
+        "platform" : "webapp",
+        "url" : "%s/%s" % (base_url, dump_manifest_file_path.replace("../../", "")),
+    })
+    REFERENCE_MANIFEST_FILE_DATA['related_applications'] = related_applications
+
     icons = []
     if favicon_url:
         favicon_path = ABSOLUTE_PATH_PREFIX + favicon_url
@@ -159,7 +166,7 @@ async def main():
                          4559, 4690, 3682, 3708, 4716, 3663, 3639, 4762, 3075, 2288, 4155, 4569, 3576, 3717, 2757, 3240, 3397, 2980, 4764,
                          1046, 2738, 4745, 4763, 4757, 944, 4099, 4766, 2358, 4236, 4758, 4754, 4523, 4730, 4256, 4600, 4317, 4762, 3458,
                          4774, 4767, 4768, 4317, 4206, 4781, 1157, 3564, 2865, 741, 4783, 1541, 2536, 3012, 3458, 4774, 3891, 4736, 4770,
-                         3871, 3887, 3609, 3649, 3650, 4777, 4197, 3868, 4929, 4835, 1851, 613]
+                         3871, 3887, 3609, 3649, 3650, 4777, 4197, 3868, 4929, 4835, 1851, 613, 1286, 5086]
 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
