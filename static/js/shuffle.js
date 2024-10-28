@@ -14,7 +14,8 @@ function getDomainSalt(domain=null) {
     }
 
     const date = new Date();
-    domain += date.getMonth()   // Using month number. ( Jan -> 0, Dec -> 11 )
+    const randomPart = Math.random().toString(36).slice(2);  // Add randomness
+    domain += date.getMonth() + randomPart;
     let salt = 0, idx, chr, hash="";
     if (domain.length === 0) return salt;
     for (idx = domain.length-1; idx >=0 ; idx--) {
@@ -47,7 +48,7 @@ function saltComparator(a, b) {
     } else if (_a < _b) {
         return 1;
     } else {
-        return 0;
+        return Math.random() - 0.5; // Randomize if equal
     }
 }
 
