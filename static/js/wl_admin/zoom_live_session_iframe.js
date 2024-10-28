@@ -69,8 +69,10 @@ function zoomInitialize() {
     */
     ZoomMtg.prepareWebSDK();
     ZoomMtg.i18n.load();    
-    // Check system requirements and alert users accordingly.
-    checkSystemRequirements(ZoomMtg.checkFeatureRequirements().supportFeatures);
+    if (ZOOM_URL_DS.role === "1") {
+        // Check system requirements and alert the host accordingly.
+        checkSystemRequirements(ZoomMtg.checkFeatureRequirements().supportFeatures);
+    }
 
     ZoomMtg.init({
         leaveUrl: "/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe",
