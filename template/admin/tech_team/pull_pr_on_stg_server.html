@@ -30,10 +30,22 @@
                 <td><input name="pr_id" required></td>
             </tr>
         </table>
-        <p><button type="submit" id="submit_button">Pull PR</button></p>
+        <p><button type="submit" id="pr_submit_button">Pull PR</button></p>
     </form>
 </div>
-
+<br>
+<br>
+<div class="text-center">
+    <form onsubmit="deployReactBuild(event)">
+        <table align="center">
+            <tr>
+                <td>Upload React Build Zip File</td>
+                <td><input type="file" accept=".zip" name="react_build_file" required></td>
+            </tr>
+        </table>
+        <p><button type="submit" id="react_build_submit_button">Deploy Build</button></p>
+    </form>
+</div>
 {% end %}
 
 {% block footer %}
@@ -41,7 +53,7 @@
     /* ---------------------- Functions ------------------- */
     function pullPR() {
         event.preventDefault();
-        $('#submit_button').prop('disabled', true);
+        $('#pr_submit_button').prop('disabled', true);
         let url = "/admin/tech_team"
         let request_ds = {
             'action': 'pull_pr_on_stg_server',
@@ -59,7 +71,46 @@
         }).fail(function () {
             alert("Server side error");
         }).always(function () {
-            $('#submit_button').prop('disabled', false);
+            $('#pr_submit_button').prop('disabled', false);
+        });
+    }
+
+    function deployReactBuild(event) {
+        event.preventDefault();
+        
+        let form = new FormData();
+        form.append('action', 'deploy_react_build_on_stg_server');
+        let file = $('input[name="react_build_file"]')[0].files[0];
+        if (!file) {
+            alert("Please select a file to upload.");
+            return;
+        }
+        form.append('react_build_file', file);
+
+        $('#react_build_submit_button').prop('disabled', true);
+
+        let url = "/admin/tech_team";
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: form,
+            contentType: false, // Needed to handle file upload
+            processData: false, // Don't process the data
+            success: function (resp) {
+                if (resp.status) {
+                    $('input[name="react_build_file"]').val("");
+                    alert(resp.msg);
+                } else {
+                    alert(resp.msg);
+                }
+            },
+            error: function () {
+                alert("Server side error");
+            },
+            complete: function () {
+                $('#react_build_submit_button').prop('disabled', false);
+            }
         });
     }
 </script>
