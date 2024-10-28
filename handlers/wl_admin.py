@@ -9204,7 +9204,7 @@ class CouponsStatus(BaseHandler):
                     ) AS AC ON AC.coupongroup_id = TC.coupongroup_id AND TC.coupon_type = AC.coupon_type
                     ORDER BY CG.ID, CG.group_name, CG.validity DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                insight = await connection.fetch(q, [3, 4, 7, 8, 9])
+                insight = await connection.fetch(q, [3, 4, 7, 8, 9, 10])
                 q = '''
                     SELECT coupon_type, COUNT(coupongroup_id) AS active_count
                     FROM eg_%s_coupons
