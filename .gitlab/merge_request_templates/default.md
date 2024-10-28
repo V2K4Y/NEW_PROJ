@@ -32,6 +32,6 @@
     - [ ] Test on iOS and Android app in case web-view is used, to confirm regarding the use of web-view, contact respective project owners.
     - [ ] Test for logged-in and logged-out users if changes occurred on L2 page.
 
-# **I acknowldge below**
+# **I acknowledge below**
 - [ ] [Guidelines for Coding Practices](https://docs.google.com/document/d/1r78pIV324wWfxwiMadsU1-M-0YITX2KK/edit#heading=h.5bv8q84hrkds) has been followed
 - [ ] [Guidelines for Gitlab PR / Git / ClickUp](https://docs.google.com/document/d/1MWaBMyI9zm388_06rKD_HLPYAVk38erH/edit?usp=sharing&ouid=105122943417566769246&rtpof=true&sd=true) has been followed
