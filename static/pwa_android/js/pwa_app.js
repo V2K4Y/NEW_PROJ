@@ -102,8 +102,9 @@ function loadPWAManifest() {
 
 
 // Events occurred after loading DOM contents
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
 	loadPWAManifest();
+	await showPopupToOpenPWAIfInstalled();
 
 	// Function to call after opening in PWA
 	if (isOpenedInPWA()) {
@@ -213,4 +214,25 @@ async function showPWAInstallButtonInFooter() {
 			}
 		});
 	}
+};
+
+
+async function showPopupToOpenPWAIfInstalled() {
+    async function isPWAInstalled() {
+        const installed_related_apps = await navigator.getInstalledRelatedApps();
+        return installed_related_apps.some(app => app.platform === 'webapp');
+    }
+
+    if (await isPWAInstalled() && getCookiePWA('pwa_hide_install_banner') == null) {
+            const pwa_install_btn = document.getElementById("install_app_btn");
+            const url = `${window.location.origin}/static/react_frontend_shaman/index.html`;
+
+            pwa_install_btn.setAttribute("href", url);
+            pwa_install_btn.setAttribute("target", "_blank");
+            pwa_install_btn.textContent = "Open now";
+
+            document.querySelector('.App_text1').textContent = "App is already installed.";
+            document.querySelector('.mob_app_Div').style.display = 'block';
+            document.querySelector('header').style.marginBottom = "150px";
+    }
 };

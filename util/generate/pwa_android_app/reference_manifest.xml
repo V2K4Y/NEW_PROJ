@@ -13,6 +13,7 @@
         "origin": ""
       }
     ],
+    "related_applications" : [],
     "scope": "",
     "display_override": ["standalone","minimal-ui"]
 }
