@@ -676,12 +676,13 @@ function getCousesCouponStatus(data) {
     // Update card showing coupon allotment existing status
     let course_coupons_available = false;
     for(let i=0; i < data.testseries_coupon.length; i++) {
-        if ([7, 8, 9].includes(data.testseries_coupon[i][7])) {
+        if ([7, 8, 9, 10].includes(data.testseries_coupon[i][7])) {
             course_coupons_available = true;
             break;
         }
     }
-    let html = "";
+    let courses_html = "";
+    let all_products_html = "";
     let courses_heading = [];
     if(course_coupons_available) {
         $.each(data.testseries_coupon, function(_, row) {
@@ -699,7 +700,7 @@ function getCousesCouponStatus(data) {
                 courses_heading.push('E-Library');
             }
             if (row[4] && ((row[7] === 7 && data.ft_allow_live_classes) || (row[7] === 8 && data.ft_allow_video_course) || (row[7] === 9 && data.ft_allow_e_library))) {
-                html += `
+                courses_html += `
                     <tr id="cgid_${row[0]}">
                         <td class="download_and_activation_btn">
                             <div style="display:inline-table">${course_name}</div>
@@ -717,9 +718,42 @@ function getCousesCouponStatus(data) {
                         <td>${row[2]}</td>
                         <td>${row[3]}</td>
                     </tr>`;
+            } else if (row[7] === 10) {
+                all_products_html = `
+                    <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Activation Key Name</th>
+                                <th>Total Issued</th>
+                                <th>Currently Available</th>
+                            </tr>
+                        </thead>
+                        <tbody">
+                            <tr id="cgid_${row[0]}">
+                            <td class="download_and_activation_btn">
+                                <div style="display:inline-table">All Products Key</div>
+                                <div style="display: inline-block;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
+                                    <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
+                                        <i class="fa fa-clone fa-flip-horizontal"></i>
+                                    </button>
+                                </div>
+                                <div style="display: inline-block;" data-toggle="tooltip" data-original-title="Download Alloted Activation Key">
+                                    <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">
+                                        <i class="fa fa-download"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td>${row[2]}</td>
+                            <td>${row[3]}</td>
+                            </tr>
+                        </tbody>
+                    </table>`;
+                $('#all_products_key_card').css('display', 'flex');
+                $('#all_products_activation_key .card-body').html(all_products_html);
             }
         });
-        html = `
+        if (courses_html) {
+            courses_html = `
             <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
                 <thead class="thead-light">
                     <tr>
@@ -729,10 +763,11 @@ function getCousesCouponStatus(data) {
                     </tr>
                 </thead>
                 <tbody">
-                    ${html}
+                    ${courses_html}
                 </tbody>
             </table>`;
         $('#course_activation_card').css('display', 'flex');
+        }
     }
     let courses_main_heading = 'Live Class, Video & E-library Courses Activation Keys';
     if (courses_heading.length === 1) {
@@ -742,7 +777,7 @@ function getCousesCouponStatus(data) {
     } else if (courses_heading.length === 3) {
         courses_main_heading = `${courses_heading[0]}, ${courses_heading[1]} & ${courses_heading[2]} Courses Activation Keys`;
     }
-    $('#courses_activation_key .card-body').html(html);
+    $('#courses_activation_key .card-body').html(courses_html);
     $('#course_main_heading, #table_main_heading').html(courses_main_heading);
     // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
     // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
