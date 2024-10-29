@@ -9098,6 +9098,20 @@ class ajaxPackages(BaseHandler):
                     await connection.execute(q, pack_orig_price, pack_curr_price, l5_nonfree_tests_allowed, pack_id)
             self.write_api_response(1)
 
+        elif action == 'set_test_limit':
+            test_limit_value = int(self.get_body_argument('test_limit')) if self.get_body_argument('test_limit') else None
+            feature_value = self.get_body_argument('feature_status') == '1'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if test_limit_value is not None:
+                        q = "UPDATE eg_%s_exam_package_wl_client SET l5_nonfree_tests_allowed=$1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, test_limit_value)
+
+                    q = "UPDATE eg_whitelabel_clients SET ft_allow_package_l5_test_limit = $1 WHERE ID = $2;"
+                    await connection.execute(q, feature_value, self.eg_hosttable_prefix)
+            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
         elif action == 'bulk_update_package_price':
             # For updating package price
             pack_orig_price = float(self.get_body_argument('pack_original_price'))
