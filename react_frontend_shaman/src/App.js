@@ -36,7 +36,11 @@ function App() {
                                     window.open(msg_wv.wv_data, '_blank');
                                 }
                             } else if (msg_wv.wv_action === "open_ebook_pdf") {
-                                window.open(`${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(msg_wv.wv_data))}`, '_blank');
+                                if (isPWAApp()) {
+                                    window.location.href = `${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(msg_wv.wv_data))}`;
+                                } else {
+                                    window.open(`${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(msg_wv.wv_data))}`, '_blank');
+                                }
                                 // To close the loader
                                 window.eBookViewClose(true);
                             } else if (msg_wv.wv_action === "get_app_logo_and_name") {
