@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { importAllImages } from '../../../../Constant';
 import styles from './LiveClassPurchasedCourseScreen.module.css';
 import LiveClassScheduleData from './LiveClassScheduleData';
+import { Form } from 'react-bootstrap';
 
 const images = importAllImages(require.context('../../assets', false, /\.(gif|jpe?g|svg)$/));
 
@@ -12,8 +13,11 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         this.state = {
             active_live_class_data: [],
             inactive_live_class_data: [],
-            active_tab: null
+            active_tab: null,
+            subject_wise_sorting: false,
+            is_courses_available: false,
         };
+        this.is_component_mounted = false;
     }
 
     toggleLiveClassScreen(is_active_live_class_screen) {
@@ -23,16 +27,52 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         });
     }
 
-    preparePurchasedCourseSubjectsData() {
+    preparePurchasedCourseSubjectsData(group_by_subject = false) {
         let subject_details = Object.entries(JSON.parse(this.props.live_class_purchased_course_details.course_description).subjects);
         let live_class_data = this.props.live_class_purchased_course_details.scheduled_classes_in_course;
+
+        const filterActiveInactiveData = (data, is_active) => {
+            // Filter live class data based on its active/inactive status
+            let filter_data = [];
+            if (group_by_subject) {
+                filter_data = data.map(item => {
+                    return [item[0], item[1], item[2].filter(innerArray => innerArray[9] === is_active)
+                    ];
+                });
+                this.setState({ is_courses_available: (filter_data.filter(data => data[2].length > 0 )).length > 0 });
+            } else {
+                filter_data = data.filter(data => data[9] === is_active);
+                this.setState({ is_courses_available: filter_data.length > 0 });
+            }
+            return filter_data;
+        }
+
         if (subject_details.length > 0) {
             // Mapping subjects data using subject id if subject available
-            // Here we are appending subject data into scheduled classes based on subject id
-            for (let i = 0; i < live_class_data.length; i++) {
-                for (let j = 0; j < subject_details.length; j++) {
-                    if (live_class_data[i][1] === subject_details[j][0]) {
-                        live_class_data[i].push(subject_details[j][1]);
+            if (group_by_subject) {
+                let sub_data_indexes_to_remove = [];
+                // Mapping subjects data using subject id
+                subject_details.forEach((data, index) => {
+                    const subject_data = live_class_data.filter((sub_data) => sub_data[1] === data[0]);
+                    if (subject_data.length > 0) {
+                        // Appending scheduled classes into subject details data
+                        data.push(subject_data);
+                    } else {
+                        // Stores the subject index which don't have any lectures in it
+                        sub_data_indexes_to_remove.push(index);
+                    }
+                });
+                sub_data_indexes_to_remove.reverse().forEach(data => {
+                    // Removes subject without lectures
+                    subject_details.splice(data, 1);
+                });
+            } else {
+                // Here we are appending subject data into scheduled classes based on subject id
+                for (let i = 0; i < live_class_data.length; i++) {
+                    for (let j = 0; j < subject_details.length; j++) {
+                        if (live_class_data[i][1] === subject_details[j][0]) {
+                            live_class_data[i].push(subject_details[j][1]);
+                        }
                     }
                 }
             }
@@ -44,14 +84,18 @@ export default class LiveClassPurchasedCourseScreen extends Component {
             }
         }
         this.setState({
-            active_live_class_data: live_class_data.filter(data => data[9] === true),
-            inactive_live_class_data: live_class_data.filter(data => data[9] === false)
+            active_live_class_data: filterActiveInactiveData(group_by_subject ? subject_details : live_class_data, true),
+            inactive_live_class_data: filterActiveInactiveData(group_by_subject ? subject_details : live_class_data, false)
         }, () => {
-            // If active live class is available then 'Upcoming Classes' will show first
-            if (this.state.active_live_class_data.length !== 0) {
-                this.toggleLiveClassScreen(true);
-            } else {
-                this.toggleLiveClassScreen(false);
+            // The following decision will only be made the first time the component is mounted. Otherwise, if active data is present, it would trigger the upcoming classes repeatedly when the user toggles the subject-wise functionality.
+            if (!this.is_component_mounted) {
+                // If active live class is available then 'Upcoming Classes' will show first
+                if (this.state.active_live_class_data.length !== 0) {
+                    this.toggleLiveClassScreen(true);
+                } else {
+                    this.toggleLiveClassScreen(false);
+                }
+                this.is_component_mounted = true;
             }
         });
     }
@@ -73,6 +117,11 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         return null;
     }
 
+    toggleSubjectAndDateWiseData = () => {
+        this.preparePurchasedCourseSubjectsData(!this.state.subject_wise_sorting);
+        this.setState({subject_wise_sorting: !this.state.subject_wise_sorting});
+    }
+
     componentDidUpdate(_, __, props_changed) {
         /* 
         Will take the value returned by 'getSnapshotBeforeUpdate' and call the function accordingly.
@@ -83,6 +132,17 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         */
         if (props_changed) {
             this.preparePurchasedCourseSubjectsData();
+        }
+    }
+
+    checkLiveClassScheduleAvailability() {
+        // To check if there is any class present in the course
+        if (this.state.subject_wise_sorting) {
+            const active_classes = this.state.active_live_class_data.filter(data => data[2].length > 0);
+            const inactive_classes = this.state.inactive_live_class_data.filter(data => data[2].length > 0);
+            return (active_classes.length > 0 && this.state.active_tab === 0) || (inactive_classes.length > 0 && this.state.active_tab === 1);
+        } else {
+            return (this.state.active_live_class_data.length > 0 && this.state.active_tab === 0) || (this.state.inactive_live_class_data.length > 0 && this.state.active_tab === 1)
         }
     }
 
@@ -98,12 +158,23 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                     <div className={`col text-center ${this.state.active_tab === 1 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false)}>Past Classes</div>
                 </div>
                 <div>
+                    {this.checkLiveClassScheduleAvailability()
+                        ? Object.entries(JSON.parse(this.props.live_class_purchased_course_details.course_description).subjects).length > 0 
+                            ? <div className="toggle_data_conatainer">
+                                <div className='d-flex justify-content-between' style={{ margin: '10px 0', borderRadius: '8px', padding: '6px 6px', backgroundColor: 'rgba(128, 128, 128, 0.07)' }}>
+                                    <div className='d-flex align-items-center' style={{ fontSize: '16px', fontWeight: '600' }}>Group by Subject</div>
+                                    <Form><Form.Switch checked={this.state.subject_wise_sorting} onChange={this.toggleSubjectAndDateWiseData} /></Form>
+                                </div>
+                              </div>
+                            : null
+                        : null
+                    }
                     <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
                         <div className='row'>
                             {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data, index) => {
                                 return (
-                                    <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                        <LiveClassScheduleData live_class_data={data} getZoomSDKCredentials={this.props.getZoomSDKCredentials} />
+                                    <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                       <LiveClassScheduleData is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} getZoomSDKCredentials={this.props.getZoomSDKCredentials} /> 
                                     </div>
                                 )
                             })}
@@ -113,15 +184,15 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                         <div className='row'>
                             {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data, index) => {
                                 return (
-                                    <div className={`col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                        <LiveClassScheduleData live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_data={this.props.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.props.updateDownloadedData} />
+                                    <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
+                                        <LiveClassScheduleData is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_data={this.props.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.props.updateDownloadedData} />
                                     </div>
                                 )
                             })}
                         </div>
                     </div>
                 </div>
-                {(this.state.active_live_class_data.length === 0 && this.state.active_tab === 0) || (this.state.inactive_live_class_data.length === 0 && this.state.active_tab === 1)
+                {!this.checkLiveClassScheduleAvailability()
                     ? <div className={`d-flex justify-content-center align-items-center h-100 ${styles.live_class_not_available}`}>
                         <div>
                             <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
