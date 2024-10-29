@@ -71,6 +71,10 @@
 						parent.postMessage(msg_parent, "*");
                     }
 				});
+				// Will remmove this after app gets live
+				if (["competetoday.in"].includes(window.location.host) && $scope.cookie_for_iPhone === '1') {
+					$('#signup_phone_number').hide();
+				}
 			}
 			setTimeout(() => {
 				let client_features_value = localStorage.getItem('client_features_status');
