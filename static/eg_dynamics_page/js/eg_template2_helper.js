@@ -54,8 +54,9 @@ EG_GR_HELPER = {
                         final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding: 10px' : 'padding: 15px'};">${temp_html}</div></div>`
                     }
                     let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
+                    let ul_node_child_length = $(node_tab_clicked).parents(".explore_all_product_tab_body") .find("div.row:nth-child(3) div:nth-child(1)")[0].firstChild.nextElementSibling.children.length;
                     // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                    const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : (current_active_l1_courses_array.length > 2 ? '715px' : 'auto');
+                    const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : ((ul_node_child_length <= 1 ? current_active_l1_courses_array.length > 3 :  current_active_l1_courses_array.length > 2) ? '715px' : 'auto');
                     // Apply the calculated height and maxHeight to the card parent node
                     node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
                     let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
@@ -113,8 +114,9 @@ EG_GR_HELPER = {
                     final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style=" box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
+                let ul_node_child_length = $(node_tab_clicked).parents(".explore_all_product_tab_body") .find("div.row:nth-child(3) div:nth-child(1)")[0].firstChild.nextElementSibling.children.length;
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : (current_active_l1_courses_array.length > 2 ? '715px' : 'auto');
+                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : ((ul_node_child_length <= 1 ? current_active_l1_courses_array.length > 3 : current_active_l1_courses_array.length > 2) ? '715px' : 'auto');
                 // Apply the calculated height and maxHeight to the card parent node
                 node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
                 let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
@@ -169,8 +171,9 @@ EG_GR_HELPER = {
                     final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
+                let ul_node_child_length = $(node_tab_clicked) .parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1)")[0].firstChild.nextElementSibling.children.length;
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : (current_active_l1_courses_array.length > 2 ? '715px' : 'auto');
+                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : ((ul_node_child_length <= 1 ? current_active_l1_courses_array.length > 3 : current_active_l1_courses_array.length > 2) ? '715px' : 'auto');
                 // Apply the calculated height and maxHeight to the card parent node
                 node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
                 let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
