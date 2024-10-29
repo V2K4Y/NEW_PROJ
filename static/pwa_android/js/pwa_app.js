@@ -223,7 +223,7 @@ async function showPopupToOpenPWAIfInstalled() {
         return installed_related_apps.some(app => app.platform === 'webapp');
     }
 
-    if (await isPWAInstalled() && getCookiePWA('pwa_hide_install_banner') == null) {
+    if (await isPWAInstalled() && getCookiePWA('pwa_hide_install_banner') == null && !isOpenedInPWA()) {
             const pwa_install_btn = document.getElementById("install_app_btn");
             const url = `${window.location.origin}/static/react_frontend_shaman/index.html`;
 
