@@ -74,10 +74,10 @@
 									<span class="ts_lgConnect" ng-hide="remove_login_portion_for_client" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
 								<div class="ts_lg_eduSign sso_block">
-									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset; text-align: center;" {% end %}>
-										<span>
+									<div onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset; text-align: center;" {% end %}>
+										<span class="eduSignBtn">
 											<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-											<span class="ts_lg_eduText" ><span ng-bind="vernacularStaticTextContent['login_with'][0]"></span> {{ r_data['name_brand'] }}<span ng-bind="vernacularStaticTextContent['login_with'][1]" style="margin-left: 0.5rem"></span></span>
+											<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}><span ng-bind="vernacularStaticTextContent['login_with'][0]"></span>{{ r_data['name_brand'] }}<span ng-bind="vernacularStaticTextContent['login_with'][1]" style="margin-left: 0.5rem"></span></span>
 										</span>
 									</div>
 								</div>
