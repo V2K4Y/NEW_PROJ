@@ -2178,7 +2178,7 @@ async def toggleFeature(self, action, wc_id):
     if action == 'update_old_feature':
         feature_name = self.get_body_argument("feature")
         # Verify "feature_name" before updating database
-        allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit', 'ft_disable_portal'}
+        allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_disable_portal'}
         if feature_name not in allowed_feature_keys:
             return self.write_api_response("", False, "Invalid keys provided")
 

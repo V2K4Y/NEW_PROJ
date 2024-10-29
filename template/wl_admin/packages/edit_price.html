@@ -32,15 +32,33 @@
 {% end %}
 
 {% block main %}
-<div class="card" id="search_card" style="display: none;">
-    <div class="row justify-content-center p-2 m-0">
+<div class="card pb-2" id="search_card" style="display: none;">
+    <div class="row justify-content-center m-0">
         <div class="col-md-3"></div>
-        <div class="col-sm-12 col-md-5 mt-3">
-            <div class="card callout callout-info mt-0" id="s-card">
-                <small class="text-muted">Search By Package Name</small>
+        <div class="col-sm-12 col-md-5 mt-3 text-center">
+            <div class="card callout callout-info mt-0 px-1" id="s-card">
+                <small class="text-muted" style="text-align: start;">Search By Package Name</small>
                 <div class="input-group" id = "search">
                     <input class="form-control" type="text" id ="search_pack_name" onkeypress="packageSearchOnEnter(this, event)">
                     <span class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px; cursor: auto;" onclick="packageSearch()"><i class="fa fa-search"></i></span>
+                </div>
+            </div>
+            <div class="col-lg-12 p-0">
+                <div class="row mb-2 d-flex justify-content-around align-items-center">
+                    <div class="col-lg-5 col-sm-12 d-flex justify-content-center align-items-center">
+                        <label class="col-form-label font-weight-bold">Enable test limit:</label>
+                        <label class="switch-sm switch-label switch-pill switch-primary mt-2 ml-2">
+                            <input class="switch-input" type="checkbox" name="enable_disable_limit_field" value="0" onchange="showHideLimitField(this)">
+                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                        </label>
+                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="Toggle to enable or disable the option to set custom test limit for packages. On enable toggle, the package will expire once the test limit is breached." style="vertical-align: baseline;">
+                            <i class="fa fa-info-circle fa-lg"></i>
+                        </button>
+                    </div>
+                    <div class="col-lg-4 col-sm-12" id="set_limit_form" style="display: none;">
+                        <input class="form-control" id="test_limit" min="1" type="number" placeholder="Enter new test limit.">
+                    </div>
+                    <button class="btn btn-sm btn-primary ml-0 my-2" id="set_test_limit" type="button" name="apply_btn" style="margin-left:5px; cursor: pointer; display: none;" onclick="submitTestLimit(this)">Submit</button>
                 </div>
             </div>
         </div>

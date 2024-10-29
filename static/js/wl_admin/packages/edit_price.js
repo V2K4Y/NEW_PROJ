@@ -49,6 +49,10 @@ function getPackagesData(page_id = 1, text=null) {
         if (json_data['paged_results'].length) {
             $('.data_area').html("");                               // Remove previous data that already exist
             FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
+            // Enabing and Disabling toggle mode according boolean value stored in database.
+            $('input[name="enable_disable_limit_field"]').prop('checked', FT_ALLOW_PACKAGE_L5_TEST_LIMIT);
+            // hiding test limit field and submit button.
+            $('#set_test_limit, #set_limit_form').hide();
             $.each(json_data['paged_results'], function (_, node) {
                 // Create bundle id, if non-existent
                 if ($(`#${node[1]}`).length == 0) {
@@ -209,7 +213,7 @@ function updatePrice(obj) {
             tr_handle.find("td:eq(4)").html(new_l5_nonfree_tests_allowed);
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
             // Reset what the user typed with original from "tr"
             resetFormData(tr_handle);
         }
@@ -324,6 +328,53 @@ function bulkPriceUpdate() {
     });
 }
 
+function showHideLimitField(is_switched) {
+    // Display submit button and limit input field, when toggle status is changed.
+    if (FT_ALLOW_PACKAGE_L5_TEST_LIMIT) {
+        $('#set_test_limit').toggle(!is_switched.checked);
+    } else {
+        $('#set_test_limit, #set_limit_form').toggle(is_switched.checked);
+    }
+}
+
+function limitValidation() {
+    let entered_limit = $("#test_limit").val();
+    if (!(entered_limit) || parseInt(entered_limit) <= 0 || entered_limit.includes('.')) {
+        $('#set_test_limit').prop('disabled', false);
+        generateAlert(false, "Please enter a valid number for the test limit.");
+        return false;
+    }
+    return entered_limit;
+}
+
+function submitTestLimit(obj) {
+    $(obj).prop('disabled', true)
+    let formData = new FormData();
+    let switch_button = document.getElementsByName('enable_disable_limit_field')[0];
+    let test_limit_value = switch_button.checked && limitValidation();
+    if (!test_limit_value && switch_button.checked) return; 
+    formData.append('test_limit', test_limit_value || '');
+    formData.append('feature_status', switch_button.checked ? 1 : 0);  
+    let url = "/api/v1/wl_admin/ajax_packages?action=set_test_limit";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            // Generate Alert
+            generateAlert(true, "Succesfully Updated");
+            getPackagesData();
+            $(obj).prop('disabled', false);
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something went wrong");
+            $(obj).prop('disabled', false);
+        }
+    });
+}
 //################################ UTILITY FUNCTIONS ###############################################
 
 function getPaginationArrayWithDots(current, last) {
