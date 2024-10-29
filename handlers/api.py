@@ -882,6 +882,8 @@ class EC_L3(BaseHandler):
                 # Increase the test count & students count
                 # The count should be realistic
                 calculated_total_users = int(((5000 + (7 * total_test_submitted_count)) // 2.92) + ((datetime.now().timestamp() * 2) / 1000000))
+                # The count of calculated users should never exceed the total user count in the portal
+                calculated_total_users = min(calculated_total_users, data['total_users_count'])
                 calculated_tests_taken = int(calculated_total_users * (7 + (L2_id/2000)))
 
             # Preparing Data for standard L3 format
