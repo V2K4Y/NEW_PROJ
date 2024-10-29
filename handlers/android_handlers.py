@@ -447,12 +447,11 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             if response_ds['ft_allow_e_library'] and app_active_l2_id:
                 # In this case we are getting the count of the course when 'ft_allow_e_library' is true.
                 q = '''
-                    SELECT COUNT(CASE WHEN ECDE.active THEN 1 END)
+                    SELECT COUNT(DISTINCT EBC.ID)
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS EBCM ON EBCM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS ECDE ON ECDE.ID = EBCM.ebook_id
-                    WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
-                    GROUP BY EBC.ID;
+                    WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND ECDE.active;
                     '''
                 response_ds['ft_allow_e_library'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
 
