@@ -115,6 +115,14 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
                 "type": "image/png"
             }
         ]
+    if client_id == 5037:
+        icons = [
+            {
+                "src": "/static/media/wl_client_images/innovative_education_custom_logo.png",
+                "sizes": "any",
+                "type": "image/png"
+            }
+        ]
 
     REFERENCE_MANIFEST_FILE_DATA['icons'] = icons
 
