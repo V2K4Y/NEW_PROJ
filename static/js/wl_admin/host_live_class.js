@@ -237,7 +237,12 @@ async function init() {
             } else if (role === "0") {
                 // For normal participant window can be closed directly
                 removeEventListenerOnBeforeUnload();
-                window.close();
+                if (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches) {
+                    // In PWA case, perform back navigation twice,because the first back action exits the iframe, and the second back action navigates to the L2 page.
+                    window.history.go(-2);
+                } else {
+                    window.close();
+                }
             } else {
                 alert("Invalid role provided");
             }
