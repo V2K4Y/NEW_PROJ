@@ -7,12 +7,13 @@
 }
 
 .live_class_scheduled_date, .live_class_started {
+    height: 16px;
     background-color: rgb(184, 30, 30);
     color: white;
-    font-weight: 800;
-    font-size: 0.8rem;
+    font-weight: 700;
+    font-size: 0.7rem;
     border-radius: 3px;
-    padding: 1px 5px;
+    padding: 0px 5px;
 }
 
 .subject_name {
@@ -45,4 +46,67 @@
     background: white;
     display: inline-block;
     vertical-align: middle;
+}
+
+.accordion_container {
+    display: flex;
+    flex-direction: column;
+    word-wrap: break-word;
+    background-color: #fff;
+    margin: 12px 3px;
+    border-radius: 8px !important;
+}
+
+.accordion_button_container {
+    margin-bottom: 0;
+    background-color: rgba(0,0,0,.03);
+}
+
+.accordion_button_container button:not(.collapsed) {
+    color: black !important;
+    background: white !important;
+    box-shadow: none !important;
+}
+
+.accordion_button_container button {
+    padding: 0.6rem 1.25rem !important;
+}
+
+.lecture_no {
+    padding-right: 0 !important;
+    padding-left: 5px !important;
+    display: inline-block;
+    text-align: center;
+}
+
+.lecture_details {
+    padding-right: 0 !important;
+    padding-left: 2px !important;
+}
+
+.lecture_title {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 0.5rem;
+}
+
+.live_class_lecture_icons_text {
+    font-size: 0.85rem;
+    vertical-align: middle;
+    color: #515A79;
+}
+
+.live_class_list_join_btn {
+    padding: 0px 5px 2px;;
+    border-radius: 3.853px;
+    border: 0.963px solid #07C269;
+    background: #07C269;
+    box-shadow: 0px 1.9264050722122192px 3.8528101444244385px 0px rgba(0, 0, 0, 0.15);
+    color: #FFF;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
 }

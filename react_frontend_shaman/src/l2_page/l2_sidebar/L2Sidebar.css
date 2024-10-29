@@ -137,9 +137,14 @@
     width: 54px !important;
 }
 
-.settings_modal .form-check-input:checked {
+.settings_modal .form-check-input:checked, .toggle_data_conatainer  .form-check-input:checked {
+    /* This style is geting used by LiveClassScheduleDataCompoennt becuase we can not overrite css in style.module.css file */
     background-color: #3dbf55;
     border-color: #3dbf55;
+    box-shadow: none;
+}
+.toggle_data_conatainer .form-check-input {
+    box-shadow: none !important;
 }
 
 .classroom_assistance_schedule_test_count {
