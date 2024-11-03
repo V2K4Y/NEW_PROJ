@@ -454,6 +454,35 @@ def extract_images_from_text_( text ):
 	while "  " in text:
 		text = text.replace( "  ", " " )
 	soup = bs4.BeautifulSoup( text, "html.parser" )
+	# Find and remove all "wrong-correct-wrap" spans as these are creating issue while importing from adda247
+	wrong_correct_wrap = soup.find_all("span", class_="wrong-correct-wrap")
+	if wrong_correct_wrap:
+		for span in wrong_correct_wrap:
+			span.decompose()
+	all_spans = soup.find_all("span")
+	for span in all_spans:
+        # Remove the prefix "Question: " from the question text
+		if span.get_text().startswith("Question: "):
+			span.string = span.get_text().replace("Question: ", "")
+        # Remove the prefix "A ", "B ", "C ", "D ", "E ", "F ", "G " from the options
+		if span.get_text().startswith(("A ", "B ", "C ", "D ", "E ", "F ", "G ")):
+			span.string = span.get_text()[2:]
+        # Remove the prefix "1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "7. ", "8. ", "9. " from the options
+		if span.get_text().startswith(("1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "7. ", "8. ", "9. ")):
+			span.string = span.get_text()[3:]
+	# If the soup has more than 4 ul tags then remove the last 2 ul tags
+	all_ul_tags = soup.find_all("ul")
+	if len(all_ul_tags) == 4:
+		for ul_tag in all_ul_tags[2:]:
+			ul_tag.decompose()
+	# Remove ul tags from outside while keeping the inner html
+	all_ul_tags = soup.find_all("ul")
+	for ul_tag in all_ul_tags:
+		ul_tag.unwrap()
+	# Remove div with class "ref-heading"
+	ref_heading = soup.find_all("div", class_="ref-heading")
+	for div in ref_heading:
+		div.decompose()
 	all_image_tag = soup.find_all( 'img' )
 	files = []
 	for tag in all_image_tag:
