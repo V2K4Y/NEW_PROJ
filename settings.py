@@ -17,7 +17,7 @@ import aiohttp
 import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
-from tornado.web import escape, HTTPError
+from tornado.web import escape, HTTPError, StaticFileHandler
 from tornado.ioloop import IOLoop
 
 from handlers.services.notifications.main import Mail_Notification
@@ -178,6 +178,26 @@ L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE = {
     423, 424, 436, 439, 447, 448, 453, 454, 456, 457, 467, 468, 473, 474, 476, 477, 479, 480, 485, 486, 876, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1549, 1550, 1551, 1552, 1554, 1555, 1556, 1557, 1558, 1559, 1560, 1561, 1562, 1563, 1564, 1565, 1566, 1568, 1569, 1570, 1571, 1572, 1573, 1574, 1576, 1577, 1578, 1579, 1580, 1581, 1583, 1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 1592, 1593, 1594, 1595, 1596, 1597, 1598, 1599, 1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610, 1611, 1612, 1613, 1614, 1615, 1616, 1617, 1618, 1619, 1620, 1833, 1889, 1890, 1911, 1912, 1913, 1914, 1915
 }
 
+
+class EgStaticFileHandler(StaticFileHandler):
+    def validate_absolute_path(self, root, absolute_path):
+        '''
+        For React powered mobile web code, it internally navigates from  ".../index.html" to ".../index.html/l2_page".
+        Due to this sometimes the browser remembers the URL ".../index.html/l2_page" and when the app is opened again, the URL request falls on server which eventually gives 404.
+
+        Therefore we need to handle this URL in a special way by sending it back to original URL ".../index.html"
+        Documentation: https://www.tornadoweb.org/en/stable/web.html#tornado.web.StaticFileHandler.validate_absolute_path
+        '''
+        # Check if the request path matches the specific URL requiring a redirect
+        if self.request.path == "/static/react_frontend_shaman/index.html/l2_page":
+            # Redirect to the new URL
+            self.redirect("/static/react_frontend_shaman/index.html", permanent=True)
+            return None  # Stop further processing for this request
+
+        # For all other paths, proceed with the default validation
+        return super().validate_absolute_path(root, absolute_path)
+
+
 async def get_config():
     # Load the GRAM HATT decrypt key
     with open('grm_haat_secret_key', 'rb') as f:
@@ -186,6 +206,7 @@ async def get_config():
     config_dict = {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
+        'static_handler_class': EgStaticFileHandler,
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'l2_ids_that_must_show_only_l2_package': L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE,
