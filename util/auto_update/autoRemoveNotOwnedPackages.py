@@ -136,7 +136,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [12454, 13073],
         [13075, 13098],
         [13099, 13107],              #Included L2 packages for New Level 0.
-        [13114, 13177]
+        [13114, 13177],
+        [13197, 13199]
     ]
 
     multiple_l2_based_packages  = [
