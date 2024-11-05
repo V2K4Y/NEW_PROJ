@@ -236,3 +236,13 @@ async function showPopupToOpenPWAIfInstalled() {
             document.querySelector('header').style.marginBottom = "150px";
     }
 };
+
+
+/*
+  Whenver we open the base_url or ../login direcly, it opens in instant app showing mweb homepage
+  so redirect users to the Instant App's `index.html` if the app is opened in PWA mode
+*/
+(function redirectToInstantAppHomepage() {
+    if (isOpenedInPWA() && `${window.location.origin}/` === window.location.href)
+        window.location = `${window.location.origin}/static/react_frontend_shaman/index.html`
+})();
