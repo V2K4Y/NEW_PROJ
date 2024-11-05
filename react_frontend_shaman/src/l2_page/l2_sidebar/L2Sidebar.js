@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -495,6 +495,10 @@ export default class L2Sidebar extends Component {
                         // Open the test.
                         let test_url_iphone = `${BASE_URL}/testapp/${e.data.if_data}`;
                         this.props.testAppToggleModal(test_url_iphone);
+                    } else if (e.data.if_action === 'join_live_class') {
+                        joinZoomMeeting(null, null, e.data.if_data, this.props.user_data.name, (error_msg) => {
+                            this.errorStateHandler(error_msg);
+                        })
                     }
                 });
             }
@@ -695,7 +699,7 @@ export default class L2Sidebar extends Component {
                                     <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
                                     <div className="sidebar_text"> My Packages </div>
                                 </div>
-                                {isIosMwebOpened() && this.props.is_live_class_enabled
+                                {this.props.is_live_class_enabled
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class")}>
                                         <div className="sidebar_icons"><TbDeviceDesktopAnalytics /></div>
                                         <div className="sidebar_text">Live Class</div>

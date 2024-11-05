@@ -1434,11 +1434,12 @@
                         }
                     }
                 }
+                // Not inlcuding the date picker as of now as it is creating issues in iOS app and not working properly, will include it once fixed
                 let html_str = `
                 <main class="card">
                     <section class="card__header">
                     <h3>Live Class Schedule</h3>
-                    <h3>${current_date.toLocaleString('en-us', {month:'long'})} ${current_date.getDate()}, ${current_date.getFullYear()}<input id="current_date_live_class" type="date" required="required" onchange="showLiveClassCalendarChange();"></h3>
+                    <h3>${current_date.toLocaleString('en-us', {month:'long'})} ${current_date.getDate()}, ${current_date.getFullYear()}${$scope.cookie_for_iPhone !== '1' ? `<input id="current_date_live_class" type="date" required="required" onchange="showLiveClassCalendarChange();">` : ""}</h3>
                     </section>
                     <section class="card__body">
                     <ul class="card__body--days">
