@@ -89,15 +89,16 @@
         if (q_args.get('digest')) {
             digest = JSON.parse(atob(q_args.get('digest')));
         }
-        
-        if (!isMobile() && digest['act_code'] === 2) {
+
+        const is_opened_in_pwa = (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches);
+        if ((!isMobile() || is_opened_in_pwa) && digest['act_code'] === 2) {
             // When User not logged in then redirect to the login page
             if (!getCookie('eg_user')) redirectToLoginPage();
             document.getElementById("app_url_desc").style.display = "none";
             document.getElementById("joining_class_msg").style.display = "block";
             joinLiveClass(digest['act_data']);
             return;
-        } else if (!isMobile() && [1, 22, 11, 21, 12].includes(digest['act_code'])) {
+        } else if ((!isMobile() || is_opened_in_pwa) && [1, 22, 11, 21, 12].includes(digest['act_code'])) {
             // Hide app link and show course redirecting message
             document.getElementById("app_url_desc").style.display = "none";
             document.getElementById("opening_course_msg").style.display = "block";
