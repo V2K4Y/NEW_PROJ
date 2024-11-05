@@ -344,6 +344,11 @@
             if (next != "") {
                 url = "/signup" + "?next=" + encodeURIComponent(next)
             }
+            if ($scope.cookie_for_iPhone === '1') {
+                // Send the app live status in signup page url in case of iOS
+                const is_app_live = getUrlArgument('is_app_live');
+                url += next != "" ? `&is_app_live=${is_app_live}` : `?is_app_live=${is_app_live}`;
+            }
             return url;
         }
 

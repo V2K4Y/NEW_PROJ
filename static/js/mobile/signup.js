@@ -226,6 +226,12 @@
 				});
 				if ('phone' in $scope.default_fields) {
 					$scope.setCountryCode();
+					if ($scope.cookie_for_iPhone === '1') {
+						// If opened in iPhone and app is not live(i.e not installed from app store) then we will make the phone number field optional as it causes the app rejection
+						if (getUrlArgument('is_app_live') === "false") {
+							$scope.default_fields.phone[3] = false;
+						}
+					}
 				}
 				$scope.signup_form_fields = temp;
 				removeBaseLoader();

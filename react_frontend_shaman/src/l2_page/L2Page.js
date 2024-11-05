@@ -1123,7 +1123,7 @@ export default class L2Page extends Component {
                     {this.state.show_loader_login ? <Loader /> : null}
                     {!this.state.hide_login_page_header ? <Modal.Header><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.loginModalBackButtonClicked()}></MdArrowBackIosNew></Modal.Header> : ""}
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
-                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?is_app_live=${LIVE_APP.status}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                     </Modal.Body>
                 </Modal>
                 {this.state.show_api_call_error_msg !== null
