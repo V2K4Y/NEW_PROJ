@@ -6914,13 +6914,12 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 and meta_key = $2;"
                 data['allowed_languages'] = await connection.fetchval(q, self.eg_hosttable_prefix, 'allowed_languages')
                 if data['allowed_languages'] is None:
-                    async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT meta_value
-                            FROM eg_general_configurations_data
-                            WHERE meta_key = $1;
-                            '''
-                        data['allowed_languages'] = await connection.fetchval(q, 'default_languages_for_footer')
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = $1;
+                        '''
+                    data['allowed_languages'] = await connection.fetchval(q, 'default_languages_for_footer')
                         
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 and meta_key = $2;"
                 time_delay = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay')
