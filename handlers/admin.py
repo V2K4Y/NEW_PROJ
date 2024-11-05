@@ -5050,12 +5050,12 @@ class TechTeam(BaseHandler):
         elif action == 'get_error_logs':
             return self.render("admin/get_error_logs.html")
         elif action == 'pull_pr_on_stg_server':
-            # if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
-            #     return self.write_api_response("", False, "This feature only works on STG server")
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+                return self.write_api_response("", False, "This feature only works on STG server")
             return self.render("admin/tech_team/pull_pr_on_stg_server.html")
         elif action == 'get_git_logs':
-            # if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
-            #     return self.write_api_response("", False, "This feature only works on STG server")
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+                return self.write_api_response("", False, "This feature only works on STG server")
             return self.render("admin/tech_team/get_git_logs.html")
         else:
             return self.write_api_response("", False, "Invalid action")
@@ -5204,8 +5204,8 @@ class TechTeam(BaseHandler):
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
             
         elif action == 'deploy_react_build_on_stg_server':
-            # if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
-            #     return self.write_api_response("", False, "This feature only works on STG server")
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+                return self.write_api_response("", False, "This feature only works on STG server")
             
             if 'react_build_file' not in self.request.files:
                 return self.write_api_response("", False, "No file uploaded")
