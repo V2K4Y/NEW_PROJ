@@ -813,7 +813,9 @@ export default class L2Page extends Component {
                         this.setState({ video_courses_data: data });
                     });
                 } else {
-                    this.updateVideoCourseDataInState();
+                    if (this.state.app_features_data.video_course_id !== null) {
+                        this.updateVideoCourseDataInState();
+                    }
                 }
                 if (this.state.app_features_data.ft_allow_e_library) {
                     // API call for e-library data
