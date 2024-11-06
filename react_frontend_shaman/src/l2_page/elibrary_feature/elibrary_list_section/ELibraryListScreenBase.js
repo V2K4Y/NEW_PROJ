@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -264,6 +264,10 @@ export class ELibraryCard extends Component {
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         }, false, is_video_pdf);
+
+        if (getParamValueOrPathNameFromMwebURL('ebook_id')) {
+            removeAllQueryParameterFromURL();
+        }
     }
 
     updateProgressBarState = (show_progress_bar) => {
@@ -285,6 +289,19 @@ export class ELibraryCard extends Component {
                 this.setState({ download_percent: percent });
             }, this.props.updateLoaderState, this.props.updateLoaderText)
         }, true);
+    }
+
+    componentDidMount() {
+        // To check whether we need to open the pdf. This case implies that user navigates here from URL.
+        const ebook_id = getParamValueOrPathNameFromMwebURL('ebook_id');
+        if (ebook_id !== null && ebook_id === this.props.data[0]) {
+            if (this.props.data[2] || this.props.course_api_response[7]) {
+                this.eBookClickHandler(this.props.data[0], false);
+            } else {
+                this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}`);
+                removeAllQueryParameterFromURL();
+            }
+        }
     }
 
     render() {

@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { custom_modal_styles, importAllImages } from '../../Constant';
+import { custom_modal_styles, getParamValueOrPathNameFromMwebURL, importAllImages } from '../../Constant';
 import { Card, Modal } from 'react-bootstrap';
 import styles from './ParentFolderScreen.module.css';
 import video_arrow from '../../assests/video_arrow.svg';
@@ -23,6 +23,21 @@ export default class ParentFolderScreen extends Component {
 
     toggleModalScreen(folder_ds) {
         this.setState({ select_folder_ds: folder_ds });
+    }
+
+    componentDidMount() {
+        // This code is written to check whether we need to open the list screen and play video/open pdf. This case implies that user navigates here from URL
+        const course_id = getParamValueOrPathNameFromMwebURL(this.props.is_video_course ? 'vdco_id' : 'ebco_id');
+        const data_id = getParamValueOrPathNameFromMwebURL(this.props.is_video_course ? 'video_id' : 'ebook_id');
+        if (course_id && data_id) {
+            if (`${this.props.course_api_response[this.course_details_key][0]}` === course_id) {
+                // Filtering the list data based on received id
+                const course_list_data = this.props.course_api_response[this.course_details_key][6].filter(data => `${data[0]}` === data_id);
+                // Filtering folder data based on folder id present in course_list_data
+                const folder_data = Object.entries(this.props.course_api_response.folder_details).filter(data => data[0] === `${this.props.is_video_course ? course_list_data[0][6] : course_list_data[0][3]}`);
+                this.toggleModalScreen(folder_data[0]);
+            }
+        }
     }
 
     render() {
