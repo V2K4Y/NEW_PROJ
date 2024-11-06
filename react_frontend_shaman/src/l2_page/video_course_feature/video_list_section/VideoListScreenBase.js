@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, getL2IdAndNameFromCOICookie } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -75,7 +75,8 @@ export default class VideosListScreenBase extends Component {
         getDownloadedData('video_ds', this.props.video_course_api_response.video_course_details[0], (downloaded_videos_data) => {
             this.setState({ 
                 downloaded_videos_data: downloaded_videos_data,
-                api_call_data_loading: false
+                // Loader state will set to true if 'video_id' is present in URL as it implies the case of playing video from URL
+                api_call_data_loading: getParamValueOrPathNameFromMwebURL('video_id') ? true : false
             });
         })
     }
@@ -397,6 +398,11 @@ class VideoListCard extends Component {
             // If video is not free then open the cart page
             this.props.openCartPage(BASE_URL + `/cart/exam_package/0?vdco_id=${this.props.video_course_api_response.video_course_details[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}`);
         }
+
+        // If parameter 'video_id' is present then it means user navigates here from URL and after playing video, we need to update the loader counter and update URL
+        if (getParamValueOrPathNameFromMwebURL('video_id')) {
+            removeAllQueryParameterFromURL();
+        }
     }
 
     updateProgressBarState = (show_progress_bar) => {
@@ -450,6 +456,14 @@ class VideoListCard extends Component {
         } else {
             this.props.errorStateHandler(resp.msg);
             this.updateProgressBarState(false);
+        }
+    }
+
+    componentDidMount() {
+        // To check whether we need to play the video or not. This case implies that user navigates here from URL.
+        const video_id = getParamValueOrPathNameFromMwebURL('video_id');
+        if (video_id !== null && `${this.props.data[0]}` === video_id) {
+            this.handleVideoClick(this.props.data[0], this.props.data[4], this.props.data[2])
         }
     }
 

@@ -159,7 +159,8 @@ export default class L2Page extends Component {
                     // This function is called by the 'getAppFeatureStatus' function along with other functions
                     // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
                     // As only one query parameter will be present at a time among different courses (video, e-library, live class), we ensure that the specific parameter exists before removing it.
-                    if (getParamValueOrPathNameFromMwebURL('vdco_id')) {
+                    // Remove query parameter if url only contains course id,  as video id is needed on the list screen to play video
+                    if (getParamValueOrPathNameFromMwebURL('vdco_id') && getParamValueOrPathNameFromMwebURL('video_id') === null) {
                         // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                         removeAllQueryParameterFromURL();
                     }
@@ -210,7 +211,8 @@ export default class L2Page extends Component {
                     // This function is called by the 'getAppFeatureStatus' function along with other functions
                     // If we don't check for the parameter name in the URL, it could unintentionally remove any existing parameter. 
                     // As only one query parameter will be present at a time among different courses (video, e-library, live class), we ensure that the specific parameter exists before removing it.
-                    if (getParamValueOrPathNameFromMwebURL('ebco_id')) {
+                    // Remove query parameter if url only contains course id,  as ebook id is needed on the list screen to open pdf
+                    if (getParamValueOrPathNameFromMwebURL('ebco_id') && getParamValueOrPathNameFromMwebURL('ebook_id') === null) {
                         // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                         removeAllQueryParameterFromURL();
                     }
@@ -514,9 +516,9 @@ export default class L2Page extends Component {
                             return;
                         }
 
-                        const updateURLAndSetCookie = (l2_url, course_id, course_name) => {
+                        const updateURLAndSetCookie = (l2_url, course_id, course_name, data_id = null, data_name = null) => {
                             // Update the URL based on data and set the coi cookie
-                            const redirect_url = new URL(BASE_URL + l2_url + `?${course_name}=${course_id}`);
+                            const redirect_url = new URL(BASE_URL + l2_url + `?${course_name}=${course_id}` + (data_id !== null ? `&${data_name}=${data_id}` : ''));
                             window.history.replaceState({}, '', redirect_url);
                             setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_url.match(/\/tests\/(\d+)\/[\S]+/)[1], ''])));
                         }
@@ -577,12 +579,18 @@ export default class L2Page extends Component {
                             } else if (decode_data.act_code === 1) {
                                 // Open Live Class Course
                                 updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data, 'lcco_id');
-                            } else if (decode_data.act_code === 11 || decode_data.act_code === 12) {
+                            } else if (decode_data.act_code === 11) {
                                 // Open E-Book Course
                                 updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data, 'ebco_id');
-                            } else if (decode_data.act_code === 22 || decode_data.act_code === 21) {
+                            } else if (decode_data.act_code === 22) {
                                 // Open Video Course
                                 updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data, 'vdco_id');
+                            } else if (decode_data.act_code === 21) {
+                                // Play video from video course
+                                updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data[0], 'vdco_id', decode_data.act_data[1], 'video_id');
+                            } else if (decode_data.act_code === 12) {
+                                // Open e-book
+                                updateURLAndSetCookie(decode_data.exam_url, decode_data.act_data[0], 'ebco_id', decode_data.act_data[1], 'ebook_id');
                             }
                         } else if (mweb_url.match(/\/testapp\/\d+/) || mweb_url.match(/\/quizapp\/\d+/) || mweb_url.match(/\/my_report\/\d+\/\d+/)) {
                             // Matches the URL path like - "/testapp/20732" or "/quizapp/846" or "/my_report/0/109889"
