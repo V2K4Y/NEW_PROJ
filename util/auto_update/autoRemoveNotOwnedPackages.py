@@ -71,7 +71,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 all_180_days_packages.append([_['id'], _['id']])
             elif _['validity'] == 365:
                 all_365_days_packages.append([_['id'], _['id']])
-       
+        
+        q = '''
+            SELECT ID FROM eg_exam_packages
+            WHERE validity = $1 AND level_applicable = $2 AND visibility = $3 AND pack_type = $4;
+            '''
+        all_l2_packages_with_30_days_validity = [[row['id'], row['id']] for row in await connection.fetch(q, 30, 2, 9, 'PT_4')]
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
@@ -269,7 +274,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         '7' : packages_with_180_and_90_days_vlidity,
         '8' : all_180_days_packages,
         '9' : all_365_days_packages,
-        '10' : all_l3_packages
+        '10' : all_l3_packages,
+        '11' : all_l2_packages_with_30_days_validity
     }
     async with pool.acquire() as connection:
         q = '''
