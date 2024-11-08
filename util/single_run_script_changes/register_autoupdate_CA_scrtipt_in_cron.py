@@ -27,8 +27,8 @@ async def main():
                 INSERT INTO eg_cron_services (script_name)
                 VALUES ($1);
                 '''
-            await connection.execute(q, 'autoUpdateCaQuestionInL5s.py')
-    print(">> autoSendLiveClassRenewalNotification.py registerd in eg_cron_services Table!")
+            await connection.execute(q, 'autoGenerateQuizTest.py')
+    print(">> autoGenerateQuizTest.py registerd in eg_cron_services Table!")
 
 
 if __name__ == '__main__':

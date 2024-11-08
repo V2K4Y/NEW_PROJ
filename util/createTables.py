@@ -5000,6 +5000,7 @@ Used to store cron script data
         16. auto_send_mail_when_multi_quality_server_is_off.py
         17. autoAlertMailOnDelayAutoPullZoomRecording.py
         18. updateZoomCloudStorageUsageInZoomAccountsTable.py
+        19. autoGenerateQuizTest.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
