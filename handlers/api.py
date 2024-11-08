@@ -11784,3 +11784,26 @@ class AssetLinksHandlerIOS(BaseHandler):
         self.set_header("Content-Type", "application/json")
         # Write the content of the assetlinks.json file
         self.write(assetlinks_content)
+
+
+class RobotsTxtFileHandler(BaseHandler):
+    async def get(self):
+        # Common content for the robots.txt file
+        txt_data = '''
+User-agent: *
+Allow: /
+Disallow: /testapp/
+Disallow: /wl_admin/
+Disallow: /admin/
+'''
+        # Append specific Disallow rules for privileged client
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            txt_data += 'Disallow: /global_user/\n'
+        
+        # Add the sitemap location
+        txt_data += '\n# Sitemap location\nsitemap: %s/sitemap.xml' % self.eg_hosttable_meta['fqdn']
+
+        # Set the content type to text/plain
+        self.set_header("Content-Type", "text/plain")
+        # Write the content of the robots.txt file
+        self.write(txt_data)

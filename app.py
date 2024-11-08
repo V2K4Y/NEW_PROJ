@@ -161,6 +161,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/zoom_webhook", handlers.api.ZoomWebhook),
             # iOS Asset Linking Endpoint
             (r"/\.well-known/apple-app-site-association", handlers.api.AssetLinksHandlerIOS),
+            # robots file Endpoint
+            (r"/robots", handlers.api.RobotsTxtFileHandler),
             ##########################################################################################
             ##################
             # WL Admin

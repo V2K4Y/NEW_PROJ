@@ -193,6 +193,10 @@ class EgStaticFileHandler(StaticFileHandler):
             # Redirect to the new URL
             self.redirect("/static/react_frontend_shaman/index.html", permanent=True)
             return None  # Stop further processing for this request
+        if self.request.path == "/robots.txt":
+            # Redirect to the new URL
+            self.redirect("/robots", permanent=True)
+            return None  # Stop further processing for this request
 
         # For all other paths, proceed with the default validation
         return super().validate_absolute_path(root, absolute_path)
