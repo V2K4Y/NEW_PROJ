@@ -167,8 +167,19 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
                                         # Remove positive and negative marks from question lavel
                                         # So the diversity of multiple marks marking is not possible in a single section
                                         del random_question['max_marks'], random_question['neg_marks']
+                                        # Check selected question answer, update test details in the error log file
+                                        try:
+                                            answers[random_question['qid']] = answer[random_single_section_id][random_question['qid']]
+                                        except KeyError:
+                                            utc_timestamp = datetime.utcnow()
+                                            error_msg = "Missing Answers : Client ID :- %s\t(Test ID :- %s)\n%s\n\n" % (origin_wl_id, l5_id, utc_timestamp)
+                                            error_holding_file_path = '../../static/media/wl_client/257784/answers_missing_in_test.log'
+                                            if not os.path.exists(error_holding_file_path):
+                                                os.mkdir('../../static/media/wl_client/257784')
+                                            with open(error_holding_file_path, 'a', encoding="utf-8") as f:                # Logging in static folder for easy accessibility and added a random number in the path to prevent unauthorized access
+                                                f.write(error_msg)
+                                            continue
                                         questions.append(random_question)
-                                        answers[random_question['qid']] = answer[random_single_section_id][random_question['qid']]
                                         used_questions[l5_id].append(random_question['qid'])
                                         save_ids_data.append([random_question['qid'], int(l5_id), random_single_section_id])
                         # Trial count increment
@@ -255,6 +266,17 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
             
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    CRON_ID = None
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+    print("\n>> Cron started")
+    async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoGenerateQuizTest.py';"
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            # Return if the cron id is not valid
+            return
     
     # Hardcoded privileged client ID here
     privileged_client_id = 1
@@ -270,6 +292,13 @@ async def main():
     for wlc in db_result_wl_clients:
         print('>> Generating quizzes for Client Id: %s' % wlc['id'])
         await generateQuizzesForWlClients(pool, wlc['id'])
+
+    # Update the cron last run date
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':
