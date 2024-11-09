@@ -1354,3 +1354,8 @@ h3.tst_banner_text {
   max-width: 100%;
   margin: auto;
 }
+
+.stats_section {
+  display: flex;
+	justify-content: center;
+}
