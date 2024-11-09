@@ -2398,7 +2398,8 @@ async def toggleFeature(self, action, wc_id):
                                         '6' : ['PT_4'],
                                         '7' : ['PT_1', 'PT_2', 'PT_4'],
                                         '8' : ['PT_1', 'PT_2', 'PT_4'],
-                                        '9' : ['PT_1', 'PT_2', 'PT_4']
+                                        '9' : ['PT_1', 'PT_2', 'PT_4'],
+                                        '11' : ['PT_4']
                                     }
                                     feature_value = escape.json_decode(feature_value)
                                     allowed_pack_type = []
