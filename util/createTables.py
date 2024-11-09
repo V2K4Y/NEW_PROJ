@@ -5950,7 +5950,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['payu_salt', '', None],
             ['homepage_slider', getHomepageSlider(), True],
             ['homepage_banner', getHomepageBanner(brand_name), True],
-            ['homepage_masthead', getHomepageMasthead(), None],
+            ['homepage_masthead', getHomepageMasthead(), True],
             ['seo_google_analytics_id', '', True],
             ['social_login_fb_app_id', '', True],
             ['social_login_fb_secret', '', None],
