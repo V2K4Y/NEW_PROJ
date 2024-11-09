@@ -270,7 +270,7 @@
 		{% end %}
 		<div class="Nhm_TestCounter" ng-if="!hide_homepage_stats">
 			<div class="container">
-				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
+				<div class="stats_section row" ng-if="isNotEmptyObj(analyticsData)">
 					<div class="col-xs-3 col-sm-3 col-md-3" ng-class="ft_active_creator_mode ? 'col-md-6' : 'col-md-3'">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-1"></span>
@@ -279,21 +279,21 @@
 						</div>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3" id="question-count">
-						<div class="Nhm_countNob Nhm_rightLine">
+						<div class="Nhm_countNob" ng-class="analyticsData.exams ? 'Nhm_rightLine' : ''">
 							<span class="countIcon nobs_icon-2"></span>
 							<h3 ng-bind="analyticsData.questions_attempted"></h3>
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" ng-class="ft_active_creator_mode ? 'col-md-6' : 'col-md-3'">
-						<div class="Nhm_countNob Nhm_rightLine">
+					<div class="col-xs-3 col-sm-3" ng-class="ft_active_creator_mode ? 'col-md-6' : 'col-md-3'" ng-if="analyticsData.exams">
+						<div class="Nhm_countNob" ng-class="current_product[0] || current_product[1] || current_product[2] ? 'Nhm_rightLine' : ''">
 							<span class="countIcon nobs_icon-3"></span>
 							<h3 ng-bind="analyticsData.exams"></h3>
 							<p ng-if="!ft_active_creator_mode" ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
 							<p ng-if="ft_active_creator_mode" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" id="products">
+					<div class="col-xs-3 col-sm-3" id="products" ng-if="current_product[0] || current_product[1] || current_product[2]">
 						<div class="Nhm_countNob">
 							<span class="countIcon" ng-class="current_product[0]"></span>
 							<h3 ng-bind="current_product[1]"></h3>
