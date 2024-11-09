@@ -1560,7 +1560,7 @@ class Clients(GlobalUser_BaseHandler):
             demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
             #Checking for demo portal to prevent it from using paid pool accounts.
             if client_id not in demo_portal_wl_ids:
-                client_features_list.append([client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
+                client_features_list.extend([[client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')],[client_id, 'ft_allow_live_class_recording', '1']])
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
