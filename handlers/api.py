@@ -652,15 +652,20 @@ class EC_L0(BaseHandler):
             'products': products
         }
 
-        ##############################################################
-        # Calculate total users based on wl_admin choice
-        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
-            data['users_month'] = stats['total_users']
-            data['questions_attempted'] = (2*stats['total_users'] + 21*stats['total_users'])
-        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
-            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
-            data['users_month'] = count + stats['total_users']
-            data['questions_attempted'] = (2*count + 21*count)
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = $1 AND client_id = $2;"
+            homepage_masthead_string_data = await connection.fetchval(q, 'homepage_masthead', self.eg_hosttable_prefix)
+            if homepage_masthead_string_data:
+                homepage_masthead_data = escape.json_decode(homepage_masthead_string_data) 
+                ##############################################################
+                # Calculate total users based on wl_admin choice
+                if homepage_masthead_data['usm_so'] == '1':
+                    data['users_month'] = stats['total_users']
+                    data['questions_attempted'] = (2*stats['total_users'] + 21*stats['total_users'])
+                elif homepage_masthead_data['usm_so'] == '0':
+                    count = homepage_masthead_data['usm_cceg']
+                    data['users_month'] = count + stats['total_users']
+                    data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         if res:
             for x in res:
@@ -742,11 +747,16 @@ class EC_L3(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT reltuples::bigint FROM pg_class where relname = 'eg_%s_users';" % self.eg_hosttable_prefix
             total_users_count = await connection.fetchval(q)
-            # Calculate total users based on wl_admin choice
-            if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
-                data['total_users_count'] = total_users_count
-            elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
-                data['total_users_count'] = self.eg_hosttable_meta['homepage_masthead']['usm_cceg'] + total_users_count
+
+            q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = $1 AND client_id = $2;"
+            homepage_masthead_string_data = await connection.fetchval(q, 'homepage_masthead', self.eg_hosttable_prefix)
+            if homepage_masthead_string_data:
+                homepage_masthead_data = escape.json_decode(homepage_masthead_string_data)
+                # Calculate total users based on wl_admin choice
+                if homepage_masthead_data['usm_so'] == '1':
+                    data['total_users_count'] = total_users_count
+                elif homepage_masthead_data['usm_so'] == '0':
+                    data['total_users_count'] = homepage_masthead_data['usm_cceg'] + total_users_count
 
             q = '''
                 SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS l2_image, L2.faq_data, L2.show_article_individually
