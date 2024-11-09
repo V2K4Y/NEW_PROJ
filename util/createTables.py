@@ -474,8 +474,11 @@ For local client subscriptions
     This stores the exams name.
     this exam name will be used by the clients if exam name is not present thenwill be taken from the global table means eg_exams
 • meta_tag_data
-    This key stores the Meta tag data as a string form.
-    This meta_tag_data will be used by the clients meta tag for improving SEO.
+    The meta_tag_data is utilized in the exam pages for improving SEO for clients.
+    DS = {
+        html_meta_string : <Stores the meta tag data HTML in string format>,
+        seo_title: <Stores the seo title string>
+    }
 '''
 
 eg_exam_subscription = '''

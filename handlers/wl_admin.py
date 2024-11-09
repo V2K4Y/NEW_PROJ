@@ -14741,13 +14741,13 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
 
             elif sub_action == 'update_exampage_details':
-                def saveFile(l2_id, l2_page_data=None, l2_page_title=None, l2_page_hide_breadcrumb=None):
+                def saveFile(l2_id, l2_page_data=None, l2_page_hide_breadcrumb=None):
                     path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
                     if not os.path.exists( path ):
                         # If folder doesn't exist then create new for this client
                         os.mkdir(path)
                     file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
-                    l2_data = {"page_data":l2_page_data, "page_title":l2_page_title}
+                    l2_data = {"page_data":l2_page_data}
                     if (l2_page_hide_breadcrumb):
                             l2_data['hide_breadcrumb'] = l2_page_hide_breadcrumb
                     with open(file_abspath, 'w', encoding='utf-8') as f:
@@ -14755,7 +14755,7 @@ class CustomizeWebPages(BaseHandler):
 
                 l2_id = int(self.get_body_argument('l2_id'))
                 DS = {
-                    'meta_data': None,
+                    'meta_data': {},
                     'page_data': []
                 }
 
@@ -14773,10 +14773,11 @@ class CustomizeWebPages(BaseHandler):
                     seo_data = escape.json_decode(seo_data)
                     if seo_data.get('page_title'):
                         DS['page_title'] = seo_data['page_title']
+                        DS['meta_data']['seo_title'] = seo_data['page_title']
                     if seo_data.get('hide_breadcrumb'):
                         DS['hide_breadcrumb'] = seo_data['hide_breadcrumb']
 
-                DS['meta_data'] = self.get_body_argument('meta_data')
+                DS['meta_data']['html_meta_string'] = self.get_body_argument('meta_data')
 
                 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                     # In case of priviledge client update article in database.
@@ -14798,7 +14799,7 @@ class CustomizeWebPages(BaseHandler):
                                         SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, seo_post_title = $5, last_update = NOW() AT TIME ZONE 'UTC'
                                         WHERE ID = $6 RETURNING ID;
                                         '''
-                                    article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], article_data['seo_post_title'], article_id)
+                                    article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], escape.json_encode(DS['meta_data']), article_data['seo_post_title'], article_id)
 
                                 else:
                                     return self.write_api_response("", False, "Please provide valid article ID.")
@@ -14823,7 +14824,7 @@ class CustomizeWebPages(BaseHandler):
                                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() AT TIME ZONE 'UTC')
                                     RETURNING ID;
                                     '''
-                                article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity, url_slug, article_data['seo_post_title'])
+                                article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], escape.json_encode(DS['meta_data']), 7, popularity, url_slug, article_data['seo_post_title'])
 
                             if not article_db_id:
                                 return self.write_api_response("", False, "Something went wrong, please try again later.")
@@ -14835,7 +14836,7 @@ class CustomizeWebPages(BaseHandler):
 
                 else:
                     # Update the JSON file in case of other clients.
-                    saveFile(l2_id, l2_page_data=DS.get('page_data'), l2_page_title=DS.get('page_title'), l2_page_hide_breadcrumb=DS.get('hide_breadcrumb'))     
+                    saveFile(l2_id, l2_page_data=DS.get('page_data'), l2_page_hide_breadcrumb=DS.get('hide_breadcrumb'))     
                     # Update the DataBase column meta_tag_data in case of other clients.
                     if DS['meta_data']:
                         async with self.settings['pool'].acquire() as connection:
@@ -14845,7 +14846,7 @@ class CustomizeWebPages(BaseHandler):
                                 return self.write_api_response("", False, "Invalid L2 Id.")
                             async with connection.transaction():
                                 q = 'UPDATE eg_%s_exam_subscription SET meta_tag_data = $2 WHERE ID = $1;' % self.eg_hosttable_prefix
-                                await connection.execute(q, l2_id, DS['meta_data'])
+                                await connection.execute(q, l2_id, escape.json_encode(DS['meta_data']))
                 return self.write_api_response(1)
 
             elif sub_action == "update_exam_show_article_individually":

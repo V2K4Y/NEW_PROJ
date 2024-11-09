@@ -326,14 +326,10 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
                 addSlide(sidebar_title, card_title, seo_post_title, card_desc);
             });
             
-            // Update SEO Data
-            if (json_data.page_title) {
-                page_title = json_data.page_title;
-            }
             if (json_data.hide_breadcrumb) {
                 hide_breadcrumb = json_data.hide_breadcrumb;
             }
-            addSEOData(page_title, hide_breadcrumb);
+            showHideBreadcrumb(hide_breadcrumb);
             
             // Update metadata
             prepareMetaFormDataFromHTML(l2_id);
@@ -367,7 +363,14 @@ function prepareMetaFormDataFromHTML(l2_id){
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_meta_tag_data_for_client&l2_id=${l2_id}`;
     $.get(url, function(response) {
         if(response.status) {
-            updateMetaFormDataFromHTML(response.result.data);
+            const data = JSON.parse(response.result.data)
+            if ('html_meta_string' in data) {
+                updateMetaFormDataFromHTML(data.html_meta_string);
+            }
+            // Update SEO Title
+            if ('seo_title' in data) {
+                $(`#page_title`).val(data.seo_title);
+            }
         }
     });
 }
@@ -454,12 +457,8 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
   $('#edit_meta_layout').append(html);
 }
 
-function addSEOData(page_title=null, hide_breadcrumb=false) {
-    // Function to add values in the seo data card.
-
-    if (page_title) {
-        $(`#page_title`).val(page_title);
-    }
+function showHideBreadcrumb(hide_breadcrumb=false) {
+    // Function to show or hide breadcrumb
     $(`#hide_breadcrumb`).prop('checked', hide_breadcrumb);
 }
 

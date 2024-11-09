@@ -8,7 +8,11 @@
 			<title>{{ data['L2_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L2_name'] }} Online practice Test Series</title>
 		{% end %}
 	{% else %}
-		<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+		{% if data['seo_page_title'] %}
+			<title>{% raw data['seo_page_title'] %}</title>
+		{% else %}
+			<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+		{% end %}
 	{% end %}
 	
 	{% if data['meta_tag_data'] %}

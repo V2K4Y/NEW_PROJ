@@ -371,6 +371,14 @@ class ECatalog_L2Single(BaseHandler):
             'priv_L2Single_desc_path': priv_file_abspath,
             'current_year': datetime.now().year
         }
+        meta_tag_data = res['meta_tag_data']
+        if meta_tag_data:
+            meta_tag_data = escape.json_decode(meta_tag_data)
+            data['meta_tag_data'] = meta_tag_data.get('html_meta_string')
+            # Extract seo_title from meta_tag_data for whitelabel clients
+            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                data['seo_page_title'] = meta_tag_data.get('seo_title')
+
         if self.eg_hosttable_prefix == 489:
             data['seo_l2_name'] = res['l2_name']       # Replace seo_exam_name to exam_name
 
