@@ -238,8 +238,11 @@ async function init() {
                 // For normal participant window can be closed directly
                 removeEventListenerOnBeforeUnload();
                 if (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches) {
-                    // In PWA case, perform back navigation twice,because the first back action exits the iframe, and the second back action navigates to the L2 page.
-                    window.history.go(-2);
+                    // Notify the React app that the meeting has ended in the PWA case.
+                    let msg_parent = {
+                        'if_action': 'pwa_live_class_meeting_ended'
+                    }
+                    parent.postMessage(msg_parent, "*");
                 } else {
                     window.close();
                 }

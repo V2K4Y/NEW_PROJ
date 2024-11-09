@@ -99,6 +99,13 @@ function zoomJoinMeet() {
         success: (success) => {
             // Send user name to be set in the canvas
             setUserNameInCanvas();
+            if (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches) {
+                // Notify the React app that the meeting has started in the PWA case.
+                let msg_parent = {
+                    'if_action': 'pwa_joined_zoom_meeting'
+                }
+                parent.parent.postMessage(msg_parent, "*");
+            }
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
             if (ZOOM_URL_DS.role === "1") {
                 // Update server of the join time of the host.

@@ -578,7 +578,7 @@ export function getAPNDeviceTokenAndKeyID() {
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 }
 
-export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, username, error_callback) {
+export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, username, error_callback, pwa_callback=null ) {
     // API call for zoom sdk credentials
     let opt_req_parameters = {
         data: {
@@ -590,6 +590,10 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
     let url = '/api/v2/android/generic_handler';
     egAPICall(url, (eg_this, resp) => {
         if (resp.status) {
+            if (isPWAApp() && pwa_callback) {
+                pwa_callback(resp.result.data);
+                return;
+            }
             // Sending event to Swift with zoom credentials
             // Response varies based on whether the request comes from an app or a browser. If the request originates from a browser, the response will include only the live class URL. Otherwise, the response data will be in dictionary format.
             let msg_wv = {
