@@ -211,7 +211,9 @@
                         </div>
                         <div class="TsH_rightMenu_nav">
                             <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
-                                <li id="activation_key_li" style="display: none;"><a ng-click="open_redeem_promo()"><span class="lang header_text" key="activation">Activation Key</span></a></li>
+                                {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
+                                    <li><a ng-click="open_redeem_promo()"><span class="lang header_text" key="activation">Activation Key</span></a></li>
+                                {% end %}
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}"><span class="TsH_login header_text"><span class="lang" key="login">Login</span></span></a>
                                     <a id="signup_button" target="_self" ng-href="{{! createSignup() }}" onclick="sendGoogleAnalyticsEvent();"> <span class="TsH_signUp"><span class="lang" key="signup"></span></span></a>
                                     {% if r_data.get('social_login_google_cl_id') %}
@@ -991,14 +993,6 @@
                 } else if (api_response_data['homepage_masthead'] != null) {
                     homepage_masthead_color = JSON.parse(api_response_data['homepage_masthead']);
                     $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
-                    $("#homepage_masthead_tagline").text(homepage_masthead_color['tagline']);
-                    if(homepage_masthead_color['show_actv_key'] === '1') {
-                        $("#activation_key_li").show();
-                    }
-                    if(homepage_masthead_color['show_banner'] === '1') {
-                        $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
-                        $("#homepage_masthead_tagline").text(homepage_masthead_color['tagline']);
-                    }
                 }
             }
         }

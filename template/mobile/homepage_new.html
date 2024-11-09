@@ -162,6 +162,7 @@
 				</div>
 			</div>
 		</div>
+		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
 		<div class="mbH_testSeies_head" id="masthead_background_color">
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
@@ -184,7 +185,7 @@
 					</div>
 				</div>
 				{% else %}
-				<h3 class="mbH_tst_banner_text" id="homepage_masthead_tagline" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}></h3>
+				<h3 class="mbH_tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{% raw r_data['homepage_masthead']['tagline'] %}</h3>
 				{% if r_data['id'] == 395 %}
 				<div style="margin: 2rem; text-align: center; font-size: 25px; color:  #fff;">
 					<span>To Activate Online PCMB Please Register & WhatsApp Your Registered E-mail & Mobile To 9015786464. Activation Gives You Full Access To Online PCMB For All Test Free Of Cost.</span>
@@ -270,6 +271,7 @@
 				{% end %}
 			</div>
 		</div>
+		{% end %}
 		<div class="Nw_mbHomeContent">
 			<div class="container">
 				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData) && !client_without_statistics">
