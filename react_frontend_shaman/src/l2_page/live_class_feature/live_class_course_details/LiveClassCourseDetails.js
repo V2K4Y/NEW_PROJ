@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie, isPWAApp } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -11,6 +11,7 @@ import CartPage from '../../cart_page/cart_page';
 import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 import CardImages from '../../../general_components/CardImage';
 import ErrorHandling from '../../../general_components/ErrorHandling';
+import PWAJoinLiveClassModal from '../live_class_courses/PWAJoinLiveClassModal';
 
 export default class LiveClassCourseDetails extends Component {
     constructor(props) {
@@ -29,7 +30,8 @@ export default class LiveClassCourseDetails extends Component {
             video_player_url: null,
             show_api_call_error_msg: null,
             loader_text: null,
-            downloaded_videos_data: []
+            downloaded_videos_data: [],
+            pwa_join_live_class_url: null
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
@@ -145,6 +147,8 @@ export default class LiveClassCourseDetails extends Component {
         // API call for zoom sdk credentials
         joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.props.username, (error_msg) => {
             this.errorStateHandler(error_msg);
+        }, (join_lcco_url) => {
+            this.setState({ pwa_join_live_class_url: `${BASE_URL}${join_lcco_url}`});
         });
     }
 
@@ -428,6 +432,10 @@ export default class LiveClassCourseDetails extends Component {
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
+                {this.state.pwa_join_live_class_url 
+                    ? <PWAJoinLiveClassModal hideLiveClassModal={() => {this.setState({ pwa_join_live_class_url: null})}} join_class_url={this.state.pwa_join_live_class_url}/>
                     : null
                 }
             </>

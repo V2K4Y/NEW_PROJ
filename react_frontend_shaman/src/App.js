@@ -111,11 +111,7 @@ function App() {
                                 // As the download is offloaded to browser now we can call the special function dedicated to removng loader and executing success callback.
                                 window.mWebCallbackAfterDownloadStart();
                             } else if (msg_wv.wv_action === "join_zoom_meeting") {
-                                if (isPWAApp()) {
-                                    window.location.href = `${BASE_URL}${msg_wv.wv_data}`;
-                                } else {
-                                    window.open(BASE_URL + msg_wv.wv_data, '_blank');
-                                }
+                                window.open(BASE_URL + msg_wv.wv_data, '_blank');
                             }
                         }
                     }
