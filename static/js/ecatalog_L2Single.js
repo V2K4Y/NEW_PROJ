@@ -1946,9 +1946,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.total_product_in_l2++;
 			}
 			getArticleDataMappingWithId();
-			if (response.data.page_title) {
-		        $('title').text(response.data.page_title);
-			}
 			if (response.data.hide_breadcrumb) {
 				$('.TSeries_Breadcrumb').hide();
 			}
