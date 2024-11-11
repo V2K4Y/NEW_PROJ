@@ -274,7 +274,7 @@
 		{% end %}
 		<div class="Nw_mbHomeContent">
 			<div class="container">
-				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData) && !client_without_statistics">
+				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData) && !hide_homepage_stats">
 					<div class="col-sm-3" ng-class="ft_active_creator_mode ? 'col-xs-4' : 'col-xs-3'">
 						<div class="Nw_mbH_counter">
 							<h4 ng-bind="analyticsData.users"></h4>
