@@ -2,6 +2,7 @@ import os, dotenv
 import asyncpg, asyncio
 from datetime import datetime
 from dateutil import tz
+from tornado.web import escape
 
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
@@ -147,7 +148,11 @@ async def main():
                         if data['count_pi']:
                             product_list.append("Mock Interviews")
                         all_meta_tag = await makeMetaTagDataForWL(data['l2_name'], product_list, cron_start_date.year, brand_name)
-                        final_meta_tag_data.append([data['id'], all_meta_tag])
+                        # Structure the meta_tag_data as per the schema
+                        updated_meta_data = {
+                            'html_meta_string' : all_meta_tag
+                        }
+                        final_meta_tag_data.append([data['id'], escape.json_encode(updated_meta_data)])
                         seo_title_of_l2_page = await generateSEOPageTitleOfL2Page(data['l2_name'], product_list, cron_start_date.year, brand_name)
                         final_seo_page_title_of_l2.append([data['id'], seo_title_of_l2_page])
                         
