@@ -368,6 +368,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.e_library_course_details = data.result.data;
 				
 				$scope.e_library_course_details.forEach((item) => {
+					$scope.total_ebooks_count += item[3];
 					$scope.getDetailsELibraryData(item[0]);
 				})
 			}
@@ -402,7 +403,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 				});
 				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details, is_all_ebooks_free];
-				$scope.total_ebooks_count += $scope.e_library_course_details_data[ebco_id][0][6].length;
 				$scope.e_library_course_details_accordion_data[ebco_id] = [data.result.data.folder_details, data.result.data.ebook_course_details];
 				$scope.e_library_course_details_accordion_data[ebco_id][1][6].forEach(e_library_data => {
 					if (!(e_library_data[3] in $scope.e_library_accordion_inner_data)) {
