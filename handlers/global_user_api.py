@@ -1565,7 +1565,7 @@ class Clients(GlobalUser_BaseHandler):
                 async with connection.transaction():
                     q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
                     await connection.execute(q, client_id, 2, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
-                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING;'
                     await connection.executemany(q, client_features_list)
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
