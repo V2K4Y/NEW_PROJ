@@ -227,8 +227,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [11900, 11900],                 # Premium Packages with 1 day validity
         [13108, 13108],                 # Newly created packages for CUET L0s
         [13110, 13111],
-        [13113, 13113],
-        [13203, 13205]
+        [13113, 13113]
     ]
     package_owners = {
         # Kendrika
