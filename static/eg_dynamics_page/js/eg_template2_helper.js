@@ -1011,7 +1011,7 @@ EG_GR_HELPER = {
         } else {
             $(document.currentScript).prev().append(temp_html);
         }
-        if (courses_count <= 1 && product_count <= 1 && l0_node.querySelectorAll("ul li").length <= 1 && l1_node.querySelectorAll("ul li").length <= 1) {
+        if (courses_count <= 1 && product_count <= 1 && l0_node.querySelectorAll("ul li").length <= 1 && l1_node.querySelectorAll("ul li").length <= 1 && $(".explore_all_product_tab_body").find(".row:nth-child(1) ul li").text().trim() !== 'Test Series') {
             $(".explore_all_product_container").parent().parent().remove();
         }
     }
