@@ -9835,11 +9835,13 @@ class CryptCBCLogin(BaseHandler):
             user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
             if logged_in_user_token:
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT access_level FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
-                    access_level = await connection.fetchval(q, user_email)
-                    # This condition is for checking if the client is privilege client, then give access to only Live Class Instructor. Else we can give to anyone with access level != 9.
-                    if (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and access_level != 10) or (access_level == 9 and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']):
-                        return self.write_api_response("", False, "Unauthorized Access", 400)
+                    # Skip access level checks if the test engine is accessed through the webview in Android app
+                    if not redirect_url.startswith("/testapp"):
+                        q = "SELECT access_level FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
+                        access_level = await connection.fetchval(q, user_email)
+                        # This condition is for checking if the client is privilege client, then give access to only Live Class Instructor. Else we can give to anyone with access level != 9.
+                        if (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and access_level != 10) or (access_level == 9 and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']):
+                            return self.write_api_response("", False, "Unauthorized Access", 400)
                     q = "SELECT COUNT(1) FROM eg_%s_login_session WHERE token = $1;" % self.eg_hosttable_prefix
                     user_with_token_count = await connection.fetchval(q, logged_in_user_token)
                     if user_with_token_count != 1:
