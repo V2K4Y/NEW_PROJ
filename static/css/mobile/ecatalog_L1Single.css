@@ -113,9 +113,6 @@ footer {
   font-size: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
 }
 .slct_exam_series_exam:hover {
   background-color: #fff;
@@ -127,6 +124,7 @@ footer {
   align-items: center;
   margin: auto;
   justify-content: center;
+  width: 100%;
 }
 .buttom_space {
   margin-bottom: 100px;
