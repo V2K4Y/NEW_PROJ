@@ -9355,9 +9355,10 @@ class CouponsStatus(BaseHandler):
                 '''
                 q = '''
                     SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id,
-                           ARRAY_AGG(COALESCE(EES.exam_name, EE.exam_name)) AS exam_names, ARRAY_AGG(COALESCE(ESS.section_name, ES.section_name)) AS section_names
+                           ARRAY_AGG(COALESCE(EES.exam_name, EE.exam_name)) AS exam_names, ARRAY_AGG(COALESCE(ESS.section_name, ES.section_name)) AS section_names, CG.group_code, EEP.validity::INTEGER AS package_validity
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.ID = CGPM.package_id
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
@@ -9365,11 +9366,15 @@ class CouponsStatus(BaseHandler):
                     LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPMT.section_id
                     LEFT JOIN eg_sections AS ES ON ES.ID = ESS.ID
                     WHERE CG.activation_code_only=true
-                    GROUP BY (CG.ID, EPMT.package_id)
+                    GROUP BY (CG.ID, EPMT.package_id, EEP.validity)
                     ORDER BY CG.ID;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 coupon_groups_insight = await connection.fetch(q)
-            data = [dict(cgi) for cgi in coupon_groups_insight]
+            combo_pack_group_pack = {'1098'}        # Filter package with 1098 belong to "All Products Key" coupon group validity
+            data = [
+                dict(cgi) for cgi in coupon_groups_insight
+                if cgi['group_code'] not in combo_pack_group_pack or (cgi['group_code'] in combo_pack_group_pack and cgi['validity'] == cgi['package_validity'])
+            ]
             self.write_api_response(data)
 
         elif action == 'download_coupons_code':
