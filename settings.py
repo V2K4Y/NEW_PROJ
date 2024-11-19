@@ -2038,6 +2038,34 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
                 if resp.status != 200 and agent_code == 1:
                     await sendSMS(pool, mobile_no, 4, eg_hosttable_prefix, msg_args_ds)
 
+async def checkTestReportAccessRestrictionByOtherUser(self, connection=None, report_id=None):
+    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2"
+    if connection is None:
+        # Acquiring as a separate variable as to not disturb the previous connection
+        async with self.settings['pool'].acquire() as conn:
+            restrict_access_of_test_report = await conn.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_restrict_test_report')
+    else:
+        restrict_access_of_test_report = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_restrict_test_report')
+    # For admins allow to open test report independent of any restriction
+    if self.access_level <= 8 or not restrict_access_of_test_report:
+        return False
+
+    async def conditionCheckForRestriction(conn):
+        if restrict_access_of_test_report and report_id is not None:
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_%s_user_report
+                WHERE user_id=$1 AND ID=$2;
+                ''' % (self.eg_hosttable_prefix)
+            db_result_restrict_test_report = await conn.fetchval(q, self.current_user, report_id)
+            if db_result_restrict_test_report == 0:
+                return True
+        
+    if connection is None:
+        async with self.settings['pool'].acquire() as connection:
+            return await conditionCheckForRestriction(connection)
+    else:
+        return await conditionCheckForRestriction(connection)
 
 async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=None, l5_id=None, report_id=None):
     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
