@@ -37,6 +37,7 @@ class Application(tornado.web.Application):
             (r"/quiz_report/(\d+)", handlers.common.QuizReport),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
+            (r"/exams/restrict_test_report_access", handlers.common.RestrictTestReportAccess),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
             (r"/live_classes", handlers.common.LiveClasses),
             (r"/about_us", handlers.common.AboutUs),

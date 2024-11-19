@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated, escape
 
-from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrentTime
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrentTime, checkTestReportAccessRestrictionByOtherUser
 
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
@@ -769,6 +769,8 @@ class MyTests(BaseHandler):
 class MyReport(BaseHandler):
     @authenticated
     async def get(self, report_id):
+        if await checkTestReportAccessRestrictionByOtherUser(self, report_id=int(report_id)):
+            return self.redirect("/exams/restrict_test_report_access")
         if await checkTestAlreadySubmittedForDelayedShowResultClients(self, report_id=int(report_id)):
             return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
@@ -786,6 +788,8 @@ class MyReport(BaseHandler):
 class MyReportPDF(BaseHandler):
     @authenticated
     async def get(self, report_id):
+        if await checkTestReportAccessRestrictionByOtherUser(self, report_id=int(report_id)):
+            return self.redirect("/exams/restrict_test_report_access")
         if await checkTestAlreadySubmittedForDelayedShowResultClients(self, report_id=int(report_id)):
             return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
@@ -794,6 +798,10 @@ class MyReportPDF(BaseHandler):
 class RecruitmentTestStatus(BaseHandler):
     def get(self):
         self.render("recruitment_test_status.html")
+
+class RestrictTestReportAccess(BaseHandler):
+    def get(self):
+        self.render("restrict_test_report.html")
 
 # Offer Page
 class AllOffers(BaseHandler):
