@@ -1128,6 +1128,8 @@
 					'if_action': 'test_submitted_proceed_to_report'
 				}
 				parent.postMessage(msg_parent, "*");
+			} else if (typeof Android !== "undefined" && typeof Android.navigateToResultPage  === "function") {
+				Android.navigateToResultPage($scope.rid);
 			}
 			var test_mode_switch = 'render=test_mode';
 			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
