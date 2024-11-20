@@ -552,6 +552,7 @@ async def main():
                 await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package_on_clients_portal, EXCLUDE_COUPON_GRP_CODES, REDUCE_JSON_DATA_OF_COUPON_GRP_IDS)
 
     print('Packages created:', all_packs_created)
+    print(">>>> Important: Add the newly created packages to the 'autoRemoveNotOwnedPackages.py' script to prevent removal. Also execute the 'autoAssignBundleIdToPackages.py' script to assign bundle IDs to the new packages.")
 
 
 async def deletepackage():
