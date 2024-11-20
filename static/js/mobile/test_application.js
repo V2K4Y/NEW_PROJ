@@ -1143,6 +1143,10 @@
 				}
 				parent.postMessage(msg_parent, "*");
 			}
+		} else if (typeof Android !== "undefined" && typeof Android.goToBack  === "function") {
+			$scope.exitTestIphone = function () {
+				Android.goToBack();
+			}
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {
