@@ -687,14 +687,15 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').attr('min', '1');
 
         // Add a onlcick action to open website in new tab and extra classes for button.
+        // replace method is used in client_name to escape the : 's
         let fqdn = json_data["fqdn"];
         $('#website_details input[name="fqdn"]').parent().addClass('input-group pb-3');
         $('#website_details input[name="fqdn"]').attr('onClick', `window.open('${fqdn}')`).css('cursor', 'pointer');
         $('#website_details input[name="fqdn"]').after(`
             <div class="input-group-append">
-                <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
+                <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name.replace(/'/g, "\\'")}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
             </div>
-        `);
+        `); 
         $('[data-toggle="tooltip"]').tooltip();
     });
 }
