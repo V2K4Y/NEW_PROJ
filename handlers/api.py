@@ -283,7 +283,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
             %s
             WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
             GROUP BY EU.ID, EUR.ID, ER.user_id, ER.test_id, L5.ID
-            ORDER BY ER.marks_scored DESC, ER.date_submitted DESC;
+            ORDER BY ER.marks_scored DESC, ER.time_taken, ER.date_submitted DESC;
             ''' % (special_meta_data_key, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, special_meta_data, join_user_meta_table_q, optional_q)
         db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args, *custom_meta_keys_args)
 
