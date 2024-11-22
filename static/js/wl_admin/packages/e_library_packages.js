@@ -470,7 +470,7 @@ function useEbookFromGallery() {
 function resetSearchGalleryEbookFilters() {
     updateNextTaxonomyDropdownLevels("search_ebook", -1, null);
     $("#modal_add_ebook_from_gallery input[name='ebook_name']").val("");
-    applySearchEbookFromGalleryFilters(1);
+    applySearchEbookFromGalleryFilters(1, true);
 }
 
 function resetExistingCoursesFilters() {
@@ -481,7 +481,7 @@ function resetExistingCoursesFilters() {
 
 //################################### UTILITY FUNCTIONS ###############################################
 
-function applySearchEbookFromGalleryFilters(page_id) {
+function applySearchEbookFromGalleryFilters(page_id, reset = false) {
     function getExamTaggedEbookDataHTML(dataset, max_entries_per_page, current_selected_page) {
         let html = "";
         if (dataset.length > 0) {
@@ -519,24 +519,26 @@ function applySearchEbookFromGalleryFilters(page_id) {
         }
         return html;
     }
-
-    let selcted_l0_id = $(`#search_ebook_L0 option:selected`).val();
-    let selcted_l1_id = $(`#search_ebook_L1 option:selected`).val();
-    let selcted_l2_id = $(`#search_ebook_L2 option:selected`).val();
-    let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
-    let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
     let ebook_name = $("#modal_add_ebook_from_gallery input[name='ebook_name']").val().trim();
     let request_ds = {
         'action': 'get_uploaded_ebooks',
         'page_id': page_id,
     };
-    // Adding optional filters in DS
-    if (exam_filter_level !== null) {
-        request_ds['exam_filter_level'] = exam_filter_level;
-        request_ds['exam_filter_level_id'] = exam_filter_level_id;
-    }
-    if (ebook_name) {
-        request_ds['ebook_name'] = ebook_name;
+
+    if(!reset) {
+        let selcted_l0_id = $(`#search_ebook_L0 option:selected`).val();
+        let selcted_l1_id = $(`#search_ebook_L1 option:selected`).val();
+        let selcted_l2_id = $(`#search_ebook_L2 option:selected`).val();
+        let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
+        let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
+        // Adding optional filters in DS
+        if (exam_filter_level !== null) {
+            request_ds['exam_filter_level'] = exam_filter_level;
+            request_ds['exam_filter_level_id'] = exam_filter_level_id;
+        }
+        if (ebook_name) {
+            request_ds['ebook_name'] = ebook_name;
+        }
     }
 
     let url = "/wl_admin/packages/e_library_packages";
