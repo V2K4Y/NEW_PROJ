@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -9,6 +9,7 @@ import ErrorHandling from '../../../general_components/ErrorHandling';
 import CardImages from '../../../general_components/CardImage';
 import arrow from '../../../assests/video_arrow.svg';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import PWAOpenPDFELibraryModal from '../PWAOpenPDFELibraryModal';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -180,7 +181,8 @@ export class ELibraryCard extends Component {
             ebook_download_completed: false,
             show_api_call_error_msg: null,
             show_progress_bar: false,
-            download_percent: 0
+            download_percent: 0,
+            open_pdf_url_pwa: null
         };
     }
 
@@ -257,6 +259,11 @@ export class ELibraryCard extends Component {
 
         this.props.updateLoaderState(true);
         await this.getEbookData(dropbox_ebook_file_id, (ebook_data) => {
+            if (isPWAApp()) {
+                const url = `${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data))}`;
+                this.setState({open_pdf_url_pwa: url});
+                return;
+            }
             // Sending msg to Swift to open pdf
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
@@ -289,6 +296,11 @@ export class ELibraryCard extends Component {
                 this.setState({ download_percent: percent });
             }, this.props.updateLoaderState, this.props.updateLoaderText)
         }, true);
+    }
+
+    hidePWAOpenPDFModalAndLoader = () => {
+        this.setState({ open_pdf_url_pwa: null});
+        this.props.updateLoaderState(false);
     }
 
     componentDidMount() {
@@ -358,6 +370,10 @@ export class ELibraryCard extends Component {
                         </div>
                     </div>
                 </Card.Body>
+                {this.state.open_pdf_url_pwa
+                    ? <PWAOpenPDFELibraryModal hidePWAOpenPDFModal={this.hidePWAOpenPDFModalAndLoader} open_pdf_url_pwa={this.state.open_pdf_url_pwa} />
+                    : null
+                }
             </Card>
         )
     }
