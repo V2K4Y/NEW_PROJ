@@ -214,7 +214,6 @@ class HomePage(BaseHandler):
             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
             db_result_homepage_customization_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_homepage_customization')
             active_template = escape.json_decode(db_result_homepage_customization_data)[0] if db_result_homepage_customization_data else '1'
-
             q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
             homepage_page_meta_desc = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_meta_desc')
 
@@ -224,7 +223,7 @@ class HomePage(BaseHandler):
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
-                if active_template in ['2', '3']:
+                if active_template in ['2', '3', '4', '5', '6']:
                     return self.render('mobile/homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
                 else:
                     return self.render('mobile/homepage_new.html', data= data, r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
@@ -234,7 +233,7 @@ class HomePage(BaseHandler):
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
-                if active_template in ['2', '3']:
+                if active_template in ['2', '3', '4', '5', '6']:
                     return self.render('homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
                 else:
                     return self.render('homepage_new.html', data= data, r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
