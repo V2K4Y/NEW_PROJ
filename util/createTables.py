@@ -5508,6 +5508,15 @@ Columns:
         >> 14: Video Course.
         >> 16: Common transaction type for all other add-ons
         >> 17: E-Library
+        >> 18: Template 4
+        >> 19: Customization of Template 4
+        >> 20: Template 4 + Customization of Template 4
+        >> 21: Template 5
+        >> 22: Customization of Template 5
+        >> 23: Template 5 + Customization of Template 5
+        >> 24: Template 6
+        >> 25: Customization of Template 6
+        >> 26: Template 6 + Customization of Template 6
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

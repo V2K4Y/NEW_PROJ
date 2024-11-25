@@ -16,6 +16,11 @@ function activeTemplate() {
     return $('#template_activation_button').data().active_template;
 }
 function init() {
+    if (window.location.host === 'nationaldemo.edugorilla.org') {
+        $('#template_4_btn').show();
+        $('#template_5_btn').show();
+        $('#template_6_btn').show();
+    }
     function enableDisableMobileDesktopUI(website_features_status) {
         // As currently WL Admin homepage doesn't supports mobile view, so update UI accordingly.
         $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
@@ -58,8 +63,10 @@ function init() {
             }
             if (homepage_customization_data[1].includes(template_value)) {
                 $("#template_activation_button").addClass('mr-1').show();
-                $('#purchase_select_option').hide();                            // Hide new theme UI purchase button.
-                $('#purchase_customization_button').show();                     // Show new theme UI + Customization purchase button.
+                if (template_value != '1') {
+                    $('#purchase_select_option').hide();                            // Hide new theme UI purchase button.
+                    $('#purchase_customization_button').show();                     // Show new theme UI + Customization purchase button.
+                }
             }
             if (homepage_customization_data.length === 3) {
                 homepage_customization_allowed = homepage_customization_data[2].includes(template_value);
@@ -67,7 +74,7 @@ function init() {
                     $('#purchase_select_option').hide();
                 }
             }
-            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && !homepage_customization_data[2].includes(template_value))) {
+            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && template_value != '1' && !homepage_customization_data[2].includes(template_value))) {
                 $('#purchase_customization_button').show();
             }
         } else {
@@ -1442,14 +1449,26 @@ function initializeGJEditor() {
 
 $('#purchase_customization_button').click(() => {
     let template = getActiveHomepageTemplateTab();
+    //  Customization of Templates
     let addon_template_map = {
         '2' : 8,
-        '3' : 11
+        '3' : 11,
+        '4' : 19,
+        '5' : 22,
+        '6' : 25
+    }
+    let template_pricing = {
+        '2' : [11799, 52999],
+        '3' : [11799, 52999],
+        '4' : [11799, 52999],
+        '5' : [11799, 52999],
+        '6' : [11799, 52999],
     }
     $('#title_text').text(`Live Editor For Theme ${template}`);
     $('#only_theme_title').text(`Theme ${template}`);
-    $('#add_on_price').text('₹52,999');
-    $("#theme_2_and_editor").attr('onclick', `paymentHandler(${addon_template_map[template]}, 52999)`);
+    $('#only_theme_pricing').text(`₹${template_pricing[template][0]}`);
+    $('#add_on_price').text(`₹${template_pricing[template][1]}`);
+    $("#theme_2_and_editor").attr('onclick', `paymentHandler(${addon_template_map[template]}, ${template_pricing[template][1]})`);
     $('.card-text:eq(1)').text('This pack includes Live Editor for easy drag-and-drop customization on Homepage.');
     $('.feature-title:eq(2)').text('Customize your homepage using drag-and-drop features for components and design.');
     $('.feature-title:eq(3), .feature-title:eq(4)').parent().remove();
@@ -1460,14 +1479,29 @@ $('#purchase_select_option').click(() => {
     let template = getActiveHomepageTemplateTab();
     let theme_addon_mapping = {
         '2' : 7,
-        '3' : 10
+        '3' : 10,
+        '4' : 18,
+        '5' : 21,
+        '6' : 24
     };
-    let editor_addon_mapping = {
+    let theme_and_editor_addon_mapping = {
         '2' : 9,
-        '3' : 12
+        '3' : 12,
+        '4' : 20,
+        '5' : 23,
+        '6' : 26
     };
-    $('#theme_2_check_btn').attr('onclick', `paymentHandler(${theme_addon_mapping[template]}, 11799)`);
-    $('#theme_2_and_editor').attr('onclick', `paymentHandler(${editor_addon_mapping[template]}, 58999)`);
+    let template_pricing = {
+        '2' : [11799, 58999],
+        '3' : [11799, 58999],
+        '4' : [11799, 58999],
+        '5' : [11799, 58999],
+        '6' : [11799, 58999]
+    }
+    $('#theme_2_check_btn').attr('onclick', `paymentHandler(${theme_addon_mapping[template]}, ${template_pricing[template][0]})`);
+    $('#theme_2_and_editor').attr('onclick', `paymentHandler(${theme_and_editor_addon_mapping[template]}, ${template_pricing[template][1]})`);
+    $('#only_theme_pricing').text(`₹${template_pricing[template][0]}`);
+    $('#add_on_price').text(`₹${template_pricing[template][1]}`);
     $('#theme_2_check_btn').css('pointer-events', 'unset').html(`Buy <svg class="ml-2" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>`).removeClass('btn-success').addClass('btn-primary');
     $('#theme_purchase_modal card-title').text(`Theme ${template}`);
     $('#only_theme_title').text(`Theme ${template}`);
