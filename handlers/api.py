@@ -251,7 +251,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
         custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
     if eg_hosttable_prefix == 1894:
         custom_meta_keys = ['father_name', 'class_name']
-    if eg_hosttable_prefix in [558, 3644]:
+    if eg_hosttable_prefix in [558, 3644, 5118]:
         custom_meta_keys = ['school_college_name']
     async with pool.acquire() as connection:
         if report_download_assoc_with_college:
@@ -3627,7 +3627,7 @@ class UserProfileHandler(BaseHandler):
 
                 # user test report download option  
                 user_test_report_download_option = False
-                if self.eg_hosttable_prefix in [558, 3644]:
+                if self.eg_hosttable_prefix in [558, 3644, 5118]:
                     q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
                     db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
                     if db_res_college_admin:
