@@ -231,7 +231,6 @@ class GlobalUser_BaseHandler(RequestHandler):
                 async with connection.transaction():
                     q = "SELECT token, user_name, access_level, user_id FROM eg_global_login_session WHERE user_id=$1;"
                     res = await connection.fetchrow(q, user_id)
-                    self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
             if res and res['token'] == token:
                 self.current_user = res['user_id']
                 self.current_user_name = res['user_name']
@@ -239,7 +238,6 @@ class GlobalUser_BaseHandler(RequestHandler):
             else:
                 # Explicitly deleting the auth data in this case becasue some client UI like Login, Signup, Header is dependant on the presence of auth data key (independant of value).
                 # This is in favour of the design that there cannot exist a wrong token on client side. And if it does otherwise, it needs to be removed.
-                self.settings['log'].info(" >> Auth token not existing in eg_login_session.")
                 self.auth_data_delete()
         else:
             self.settings['log'].info(" >> No auth data. User not signed in.")
