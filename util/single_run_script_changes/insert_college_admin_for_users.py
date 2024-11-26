@@ -18,8 +18,8 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     
-    user_emails = ['prajakta@classmee.com', 'sanket@classmee.com', 'kailas@classmee.com']
-    client_id = 3644
+    user_emails = ['akankshabhopalmp@gmail.com', 'ott391774@gmail.com']
+    client_id = 5118
 
     async with pool.acquire() as connection:
         q = '''

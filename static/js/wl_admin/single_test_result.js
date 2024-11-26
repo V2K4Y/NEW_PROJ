@@ -82,7 +82,7 @@ function createTestReport() {
                 } 
             }
         }
-        if (location.hostname === 'skillio.online' || location.hostname === 'exam.campuscredentials.com') {
+        if (['skillio.online', 'exam.campuscredentials.com', 'thescorenation.com'].includes(location.hostname)) {
             meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
         }
         else if (location.hostname === 'dishaayodhyaonline.com') {
@@ -228,7 +228,7 @@ function getAllTestIDBetweenDate(){
         'to_date' : to_date
     }
     // As college name filter is expensive, we are selectively rolling it out for few clients.
-    if(['exam.campuscredentials.com'].includes(location.host)) {
+    if(['exam.campuscredentials.com', 'thescorenation.com'].includes(location.host)) {
         request_ds['get_college_names'] = 1;
     }
     let url = '/wl_admin/single_test_result';
