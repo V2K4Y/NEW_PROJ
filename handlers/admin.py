@@ -7,7 +7,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 from pypandoc import convert_file
 from collections import OrderedDict
-import aiohttp
+import aiohttp, json
 import zipfile
 import shutil
 import tempfile
@@ -5057,6 +5057,8 @@ class TechTeam(BaseHandler):
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")
             return self.render("admin/tech_team/get_git_logs.html")
+        elif action == 'execute_select_query':
+            return self.render("admin/tech_team/execute_select_query.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -5202,7 +5204,52 @@ class TechTeam(BaseHandler):
                 return self.write_api_response(out.decode('utf-8').strip())
             else:
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
-            
+
+        elif action == 'execute_select_query':
+            def addQueryLimit(query):
+                """Automatically add a LIMIT clause to the query if not present."""
+                query_limit = 50 # Set a reasonable limit for the number of rows
+                # Check if the query already contains a LIMIT clause
+                if re.search(r'\blimit\b', query, re.IGNORECASE):
+                    return query  # If LIMIT exists, return the query as-is
+                # Otherwise, add a LIMIT clause to the end of the query
+                return "%s LIMIT %d;" % (query.rstrip(';'), query_limit)
+
+            def isSensitiveTableAccessed(query):
+                """Check if the query attempts to access sensitive tables."""
+                for table in ['eg_general_configurations_data', 'eg_whitelabel_client_meta', 'eg_whitelabel_client_features']:
+                    if re.search(r'\b%s\b' % table, query, re.IGNORECASE):
+                        return True
+                return False
+
+            select_query = self.get_argument("select_query", None)
+
+            # Precaution 1: Ensure the query is strictly a valid SELECT query
+            if not select_query.lower().startswith("select") or re.search(r";\s*(update|delete|insert|drop|alter|create|replace)\b", select_query, re.IGNORECASE):
+                return self.write_api_response("", False, "Only valid SELECT queries are allowed.")
+
+            # Precaution 2: Block queries that access sensitive tables
+            if isSensitiveTableAccessed(select_query):
+                return self.write_api_response("", False, "Access to this table is restricted due to sensitive data.")
+
+            # Precaution 3: Ensure the query has a LIMIT clause
+            select_query = addQueryLimit(select_query)
+
+            async with self.settings['pool'].acquire() as connection:
+                try:
+                    query_db_result = await connection.fetch(select_query)
+                    # Convert the result into a list of column names and rows
+                    if query_db_result:
+                        columns = list(query_db_result[0].keys())  # Convert column names (dict_keys) to list
+                        rows = [dict(record) for record in query_db_result]  # Serialize each record
+                        result = {"columns": columns, "rows": rows}
+                    else:
+                        result = {"columns": [], "rows": []}
+                    return self.write_api_response(json.dumps(result, default=str))
+                except Exception as e:
+                    err_msg = "Error in executing Query: " + str(e)
+                    return self.write_api_response("", False, err_msg)
+                    
         elif action == 'deploy_react_build_on_stg_server':
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")

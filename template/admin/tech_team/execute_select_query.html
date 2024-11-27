@@ -1,0 +1,122 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    /* Below CSS is just to make sure that the "select" and "input" containers inside table are of same width. Else the UI looks bad */
+    table input, table select {
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+        width: 100%
+    }
+    textarea#message {
+        width: 100%;
+        margin-top: 20px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 10px;
+        font-size: 14px;
+        color: #333;
+        resize: none; /* Prevent resizing */
+        white-space: pre-wrap; /* Preserve whitespace formatting */
+    }
+    #submit_button {
+        cursor: pointer;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div class="text-center">
+    <form onsubmit="executeSelectQuery(event)">
+        <table align="center">
+            <tr>
+                <td>Select Query</td>
+                <td>
+                    <textarea name="select_query" rows="15" cols="75" required></textarea>
+                </td>
+            </tr>
+        </table>
+        <p><button type="submit" id="submit_button">Execute</button></p>
+    </form>
+    
+    <!-- Result table -->
+    <div id="result_container">
+        <table id="result_table" align="center" border="1" style="margin-top: 20px; display: none;"></table>
+        <textarea id="message" rows="5" style="display: none;" readonly></textarea> <!-- Message area -->
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    /* ---------------------- Functions ------------------- */
+    function executeSelectQuery(event) {
+        event.preventDefault();
+        $('#submit_button').prop('disabled', true);
+        let url = "/admin/tech_team";
+        let request_ds = {
+            'action': 'execute_select_query',
+            'select_query': $('textarea[name="select_query"]').val()
+        };
+
+        $.post(url, request_ds)
+            .done(function (resp) {
+                if (resp.status) {
+                    // Clear the table if it exists
+                    $('#result_table').empty();
+                    if (resp.result && resp.result.data) {
+                        const result_data = JSON.parse(resp.result.data)
+                        if (result_data.columns && result_data.columns.length > 0) {
+                            $('#message').val(resp.msg).hide();
+                            // Create table headers
+                            let headerRow = $('<tr>');
+                                result_data.columns.forEach(function(column) {
+                                    headerRow.append($('<th>').text(column));
+                                    });
+                                    $('#result_table').append(headerRow);
+                            // Create table rows
+                            result_data.rows.forEach(function(row) {
+                                let rowElement = $('<tr>');
+                                result_data.columns.forEach(function(column) {
+                                    rowElement.append($('<td>').text(row[column]));
+                                });
+                                $('#result_table').append(rowElement);
+                            });
+
+                            // Show the table
+                            $('#result_table').show();
+                        } else {
+                            $('#result_table').hide();
+                            $('#message').val("No data available").css('border-color', 'green').show();
+                        }
+                    } else {
+                        $('#result_table').hide();
+                        $('#message').val("No data available").css('border-color', 'green').show();
+                    }
+                } else {
+                    $('#result_table').hide();
+                    $('#message').val(resp.msg).css('border-color', 'red');
+                    $('#message').show();
+                }
+            })
+            .fail(function (jqXHR, textStatus, errorThrown) {
+                $('#message').val("Server error: " + textStatus + " - " + errorThrown)
+                             .css('border-color', 'red');
+                $('#result_table').hide();
+                $('#message').show();
+            })
+            .always(function () {
+                $('#submit_button').prop('disabled', false);
+            });
+    }
+</script>
+{% end %}
