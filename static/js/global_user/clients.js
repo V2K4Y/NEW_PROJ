@@ -694,6 +694,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#website_details input[name="fqdn"]').after(`
             <div class="input-group-append">
                 <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name.replace(/'/g, "\\'")}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
+                <button class="btn btn-primary mx-1" onclick="configureSSL(this);" data-toggle="tooltip" data-original-title="Click to configure SSL" style="display:none;"><i class="fa fa-lock" aria-hidden="true"></i></button>
             </div>
         `); 
         $('[data-toggle="tooltip"]').tooltip();
@@ -3394,4 +3395,26 @@ function updateSelectedCoursesForDuplicate(btn, delete_all = false, course_type 
 $('#clients_detail_modal').on('hide.bs.modal', function () {
     $('body').css('overflow', 'auto');
 });
+
+function configureSSL(btn_node) {
+    let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
+    let data = {
+        'only_configure_ssl': true,
+        'client_id': getCurrentClientId()
+    }
+    $(btn_node).prop('disabled', true);
+    $.post(url, data, function(resp) {
+        if(resp.status) {
+            generateAlert(true, resp.msg);
+        } 
+        else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    }).always(function() {
+        $(btn_node).prop('disabled', false);
+    });
+}
+
 // ####################################################################################################
