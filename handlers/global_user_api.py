@@ -1342,64 +1342,24 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'add_new_client':
             def getDNSRecords(domain, record_name):
                 try:
-                    all_records = dns.resolver.query(domain, record_name)
-                    return all_records
-                except dns.resolver.NoAnswer:
+                    return dns.resolver.query(domain, record_name)
+                except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN, Exception):
                     return False
-                except dns.resolver.NXDOMAIN:
-                    return False
-                except Exception as e:
-                    return False
+
+            def registerSSL(is_domain_migration):
+                cmd = ['python', 'util/generateSSLForDomain.py', name_domain]
+                if is_domain_migration:
+                    cmd.append(old_domain)
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
 
             if os.path.exists('/home/ubuntu/certbot/work/.certbot.lock'):
                 return self.write_api_response("", False, "Domain Migration/On-boarding or SSL renewal for another domain is in process. Please try again later.")
 
             is_domain_migration = self.get_body_argument('is_domain_migration', None)
-            name_domain = self.get_body_argument('name_domain').strip().lower()
-            domain_record_for_aaaa = getDNSRecords(name_domain, "AAAA")
-            if domain_record_for_aaaa:
-                return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain.")
-
-            domain_record_for_a = getDNSRecords(name_domain, "A")
-            if domain_record_for_a:
-                if len(domain_record_for_a) > 1:
-                    return self.write_api_response("", False, "We are unable to proceed because multiple A record present for the provided domain.")
-                elif str(domain_record_for_a[0]) != '52.66.186.11':
-                    return self.write_api_response("", False, "We cannot proceed due to an invalid A record for the provided domain. The correct A record value should be '52.66.186.11'.")
-            else:
-                return self.write_api_response("", False, "We are unable to proceed because an A record does not exist for the provided domain.")
-
-            if name_domain[0:4] != 'www.':
-                name_domain_with_www = 'www.%s' % name_domain
-                domain_record_for_aaaa = getDNSRecords(name_domain_with_www, "AAAA")
-                if domain_record_for_aaaa:
-                    return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain for www.")
-
-                domain_record_for_cname = getDNSRecords(name_domain_with_www, "CNAME")
-                if domain_record_for_cname:
-                    if len(domain_record_for_cname) > 1:
-                        return self.write_api_response("", False, "We are unable to proceed because multiple CNAME record present for the provided domain for www.")
-                    elif str(domain_record_for_cname[0]) != '%s.' % name_domain:
-                        return self.write_api_response("", False, "We cannot proceed due to an invalid CNAME record for the provided domain for www.")
-                else:
-                    return self.write_api_response("", False, "We are unable to proceed because CNAME record does not exist for the provided domain for www.")
-
-            # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
-            async with aiohttp.ClientSession() as session:
-                abs_url = "http://%s" % name_domain         # We do a test with HTTP instead of HTTPS, because we would be configuring HTTPS for the client.
-                try:
-                    resp = await session.get(abs_url)
-                    if resp.status != 403:
-                        return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP")
-                    if name_domain[0:4] != 'www.':
-                        www_url = "http://www.%s" % name_domain
-                        resp = await session.get(www_url)
-                        if resp.status != 403:
-                            return self.write_api_response("", False, "CNAME record not found for the domain www.%s" % name_domain)
-                except:
-                    return self.write_api_response("", False, "Invalid domain")
-
-            if is_domain_migration:
+            only_configure_ssl = self.get_body_argument('only_configure_ssl', None)
+            
+            if is_domain_migration or only_configure_ssl:
                 client_id = int(self.get_body_argument('client_id'))
             else:
                 name_brand = self.get_body_argument('name_brand').strip()
@@ -1411,7 +1371,68 @@ class Clients(GlobalUser_BaseHandler):
                 default_users_list = await getDefaultUsers(self)
                 if user_email in default_users_list:
                     return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
+            
+            if only_configure_ssl:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT fqdn, domain FROM eg_whitelabel_clients WHERE ID = $1;"
+                    db_result_domain_data = await connection.fetchrow(q, client_id)
+                    if not db_result_domain_data['fqdn'].startswith('https'):
+                        return self.write_api_response("", False, "We are unable to proceed because domain saved in DB does not start with https.")
+                    name_domain = db_result_domain_data['domain']
+            else:
+                name_domain = self.get_body_argument('name_domain').strip().lower()
+            
+            domain_record_for_aaaa = await IOLoop.current().run_in_executor(None, getDNSRecords, name_domain, "AAAA")
+            if domain_record_for_aaaa:
+                return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain.")
 
+            domain_record_for_a = await IOLoop.current().run_in_executor(None, getDNSRecords, name_domain, "A")
+            if domain_record_for_a:
+                if len(domain_record_for_a) > 1:
+                    return self.write_api_response("", False, "We are unable to proceed because multiple A record present for the provided domain.")
+                elif str(domain_record_for_a[0]) != '52.66.186.11':
+                    return self.write_api_response("", False, "We cannot proceed due to an invalid A record for the provided domain. The correct A record value should be '52.66.186.11'.")
+            else:
+                return self.write_api_response("", False, "We are unable to proceed because an A record does not exist for the provided domain.")
+
+            if name_domain[0:4] != 'www.':
+                name_domain_with_www = 'www.%s' % name_domain
+                domain_record_for_aaaa = await IOLoop.current().run_in_executor(None, getDNSRecords, name_domain_with_www, "AAAA")
+                if domain_record_for_aaaa:
+                    return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain for www.")
+
+                domain_record_for_cname = await IOLoop.current().run_in_executor(None, getDNSRecords, name_domain_with_www, "CNAME")
+                if domain_record_for_cname:
+                    if len(domain_record_for_cname) > 1:
+                        return self.write_api_response("", False, "We are unable to proceed because multiple CNAME record present for the provided domain for www.")
+                    elif str(domain_record_for_cname[0]) != '%s.' % name_domain:
+                        return self.write_api_response("", False, "We cannot proceed due to an invalid CNAME record for the provided domain for www.")
+                else:
+                    return self.write_api_response("", False, "We are unable to proceed because CNAME record does not exist for the provided domain for www.")
+
+            # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
+            async with aiohttp.ClientSession() as session:
+                abs_url = "http://%s" % name_domain         # We do a test with HTTP instead of HTTPS, because we would be configuring HTTPS for the client.
+                # When configuring SSL only, we are expecting the response to be 200 and 403 in all other cases.
+                expected_response = 403 if not only_configure_ssl else 200
+                try:
+                    resp = await session.get(abs_url)
+                    if resp.status != expected_response:
+                        return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP")
+                    if name_domain[0:4] != 'www.':
+                        www_url = "http://www.%s" % name_domain
+                        resp = await session.get(www_url)
+                        if resp.status != expected_response:
+                            return self.write_api_response("", False, "CNAME record not found for the domain www.%s" % name_domain)
+                except:
+                    return self.write_api_response("", False, "Invalid domain")
+            # When configuring SSL only, call the registerSSL function and return from here as no further execution is required.
+            if only_configure_ssl:
+                out, err = await IOLoop.current().run_in_executor(None, registerSSL, is_domain_migration)
+                if err:
+                    err = err.decode('utf-8').strip()
+                    return self.write_api_response("", False, "SSL Internal scripting error. Please contact Tech team.")
+                return self.write_api_response("", True, "SSL Configured successfully")
             # Make sure that the passed domain name didn't exist earlier
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
@@ -1439,12 +1460,6 @@ class Clients(GlobalUser_BaseHandler):
                     return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
 
             # Register SSL certificates for client
-            def registerSSL(is_domain_migration):
-                cmd = ['python', 'util/generateSSLForDomain.py', name_domain]
-                if is_domain_migration:
-                    cmd.append(old_domain)
-                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
-                return out, err
             out, err = await IOLoop.current().run_in_executor(None, registerSSL, is_domain_migration)
             if err:
                 err = err.decode('utf-8').strip()
