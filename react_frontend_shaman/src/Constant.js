@@ -728,5 +728,5 @@ export function getAppLiveOrFirstTimeOpenStatus(index) {
     // eg_fto = ['app_opened_for_first_time_status', 'live_app_status']
     // It will return the status value based on the index.
     const eg_fto_value = getCookie('eg_fto');
-    return eg_fto_value !== null && JSON.parse(atob(eg_fto_value))[index] === 1;
+    return eg_fto_value !== null && (eg_fto_value !== '1' ? JSON.parse(atob(eg_fto_value))[index] === 1 : true);
 }
