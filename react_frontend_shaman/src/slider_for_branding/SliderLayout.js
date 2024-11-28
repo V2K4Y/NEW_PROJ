@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { getAppLiveOrFirstTimeOpenStatus, getCookie, HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
+import { getAppLiveOrFirstTimeOpenStatus, HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
 
 class SliderLayoutMaster extends Component {
     constructor(props) {
@@ -67,7 +67,7 @@ function SliderLayout(props) {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (getCookie("eg_fto") === "1" || getAppLiveOrFirstTimeOpenStatus(0)) {
+        if (getAppLiveOrFirstTimeOpenStatus(0)) {
             // Control here implies that the app is not being opened for the first time. Hence we navigate to root page directly.
             navigate(`${HOSTED_URL}/l2_page`);
         } else {
