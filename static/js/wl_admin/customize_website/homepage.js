@@ -1423,6 +1423,12 @@ function initializeGJEditor() {
             } else {
                 style_manager_button.show();
             }
+            if (get_selected_component.get('type') === 'custom-code') {
+                // setTimeout is used because the custom prompt appears slowly, causing the message to not update immediately.
+                setTimeout(()=> {
+                    $('.gjs-mdl-title').html(`Insert your code <small>(Please use only inline or internal CSS for styling. Don't use Bootstrap classes or any JavaScript code.)</small>`);
+                })
+            }
         }
     });
     // Event for copy components
