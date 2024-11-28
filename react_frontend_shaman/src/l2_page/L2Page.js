@@ -504,7 +504,7 @@ export default class L2Page extends Component {
         }
 
         // Condition to check whether the app is opened for the first time or not.
-        if (!getAppLiveOrFirstTimeOpenStatus(0) && (!isIosMwebOpened() || isPWAApp())) {
+        if ((getCookie('eg_fto') !== '1' || !getAppLiveOrFirstTimeOpenStatus(0)) && (!isIosMwebOpened() || isPWAApp())) {
             // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly
             this.getIPDetails((app_live_status) => {
                 // Will open the login page is app is not installed by Apple team else open the exam selection screen

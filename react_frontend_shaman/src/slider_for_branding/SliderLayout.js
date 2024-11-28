@@ -67,7 +67,7 @@ function SliderLayout(props) {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (getAppLiveOrFirstTimeOpenStatus(0)) {
+        if (getCookie("eg_fto") === "1" || getAppLiveOrFirstTimeOpenStatus(0)) {
             // Control here implies that the app is not being opened for the first time. Hence we navigate to root page directly.
             navigate(`${HOSTED_URL}/l2_page`);
         } else {
