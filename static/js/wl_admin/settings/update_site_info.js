@@ -342,6 +342,36 @@ function faviconCheck(input) {
     }
 }
 
+function AndroidAppLogoCheck(input) {
+    let file;
+    let URL = window.URL || window.webkitURL;
+    if (file = input.files[0]) {
+        let img = new Image();
+        img.onload = function () {
+            let aspect_ratio = img.width/img.height;
+            if (img.width < 144 && img.height < 144) {
+                generateAlert(false, "Logo dimension should be more than 144x144");
+                $(input).val('');
+                imageChangeHandlerImageFileChoosen(input);
+            }
+            else if (aspect_ratio > 6) {
+                generateAlert(false, "Image width height ratio should not be more than 6:1");
+                $(input).val('');
+                imageChangeHandlerImageFileChoosen(input);
+            }
+            else if (file.type !== 'image/png') {
+                generateAlert(false, "Image type should be PNG");
+                $(input).val('');
+                imageChangeHandlerImageFileChoosen(input);
+            }
+            else {
+                showAddedImage(input);
+            }
+        };
+        img.src = URL.createObjectURL(file);
+    }
+}
+
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');

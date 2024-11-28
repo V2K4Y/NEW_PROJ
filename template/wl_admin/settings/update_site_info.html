@@ -195,6 +195,22 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group row">
+                        <!-- This message will be removed in future when we use same logo for native android app -->
+                        <label class="col-md-3 col-form-label" for="logo_android_app">
+                            Android App Logo <br> 
+                            <small class="form-text text-muted">Currently using in Instant Android App only</small>
+                        </label>
+                        <div class="col-md-9 row">
+                            <div class="col-lg-6">
+                                <img class="img-responsive logo_android_app" style="max-height: 80px; max-width: 120px;" src="" />
+                            </div>
+                            <div class="col-lg-6" style="align-self: center;">
+                                <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
+                                <input id="logo_android_app" type="file" name="logo_android_app" onchange="AndroidAppLogoCheck(this)" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
                 </form>
             </div>
             <div class="card-footer">

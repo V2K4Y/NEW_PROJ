@@ -2733,6 +2733,8 @@ COLUMN DETAILS:
     • auto_load : Signifies that the key will be loaded in the memory or not.
 
 Optional key added in table:
+    • logo_android_app
+        Used to save the android app logo url which can be utilized for both Instant and Native Android App
     • url_disclaimer
         Used to save the URL of disclaimer page.
     • url_terms_and_conditions
