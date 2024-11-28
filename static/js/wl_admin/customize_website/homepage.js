@@ -1564,6 +1564,7 @@ document.getElementById('users_tests_container').addEventListener('input', funct
 // Event listener for cleaning the content for pasting.
 $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e) {
     e.preventDefault();
+    e.stopPropagation();
     let text = e.originalEvent.clipboardData.getData('text');
     e.target.ownerDocument.execCommand("insertText", false, text);
 });
