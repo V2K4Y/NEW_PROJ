@@ -1363,6 +1363,10 @@ Currently listed configurations:
                 "4":"<SMS Template ID>"
             }
         }
+
+        • ip2location_access_keys:
+        This key stores an array of API keys used for accessing the IP2Location API. Each API key in the array is represented as a string.
+        Sample DS- ["<API Key 1>", "<API Key 2>", ...]
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (

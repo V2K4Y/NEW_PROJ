@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, getAppLiveOrFirstTimeOpenStatus } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -103,7 +103,7 @@ export default class L2Sidebar extends Component {
             if (resp.status) {
                 eg_this.setState({ app_url: resp.result.data });
             }
-        }, this, {}, null, true, !isIosMwebOpened());
+        }, this, {}, null, true, !isIosMwebOpened() && getAppLiveOrFirstTimeOpenStatus(1));
 
         // Open 'My Account' screen if control came from mweb's homepage
         if (this.props.mweb_page === 'my_profile') {
@@ -654,7 +654,7 @@ export default class L2Sidebar extends Component {
                             </div>
                             : null
                         }
-                        {isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10) && !isIosMwebOpened()
+                        {isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10) && !isIosMwebOpened() && this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
                                 <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
                                 <div className="sidebar_text"> Live Class Admin </div>
@@ -668,7 +668,7 @@ export default class L2Sidebar extends Component {
                             </div>
                             : null
                         }
-                        {isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened()
+                        {isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened() && this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Downloads")}>
                                 <div className="sidebar_icons"><IoMdDownload></IoMdDownload></div>
                                 <div className="sidebar_text"> My Downloads </div>
@@ -712,7 +712,7 @@ export default class L2Sidebar extends Component {
                         {/* This option will show only if app has been updated to the new build */}
                         {isAppUpdatedToLatestVersion(4.1)
                             ? <>
-                                {this.state.app_url && !isIosMwebOpened()
+                                {this.state.app_url && !isIosMwebOpened() && this.props.user_data.email !== null
                                     ? <>
                                         <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
                                             <div className="sidebar_icons"><HiShare></HiShare></div>

@@ -11074,6 +11074,32 @@ class GenericHandler(BaseHandler):
                     response_ds.append([row['l0_id'], row['l0_name'], row['l0_img_url'], row['l1_data']])
                 self.write_api_response(response_ds)
 
+        elif action == "get_ip_adress_location":
+            ip = self.get_argument("ip")
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'ip2location_access_keys';"
+                ip2location_access_keys = await connection.fetchval(q)
+
+            if not ip2location_access_keys:
+                return self.write_api_response("", False, "ip2location access keys are not present within the DB")
+            ip2location_access_keys = escape.json_decode(ip2location_access_keys)
+
+            for access_key in ip2location_access_keys:
+                try:
+                    # API call to get the public IP
+                    async with aiohttp.ClientSession() as session:
+                        api_url = "https://api.ip2location.io/?key=%s&ip=%s" % (access_key, ip)
+                        async with session.get(api_url) as response:
+                            ip_details = await response.json()
+                            # Try the next API key if this one fails
+                            if response.status != 200 or "error" in ip_details:
+                                continue
+                            # If successful, return the IP details
+                            return self.write_api_response(ip_details)
+                except:
+                    return self.write_api_response("", False, "Failed to fetch IP address details")
+            return self.write_api_response("", False, "All API keys have been exhausted or are invalid")
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

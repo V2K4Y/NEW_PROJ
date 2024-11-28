@@ -7,12 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
-
-function getCookie(key) {
-    let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-    return key_value ? key_value[2].replace(/"/g, '') : null;
-}
+import { getAppLiveOrFirstTimeOpenStatus, HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
 
 class SliderLayoutMaster extends Component {
     constructor(props) {
@@ -72,7 +67,7 @@ function SliderLayout(props) {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (getCookie("eg_fto") === "1") {
+        if (getAppLiveOrFirstTimeOpenStatus(0)) {
             // Control here implies that the app is not being opened for the first time. Hence we navigate to root page directly.
             navigate(`${HOSTED_URL}/l2_page`);
         } else {
@@ -81,7 +76,8 @@ function SliderLayout(props) {
                 // When opened for the first time, then sending this event to Swift is necessary otherwise LaunchScreenView will not get hide. 
                 // "setTimeout" has been used to avoid the blank whitescreen which is coming, as slider json is taking some time to get render in UI.
                 let msg_wv = {
-                    'wv_action': 'react_page_loaded'
+                    'wv_action': 'react_page_loaded',
+                    'wv_data': 'true'
                 }
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             }, 800);
