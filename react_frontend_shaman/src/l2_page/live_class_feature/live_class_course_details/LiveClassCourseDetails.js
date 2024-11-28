@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie, isPWAApp } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
