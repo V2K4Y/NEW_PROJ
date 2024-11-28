@@ -1431,6 +1431,24 @@ function initializeGJEditor() {
             }
         }
     });
+     
+    // Stop the visibilty of custom code prompt on double click. 
+    gJeditor.DomComponents.addType('custom-code', {
+        model: {
+            defaults: {
+                customCode: '',
+            },
+        },
+        view: {
+            events: {
+                dblclick: function (e) {
+                    e.preventDefault(); // Prevents the default action
+                    e.stopPropagation(); // Stops the event from propagating further
+                },
+            },
+        },
+    });
+
     // Event for copy components
     gJeditor.on('component:clone', (model) => {
         setTimeout(() => {
