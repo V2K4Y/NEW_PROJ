@@ -1,9 +1,10 @@
 import asyncpg, asyncio
+from tornado.ioloop import IOLoop
 import os, json
 from dotenv import load_dotenv
 from PIL import Image
 
-dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+dotenv_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../.env')
 load_dotenv(dotenv_path)
 
 PG_CONFIG = {
@@ -16,8 +17,8 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-ABSOLUTE_PATH_PREFIX = "../.."
-REFERENCE_MANIFEST_FILE = "pwa_android_app/reference_manifest.xml"
+ABSOLUTE_PATH_PREFIX = ''
+REFERENCE_MANIFEST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pwa_android_app/reference_manifest.xml')
 if not os.path.exists(REFERENCE_MANIFEST_FILE):
     print('@@ REFERENCE_MANIFEST_FILE not present')
     exit()
@@ -36,7 +37,7 @@ def getImageSizeAndFormat(image_path):
 
 def convertImageToPngAndReturnUrlAndPath(image_url, image_path):
     new_image_url = os.path.splitext(image_url)[0] + "_converted.png"
-    new_image_path = ABSOLUTE_PATH_PREFIX + new_image_url
+    new_image_path = (ABSOLUTE_PATH_PREFIX + new_image_url).lstrip('/')
     with Image.open(image_path) as img:
         # Convert image to RGB if it's in CMYK mode
         if img.mode == 'CMYK':
@@ -44,9 +45,13 @@ def convertImageToPngAndReturnUrlAndPath(image_url, image_path):
         img.save(new_image_path, "PNG")
         return new_image_url, new_image_path
 
-
-def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, features_data):
-    dump_manifest_file_path = "../../%s/%s/%s" % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_id + 251994, 'manifest.json')
+"""
+    In database, logo URLs are saved in the format '/static/...' but we need 'static/..'
+    So, we are using .lstrip('/') to remove the / in start of the path in case of not running script directly.
+"""
+def dumpManifestFolder(client_id, base_url, brand_name, header_logo_url, android_app_logo_url, features_data):
+    dump_manifest_file_path = "%s/%s/%s/%s" % (ABSOLUTE_PATH_PREFIX,  os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_id + 251994, 'manifest.json')
+    dump_manifest_file_path = dump_manifest_file_path.lstrip('/')
 
     REFERENCE_MANIFEST_FILE_DATA['short_name'] = brand_name
     REFERENCE_MANIFEST_FILE_DATA['name'] = brand_name + " Prep App"
@@ -60,51 +65,43 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
     REFERENCE_MANIFEST_FILE_DATA['related_applications'] = related_applications
 
     icons = []
-    if favicon_url:
-        favicon_path = ABSOLUTE_PATH_PREFIX + favicon_url
-        _, favicon_format = getImageSizeAndFormat(favicon_path)
-        if favicon_format not in ['png', 'svg', 'xml']:
-            favicon_url, _ = convertImageToPngAndReturnUrlAndPath(favicon_url, favicon_path)
-            favicon_format = "png"
-
+    if android_app_logo_url:
         icons.append({
-            "src": favicon_url,
+            "src": android_app_logo_url,
             "sizes": "any",
-            "type": "image/%s" % favicon_format
+            "type": "image/png"
         })
-
-    if logo_url:
-        logo_path = ABSOLUTE_PATH_PREFIX + logo_url
-        logo_size, logo_format = getImageSizeAndFormat(logo_path)
-
+    elif header_logo_url:
+        header_logo_path = (ABSOLUTE_PATH_PREFIX + header_logo_url).lstrip('/')
+        header_logo_size, header_logo_format = getImageSizeAndFormat(header_logo_path)
         # If the logo extension is not png, svg, or xml, convert it to png
         is_converted = False
-        if logo_format not in ['png', 'svg', 'xml']:
-            logo_url, logo_path = convertImageToPngAndReturnUrlAndPath(logo_url, logo_path)
-            logo_format = "png"
+        if header_logo_format not in ['png', 'svg', 'xml']:
+            header_logo_url, header_logo_path = convertImageToPngAndReturnUrlAndPath(header_logo_url, header_logo_path)
+            header_logo_format = "png"
             is_converted = True
 
         # If the image size is less than 144x144, resize it
-        if logo_size and (logo_size[0] < 144 or logo_size[1] < 144):
-            width_scale = 144 / logo_size[0] if logo_size[0] < 144 else 1
-            height_scale = 144 / logo_size[1] if logo_size[1] < 144 else 1
+        if header_logo_size and (header_logo_size[0] < 144 or header_logo_size[1] < 144):
+            width_scale = 144 / header_logo_size[0] if header_logo_size[0] < 144 else 1
+            height_scale = 144 / header_logo_size[1] if header_logo_size[1] < 144 else 1
             scaling_factor = max(width_scale, height_scale)
-            new_logo_size = (int(logo_size[0] * scaling_factor), int(logo_size[1] * scaling_factor))
+            new_logo_size = (int(header_logo_size[0] * scaling_factor), int(header_logo_size[1] * scaling_factor))
 
             # Resize the image using Pillow
-            with Image.open(logo_path) as img:
+            with Image.open(header_logo_path) as img:
                 resized_img = img.resize(new_logo_size, Image.ANTIALIAS)
-                new_logo_path = os.path.splitext(logo_path)[0] + "_resized." + logo_format
+                new_logo_path = os.path.splitext(header_logo_path)[0] + "_resized." + header_logo_format
                 resized_img.save(new_logo_path)
-                logo_url = os.path.splitext(logo_url)[0] + "_resized." + logo_format
+                header_logo_url = os.path.splitext(header_logo_url)[0] + "_resized." + header_logo_format
                 # If the image was converted, delete the converted image
-                if is_converted and os.path.exists(logo_path):
-                    os.remove(logo_path)
+                if is_converted and os.path.exists(header_logo_path):
+                    os.remove(header_logo_path)
 
         icons.append({
-            "src": logo_url,
+            "src": header_logo_url,
             "sizes": "any",
-            "type": "image/%s" % logo_format
+            "type": "image/%s" % header_logo_format
         })
 
     if client_id == 4929:
@@ -164,10 +161,85 @@ def dumpManifestFolder(client_id, base_url, brand_name, logo_url, favicon_url, f
         f.write(json.dumps(REFERENCE_MANIFEST_FILE_DATA))
 
     print('  | Manifest file dumped at:', dump_manifest_file_path)
-    return dump_manifest_file_path.split('../..')[1]
+    return dump_manifest_file_path.split('../..')[-1]
+
+
+async def generateManifestForClient(client_id, connection):
+    print('>> Preparing manifest file for client id:', client_id)
+    # Get the domain URL for client
+    q = '''
+        SELECT fqdn
+        FROM eg_whitelabel_clients
+        WHERE ID = $1;
+        '''
+    fqdn = await connection.fetchval(q, client_id)
+
+    # Get data from client's meta table
+    client_meta_data = {'logo_header': '', 'name_brand': '', 'logo_android_app': ''}
+    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+    db_result_meta_data = await connection.fetch(q, client_id, client_meta_data.keys())
+    for db_row in db_result_meta_data:
+        client_meta_data[db_row['meta_key']] = db_row['meta_value']
+
+    '''
+    Start gathering data for "features_data". It currently holds 4 keys:
+        - tests_available
+        - video_course_ids
+        - ft_allow_e_library
+        - ft_allow_live_classes
+    '''
+    features_data = dict()
+
+    q = '''
+        SELECT COUNT(1) FROM eg_tests AS L5
+        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L4.exam_id
+        WHERE ETM.visibility = 9;
+        ''' % (client_id, client_id)
+    features_data['tests_available'] = (await connection.fetchval(q)) > 0
+
+    # Get video course data
+    q = '''
+        SELECT COUNT(1)
+        FROM eg_video_courses AS VC
+        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+        WHERE VC.origin_wl_id = $1 AND VC.active;
+        '''
+    video_course_ids_count = await connection.fetchval(q, client_id)
+    features_data['video_course_ids'] = list(range(video_course_ids_count))
+
+    # Get e-libray data
+    q = '''
+        SELECT COUNT(1) OVER()
+        FROM eg_ebook_courses AS EBC
+        INNER JOIN eg_ebook_course_and_ebook_mapping AS EBCM ON EBCM.course_id = EBC.ID
+        WHERE origin_wl_id = $1 AND active
+        GROUP BY EBC.ID;
+        '''
+    features_data['ft_allow_e_library'] = await connection.fetchval(q, client_id)
+
+    # Get live class data
+    q = '''
+        SELECT COUNT(1)
+        FROM eg_live_class_courses
+        WHERE origin_wl_id = $1 AND active;
+        '''
+    features_data['ft_allow_live_classes'] = await connection.fetchval(q, client_id)
+
+    try:
+        manifest_file_url = await IOLoop.current().run_in_executor(None, dumpManifestFolder, client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], client_meta_data['logo_android_app'], features_data)
+        print('  | manifest_file_url:', manifest_file_url)
+    except Exception as e:
+        print("  | Unable to generate manifest for client ID: %s\nError: %s" % (client_id, e))
 
 
 async def main():
+    global ABSOLUTE_PATH_PREFIX
+    ABSOLUTE_PATH_PREFIX = '../..'
+
     clients_ids_array = [1, 4639, 4519, 3991, 4079, 4293, 4359, 4310, 3985, 4333, 4597, 2868, 4245, 3383, 4046, 3871, 4464, 4414, 4354, 4548,
                          4971, 4988, 3965, 4347, 4573, 4747, 4107, 2139, 1800, 4247, 3493, 2575, 3766, 3340, 4750, 4756, 2534, 4752, 4751,
                          4359, 4578, 4739, 3330, 3617, 2662, 2695, 2766, 2808, 2925, 2961, 3011, 3046, 1541, 2779, 3689, 3022, 2632, 3352,
@@ -189,75 +261,7 @@ async def main():
 
     async with pool.acquire() as connection:
         for client_id in clients_ids_array:
-            print('>> Preparing manifest file for client id:', client_id)
-            # Get the domain URL for client
-            q = '''
-                SELECT fqdn
-                FROM eg_whitelabel_clients
-                WHERE ID = $1;
-                '''
-            fqdn = await connection.fetchval(q, client_id)
-
-            # Get data from client's meta table
-            client_meta_data = {'logo_header': '', 'name_brand': '', 'logo_favicon': ''}
-            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
-            db_result_meta_data = await connection.fetch(q, client_id, client_meta_data.keys())
-            for db_row in db_result_meta_data:
-                client_meta_data[db_row['meta_key']] = db_row['meta_value']
-
-            '''
-            Start gathering data for "features_data". It currently holds 4 keys:
-                - tests_available
-                - video_course_ids
-                - ft_allow_e_library
-                - ft_allow_live_classes
-            '''
-            features_data = dict()
-
-            q = '''
-                SELECT COUNT(1) FROM eg_tests AS L5
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L4.exam_id
-                WHERE ETM.visibility = 9;
-                ''' % (client_id, client_id)
-            features_data['tests_available'] = (await connection.fetchval(q)) > 0
-
-            # Get video course data
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_video_courses AS VC
-                INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                WHERE VC.origin_wl_id = $1 AND VC.active;
-                '''
-            video_course_ids_count = await connection.fetchval(q, client_id)
-            features_data['video_course_ids'] = list(range(video_course_ids_count))
-
-            # Get e-libray data
-            q = '''
-                SELECT COUNT(1) OVER()
-                FROM eg_ebook_courses AS EBC
-                INNER JOIN eg_ebook_course_and_ebook_mapping AS EBCM ON EBCM.course_id = EBC.ID
-                WHERE origin_wl_id = $1 AND active
-                GROUP BY EBC.ID;
-                '''
-            features_data['ft_allow_e_library'] = await connection.fetchval(q, client_id)
-
-            # Get live class data
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_live_class_courses
-                WHERE origin_wl_id = $1 AND active;
-                '''
-            features_data['ft_allow_live_classes'] = await connection.fetchval(q, client_id)
-
-            try:
-                manifest_file_url = dumpManifestFolder(client_id, fqdn, client_meta_data['name_brand'], client_meta_data['logo_header'], client_meta_data['logo_favicon'], features_data)
-                print('  | manifest_file_url:', manifest_file_url)
-            except Exception as e:
-                print("  | Unable to generate manifest for client ID: %s\n%s" % (client_id, e))
+            await generateManifestForClient(client_id, connection)
 
 
 if __name__ == '__main__':

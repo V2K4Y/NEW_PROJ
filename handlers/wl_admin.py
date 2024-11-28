@@ -30,6 +30,7 @@ from tornado.ioloop import IOLoop
 import urllib.parse
 from collections import OrderedDict
 from util.auto_update.autoFreeZoomAccountsPool import endExistingMeeting
+from util.generate.generate_manifest_for_pwa_android_app import generateManifestForClient
 # FCM
 from google.oauth2 import service_account
 import google.auth.transport.requests
@@ -70,13 +71,13 @@ Following are the Setting meta keys which are getting used in various services:
 
 SETTINGS_META_KEYS = {
     'site_info': {
-        'card_1': ('name_brand', 'name_registered', 'contact_no', 'support_time', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon', 'header_logo_redirect_url', 'show_whatsapp_contact'),
+        'card_1': ('name_brand', 'name_registered', 'contact_no', 'support_time', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon', 'logo_android_app', 'header_logo_redirect_url', 'show_whatsapp_contact'),
         'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_refund_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram', 'url_telegram', 'ios_main_app_url'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id', 'seo_gtm_code'),
         'card_6': ('notif_email', 'notif_delivery_agent'),
         'card_7': ('sms_cred_and_templates', 'otp_delivery_method'),
-        'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
+        'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon', 'logo_android_app'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'social_login_sso': {
@@ -6986,42 +6987,52 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 target_table = 'eg_whitelabel_client_features' if key in feature_keys else 'eg_whitelabel_client_meta'
 
                 # condition is used to check if client is adding the android app url
-                if key == "android_main_app_url" and len(value) > 0:
-                    async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT meta_value
-                            FROM eg_whitelabel_client_meta
-                            WHERE client_id = $1 AND meta_key = $2
-                            '''
-                        android_app_url = await connection.fetchval(q, self.eg_hosttable_prefix, "android_main_app_url")
-                        # Condition is used to check if android app url is added first time by the user then we will insert a default offer in client offer table
-                        if not android_app_url:
-                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
-                            meta_keys = ['ft_show_news_and_current_affairs', 'ft_show_quizes']
-                            db_result_rows_client_features = await connection.fetchval(q, self.eg_hosttable_prefix, meta_keys)
+                if key == "android_main_app_url":
+                    # Generate manifest file if android app url is removed
+                    if len(value) == 0:
+                        async with self.settings['pool'].acquire() as connection:
+                            await generateManifestForClient(self.eg_hosttable_prefix, connection)
+                    else:
+                        # Delete manifest file for instant app on filling android app url
+                        manifest_file_path = "%s/%s/%s" % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), self.eg_hosttable_prefix + 251994, 'manifest.json')
+                        if(os.path.exists(manifest_file_path)):
+                            os.remove(manifest_file_path)
 
-                            # Condition is added to check both show quiz and show daily news and articles are not allowed to client.
-                            if not db_result_rows_client_features:
-                                offer_type = 1   # Branding offers
-                                is_offer_available = False
-                                q = "SELECT offer_info FROM  eg_%s_offers WHERE offer_type = $1" % self.eg_hosttable_prefix
-                                db_result_available_offer = await connection.fetch(q, offer_type)
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_whitelabel_client_meta
+                                WHERE client_id = $1 AND meta_key = $2
+                                '''
+                            android_app_url = await connection.fetchval(q, self.eg_hosttable_prefix, "android_main_app_url")
+                            # Condition is used to check if android app url is added first time by the user then we will insert a default offer in client offer table
+                            if not android_app_url:
+                                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+                                meta_keys = ['ft_show_news_and_current_affairs', 'ft_show_quizes']
+                                db_result_rows_client_features = await connection.fetchval(q, self.eg_hosttable_prefix, meta_keys)
 
-                                # Checking if client is not already added any branding offer
-                                if db_result_available_offer:
-                                    for offer in db_result_available_offer:
-                                        offer_info = escape.json_decode(offer['offer_info'])
-                                        if offer_info["image_urls"][1]:
-                                            is_offer_available = True
-                                            break
-                                if not is_offer_available:
-                                    offer_info_ds = {
-                                        "target_url": "",
-                                        "image_urls": [None, "/static/images/offer_images/default_android_banner.jpg"]
-                                    }
-                                    async with connection.transaction():
-                                        q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                                        await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
+                                # Condition is added to check both show quiz and show daily news and articles are not allowed to client.
+                                if not db_result_rows_client_features:
+                                    offer_type = 1   # Branding offers
+                                    is_offer_available = False
+                                    q = "SELECT offer_info FROM  eg_%s_offers WHERE offer_type = $1" % self.eg_hosttable_prefix
+                                    db_result_available_offer = await connection.fetch(q, offer_type)
+
+                                    # Checking if client is not already added any branding offer
+                                    if db_result_available_offer:
+                                        for offer in db_result_available_offer:
+                                            offer_info = escape.json_decode(offer['offer_info'])
+                                            if offer_info["image_urls"][1]:
+                                                is_offer_available = True
+                                                break
+                                    if not is_offer_available:
+                                        offer_info_ds = {
+                                            "target_url": "",
+                                            "image_urls": [None, "/static/images/offer_images/default_android_banner.jpg"]
+                                        }
+                                        async with connection.transaction():
+                                            q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                                            await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
 
                 elif key == 'ios_main_app_url':
                     async with self.settings['pool'].acquire() as connection:
@@ -7069,11 +7080,36 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                     '''
                                 await connection.execute(q, self.eg_hosttable_prefix, 'url_telegram', value)
 
+            generate_manifest_flag = False
             # Pick file keys if present
             for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
                 if self.request.files.get(fmt):
                     file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
                     data.append([file_abspath, fmt, self.eg_hosttable_prefix])
+
+                    if fmt == "logo_android_app":
+                        # Generate the manifest file only if the Android app URL is not already present in the database
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT meta_value FROM eg_whitelabel_client_meta
+                                WHERE client_id = $1 and meta_key = $2
+                                '''
+                            android_app_url = await connection.fetchval(q, self.eg_hosttable_prefix, 'android_main_app_url')
+                            if not android_app_url:
+                                generate_manifest_flag = True
+
+                            # Fetch and  delete the previous image
+                            q = '''
+                                SELECT meta_value FROM eg_whitelabel_client_meta
+                                WHERE client_id = $1 and meta_key = $2
+                                '''
+                            prev_image_path = await connection.fetchval(q, self.eg_hosttable_prefix, fmt)
+                            if prev_image_path:
+                                prev_image_path = prev_image_path.lstrip('/')   # To remove forward slash in start
+                                if os.path.exists(prev_image_path):
+                                    os.remove(prev_image_path)
+                                    print("  | Image at %s has been deleted successfully." % prev_image_path)
+
             # On inserting special symbols in update site info inputs, HTML code is saving instead of the actual symbol, so here we are fixing that before inserting it into DB by unescaping HTML.
             # We are not doing it through JS because that will require changes in many files.
             for index, prepaired_data in enumerate(data):
@@ -7107,6 +7143,10 @@ class ajaxUpdateSiteInfo(BaseHandler):
                             WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, renderable_keys_to_update)
+
+                if generate_manifest_flag:
+                    await generateManifestForClient(self.eg_hosttable_prefix, connection)
+
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
             self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             return self.write("1")
