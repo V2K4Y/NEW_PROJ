@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { getAppLiveOrFirstTimeOpenStatus, HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
+import { getAppLiveOrFirstTimeOpenStatus, getCookie, HOSTED_URL, isIosMwebOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
 
 class SliderLayoutMaster extends Component {
     constructor(props) {
