@@ -20,10 +20,6 @@ export let GLOBAL_LOADER_READY = {
 export let CREATOR_MODE = {
     'active': false
 };
-// Global variable defined to save app live status
-export let LIVE_APP = {
-    'status': true
-};
 
 export function updateLoaderCounterState(global_loader_state) {
     if (isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened()) {
@@ -726,4 +722,11 @@ export function addCommaInPrice(currency_symbol, price) {
     } else {
         return currency_symbol + (price).toLocaleString('en-US');
     }
+}
+
+export function getAppLiveOrFirstTimeOpenStatus(index) {
+    // eg_fto = ['app_opened_for_first_time_status', 'live_app_status']
+    // It will return the status value based on the index.
+    const eg_fto_value = getCookie('eg_fto');
+    return eg_fto_value !== null && JSON.parse(atob(eg_fto_value))[index] === 1;
 }
