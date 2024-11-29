@@ -87,6 +87,11 @@
                 <div class="d-flex align-items-center justify-content-between mb-4 mt-2 top-bar">
                     <h1 class="mt-3 h4 mb-0 text-gray-800 text-center top-bar-title"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span></span> <span ng-show="!show_one" ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span> <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
                     <div ng-if="!hide_view_solution_section">
+                        <!-- A simple button to download the certificate by the current user -->
+                        <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="downloadCertificate()" ng-if="certificate_download_status">
+                            <svg width="2rem" height="2rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#858796"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6.5 20H5C3.89543 20 3 19.1046 3 18V4C3 2.89543 3.89543 2 5 2H19C20.1046 2 21 2.89543 21 4V18C21 19.1046 20.1046 20 19 20H17.5M12 19C13.6569 19 15 17.6569 15 16C15 14.3431 13.6569 13 12 13C10.3431 13 9 14.3431 9 16C9 17.6569 10.3431 19 12 19ZM12 19L12.0214 18.9998L8.82867 22.1926L6.00024 19.3641L9.01965 16.3447M12 19L15.1928 22.1926L18.0212 19.3641L15.0018 16.3447M9 6H15M7 9.5H17" stroke="#858796" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
+                            <span>Certificate</span>
+                        </button>
                         <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="show_test_data_in_full_screen()"><i
                             class="fas fa-expand-alt" style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i>
                             <span ng-bind="vernacularStaticTextContent['content'][12]"></span> </button>
@@ -1223,6 +1228,9 @@
 </div>
 
 </div>
+
+<!-- Certificate rendering canvas -->
+<canvas id="certificate_canvas" width="800" height="600" style="display: none;"></canvas>
 
 <!-- Client Name -->
 <div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>

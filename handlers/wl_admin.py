@@ -10914,25 +10914,6 @@ class GenerateCertificate(BaseHandler):
         if action is None:
             return self.render('wl_admin/generate_certificate.html',  rdata=self.eg_hosttable_meta)
 
-        if action == 'get_certificate_field_structure':
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT meta_value FROM eg_general_configurations_data
-                    WHERE meta_key = $1;
-                    '''
-                deafult_certificate_data = await connection.fetchval(q, 'default_certificate_data')
-                
-                q = '''
-                    SELECT meta_value FROM eg_whitelabel_client_meta
-                    WHERE meta_key = $1 AND client_id = $2;
-                    '''
-                certificate_data = await connection.fetchval(q, 'certificate_data', self.eg_hosttable_prefix)
-            
-            certificate_data_response = escape.json_decode(deafult_certificate_data)
-            if certificate_data:
-                certificate_data_response = [*certificate_data_response, *escape.json_decode(certificate_data)]
-            return self.write_api_response(certificate_data_response)
-    
     @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
@@ -11036,6 +11017,41 @@ class GenerateCertificate(BaseHandler):
                             return self.write_api_response(1)
                         else:
                             return self.write_api_response("", False, "Something went wrong.")
+
+        if action == "post_default_certificate_template_for_tests":
+            """
+            Set or disable certificate generation for test reports.
+            - A valid template index enables the feature and sets the template index.
+            - No template index disables the feature.
+            """
+            template_index = self.get_body_argument("default_certificate_index", None)
+
+            async with self.settings["pool"].acquire() as connection:
+                # Verify certificate feature is enabled
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = 'ft_allow_certificate_generation';
+                    '''
+                has_certificate_feature = await connection.fetchval(q)
+                if not has_certificate_feature:
+                    return self.write_api_response("", False, "Certificate feature is not enabled for this client.")
+
+                # Update feature configuration
+                meta_value = (
+                    {"default_certificate_index": template_index}
+                    if template_index
+                    else {}
+                )
+                q = '''
+                    UPDATE eg_whitelabel_client_features
+                    SET meta_value = $1
+                    WHERE client_id = $2 AND meta_key = 'ft_allow_certificate_generation';
+                    '''
+                await connection.execute(q, escape.json_encode(meta_value), self.eg_hosttable_prefix)
+
+            return self.write_api_response(1)
+
 
 class PurchaseAddOn(BaseHandler):
     @userAccessByRole

@@ -1168,9 +1168,153 @@
                     if (q_args.get('view') === 'solution') {
                         $scope.toogle_div('close');
                     }
-                });
+                }).then(() => {
+                    $scope.renderCertificate = async function (certificateIndex) {
+                        try {
+                            const response = await $http.get('/api/v1/generic_handler?action=get_certificate_field_structure');
+                            const { data } = response;
+
+                            if (!data.status) {
+                                console.error('Failed to load certificate data.');
+                                return;
+                            }
+
+                            const certificateData = data.result.data[certificateIndex];
+                            if (!certificateData) {
+                                console.error('No certificate data found.');
+                                return;
+                            }
+
+                            const imageUrl = `http://${location.host}${certificateData.certificate_image_path}`;
+                            const inputFields = JSON.parse(certificateData.fields_structure);
+
+                            const indexToDisplay = {
+                                0: $scope.user.name,
+                                1: $scope.report_data.overall_performance.air[0],
+                            };
+
+                            const fields = inputFields.map((field, index) => ({
+                                ...field,
+                                text: indexToDisplay[index] || "",
+                            }));
+
+                            const templateImage = new Image();
+                            templateImage.crossOrigin = 'anonymous';
+
+                            templateImage.onload = () => {
+                                const canvas = document.getElementById('certificate_canvas');
+                                if (!canvas) {
+                                    console.error('Canvas element not found.');
+                                    return;
+                                }
+                                const ctx = canvas.getContext('2d');
+                                canvas.width = templateImage.width;
+                                canvas.height = templateImage.height;
+
+                                ctx.drawImage(templateImage, 0, 0);
+                                drawFields(ctx, fields);
+                            };
+
+                            templateImage.src = imageUrl;
+
+                        } catch (error) {
+                            console.error('Error fetching certificate data:', error);
+                        }
+                    };
+
+                    function drawFields(ctx, fields) {
+                        fields.forEach(function (field) {
+                            if (field.start && field.end) {
+                                const startX = field.start.x;
+                                const startY = field.start.y;
+                                const width = field.end.x - startX;
+                                const height = field.end.y - startY;
+
+                                const centerX = startX + width / 2;
+                                const centerY = startY + height / 2;
+
+                                wrapText(ctx, field.text, centerX, centerY, width, height, field.font, field.font_size);
+                            }
+                        });
+                    }
+
+                    function wrapText(ctx, text, x, y, maxWidth, maxHeight, font, fontSize) {
+                        let currentFontSize = parseInt(fontSize, 10);
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.font = `${currentFontSize}px ${font}`;
+
+                        const wrapLines = (context, text, maxW) => {
+                            const words = text.split(' ');
+                            const lines = [];
+                            let line = '';
+
+                            for (const word of words) {
+                                const testLine = line ? `${line} ${word}` : word;
+                                const { width } = context.measureText(testLine);
+                                if (width > maxW && line) {
+                                    lines.push(line);
+                                    line = word;
+                                } else {
+                                    line = testLine;
+                                }
+                            }
+
+                            if (line) lines.push(line);
+                            return lines;
+                        };
+
+                        let lines = wrapLines(ctx, text, maxWidth);
+
+                        while (currentFontSize > 10 && lines.length * currentFontSize > maxHeight) {
+                            currentFontSize--;
+                            ctx.font = `${currentFontSize}px ${font}`;
+                            lines = wrapLines(ctx, text, maxWidth);
+                        }
+
+                        const totalHeight = lines.length * currentFontSize;
+                        const startY = y - totalHeight / 2 + currentFontSize / 2;
+
+                        lines.forEach((line, index) => {
+                            ctx.fillText(line, x, startY + index * currentFontSize);
+                        });
+                    }
+
+                    // Fetch certificate download status and render certificate if the certificate status is true
+                    // Fetch certificate status and template index, then render if enabled
+                    async function initializeCertificate() {
+                        try {
+                            const report_id = location.pathname.split("/")[3];
+                            const [status_resp, template_resp] = await Promise.all([
+                                $http.get(`/api/v1/generic_handler?action=get_test_report_certificate_download_status&rid=${report_id}`),
+                                $http.get('/api/v1/generic_handler?action=get_certificate_template_index_for_tests')
+                            ]);
+
+                            const certificate_enabled = status_resp.data.status && Boolean(status_resp.data.result.data);
+                            const template_index = template_resp.data.status ? template_resp.data.result.data : null;
+
+                            if (certificate_enabled && template_index !== null) {
+                                $scope.certificate_download_status = true;
+                                $scope.renderCertificate(template_index);
+                            }
+                        } catch (error) {
+                            console.error('Error initializing certificate:', error);
+                            $scope.certificate_download_status = false;
+                        }
+                    }
+
+                    initializeCertificate();
+                })
             };
 
+            $scope.downloadCertificate = function () {
+                // Download the certificate as image
+                const canvas = document.getElementById('certificate_canvas'),
+                    link = document.createElement('a');
+                link.download = 'certificate.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
             
             $scope.get_comparison_data = function(sec_name, index) {
                 $scope.comparison_data = {
