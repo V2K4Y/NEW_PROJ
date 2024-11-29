@@ -479,11 +479,18 @@ export default class L2Page extends Component {
             const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
             let resp = await egAPICall(url, null, null, {}, null, true, false);
             if (resp.status) {
-                if ((resp.result.data.as).includes('Apple')) {
+                const ip_as = (resp.result.data.as).toLowerCase();
+                if ((ip_as).includes('apple')) {
                     app_live_status = 0;
                 }
+                // Will remove this later
+                let msg_wv = {
+                    'wv_action': 'print_ip_address_resp_data',
+                    'wv_data': JSON.stringify(resp.result.data)
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             } else {
-                console.log(resp.msg)
+                console.log(resp.msg);
             }
         }
         callback(app_live_status);
