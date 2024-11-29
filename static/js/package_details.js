@@ -1217,7 +1217,10 @@
 						city: address.split(', ')[0],
 						state: address.split(', ')[1],
 					};
-					if (!phone_no) {
+					// Will not show the phone number modal if ios app is in review due to rejection reason
+					const eg_fto_value = getCookie('eg_fto');
+					const is_ios_app_live = eg_fto_value !== null && (eg_fto_value !== '1' ? JSON.parse(atob(eg_fto_value))[1] : true);
+					if (!phone_no && is_ios_app_live) {
 						$scope.invalidPhoneNo = true;
 						angular.element('#add_phone_no_modal').show();
 					}
