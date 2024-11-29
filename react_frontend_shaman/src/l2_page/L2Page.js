@@ -479,7 +479,7 @@ export default class L2Page extends Component {
             const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
             let resp = await egAPICall(url, null, null, {}, null, true, false);
             if (resp.status) {
-                if ((resp.result.data.as).includes('Apple Inc.')) {
+                if ((resp.result.data.as).includes('Apple')) {
                     app_live_status = 0;
                 }
             } else {
