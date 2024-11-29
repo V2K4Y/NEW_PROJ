@@ -4967,15 +4967,33 @@ async def getPackageDetails(self, version, L3_id, l2_id = None):
                 SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
                 FROM eg_exam_packages AS EP
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
-                AND EP.visibility = 9
+                WHERE EP.ID in (
+                    SELECT DISTINCT ELPM.package_id
+                    FROM eg_l3_id_package_map AS ELPM
+                    LEFT JOIN eg_%s_user_id_package_map AS UIPM ON UIPM.package_id = ELPM.package_id AND UIPM.user_id = $1
+                    WHERE ELPM.l3_id = $2 AND UIPM.package_id IS NULL AND ELPM.package_id IS NOT NULL
+                ) AND EP.visibility = 9
                 ORDER BY EPWL.l5_test_count, EPWL.pack_name, EP.validity;
-                ''' % self.eg_hosttable_prefix
-            db_result_ts_packages = await connection.fetch(q, L3_id)
-            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            db_result_ts_packages = await connection.fetch(q, self.current_user, L3_id)
 
+            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
         db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = [], [], [], [], []
         if version == '2':
+            addition_q, args = '', []
+            if self.current_user:
+                args = [self.current_user]
+                addition_q = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.video_course_id = VC.id AND ET.user_id = $3
+                                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active AND ET.video_course_id IS NULL''' % self.eg_hosttable_prefix
+                addition_q_2 = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.ebook_course_id = EBC.id AND ET.user_id = $3
+                                WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND CDEB.active AND ET.ebook_course_id IS NULL''' % self.eg_hosttable_prefix
+                addition_q_3 = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.live_class_course_id = LCC.id AND ET.user_id = $3
+                                WHERE LCC.origin_wl_id = $1 AND LCC.l2_id = $2 AND LCC.active AND ET.live_class_course_id IS NULL''' % self.eg_hosttable_prefix
+            else:
+                addition_q = "WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active"
+                addition_q_2 = "WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND CDEB.active"
+                addition_q_3 = "WHERE LCC.origin_wl_id = $1 AND LCC.l2_id = $2 AND LCC.active"
+                
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                 # Get data for PI packages. PI packages are unique to an exam.
                 # Hence its guaranteed that if multiple come, it will be covering only the current L2.
@@ -5004,31 +5022,31 @@ async def getPackageDetails(self, version, L3_id, l2_id = None):
                 FROM eg_video_courses AS VC
                 INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                 INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active
+                %s
                 GROUP BY VC.ID;
-                '''
-            db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
+                ''' % addition_q
+            db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id, *args)
             self.settings['log'].info(" ## DB_CALL: Getting Video Course Pakage information for tagged for L2_id %s." % current_l2_id)
-
+            # The LEFT JOIN eg_%s_payment_transactions and ET.ebook_course_id IS NULL clause has been added to exclude all the courses that have been purchased.
             q = '''
                 SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.ID) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.ID) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.ID) AS ebook_free_status
                 FROM eg_ebook_courses AS EBC
                 INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                 INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
-                WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
+                %s
                 GROUP BY EBC.ID;
-                '''
-            db_result_ebook_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
+                ''' % addition_q_2
+            db_result_ebook_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id, *args)
             self.settings['log'].info(" ## DB_CALL: Getting Ebook Course Pakage information for tagged for L2_id %s." % current_l2_id)
 
             q = '''
                 SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, ARRAY_AGG(SLC.lecture_name ORDER BY SLC.meeting_scheduled_date) AS live_class_names, ARRAY_AGG(SLC.meeting_scheduled_date::TEXT ORDER BY SLC.meeting_scheduled_date) AS meeting_scheduled_dates, ARRAY_AGG(SLC.subject_id ORDER BY SLC.meeting_scheduled_date) AS subject_ids, ARRAY_AGG(SLC.duration_minutes ORDER BY SLC.meeting_scheduled_date) AS duration_minutes
                 FROM eg_live_class_courses AS LCC
                 INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
-                WHERE LCC.origin_wl_id = $1 AND LCC.l2_id = $2 AND LCC.active
+                %s
                 GROUP BY LCC.ID;
-                '''
-            db_result_live_class_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
+                ''' % addition_q_3
+            db_result_live_class_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id, *args)
             self.settings['log'].info(" ## DB_CALL: Getting Live Class Course Pakage information for tagged for L2_id %s." % current_l2_id)
 
     '''

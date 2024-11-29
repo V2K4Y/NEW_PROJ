@@ -1301,6 +1301,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
+				if (data.result.data.data.length == 0) {
+					$scope.pk = false;
+				}
 				$scope.allow_clients_to_see_package = true;
 				let rawPackages = data.result.data.data;
 				let rawPackagesMeta = data.result.data.meta;

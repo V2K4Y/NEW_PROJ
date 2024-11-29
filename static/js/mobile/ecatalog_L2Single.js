@@ -484,6 +484,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
+				if (data.result.data.data.length == 0) {
+					$scope.pk = false;
+				}
 				$scope.allow_clients_to_see_package = true;
 				$(window).scroll(function() {
 						var obj = document.getElementById("package_section")
