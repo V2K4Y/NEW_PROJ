@@ -11118,6 +11118,69 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response("", False, "Failed to fetch IP address details")
             return self.write_api_response("", False, "All API keys have been exhausted or are invalid")
 
+        elif action == "get_test_report_certificate_download_status":
+            report_id = self.get_argument("rid", None)
+            if not report_id:
+                return self.write_api_response("", False, "Report ID not provided")
+
+            async with self.settings["pool"].acquire() as connection:
+                # Verify if certificate generation feature is enabled for the client
+                q = '''
+                    SELECT meta_value::JSON ->> 'default_certificate_index'
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = 'ft_allow_certificate_generation';
+                    '''
+                is_feature_enabled = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if not is_feature_enabled:
+                    return self.write_api_response("", False, "Certificate generation feature is not enabled for this client")
+
+                # Verify if the report is associated with a test schedule belonging to a RESTRICTIVE user group
+                # UG.is_open: NULL  => Users belong to a batch
+                # UG.is_open: FALSE => Scheduled to all Users
+                # UG.is_open: TRUE  => Open to all Users
+                q = '''
+                    SELECT COALESCE(MAX(ETS.sch_end) < NOW(), FALSE)
+                    FROM eg_%s_user_report AS UR
+                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSM ON ETSM.l5_id = UR.test_id
+                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.ID = ETSM.sch_id
+                    INNER JOIN eg_%s_user_groups AS UG ON UG.ID = ETS.user_group_id
+                    WHERE UR.ID = $1 AND UG.is_open IS NOT TRUE;
+                    ''' % ((self.eg_hosttable_prefix,) * 4)
+                is_schedule_expired = await connection.fetchval(q, int(report_id))
+                if not is_schedule_expired:
+                    return self.write_api_response("", False, "Test schedule has not expired yet")
+
+            return self.write_api_response(1)
+
+        if action == "get_certificate_template_index_for_tests":
+            async with self.settings["pool"].acquire() as connection:
+                q = '''
+                    SELECT meta_value::JSON ->> 'default_certificate_index'
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = 'ft_allow_certificate_generation' AND client_id = $1;
+                    '''
+                certificate_feature_val = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write_api_response(certificate_feature_val)
+        
+        if action == 'get_certificate_field_structure':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value FROM eg_general_configurations_data
+                    WHERE meta_key = $1;
+                    '''
+                deafult_certificate_data = await connection.fetchval(q, 'default_certificate_data')
+                
+                q = '''
+                    SELECT meta_value FROM eg_whitelabel_client_meta
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                certificate_data = await connection.fetchval(q, 'certificate_data', self.eg_hosttable_prefix)
+            
+            certificate_data_response = escape.json_decode(deafult_certificate_data)
+            if certificate_data:
+                certificate_data_response = [*certificate_data_response, *escape.json_decode(certificate_data)]
+            return self.write_api_response(certificate_data_response)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

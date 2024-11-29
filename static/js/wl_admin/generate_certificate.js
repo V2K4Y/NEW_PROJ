@@ -212,9 +212,10 @@ function addFieldInput(field, index) {
     field_div.id = `field-${index}`;
 
     const label = document.createElement('label');
-    label.classList.add('col-md-1', 'col-form-label', 'font-weight-bold');
+    label.classList.add('col-md-2', 'col-form-label', 'font-weight-bold');
     label.style.alignContent = 'center';
-    label.innerHTML = `Field ${index + 1}:`
+    let additional_text = ["(Name)", "(Rank)"]
+    label.innerHTML = `Field ${index + 1}${additional_text[index] || ""}:`
     field_div.appendChild(label);
 
     const text_input = document.createElement('input');
@@ -440,7 +441,7 @@ function enableCertificateNameInput() {
 }
 
 function loadCertificate() {
-    $.get('/wl_admin/certificate?action=get_certificate_field_structure').then(function(resp) {
+    $.get('/api/v1/generic_handler?action=get_certificate_field_structure').then(function(resp) {
         if(resp.status) {
             let certificate_data = resp.result.data;
             let custom_certificate_count = 0;
@@ -483,7 +484,34 @@ function loadCertificate() {
             }
             $('[data-toggle="tooltip"]').tooltip();
             $('#save_structure_btn').attr('onclick', 'saveFieldStructure(true)');
+
+            // Populating the options for template selection dropdown
+            let template_options = `<option value="" selected disabled>Select Certificate Template</option>`;
+            certificate_data.forEach((element, index) => {
+                template_options += `
+                    <option value="${index}">
+                        ${element['certificate_name']}
+                    </option>`;
+            });
+            $('select[name="certificate_template_select"]').html(template_options);
         }
+    }).then(() => {
+        // Make a api call to get the default certificate index
+        $.get('/api/v1/generic_handler?action=get_certificate_template_index_for_tests')
+            .then(resp => {
+                if (!resp.status) return;
+
+                const index = resp.result.data;
+                const has_index = Boolean(index);
+
+                $('input[name="certificate_generation_toggle"]')
+                    .prop('checked', has_index)
+                    .trigger('change');
+
+                if (has_index) {
+                    $('select[name="certificate_template_select"]').val(index);
+                }
+            });
     });
 }
 
@@ -587,6 +615,45 @@ function goToTemplates() {
     $('#download_btn, #certificate_editing_or_generating_section, #back_btn, #certificate_name_edit_icon, #delete_certificate_icon, #save_structure_btn').hide();
     loadCertificate(true);
 }
+
+async function saveDefaultTemplateForCertGeneration() {
+    const form = $('#form_certificate_generation')[0];
+    const toggle = $('input[name="certificate_generation_toggle"]');
+    const select = $('select[name="certificate_template_select"]');
+
+    // Quick validation
+    if (!form.checkValidity()) {
+        form.querySelector('[type="submit"]').click();
+        return;
+    }
+
+    try {
+        const form_data = new FormData();
+        if (toggle.is(':checked')) {
+            form_data.append('default_certificate_index', select.val());
+        }
+
+        const { status } = await $.ajax({
+            url: '/wl_admin/certificate?action=post_default_certificate_template_for_tests',
+            type: 'POST',
+            data: form_data,
+            processData: false,
+            contentType: false
+        });
+
+        generateAlert(status, status ? "Saved Successfully!" : "Something went wrong");
+    } catch (err) {
+        console.error(err);
+        generateAlert(false, "Error saving template settings");
+    }
+}
+
+function toggleCertificateGeneration(element) {
+    const template_section = $('.template_selection');
+    template_section.toggle(element.checked);
+    $('select[name="certificate_template_select"]').prop('required', element.checked);
+}
+
 
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
