@@ -25,7 +25,7 @@ def main(domain_name, old_domain=None):
     final_nginx_config_folder = "/etc/nginx/conf.d/ssl_clients"
 
     # Generate SSL config from certbot
-    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman -d %s" % domain_name
+    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman --expand -d %s" % domain_name
     if domain_name[0:4] != 'www.':
         cmd += " -d www.%s" % domain_name
     runCMD(cmd)
