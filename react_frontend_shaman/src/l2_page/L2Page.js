@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isPWAApp, getAppLiveOrFirstTimeOpenStatus } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isPWAApp, getAppLiveOrFirstTimeOpenStatus, getIPDetails } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -453,47 +453,39 @@ export default class L2Page extends Component {
     }
 
     sendReactPageLoadedMsgToSwift() {
-        // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI. It also contains the data which indicates whether app is installed by Apple team or not.
-        let msg_wv = {
-            'wv_action': 'react_page_loaded',
-            'wv_data': `${getAppLiveOrFirstTimeOpenStatus(1)}`
-        }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        let is_app_live = getAppLiveOrFirstTimeOpenStatus(1);
 
-        if (!isAppUpdatedToLatestVersion(6.6)) {
-             // Send message to Swift to enable screenshot for old apps (i.e apps which are not updated)
-            let msg_wv_2 = {
-                'wv_action': 'disable_enable_screenshot',
-                'wv_data': 'true'
+        const sendMessageToSwift = (is_app_live) => {
+            // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI. It also contains the data which indicates whether app is installed by Apple team or not.
+            let msg_wv = {
+                'wv_action': 'react_page_loaded',
+                'wv_data': `${is_app_live}`
             }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv_2));
-        }
-    }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 
-    async getIPDetails(callback) {
-        // Get the ip of user and fetch details to handle response based on whther it is install by Apple team or any other user
-        let app_live_status = 1;
-        const response = await fetch('https://api.ipify.org?format=json');
-        if (response.ok) {
-            const data = await response.json();
-            const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
-            let resp = await egAPICall(url, null, null, {}, null, true, false);
-            if (resp.status) {
-                const ip_as = (resp.result.data.as).toLowerCase();
-                if ((ip_as).includes('apple')) {
-                    app_live_status = 0;
+            if (!isAppUpdatedToLatestVersion(6.6)) {
+                // Send message to Swift to enable screenshot for old apps (i.e apps which are not updated)
+                let msg_wv_2 = {
+                    'wv_action': 'disable_enable_screenshot',
+                    'wv_data': 'true'
                 }
-                // Will remove this later
-                let msg_wv = {
-                    'wv_action': 'print_ip_address_resp_data',
-                    'wv_data': JSON.stringify(resp.result.data)
-                }
-                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-            } else {
-                console.log(resp.msg);
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv_2));
             }
         }
-        callback(app_live_status);
+
+        if (isAppUpdatedToLatestVersion(6.6) && getCookie('eg_fto') === '1') {
+            // We will again call the ip details API is version is >= 6.6 and 'eg_fto' cookie value is '1' so that if Apple team is reviewing our app build without uninstalling it. then it should replace the previous saved cookie value.
+            getIPDetails((app_live_status) => {
+                if (!app_live_status) {
+                    setCookie('eg_fto', [btoa(JSON.stringify([1, app_live_status]))], 10);
+                    is_app_live = app_live_status;
+                }
+                // Send message to Swift
+                sendMessageToSwift(is_app_live);
+            });
+        }
+        // Send message to Swift
+        sendMessageToSwift(is_app_live);
     }
 
     verifyLoginAndOpenNext(called_due_to_autologout = false) {
@@ -513,7 +505,7 @@ export default class L2Page extends Component {
         // Condition to check whether the app is opened for the first time or not.
         if (!getAppLiveOrFirstTimeOpenStatus(0) && (!isIosMwebOpened() || isPWAApp())) {
             // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly
-            this.getIPDetails((app_live_status) => {
+            getIPDetails((app_live_status) => {
                 // Will open the login page is app is not installed by Apple team else open the exam selection screen
                 if (app_live_status) {
                     nonLoggedInCallback();

@@ -724,6 +724,32 @@ export function addCommaInPrice(currency_symbol, price) {
     }
 }
 
+export async function getIPDetails(callback) {
+    // Get the ip of user and fetch details to handle response based on whther it is install by Apple team or any other user
+    const response = await fetch('https://api.ipify.org?format=json');
+    let app_live_status = 1;
+    if (response.ok) {
+        const data = await response.json();
+        const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
+        let resp = await egAPICall(url, null, null, {}, null, true, false);
+        if (resp.status) {
+            const ip_as = (resp.result.data.as).toLowerCase();
+            if ((ip_as).includes('apple')) {
+                app_live_status = 0;
+            }
+            // Will remove this later
+            let msg_wv = {
+                'wv_action': 'print_ip_address_resp_data',
+                'wv_data': JSON.stringify(resp.result.data)
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else {
+            console.log(resp.msg);
+        }
+    }
+    callback(app_live_status);
+}
+
 export function getAppLiveOrFirstTimeOpenStatus(index) {
     // eg_fto = ['app_opened_for_first_time_status', 'live_app_status']
     // It will return the status value based on the index.
