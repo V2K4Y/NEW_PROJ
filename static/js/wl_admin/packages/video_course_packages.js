@@ -293,16 +293,32 @@ function previousStepEditCourseDetails() {
             $(".create_video_course_step_1_items").fadeIn();
         });
     } else {
-        if (!($(`input[name="video_title"]`).val()==='')) {
+        if (!($(`input[name="video_title"]`).val().trim()==='')) {
+            let exit = false;
+            let new_video_parent_container_id = getNewVideoParentContainerId();
+            let form_node = $(`#${new_video_parent_container_id} .callout:last`).find('form');
             let [folder_index, curr_folder_name, attached_video_data] = [parseInt($("#curr_folder_idx").html()), $("#curr_folder_name").html(), []];
-            $.each($(".new_course_video_callout"), function (_, video_callout_node) {
+            if (form_node.length && !form_node[0].checkValidity()){
+                form_node.find(':submit').click();
+                return;
+            }
+            $.each($(".new_course_video_callout"), function (index, video_callout_node) {
                 let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
+                if($(video_callout_node).find(".finalized_video_selection").length === 0 && index > 0) {
+                    let video_title = $(video_callout_node).find("input[name='video_title']").val().trim();
+                    if(!(video_title === '')) {
+                        generateAlert(false, `Please add video to ${video_title}`)
+                        exit = true;
+                        return;
+                    }
+                }
                 // To prevent the stroing of empty data in the array
                 if (video_id) {
                     let is_active = $(video_callout_node).find("input[name='is_free']").is(":checked");
                     attached_video_data.push([video_id, is_active,  $(video_callout_node).find("img").attr('src'), $(video_callout_node).find(`input[name="video_title"]`).val(), curr_folder_name]);
                 }
             });
+            if(exit) return;
             if (attached_video_data.length===0) {
                 delete ATTACHED_VIDEO_DS[folder_index];
             } else {
@@ -371,9 +387,22 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
     }
     let new_video_parent_container_id = getNewVideoParentContainerId();
     let form_node = $(`#${new_video_parent_container_id} .callout:last`).find("form");
-    if (form_node.length && !form_node[0].checkValidity()) {
-        form_node.find(':submit').click();
-        return;
+    if (form_node.length) {
+        if (!form_node[0].checkValidity()) {
+            form_node.find(':submit').click();
+            return;
+        } else {
+            let exit = false
+            let video_title = form_node.find("input[name='video_title']").val();
+            $(".new_course_video_callout").each(function() {
+                if($(this).find(".finalized_video_selection").length === 0) {
+                    generateAlert(false, `Please add video to ${video_title}`)
+                    exit = true
+                    return;
+                }
+            });
+            if(exit) return;
+        }
     }
     toggleLoadAnimation(btn_node, "on");
     // Prepare form data
@@ -1012,7 +1041,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
     }
     // Check if video was attahced to the previosly added slide before adding a new slide
     if (form_node.length && !form_node.find(".finalized_video_selection").length) {
-        alert(`Please select a file for "${video_title}" from the video source.`);
+        generateAlert(false, `Please select a file for "${video_title}" from the video source.`);
         return;
     }
 
