@@ -1190,7 +1190,7 @@
 
                             const indexToDisplay = {
                                 0: $scope.user.name,
-                                1: $scope.report_data.overall_performance.air[0],
+                                1: `${$scope.report_data.overall_performance.air[0]}`,
                             };
 
                             const fields = inputFields.map((field, index) => ({
