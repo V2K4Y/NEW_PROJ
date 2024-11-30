@@ -595,6 +595,30 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                     break
             return q_ids_data_list 
         
+async def getIPAddressDetails(ip, connection):
+    """
+    Fetch details of the given IP address using ip2location API keys stored in the database.
+    """
+    query = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'ip2location_access_keys';"
+    ip2location_access_keys = await connection.fetchval(query)
+
+    if not ip2location_access_keys:
+        return None, "ip2location access keys are not present within the DB"
+
+    ip2location_access_keys = escape.json_decode(ip2location_access_keys)
+
+    for access_key in ip2location_access_keys:
+        try:
+            async with aiohttp.ClientSession() as session:
+                api_url = "https://api.ip2location.io/?key=%s&ip=%s" % (access_key, ip)
+                async with session.get(api_url) as response:
+                    ip_details = await response.json()
+                    if response.status == 200 and "error" not in ip_details:
+                        return ip_details, None
+        except:
+            continue
+
+    return None, "All API keys have been exhausted or are invalid"
 
 ###########################################################################################
 ###########################################################################################
@@ -6064,7 +6088,7 @@ class PaymentHandler(BaseHandler):
         coupon_code = payment_req.get('coupon_code')
         allot_package_user_id = payment_req.get('allot_package_user_id')
         ref_user_id = None
-
+        is_payment_initiated_by_apple_team = payment_req.get('is_payment_initiated_by_apple_team', None)
         ##############################################################
         # Additional fields sent to fulfill new_multi_type_bundle orders
         ts_package_id = payment_req.get('pack_id')                          # Testseries package id
@@ -6417,6 +6441,17 @@ class PaymentHandler(BaseHandler):
            brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
         txnid = '%s_%s%s' % (brand_prefix.replace(" ", ""), uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
         gateway_txnid = None
+    # Set amount as Zero in case of payment initiated by apple review team to authorize demo transactions
+        if is_payment_initiated_by_apple_team is not None:
+            ip = getIPAddress(self.request.headers)
+            async with self.settings['pool'].acquire() as connection:
+                ip_details, error_message = await getIPAddressDetails(ip, connection)
+            if ip_details is not None:
+                if 'apple' in ip_details['as'].lower():
+                    gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount, True)
+                    final_amount = 0
+
+
         if final_amount > 0:
             # Use payment gateway for non-zero amounts
             if gateway_type == 'payu':
@@ -6447,9 +6482,10 @@ class PaymentHandler(BaseHandler):
             if not gateway_txnid:
                 return self.write_api_response("", False, msg)
         else:
-            # Payment gateways can be bypassed for zero amounts
-            gateway_txnid, msg = await zeroAmountPrePayment(self, txnid, final_amount)
-            gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
+            if not is_payment_initiated_by_apple_team:
+                # Payment gateways can be bypassed for zero amounts
+                gateway_txnid, msg = await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
         '''
         Update following tables for transaction verification in post-payment-gateway phase:
@@ -7029,7 +7065,7 @@ async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
     return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
-async def appleInAppPrePayment(self, txnid, final_price):
+async def appleInAppPrePayment(self, txnid, final_price, set_final_amount_to_zero=False):
     def getWebApiJWTToken(apple_appstore_admin_account_config):
         # Have token with 5 minutes expiry
         datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
@@ -7249,6 +7285,8 @@ async def appleInAppPrePayment(self, txnid, final_price):
             await connection.execute(q, self.eg_hosttable_prefix, resp_inapp_data['id'], resp_inapp_data['attributes']['productId'], resp_inapp_data['attributes']['name'], final_price)
         # Update the variable to fit into normal flow
         product_iap_reporting_id = resp_inapp_data['attributes']['productId']
+    if set_final_amount_to_zero:
+        final_price = 0
     response_ds = {
         'product_iap_reporting_id': product_iap_reporting_id,
         'txnid': txnid,
@@ -7325,9 +7363,14 @@ class AppleInAppPostPayment(BaseHandler):
         transaction_details = self.get_body_argument('transaction_details', None)
         if transaction_details is not None:
             transaction_details = escape.json_decode(transaction_details)
+            gateway_txnid = await self.sanitize_input(self.get_body_argument('gateway_txnid'))
+            amount = float(await self.sanitize_input(self.get_body_argument('amount')))
             if transaction_details['environment'] == 'Sandbox':
                 # If environment is sandbox then send message that it is validated on server else Apple rejects the app.
-                return self.write_api_response("", False, "Payment is successfully validated on server against the test environment. But the package will remain locked as unlocking require actual transaction in our live database.")
+                if amount > 0:
+                    return self.write_api_response("", False, "Payment is successfully validated on server against the test environment. But the package will remain locked as unlocking require actual transaction in our live database.")
+                # Authorize the transactions having zero amount since these transactions are done by apple app review team.
+                return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
             if transaction_details['inAppOwnershipType'] != 'PURCHASED':
                 return self.write_api_response("", False, "Invalid product ownership in API.")
 
@@ -7372,8 +7415,6 @@ class AppleInAppPostPayment(BaseHandler):
             # If transaction details not found then returning the control from here, otherwise testing payments will get recorded as genuine payments.
             # This message implies that the amount has already been deducted when the control reaches here.
             return self.write_api_response("", False, "Package not activated as we haven't received the transaction details from your app. It occurs when the app is not updated. Please contact our support team to activate the package.")
-        gateway_txnid = await self.sanitize_input(self.get_body_argument('gateway_txnid'))
-        amount = float(await self.sanitize_input(self.get_body_argument('amount')))
         # TODO: Implement server side verification of the transaction
         # Ensure that the passed amount matches the one in temp transaction table
         async with self.settings['pool'].acquire() as connection:
@@ -11100,28 +11141,10 @@ class GenericHandler(BaseHandler):
         elif action == "get_ip_adress_location":
             ip = self.get_argument("ip")
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'ip2location_access_keys';"
-                ip2location_access_keys = await connection.fetchval(q)
-
-            if not ip2location_access_keys:
-                return self.write_api_response("", False, "ip2location access keys are not present within the DB")
-            ip2location_access_keys = escape.json_decode(ip2location_access_keys)
-
-            for access_key in ip2location_access_keys:
-                try:
-                    # API call to get the public IP
-                    async with aiohttp.ClientSession() as session:
-                        api_url = "https://api.ip2location.io/?key=%s&ip=%s" % (access_key, ip)
-                        async with session.get(api_url) as response:
-                            ip_details = await response.json()
-                            # Try the next API key if this one fails
-                            if response.status != 200 or "error" in ip_details:
-                                continue
-                            # If successful, return the IP details
-                            return self.write_api_response(ip_details)
-                except:
-                    return self.write_api_response("", False, "Failed to fetch IP address details")
-            return self.write_api_response("", False, "All API keys have been exhausted or are invalid")
+                ip_details, error_message = await getIPAddressDetails(ip, connection)
+            if error_message:
+                return self.write_api_response("", False, error_message)
+            return self.write_api_response(ip_details)
 
         elif action == "get_test_report_certificate_download_status":
             report_id = self.get_argument("rid", None)
