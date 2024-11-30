@@ -4967,15 +4967,20 @@ async def getPackageDetails(self, version, L3_id, l2_id = None):
                 SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
                 FROM eg_exam_packages AS EP
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                WHERE EP.ID in (
-                    SELECT DISTINCT ELPM.package_id
-                    FROM eg_l3_id_package_map AS ELPM
-                    LEFT JOIN eg_%s_user_id_package_map AS UIPM ON UIPM.package_id = ELPM.package_id AND UIPM.user_id = $1
-                    WHERE ELPM.l3_id = $2 AND UIPM.package_id IS NULL AND ELPM.package_id IS NOT NULL
-                ) AND EP.visibility = 9
+                WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
+                AND EP.visibility = 9
                 ORDER BY EPWL.l5_test_count, EPWL.pack_name, EP.validity;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            db_result_ts_packages = await connection.fetch(q, self.current_user, L3_id)
+                ''' % self.eg_hosttable_prefix
+            db_result_ts_packages = await connection.fetch(q, L3_id)
+            if self.current_user:
+                q = '''
+                    SELECT UIPM.package_id FROM eg_%s_user_id_package_map AS UIPM 
+                    INNER JOIN eg_l3_id_package_map AS ELPM ON UIPM.package_id = ELPM.package_id
+                    WHERE UIPM.user_id = $1 AND ELPM.l3_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                db_result_purchased_package_ids = await connection.fetch(q, self.current_user, L3_id)
+                purchased_package_ids = [_['package_id'] for _ in db_result_purchased_package_ids]
+                db_result_ts_packages = [package for package in db_result_ts_packages if package['id'] not in purchased_package_ids]
 
             self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
         db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = [], [], [], [], []
