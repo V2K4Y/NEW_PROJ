@@ -11152,7 +11152,7 @@ class GenericHandler(BaseHandler):
 
             return self.write_api_response(1)
 
-        if action == "get_certificate_template_index_for_tests":
+        elif action == "get_certificate_template_index_for_tests":
             async with self.settings["pool"].acquire() as connection:
                 q = '''
                     SELECT meta_value::JSON ->> 'default_certificate_index'
@@ -11162,7 +11162,7 @@ class GenericHandler(BaseHandler):
                 certificate_feature_val = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write_api_response(certificate_feature_val)
         
-        if action == 'get_certificate_field_structure':
+        elif action == 'get_certificate_field_structure':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_value FROM eg_general_configurations_data
