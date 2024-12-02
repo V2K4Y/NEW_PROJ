@@ -2,7 +2,7 @@ import './App.css';
 import L2Page from './l2_page/L2Page';
 import SliderLayout from './slider_for_branding/SliderLayout';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { BASE_URL, HOSTED_URL, egAPICall, isIosMwebOpened, isPWAApp, setCookie } from './Constant';
+import { BASE_URL, HOSTED_URL, egAPICall, isIosAppOrPwaOpened, isIosMwebOpened, isPWAApp, setCookie } from './Constant';
 import { useEffect } from 'react';
 
 function App() {
@@ -132,7 +132,7 @@ function App() {
     return (
         <Router>
             <Routes>
-                <Route path={HOSTED_URL} element={!isIosMwebOpened() || isPWAApp() ? <SliderLayout /> : <L2Page />} />
+                <Route path={HOSTED_URL} element={isIosAppOrPwaOpened() ? <SliderLayout /> : <L2Page />} />
                 <Route path={`${HOSTED_URL}/l2_page`} element={<L2Page />} />
                 {/* Wild card route defined to handle mWeb python routes */}
                 <Route path='*' element={<L2Page />} />

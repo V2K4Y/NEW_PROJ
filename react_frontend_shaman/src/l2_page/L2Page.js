@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isPWAApp, getAppLiveOrFirstTimeOpenStatus, getIPDetails } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isPWAApp, getAppLiveOrFirstTimeOpenStatus, getIPDetails, isIosAppOrPwaOpened } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -503,7 +503,7 @@ export default class L2Page extends Component {
         }
 
         // Condition to check whether the app is opened for the first time or not.
-        if (!getAppLiveOrFirstTimeOpenStatus(0) && (!isIosMwebOpened() || isPWAApp())) {
+        if (!getAppLiveOrFirstTimeOpenStatus(0) && isIosAppOrPwaOpened()) {
             // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly
             getIPDetails((app_live_status) => {
                 // Will open the login page is app is not installed by Apple team else open the exam selection screen
@@ -527,7 +527,7 @@ export default class L2Page extends Component {
                 }
                 let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
                 // If user is not logged and page is not opened in mWeb, then open the login modal
-                if (logged_in === false && (!isIosMwebOpened() || isPWAApp()) && getAppLiveOrFirstTimeOpenStatus(1)) {
+                if (logged_in === false && isIosAppOrPwaOpened() && getAppLiveOrFirstTimeOpenStatus(1)) {
                     nonLoggedInCallback();
                 } else {
                     if (logged_in) {
