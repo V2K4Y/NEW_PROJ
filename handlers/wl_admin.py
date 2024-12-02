@@ -12662,7 +12662,7 @@ class LiveClasses(BaseHandler):
                     {
                         'zoom_meeting_id': meeting_details['meeting_id'],
                         'zoom_meeting_password': meeting_details['password'],
-                        'schedule_id': meeting_details['schedule_id'],
+                        'schedule_id': str(meeting_details['schedule_id']), # FCM requires all data payload values to be strings, so this needs to be explicitly converted.
                         'schedule_name': meeting_details['lecture_name']
                     }
                 )
