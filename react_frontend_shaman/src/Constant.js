@@ -756,3 +756,8 @@ export function getAppLiveOrFirstTimeOpenStatus(index) {
     const eg_fto_value = getCookie('eg_fto');
     return eg_fto_value !== null && (eg_fto_value !== '1' ? JSON.parse(atob(eg_fto_value))[index] === 1 : true);
 }
+
+export function isIosAppOrPwaOpened() {
+    // To check whether iOS app or PWA is opened.
+    return !isIosMwebOpened() || isPWAApp();
+}
