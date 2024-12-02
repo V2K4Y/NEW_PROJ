@@ -2,7 +2,7 @@ import './App.css';
 import L2Page from './l2_page/L2Page';
 import SliderLayout from './slider_for_branding/SliderLayout';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { BASE_URL, HOSTED_URL, egAPICall, isIosAppOrPwaOpened, isIosMwebOpened, isPWAApp, setCookie } from './Constant';
+import { BASE_URL, HOSTED_URL, egAPICall, isIosAppOrPwaOpened, isPWAApp, setCookie } from './Constant';
 import { useEffect } from 'react';
 
 function App() {
