@@ -511,7 +511,7 @@ function edit_update_template_4(q_ans_arr) {
 
 function edit_update_template_5(q_ans_arr) {
     add_template_5();
-    $('#ans').val(q_ans_arr[0][0]);
+    $('#ans').trumbowyg('html',q_ans_arr[0][0]);
 }
 
 function updateQtemplateDropdown() {
