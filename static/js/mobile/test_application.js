@@ -1271,9 +1271,13 @@
 		
 		// Toogle browser screeen
 		$scope.isFullScreen = function () {
-			return (document.fullScreenElement && document.fullScreenElement !== null)
-				|| document.mozFullScreen
-				|| document.webkitIsFullScreen || navigator.userAgent.includes('iPhone');
+			if (typeof Android !== "undefined" && typeof Android.getFullScreenStatus === "function") {
+				return Android.getFullScreenStatus() === 'true';
+			} else {
+				return (document.fullScreenElement && document.fullScreenElement !== null)
+					|| document.mozFullScreen
+					|| document.webkitIsFullScreen || navigator.userAgent.includes('iPhone');
+			}
 		}
 		var requestFullScreen = function (element) {
 			if (element.requestFullscreen)
@@ -1296,11 +1300,24 @@
 				document.webkitExitFullscreen();
 		}
 		$scope.toggleFullScreen =  function (element) {
-			if ($scope.isFullScreen()) {
-				exitFullScreen();
+			/*
+			Below code can be understood in below way:
+				1. As Android opens the code in WebView, therefore its not possible that to exit fullscreen.
+				   Therefore we don't want to call "exitFullScreen" in case of Android
+				2. Hence the only case which makes sense is that when Android thinks that its not in fullscreen,
+				   then we are notifying it to toggle its state to being in fullscreen.
+			*/
+			if (typeof Android !== "undefined" && typeof Android.toggleFullScreenStatus === "function") {
+				if (!$scope.isFullScreen()) {
+					Android.toggleFullScreenStatus();
+				}
+			} else {
+				if ($scope.isFullScreen()) {
+					exitFullScreen();
+				} else {
+					requestFullScreen(element || document.documentElement);
+				}
 			}
-			else
-				requestFullScreen(element || document.documentElement);
 		}
 		
 		// Security Feature
