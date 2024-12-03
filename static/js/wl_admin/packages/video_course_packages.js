@@ -740,10 +740,8 @@ function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=fals
         'action': 'get_uploaded_videos',
         'page_id': page_id
     }
-
-    if (course_id) {
-        request_ds['course_id'] = $("#modal_add_video_from_gallery .modal-body").data('course_id')
-    }
+    course_id = $("#modal_add_video_from_gallery .modal-body").data('course_id');
+    if (course_id) {request_ds['course_id'] = course_id;}
 
     // Adding optional filters in DS
     if (exam_filter_level !== null) {
@@ -2146,6 +2144,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML([]));
         initializeTopicTagSelect2('.tags_input');
         $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
+        $("#modal_existing_video_in_selected_course .modal-body").data({'course_id': course_id});
         return;
     }
 
@@ -3300,7 +3299,7 @@ $('#modal_add_video_from_gallery').on('show.bs.modal', function (e) {
             $("#modal_existing_video_in_selected_course").modal("hide");
             $('body').css('overflow-y', 'hidden');
         }
-        resetSearchGalleryVideoFilters(false, $("#modal_add_video_from_gallery .modal-body").data('course_id'));
+        resetSearchGalleryVideoFilters(true, $("#modal_add_video_from_gallery .modal-body").data('course_id'));
     }, 100)
 });
 $('#modal_add_video_from_gallery').on('hide.bs.modal', function (e) {
