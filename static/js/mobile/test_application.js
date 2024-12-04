@@ -1503,6 +1503,20 @@
 			$scope.optional_sec_error = false;
 		}
 
+		$scope.checkProctoringEnabled = function () {
+			if ($scope.security) {
+				$scope.show_proctoring_alert = true;
+			} else {
+				$scope.start_test();
+				$scope.toggleFullScreen();
+			}
+		}
+		$scope.close_proctoring_alert = function () {
+			$scope.show_proctoring_alert = false;
+			$scope.start_test();
+			$scope.toggleFullScreen();
+		}
+
 		// Fetch all languages
 		var fetchLangData = function () {
 			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {

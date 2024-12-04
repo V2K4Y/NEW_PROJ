@@ -151,6 +151,7 @@
 		$scope.maximum_allowed_questions = 0;
 		$scope.optional_question_section_name = "";
 		$scope.available_optional_question_section = false;
+		$scope.show_proctoring_alert = false;
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -1418,6 +1419,19 @@
 			$scope.optional_sec_error = false;
 		}
 
+		$scope.checkProctoringEnabled = function () {
+			if ($scope.security) {
+				$scope.show_proctoring_alert = true;
+			} else {
+				$scope.start_test();
+				$scope.toggleFullScreen();
+			}
+		}
+		$scope.close_proctoring_alert = function () {
+			$scope.show_proctoring_alert = false;
+			$scope.start_test();
+			$scope.toggleFullScreen();
+		}
 
 		// Function to fetch Language Data JSON file
 		var fetchLangData = function () {
