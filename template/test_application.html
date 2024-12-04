@@ -108,6 +108,19 @@
 			</div>
 		</div>
 	</div>
+	<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-show="show_proctoring_alert" id="proctoring_alert">
+        <div class="modal-dialog">
+            <div class="modal-content">
+				<div class="modal-body text-center">
+					<i class="fas fa-exclamation-triangle" style="font-size: 45px; color: #FFC224; padding-bottom: 15px;"></i>
+					<p class="text-danger text-center" ng-bind="vernacularStaticTextContent['proctoring_message']"></p>
+                </div>
+				<div class="modal-footer" style="text-align: center;">
+					<button class="btn btn-success" ng-click="close_proctoring_alert();" ng-bind="vernacularStaticTextContent['start_test']"></button>
+				</div>
+            </div>
+        </div>
+    </div>
 	<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer">
 		<div class="NwQs_ExamNameTab" style="width:40%;">
 			<a class="NwQs_logo_image" href="#"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
@@ -662,6 +675,9 @@
 								</table>
 							</div>
 							<ol class="ts_inst_list">
+								<li ng-if="security" class="proctoring_message">
+									{{!all_lang_instructions.page_2.proctoring_enabled[viewLangINS]}}
+								</li>
 								<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+test_time_default:list"></li>
 								<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 										{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
@@ -698,7 +714,7 @@
 						<div class="stickyDiv_right">
 							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')" ng-bind="vernacularStaticTextContent['instructions'][1]"></button>
 							<button ng-if="ins_step == 1 && (checkedCount < test_data['mn_non_comp'] || (terms_condition == false || terms_condition == null))" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
-							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']  && terms_condition == true" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']  && terms_condition == true" ng-click="checkProctoringEnabled();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 						</div>
 					</div>
 				</div>
@@ -954,6 +970,7 @@
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
 	jQuery(document).ready(function($){
 		$("#optional_sec_error_id").show();
+		$("#proctoring_alert").show();
 		$(".left-NwQs_paddle").click (function(){
 			let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].offsetWidth;
 			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
