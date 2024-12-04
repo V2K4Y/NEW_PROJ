@@ -51,6 +51,9 @@
                             {% raw error_msg %}
                         </div>
                         {% end %}
+                        {% if error_code != 415 %}
+                        <div id="user_details_container" style="text-align: center;"></div>
+                        {% end %}
                     </div>
                 </div>
             </div>
@@ -63,6 +66,61 @@
                 urlParams.append('attempt_current_test', '1')
                 let final_url = `${window.location.pathname}?${urlParams}`;
                 $('#test_confirm_url > a').attr('href', final_url);
+            }
+            const $container = $('#user_details_container');
+            if ($container) {
+                $.ajax({
+                    method: 'GET',
+                    url: '/api/v2/userprofile',
+                    data: { action: 'myaccount' },
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response.status) {
+                            const getBrowserInfo = () => {
+                                const userAgent = navigator.userAgent;
+                                const edgeMatch = userAgent.match(/Edg\/(\d+)/i);  // Match "Edg" for Edge specifically
+                                if (edgeMatch) {
+                                    return `Edge ${edgeMatch[1]}`;  // Return Edge version if found
+                                }
+                                
+                                const browserMatch = userAgent.match(/(Firefox|Chrome|Safari|Opera)\/(\d+)/i);
+                                if (browserMatch) {
+                                    return `${browserMatch[1]} ${browserMatch[2]}`;
+                                }
+
+                                return "Unknown Browser";
+                            };
+                            const createDynamicTable = (data) => {
+                                if (!data || Object.keys(data).length === 0) {
+                                    return;
+                                }
+                                // Create table and append it to the container
+                                const $table = $('<table></table>');
+                                // Generate table rows for each key-value pair
+                                Object.keys(data).forEach(key => {
+                                    const $row = $('<tr></tr>');
+                                    $row.append(`<th>${key.charAt(0).toUpperCase() + key.slice(1)}</th>`);
+                                    $row.append(`<td>${data[key] === null || data[key] === undefined ? 'N/A' : data[key]}</td>`);
+                                    $table.append($row);
+                                });
+                                $container.append($table);
+                            };
+                            // Extract relevant data from API response and add browser info
+                            const relevantData = {
+                                name: response.result.data.name,
+                                email: response.result.data.email,
+                                phone: response.result.data.phone,
+                                browser:  getBrowserInfo()
+                            };
+                            
+                            // Call the function to create the table
+                            createDynamicTable(relevantData);
+                        }
+                    },
+                    error: function(error) {
+                        console.log(error);
+                    }
+                });
             }
         });
     </script>
