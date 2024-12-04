@@ -5505,7 +5505,7 @@ class ajaxClassroomGroups(BaseHandler):
             # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NULL;" % self.eg_hosttable_prefix
+                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NULL ORDER BY date_created DESC;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
