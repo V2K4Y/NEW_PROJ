@@ -8,7 +8,7 @@
 .nfp_center_block {
     text-align: center;
     background: #fff;
-    padding: 80px 45px;
+    padding: 40px 45px;
 }
 .nfp_center_block img {
     margin: 0px auto 0px;
@@ -31,7 +31,7 @@
     font-size: 20px;
     padding: 9px 30px;
     border-radius: 8px;
-    margin: 50px auto 0px;
+    margin: 5px auto 5px;
     transition: 0.3s all ease;
     outline: none !important;
 }
@@ -45,10 +45,34 @@
 hr.hr-line {
     border-top: 1px dashed #8c8b8b;
 }
+#user_details_container {
+    text-align: center;
+    background: #fff;
+    padding: 40px 0px;
+    border-top: 1px solid;
+}
+table {
+    border-collapse: collapse;
+    width: 70%;
+    margin: auto;
+}
+th, td {
+    border: 1px solid grey;
+    padding: 8px;
+    text-align: center;
+}
+th {
+    text-align: center;
+    width: 30%;
+}
+td {
+    text-align: center;
+    width: 70%;
+}
 @media (min-width: 280px) and (max-width: 767px) {
     .nfp_center_block {
+        margin: 30px 0px 0px;
         width: 100%;
-        height: 100vh;
     }
     .nfp_headingText {
         font-size: 23px;
@@ -60,7 +84,7 @@ hr.hr-line {
     .nfpBack_btn {
         font-size: 15px;
         padding: 8px 18px;
-        margin: 35px auto 5px;
+        margin: 10px auto 10px;
     }
     .nfp_center_block img {
         height: 120px;
@@ -71,5 +95,8 @@ hr.hr-line {
     }
     .nfp_mobileText{
         display: block;
+    }
+    #user_details_container {
+        padding: 10px 0px;
     }
 }
