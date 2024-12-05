@@ -2770,6 +2770,11 @@
                                                 }
                                                 doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul").innerHTML = html_product_tab_string;
                                                 doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul li").click();
+                                                // Send message to the parent window
+                                                const message = {
+                                                    type: 'customMessage'
+                                                };
+                                                window.parent.postMessage(message, '*');
                                             }
                                         } else {
                                             console.error('something went wrong');
