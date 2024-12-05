@@ -580,3 +580,19 @@ function showIndependentTestsModal() {
         $("#sch_add_edit_form")[0].reportValidity();
     }
 }
+
+function checkProctoringEnabled() {
+    // Show message if proctoring feature is enabled else create schedule
+    const features_cookie_value = getCookie('website_features_status');
+    if (!features_cookie_value) {
+        submitSchedule();
+        return;
+    }
+    const website_features_status = JSON.parse(features_cookie_value);
+    if (website_features_status.ft_test_security_mechanisms) {
+        $('#openTestModal').hide();
+        $('#ProcotingMessage').modal({ backdrop: 'static', keyboard: false });
+    } else {
+        submitSchedule();
+    }
+}
