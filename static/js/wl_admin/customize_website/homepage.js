@@ -9,6 +9,7 @@ const TEMPLATE_INITIALIZATION_STATE = {
 let BLOCK_DRAG_HAPPENED_BY_USER = false;
 let LAST_AUTOSCROLL_TIMESTAMP = 0;
 let IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
+let BLOCK_DRAG_START_BY_USER = false;
 
 window.onload = init();
 
@@ -1385,6 +1386,7 @@ function initializeGJEditor() {
     });
     gJeditor.on('block:drag:start', () => {
         BLOCK_DRAG_HAPPENED_BY_USER = true;
+        BLOCK_DRAG_START_BY_USER = true;
     });
     gJeditor.on('block:drag', () => {
         // Threshold for triggering scroll down/up
@@ -1407,12 +1409,7 @@ function initializeGJEditor() {
     });
     // Event listener for showing save button on updating components.
     gJeditor.on('component:update', (model) => {
-        let template = getActiveHomepageTemplateTab();
-        if (JSON.stringify(gJeditor.getComponents()) !== localStorage.getItem(`default_json_${template}`)) {
-            localStorage.removeItem(`default_json_${template}`);
-            showHideSaveButton(true);
-        }
-
+        showHideSaveButton(true);
         let get_selected_component = gJeditor.getSelected();
         if (get_selected_component) {
             $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
@@ -1598,5 +1595,12 @@ window.addEventListener('scroll', () => {
     }
 });
 
+// Add an event listener for the message event
+window.addEventListener('message', (event) => {
+    // Handle the received message only if drag hasn't occurred
+    if (event.data.type === 'customMessage' && !BLOCK_DRAG_START_BY_USER) {
+        showHideSaveButton(false);
+    }
+});
 
 // ############################################################################################
