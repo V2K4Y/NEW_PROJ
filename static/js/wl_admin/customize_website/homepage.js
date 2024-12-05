@@ -1464,6 +1464,88 @@ function initializeGJEditor() {
         BLOCK_DRAG_HAPPENED_BY_USER = false;
         showHideSaveButton(true);
     });
+
+    // Add double up arrow to reach the parent tag
+    gJeditor.on('component:selected', component => {
+        if (component.get('tagName') !== 'body') {
+            if (!component.get('toolbar')) {
+              component.set('toolbar', []); // Ensure toolbar is initialized
+            }
+            const toolbar = component.get('toolbar');
+            // Prevent duplicate buttons
+            if (!toolbar.find(btn => btn.command === 'select-top-level-parent')) {
+              toolbar.push({
+                attributes: { 
+                    class: 'gjs-toolbar-item fa fa-angle-double-up parent_selector',
+                    style: "font-size:15px",
+                    command: 'select-top-level-parent', // Command to trigger
+                },
+                command: 'select-top-level-parent', // Command to trigger
+              });
+              component.set('toolbar', toolbar); // Update toolbar
+            }
+        }
+    });
+
+
+    gJeditor.Commands.add('select-top-level-parent', {
+        run(editor) {
+            const selected = editor.getSelected();
+        
+            if (selected) {
+              let current = selected;
+        
+              // Traverse upwards to find the wrapper (body)
+              while (current.parent()) {
+                if (current.parent().is('wrapper')) {
+                  break;
+                }
+                current = current.parent();
+              }
+        
+              // Now, current should be the first-level child of the wrapper
+              const parent = current.parent();
+              if (parent && parent.is('wrapper')) {
+                editor.select(current);
+                // Select the target node (the element you're observing)
+                const targetNode = document.querySelector('.gjs-toolbar-items');
+
+                // Set up the observer options
+                const config = { 
+                childList: true,   // Observe the addition/removal of child elements
+                subtree: true      // Observe all descendants of the target node
+                };
+
+                // Callback function to run when mutations are observed
+                const callback = (mutationsList, observer) => {
+                    for (let mutation of mutationsList) {
+                        if (mutation.type === 'childList') {
+                        // Check if the added nodes contain the class 'gjs-toolbar-item__custom-code'
+                        
+                        mutation.addedNodes.forEach(node => {
+                            if (node.nodeType === 1 && node.classList.contains('gjs-toolbar-item__custom-code')) {
+                                if (document.querySelector('.parent_selector')) {
+                                    document.querySelector('.parent_selector').remove();
+                                    let component_width = parseInt(parent.getStyle().width || window.getComputedStyle(parent.getEl()).width, 10);
+                                    let toolbar_left_postion_to_be = component_width - document.querySelector('.gjs-toolbar').clientWidth;
+                                    document.querySelector('.gjs-toolbar').style.left = `${toolbar_left_postion_to_be}px`;
+                                }
+                            }
+                        });
+                        }
+                    }
+                };
+
+                // Create a MutationObserver instance and pass the callback
+                const observer = new MutationObserver(callback);
+
+                // Start observing the target node for configured mutations
+                observer.observe(targetNode, config)
+              }
+            }
+          },
+    }); 
+
     // $('#template_2_non_customizable_iframe').hide();
     hideShowpurchaseButtons();
 }
