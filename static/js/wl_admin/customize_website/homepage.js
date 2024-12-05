@@ -1568,4 +1568,35 @@ $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e)
     let text = e.originalEvent.clipboardData.getData('text');
     e.target.ownerDocument.execCommand("insertText", false, text);
 });
+
+let ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL = null;
+
+window.addEventListener('scroll', () => {
+    // Canvas sidebar sticky functionality.
+    const gjs_editor = document.getElementById('gjs');
+    let gjs_categories_block = document.querySelector('.gjs-block-categories');
+    if (!gjs_editor || !gjs_categories_block)
+        return;
+
+    if (ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL === null) {
+        ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL = gjs_categories_block.offsetWidth;
+    }
+
+    const header_height = document.querySelector('header').offsetHeight;
+    if (gjs_editor.getBoundingClientRect().top <= header_height) {
+        gjs_categories_block.style.position = 'fixed';
+        gjs_categories_block.style.top = `${header_height}px`;
+        gjs_categories_block.style.zIndex = '800';
+        gjs_categories_block.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
+        gjs_categories_block.style.maxHeight = `${gjs_editor.offsetHeight - document.querySelector('.app-footer').offsetHeight - header_height }px`;
+        gjs_categories_block.style.overflowY = 'auto';
+    } else {
+        gjs_categories_block.style.position = '';
+        gjs_categories_block.style.width = '';
+        gjs_categories_block.style.maxHeight = '';
+        gjs_categories_block.style.overflowY = '';
+    }
+});
+
+
 // ############################################################################################
