@@ -565,8 +565,10 @@ function submitSchedule() {
                 location.reload();
             }, 1000);
         } else {
-            generateAlert(false, "Some error occured");
+            generateAlert(false, response.msg);
         }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
     });
 }
 

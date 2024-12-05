@@ -6279,6 +6279,19 @@ class ClassroomAssistSchedules(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if action == 'sch_add':
+                    # Check and return if the same test is already added in another schedule
+                    q = """
+                        SELECT TS.name
+                        FROM eg_%s_test_schedule_l5_map AS TSM
+                        JOIN eg_%s_test_schedules TS ON TSM.sch_id = TS.id
+                        WHERE TSM.l5_id = ANY($1::INT[]);
+                        """ % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    already_scheduled_tests = await connection.fetch(q, [int(l5_id) for l5_id in btn_ids])
+                        
+                    if already_scheduled_tests:
+                        test_names = ', '.join(record['name'] for record in already_scheduled_tests)
+                        msg = 'Same test already scheduled in -(' + test_names + '). Please delete to schedule again.'
+                        return self.write_api_response("", False, msg)
                     if user_group == -1:
                         q = '''
                             SELECT ID
