@@ -1558,6 +1558,34 @@ document.getElementById('users_tests_container').addEventListener('input', funct
     showHideSaveButton(true);
 });
 
+// Custom code save button click loader functionality
+const gJeditor_modal = gJeditor.Modal;
+gJeditor_modal.onceOpen(() => {
+    // This function is trigger when modal is opened.
+    const custom_code_save_button = document.querySelector('.gjs-btn-import__custom-code');
+    if (custom_code_save_button) {
+        custom_code_save_button.addEventListener('mousedown', (e) => {
+            toggleLoadAnimation('on');
+        });
+    }
+});
+gJeditor_modal.onceClose(() => {
+    // This function is trigger when modal is closed.
+    toggleLoadAnimation('off');
+});
+function toggleLoadAnimation(state) {
+    /*  Add remove loading animation on the given "container_node" */
+    let main_container =$('.main');
+    if (state === 'off') {
+        let loader_elements = [main_container.find('.custom_code_loader')];
+        loader_elements.forEach(element => {
+            element.remove();
+        });
+    } else if (state === 'on') {
+        let html = `<div class="custom_code_loader"></div>`;
+        main_container.append(html);
+    }
+}
 // Event listener for cleaning the content for pasting.
 $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e) {
     e.preventDefault();
