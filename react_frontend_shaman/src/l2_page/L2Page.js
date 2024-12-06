@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, getAppLiveOrFirstTimeOpenStatus, getIPDetails, isIosAppOrPwaOpened } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isIosAppOrPwaOpened, isAppOpenedByAppleUserLooseCheck } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -239,7 +239,7 @@ export default class L2Page extends Component {
     async updateLanguagesJSONData(callback = null) {
         // API call for language JSON
         // This API returns a JSON response that does not include a status key. So, our response status check during API calls always returns false. This will lead users to the login page on mWeb also if they are not logged in. To fix this, we will set the 'login_error_handling' to false for mWeb.
-        let language_json = await egAPICall('/static/json/languages_map.json', null, null, {}, null, true, !isIosMwebOpened() && getAppLiveOrFirstTimeOpenStatus(1));
+        let language_json = await egAPICall('/static/json/languages_map.json', null, null, {}, null, true, !isIosMwebOpened() && !isAppOpenedByAppleUserLooseCheck());
         this.setState({ language_json: language_json }, () => {
             if (callback) { callback(); }
         });
@@ -452,42 +452,6 @@ export default class L2Page extends Component {
         });
     }
 
-    sendReactPageLoadedMsgToSwift() {
-        let is_app_live = getAppLiveOrFirstTimeOpenStatus(1);
-
-        const sendMessageToSwift = (is_app_live) => {
-            // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI. It also contains the data which indicates whether app is installed by Apple team or not.
-            let msg_wv = {
-                'wv_action': 'react_page_loaded',
-                'wv_data': `${is_app_live}`
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-
-            if (!isAppUpdatedToLatestVersion(6.6)) {
-                // Send message to Swift to enable screenshot for old apps (i.e apps which are not updated)
-                let msg_wv_2 = {
-                    'wv_action': 'disable_enable_screenshot',
-                    'wv_data': 'true'
-                }
-                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv_2));
-            }
-        }
-
-        if (isAppUpdatedToLatestVersion(6.6) && getCookie('eg_fto') === '1') {
-            // We will again call the ip details API is version is >= 6.6 and 'eg_fto' cookie value is '1' so that if Apple team is reviewing our app build without uninstalling it. then it should replace the previous saved cookie value.
-            getIPDetails((app_live_status) => {
-                if (!app_live_status) {
-                    setCookie('eg_fto', [btoa(JSON.stringify([1, app_live_status]))], 10);
-                    is_app_live = app_live_status;
-                }
-                // Send message to Swift
-                sendMessageToSwift(is_app_live);
-            });
-        }
-        // Send message to Swift
-        sendMessageToSwift(is_app_live);
-    }
-
     verifyLoginAndOpenNext(called_due_to_autologout = false) {
         /*
             Objective of this function:
@@ -503,21 +467,22 @@ export default class L2Page extends Component {
         }
 
         // Condition to check whether the app is opened for the first time or not.
-        if (!getAppLiveOrFirstTimeOpenStatus(0) && isIosAppOrPwaOpened()) {
-            // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly
-            getIPDetails((app_live_status) => {
-                // Will open the login page is app is not installed by Apple team else open the exam selection screen
-                if (app_live_status) {
-                    nonLoggedInCallback();
-                } else {
-                    this.ref_add_more_exam_page1.current.toggleModal();
-                }
-                // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
-                // Setting the cookie to differentiate that app opened for the first time or not and app live status
-                // eg_fto = ['app_opened_for_first_time_status', 'live_app_status']
-                setCookie('eg_fto', [btoa(JSON.stringify([1, app_live_status]))], 10);
-                this.sendReactPageLoadedMsgToSwift();
-            });
+        if (getCookie('eg_fto') === null && isIosAppOrPwaOpened()) {
+            // Control here implies that the app is being opened for the first time.
+            //  Hence we navigate to login page directly if not opened by Apple user else open the exam selection screen.
+            if (isAppOpenedByAppleUserLooseCheck()) {
+                this.ref_add_more_exam_page1.current.toggleModal();
+            } else {
+                nonLoggedInCallback();
+            }
+            // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
+            // Setting the cookie to differentiate that app opened for the first time or not.
+            setCookie('eg_fto', 1, 10);
+            // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
+            let msg_wv = {
+                'wv_action': 'react_page_loaded'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
             let url = "/api/v2/userprofile?action=myaccount";
             egAPICall(url, null, null, {}, null, true, false).always((_, __, xhr) => {
@@ -527,7 +492,7 @@ export default class L2Page extends Component {
                 }
                 let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
                 // If user is not logged and page is not opened in mWeb, then open the login modal
-                if (logged_in === false && isIosAppOrPwaOpened() && getAppLiveOrFirstTimeOpenStatus(1)) {
+                if (logged_in === false && isIosAppOrPwaOpened() && !isAppOpenedByAppleUserLooseCheck()) {
                     nonLoggedInCallback();
                 } else {
                     if (logged_in) {
@@ -660,7 +625,7 @@ export default class L2Page extends Component {
                                 // Setting this false will automatically send user to Homepage
                                 this.setState({ is_eg_coi_set: false }, () => {
                                     // Open AddMoreExamsPageif opened in mweb or homepage webview is disabled
-                                    if (isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL) || !getAppLiveOrFirstTimeOpenStatus(1)) {
+                                    if (isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL) || isAppOpenedByAppleUserLooseCheck()) {
                                         this.ref_add_more_exam_page1.current.toggleModal();
                                     }
                                 });
@@ -673,7 +638,11 @@ export default class L2Page extends Component {
                         window.redirectToPassedURLOrOpenL2AsPerCOICookie();
                     }
                 }
-                this.sendReactPageLoadedMsgToSwift();
+                // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
+                let msg_wv = {
+                    'wv_action': 'react_page_loaded'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             });
         }
     }
@@ -1096,7 +1065,7 @@ export default class L2Page extends Component {
                     : !this.state.is_eg_coi_set
                         // User login check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
                         // Also when the app is launched, hoempage might appear for sometime before login page gets loaded
-                        ? isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL) || !getAppLiveOrFirstTimeOpenStatus(1)
+                        ? isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL) || isAppOpenedByAppleUserLooseCheck()
                             ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} user_data={this.state.user_data} />
                             : this.state.user_data.email !== null
                                 ? <OpenHomepageModal />
@@ -1108,7 +1077,7 @@ export default class L2Page extends Component {
                                 <Modal.Body style={custom_modal_styles.modal_body}>
                                     <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                         {/* Display offer banners only in live apps, as clients may include banners promoting other platforms, which can lead to Apple rejecting the app */}
-                                        {getAppLiveOrFirstTimeOpenStatus(1) ? <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
+                                        {!isAppOpenedByAppleUserLooseCheck() ? <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
                                         <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} />
                                         {/* Show Live Course Cards */}
                                         {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} currency={this.state.currency} username={this.state.user_data.name} /> : null}
@@ -1169,7 +1138,7 @@ export default class L2Page extends Component {
                     {this.state.show_loader_login ? <Loader /> : null}
                     {!this.state.hide_login_page_header ? <Modal.Header><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.loginModalBackButtonClicked()}></MdArrowBackIosNew></Modal.Header> : ""}
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
-                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?is_app_live=${getAppLiveOrFirstTimeOpenStatus(1)}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?is_app_live=${!isAppOpenedByAppleUserLooseCheck()}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                     </Modal.Body>
                 </Modal>
                 {this.state.show_api_call_error_msg !== null

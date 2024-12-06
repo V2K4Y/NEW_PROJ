@@ -95,9 +95,9 @@
 			return keyValue ? keyValue[2].replace(/"/g, '') : null;
 		}
 		$scope.cookie_for_iPhone = getCookie("pextn");
-		// Get app live status from cookie 'eg_fto'. It's 1st index contains the data of app live status.
-		const eg_fto_value = getCookie('eg_fto');
-		$scope.is_ios_app_live = eg_fto_value !== null && (eg_fto_value !== '1' ? JSON.parse(atob(eg_fto_value))[1] : true);
+		// Get app opened by apple user or not from local storage. If key is not found, then we assume it to be opened by normal user
+		const is_app_opened_by_apple_user = localStorage.getItem("is_app_opened_by_apple_user");
+		$scope.is_app_opened_by_apple_user = is_app_opened_by_apple_user !== null ? is_app_opened_by_apple_user : false;
 		// If value is 2 then that means it's opened in iOS mWeb, so set the value to false so that UI will be same as mWeb
 		if ($scope.cookie_for_iPhone === '2') {
 			$scope.cookie_for_iPhone = false;
@@ -829,7 +829,7 @@
 			// Send API call to server to initiate the payment pre-process
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = 'apple';
-			if ($scope.cookie_for_iPhone === '1' && !$scope.is_ios_app_live) {
+			if ($scope.cookie_for_iPhone === '1' && $scope.is_app_opened_by_apple_user) {
 				payment_details['is_payment_initiated_by_apple_team'] = true;
 			}
 			let req = {
@@ -1223,8 +1223,8 @@
 						city: address.split(', ')[0],
 						state: address.split(', ')[1],
 					};
-					// Will not show the phone number modal if ios app is in review due to rejection reason
-					if (!phone_no && $scope.is_ios_app_live) {
+					// Will not show the phone number modal if ios app is opened by apple user
+					if (!phone_no && !$scope.is_app_opened_by_apple_user) {
 						$scope.invalidPhoneNo = true;
 						angular.element('#add_phone_no_modal').show();
 					}

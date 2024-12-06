@@ -20,6 +20,10 @@ export let GLOBAL_LOADER_READY = {
 export let CREATOR_MODE = {
     'active': false
 };
+// Global variable defined to save app live status
+export let LIVE_APP = {
+    'status': true
+};
 
 export function updateLoaderCounterState(global_loader_state) {
     if (isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened()) {
@@ -724,40 +728,74 @@ export function addCommaInPrice(currency_symbol, price) {
     }
 }
 
-export async function getIPDetails(callback) {
-    // Get the ip of user and fetch details to handle response based on whther it is install by Apple team or any other user
-    const response = await fetch('https://api.ipify.org?format=json');
-    let app_live_status = 1;
-    if (response.ok) {
-        const data = await response.json();
-        const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
-        let resp = await egAPICall(url, null, null, {}, null, true, false);
-        if (resp.status) {
-            const ip_as = (resp.result.data.as).toLowerCase();
-            if ((ip_as).includes('apple')) {
-                app_live_status = 0;
-            }
-            // Will remove this later
-            let msg_wv = {
-                'wv_action': 'print_ip_address_resp_data',
-                'wv_data': JSON.stringify(resp.result.data)
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-        } else {
-            console.log(resp.msg);
-        }
-    }
-    callback(app_live_status);
-}
-
-export function getAppLiveOrFirstTimeOpenStatus(index) {
-    // eg_fto = ['app_opened_for_first_time_status', 'live_app_status']
-    // It will return the status value based on the index.
-    const eg_fto_value = getCookie('eg_fto');
-    return eg_fto_value !== null && (eg_fto_value !== '1' ? JSON.parse(atob(eg_fto_value))[index] === 1 : true);
-}
-
 export function isIosAppOrPwaOpened() {
     // To check whether iOS app or PWA is opened.
     return !isIosMwebOpened() || isPWAApp();
+}
+
+export function isIosAppOpened() {
+    // To check if iOS app is opened.
+    return getCookie('pextn') === '1' && !isPWAApp();
+}
+
+export async function doASCheckOfIPAndUpdateInLocalStorage(callback = null) {
+    // Get the ip of user and fetch details to handle response based on whether it is install by Apple team or any other user
+    if (isIosAppOpened()) {
+        let is_app_opened_by_apple_user = false;
+        try {
+            const response = await fetch('https://api.ipify.org?format=json');
+            if (response.ok) {
+                const data = await response.json();
+                const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
+                try {
+                    let resp = await egAPICall(url, null, null, {}, null, true, false);
+                    if (resp.status) {
+                        const ip_as = resp.result.data.as.toLowerCase();
+                        if (ip_as.includes('apple')) {
+                            is_app_opened_by_apple_user = true;
+                        }
+                        // Will remove this later
+                        let msg_wv = {
+                            'wv_action': 'print_ip_address_resp_data',
+                            'wv_data': JSON.stringify(resp.result.data)
+                        };
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    } else {
+                        console.log(resp.msg);
+                    }
+                } catch (error) {
+                    console.log('Error in egAPICall:', error);
+                }
+            } else {
+                console.log('Failed to fetch IP address:', response.statusText);
+            }
+        } catch (error) {
+            console.log('Error in fetching IP data:', error);
+        }
+        localStorage.setItem('is_app_opened_by_apple_user', is_app_opened_by_apple_user);
+        if (callback) callback(is_app_opened_by_apple_user);
+    }
+}
+
+export function isAppOpenedByAppleUserHardCheck(callback) {
+    // This function is called to execute callback only, it will not return anything. It will make sureatht if key is not available in local storage then it will call the API to chekc 'AS'.
+    if (isIosAppOpened()) {
+        if (localStorage.getItem('is_app_opened_by_apple_user') === null) {
+            doASCheckOfIPAndUpdateInLocalStorage(callback);
+        } else {
+            callback(isAppOpenedByAppleUserLooseCheck())
+        }
+    } else {
+        callback(false);
+    }
+}
+
+export function isAppOpenedByAppleUserLooseCheck() {
+    // Whenever this function called, it is assumed that they are calling it at their own risk, and 'is_app_opened_by_apple_user' is set
+    // If iOS app then check the value of key in local storage. As fetched value from local storage is of type string ,that's why comparing it with string value
+    if (isIosAppOpened()) {
+        return localStorage.getItem('is_app_opened_by_apple_user') === "true";
+    }
+    // Return false directly if not iOS app.
+    return false;
 }

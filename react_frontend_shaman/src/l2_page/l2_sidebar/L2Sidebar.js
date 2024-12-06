@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, getAppLiveOrFirstTimeOpenStatus } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -103,7 +103,7 @@ export default class L2Sidebar extends Component {
             if (resp.status) {
                 eg_this.setState({ app_url: resp.result.data });
             }
-        }, this, {}, null, true, !isIosMwebOpened() && getAppLiveOrFirstTimeOpenStatus(1));
+        }, this, {}, null, true, !isIosMwebOpened() && !isAppOpenedByAppleUserLooseCheck());
 
         // Open 'My Account' screen if control came from mweb's homepage
         if (this.props.mweb_page === 'my_profile') {
