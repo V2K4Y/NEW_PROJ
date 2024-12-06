@@ -1301,7 +1301,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
-				if (data.result.data.data.length == 0) {
+				let bundle_data = data.result.data.new_multi_type_bundle
+				if (data.result.data.data.length == 0 && bundle_data.books.length == 0 && bundle_data.ebook_course.length == 0 && bundle_data.live_class_course.length == 0 && bundle_data.pi_packages.length == 0 && bundle_data.video_course.length == 0) {
 					$scope.pk = false;
 				}
 				$scope.allow_clients_to_see_package = true;
