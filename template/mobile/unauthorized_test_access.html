@@ -9,6 +9,8 @@
     <title>Daily test limit reached &#8211; {{ r_data['name_brand'] }}</title>
     {% elif error_code == 415 %}
     <title>Warning message &#8211; {{ r_data['name_brand'] }}</title>
+    {% elif error_code == 416 %}
+    <title>Package test limit reached &#8211; {{ r_data['name_brand'] }}</title>
     {% end %}
 	<link rel="stylesheet" href="{{ static_url('css/unauthorized_test_access.css') }}">
     <script type="text/javascript" src="{{ static_url('js/unauthorized_test_access.js') }}" defer></script>
@@ -48,6 +50,12 @@
                         <div>
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
                             <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['test_not_submitted_heading']"></h3>
+                            {% raw error_msg %}
+                        </div>
+                        {% elif error_code == 416 %}
+                        <div>
+                            <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['package_test_limit_heading']"></h3>
                             {% raw error_msg %}
                         </div>
                         {% end %}
