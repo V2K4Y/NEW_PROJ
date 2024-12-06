@@ -1443,13 +1443,15 @@ class TestEvaluation(BaseHandler):
                         WHERE ID IN (
                             SELECT UIPM.ID
                             FROM eg_%s_user_id_package_map AS UIPM
+                            INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                             INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
                             INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
                             INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                             WHERE UIPM.user_id=$1 AND L5.ID = $2
+                            ORDER BY PT.date_created DESC
                             LIMIT 1
                         );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     await connection.execute(q, user_id, test_id)
                 #######################################################################
 

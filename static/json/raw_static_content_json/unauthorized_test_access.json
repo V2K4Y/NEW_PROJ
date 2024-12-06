@@ -117,6 +117,16 @@
             "1": "Back to My Tests",
             "2": "मेरे टेस्ट पर लौटें",
             "14": "Volver a Mis Pruebas"
+        },
+        "package_test_limit_text": {
+            "1": "You have exhausted the test limit for your subscribed package. Please contact the admin for further details.",
+            "2": "आपने अपने सब्सक्राइब्ड पैकेज की परीक्षण सीमा समाप्त कर ली है। अधिक जानकारी के लिए कृपया व्यवस्थापक से संपर्क करें।",
+            "14": "Ha agotado el límite de prueba para su paquete suscrito. Comuníquese con el administrador para obtener más detalles."
+        },
+        "package_test_limit_heading": {
+            "1": "Purchased package test limit reached",
+            "2": "खरीदे गए पैकेज की परीक्षण सीमा पूरी हो गई",
+            "14": "Se alcanzó el límite de prueba del paquete comprado"
         }
     },
     "available_langs": [

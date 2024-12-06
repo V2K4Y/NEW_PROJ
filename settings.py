@@ -952,6 +952,7 @@ async def userTestAccessEligibility(self, test_id):
                 This is only relevant in classroom assistance programmes
         • 413 : User has exceeded the maximum allowed test limit per day
         • 414 : Test re-attempt is not allowed
+        • 416 : User has exceeded the package allowed test limit
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
@@ -1069,14 +1070,16 @@ async def userTestAccessEligibility(self, test_id):
                    • quota of attempted test
                 '''
                 q = '''
-                    SELECT UIPM.ID
+                    SELECT UIPM.ID, (UIPM.l5_nonfree_tests_attempted >= EPWC.l5_nonfree_tests_allowed) AS is_limit_exceed
                     FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                     INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = UIPM.package_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-                    WHERE UIPM.user_id=$1 AND L5.ID = $2 AND UIPM.l5_nonfree_tests_attempted < EPWC.l5_nonfree_tests_allowed;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    WHERE UIPM.user_id=$1 AND L5.ID = $2
+                    ORDER BY PT.date_created DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             else:
                 '''
                 Below query cheks for:
@@ -1094,6 +1097,25 @@ async def userTestAccessEligibility(self, test_id):
 
             if active_subscription or test_free:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
+                q = '''
+                    SELECT ID
+                    FROM eg_%s_user_report
+                    WHERE user_id = $1 AND test_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                test_report_id = await connection.fetchval(q, self.current_user, test_id)
+                if not test_free and not test_report_id and self.eg_hosttable_meta['ft_allow_package_l5_test_limit'] and active_subscription['is_limit_exceed']:
+                    error_code = 416
+                    if self.x_device_auth_mech == 'header_based':
+                        # For android based
+                        msg = "You have exhausted the test limit for your subscribed package. Please contact the admin for further details."
+                    else:
+                        # For browser based
+                        msg = '''
+                            <p class="nfp_P_Text nfp_desktopText" ng-bind="vernacularStaticTextContent['package_test_limit_text']"></p>
+                            <p class="nfp_P_Text nfp_mobileText" ng-bind="vernacularStaticTextContent['package_test_limit_text']"></p>
+                            <button type="button" class="btn center-block nfpBack_btn" ng-click="error412Hanlder('%s')"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
+                            ''' % self.eg_hosttable_meta['contact_email']
+                    return (False, error_code, msg)
                 if self.eg_hosttable_meta['ft_allow_clap']:
                     current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     # Check if test belong to scheduled L2
