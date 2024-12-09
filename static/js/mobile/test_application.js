@@ -802,6 +802,8 @@
 					}
 					$scope.change_counter('inc');
 				}
+				// Scroll the section to the top
+				$('.MobQs_ins_scroll').animate({scrollTop: 0},'slow');
 				$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
 			}
