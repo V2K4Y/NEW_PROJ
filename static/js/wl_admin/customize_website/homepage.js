@@ -1504,6 +1504,8 @@ function initializeGJEditor() {
     });
     // Event listener for showing save button on updating components.
     gJeditor.on('component:update', (model) => {
+        // This ensures that unnecessary updates are avoided when the video URL is embedded
+        if(isKnownEmbeddableURL(model.changed.src)) return;
         showHideSaveButton(true);
         let get_selected_component = gJeditor.getSelected();
         if (get_selected_component) {
@@ -1762,6 +1764,16 @@ function toggleLoadAnimation(state) {
         let html = `<div class="custom_code_loader"></div>`;
         main_container.append(html);
     }
+}
+function isKnownEmbeddableURL(url) {
+    // Function for check embeded url
+    const embedPatterns = [
+        /^(https?:\/\/)?(www\.)?youtube\.com\/watch\?v=/, // YouTube
+        /^(https?:\/\/)?(www\.)?vimeo\.com\/video\//,  // Standard Vimeo
+        /^(https?:\/\/)?(player\.)?vimeo\.com\/video\//, // Vimeo Embed URL
+        /^(https?:\/\/)?(www\.)?dailymotion\.com\/video\//, // Dailymotion
+    ];
+    return embedPatterns.some((pattern) => pattern.test(url));
 }
 // Event listener for cleaning the content for pasting.
 $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e) {
