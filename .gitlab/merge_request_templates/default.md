@@ -29,7 +29,7 @@
     - [ ] **Base file change**
         - Find all the occurrences of the .template file in which the current changes are done using `CTRL + SHIFT + F` on the `{% extends <filename>.template %}`
 - Special case testing:
-    - [ ] Test on iOS and Android app in case web-view is used, to confirm regarding the use of web-view, contact respective project owners.
+    - [ ] Test on iOS, Android and PWA app in case web-view is used, to confirm regarding the use of web-view, contact respective project owners.
     - [ ] Test for logged-in and logged-out users if changes occurred on L2 page.
 
 # **I acknowledge below**
