@@ -2940,6 +2940,7 @@
             ]
         }
     });
+
     gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
     gJeditor.Panels.addButton('options', {
         id: 'delete_button',
@@ -2989,6 +2990,18 @@
         attributes: {
             'data-tooltip-pos': 'bottom',
             'data-tooltip': 'Restore Default Template'
+        },
+        active: false
+    });
+    gJeditor.Panels.addButton('options', {
+        id: 'short_codes_btn',
+        label: '<img src="/static/images/new_desktop_homepage/short_codes.svg" width="20" height="20" alt="shortcode button">',
+        command: function(gJeditor) {
+            shortCodeList();
+        },
+        attributes: { 
+            'data-tooltip-pos': 'bottom',
+            'data-tooltip': 'Shortcodes'
         },
         active: false
     });

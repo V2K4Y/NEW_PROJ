@@ -11,6 +11,78 @@ EG_GR_HELPER = {
     calcPercentage: (original_price, current_price) => {
         return (((original_price - current_price) / original_price)*100).toFixed(0);
     },
+    updateAllRelevantShortCodes: () => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', `/api/v1/ecatalog/L0?action=get_count_for_t2`);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.status) {
+                    const data = resp.result.data;
+                    EG_GR_HELPER.getShortCodeVariables(data);
+                } else {
+                    console.error(resp.msg);
+                }
+            } else {
+                console.error('something went wrong');
+            }
+        };
+        xhr.onerror = function () {
+            console.error('Request error');
+        };
+        xhr.send();
+    },
+    getShortCodeVariables: (data) => {
+        let currency_symbol = EG_GR_HELPER.getCurrencySymbol();
+        let ft_allow_international_currency = currency_symbol !== '₹';
+        let SHORT_CODES_DATA = {
+            'total_exams': EG_GR_HELPER.convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
+            'total_questions_attempted': EG_GR_HELPER.convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
+            'total_users': EG_GR_HELPER.convertToNumberSystem(data.users_month, ft_allow_international_currency),
+            'total_tests_count': EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency),
+            'total_live_classes_courses': EG_GR_HELPER.convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency),
+            'total_video_courses': EG_GR_HELPER.convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency),
+            'total_e_book_courses': EG_GR_HELPER.convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency),
+        };
+        const wrapper_element = document.querySelector('[data-gjs-type="wrapper"]') || document.querySelector('#main');
+        if (wrapper_element) {
+            // Function to replace placeholders in text
+            function replacePlaceholders(node) {
+                const regex = /\{(\w+)\}/g; // Match placeholders in the format {{key}}
+                if (node.nodeType === Node.TEXT_NODE) {
+                    // Replace all placeholders with corresponding values from SHORT_CODES_DATA
+                    node.textContent = node.textContent.replace(regex, (sub_sting, key) => {
+                        return SHORT_CODES_DATA[key] !== undefined ? SHORT_CODES_DATA[key] : sub_sting;
+                    });
+                } else {
+                    // Recurse into child nodes if it's an element
+                    node.childNodes.forEach(replacePlaceholders);
+                }
+            }
+            // Observe changes in the wrapper_element content
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.type === 'childList' || mutation.type === 'subtree') {
+                        // Replace placeholders in the updated content
+                        replacePlaceholders(wrapper_element);
+                        observer.disconnect();
+                    }
+                });
+            });
+    
+            // Start observing the wrapper element for changes
+            observer.observe(wrapper_element, {
+                childList: true, // Watch for child elements added or removed
+                subtree: true,   // Watch for changes in descendant nodes
+            });
+
+            // Initial replacement (in case the content is already present)
+            if (wrapper_element.innerHTML.trim() !== '') {
+                replacePlaceholders(wrapper_element);
+                observer.disconnect(); // Disconnect immediately if content is already present
+            }
+        }
+    },
     getLiveCoursesTabHtml: (node_tab_clicked, l1_id, callback) => {
         let form_data = new FormData();
         form_data.append('action', 'get_live_class_courses_with_l2_id');

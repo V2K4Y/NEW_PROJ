@@ -89,6 +89,22 @@ function init() {
         } else {
             initializeGJEditor();
         }
+        // Call shortcode fucntionality on page laod
+        const iframe = document.querySelector('#gjs .gjs-frame');
+        if (iframe) {
+            const observer = new MutationObserver(() => {
+                try {
+                    const helper = iframe.contentWindow?.EG_GR_HELPER;
+                    if (helper && typeof helper.updateAllRelevantShortCodes === 'function') {
+                        observer.disconnect(); // Stop observing
+                        helper.updateAllRelevantShortCodes();
+                    }
+                } catch (error) {
+                    console.error('Error accessing EG_GR_HELPER:', error);
+                }
+            });
+            observer.observe(iframe.contentDocument || iframe, { childList: true, subtree: true });
+        }
     });
 }
 
@@ -141,6 +157,71 @@ function demoVideoList() {
                         </tbody>
                     </table>
                 </div>
+            </div>`
+    });
+}
+function shortCodeList() {
+    let website_features_status = JSON.parse(getCookie('website_features_status') || '{}');
+    let rows = [
+        { title: "Total Exam", shortcode: "total_exams" },
+        { title: "Total Questions Attempted", shortcode: "total_questions_attempted" },
+        { title: "Total Users", shortcode: "total_users" }
+    ];
+
+    // Dynamically add rows based on conditions
+    if (website_features_status.ft_allow_test_series) {
+        rows.push({ title: "Total Tests Count", shortcode: "total_tests_count" });
+    }
+    if (website_features_status.ft_allow_live_classes) {
+        rows.push({ title: "Total Live Courses", shortcode: "total_live_classes_courses" });
+    }
+    if (website_features_status.ft_allow_video_course) {
+        rows.push({ title: "Total Video Course", shortcode: "total_video_courses" });
+    }
+    if (website_features_status.ft_allow_e_library) {
+        rows.push({ title: "Total E-Library", shortcode: "total_e_book_courses" });
+    }
+
+    // Generate table rows dynamically
+    let table_rows = rows.map((row, index) => 
+        `<tr>
+            <th class="align-middle pr-0 pl-1 text-center">${index + 1}.</th>
+            <td class="font-weight-bold align-middle pl-0">${row.title}</td>
+            <td>${row.shortcode ? `<a class="btn btn-primary btn-sm float-right" style="color: #ffffff;" onclick="copyShortcode('${row.shortcode}')">Copy</a>` : ''}</td>
+        </tr>`
+    ).join("");
+
+    // Use the generated rows in the modal
+    gJeditor.Modal.open({
+        title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Shortcodes</div>`,
+        content: `
+            <div class="container">
+               <div class="row">
+                <div class="col mb-2 text-center">
+                    <div class="w-75 m-auto text-center" style="font-size: 13px;">
+                        You can use shortcodes to add dynamic content easily. Just copy the shortcode and paste it into text components or custom code sections. Refresh the page to see the changes.
+                        <span><button type="button" class="btn btn-link btn-sm p-0" onclick="PlayDemoShortCode('ZTK5spc0-ww')"><b>View Tutorial</b></button></span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark">
+                        <tbody>
+                            ${table_rows}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`
+    });
+}
+
+function PlayDemoShortCode(url_id) {
+    let video_url = `https://www.youtube.com/embed/${url_id}?autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1`;
+    // Open modal with the constructed video URL
+    gJeditor.Modal.open({
+        title: `<div style="font-size: 18px; font-weight: 600; margin-left: 12px;"><i class="fa fa-arrow-left mr-2" title="Go To Previous Modal" onclick="shortCodeList()" style="cursor: pointer;"></i>Shortcode Video Tutorial</div>`,
+        content: `
+            <div class="container text-center" style="min-height: 3em; background: url(/static/images/wl_admin/iphone-spinner.gif); background-position: center; background-repeat: no-repeat; min-width: 3em;">
+                <iframe class="embedded-video-large" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="${video_url}" id="widget2" style="height: 500px; width: 100%;"></iframe>
             </div>`
     });
 }
@@ -208,6 +289,10 @@ function previewTemplate2Html () {
                 <script src="/static/js/wl_admin/customize_website/homepage_template_2_helper.js"></script>
                 <script>
                 template2HelperJsInit(${null},${template});
+                // Load and update all relevant short codes when the DOM content is fully loaded.
+                document.addEventListener('DOMContentLoaded', () => {
+                    EG_GR_HELPER.updateAllRelevantShortCodes();
+                });
                 </script>
             </body>
         </html>`;
@@ -669,6 +754,16 @@ function generateAlert(status, msg, msg_delay_time = 2000) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
+}
+
+// Copy the shortcodes
+function copyShortcode(value) {
+    const value_to_copy = `{${value}}`;
+    navigator.clipboard.writeText(value_to_copy).then(() => {
+        generateAlert(true, `Copied.`);
+    }).catch(err => {
+        console.error('Failed to copy text: ', err);
+    });
 }
 
 function hideShowpurchaseButtons() {
