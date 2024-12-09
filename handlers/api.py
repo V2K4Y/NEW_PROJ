@@ -595,7 +595,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                     break
             return q_ids_data_list 
         
-async def getIPAddressDetails(ip, connection):
+async def isIpAddressOfApple(ip, connection):
     """
     Fetch details of the given IP address using ip2location API keys stored in the database.
     """
@@ -614,7 +614,10 @@ async def getIPAddressDetails(ip, connection):
                 async with session.get(api_url) as response:
                     ip_details = await response.json()
                     if response.status == 200 and "error" not in ip_details:
-                        return ip_details, None
+                        is_apple = False
+                        if 'apple' in ip_details.get('as', '').lower():
+                            is_apple = True
+                        return is_apple, None
         except:
             continue
 
@@ -6447,11 +6450,10 @@ class PaymentHandler(BaseHandler):
         if is_payment_initiated_by_apple_team is not None:
             ip = getIPAddress(self.request.headers)
             async with self.settings['pool'].acquire() as connection:
-                ip_details, error_message = await getIPAddressDetails(ip, connection)
-            if ip_details is not None:
-                if 'apple' in ip_details['as'].lower():
-                    gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount, True)
-                    final_amount = 0
+                is_apple, error_message = await isIpAddressOfApple(ip, connection)
+            if is_apple:
+                gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount, True)
+                final_amount = 0
 
 
         if final_amount > 0:
@@ -11140,13 +11142,13 @@ class GenericHandler(BaseHandler):
                     response_ds.append([row['l0_id'], row['l0_name'], row['l0_img_url'], row['l1_data']])
                 self.write_api_response(response_ds)
 
-        elif action == "get_ip_adress_location":
+        elif action == "ios_security_check":
             ip = self.get_argument("ip")
             async with self.settings['pool'].acquire() as connection:
-                ip_details, error_message = await getIPAddressDetails(ip, connection)
+                is_apple, error_message = await isIpAddressOfApple(ip, connection)
             if error_message:
                 return self.write_api_response("", False, error_message)
-            return self.write_api_response(ip_details)
+            return self.write_api_response(is_apple)
 
         elif action == "get_test_report_certificate_download_status":
             report_id = self.get_argument("rid", None)

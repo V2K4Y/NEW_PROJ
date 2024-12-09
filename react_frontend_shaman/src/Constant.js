@@ -746,14 +746,11 @@ export async function doASCheckOfIPAndUpdateInLocalStorage(callback = null) {
             const response = await fetch('https://api.ipify.org?format=json');
             if (response.ok) {
                 const data = await response.json();
-                const url = `/api/v1/generic_handler?action=get_ip_adress_location&ip=${data.ip}`;
+                const url = `/api/v1/generic_handler?action=ios_security_check&ip=${data.ip}`;
                 try {
                     let resp = await egAPICall(url, null, null, {}, null, true, false);
                     if (resp.status) {
-                        const ip_as = resp.result.data.as.toLowerCase();
-                        if (ip_as.includes('apple')) {
-                            is_app_opened_by_apple_user = true;
-                        }
+                        is_app_opened_by_apple_user = resp.result.data;
                         // Will remove this later
                         let msg_wv = {
                             'wv_action': 'print_ip_address_resp_data',
