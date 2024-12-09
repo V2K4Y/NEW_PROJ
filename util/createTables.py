@@ -536,7 +536,10 @@ CREATE INDEX ON eg_%s_test_subscription(ID);
 ################################################################################################################
 # Tables for classroom assistance program
 '''
-    • is_open : True value of this column indicates that the user group(classroom) is open for all signed up users.
+    • is_open : 
+        1. True: Indicates that the user group is independent and accessible without any restrictions (Open to All).
+        2. False: Indicates that the user group contains all signed-up users.
+        3. NULL: Indicates that the user group is restricted to a specific classroom.
 '''
 # User group table
 eg_user_groups = '''
