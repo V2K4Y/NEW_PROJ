@@ -10076,20 +10076,23 @@ class SignupsAnalytics(BaseHandler):
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     LEFT JOIN eg_%s_ranker AS ER ON ER.test_id = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                    LEFT JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    LEFT JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                    LEFT JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                    LEFT JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     WHERE UR.user_id = $1
                     GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID, LL0.exam_name, LL1.exam_name, LL2.exam_name, LL3.section_name, LL4.section_name
                     ORDER BY UR.date_submitted DESC LIMIT %s OFFSET $2;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
                 res = await connection.fetch(q, user_id, offset)
+
+            if not res:
+                return self.write_api_response("", False, "No test report available for the student.")
             response_ds = dict()
             response_ds['paged_results'] = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
             response_ds['count'] = res[0]['total_row_count']
