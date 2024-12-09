@@ -232,6 +232,10 @@
                                             clearInterval(checkContentInterval);
                                         }
                                     }, 100);
+                                    // Load and update all relevant short codes when the DOM content is fully loaded.
+                                    document.addEventListener('DOMContentLoaded', () => {
+                                        EG_GR_HELPER.updateAllRelevantShortCodes();
+                                    });
                                 </s`+`cript>
                             </body>
                         </html>`;
