@@ -3778,6 +3778,54 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
             await sendMailNotification(self.settings['pool'], 1, "GENERIC_MAIL", "USER", email_ds)
             return self.write_api_response(1)
 
+        elif action == 'remove_global_user':
+            def generateRandomPhoneNumber():
+                """
+                This function generates a random phone number starting with 000.
+                """
+                random_number = '000%s' % random.randint(1000000,9999999)
+                return random_number
+
+            remove_user = int(self.get_body_argument('remove_user'))
+            transfer_to_user = int(self.get_body_argument('transfer_to_user'))
+            
+            if remove_user == self.current_user:
+                return self.write_api_response('', False, "You cannot remove yourself!")
+            
+            if remove_user == transfer_to_user:
+                return self.write_api_response('', False, "Cannot transfer clients to the same user!")
+            
+            updated_number = generateRandomPhoneNumber()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Transfer clients, set access Level to 9 and remove from global user login session
+                    q = "UPDATE eg_global_user_assigned_clients SET global_user_id = $1 WHERE global_user_id = $2;"
+                    await connection.execute(q, transfer_to_user, remove_user)
+                    # Resetting the phone number as well for the departing member as the phone number gets allotted to another BDA.
+                    q = '''
+                        UPDATE eg_global_users 
+                        SET access_level = $1, user_phone = $2 
+                        WHERE ID = $3;
+                        '''
+                    await connection.execute(q, 9, updated_number, remove_user)
+                    q = "DELETE FROM eg_global_login_session WHERE user_id = $1;"
+                    await connection.execute(q, remove_user)
+                    
+            # Remove access within all client portals by updating the access level to 9 and removing from login session
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT user_email FROM eg_global_users WHERE ID = $1;"
+                user_email = await connection.fetchval(q, remove_user)
+                q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
+                db_result_clients = await connection.fetch(q)
+                async with connection.transaction():
+                    # Loop through clients to update access level and remove login sessions
+                    for wlc in db_result_clients:
+                        q = "UPDATE eg_%s_users SET access_level = $1 WHERE user_email = $2 RETURNING ID;" % wlc['id']
+                        returned_user_id = await connection.fetchval(q, 9, user_email)
+                        q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % wlc['id']
+                        await connection.execute(q, returned_user_id)
+                return self.write_api_response(1)
+
 class Sales_Team_Performance(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):

@@ -25,7 +25,10 @@
                 <strong>Sales Team BDA Members</strong>
                 <div class="pull-right">
                     <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#id_create_new_global_user" type="button">
-                        <i class="fa fa-plus-circle"></i> Add New Global User
+                        <i class="fa fa-plus-circle"></i> Add User
+                    </button>
+                    <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#remove_global_user" type="button">
+                        <i class="fa fa-minus-circle"></i> Remove user
                     </button>
                 </div>
             </div>
@@ -139,6 +142,50 @@
                 </div>
                 <div class="modal-footer justify-content-center">
                     <button onClick="createGlobalUser();" class="btn btn-sm btn-primary" type="button">Create Global User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade modal-fullscreen w-100 h-100" id="remove_global_user" tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header text-center" style="display: unset;">
+                    <h4 class="modal-title" style="display: inline;">Remove Global User</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-horizontal">
+                        <form>
+                            <div class="form-group row">
+                                <label class="col-md-3 text-center" for="name">
+                                    <i class="fa fa-minus-circle"></i>
+                                    <div class="small text-muted">Remove User</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <select class="form-control" id="remove_user" name="remove_user" required>
+                                    </select>
+                                    <small class="text-muted mr-3">&nbsp;Select the Global User to remove</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 text-center" for="email">
+                                    <i class="fa fa-exchange"></i>
+                                    <div class="small text-muted">Transfer all Clients to</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <select class="form-control" id="transfer_to_user" name="transfer_to_user" required>
+                                    </select>
+                                    <small class="text-muted mr-3">&nbsp;Select the global user to whom all clients of the removed user will be transferred</small>
+                                </div>
+                            </div>
+                            <input type="submit" name="submit" style="display: none;">
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button onClick="transferAllClients(this);" class="btn btn-sm btn-primary" type="button">Remove User</button>
                 </div>
             </div>
         </div>
