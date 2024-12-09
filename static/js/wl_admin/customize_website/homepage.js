@@ -154,6 +154,11 @@ function demoVideoList() {
                                 <td class="font-weight-bold align-middle pl-0">Adding or updating image</td>
                                 <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
                             </tr>
+                            <tr onclick="PlayDemoVideo('ZTK5spc0-ww')" style="cursor: pointer;">
+                                <th class="align-middle pr-0 pl-1 text-center">4.</th>
+                                <td class="font-weight-bold align-middle pl-0">Shortcodes for Dynamic Content</td>
+                                <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
