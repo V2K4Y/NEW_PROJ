@@ -24,8 +24,13 @@ def main(domain_name, old_domain=None):
     default_template_path = "/home/ubuntu/public_html/wl_shaman/util/wl_client_nginx_template.config"
     final_nginx_config_folder = "/etc/nginx/conf.d/ssl_clients"
 
-    # Generate SSL config from certbot
-    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman --expand -d %s" % domain_name
+    '''
+    Generate SSL config from certbot. 
+    IMPORTANT: 
+    1. '-n' flag: It is added to prevent blocking on user input
+    2. '--expand' flag: If an existing certificate is a strict subset of the requested names, always expand and replace it with the additional names. 
+    '''
+    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman --expand -n -d %s" % domain_name
     if domain_name[0:4] != 'www.':
         cmd += " -d www.%s" % domain_name
     runCMD(cmd)
