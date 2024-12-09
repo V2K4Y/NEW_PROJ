@@ -22,6 +22,7 @@ function generateSalesTeamTable() {
         if (resp.status) {
             let json_data = resp['result']['data'];
             let html = '';
+            let option_html = "";
             if (json_data.length) {
                 $.each(json_data, function (idx, node) {
                     let last_target_html = '';
@@ -51,6 +52,7 @@ function generateSalesTeamTable() {
                                 </button>
                             </td>
                         </tr>`;
+                    option_html += `<option value="${node[0]}">${node[1]}</option>`;
                 });
                 html = `
                     <div class="table-responsive text-center">
@@ -77,6 +79,9 @@ function generateSalesTeamTable() {
                             </tbody>
                         </table>
                     </div>`;
+                
+                document.getElementById('remove_user').innerHTML = option_html;
+                document.getElementById('transfer_to_user').innerHTML = option_html;
             } else {
                 html = `
                     <div class="text-center" style="display: none;">
@@ -327,6 +332,30 @@ function getTimeDifferenceFromCurrentTime(date) {
         unit_val = Math.round(difference_ms / CONST_MONTH);
         return `${unit_val} month${unit_val > 1 ? 's' : ''} ago`;
     }
+}
+
+function transferAllClients(button) {
+    let form_node = $('#remove_global_user form');
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    $(button).prop('disabled', true);
+    let url = `/api/v1/global_user/sales_team/target?action=remove_global_user`;
+    let data = $('#remove_global_user form').serialize();
+    $.post(url, data).done(function (response) {
+        if (response.status) {
+            alert('The global user is removed and the clients have been sucessfully transferred.');
+            location.reload();
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function (error) {
+        alert('Something went wrong! Please try again later.');
+    }).always(function () {
+        $(button).prop('disabled', false);
+    });
 }
 
 $('#id_create_new_global_user').on('hidden.bs.modal', function () {
