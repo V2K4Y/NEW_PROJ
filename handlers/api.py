@@ -615,7 +615,8 @@ async def isIpAddressOfApple(ip, connection):
                     ip_details = await response.json()
                     if response.status == 200 and "error" not in ip_details:
                         is_apple = False
-                        if 'apple' in ip_details.get('as', '').lower():
+                        expected_apple_as_list = ['apple', 'eircom']
+                        if any(key in ip_details.get('as', '').lower() for key in expected_apple_as_list):
                             is_apple = True
                         return is_apple, None
         except:
