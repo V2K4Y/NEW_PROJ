@@ -694,7 +694,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#website_details input[name="fqdn"]').after(`
             <div class="input-group-append">
                 <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name.replace(/'/g, "\\'")}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
-                <button class="btn btn-primary mx-1" onclick="configureSSL(this);" data-toggle="tooltip" data-original-title="Click to configure SSL" style="display:none;"><i class="fa fa-lock" aria-hidden="true"></i></button>
+                <button class="btn btn-primary mx-1" onclick="configureSSL(this);" data-toggle="tooltip" data-original-title="Click to configure SSL"><i class="fa fa-lock" aria-hidden="true"></i></button>
             </div>
         `); 
         $('[data-toggle="tooltip"]').tooltip();
