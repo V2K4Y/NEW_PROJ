@@ -12,6 +12,7 @@
     - [ ] **DB Meta Key/Value Change**:
         - Find all the uses of keyword changed using `CTRL + SHIFT + F` in different APIs and test using the precedence of the changes within API.
     - [ ] **DB Schema Change Testing**:
+        - Add all schema changes to the `util/createTables.py` file so they are applied for new clients as well.
         - Find all the uses of table on which updation is done using `CTRL + SHIFT + F`.
     - [ ] **Change done in handler URL**:
         - If the changes are done on URL level then all the methods should be tested in the respective handler.
