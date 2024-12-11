@@ -1390,6 +1390,7 @@ CREATE TABLE eg_%s_login_session (
     access_level NUMERIC(2) NOT NULL,
     token VARCHAR(255) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    ip_address INET,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
@@ -3289,6 +3290,7 @@ CREATE TABLE eg_global_login_session (
     user_name VARCHAR(255) NOT NULL,
     access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
