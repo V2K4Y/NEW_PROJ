@@ -9610,44 +9610,62 @@ class ajaxAllotActivationKey(BaseHandler):
             coupon_for_live_class = self.get_body_argument('coupon_for_live_class', None)
             coupon_for_video_courses = self.get_body_argument('coupon_for_video_courses', None)
             coupon_for_ebook_courses = self.get_body_argument('coupon_for_ebook_courses', None)
-            pack_id = int(self.get_body_argument("pack_id", None)) if self.get_body_argument("pack_id", None) else None
             combined_pack = self.get_body_argument('combined_pack', None)
             live_class_course_id = None
             video_course_id = None
             ebook_course_id = None
+            pack_id = self.get_body_argument("pack_id", None)
+            if pack_id is not None:
+                pack_id = escape.json_decode(pack_id)
+                if isinstance(pack_id, list):
+                    pack_id = [int(pid) for pid in pack_id] # converting str to int when multiple courses are selected
             
             async def checkPayment(additional_q, course_id):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_payment_transactions
-                        WHERE user_id = $1 AND %s = $2;
+                        WHERE user_id = $1 AND %s = ANY($2::INT[]);
                         ''' %(self.eg_hosttable_prefix, additional_q)
                     course_purchased_by_user = await connection.fetchval(q, user_id, course_id)
                     return course_purchased_by_user
 
             # Check live class course,video course and E-Library coupon has already been alloted to the selected user.
             if coupon_for_live_class or coupon_for_video_courses or coupon_for_ebook_courses:
-                live_class_course_id = int(self.get_body_argument("live_class_course_id", None)) if self.get_body_argument("live_class_course_id", None) else None
-                video_course_id = int(self.get_body_argument("video_course_id", None)) if self.get_body_argument("video_course_id", None) else None
-                ebook_course_id = int(self.get_body_argument("ebook_course_id", None)) if self.get_body_argument("ebook_course_id", None) else None
+                live_class_course_id = self.get_body_argument("live_class_course_id", None)
+                if live_class_course_id is not None:
+                    live_class_course_id = escape.json_decode(live_class_course_id)
+                    if isinstance(live_class_course_id, list):  
+                        live_class_course_id = [int(pid) for pid in live_class_course_id] # converting str to int when multiple courses are selected
                 
+                video_course_id = self.get_body_argument("video_course_id", None)
+                if video_course_id is not None:
+                    video_course_id = escape.json_decode(video_course_id)
+                    if isinstance(video_course_id, list):  
+                        video_course_id = [int(pid) for pid in video_course_id] # converting str to int when multiple courses are selected
+
+                ebook_course_id = self.get_body_argument("ebook_course_id", None)
+                if ebook_course_id is not None:
+                    ebook_course_id = escape.json_decode(ebook_course_id)
+                    if isinstance(ebook_course_id, list):  
+                        ebook_course_id = [int(pid) for pid in ebook_course_id] # converting str to int when multiple courses are selected
+
                 additional_q = ""
                 error_message_array = []
                 if combined_pack:
                     if coupon_for_live_class:
                         additional_q = "live_class_course_id"
-                        result = await checkPayment(additional_q, live_class_course_id)
+                        result = await checkPayment(additional_q, [live_class_course_id])
                         if result:
                             error_message_array.append("Live Class Course")
                     if coupon_for_video_courses:
                         additional_q = "video_course_id"
-                        result = await checkPayment(additional_q, video_course_id)
+                        result = await checkPayment(additional_q, [video_course_id])
                         if result:
                             error_message_array.append("Video Course")
                     if coupon_for_ebook_courses:
                         additional_q = "ebook_course_id"
-                        result = await checkPayment(additional_q, ebook_course_id)
+                        result = await checkPayment(additional_q, [ebook_course_id])
                         if result:
                             error_message_array.append("E-Book Course")
                     if error_message_array:
@@ -9656,25 +9674,69 @@ class ajaxAllotActivationKey(BaseHandler):
                             ", ".join(error_message_array) if error_message_array_length > 1 else error_message_array[0],
                             'are' if error_message_array_length > 1 else 'is'
                         )
-                        return self.write_api_response("", False, error_message)
+                        result =  self.write_api_response("", False, error_message)
                 else:
                     additional_q  = "live_class_course_id" if coupon_for_live_class else "video_course_id" if coupon_for_video_courses else "ebook_course_id"
                     course_id = live_class_course_id if live_class_course_id else video_course_id if video_course_id else ebook_course_id
                     result = await checkPayment(additional_q, course_id)
                     if result:
-                        return self.write_api_response("", False, "This course is already allocated to the selected user.")
+                        return self.write_api_response("", False, "Selected courses are already allocated to the selected user.")
                 
                 if not combined_pack:
+                    success_courses_ids = []
+                    async def getCoursesName(table_name, success_courses_ids):
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT course_name
+                                FROM %s
+                                WHERE ID = ANY($1::INT[])
+                                ''' % table_name
+                            db_result_package_names = await connection.fetch(q, success_courses_ids)
+                            success_courses_names = [package_name['course_name'] for package_name in db_result_package_names]
+                        return success_courses_names
                     if coupon_for_live_class:
-                        status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+                        for course_id in live_class_course_id:
+                            status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=course_id)
+                            if status:
+                                success_courses_ids.append(course_id)
+                        response_ds = await getCoursesName('eg_live_class_courses', success_courses_ids)
+                        return self.write_api_response(response_ds)
                     elif coupon_for_video_courses:
-                        status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
+                        for course_id in video_course_id:
+                            status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=course_id)
+                            if status:
+                                success_courses_ids.append(course_id)
+                        response_ds = await getCoursesName('eg_video_courses', success_courses_ids)
+                        return self.write_api_response(response_ds) 
                     elif coupon_for_ebook_courses:
-                        status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
+                        for course_id in ebook_course_id:
+                            status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=course_id)
+                            if status:
+                                success_courses_ids.append(course_id)
+                        response_ds = await getCoursesName('eg_ebook_courses', success_courses_ids)
+                        return self.write_api_response(response_ds)
             else:
+                '''
+                status_and_error_messages = {
+                    'pack_id' : [status, error_msg]
+                }
+                '''
                 if not combined_pack:
                     coupongroup_id = int(self.get_body_argument("coupongroup_id"))
-                    status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
+                    success_ids = []
+                    for pk_id in pack_id:
+                        status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pk_id)
+                        if status:
+                            success_ids.append(pk_id)
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT pack_name
+                            FROM eg_exam_packages
+                            WHERE ID = ANY($1::INT[]);
+                            '''
+                        db_result_package_names = await connection.fetch(q, success_ids)
+                    package_names = [_['pack_name'] for _ in db_result_package_names]
+                    return self.write_api_response(package_names)
             
             if combined_pack:
                 status, error_msg = await allotActivationKeyFunc(self, user_id, pack_id=pack_id, live_class_course_id=live_class_course_id, video_course_id=video_course_id, ebook_course_id=ebook_course_id, combined_pack=True)
