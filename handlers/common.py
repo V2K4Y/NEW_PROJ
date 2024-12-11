@@ -363,20 +363,22 @@ class ECatalog_L2Single(BaseHandler):
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
             'L2_id': L2_id,
             'L2_name': res['l2_name'],
-            'seo_page_title': res['seo_page_title'],
+            'seo_page_title': None,
             'seo_l2_name': res['seo_exam_name'],
-            'meta_tag_data': res['meta_tag_data'],
+            'meta_tag_data': None,
             'L2Single_desc_path': file_abspath,
             'priv_L2Single_desc_path': priv_file_abspath,
             'current_year': datetime.now().year
         }
-        meta_tag_data = res['meta_tag_data']
-        if meta_tag_data:
-            meta_tag_data = escape.json_decode(meta_tag_data)
-            data['meta_tag_data'] = meta_tag_data.get('html_meta_string')
-            # Extract seo_title from meta_tag_data for whitelabel clients
-            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
-                data['seo_page_title'] = meta_tag_data.get('seo_title')
+        # Process meta_tag_data
+        meta_tag_data = escape.json_decode(res['meta_tag_data']) if res['meta_tag_data'] else None
+        data['meta_tag_data'] = meta_tag_data.get('html_meta_string') if meta_tag_data else None
+
+        # Determine seo_page_title
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            data['seo_page_title'] = res['seo_page_title']
+        else:
+            data['seo_page_title'] = meta_tag_data.get('seo_title') if meta_tag_data else None
 
         if self.eg_hosttable_prefix == 489:
             data['seo_l2_name'] = res['l2_name']       # Replace seo_exam_name to exam_name
