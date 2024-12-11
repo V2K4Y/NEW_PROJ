@@ -714,7 +714,10 @@ function resetSmsServiceProviderAndTemplateInfo() {
         if(Object.keys(json_data).length != 0){
             let delivery_agent;
             $.each(json_data, function(key, value) {
-                delivery_agent = JSON.parse(value);
+                let decoded_data = JSON.parse(value);
+                if (decoded_data['gateway_credentials']) {
+                    delivery_agent = decoded_data;
+                }
             });
             if (delivery_agent['is_unregistered']) {
                 $('#unregistered_client').prop("checked", true)
