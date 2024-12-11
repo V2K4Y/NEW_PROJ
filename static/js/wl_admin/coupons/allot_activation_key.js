@@ -575,7 +575,7 @@ function allotCoupon() {
                 }, 2000);
             }
         } else {
-            generateAlertlert(false, resp.msg);
+            generateAlert(false, resp.msg);
         }
     }).fail(function() {
         alert('Server side error');
