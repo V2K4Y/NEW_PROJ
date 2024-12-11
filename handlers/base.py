@@ -11,7 +11,7 @@ from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, RequestHandler
 
 from .sso_utils import SSOUsingCrossDomainCookie, expireCookie
-from settings import requestHandlerErrorLogging
+from settings import requestHandlerErrorLogging, getIPAddress
 from collections import OrderedDict
 
 #############################################################
@@ -336,8 +336,8 @@ class BaseHandler(RequestHandler):
                     await connection.execute(q, user_id)
                     # Set new token for user
                     token = uuid4().hex
-                    q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
-                    await connection.execute(q, user_id, user_name, token, access_level)
+                    q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level, ip_address) VALUES($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id, user_name, token, access_level, getIPAddress(self.request.headers))
         self.auth_data_set(user_id, token, mode=1)
 
     async def logout_current_user(self):
