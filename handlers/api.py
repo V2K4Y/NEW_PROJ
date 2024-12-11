@@ -9901,7 +9901,14 @@ class CryptCBCLogin(BaseHandler):
             # Sanitize the data
             user_name = await self.sanitize_input(decrypted_json['name'])
             user_email = await self.sanitize_input(decrypted_json['email'])
-            user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+            user_phone = decrypted_json['mobile']
+
+            # Skip phone number sanitization if it is randomly generated (starts with 000 convention).
+            # If we sanitize a randomly generated number it will create issue in auto-login,
+            # because overall number will get trimmed by "sanitizePhoneNo" and will later end up with error "Invalid phone number" due to length getting less than 10
+            if user_phone[:3] != '000':
+                user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+
             if logged_in_user_token:
                 async with self.settings['pool'].acquire() as connection:
                     # Skip access level checks if the test engine is accessed through the webview in Android app
