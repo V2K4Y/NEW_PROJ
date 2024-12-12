@@ -9928,11 +9928,13 @@ class CryptCBCLogin(BaseHandler):
             # Check the client is edwaar or not
             isEdwaar = True if self.eg_hosttable_prefix == 515 else False
 
-            if len(user_phone) != 10:
+            # Sometimes user exists, but the phone number is not set. For such cases its important to check "user_phone" data-type
+            if user_phone and len(user_phone) != 10:
                 # "sanitizePhoneNo" doesn't make sure that number is of 10 digit. Hence we are additionally making that check here.
                 user_phone = None
             if not user_phone:
                 return self.write_api_response("", False, "Invalid phone number")
+
             user_details = {
                 'user_name': user_name,
                 'user_email': user_email,
