@@ -943,8 +943,10 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         gJeditor.Modal.close();
     } else if (mode === 7) {
         // Hiding toolbar that is not hiding on clearing the complete content.
-        gJeditor.selectRemove(gJeditor.getSelected());
-        gJeditor.setComponents([]);
+        // Clear all components
+        gJeditor.DomComponents.clear();
+        // Clear all CSS styles
+        gJeditor.CssComposer.clear();
         showHideSaveButton(true);
     } 
 }
