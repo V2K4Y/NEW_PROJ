@@ -9668,13 +9668,18 @@ class ajaxAllotActivationKey(BaseHandler):
                         result = await checkPayment(additional_q, [ebook_course_id])
                         if result:
                             error_message_array.append("E-Book Course")
+                    if pack_id:
+                        additional_q = "package_id"
+                        result = await checkPayment(additional_q, [pack_id])
+                        if result:
+                            error_message_array.append("Test Series Package")
                     if error_message_array:
                         error_message_array_length = len(error_message_array)
                         error_message = "%s %s already allocated to the selected user." % (
                             ", ".join(error_message_array) if error_message_array_length > 1 else error_message_array[0],
                             'are' if error_message_array_length > 1 else 'is'
                         )
-                        result =  self.write_api_response("", False, error_message)
+                        return self.write_api_response("", False, error_message)
                 else:
                     additional_q  = "live_class_course_id" if coupon_for_live_class else "video_course_id" if coupon_for_video_courses else "ebook_course_id"
                     course_id = live_class_course_id if live_class_course_id else video_course_id if video_course_id else ebook_course_id
@@ -9722,21 +9727,26 @@ class ajaxAllotActivationKey(BaseHandler):
                 }
                 '''
                 if not combined_pack:
-                    coupongroup_id = int(self.get_body_argument("coupongroup_id"))
-                    success_ids = []
-                    for pk_id in pack_id:
-                        status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pk_id)
-                        if status:
-                            success_ids.append(pk_id)
-                    async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT pack_name
-                            FROM eg_exam_packages
-                            WHERE ID = ANY($1::INT[]);
-                            '''
-                        db_result_package_names = await connection.fetch(q, success_ids)
-                    package_names = [_['pack_name'] for _ in db_result_package_names]
-                    return self.write_api_response(package_names)
+                    additional_q = "package_id"
+                    result = await checkPayment(additional_q, pack_id)
+                    if result:
+                        return self.write_api_response("", False, "Selected package is already allocated to the selected user.")
+                    coupongroup_id = int(self.get_body_argument("coupongroup_id", None))
+                    if coupongroup_id is not None:
+                        success_ids = []
+                        for pk_id in pack_id:
+                            status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pk_id)
+                            if status:
+                                success_ids.append(pk_id)
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT pack_name
+                                FROM eg_exam_packages
+                                WHERE ID = ANY($1::INT[]);
+                                '''
+                            db_result_package_names = await connection.fetch(q, success_ids)
+                        package_names = [_['pack_name'] for _ in db_result_package_names]
+                        return self.write_api_response(package_names)
             
             if combined_pack:
                 status, error_msg = await allotActivationKeyFunc(self, user_id, pack_id=pack_id, live_class_course_id=live_class_course_id, video_course_id=video_course_id, ebook_course_id=ebook_course_id, combined_pack=True)
