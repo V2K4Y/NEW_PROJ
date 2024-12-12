@@ -1774,6 +1774,7 @@ function isKnownEmbeddableURL(url) {
     // Function for check embeded url
     const embedPatterns = [
         /^(https?:\/\/)?(www\.)?youtube\.com\/watch\?v=/, // YouTube
+        /^(https?:\/\/)?(www\.)?youtube\.com\/embed\//,  // YouTube Embed
         /^(https?:\/\/)?(www\.)?vimeo\.com\/video\//,  // Standard Vimeo
         /^(https?:\/\/)?(player\.)?vimeo\.com\/video\//, // Vimeo Embed URL
         /^(https?:\/\/)?(www\.)?dailymotion\.com\/video\//, // Dailymotion
