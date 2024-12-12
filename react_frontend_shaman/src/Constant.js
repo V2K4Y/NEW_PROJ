@@ -746,7 +746,7 @@ export async function doASCheckOfIPAndUpdateInLocalStorage(callback = null) {
             const response = await fetch('https://api.ipify.org?format=json');
             if (response.ok) {
                 const data = await response.json();
-                const url = `/api/v1/generic_handler?action=ios_security_check&ip=${data.ip}`;
+                const url = `/api/v1/generic_handler?action=ios_security_check&ip=${data.ip}&ios_version_code=${window.eg_new_app_build_version_check}`;
                 try {
                     let resp = await egAPICall(url, null, null, {}, null, true, false);
                     if (resp.status) {
