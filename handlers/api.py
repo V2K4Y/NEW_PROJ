@@ -594,11 +594,30 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                 if q_count == limit:     # if we reach our limit then break 
                     break
             return q_ids_data_list 
-        
-async def isIpAddressOfApple(ip, connection):
-    """
-    Fetch details of the given IP address using ip2location API keys stored in the database.
-    """
+
+
+async def isIpAddressOfApple(self, connection, ip, ios_version_code):
+    def getVersionNumericValue(ios_version_code):
+        parts = ios_version_code.split('.')
+        if len(parts) > 2:
+            return float("%s.%s%s" % (parts[0], parts[1], parts[2]))
+        else:
+            return float(ios_version_code)
+
+    # If given app is already marked as live
+    query = '''
+            SELECT version_code
+            FROM eg_apple_ios_app_live
+            WHERE origin_wl_id = $1
+            ORDER BY date_created DESC
+            LIMIT 1;
+            '''
+    latest_version_live = await connection.fetchval(query, self.eg_hosttable_prefix)
+    if latest_version_live is not None:
+        if getVersionNumericValue(ios_version_code) <= getVersionNumericValue(latest_version_live):
+            return False, None
+
+    # Fetch details of the given IP address using ip2location API keys stored in the database.
     query = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'ip2location_access_keys';"
     ip2location_access_keys = await connection.fetchval(query)
 
@@ -616,7 +635,7 @@ async def isIpAddressOfApple(ip, connection):
                     if response.status == 200 and "error" not in ip_details:
                         is_apple = False
                         expected_apple_as_list = ['apple', 'eircom', 'comcast']
-                        if any(key in ip_details.get('as', '').lower() for key in expected_apple_as_list):
+                        if any(key in ip_details.get('as', '').lower() for key in expected_apple_as_list) or (ip_details.get('country_name', '').lower() != 'india'):
                             is_apple = True
                         return is_apple, None
         except:
@@ -624,7 +643,7 @@ async def isIpAddressOfApple(ip, connection):
 
     return None, "All API keys have been exhausted or are invalid"
 
-###########################################################################################
+
 ###########################################################################################
 
 
@@ -6447,11 +6466,12 @@ class PaymentHandler(BaseHandler):
            brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
         txnid = '%s_%s%s' % (brand_prefix.replace(" ", ""), uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
         gateway_txnid = None
-    # Set amount as Zero in case of payment initiated by apple review team to authorize demo transactions
+        # Set amount as Zero in case of payment initiated by apple review team to authorize demo transactions
         if is_payment_initiated_by_apple_team is not None:
             ip = getIPAddress(self.request.headers)
+            ios_version_code = payment_req['ios_version_code']
             async with self.settings['pool'].acquire() as connection:
-                is_apple, error_message = await isIpAddressOfApple(ip, connection)
+                is_apple, error_message = await isIpAddressOfApple(self, connection, ip, ios_version_code)
             if is_apple:
                 gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount, True)
                 final_amount = 0
@@ -11161,8 +11181,9 @@ class GenericHandler(BaseHandler):
 
         elif action == "ios_security_check":
             ip = self.get_argument("ip")
+            ios_version_code = self.get_argument('ios_version_code')
             async with self.settings['pool'].acquire() as connection:
-                is_apple, error_message = await isIpAddressOfApple(ip, connection)
+                is_apple, error_message = await isIpAddressOfApple(self, connection, ip, ios_version_code)
             if error_message:
                 return self.write_api_response("", False, error_message)
             return self.write_api_response(is_apple)
@@ -11663,6 +11684,7 @@ class GenericHandler(BaseHandler):
                 user_email = await connection.fetchval(q, self.current_user)
                 if user_email not in ['shalinisingh@edugorilla.org', 'shashwat@edugorilla.com'] or api_key != ios_app_id_updation_api_key:
                     return self.write_api_response('', False, 'Invalid credentials')
+
             app_id = "%s.%s" % (team_id, bundle_id)
             asset_link_json = {
                             "applinks": {
@@ -11679,6 +11701,22 @@ class GenericHandler(BaseHandler):
             with open(assetlink_file_path, 'w') as f:
                 f.write(escape.json_encode(asset_link_json))
             return self.write_api_response("Asset link JSON file registered successfully")
+
+        elif action == 'register_ios_app_version_live':
+            api_key = self.get_body_argument('api_key')
+            ios_version_code = self.get_body_argument('ios_version_code')
+            client_id = int(self.get_body_argument('client_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_apple_ios_app_live(origin_wl_id, version_code)
+                        VALUES($1, $2)
+                        ON CONFLICT(origin_wl_id, version_code)
+                        DO NOTHING;
+                        '''
+                    await connection.execute(q, client_id, ios_version_code)
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

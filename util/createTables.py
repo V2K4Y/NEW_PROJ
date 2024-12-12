@@ -2043,6 +2043,18 @@ CREATE TABLE eg_apple_inapp_purchase_products (
 );
 '''
 
+eg_apple_ios_app_live = '''
+CREATE TABLE eg_apple_ios_app_live (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    version_code TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(origin_wl_id, version_code)
+);
+'''
+
 '''
 For testpackages that will be offered
     • validity is in days
@@ -5755,6 +5767,7 @@ async def addMainTables(pool):
             await connection.execute(eg_generic_event_tracking)
             await connection.execute(eg_client_deals_for_post_sales)
             await connection.execute(eg_client_post_sales_transactions)
+            await connection.execute(eg_apple_ios_app_live)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

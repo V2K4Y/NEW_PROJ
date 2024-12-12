@@ -829,6 +829,7 @@
 			// Send API call to server to initiate the payment pre-process
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = 'apple';
+			payment_details['ios_version_code'] = getUrlArgument('ios_version_code');
 			if ($scope.cookie_for_iPhone === '1' && $scope.is_app_opened_by_apple_user) {
 				payment_details['is_payment_initiated_by_apple_team'] = true;
 			}

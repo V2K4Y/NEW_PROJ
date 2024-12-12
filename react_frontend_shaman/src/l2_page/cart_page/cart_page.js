@@ -249,7 +249,7 @@ export class CartPage extends Component {
                             {this.state.show_loader ? <Loader loader_text={this.state.loader_text} hideLoaderAndCancelButton={this.state.show_cancel_button ? () => this.hideLoaderAndCancelButton() : null}/> : null}
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
-                                <iframe ref={this.ref_iframe} src={this.props.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                                <iframe ref={this.ref_iframe} src={`${this.props.iframe_url_cart_page}&ios_version_code=${window.eg_new_app_build_version_check}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                             </Modal.Body>
                         </Modal>
                         <Modal show={this.state.alert_modal.show} centered={true}>
