@@ -208,7 +208,7 @@ body{
 	position: fixed;
 	bottom: 0;
 	width: 100%;
-	padding: 10px 10px;
+	padding: 10px 7px;
 	margin: 0 -10px;
 	box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.64),0 6px 20px 0 rgba(146,146,146,.2);
 	background: #fff;
@@ -222,7 +222,7 @@ body{
 	padding: 5px 23px;
 }
 .stickyDiv_start .MobN_reviewBtn {
-	padding: 5px 18px;
+	padding: 5px 8px;
 }
 .MobN_Qs_exam_hedaer .MobN_ExamName,.MobN_Qs_exam_hedaer .MobN_timer{
 	display: inline-block;
@@ -572,8 +572,8 @@ body{
 .MobN_reviewBtn {
 	color: #495271;
 	background: #ced4e2;
-	margin: 0 4px 0 0;
-	padding: 7px 10px;
+	margin: 0 3px 0 0;
+	padding: 7px 4px;
 }
 .MobN_next {
 	background: #3ec956;
