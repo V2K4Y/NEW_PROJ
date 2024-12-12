@@ -9909,10 +9909,13 @@ class CryptCBCLogin(BaseHandler):
             if user_phone[:3] != '000':
                 user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
 
+            is_android_webview_testengine = redirect_url.startswith("/testapp") and logged_in_user_token is not None
+
             if logged_in_user_token:
                 async with self.settings['pool'].acquire() as connection:
-                    # Skip access level checks if the test engine is accessed through the webview in Android app
-                    if not redirect_url.startswith("/testapp"):
+                    # Skip access level check if the test engine is being accessed by Android.
+                    # In such cases things should be based on the "logged_in_user_token", and other checks are not relevant.
+                    if not is_android_webview_testengine:
                         q = "SELECT access_level FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
                         access_level = await connection.fetchval(q, user_email)
                         # This condition is for checking if the client is privilege client, then give access to only Live Class Instructor. Else we can give to anyone with access level != 9.
@@ -9922,18 +9925,22 @@ class CryptCBCLogin(BaseHandler):
                     user_with_token_count = await connection.fetchval(q, logged_in_user_token)
                     if user_with_token_count != 1:
                         return self.write_api_response("", False, "Login Session Expired", 400)
+
             # VLE id & VLE session is only available in eDwaar
             vle_id = decrypted_json.get('vle_id')
             vle_session = decrypted_json.get('vle_session')
             # Check the client is edwaar or not
             isEdwaar = True if self.eg_hosttable_prefix == 515 else False
 
-            # Sometimes user exists, but the phone number is not set. For such cases its important to check "user_phone" data-type
-            if user_phone and len(user_phone) != 10:
-                # "sanitizePhoneNo" doesn't make sure that number is of 10 digit. Hence we are additionally making that check here.
-                user_phone = None
-            if not user_phone:
-                return self.write_api_response("", False, "Invalid phone number")
+            # Skip phone number check if the test engine is being accessed by Android.
+            # In such cases things should be based on the "logged_in_user_token", and other checks are not relevant.
+            if not is_android_webview_testengine:
+                # Sometimes user exists, but the phone number is not set. For such cases its important to check "user_phone" data-type
+                if user_phone and len(user_phone) != 10:
+                    # "sanitizePhoneNo" doesn't make sure that number is of 10 digit. Hence we are additionally making that check here.
+                    user_phone = None
+                if not user_phone:
+                    return self.write_api_response("", False, "Invalid phone number")
 
             user_details = {
                 'user_name': user_name,
