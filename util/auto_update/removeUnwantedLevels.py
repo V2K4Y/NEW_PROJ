@@ -21,12 +21,10 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def unSubscribeL0(connection, origin_wl_id, l0_ids, l1_ids, l2_ids, l3_ids, l4_ids):
     # STEP 1 & 2: Delete exam-section references
     q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::INT[]) RETURNING ID;" % origin_wl_id
-    res = await connection.fetch(q, l3_ids + l4_ids)
-    print("   | Deleted eg_sections:", res, len(res))
+    await connection.fetch(q, l3_ids + l4_ids)
 
     q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]) RETURNING ID;" % origin_wl_id
-    res = await connection.fetch(q, l0_ids + l1_ids + l2_ids)
-    print("   | Deleted eg_exams:", res, len(res))
+    await connection.fetch(q, l0_ids + l1_ids + l2_ids)
 
     # STEP 2: Deleting non-required L0, L2, L3 packages
     q = '''
@@ -38,8 +36,7 @@ async def unSubscribeL0(connection, origin_wl_id, l0_ids, l1_ids, l2_ids, l3_ids
             LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPLM.section_id
             WHERE EES.level = ANY(array[0, 2]) OR ESS.level = 3
         ) RETURNING ID;''' % (origin_wl_id, origin_wl_id, origin_wl_id)
-    res = await connection.fetch(q)
-    print('>> Deleted L0, L2, L3 local packages:', res, len(res))
+    await connection.fetch(q)
 
 
 async def main():
@@ -48,7 +45,6 @@ async def main():
     CRON_ID = None
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-    print("\n>> Cron started")
     async with pool.acquire() as connection:
         q = '''
             SELECT ID 
@@ -96,7 +92,7 @@ async def main():
 
     elif primary_argument == 'l2_only':
         # Below l2 ids only for those client ids which are mentioned in skip_origin_wl_ids.
-        l2_ids = [1911, 1912, 1913, 1914, 1915, 1916, 1917, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927]
+        l2_ids = [1911, 1912, 1913, 1914, 1915, 1916, 1917, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1937, 2441, 2531]
         '''
         Skip below domains as of now:
             1. chowdhuryacademy.in  : 370
@@ -139,32 +135,25 @@ async def main():
 
         l3_ids = list(set(map(lambda node: node['l3_id'], db_result)))
         l4_ids = list(set(map(lambda node: node['l4_id'], db_result)))
-        print(">> Total L0s to remove:", l0_ids)
-        print(">> Total L1s to remove:", l1_ids)
-        print(">> Total L2s to remove:", l2_ids)
-        print(">> Total L3s to remove:", l3_ids)
-        print(">> Total L4s to remove:", l4_ids)
 
         q = "SELECT ID, domain, fqdn FROM eg_whitelabel_clients WHERE ID != ALL($1::INT[]) ORDER BY ID;"
         wl_clients = await connection.fetch(q, skip_origin_wl_ids)
-        print("Total wl_clients:", len(wl_clients))
 
+    for wlc in wl_clients:
+        async with pool.acquire() as connection:
+            # Check if current client has it
+            q = "SELECT COUNT(1) FROM eg_%s_section_subscription WHERE ID = ANY($1::INT[]);" % wlc['id']
+            has_in_sections_table = await connection.fetchval(q, l3_ids + l4_ids)
+            q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % wlc['id']
+            has_in_exams_table = await connection.fetchval(q, l0_ids + l1_ids + l2_ids)
+
+            if has_in_exams_table or has_in_sections_table:
+                print('>> Processing for client ID:', wlc['id'])
+                async with connection.transaction():
+                    await unSubscribeL0(connection, wlc['id'], l0_ids, l1_ids, l2_ids, l3_ids, l4_ids)
+    
     async with pool.acquire() as connection:
         async with connection.transaction():
-            for wlc in wl_clients:
-                # Check if current client has it
-                q = "SELECT COUNT(1) FROM eg_%s_section_subscription WHERE ID = ANY($1::INT[]);" % wlc['id']
-                has_in_sections_table = await connection.fetchval(q, l3_ids + l4_ids)
-                q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % wlc['id']
-                has_in_exams_table = await connection.fetchval(q, l0_ids + l1_ids + l2_ids)
-
-                if has_in_exams_table or has_in_sections_table:
-                    print('>> Processing for client:', wlc['fqdn'])
-                    print('   | Client ID            :', wlc['id'])
-                    print('   | has_in_exams_table   :', has_in_exams_table)
-                    print('   | has_in_sections_table:', has_in_sections_table)
-                    await unSubscribeL0(connection, wlc['id'], l0_ids, l1_ids, l2_ids, l3_ids, l4_ids)
-
             # Update the cron last run date
             q = '''
                 INSERT INTO eg_cron_services_log (cron_id, date_created)
