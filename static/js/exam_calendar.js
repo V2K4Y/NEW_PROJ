@@ -58,6 +58,18 @@
         });
     }
 
+    // function to decode and get query argument in url based on key, if present
+    function getUrlArgument(arg) {
+      var vars = {};
+      var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+      });
+      if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+      }
+      return "";
+    }
+
     $scope.generateExamDateRange = function (date1, date2) {
       return Array.from(new Set([$scope.localDatetimeString(date1), $scope.localDatetimeString(date2)])).join(' - ');
     }
@@ -73,6 +85,11 @@
             getVernacularTextContent("1");
           }
         });
+    }
+
+    if ($scope.cookie_for_iPhone === null) {
+      // When "pextn" is in url, it implies page is opened in Andoid app, we update UI accordingly
+      $scope.exam_calendor_padding_top = getUrlArgument('pextn')  ? '15px' : document.getElementById('mob_nav_menu').offsetHeight + 10;
     }
 
     $scope.localDatetimeString = function (date) {
