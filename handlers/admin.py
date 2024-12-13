@@ -5228,8 +5228,8 @@ class TechTeam(BaseHandler):
             if not select_query.lower().startswith("select") or re.search(r";\s*(update|delete|insert|drop|alter|create|replace)\b", select_query, re.IGNORECASE):
                 return self.write_api_response("", False, "Only valid SELECT queries are allowed.")
 
-            # Precaution 2: Block queries that access sensitive tables
-            if isSensitiveTableAccessed(select_query):
+            # Precaution 2: Block queries that access sensitive tables. We are allowing access to queries without restriction for STG server.
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com' and isSensitiveTableAccessed(select_query):
                 return self.write_api_response("", False, "Access to this table is restricted due to sensitive data.")
 
             # Precaution 3: Ensure the query has a LIMIT clause
