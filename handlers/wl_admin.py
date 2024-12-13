@@ -7595,6 +7595,8 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     allowed_origin_wl_ids = [whitelabel_priviledge_client_id, eg_hosttable_prefix]
     currency_exchange_rate = 1
+    # These exam IDs pertain to books, offline-books, gibbon-training which are non-relevant for clients, hence we are preventing them from being subscribed
+    non_relevant_exam_ids = [1937, 2441, 2531]
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -7617,9 +7619,10 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         WHERE ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_subscription
-                        );
+                        ) 
+                        AND ID != ALL($1::INT[]);
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.execute(q)
+                await connection.execute(q, non_relevant_exam_ids)
                 q = '''
                     INSERT INTO eg_%s_section_subscription (ID, level, popularity)
                         SELECT ID, level, popularity
@@ -7666,9 +7669,9 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                 SELECT ID
                                 FROM eg_%s_exam_subscription
                                 WHERE ID=$1
-                            )
+                            ) AND ID != ALL($2::INT[])
                         RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                    start_id_added = await connection.fetchval(q, start_id)
+                    start_id_added = await connection.fetchval(q, start_id, non_relevant_exam_ids)
                 elif 3 <= start_level <= 4:
                     q = '''
                         INSERT INTO eg_%s_section_subscription (ID, level, popularity)
@@ -7763,14 +7766,14 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                     SELECT ID
                                     FROM eg_%s_exam_subscription
                                     WHERE level=$1
-                                )
+                                ) AND ID != ALL($3::INT[])
                             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                        res = await connection.fetch(q, curr_level, current_parent_ids)
+                        res = await connection.fetch(q, curr_level, current_parent_ids, non_relevant_exam_ids)
                         print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
                         # Update 'current_parent_ids' from previous level to current level ids
-                        q = "SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]);"
-                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+                        q = "SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]) AND ID != ALL($3::INT[]);"
+                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, non_relevant_exam_ids)]
                     else:
                         q = '''
                             INSERT INTO eg_%s_section_subscription (ID, level, popularity)
@@ -7874,7 +7877,7 @@ class ImportFromEduGorilla(BaseHandler):
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
                     # Below l2 ids only for those client ids which are mentioned in skip_origin_wl_ids.
-                    excluded_l2_ids = [1911, 1912, 1913, 1914, 1915, 1916, 1917, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927]
+                    excluded_l2_ids = [1911, 1912, 1913, 1914, 1915, 1916, 1917, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1937, 2441, 2531]
                     '''
                     Skip below domains as of now:
                         1. chowdhuryacademy.in  : 370
