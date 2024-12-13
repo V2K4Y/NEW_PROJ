@@ -23,7 +23,7 @@
 
 {% block body %}
 
-<div class="calendar_container" ng-controller="TestDetailsCtrl" ng-init="load()" ng-style="cookie_for_iPhone && {'padding-top': '1.5em'}">
+<div class="calendar_container"  ng-controller="TestDetailsCtrl" ng-init="load()" ng-style="{'padding-top': cookie_for_iPhone ? '1.5em' : exam_calendor_padding_top}">
     <div ng-show="ajax_loading" class="loading">
         <img src="{{ static_url('images/gif/loading.gif') }}" class="loading-img" alt="loading_bar" />
     </div>
