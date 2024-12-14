@@ -2791,9 +2791,9 @@
                                                 }
                                                 doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul").innerHTML = html_product_tab_string;
                                                 doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul li").click();
-                                                // Send message to the parent window
+                                                // Send message to the parent window, to hide the save button on tab click
                                                 const message = {
-                                                    type: 'customMessage'
+                                                    type: 'HideSaveButton'
                                                 };
                                                 window.parent.postMessage(message, '*');
                                             }
