@@ -9,7 +9,7 @@ const TEMPLATE_INITIALIZATION_STATE = {
 let BLOCK_DRAG_HAPPENED_BY_USER = false;
 let LAST_AUTOSCROLL_TIMESTAMP = 0;
 let IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
-let BLOCK_DRAG_START_BY_USER = false;
+let BLOCK_EXPLORE_ALL_PRODUCT_DRAG = false;
 
 window.onload = init();
 
@@ -1488,7 +1488,7 @@ function initializeGJEditor() {
     });
     gJeditor.on('block:drag:start', () => {
         BLOCK_DRAG_HAPPENED_BY_USER = true;
-        BLOCK_DRAG_START_BY_USER = true;
+        BLOCK_EXPLORE_ALL_PRODUCT_DRAG = true;
     });
     gJeditor.on('block:drag', () => {
         // Threshold for triggering scroll down/up
@@ -1822,8 +1822,8 @@ window.addEventListener('scroll', () => {
 
 // Add an event listener for the message event
 window.addEventListener('message', (event) => {
-    // Handle the received message only if drag hasn't occurred
-    if (event.data.type === 'customMessage' && !BLOCK_DRAG_START_BY_USER) {
+    // Hide the save button if the event type is 'HideSaveButton' and no drag action occurred on the explore all products component.
+    if (event.data.type === 'HideSaveButton' && !BLOCK_EXPLORE_ALL_PRODUCT_DRAG) {
         showHideSaveButton(false);
     }
 });
