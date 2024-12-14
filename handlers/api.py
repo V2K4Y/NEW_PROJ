@@ -5038,9 +5038,9 @@ async def getPackageDetails(self, version, L3_id, l2_id = None):
             if self.current_user:
                 args = [self.current_user]
                 addition_q = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.video_course_id = VC.id AND ET.user_id = $3
-                                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active AND ET.video_course_id IS NULL''' % self.eg_hosttable_prefix
+                                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active AND ET.video_course_id IS NULL AND NOT CVM.is_free''' % self.eg_hosttable_prefix
                 addition_q_2 = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.ebook_course_id = EBC.id AND ET.user_id = $3
-                                WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND CDEB.active AND ET.ebook_course_id IS NULL''' % self.eg_hosttable_prefix
+                                WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND CDEB.active AND ET.ebook_course_id IS NULL AND NOT CEBM.is_free''' % self.eg_hosttable_prefix
                 addition_q_3 = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.live_class_course_id = LCC.id AND ET.user_id = $3
                                 WHERE LCC.origin_wl_id = $1 AND LCC.l2_id = $2 AND LCC.active AND ET.live_class_course_id IS NULL''' % self.eg_hosttable_prefix
             else:
