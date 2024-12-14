@@ -318,14 +318,36 @@ function previousStepEditCourseDetails() {
             $(".create_ebook_course_step_1_items").fadeIn();
         });
     } else {
-        if (!($(`input[name="ebook_title"]`).val()==='')) {
+        if (!($('input[name="ebook_title"]').val().trim()==='')) {
+            let exit = false;
+            let new_ebook_parent_container_id  = getNewEbookParentContainerId();
+            let form_node = $(`#${new_ebook_parent_container_id} .callout:last`).find('form');
             let [folder_index, curr_folder_name, attached_ebook_data] = [parseInt($("#curr_folder_idx").html()), $("#curr_folder_name").html(), []];
-            $.each($(".new_course_ebook_callout"), function (_, ebook_callout_node) {
+            if (form_node.length && !form_node[0].checkValidity()) {
+                form_node.find(':submit').click();
+                return;
+            }
+            $.each($(".new_course_ebook_callout"), function (index, ebook_callout_node) {
                 let ebook_id = parseInt($(ebook_callout_node).find("p").attr("ebook_id"));
-                let is_active = $(ebook_callout_node).find("input[name='is_free']").is(":checked");
-                attached_ebook_data.push([ebook_id, is_active,  $(ebook_callout_node).find("img").attr('src'), $(ebook_callout_node).find(`input[name="ebook_title"]`).val(), curr_folder_name]);
+                if($(ebook_callout_node).find(".finalized_ebook_selection").length === 0 && index > 0) {
+                    let ebook_title = $(ebook_callout_node).find("input[name='ebook_title']").val().trim();
+                    if(!(ebook_title === '')) {
+                        generateAlert(false, `Please add ebook to ${ebook_title}`);
+                        exit = true;
+                        return;
+                    }
+                }
+                if (ebook_id) {
+                    let is_active = $(ebook_callout_node).find("input[name='is_free']").is(":checked");
+                    attached_ebook_data.push([ebook_id, is_active,  $(ebook_callout_node).find("img").attr('src'), $(ebook_callout_node).find(`input[name="ebook_title"]`).val(), curr_folder_name]);
+                }
             });
-            ATTACHED_EBOOK_DS[folder_index] = attached_ebook_data;
+            if(exit) return;
+            if (attached_ebook_data.length===0) {
+                delete ATTACHED_EBOOK_DS[folder_index];
+            } else {
+                ATTACHED_EBOOK_DS[folder_index] = attached_ebook_data;
+            }
         }
         $("#create_ebook_course_step_2").fadeOut(400, () => {
             $("#create_ebook_course_step_1_5").fadeIn();
@@ -345,9 +367,22 @@ function sendNewEbookCourseDetailsToServer(btn_node) {
     }
     let new_ebook_parent_container_id = getNewEbookParentContainerId();
     let form_node = $(`#${new_ebook_parent_container_id} .callout:last`).find("form");
-    if (form_node.length && !form_node[0].checkValidity()) {
-        form_node.find(':submit').click();
-        return;
+    if (form_node.length) {
+        if (!form_node[0].checkValidity()) {
+            form_node.find(':submit').click();
+            return;
+        } else {
+            let exit = false
+            let ebook_title = form_node.find("input[name='ebook_title']").val();
+            $(".new_course_ebook_callout").each(function() {
+                if($(this).find(".finalized_ebook_selection").length === 0) {
+                    generateAlert(false, `Please add ebook to ${ebook_title}.`);
+                    exit = true;
+                    return;
+                }
+            });
+            if(exit) return;
+        }
     }
     toggleLoadAnimation(btn_node, "on");
     // Prepare form data
@@ -680,7 +715,6 @@ function appendEbookUploadHTML(existing_course_getting_edited, folder_index=null
     }
 
     let new_ebook_parent_container_id = getNewEbookParentContainerId();
-    let ebook_title = $("#new_ebook_title").val();
     let slide_index = 0;
     let last_callout_node_data = $(`#${new_ebook_parent_container_id} .callout:last`).data('last_node_data');
     if (typeof last_callout_node_data !== 'undefined') {
@@ -688,13 +722,14 @@ function appendEbookUploadHTML(existing_course_getting_edited, folder_index=null
     }
     // Check normnal form validity
     let form_node = $(`#${new_ebook_parent_container_id} .callout:last`).find("form");
+    let ebook_title = form_node.find("input[name='ebook_title']").val();
     if (form_node.length && !form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
     }
     // Check if ebook was attahced to the previosly added slide before adding a new slide
     if (form_node.length && !form_node.find(".finalized_ebook_selection").length) {
-        alert(`Please select a file for "${ebook_title}" from the source.`);
+        generateAlert(false, `Please select a file for "${ebook_title}" from the source.`);
         return;
     }
 

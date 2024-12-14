@@ -1025,7 +1025,6 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
     }
 
     let new_video_parent_container_id = getNewVideoParentContainerId();
-    let video_title = $("#new_video_title").val();
     let slide_index = 0;
     let last_callout_node_data = $(`#${new_video_parent_container_id} .callout:last`).data('last_node_data');
     if (typeof last_callout_node_data !== 'undefined') {
@@ -1033,6 +1032,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
     }
     // Check normnal form validity
     let form_node = $(`#${new_video_parent_container_id} .callout:last`).find("form");
+    let video_title = form_node.find("input[name='video_title']").val();
     if (form_node.length && !form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
