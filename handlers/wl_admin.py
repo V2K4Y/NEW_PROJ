@@ -3945,7 +3945,8 @@ class DynamicTestCreation(BaseHandler):
 
                         topic_wise_test = True if test_mode == "que_topic_test" else None
                         # Update total_question_count and que_topic_test in eg_test_meta table
-                        q = "UPDATE eg_test_meta SET total_question_count = $1, topic_wise_test = $3 WHERE ID = $2;"
+                        # Important: Update coloumn last_update so that total marks get updated by auto update script 'autoUpdateSectData.py'.
+                        q = "UPDATE eg_test_meta SET total_question_count = $1, topic_wise_test = $3, last_updated = NOW() AT TIME ZONE 'UTC' WHERE ID = $2;"
                         await connection.execute(q, total_question_count, new_l5_ds['id'], topic_wise_test)
 
                         if test_has_passages or test_has_sol_passages:
