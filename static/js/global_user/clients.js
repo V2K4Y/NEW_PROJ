@@ -517,81 +517,22 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#home_page_customozation').empty();
         }
         if ('ui_customization_data' in json_data) {
-            $('#enable_new_ui_customization div').show();
-            $('#enable_customization_btn').prop('checked', true).prop('disabled', true);
-            let customization_data =  json_data['ui_customization_data']
-            let html_str_for_type_8 = ''
-            let customization_html = `
-                <div class="form-group row">
-                    <label class="col-md-3 text-center">
-                        <b>Feature Amount (₹) (UI + Customization)</b>
-                        <div class='small text-muted'>Exclusive of GST</div>
-                    </label>
-                    <div class="col-md-9">
-                        <input name="homepage_customization_amount_display" class="form-control" type="number" value=${customization_data[1]} disabled>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-md-3 text-center">
-                        <b>Payment Date</b>
-                    </label>
-                    <div class="col-md-9">
-                        <input name="homepage_customization_payment_date_display" class="form-control" type="date" value="${customization_data[2]}" disabled>
-                    </div>
-                </div>
-            `;
-            if (customization_data[3] === 7) {
-                customization_html = `
-                    <div class="form-group row">
-                        <label class="col-md-3 text-center">
-                            <b>Feature Amount (₹) (Only UI)</b>
-                            <div class='small text-muted'>Exclusive of GST</div>
-                        </label>
-                        <div class="col-md-9">
-                            <input name="homepage_customization_amount_display" class="form-control" type="number" value=${customization_data[1]} disabled>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 text-center">
-                            <b>Payment Date</b>
-                        </label>
-                        <div class="col-md-9">
-                            <input name="homepage_customization_payment_date_display" class="form-control" type="date" value="${customization_data[2]}" disabled>
-                        </div>
-                    </div>
-                `;
-                html_str_for_type_8 = `
-                    <div class="form-group row align-items-center" id="enable_ui_customization_for_type_8">
-                        <label class="col-md-3 text-center">
-                            <b>Enable Customization</b>
-                        </label>
-                        <div class="col-md-9">
-                            <input type="checkbox" onchange="enableNewUi(this, 'enable_ui_customization_for_type_8')">
-                        </div>
-                    </div>
-                `;
-            }
-            let final_input_field_html = `
-                ${html_str_for_type_8}
-                <div id="home_page_customization_input_8">
-                    ${customization_html}
-                </div>
-            `;
-            $('#home_page_customozation').append(final_input_field_html);
+            $('#enable_new_ui_preview div').show();
+            $('#enable_customization_btn').prop('checked', true).prop('disabled', true).show();
+            createTemplatePreviewUI(json_data);
         } else {
-            $('#enable_new_ui_customization div').hide();
-            let home_page_customization_html = `
+           let enable_ui_preview_html = `
                 <div class="form-group row align-items-center">
                     <label class="col-md-3 text-center">
-                        <i class="nav-icon fa fa-edit"></i>
-                        <b class="d-block">New UI Customization</b>
+                        <svg fill="#000000" style="width: 15px;" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512.002 512.002" xml:space="preserve" stroke="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M319.263,228.54l-35.661-35.662c-11.635-1.228-23.7,2.588-32.617,11.504c-22.81,22.81-10.871,40.363-39.5,79.443 c0,0,75.415-1.809,96.275-22.667C316.678,252.241,320.49,240.175,319.263,228.54z"></path> </g> </g> <g> <g> <path d="M509.907,2.094C491.6-16.214,369.982,90.06,315.06,144.982c0,0-6.567,8.321-13.69,18.443l47.201,47.202 c10.121-7.125,18.441-13.694,18.441-13.694C421.934,142.011,528.214,20.401,509.907,2.094z"></path> </g> </g> <g> <g> <path d="M462.548,221.286c-14.632-12.683-28.929-22.507-42.49-31.338c-11.018,11.822-21.114,22.276-29.434,30.595l-1.384,1.383 l-1.535,1.212c-0.372,0.294-9.223,7.271-20.019,14.867c-6.448,4.537-11.895,8.106-16.541,10.938 c-2.992,13.393-9.739,25.79-19.773,35.826c-14.267,14.267-38.054,23.355-74.859,28.602c-23.141,3.299-43.378,3.815-44.227,3.837 l-25.501,0.611c1.372,1.048,2.697,2.19,3.951,3.445c15.293,15.293,15.293,40.087,0,55.381c-15.293,15.293-40.087,15.293-55.381,0 s-15.293-40.087,0-55.381c4.067-4.067,8.81-7.041,13.863-8.945l35.33-48.226c11.021-15.045,13.759-24.687,16.929-35.852 c3.811-13.422,8.554-30.127,25.896-47.469c9.919-9.919,22.183-16.654,35.543-19.689c2.842-4.679,6.432-10.17,11.005-16.674 c7.619-10.839,14.632-19.74,14.927-20.113l1.214-1.538l1.386-1.386c8.125-8.125,18.616-18.254,30.606-29.422 c-8.831-13.564-18.656-27.862-31.34-42.495C236.59-12.987,141.397-16.863,82.449,41.049c-0.787,0.774-1.571,1.552-2.351,2.336 c-107.028,107.664-106.76,280.586,0.587,387.932s280.269,107.615,387.932,0.587c0.785-0.78,1.564-1.564,2.336-2.351 C528.864,370.604,524.99,275.411,462.548,221.286z M169.917,69.906c18.313-11.507,42.486-5.989,53.993,12.324 s5.989,42.486-12.324,53.993c-18.313,11.507-42.486,5.989-53.993-12.324S151.605,81.411,169.917,69.906z M113.306,258.252 c-21.492-2.422-36.951-21.807-34.529-43.299s21.807-36.951,43.298-34.529c21.492,2.422,36.951,21.807,34.529,43.299 C154.184,245.213,134.798,260.674,113.306,258.252z M297.047,433.223c-21.492,2.422-40.877-13.038-43.299-34.529 c-2.422-21.492,13.038-40.877,34.529-43.299c21.492-2.422,40.877,13.038,43.298,34.529 C333.998,411.416,318.539,430.802,297.047,433.223z M442.096,342.084c-11.507,18.313-35.68,23.83-53.993,12.324 c-18.313-11.507-23.83-35.68-12.324-53.993c11.507-18.313,35.68-23.83,53.993-12.324 C448.085,299.598,453.603,323.771,442.096,342.084z"></path> </g> </g> </g></svg>
+                        <b class="d-block">Enable Advance Themes</b>
                     </label>
                     <div class="col-md-9">
-                        <input id="enable_customization_btn" type="checkbox" onclick="enableUiCustomization()">
+                        <input id="enable_ui_preview_btn" type="checkbox" onclick="showHideUIPrivewForm()">
                     </div>
-                </div>
-            `;
-            $('#home_page_customozation').append(home_page_customization_html)
+                </div>`;
+            $('#home_page_customozation').append(enable_ui_preview_html);
+            createTemplatePreviewUI();
         }
 
         if ('diy_kit_data' in json_data) {
@@ -699,6 +640,128 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         `); 
         $('[data-toggle="tooltip"]').tooltip();
     });
+}
+
+function showPreviewUIFormFields() {
+    if ($('#templates').val() || ($('#live_editor_with_template').prop('checked') && !$('#templates').val() && $('#preview_purchase_table').length)) {
+        $('.ui_preview_date_field, .ui_preview_amount_field').show();
+        $('#btn_enable_homepage_ui_preview').parent().show();
+    } else {
+        $('#live_editor_with_template').prop('checked', false);
+        $('.ui_preview_date_field, .ui_preview_amount_field').hide();
+    }
+}
+
+
+function createTemplatePreviewUI(json_data="") {
+    let table_data = '';
+    let customization_data = ""
+    let options_html = "";
+    // ads theme in the dropdown from here
+    let themes = [["2", "- Educator"], ["3", "- Createor"], ["4", "- Yoga"]];
+    customization_data =  json_data['ui_customization_data'];
+    if (customization_data) {
+        // preparing options for theme selection
+        themes.forEach((element) => {
+            if (!customization_data[0][1].includes(element)) {
+                options_html += `<option value="${element[0]}">Theme ${element[0]} ${element[1]}</option>`;
+            }
+        });
+        let template_transaction_type_mappng = {
+            '2' : 'Theme 2 - Educator',
+            '3' : 'Theme 3 - Creator',
+            '4' : 'Theme 4 - Yoga',
+            '5' : 'Theme 5'
+        }
+        customization_data[1].forEach((element) => {
+            let purchased_product = '';
+            if (element[3] == 7) {
+                purchased_product = template_transaction_type_mappng[element[0]['template']]
+            } else if (element[3] == 8) {
+                purchased_product = 'Live Editor';
+            } else if (element[3] === 9) {
+                purchased_product = `${template_transaction_type_mappng[element[0]['template']]} + Live Editor`;
+            }
+
+            table_data += `
+                <tr>
+                    <td>${purchased_product} </td>
+                    <td>${element[1]}</td>
+                    <td>${element[2]}</td>
+                </tr>`;
+        })
+    } else {
+        // preparing options for theme selection
+        themes.forEach((element) => {
+            options_html += `<option value="${element[0]}">Theme ${element[0]} ${element[1]}</option>`;
+        });
+    }
+    
+    let html =  `
+        ${ options_html ? `<div class="ui_preview_field form-group row align-items-center" style="display:none;">
+            <label class="col-md-3 text-center">
+                <b>Select Themes</b>
+            </label>
+            <div class="col-md-9">
+                <select id="templates" name="templates" class="form-control" style="width: 100% !important; height: 36px !important;" onchange="showPreviewUIFormFields()" required>
+                    ${options_html}
+                </select>
+            </div>
+        </div>` : ''}
+        ${!customization_data || (customization_data && customization_data[0].length !== 3) ? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
+            <label class="col-md-3 text-center">
+                <b class="d-block">Enable Live Editor</b>
+            </label>
+            <div class="col-md-9">
+                <input id="live_editor_with_template" type="checkbox" onclick="handleEnableLiveEditorBlock()">
+            </div>
+        </div>`: ''}
+        <div class="ui_preview_amount_field form-group row align-items-center" id="template_amount_block" style="display:none;">
+            <label class="col-md-3 text-center">
+                <b>Feature Amount(₹)</b>
+                <div class='small text-muted'>Exclusive of GST</div>
+            </label>
+            <div class="col-md-9">
+                <input name="homepage_template_amount" class="form-control" type="number" step=".01" min="1" max="1000000" onKeyDown="restrictE(event)" oninput="validateInput(event)" required>
+            </div>
+        </div>
+        <div class="ui_preview_date_field form-group row" id="template_date_block" style="display:none;">
+            <label class="col-md-3 text-center"><div><b>Payment Date</b></div></label>
+            <div class="col-md-9"><input class="form-control" name="template_payment_date" type="date" onclick="this.showPicker();" max="${new Date().toISOString().split('T')[0]}" required></div>
+        </div>
+        ${table_data ? `<div id="preview_purchase_table" class="ui_preview_field form-group row align-items-center" style="display:none;">
+            <label class="col-md-3 text-center">
+            </label>
+            <div class="${options_html ? 'col-md-9': 'col-md-12'}">
+                <table class="table table-bordered text-center">
+                    <thead>
+                        <tr>
+                            <th>Template</th>
+                            <th>Amount</th>
+                            <th>Payment Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    ${table_data}
+                    <tbody>
+               </table>
+            </div>
+        </div>` : ''}
+        ${options_html ? `<div style="text-align: center; display:none;">
+            <button class="btn btn-sm btn-primary" type="button" onclick="enableHomePagePreviewUI();" id="btn_enable_homepage_ui_preview">
+                <i class="fa fa-dot-circle-o"></i> Submit
+            </button>
+        </div>
+        <input type="submit" style="display: none;">` : ''}
+    `;
+    
+    if (json_data) {
+        $('#home_page_customozation').html(html);
+        $('.ui_preview_field ').show();
+    } else {
+        $('#home_page_customozation').append(html);
+    }
+    $("#templates").prop('selectedIndex', '-1')
 }
 
 function validatePattern(ifsc_code) {
@@ -1583,27 +1646,24 @@ function openYouTubeLiveStreamOption() {
     $('#enable_youtube_live_stream')[0].checked === false ? $('#youtube_live_stream_form_element').remove() : $('#customer_youtube_live_stream').append(html);
 }
 
-function enableUiCustomization() {
-    let html = `
-        <div class="form-group row align-items-center" id="enable_new_ui_only">
-            <label class="col-md-3 text-center">
-                <b>Enable New UI Only</b>
-            </label>
-            <div class="col-md-9">
-                <input type="checkbox" onchange="enableNewUi(this, 'enable_new_ui_only')">
-            </div>
-        </div>
-        <div class="form-group row align-items-center" id="enable_new_ui_with_customization">
-            <label class="col-md-3 text-center">
-                <b>Enable New UI With Customization</b>
-            </label>
-            <div class="col-md-9">
-                <input type="checkbox" onchange="enableNewUi(this, 'enable_new_ui_with_customization')">
-            </div>
-        </div>
-    `;
-    $('#enable_customization_btn').prop('disabled', true);
-    $('#home_page_customozation').append(html);
+function handleEnableLiveEditorBlock() {
+    if($('#live_editor_with_template').prop('checked') && !$('#templates').val() && !$('#preview_purchase_table').length) {
+        $('#live_editor_with_template').prop('checked', false);
+        alert('Please select template');
+        return false
+    }
+    showPreviewUIFormFields();
+}
+
+function showHideUIPrivewForm() {
+    if($('#enable_ui_preview_btn').prop('checked')) {
+        $('.ui_preview_field').show();
+    } else {
+        $('#templates').prop('selectedIndex', '-1');
+        $('#live_editor_with_template').prop('checked', false);
+        $('.ui_preview_field, .ui_preview_date_field, .ui_preview_amount_field').hide();
+        $('#btn_enable_homepage_ui_preview').parent().hide();
+    }
 }
 
 function enableCertificateGeneration() {
@@ -1616,91 +1676,46 @@ function enableCertificateGeneration() {
     }
 }
 
-function enableNewUi(checkbox, html_id) {
-    if ($('#home_page_customization_input').length) {
-        $('#home_page_customization_input').remove();
-    }
-    let input_field_with_hidden = ''
-    let customization_html = `
-        <div class="form-group row">
-            <label class="col-md-3 text-center">
-                <b>Feature Amount (₹)</b>
-                <div class='small text-muted'>Exclusive of GST</div>
-            </label>
-            <div class="col-md-9">
-                <input name="homepage_customization_amount" class="form-control" type="number" step=".01" min="1" max="1000000" onKeyDown="restrictE(event)" oninput="validateInput(event)" required>
-            </div>
-        </div>
-        <div class="form-group row">
-            <label class="col-md-3 text-center">
-                <b>Payment Date</b>
-            </label>
-            <div class="col-md-9">
-                <input name="homepage_customization_payment_date" class="form-control" type="date" value="${new Date().toISOString().split('T')[0]}" max="${new Date().toISOString().split('T')[0]}" onfocus="this.showPicker()" required>
-            </div>
-        </div>
-        <div style="text-align: center;">
-            <button class="btn btn-sm btn-primary" type="button" onclick="enableHomePageCustomization();" id="btn_enable_homepage_customization">
-                <i class="fa fa-dot-circle-o"></i> Submit
-            </button>
-        </div>
-        <input type="submit" style="display: none;">
-    `;
-
-    if (checkbox.checked && html_id === 'enable_new_ui_only') {
-        $('#enable_new_ui_only').show();
-        $('#enable_new_ui_with_customization').hide();
-        input_field_with_hidden = `<input name="template_ui_id" type="hidden" value="7">`
-    } 
-    else if (checkbox.checked && html_id === 'enable_new_ui_with_customization') {
-        $('#enable_new_ui_with_customization').show();
-        $('#enable_new_ui_only').hide();
-        input_field_with_hidden = `<input name="template_ui_id" type="hidden" value="9">`
-    }
-    else if (checkbox.checked && html_id === 'enable_ui_customization_for_type_8') {
-        $('#enable_new_ui_with_customization').hide();
-        $('#enable_new_ui_only').hide();
-        $('#home_page_customization_input_8').hide();
-        input_field_with_hidden = `<input name="template_ui_id" type="hidden" value="8">`
-    }
-    else {
-        $('#enable_new_ui_with_customization').show();
-        $('#enable_new_ui_only').show();
-        if ($('#home_page_customization_input_8').length) {
-            $('#home_page_customization_input_8').show();
+function enableHomePagePreviewUI() {
+    // Case when live editor is checked and template is not purchased then check full form 
+    if ($('#live_editor_with_template').prop('checked') && !$('#templates').val() && !$('#preview_purchase_table').length) {
+        if (!$('#home_page_customozation_form')[0].checkValidity()) {
+            $('#home_page_customozation_form').find(':submit').click();
+            return false;
         }
-        if (!$('#enable_new_ui_with_customization').prop('checked') && !$('#enable_new_ui_only').prop('checked')) { 
-            customization_html = ''
+    } else {
+        // Case when live editor is checked and template is purchased then check amount and date field
+        let amount = $('input[name="homepage_template_amount"]')[0];
+        if (amount.value === "") {
+            amount.reportValidity();
+            return false
+        }
+        let date = $('input[name="template_payment_date"]')[0];
+        if (date.value === "") {
+            date.reportValidity();
+            return false
         }
     }
-    let final_input_field_html = `
-        <div id="home_page_customization_input">
-            ${input_field_with_hidden}
-            ${customization_html}
-        </div>
-    `;
-    $('#home_page_customozation').append(final_input_field_html);
-}
-
-function enableHomePageCustomization() {
-    if (!$('#home_page_customozation_form')[0].checkValidity()) {
-        $('#home_page_customozation_form').find(':submit').click();
-        return false;
-    }
-    let url = `/api/v1/global_user/ajax_clients?action=enable_new_ui_customization`;
+    
+    let url = `/api/v1/global_user/ajax_clients?action=enable_new_ui_preview`;
     let request_ds = {
         'client_id': getCurrentClientId(),
-        'amount_charged': $("input[name=homepage_customization_amount]").val(),
-        'payment_date': $('input[name="homepage_customization_payment_date"]').val(),
-        'template_ui_id': $('input[name="template_ui_id"]').val(),
+        'template' : $('[name="templates"]').val(),
+        'homepage_template_amount' : $('[name="homepage_template_amount"]').val(),
+        'template_payment_date' : $('[name="template_payment_date"]').val()
+    }
+
+    if ($('#live_editor_with_template').prop('checked')) {
+        request_ds['enable_live_editor'] = true;
     }
     $.post(url, JSON.stringify(request_ds), function(resp) {
         if(resp.status) {
-            $("input[name=homepage_customization_amount]").prop('disabled', true);
-            $('input[name="homepage_customization_payment_date"]').prop('disabled', true);
-            $('#enable_new_ui_only input, #enable_new_ui_with_customization input, #enable_ui_customization_for_type_8 input').prop("disabled", true);
-            $('#btn_enable_homepage_customization').hide();
+            createTemplatePreviewUI(resp.result.data)
+            $('.ui_preview_date_field, .ui_preview_amount_field').hide();
             generateAlert(true, "Updated Successfully !");
+            if ($('#theme_icon').length) {
+                $('#theme_icon').show();
+            }
         } else {
             generateAlert(false, resp.msg);
         }

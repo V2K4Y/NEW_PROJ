@@ -3143,7 +3143,7 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key represents that client has purchased any template or template and customization feature may have ability to customize the template on the basis of second index of the array.
         Value:
-            ["active_template_number", [purchased_templates_list], [customisation_allowed_templates_list]]
+            ["active_template_number", [purchased_templates_list], true (if customisation is purchased)]
         NOTE: Delete the keys 'homepage_template_{template}_json' on disabling this feature.
     • ft_reduce_min_base_price_to_10
         Presence of this key represents that client has minimum base price to 10.
@@ -5522,25 +5522,13 @@ Columns:
         >> 4: Signup Form Customisation
         >> 5: YouTube Livestream.
         >> 6: Affiliated Dashboard.
-        >> 7: Template 2
-        >> 8: Customisation of Template 2
-        >> 9: Template 2 + Customisation of Template 2
-        >> 10: Template 3
-        >> 11: Customization of Template 3
-        >> 12: Template 3 + Customization of Template 3
+        >> 7: Template
+        >> 8: Live Editor (customization)
+        >> 9: Template + Live Editor
         >> 13: Certificate Generation
         >> 14: Video Course.
         >> 16: Common transaction type for all other add-ons
         >> 17: E-Library
-        >> 18: Template 4
-        >> 19: Customization of Template 4
-        >> 20: Template 4 + Customization of Template 4
-        >> 21: Template 5
-        >> 22: Customization of Template 5
-        >> 23: Template 5 + Customization of Template 5
-        >> 24: Template 6
-        >> 25: Customization of Template 6
-        >> 26: Template 6 + Customization of Template 6
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
@@ -5591,9 +5579,9 @@ Table : eg_whitelabel_add_on_payment_temp_session is used to store the temporary
  • origin_wl_id      : whitelabel client id to which the above user_id belongs
  • user_id           : Stored the id of user
  • add_on_type       : holds the integer value for transaction type
-                        >> 7 : template 2
-                        >> 8 : tempate 2 customisation
-                        >> 9: Implies payment for tempalte 2 + customisation of tempalte 2
+                        >> 7 : Template 
+                        >> 8 : Live editor
+                        >> 9 : Template + Live Editor
  • txnid             : Local transaction id for edugorilla shared to users
  • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
  • gateway_type      : Name of payment gateway used

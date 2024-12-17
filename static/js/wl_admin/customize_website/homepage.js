@@ -17,11 +17,6 @@ function activeTemplate() {
     return $('#template_activation_button').data().active_template;
 }
 function init() {
-    if (window.location.host === 'nationaldemo.edugorilla.org') {
-        $('#template_4_btn').show();
-        $('#template_5_btn').show();
-        $('#template_6_btn').show();
-    }
     function enableDisableMobileDesktopUI(website_features_status) {
         // As currently WL Admin homepage doesn't supports mobile view, so update UI accordingly.
         $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
@@ -52,9 +47,6 @@ function init() {
         }
         if ('ft_allow_homepage_customization' in website_features_status) {
             let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
-            if (homepage_customization_data) {
-                allowTheme3IfTheme2Purchased(homepage_customization_data);
-            }
             $('#template_activation_button').data().active_template = homepage_customization_data[0];
             if (localStorage.getItem("template_2_or_customization_enabled")) {
                 template_value = localStorage.getItem("template_2_or_customization_enabled");
@@ -70,12 +62,12 @@ function init() {
                 }
             }
             if (homepage_customization_data.length === 3) {
-                homepage_customization_allowed = homepage_customization_data[2].includes(template_value);
+                homepage_customization_allowed = homepage_customization_data[2];
                 if (homepage_customization_allowed) {
                     $('#purchase_select_option').hide();
                 }
             }
-            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && template_value != '1' && !homepage_customization_data[2].includes(template_value))) {
+            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && template_value != '1' && !homepage_customization_data[2])) {
                 $('#purchase_customization_button').show();
             }
         } else {
@@ -778,12 +770,9 @@ function hideShowpurchaseButtons() {
     if (template !== '1') {
         if ('ft_allow_homepage_customization' in website_features_status) {
             homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
-            if (homepage_customization_data) {
-                allowTheme3IfTheme2Purchased(homepage_customization_data);
-            }
             // Here using ?. to prevent error of undefined, it will first check presence of that index in array then check includes.
             let is_theme_enabled = homepage_customization_data[1]?.includes(template) || false;
-            let is_customization = homepage_customization_data[2]?.includes(template) || false;
+            let is_customization = homepage_customization_data.length === 3 || false;
             if (is_theme_enabled && !is_customization) {
                 $('#purchase_select_option').hide();
                 $('#purchase_customization_button').show();
@@ -799,6 +788,9 @@ function hideShowpurchaseButtons() {
                 $("#template_activation_button").addClass('mr-1').show();
                 $('#purchase_customization_button').hide();
                 $('#purchase_select_option').hide();
+            } else if (!is_theme_enabled && is_customization) {
+                $('#template_activation_button').hide();
+                $('#purchase_select_option').show();
             }
         } else {
             $('#purchase_select_option').show();
@@ -882,10 +874,7 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         } else {
             document.querySelector("main div.container-fluid").style.minHeight = 'initial';
             document.querySelector("#gjs .gjs-editor").style.minHeight = 'initial';
-            if (homepage_customization_data) {
-                allowTheme3IfTheme2Purchased(homepage_customization_data);
-            }
-            if (homepage_customization_data && homepage_customization_data[2]?.includes(template)) {
+            if (homepage_customization_data && homepage_customization_data[1].includes(template)&& homepage_customization_data[2]) {
                 $('#template_2_customizable_iframe').show();
                 initializeGJEditor();
                 $('#template_2_non_customizable_iframe').hide();
@@ -903,11 +892,13 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
             }
             $('#template_1').hide();
         }
-        let activated_template = $('#template_activation_button').data().active_template;
-        if(template === activated_template) {
-            $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Theme ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
-        } else {
-            $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Theme ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
+        if (homepage_customization_data && homepage_customization_data[1].includes(template)) {
+            let activated_template = $('#template_activation_button').data().active_template;
+            if(template === activated_template) {
+                $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Theme ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+            } else {
+                $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Theme ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
+            }
         }
     } else if (mode === 5) {
         // Getting the cards of courses.
@@ -1141,16 +1132,18 @@ function enableDisableActivationKey(is_checked, called_from_reset_flow = false) 
 }
 
 function showHideSaveButton(show) {
-    // Show - Hide save button
-    $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
-    /*
-    When save button is getting shown we need to disable the input which allows changing the template and
-    also enable a helpful tooltip to express why its disabled. And we do the reverse when its not getting shown.
-    */
-    if (show) {
-        $('input[name="homepage_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
-    } else {
-        $('input[name="homepage_template_id"]:not(:checked)').parent().removeAttr('disabled').tooltip('disable');
+    if (!$('#purchase_select_option:visible').length && !$('#purchase_customization_button:visible').length) {
+        // Show - Hide save button
+        $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
+        /*
+        When save button is getting shown we need to disable the input which allows changing the template and
+        also enable a helpful tooltip to express why its disabled. And we do the reverse when its not getting shown.
+        */
+        if (show) {
+            $('input[name="homepage_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
+        } else {
+            $('input[name="homepage_template_id"]:not(:checked)').parent().removeAttr('disabled').tooltip('disable');
+        }
     }
 }
 
@@ -1228,25 +1221,17 @@ function saveHomepageMetaData() {
     });
 }
 
-function allowTheme3IfTheme2Purchased(data) {
-    data.forEach((item, index) => {
-        if (index === 1 || index === 2) {
-            if (item.includes('2')) {
-                item.push('3');
-            } else if (item.includes('3')) {
-                item.push('2');
-            }
-        }
-    });
-}
 
-function paymentHandler(add_on, amount) {
+function paymentHandler(add_on, amount, template="") {
     let url = '/wl_admin/customize_website/customize_web_pages?action=payment_handler_for_template';
     $("#signupLoadingPayment").show();
     let formData = {
         'add_on': add_on,
         'amount': amount,
         'gateway_type': 'razor'                 // As documented in api.py as well, even for zero payment gateway should be razor
+    }
+    if (template) {
+        formData['template'] = template
     }
     $.post(url, formData).done(function(resp) {
         if(resp.status) {
@@ -1656,26 +1641,18 @@ function initializeGJEditor() {
 
 $('#purchase_customization_button').click(() => {
     let template = getActiveHomepageTemplateTab();
-    //  Customization of Templates
-    let addon_template_map = {
-        '2' : 8,
-        '3' : 11,
-        '4' : 19,
-        '5' : 22,
-        '6' : 25
-    }
+    //  Customization of Templates [theme price, editor price]
     let template_pricing = {
         '2' : [11799, 52999],
         '3' : [11799, 52999],
         '4' : [11799, 52999],
         '5' : [11799, 52999],
-        '6' : [11799, 52999],
     }
     $('#title_text').text(`Live Editor For Theme ${template}`);
     $('#only_theme_title').text(`Theme ${template}`);
     $('#only_theme_pricing').text(`₹${template_pricing[template][0]}`);
     $('#add_on_price').text(`₹${template_pricing[template][1]}`);
-    $("#theme_2_and_editor").attr('onclick', `paymentHandler(${addon_template_map[template]}, ${template_pricing[template][1]})`);
+    $("#theme_2_and_editor").attr('onclick', `paymentHandler(8, ${template_pricing[template][1]})`);
     $('.card-text:eq(1)').text('This pack includes Live Editor for easy drag-and-drop customization on Homepage.');
     $('.feature-title:eq(2)').text('Customize your homepage using drag-and-drop features for components and design.');
     $('.feature-title:eq(3), .feature-title:eq(4)').parent().remove();
@@ -1683,36 +1660,33 @@ $('#purchase_customization_button').click(() => {
 });
 
 $('#purchase_select_option').click(() => {
-    let template = getActiveHomepageTemplateTab();
-    let theme_addon_mapping = {
-        '2' : 7,
-        '3' : 10,
-        '4' : 18,
-        '5' : 21,
-        '6' : 24
-    };
-    let theme_and_editor_addon_mapping = {
-        '2' : 9,
-        '3' : 12,
-        '4' : 20,
-        '5' : 23,
-        '6' : 26
-    };
+    // [theme price, editor price, theme + editor price]
     let template_pricing = {
-        '2' : [11799, 58999],
-        '3' : [11799, 58999],
-        '4' : [11799, 58999],
-        '5' : [11799, 58999],
-        '6' : [11799, 58999]
+        '2' : [11799, 52999, 58999],
+        '3' : [11799, 52999, 58999],
+        '4' : [11799, 52999, 58999],
+        '5' : [11799, 52999, 59000],
     }
-    $('#theme_2_check_btn').attr('onclick', `paymentHandler(${theme_addon_mapping[template]}, ${template_pricing[template][0]})`);
-    $('#theme_2_and_editor').attr('onclick', `paymentHandler(${theme_and_editor_addon_mapping[template]}, ${template_pricing[template][1]})`);
-    $('#only_theme_pricing').text(`₹${template_pricing[template][0]}`);
-    $('#add_on_price').text(`₹${template_pricing[template][1]}`);
+    let template = getActiveHomepageTemplateTab();
+    $('#theme_2_check_btn').attr('onclick', `paymentHandler(7, ${template_pricing[template][0]}, ${template})`);
+    let homepage_customization_data = null;
+    let website_features_status = JSON.parse(getCookie('website_features_status'));
+    if ('ft_allow_homepage_customization' in website_features_status) {
+        homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+    }
+    if (homepage_customization_data && homepage_customization_data.length === 3) {
+        $('#title_text').html("Live Editor");
+        $('#add_on_price').text(`₹ ${template_pricing[template][1]}`)
+        $('#editor .card-body').append(' <div><b>Note:</b> Live editor is only visible when theme is purchased</div>');
+        $('#theme_2_and_editor').css({'pointer-events':'none'}).html(`<i class="fa fa-check-circle"></i> Editor Purchased`).addClass('btn-success').removeClass('btn-primary');
+    } else {
+        $('#add_on_price').text(`₹ ${template_pricing[template][2]}`)
+        $('#theme_2_and_editor').attr('onclick', `paymentHandler(9, ${template_pricing[template][2]}, ${template})`);
+        $('#title_text').text(`Theme ${template} + Live Editor`);
+    }
     $('#theme_2_check_btn').css('pointer-events', 'unset').html(`Buy <svg class="ml-2" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>`).removeClass('btn-success').addClass('btn-primary');
     $('#theme_purchase_modal card-title').text(`Theme ${template}`);
     $('#only_theme_title').text(`Theme ${template}`);
-    $('#title_text').text(`Theme ${template} + Live Editor`);
 });
 
 //  Event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically.
