@@ -288,17 +288,14 @@ class Clients(GlobalUser_BaseHandler):
                 ui_customization_data = None
                 if ui_customization_enabled:
                     q = '''
-                        SELECT SUM(transaction_amount::FLOAT) AS transaction_amount, ARRAY_AGG((date_created, transaction_type::INT)) AS transaction_type
-                        FROM (
-                            SELECT date_created, transaction_amount, transaction_type
-                            FROM eg_global_user_transaction
-                            WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
-                            ORDER BY date_created DESC
-                        ) AS T1;
+                        SELECT date_created, transaction_amount::FLOAT, transaction_type, transaction_meta 
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
+                        ORDER BY date_created DESC
                         '''
-                    latest_ui_customization_package = await connection.fetchrow(q, client_id, [7, 8, 9])
-                    if latest_ui_customization_package['transaction_amount'] and latest_ui_customization_package['transaction_type']:
-                        ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['transaction_type'][0][0], "%Y-%m-%d"), latest_ui_customization_package['transaction_type'][0][1]]
+                    ui_customization_purchases = await connection.fetch(q, client_id, [7, 8, 9])
+                    if ui_customization_purchases:
+                        ui_customization_data = [escape.json_decode(ui_customization_enabled), [[escape.json_decode(_['transaction_meta']) if _['transaction_meta'] is not None else '', _['transaction_amount'], datetime.strftime(_['date_created'], "%Y-%m-%d"), _['transaction_type']] for _ in ui_customization_purchases]]
 
                 DIY_kit_enabled_data = None
                 if 'ft_allow_DIY_kit' in client_features_dict:
@@ -1787,32 +1784,87 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_youtube_livestreaming', 1)
             self.write_api_response(1)
 
-        elif action == 'enable_new_ui_customization':
+        elif action == 'enable_new_ui_preview':
             json_data = escape.json_decode(self.request.body.decode())
             client_id = int(json_data.pop('client_id'))
-            enable_ui_id = int(json_data.pop('template_ui_id'))
-            amount_charged = float(json_data.pop('amount_charged'))
-            payment_date = datetime.combine(datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.now().time())
-            home_customization_features = ["1", ["1", "2"]]
-            if enable_ui_id in [8, 9]:
-                home_customization_features.append(["2"])
+            template_id  = json_data['template']
+            enable_live_editor = json_data.get('enable_live_editor')
+            homepage_template_amount  = json_data['homepage_template_amount']
+            template_payment_date  =  datetime.combine(datetime.strptime(json_data['template_payment_date'], "%Y-%m-%d"), datetime.now().time())
+            homepage_customization_features = []
+          
 
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
-                activated_template = await connection.fetchval(q, client_id, "ft_allow_homepage_customization")
-                if activated_template:
-                    home_customization_features[0] = escape.json_decode(activated_template)[0]
+                homepage_customisation_data = await connection.fetchval(q, client_id, "ft_allow_homepage_customization")
+                if homepage_customisation_data:
+                    homepage_customization_features = escape.json_decode(homepage_customisation_data)
+                    if template_id and template_id not in homepage_customization_features[1]:
+                        homepage_customization_features[1].append(template_id)
+                        homepage_customization_features[0] = template_id
+                else:
+                    enabled_templates = ["1", template_id]
+                    homepage_customization_features = [template_id, enabled_templates]
+
+                if enable_live_editor:
+                    homepage_customization_features.append(True)
+                
+                transaction_type = None
+                if template_id and enable_live_editor:
+                    transaction_type = 9
+                elif enable_live_editor:
+                    transaction_type = 8
+                elif template_id:
+                    transaction_type = 7
+
                 async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
-                    await connection.execute(q, client_id, enable_ui_id, amount_charged, payment_date)
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, transaction_meta) VALUES($1, $2, $3, $4, $5);"
+                    await connection.execute(q, client_id, transaction_type, homepage_template_amount, template_payment_date, escape.json_encode({'template':template_id}))
+                    
                     q = '''
                         INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
                         VALUES ($1, $2, $3)
                         ON CONFLICT(client_id, meta_key) DO UPDATE
                         SET meta_value = $3;
                         '''
-                    await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(home_customization_features))
-            self.write_api_response(1)
+                    await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(homepage_customization_features))
+
+                    q = '''
+                        SELECT date_created, transaction_amount::FLOAT, transaction_type, transaction_meta
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
+                        ORDER BY date_created DESC
+                        '''
+                    ui_customization_purchases = await connection.fetch(q, client_id, [7, 8, 9])
+                    response_ds = {'ui_customization_data' : [homepage_customization_features, [[escape.json_decode(_['transaction_meta']) if _['transaction_meta'] else None , _['transaction_amount'], datetime.strftime(_['date_created'], "%Y-%m-%d"), _['transaction_type']] for _ in ui_customization_purchases]]}
+            self.write_api_response(response_ds)
+
+        elif action == 'enable_live_editor':
+            json_data = escape.json_decode(self.request.body.decode())
+            amount = json_data.get('live_editor_amount_charged')
+            payment_date =  datetime.combine(datetime.strptime(json_data.get('live_editor_payment_date'), "%Y-%m-%d"), datetime.now().time())
+            client_id = int(json_data.get('client_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
+                homepage_customisation_data = await connection.fetchval(q, client_id, "ft_allow_homepage_customization")
+
+                if homepage_customisation_data:
+                    homepage_customisation_data = escape.json_decode(homepage_customisation_data)
+                    homepage_customisation_data.append(True)
+
+                    async with connection.transaction():
+                        q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                        await connection.execute(q, client_id, 8, amount, payment_date)
+                        
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE
+                            SET meta_value = $3;
+                            '''
+                        await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(homepage_customisation_data))
+                self.write_api_response(1)
 
         elif action == 'enable_certificate_generation':
             json_data = escape.json_decode(self.request.body.decode())

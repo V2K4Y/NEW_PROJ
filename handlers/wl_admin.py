@@ -15241,11 +15241,12 @@ class CustomizeWebPages(BaseHandler):
                         await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_%s_json' % template)
                 return self.write_api_response(1)
 
-        ############ Purchase option for tempate 2 ##############
+        ############ Purchase option for tempates ##############
         elif action == 'payment_handler_for_template':
             gateway_type = self.get_body_argument('gateway_type')
             add_on_type = int(self.get_body_argument('add_on'))
             amount = int(self.get_body_argument('amount'))
+            template = self.get_body_argument('template', None)
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                                                # Local reference order id generated from random token
             async with self.settings['pool'].acquire() as connection:
                 # used for fetching the name, phone_number and user_email of the user used for submitting the payment gateway
@@ -15260,8 +15261,8 @@ class CustomizeWebPages(BaseHandler):
             # Updating the temporary transaction data in eg_whitelabel_add_on_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_whitelabel_add_on_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, add_on_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7);"
-                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, add_on_type, amount)
+                    q = "INSERT INTO eg_whitelabel_add_on_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, add_on_type, amount, transaction_meta) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, add_on_type, amount, escape.json_encode({"template": template}) if template else None)
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_whitelabel_add_on_payment_temp_session.")
         
         elif action == 'template_payment_success':
@@ -15276,59 +15277,39 @@ class CustomizeWebPages(BaseHandler):
                         q = "DELETE FROM eg_whitelabel_add_on_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
                         temp_session = await connection.fetchrow(q, gateway_txnid)
                         if temp_session:
-                            q = "INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type) VALUES ($1, $2, $3, $4, $5, $6, $7);"
-                            await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'])
+                            q = "INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type, transaction_meta) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                            await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['transaction_meta'])
                             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                             ft_allow_homepage_customization = await connection.fetchval(q, 'ft_allow_homepage_customization', self.eg_hosttable_prefix)
-                            transaction_type_template_mapping = {7 : "2", 10 : "3", 18 : "4", 21 : "5", 24 : "6"} # addon type 7 is used for template 2, 10 is used for template 3 and so on.
-                            transaction_type_combined_pack_mapping = {9 : "2", 12 : "3", 20 : "4", 23 : "5", 26 : "6"} # addon type 9 is used for combined pack template 2 + customisation of template 2
+                            if temp_session['add_on_type'] == 7 or temp_session['add_on_type'] == 9:
+                                template = escape.json_decode(temp_session['transaction_meta'])['template']
                             if ft_allow_homepage_customization:
                                 ft_allow_homepage_customization = escape.json_decode(ft_allow_homepage_customization)
-                                # below condtion is used to add template
-                                if temp_session['add_on_type'] in [7, 9, 10, 12, 18, 20, 21, 23, 24, 26]:
-                                    if temp_session['add_on_type'] in [7, 10, 18, 21, 24]:
-                                        template = str(transaction_type_template_mapping[temp_session['add_on_type']])
-                                    else:
-                                        template = str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])
+                                if temp_session['add_on_type'] == 7 or temp_session['add_on_type'] == 9:
+                                    ft_allow_homepage_customization[0] = template
                                     ft_allow_homepage_customization[1].append(template)
-                                # below condition is used to add template with customisation
-                                if temp_session['add_on_type'] in [8, 9, 11, 12, 19, 20, 22, 23, 25, 26]:
-                                    transaction_type_template_customisation_mapping = {8 : "2", 9 : "2", 11 : "3", 12 : "3", 19 : "4", 20 : "4", 22: "5", 23: "5", 25 : "6", 26 : "6"} # addon type 8 is used for customisation of template 2
-                                    if temp_session['add_on_type'] in [8, 11, 19, 22, 25]:
-                                        allowed_customisation_template = str(transaction_type_template_customisation_mapping[temp_session['add_on_type']])
-                                    else:
-                                        allowed_customisation_template = str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])
-                                    if len(ft_allow_homepage_customization) == 3:
-                                        ft_allow_homepage_customization[2].append(allowed_customisation_template)
-                                    else:
-                                        ft_allow_homepage_customization.append([str(transaction_type_template_customisation_mapping[temp_session['add_on_type']])])
+                                if temp_session['add_on_type'] == 9:
+                                    ft_allow_homepage_customization.append(True)
+                                if temp_session['add_on_type'] == 8:
+                                    ft_allow_homepage_customization.append(True)
                                 q = "UPDATE eg_whitelabel_client_features SET meta_value = $1 WHERE meta_key = $2 AND client_id = $3;"
                                 await connection.execute(q, escape.json_encode(ft_allow_homepage_customization), 'ft_allow_homepage_customization', self.eg_hosttable_prefix) 
                             else:
-                                if temp_session['add_on_type'] in [7, 10, 18, 21, 24]:
-                                    feature_value = ["1", ["1", str(transaction_type_template_mapping[temp_session['add_on_type']])]]
-                                else:
-                                    feature_value = ["1", ["1", str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])], [str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])]]
+                                if temp_session['add_on_type'] == 7 or temp_session['add_on_type'] == 9:
+                                    enabled_template = ["1", template]
+                                    ft_allow_homepage_customization = [template, enabled_template]
+                                    if temp_session['add_on_type'] == 9:
+                                        ft_allow_homepage_customization.append(True)
                                 q = "INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);"
-                                await connection.execute(q, 'ft_allow_homepage_customization', escape.json_encode(feature_value), self.eg_hosttable_prefix)
+                                await connection.execute(q, 'ft_allow_homepage_customization', escape.json_encode(ft_allow_homepage_customization), self.eg_hosttable_prefix)
                         else:
                             raise Exception
                 purchase_type_name_mapping = {
-                    7 : ['Theme 2', '11,799'],
-                    8 : ['Live Editor For Theme 2', '52,999'],
-                    9 : ['Theme 2 With Live Editor', '58,999'],
-                    10 : ['Theme 3', '11,799'],
-                    11 : ['Live Editor For Theme 3', '52,999'],
-                    12 : ['Theme 3 With Live Editor', '58,999'],
-                    18 : ['Theme 4', '11,799'],
-                    19 : ['Live Editor For Theme 4', '52,999'],
-                    20 : ['Theme 4 With Live Editor', '58,999'],
-                    21 : ['Theme 5', '11,799'],
-                    22 : ['Live Editor For Theme 5', '52,999'],
-                    23 : ['Theme 5 With Live Editor', '58,999'],
-                    24 : ['Theme 4', '11,799'],
-                    25 : ['Live Editor For Theme 4', '52,999'],
-                    26 : ['Theme 4 With Live Editor', '58,999']
+                    "2" : ['Theme 2', '11,799', 'Theme 2 With Live Editor', '58,999'],
+                    "3" : ['Theme 3', '11,799', 'Theme 3 With Live Editor', '58,999'],
+                    "4" : ['Theme 4', '11,799', 'Theme 4 With Live Editor', '58,999'],
+                    "5" : ['Theme 5', '11,799', 'Theme 5 With Live Editor', '58,999'],
+                    "LE" : ['Live Editor For Themes', '52,999'],
                 }
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
@@ -15364,9 +15345,9 @@ class CustomizeWebPages(BaseHandler):
                     <b>Email ID:</b> %s<br>
                     <b>Mobile Number:</b> %s<br>
                     <b>Website URL:</b> %s<br>
-                    ''' % (client_bda_data['bda_name'], purchase_type_name_mapping[temp_session['add_on_type']][0], purchase_type_name_mapping[temp_session['add_on_type']][1], client_bda_data['name_brand'], client_bda_data['contact_email'], client_bda_data['contact_no'], client_bda_data['client_url'])
+                    ''' % (client_bda_data['bda_name'], purchase_type_name_mapping["LE" if temp_session['add_on_type'] == 8 else template][0 if temp_session['add_on_type'] == 7 or temp_session['add_on_type'] == 8 else 2], purchase_type_name_mapping["LE" if temp_session['add_on_type'] == 8 else template][1 if temp_session['add_on_type'] == 7  or temp_session['add_on_type'] == 8 else 3], client_bda_data['name_brand'], client_bda_data['contact_email'], client_bda_data['contact_no'], client_bda_data['client_url'])
                 ds_userdetails = {
-                    'generic_mail_subject': "Update: %s Purchase of %s." % (client_bda_data['name_brand'], purchase_type_name_mapping[temp_session['add_on_type']][0]),
+                    'generic_mail_subject': "Update: %s Purchase of %s." % (client_bda_data['name_brand'], purchase_type_name_mapping["LE" if temp_session['add_on_type'] == 8 else template][0 if temp_session['add_on_type'] == 7 or temp_session['add_on_type'] == 8 else 2]),
                     'generic_mail_body': mail_body,
                     'user_email': client_bda_data['bda_mail'],
                     'user_name': client_bda_data['bda_name'],
