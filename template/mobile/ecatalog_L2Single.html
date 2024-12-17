@@ -341,7 +341,7 @@
 					<div class="row" ng-if="!show_unlock_package">
 						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
 							<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="ft_active_creator_mode ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
-							<p class="testSunlock_text" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"]'></p>
+							<p class="testSunlock_text" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"] + show_active_packages'></p>
 						</div>
 					</div>
 					<div class="row" id="package_section" ng-style="{'margin-top': show_unlock_package ? '12px' : ''}">
