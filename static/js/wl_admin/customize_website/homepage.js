@@ -904,6 +904,8 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         // Getting the cards of courses.
         $.post(optional_arguments.url, optional_arguments.request_ds, function (resp) {
             if (resp.status) {
+                // Hide the loader animation
+                toggleLoadAnimation('off');
                 let html_card_string = '';
                 let course_data = resp.result.data.courses_data;
                 for (let idx = 0; idx < course_data.length; idx++) {
@@ -1428,13 +1430,17 @@ function initializeGJEditor() {
                 // Open Modal
                 gJeditor.on('modal:open', props => {
                     $('body').css('overflow', 'hidden');
+                    let course_modal_heading = document.getElementById('course_modal_heading');
+                    if (course_modal_heading) {
+                        toggleLoadAnimation('on')
+                    }
                 });
                 gJeditor.Modal.open({
-                    title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
+                    title: `<div style="text-align: center; font-size: 18px; font-weight: 600;" id="course_modal_heading">Select Any 10 Course</div>`,
                     content: ` 
                         <div class="container text-center">
                             <div id="selection_message" clas="text-white">*To update your preferences select at least one course. If no courses are chosen, then latest updated courses are visible.</div>
-                            <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;" data-model_name="${model_name}"></div>
+                            <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px; min-height: 480px;" data-model_name="${model_name}"></div>
                             <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
                         </div>`
                 });
