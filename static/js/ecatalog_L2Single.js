@@ -1486,28 +1486,48 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					//Seeking the packages selected by the user and displaying on the checkout section
 					let getSelectedPackageName = () => {
 						let active_packages_arr = [];
+						let lang_code = getLanguageCode();
+						let separator = " & ";
+						let suffix = "";
 						if ($scope.selectedTsPack.id != 0) {
-							active_packages_arr.push('Test Series');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][0]);
 						}
 						if ($scope.selectedBookPack.id != 0) {
-							active_packages_arr.push('Books');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][1]);
 						}
 						if ($scope.selectedPiPack.id != 0) {
-							active_packages_arr.push('Mock Interviews');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][2]);
 						}
 						if ($scope.selectedebookCoursePack.id != 0) {
-							active_packages_arr.push('E-Library');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][3]);
 						}
 						if ($scope.selectedVideoCoursePack.id != 0) {
-							active_packages_arr.push('Video Courses');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][4]);
 						}
 						if ($scope.selectedLiveCoursePack.id != 0) {
-							active_packages_arr.push('Live Class Courses');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][5]);
 						}
 						if ($scope.ft_active_creator_mode) {
-							active_packages_arr.push('Courses');
+							active_packages_arr.push($scope.vernacularStaticTextContent['products'][6]);
 						}
 						$scope.active_packages = active_packages_arr.join(" + ");
+						if(active_packages_arr.length > 1) {
+							$scope.show_active_packages  = active_packages_arr.slice(0, -1).join(", ") + " & " + active_packages_arr.slice(-1).join("");
+						} else {
+							$scope.show_active_packages = active_packages_arr[0] || "";
+						}
+						if (lang_code == '2') {
+							separator = " और ";
+							suffix = " के साथ";
+						} else if (lang_code == '14') {
+							separator = " y ";
+						}
+						if (active_packages_arr.length > 1) {
+							$scope.show_active_packages = active_packages_arr.slice(0, -1).join(", ") + separator + active_packages_arr.slice(-1);
+						} else {
+							$scope.show_active_packages = active_packages_arr[0] || "";
+						}
+						$scope.show_active_packages += suffix;
 					}
 					getSelectedPackageName();
 
