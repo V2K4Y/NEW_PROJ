@@ -1413,12 +1413,13 @@ class Clients(GlobalUser_BaseHandler):
                 # When configuring SSL only, we are expecting the response to be 200 and 403 in all other cases.
                 expected_response = 403 if not only_configure_ssl else 200
                 try:
-                    resp = await session.get(abs_url)
+                    # Parameter ssl=False has been added to prevent SSL error since we will be configuring SSL afterwards.
+                    resp = await session.get(abs_url, ssl=False)
                     if resp.status != expected_response:
                         return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP")
                     if name_domain[0:4] != 'www.':
                         www_url = "http://www.%s" % name_domain
-                        resp = await session.get(www_url)
+                        resp = await session.get(www_url, ssl=False)
                         if resp.status != expected_response:
                             return self.write_api_response("", False, "CNAME record not found for the domain www.%s" % name_domain)
                 except:
