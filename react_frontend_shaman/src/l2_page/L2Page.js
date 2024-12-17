@@ -780,7 +780,7 @@ export default class L2Page extends Component {
         }
     }
 
-    async concatDailyNewsPageData(page_no) {
+    async concatDailyNewsPageData(page_no, callback = null) {
         let opt_req_parameters = {
             data: {
                 'action': 'get_all_current_news',
@@ -791,9 +791,13 @@ export default class L2Page extends Component {
         let url = '/api/v1/currentNews';
         let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
-            this.setState({
-                dn_data: this.state.dn_data.concat(resp.result.data.data)
-            });
+            if (callback) {
+                callback(resp.result.data.data);
+            } else {
+                this.setState({
+                    dn_data: this.state.dn_data.concat(resp.result.data.data)
+                });
+            }
         }
     }
 
@@ -852,9 +856,6 @@ export default class L2Page extends Component {
             if (resp.result.data.ft_show_news_and_current_affairs === true) {
                 // API call for current affairs
                 this.concatNewCurrentAffairPageData(1);
-
-                // API call for Daily News
-                this.concatDailyNewsPageData(1);
             }
         } else {
             alert(resp.msg);
@@ -1075,7 +1076,7 @@ export default class L2Page extends Component {
                                 {this.state.show_loader_l2_page_modal ? <Loader /> : null}
                                 <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_data={this.state.user_data} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} app_features_data={this.state.app_features_data} app_data={this.state.app_data} is_live_class_enabled={this.state.is_live_class_enabled} updateUserDataState={(email, name, level, profile_image_url) => this.updateUserDataState(email, name, level, profile_image_url)}/>
                                 <Modal.Body style={custom_modal_styles.modal_body}>
-                                    <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
+                                    <div ref={this.ref_bottom_navigation_tabs[0]} className="container" style={{ display: 'none' }}>
                                         {/* Display offer banners only in live apps, as clients may include banners promoting other platforms, which can lead to Apple rejecting the app */}
                                         {!isAppOpenedByAppleUserLooseCheck() ? <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
                                         <Stats app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} />
@@ -1086,7 +1087,7 @@ export default class L2Page extends Component {
                                         {/* Show E-Library Course Cards */}
                                         {this.state.app_features_data.ft_allow_e_library ?<ELibraryCourseCards paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_courses_data={this.state.elibrary_courses_data} elibrary_course_api_response={this.state.elibrary_course_api_response} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} /> : null}
                                         <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                        {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
+                                        {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs concatDailyNewsPageData={(page_no, callback) => { this.concatDailyNewsPageData(page_no, callback) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                         <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} language_json={this.state.language_json} lang_data={this.state.lang_data} />
                                         {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                         {this.state.app_features_data.ft_allow_l2_single && (this.state.article_exam_page_data.length !== 0 || this.state.article_url !== null) ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} article_data={this.state.article_exam_page_data} /> : null}

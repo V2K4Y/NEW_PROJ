@@ -13,7 +13,8 @@ export class DailyNewsAndCurrentAffairs extends Component {
         this.ref_current_affair = createRef();
         this.daily_news_ref = createRef();
         this.state = {
-            dn_ca_error_dialog_msg: null
+            dn_ca_error_dialog_msg: null,
+            dn_data: []
         };
     }
 
@@ -22,12 +23,18 @@ export class DailyNewsAndCurrentAffairs extends Component {
         this.setState({ dn_ca_error_dialog_msg: feature_name });
     }
 
-    openDailyNewsPage() {
-        if (this.props.dn_data.length === 0) {
-            this.showDailyNewsCurrentAffairsErrorDialog('daily news');
-            return;
-        }
-        this.daily_news_ref.current.toggleDailyNewsModal();
+    async openDailyNewsPage() {
+        await this.props.concatDailyNewsPageData(1, (data) => {
+            this.setState({
+                dn_data: this.state.dn_data.concat(data)
+            }, () => {
+                if (this.state.dn_data.length === 0) {
+                    this.showDailyNewsCurrentAffairsErrorDialog('daily news');
+                    return;
+                }
+                this.daily_news_ref.current.toggleDailyNewsModal();
+            });
+        });
     }
 
     openCaListPage() {
@@ -55,7 +62,7 @@ export class DailyNewsAndCurrentAffairs extends Component {
                     </div>
                 </div>
                 <CurrentAffairs ref={this.ref_current_affair} ca_list_data={this.props.ca_list_data} concatNewCurrentAffairPageData={this.props.concatNewCurrentAffairPageData} hide_ca_mini_list={true} />
-                <DailyNews ref={this.daily_news_ref} dn_data={this.props.dn_data} concatDailyNewsPageData={this.props.concatDailyNewsPageData} hide_ca_mini_list={true} />
+                <DailyNews ref={this.daily_news_ref} dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.props.concatDailyNewsPageData(page_no) }} hide_ca_mini_list={true} />
                 <Modal show={this.state.dn_ca_error_dialog_msg !== null} centered={true}>
                     <Modal.Body style={{ textAlign: 'center' }}>No {this.state.dn_ca_error_dialog_msg} are available currently. Please check back later.</Modal.Body>
                     <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
