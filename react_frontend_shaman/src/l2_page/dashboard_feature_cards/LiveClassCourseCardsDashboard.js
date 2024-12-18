@@ -52,7 +52,7 @@ export default class LiveClassCourseCardsDashboard extends Component {
                                     <div className='col-5 col-sm-4 col-md-3 p-0 d-flex align-items-stretch' key={data[0]}>
                                         <Card className={styles.custom_live_class_card} onClick={() => { this.setState({ live_class_course_data: data }) }}>
                                             <Card.Body className='d-flex flex-column align-items-center' style={{ padding: '1em 0.8em' }}>
-                                                <div className='position-relative text-center' style={{ height: '4em' }}>
+                                                <div className='position-relative text-center' style={{ height: '4em', width: '100%' }}>
                                                     <CardImages image_src={`${BASE_URL}${data[4]}`} />
                                                 </div>
                                                 <div className={styles.course_name}>{data[1]}</div>

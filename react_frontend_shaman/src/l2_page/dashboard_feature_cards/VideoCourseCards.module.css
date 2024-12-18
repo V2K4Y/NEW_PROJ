@@ -23,6 +23,7 @@
 }
 
 .play_btn {
+    z-index: 5000;
     position: absolute;
     top: 96%;
     left: 50%;
