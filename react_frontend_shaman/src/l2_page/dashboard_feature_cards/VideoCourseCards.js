@@ -89,7 +89,7 @@ export default class VideoCourseCards extends Component {
                                     <div className='col-5 col-sm-4 col-md-3 p-0 d-flex align-items-stretch' key={data[0]}>
                                         <Card className={styles.custom_video_card} onClick={() => this.toggleNextModal(data[0])}>
                                             <Card.Body className='d-flex flex-column align-items-center'>
-                                                <div className='position-relative text-center' style={{ height: '4em' }}>
+                                                <div className='position-relative text-center' style={{ height: '4em', width: '100%' }}>
                                                     <CardImages image_src={`${BASE_URL}${this.props.video_courses_data.length === 1 ? data[3] : data[2]}`} />
                                                     <img className={styles.play_btn} src={playIcon} alt="icon" />
                                                 </div>

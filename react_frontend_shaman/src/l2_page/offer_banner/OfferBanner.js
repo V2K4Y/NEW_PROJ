@@ -64,11 +64,13 @@ export class OfferBanner extends Component {
                         {this.props.offer_banner_data.map((data, idx_banner) => {
                             return (
                                 <Carousel.Item className={styles.offer_banner_img_container} key={`offer_img${idx_banner}`}>
-                                    <div style={{ display: data[1] === 1 ? 'block' : 'none' }} onClick={() => { this.openBrandingOfferUrl(`${JSON.parse(data[0]).target_url}`) }}>
-                                        <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} style={banner_styles} alt="offer img" />
+                                    <div className={styles.img_container} style={{...banner_styles, display: data[1] === 1 ? 'flex' : 'none', width: '100%'}} onClick={() => { this.openBrandingOfferUrl(`${JSON.parse(data[0]).target_url}`) }}>
+                                        <img className={styles.bleed_blur_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
+                                        <img className={styles.main_image_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
                                     </div>
-                                    <div style={{ display: data[1] === 2 ? 'block' : 'none' }} onClick={() => { this.generateOfferUrlAndOpenModal(data[2], data[3], data[4], JSON.parse(data[0]).coupon_code) }}>
-                                        <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} style={banner_styles} alt="offer img" />
+                                    <div className={styles.img_container} style={{...banner_styles, display: data[1] === 2 ? 'flex' : 'none', width: '100%'}} onClick={() => { this.generateOfferUrlAndOpenModal(data[2], data[3], data[4], JSON.parse(data[0]).coupon_code) }}>
+                                        <img className={styles.main_image_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
+                                        <img className={styles.bleed_blur_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
                                     </div>
                                 </Carousel.Item>
                             );
