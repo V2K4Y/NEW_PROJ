@@ -691,10 +691,13 @@ export default class L2Sidebar extends Component {
                                     </div>
                                     : null
                                 }
-                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal(`${getCourseOrExamKeyword()} Calendar`)}>
-                                    <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
-                                    <div className="sidebar_text"> {getCourseOrExamKeyword()} Calendar </div>
-                                </div>
+                                {this.props.app_features_data.ft_exam_calendar
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal(`${getCourseOrExamKeyword()} Calendar`)}>
+                                        <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
+                                        <div className="sidebar_text"> {getCourseOrExamKeyword()} Calendar </div>
+                                    </div>
+                                    : null
+                                }
                                 <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
                                     <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
                                     <div className="sidebar_text"> My Packages </div>
