@@ -247,6 +247,25 @@
                                     // Load and update all relevant short codes when the DOM content is fully loaded.
                                     document.addEventListener('DOMContentLoaded', () => {
                                         EG_GR_HELPER.updateAllRelevantShortCodes();
+                                        // Create a MutationObserver to monitor changes in the DOM
+                                        const target_node = document.body;
+                                        const observer = new MutationObserver(() => {
+                                            const carousels = document.querySelectorAll('.carousel');
+                                            carousels.forEach(carousel => {
+                                                // Reinitialize the Bootstrap carousel after updating the content
+                                                const instance = bootstrap.Carousel.getInstance(carousel);
+                                                if (!instance) {
+                                                    new bootstrap.Carousel(carousel).cycle();
+                                                }
+                                            });
+                                            // Disconnect the observer
+                                            observer.disconnect();
+                                        });
+                                        // Configure the observer to watch for child list changes or subtree changes
+                                        observer.observe(target_node, {
+                                            childList: true,
+                                            subtree: true,
+                                        });
                                     });
                                 </s`+`cript>
                             </body>
