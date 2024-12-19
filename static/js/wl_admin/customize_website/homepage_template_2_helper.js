@@ -81,6 +81,9 @@ function appendExportedData(data){
                     if (component.components) {
                         // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
                         child_element.innerHTML = grapejsJsonToHTML(component);
+                        Array.from(child_element.querySelectorAll("div")).forEach( div => {
+                            div.style.wordBreak = "break-word";
+                        })
                         // Re-create script tag as "innerHTML" based script tag won't be exeucted
                         Array.from(child_element.querySelectorAll("script")).forEach( script_tag_old => {
                             const script_tag_new = document.createElement("script");
@@ -97,6 +100,7 @@ function appendExportedData(data){
                         child_element.replaceWith(...child_element.childNodes);
                     } else if (component.content) {
                         // Otherwise, use the provided content
+                        child_element.style.wordBreak = "break-word";
                         child_element.innerHTML = component.content;
                         parent_element.append(child_element)
                     }
