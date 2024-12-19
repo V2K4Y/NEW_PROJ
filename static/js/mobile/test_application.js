@@ -456,11 +456,19 @@
             });
         }
 
-		$window.onbeforeunload = function (event) {
-			if ($scope.s == 0 && $scope.test_status == 1) {
-				return "Don't reload this page!!";
-			}
-		};
+		/*
+		This function creates issue in Android Webview in below situation:
+			> When internet is disconnected, and comes back, Android wants to reload the page.
+			> But this function was preventing page from reloading.
+			> Hence for case of Android we are choosing not to define it.
+		*/
+		if (!(typeof Android !== "undefined" && typeof Android.onPageReady  === "function")) {
+			$window.onbeforeunload = function (event) {
+				if ($scope.s == 0 && $scope.test_status == 1) {
+					return "Don't reload this page!!";
+				}
+			};
+		}
 
 		var enLangChange = function (arg, arr) {
 			var a = $scope.allLang[arg - 1].lang_code;
@@ -600,6 +608,9 @@
 							'if_action': 'test_start_link_page_loaded'
 						}
 						parent.postMessage(msg_parent, "*");
+					}
+					if (typeof Android !== "undefined" && typeof Android.onPageReady  === "function") {
+						Android.onPageReady();
 					}
 				}
 			},
