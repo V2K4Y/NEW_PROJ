@@ -1482,8 +1482,8 @@ function enableLiveClass() {
         $('#live_class_form').find(':submit').click();
         return false;
     }
-    if (parseInt($("input[name=parallel_live_class_count]").val()) > 2) {
-        generateAlert(false, "To enable more than two parallel live classes, please contact the tech team!");
+    if (parseInt($("input[name=parallel_live_class_count]").val()) > 3) {
+        generateAlert(false, "To enable more than three parallel live classes, please contact the tech team!");
         return;
     }
     let url = `/api/v1/global_user/ajax_clients?action=enable_live_class_for_client`;
@@ -1759,8 +1759,8 @@ function customerLiveClassRenewalDateSubmit(btn_node) {
     $('#customer_live_class').find('input').prop('disabled', true);
     $('#customer_live_class_edit_icon').fadeTo(400, 1).tooltip('enable');
     $('input[name="renewal_date"]').show();
-    if (parseInt($("input[name=live_classes_count]").val()) > 2) {
-        generateAlert(false, "To enable more than two parallel live classes, please contact the tech team!");
+    if (parseInt($("input[name=live_classes_count]").val()) > 3) {
+        generateAlert(false, "To enable more than three parallel live classes, please contact the tech team!");
         $('input[name="new_renewal_tenure"], input[name="live_class_renewal_amount"], input[name="payment_date"], input[name="live_classes_count"]').removeAttr('disabled');
         $('#customer_live_class_edit_icon, #live_class_renew_button').hide();
         return;
