@@ -1482,7 +1482,48 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 						$scope.onChangeLive_CoursePack();
 					};
+					$scope.country_name = 'World';
+					let country_name_data = JSON.parse(localStorage.getItem('country_name_data'));
+					let time_delta;
+					let date_created_in_minutes = Math.floor(Date.now() / 60000);
+					if (country_name_data) {
+						$scope.country_name = country_name_data['value'];
+						let current_time = Date.now();
+						time_delta = current_time - country_name_data['date_created'] * 60000;
+					}
+					if (!country_name_data || time_delta > country_name_data['lifetime'] * 60000) {
+						// We are providing 5 token because request rate is 1000/day.  Documentation: https://ipgeolocation.io
+						const apiKeys = [
+							'4f05401c125d461cb4bee4e1c7f3e0ce',
+							'e91559c9f8b542eb885c2878efa13745',
+							'e96588d683ac44cb85127676892a947e',
+							'ce9fe4bd317c40429c1022c8ea4ce32c',
+							'd3e136aa31704164843d6899a9499909'
+						];
 
+						function handleResponse(response) {
+							if (response && response.country_name) {
+								$scope.country_name = response.country_name;
+								localStorage.setItem("country_name_data", JSON.stringify({
+									"date_created": date_created_in_minutes,
+									"lifetime": 43200,     // Set life span as 30 days in minutes.
+									"value": $scope.country_name
+								}));
+							} else {
+							  	console.error("Error retrieving geolocation data:", response ? response.message : 'Unknown error');
+							}
+						}
+						function fetchGeolocationData() {
+							let randomIndex = Math.floor(Math.random() * apiKeys.length);
+							let selectedApiKey = apiKeys[randomIndex];
+							_ipgeolocation.getGeolocation(handleResponse, selectedApiKey);
+						}
+						fetchGeolocationData();
+					}
+					let lang_code =  getLanguageCode();
+					if (lang_code == 1) {
+						$scope.country_name = `${$scope.country_name}'s`
+					}
 					//Seeking the packages selected by the user and displaying on the checkout section
 					let getSelectedPackageName = () => {
 						let active_packages_arr = [];
