@@ -341,7 +341,7 @@
 					<div class="row" ng-if="!show_unlock_package">
 						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
 							<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="ft_active_creator_mode ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
-							<p class="testSunlock_text" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"] + show_active_packages'></p>
+							<p class="testSunlock_text" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"][0] + country_name + vernacularStaticTextContent["heading_1_para"][1] + show_active_packages'></p>
 						</div>
 					</div>
 					<div class="row" id="package_section" ng-style="{'margin-top': show_unlock_package ? '12px' : ''}">
@@ -847,7 +847,7 @@
 									<ul>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='ft_active_creator_mode ?  vernacularStaticTextContent["block_4_text_courses"][2] : vernacularStaticTextContent["block_4_text"][7]'></span></li>
 										<li ng-if="is_priveledged_client"><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][8]'></span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][6]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["text_4_country"][0] + country_name + vernacularStaticTextContent["text_4_country"][1]'></span></li>
 									</ul>
 								</div>
 							</div>
@@ -997,6 +997,7 @@
 		});
 		showBaseLoader();
 	</script>
+	<script src="https://cdn.jsdelivr.net/npm/ip-geolocation-api-jquery-sdk@1.1.0/ipgeolocation.min.js"></script>
 	{% if r_data.get('id') == 1 %}
 	<script type="application/ld+json">
 		{
