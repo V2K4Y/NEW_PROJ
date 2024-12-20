@@ -1480,9 +1480,13 @@ function initializeGJEditor() {
             }
         }
     });
-    gJeditor.on('block:drag:start', () => {
+    // Remove a previously registered event listener for the 'block:drag:start' event
+    gJeditor.off('block:drag:start');
+    gJeditor.on('block:drag:start', (block) => {
         BLOCK_DRAG_HAPPENED_BY_USER = true;
         BLOCK_EXPLORE_ALL_PRODUCT_DRAG = true;
+        // Check if homepage component is alreday exists
+        isComponentAlreadyExistCanvas(block);
     });
     gJeditor.on('block:drag', () => {
         // Threshold for triggering scroll down/up
@@ -1765,6 +1769,36 @@ function isKnownEmbeddableURL(url) {
         /^(https?:\/\/)?(www\.)?dailymotion\.com\/video\//, // Dailymotion
     ];
     return embedPatterns.some((pattern) => pattern.test(url));
+}
+function isComponentAlreadyExistCanvas(block) {
+    const iframe = document.querySelector('.gjs-frame');
+    if (iframe) {
+        const iframe_document = iframe.contentDocument || iframe.contentWindow.document;
+        const wrapper_element = iframe_document.querySelector('[data-gjs-type="wrapper"]');
+        // Define a mapping of block ids to their respective selectors
+        const components = {
+            'banner_component': '.eg_gjs_parent_item',
+            'product_header_card': '.eg_gjs_card_container_row',
+            'masthead_tagline': '.eg_gjs_masthead_tagline_heading',
+            'live_courses_component': '#lcco_container',
+            'video_courses_component': '#vcco_container',
+            'e_books_component': '#ebco_container',
+            'testseries_component': '.testseries_body',
+            'daily_updates_component': '#eg_gjs_current_affair_id',
+            'trending_exams_component': '.trending_exam_body',
+            'explore_all_products': '.explore_all_product_tab_body',
+            'about_us_component': '.eg_gjs_about_us_body'
+        };
+        // Check if the component already exists
+        if (block && components[block.attributes.id]) {
+            const selector = components[block.attributes.id];
+            const existing_component = wrapper_element.querySelector(selector);
+            if (existing_component) {
+                alert(`This component already exists on the canvas. To replace it, please delete the existing component first.`);
+                return;
+            }
+        }
+    }
 }
 // Event listener for cleaning the content for pasting.
 $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e) {
