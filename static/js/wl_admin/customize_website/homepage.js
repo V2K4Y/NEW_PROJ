@@ -10,6 +10,7 @@ let BLOCK_DRAG_HAPPENED_BY_USER = false;
 let LAST_AUTOSCROLL_TIMESTAMP = 0;
 let IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
 let BLOCK_EXPLORE_ALL_PRODUCT_DRAG = false;
+let IS_FULL_SCREEN_ENABLED = false;
 
 window.onload = init();
 
@@ -1327,17 +1328,9 @@ function initializeGJEditor() {
     }
     // iFrame and overall container needs to be resized so that scrolling doesn't happen.
     // If scrolling will happen, then line arrow UI gets broken and it wasn't getting fixed by using the re-rendering option.
-    const editor_iframe_node = document.querySelector("#gjs iframe");
-    if (IFRAME_HEIGHT_ADJUSTER_INTERVAL) {
-        clearInterval(IFRAME_HEIGHT_ADJUSTER_INTERVAL);
-        IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
-    }
-    IFRAME_HEIGHT_ADJUSTER_INTERVAL = setInterval(() => {
-        const total_content_height = editor_iframe_node.contentWindow.document.body.offsetHeight;
-        document.querySelector("#gjs .gjs-editor").style.minHeight = total_content_height + 'px';
-        // Adding more 105px to make inner page non-scrollable
-        document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#homepage_theme_2_title_container').height() + $('#template_toggle_buttons').height() + 'px';
-    }, 1000);
+    resetIframeHeightAdjusterInterval();
+    iframeHeightAdjusterInterval();
+
     let settings_title = document.querySelector("span[title='Settings']");
     // We want show helper texts, when it gets created after user has converted text to link.
     document.querySelector('[title="Link"]').addEventListener('click', function() {
@@ -1644,8 +1637,42 @@ function initializeGJEditor() {
           },
     }); 
 
+    // Update fullscreen state when commands are run/stop
+    gJeditor.on('run:fullscreen', () => {
+        IS_FULL_SCREEN_ENABLED = true;
+        // Adjust editor's min-height when fullscreen is triggered
+        document.querySelector("#gjs .gjs-editor").style.minHeight = 'auto';
+        // If an interval already exists, clear it
+        resetIframeHeightAdjusterInterval();
+    });
+
+    gJeditor.on('stop:fullscreen', () => {
+        IS_FULL_SCREEN_ENABLED = false;
+        // Clear the existing interval to avoid duplication
+        resetIframeHeightAdjusterInterval();
+        // Start a new interval
+        iframeHeightAdjusterInterval();
+    });
+
     // $('#template_2_non_customizable_iframe').hide();
     hideShowpurchaseButtons();
+}
+
+function iframeHeightAdjusterInterval() {
+    const editor_iframe_node = document.querySelector("#gjs iframe");
+    IFRAME_HEIGHT_ADJUSTER_INTERVAL = setInterval(() => {
+        const total_content_height = editor_iframe_node.contentWindow.document.body.offsetHeight;
+        document.querySelector("#gjs .gjs-editor").style.minHeight = total_content_height + 'px';
+        // Adding more 105px to make inner page non-scrollable
+        document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#homepage_theme_2_title_container').height() + $('#template_toggle_buttons').height() + 'px';
+    }, 1000);
+}
+
+function resetIframeHeightAdjusterInterval() {
+    if (IFRAME_HEIGHT_ADJUSTER_INTERVAL) {
+        clearInterval(IFRAME_HEIGHT_ADJUSTER_INTERVAL);
+        IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
+    }
 }
 
 $('#purchase_customization_button').click(() => {
@@ -1781,10 +1808,12 @@ style_manager_button.on('click', function () {
     style_manager_clicked = true;
     // Get the current scroll position of the body
     const currentScroll = document.documentElement.scrollTop || document.body.scrollTop;
-    window.scrollTo({
-        top: currentScroll + 5,
-        behavior: 'smooth'
-    });
+    if (!IS_FULL_SCREEN_ENABLED) {
+        window.scrollTo({
+            top: currentScroll + 5,
+            behavior: 'smooth'
+        });
+    }
 });
 
 window.addEventListener('scroll', () => {
@@ -1797,7 +1826,7 @@ window.addEventListener('scroll', () => {
         return;
 
     if (ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL === null) {
-        ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL = gjs_categories_block.offsetWidth;
+        ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL = gjs_pn_views.offsetWidth;
     }
 
     const header_height = document.querySelector('header').offsetHeight;
