@@ -2973,7 +2973,7 @@ class ContentEditTestProperties(BaseHandler):
             l5_id = int(self.get_argument('l5_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.test_name, ET.qdata, ET.duration, ET.sect_data, ETM.custom_features
+                    SELECT ET.test_name, ET.qdata, ET.duration, ET.sect_data, ETM.custom_features, ETM.lang_supported
                     FROM eg_tests AS ET 
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
                     WHERE ET.id=$1 AND ETM.origin_wl_id=$2;
@@ -2981,7 +2981,7 @@ class ContentEditTestProperties(BaseHandler):
                 res = await connection.fetchrow(q, l5_id, self.eg_hosttable_prefix)
             data = []
             if res:
-                data = [res['test_name'], res['qdata'], res['duration'], res['sect_data'], res['custom_features']]
+                data = [res['test_name'], res['qdata'], res['duration'], res['sect_data'], res['custom_features'], res['lang_supported']]
             self.write_api_response(data)
 
     @userAccessByRole
@@ -3001,10 +3001,11 @@ class ContentEditTestProperties(BaseHandler):
             max_non_compulsory = self.get_body_argument('max_non_comp', None)
             enable_optional_section_in_que = self.get_body_argument('optional_que_in_sec', None) == '1'
             all_que_mandatory = self.get_body_argument('all_que_mandatory', None) == '1'
+            new_sections_count = self.get_body_argument('new_sections_count', None)
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features
+                    SELECT ET.qdata, ET.sect_data, ET.answer, ETM.lang_supported, ETM.custom_features
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
                     WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
@@ -3015,33 +3016,72 @@ class ContentEditTestProperties(BaseHandler):
             sect_data = escape.json_decode(res['sect_data'])
             lang_supported = escape.json_decode(res['lang_supported'])
             custom_features = escape.json_decode(res['custom_features']) if res['custom_features'] else dict()
+            answer = escape.json_decode(res['answer'])
 
             user_aggregated_sec_dataset = dict()
-            for sec_id in sec_ids:
-                sec_name = {ls: self.get_body_argument('sec_name_%s_%s' % (ls, sec_id)) for ls in lang_supported}
-                sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
-                shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
-                try:
-                    slug_pos_list = []
-                    for sec_max_mark in self.get_body_arguments('max_marks_%s' % sec_id):
-                        sec_max_mark = float(sec_max_mark)
-                        if sec_max_mark <= 0:
-                            return self.write_api_response("", False, "+ve marks cannot be negative or zero in section %s" % sec_name[lang_supported[0]])
-                        sec_max_mark = round(sec_max_mark, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-                        slug_pos_list.append(sec_max_mark)
+            new_sections_list = []
+            new_sections_count = escape.json_decode(new_sections_count) if new_sections_count else None
+            iteration_list = [sec_ids]
+            search_key_list = ['']
+            if new_sections_count:
+                iteration_list.append(range(1, new_sections_count+1))
+                search_key_list.append('new_')
+            search_key_index = 0
+            for iteration_obj in iteration_list:
+                search_key = search_key_list[search_key_index]
+                for sec_id in  iteration_obj:
+                    temp_section = dict()
+                    sec_name = {ls: self.get_body_argument('sec_name_%s%s_%s' % (search_key, ls, sec_id)) for ls in lang_supported}
+                    sec_time = int(self.get_body_argument('sec_time_%s%s' % (search_key, sec_id))) if enable_sec_timing else None
+                    shuffling = not(self.get_body_argument('disable_shuffling_%s%s' % (search_key, sec_id), None) == '1')
+                    try:
+                        slug_pos_list = []
+                        for sec_max_mark in self.get_body_arguments('max_marks_%s%s' % (search_key, sec_id)):
+                            sec_max_mark = float(sec_max_mark)
+                            if sec_max_mark <= 0:
+                                return self.write_api_response("", False, "+ve marks cannot be negative or zero in section %s" % sec_name[lang_supported[0]])
+                            sec_max_mark = round(sec_max_mark, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                            slug_pos_list.append(sec_max_mark)
 
-                    slug_neg_list = []
-                    for sec_neg_mark in self.get_body_arguments('neg_marks_%s' % sec_id):
-                        sec_neg_mark = float(sec_neg_mark)
-                        if sec_neg_mark < 0:
-                            return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
-                        sec_neg_mark = round(sec_neg_mark, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-                        slug_neg_list.append(sec_neg_mark)
-                except:
-                    return self.write_api_response("", False, "Invalid marking provided in section %s" % sec_name[lang_supported[0]])
+                        slug_neg_list = []
+                        for sec_neg_mark in self.get_body_arguments('neg_marks_%s%s' % (search_key, sec_id)):
+                            sec_neg_mark = float(sec_neg_mark)
+                            if sec_neg_mark < 0:
+                                return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
+                            sec_neg_mark = round(sec_neg_mark, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                            slug_neg_list.append(sec_neg_mark)
+                    except:
+                        return self.write_api_response("", False, "Invalid marking provided in section %s" % sec_name[lang_supported[0]])
 
-                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list]
+                    if search_key == 'new_':
+                        # preparing section body with empty questions list
+                        temp_section = {
+                            "sec_id": uuid4().hex, 
+                            "sec_name": sec_name,
+                            "sec_questions": [],
+                            "shuffling": shuffling                             # If this key will be true then content will be shuffled in test application
+                        }
+                        if sec_time:
+                            temp_section["sec_time"] = sec_time
+                        
+                        # Updating anwer data
+                        qdata["sec_details"].append(temp_section)
+                        # Updating answer dict
+                        answer[temp_section['sec_id']] = dict()
 
+                        # Updating sect data
+                        sect_data[temp_section['sec_id']] = {
+                            'max_marks': 0,
+                            'q_count': 0,
+                            'dist_pos': [],
+                            'dist_neg': [],
+                            'slug_pos': slug_pos_list,
+                            'slug_neg': slug_neg_list
+                        }
+                        new_sections_list.append(temp_section)
+                    else:
+                        user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list]
+                search_key_index += 1
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
             # Update sec_timing
@@ -3082,6 +3122,8 @@ class ContentEditTestProperties(BaseHandler):
                             del sec_data['sec_time']
 
                     marks_updated = False
+                    slug_pos_list = user_aggregated_sec_dataset[sec_data['sec_id']][3]
+                    slug_neg_list = user_aggregated_sec_dataset[sec_data['sec_id']][4]
                     if sect_data[sec_data['sec_id']]['slug_pos'] != slug_pos_list or sect_data[sec_data['sec_id']]['slug_neg'] != slug_neg_list:
                         marks_updated = True
                         sect_data[sec_data['sec_id']]['slug_pos'] = slug_pos_list
@@ -3091,10 +3133,11 @@ class ContentEditTestProperties(BaseHandler):
             qdata = escape.json_encode(qdata)
             sect_data = escape.json_encode(sect_data)
             custom_features = escape.json_encode(custom_features)
+            answer = escape.json_encode(answer)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET test_name = $1, qdata = $2, sect_data = $3, duration = $4 WHERE ID = $5;"
-                    await connection.execute(q, test_name, qdata, sect_data, duration, l5_id)
+                    q = "UPDATE eg_tests SET test_name = $1, qdata = $2, sect_data = $3, duration = $4, answer = $5 WHERE ID = $6;"
+                    await connection.execute(q, test_name, qdata, sect_data, duration, answer, l5_id)
                     if marks_updated:
                         q = "UPDATE eg_test_meta SET custom_features = $1, last_date_marks_updated = NOW() WHERE ID = $2;"
                         await connection.execute(q, custom_features, l5_id)
