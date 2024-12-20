@@ -47,7 +47,7 @@ function updateTestDetails(l5_id) {
         var qdata = JSON.parse(test_data[1]);
         var custom_features = test_data[4] ? JSON.parse(test_data[4]) : {};
         sect_data = JSON.parse(test_data[3]);
-
+        $('#section_details').data('language_supported', JSON.parse(test_data[5]));
         // Update Test Details
         $('#test_details input[name="test_name"]').val(test_data[0]);                    // update test_Name Input
         $('input[name="duration"]').val(Math.floor(test_data[2] / 60));                  // update test_duration
@@ -56,6 +56,84 @@ function updateTestDetails(l5_id) {
         // Update Test Section Details
         createTestSectionCards(qdata, custom_features);
     });
+}
+
+function removeNewSection() {
+    $('.sec_details_card:last').remove();
+    if (parseInt($('.sec_details').data('previous_section_count')) == $('.sec_details_card').length) {
+        $('#section_details').removeData('new_sections_added');
+        $('#remove_section_btn').hide();
+    }
+}
+
+function addSection() {
+    let form_handle = $('form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        // For scrolling to the element which is showing error.
+        let firstInvalidElement = Array.from(form_handle[0].elements).find((element) => !element.checkValidity());
+        $('html, body').animate({
+            scrollTop: $(firstInvalidElement).focus().offset().top - 100
+          }, 500);
+        return;
+    }
+    let new_index = $('.new_section_card').length ? $('.new_section_card').length+1 : 1;
+    let supported_languages = $('#section_details').data('language_supported');
+    function generateHtmlInput() {
+        let input_html  = '';
+        supported_languages.forEach(lang_code => {
+            input_html += `
+            <div class="form-group row section_name">
+                <label class="col-md-3 col-form-label">Section Name (${LANG_MAP[lang_code]}) <sup class="red">*</sup></label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="sec_name_new_${lang_code}_${new_index}" placeholder="Enter Name" required="">
+                </div>
+            </div>`;
+        });
+        return input_html;
+    }
+    let html = `<div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card new_section_card">
+    <br>
+    ${generateHtmlInput()}
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label">Disable Shuffling <sup class="optional">optional</sup></label>
+        <div class="col-md-9">
+            <input class="pull-left-md" type="checkbox" name="disable_shuffling_new_${new_index}" value="1">
+        </div>
+    </div>
+    <div class="form-group row sec_timing" style="display: none">
+        <label class="col-md-3 col-form-label">Section Time</label>
+        <div class="col-md-9">
+            <input class="form-control" type="number" name="sec_time_new_${new_index}" min="0" max="180" placeholder="Maximum time in minutes" value="">
+            <div class="text-muted small" style="text-align:left">Section time in minutes.</div>
+        </div>
+    </div>
+     <div class="form-group row">
+        <label class="col-md-3 col-form-label">Positive Marks Per Question <sup class="red">*</sup></label>
+        <div class="col-md-9">
+            <select class="form-control question_marks" type="text" name="max_marks_new_${new_index}" placeholder="Please enter positive marks per question" multiple="true" required></select>
+        </div>
+    </div>
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label">Negative Marks Per Question <sup class="red">*</sup></label>
+        <div class="col-md-9">
+        <select class="form-control question_marks" type="text" name="neg_marks_new_${new_index}" placeholder="Please enter negative marks per question" multiple="true" required></select>
+        </div>
+    </div>
+    <div class="form-group row" style="display: none;">
+        <label class="col-md-3 col-form-label">Select Maximum Optional Questions <sup class="red">*</sup></label>
+        <div class="col-md-9">
+            <input class="form-control" type="number" name="optional_que_in_sec_new${new_index}" placeholder="Enter Number" min="1">
+        </div>
+    </div>`
+    $(`#section_details .sec_details`).append(html);
+    initializeQueMarksSelect2();
+    if (!$('#section_details').data('new_sections_added')) {
+        $('#section_details').data('new_sections_added', true);
+    }
+    if(!$('#remove_section_btn:visible').length) {
+        $('#remove_section_btn').show();
+    }
 }
 
 function createTestSectionCards(qdata, custom_features) {
@@ -129,12 +207,13 @@ function createTestSectionCards(qdata, custom_features) {
             </div>`;
 
         html = `
-            <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+            <div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card">
                 <br />
                 ${html}
                 <input style="display: none" name="sec_id" value="${node.sec_id}">
             </div>`;
         $(`#section_details .sec_details`).append(html);
+        $('.sec_details').data('previous_section_count', qdata.sec_details.length)
         initializeQueMarksSelect2();
     });
     
@@ -294,6 +373,9 @@ function submitCheck() {
     let formData = new FormData($('form')[0]);
     let l5_id = $('#L5').val();
     formData.append('l5_id', l5_id);
+    if ($('.new_section_card').length) {
+        formData.append('new_sections_count', $('.new_section_card').length);
+    }
     $('input[name="duration"]').val(duration);
     $('.sec_timing').each(function () {
         let el = $(this).find('input');

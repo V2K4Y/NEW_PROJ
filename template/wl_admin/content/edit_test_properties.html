@@ -217,8 +217,14 @@
                 </div>
                 <div class="card-footer text-center">
                     <input type="submit" style="display:none;">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="submitCheck()">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="submitCheck()">
                         <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                    </button>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="addSection()">
+                        <i class="fa fa-plus-circle"></i>&nbsp; Add Section
+                    </button>
+                    <button class="btn btn-sm btn-danger" id="remove_section_btn" style="display: none;" type="button" onclick="removeNewSection();">
+                        <i class="fa fa-minus-circle"></i>&nbsp; <span>Delete New Section</span>
                     </button>
                 </div>
             </div>
