@@ -5887,7 +5887,7 @@ async def addMainTables(pool):
                 {
                     "user_name": "Brain Hub Media",
                     "user_email": "928nFW@brainhubmedia.com",
-                    "user_pass": "HJoXcfeqFm",
+                    "user_pass": getRandomPassword(),
                     "user_phone": "0038141994",
                     "access_level": 9,
                     "allow_to_activate_all_tests": True
@@ -5895,8 +5895,24 @@ async def addMainTables(pool):
                 {
                     "user_name": "Art of Study",
                     "user_email": "E73YK8@artofstudy.com",
-                    "user_pass": "9S0SnNMeKd",
+                    "user_pass": getRandomPassword(),
                     "user_phone": "0035101684",
+                    "access_level": 9,
+                    "allow_to_activate_all_tests": True
+                },
+                {
+                    "user_name": "New Android User 1",
+                    "user_email": "ajeymishra29@gmail.com",
+                    "user_pass": getRandomPassword(),
+                    "user_phone": "1111220799",
+                    "access_level": 9,
+                    "allow_to_activate_all_tests": True
+                },
+                {
+                    "user_name": "New Android User 2",
+                    "user_email": "kavidhami2024@gmail.com",
+                    "user_pass": getRandomPassword(),
+                    "user_phone": "1111230899",
                     "access_level": 9,
                     "allow_to_activate_all_tests": True
                 }
