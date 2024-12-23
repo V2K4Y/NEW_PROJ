@@ -1033,10 +1033,11 @@ async def userTestAccessEligibility(self, test_id):
             db_result_classroom = await connection.fetchrow(q, test_id)
             if db_result_classroom:
                 if db_result_classroom['is_open'] is True:
-                    return (True, "", "")
+                    if test_free:
+                        return (True, "", "")
                 elif db_result_classroom['is_open'] is False:
                     current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-                    error_code = 412
+                    msg, error_code = "", 412
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_user_report AS EUR
@@ -1054,14 +1055,18 @@ async def userTestAccessEligibility(self, test_id):
                         error_code = 414
                         msg = "You can't attempt a test more than once. You can view the analytics of this test."
                     else:
-                        return (True, "", "")
-                    if self.x_device_auth_mech != 'header_based':
-                        # For browser based
-                        msg = '''
-                            <p class="nfp_P_Text nfp_desktopText">%s</p>
-                            <p class="nfp_P_Text nfp_mobileText">%s</p>
-                            ''' % (msg, msg)
-                    return (False, error_code, msg)
+                        if test_free:
+                            return (True, "", "")
+                    # When a test is not free, then also it can happen that no error condition arose.
+                    # In such cases "msg" will remain empty string and we need to let other parts of the code handle the error.
+                    if msg:
+                        if self.x_device_auth_mech != 'header_based':
+                            # For browser based
+                            msg = '''
+                                <p class="nfp_P_Text nfp_desktopText">%s</p>
+                                <p class="nfp_P_Text nfp_mobileText">%s</p>
+                                ''' % (msg, msg)
+                        return (False, error_code, msg)
                 
             if self.eg_hosttable_meta['ft_allow_package_l5_test_limit']:
                 '''
