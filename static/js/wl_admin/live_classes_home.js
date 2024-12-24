@@ -17,6 +17,7 @@ let CURRENCY_SYMBOL = '₹';
 let CHECK_YOUTUBE_LIVE_STREAM_ENABLED = false;
 let CHECK_RECORDING_FEATURE_ENABLED = false;
 let NETWORK_GRAPH = null;
+let CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED = false;
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -118,6 +119,9 @@ function showScheduleNewClassCard() {
             if ('ft_allow_live_class_recording' in data) {
                 CHECK_RECORDING_FEATURE_ENABLED = true;
                 $('.row_checkbox_recording_enabled').show();
+            }
+            if ('ft_allow_multi_res_video' in data) {
+                CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED = true;
             }
             if ('live_class_subscription_expiry_date' in data) {
                 $('#live_class_feature_expiry_date').html(showFormattedDate(data['live_class_subscription_expiry_date']));
@@ -1925,6 +1929,10 @@ function uploadNewLiveClassrecording() {
     if ($(form_node).val() === '') {
         alert("Please select a file to continue!");
         return false;
+    }
+    // Check for video bitrate before upload and inform client with alert which doesn't have multi-quality feature.
+    if (CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED === false) {
+        checkUploadingVideoBitRate(form_node);
     }
     let video_file_object = $(form_node)[0].files[0];
     let file_extention = (video_file_object.name).split('.').pop();

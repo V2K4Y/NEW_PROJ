@@ -14,6 +14,7 @@ let ATTACHED_VIDEO_DS = {};
 let FOLDERS = [];
 let CURRENCY_SYMBOL = '₹';
 let VIDEO_COURSE_DAFALUT_HIGHLIGHTS = null;
+let CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED = false;
 let MULTI_VIDEO_SELECT = {
     'existing_course' : [],
     'new_course': {}
@@ -52,6 +53,21 @@ function showCreateNewCourseCard() {
     $(".create_video_course_step_2_items").hide();
     $("#card_create_new_video_course").fadeIn();
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        action: 'check_video_course_enabled_features'
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            if ('ft_allow_multi_res_video' in resp.result.data) {
+                CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED = true;
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
 }
 
 function fileValidation(element) {
@@ -538,6 +554,10 @@ function uploadNewVideo(slide_index, trigger_file_select) {
             file_node.click();
         }
     } else {
+        // Check for video bitrate before upload and inform client with alert which doesn't have multi-quality feature.
+        if (CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED === false) {
+            checkUploadingVideoBitRate(file_node);
+        }
         // Get handle to video file
         let video_file_object = file_node[0].files[0];
         // If a file is being uploaded then deny going back to previous step
