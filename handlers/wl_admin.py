@@ -13148,6 +13148,8 @@ class LiveClasses(BaseHandler):
                 if meta_data['meta_key'] == 'ft_paid_zoom_account_live_class':
                     paid_zoom_live_class_recording_allowed = meta_data['meta_value']
                 elif meta_data['meta_key'] in ['ft_ios_app_created', 'ft_allow_multi_res_video']:
+                    if meta_data['meta_key'] == 'ft_allow_multi_res_video':
+                        live_class_enabled_features_dict['ft_allow_multi_res_video'] = True
                     enable_feature_multi_res_video_or_ios_app = True
                 else:
                     live_class_enabled_features_dict[meta_data['meta_key']] = meta_data['meta_key']
@@ -16839,6 +16841,19 @@ class VideoCoursePackages(BaseHandler):
                         '''
                     await connection.execute(q, parent_name, parent_id, self.eg_hosttable_prefix)
             return self.write_api_response(1)
+        
+        elif action == 'check_video_course_enabled_features':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                db_result_video_course_features = await connection.fetch(q, self.eg_hosttable_prefix, 'ft_allow_multi_res_video')
+            response_ds = {}
+            if db_result_video_course_features:
+                response_ds['ft_allow_multi_res_video'] = True
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")
