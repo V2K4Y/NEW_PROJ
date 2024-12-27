@@ -285,6 +285,11 @@ export default class L2Page extends Component {
                 // Removing query parameter from url once consumed so that further flow will not get affect due to the presence of it
                 removeAllQueryParameterFromURL();
             }
+        } else if (idx_tab === 2) {
+            if (this.state.elibrary_courses_data.length === 1 && this.parentRef) {
+                // Call function on Parent, which forwards to Child
+                this.parentRef.calculateDescriptionHeight();
+            }
         }
     }
 
@@ -1096,12 +1101,16 @@ export default class L2Page extends Component {
                                         <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                     </div>
                                     <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
+                                        {/*  
+                                            1. - "ref={(ref) => this.parentRef = ref}"" Pass reference to Parent Component
+                                            2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
+                                        */}
                                         {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length > 1
                                             ? <ELibraryCoursesScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_courses_data={this.state.elibrary_courses_data} updateELibraryCourseDataInState={this.updateELibraryCourseDataInState} elibrary_course_api_response={this.state.elibrary_course_api_response} />
                                             : this.state.elibrary_course_api_response !== null
                                                 ? this.state.elibrary_course_api_response.folder_details !== undefined
                                                     ? <ParentFolderScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} course_api_response={this.state.elibrary_course_api_response} is_video_course={false} />
-                                                    : <ELibraryListScreenBase paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
+                                                    : <ELibraryListScreenBase  ref={(ref) => this.parentRef = ref} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
                                                 : null
                                         }
                                     </div>

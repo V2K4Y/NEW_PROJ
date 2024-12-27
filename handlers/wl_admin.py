@@ -17268,7 +17268,7 @@ class ELibraryPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, EBC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
+                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, EBC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count, EBC.description
                     FROM eg_ebook_courses AS EBC
                     LEFT JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
@@ -17303,9 +17303,11 @@ class ELibraryPackages(BaseHandler):
                         "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
                         row['date_created'],
                         row['course_logo_mobile'],
-                        row['course_logo_desktop']
+                        row['course_logo_desktop'],
+                        row['description']
                     ] for row in db_result_courses
                 ],
+                'default_highlights' : getCoursesDefaultHighlights('ebook_course') if page == 1 else None
             }
             return self.write_api_response(response_ds)
 
@@ -17404,6 +17406,7 @@ class ELibraryPackages(BaseHandler):
             original_price = float(self.get_body_argument("original_price"))
             current_price = float(self.get_body_argument("current_price"))
             attached_ebook_data = escape.json_decode(self.get_body_argument("attached_ebook_data"))
+            description = self.get_body_argument("description")
 
             # As the desktop version of the ebook course is not ready, we are disabling making it desktop banner image mandatory in the request body
             # TODO: When the desktop version is ready, make sure to get the existing courses images uplaoded and make the column to have "NOT NULL" constarint.
@@ -17419,11 +17422,11 @@ class ELibraryPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_ebook_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        INSERT INTO eg_ebook_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, description)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                         RETURNING ID;
                         '''
-                    ebook_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
+                    ebook_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price, description)
                     if len(attached_ebook_data[0]) == 2:
                         # If only 'ebook_id' and 'is_free' is sent from front-end
                         q = '''
@@ -17459,13 +17462,14 @@ class ELibraryPackages(BaseHandler):
             curr_price  = float(self.get_body_argument("curr_price"))
             orig_price  = float(self.get_body_argument("orig_price"))
             is_active   = self.get_body_argument("is_active") == "1"
+            description = self.get_body_argument("description")
             previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
             raw_file_course_image = self.request.files.get("course_banner_image", None)
             previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
             raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
             additional_q = ""
-            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
-            query_argument_count = 6
+            arguments_list = [course_name, curr_price, orig_price, is_active, description, self.eg_hosttable_prefix, course_id]
+            query_argument_count = 7
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -17498,8 +17502,8 @@ class ELibraryPackages(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_ebook_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
-                        WHERE origin_wl_id = $5 AND ID = $6;
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, description = $5 %s
+                        WHERE origin_wl_id = $6 AND ID = $7;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
             if raw_file_course_image is not None:
