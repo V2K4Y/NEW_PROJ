@@ -10,6 +10,7 @@ import CardImages from '../../../general_components/CardImage';
 import arrow from '../../../assests/video_arrow.svg';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import PWAOpenPDFELibraryModal from '../PWAOpenPDFELibraryModal';
+import CourseHighLightsAndDescription from '../../../general_components/CourseHighLightsAndDescription';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -32,6 +33,13 @@ export default class ELibraryListScreenBase extends Component {
             this.updateDownloadedData();
         }
     }
+
+    // Forward the 'calculateDescriptionHeight' function to the course highlight and description(child compoennt)
+    calculateDescriptionHeight = () => {
+        if (this.childRef) {
+            this.childRef.calculateDescriptionHeight();
+        }
+    };
 
     updateDownloadedData = () => {
         // Get the downloaded data and remove loader.
@@ -82,6 +90,11 @@ export default class ELibraryListScreenBase extends Component {
                         <div style={banner_styles}>
                             <CardImages image_src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} />
                         </div>
+                        {/*  
+                            1. - "ref={(ref) => this.childRef = ref}"" Pass reference to Parent Component
+                            2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
+                        */}
+                        <CourseHighLightsAndDescription course_api_response= {this.props.elibrary_course_api_response} ref={(ref) => this.childRef = ref} />
                         <div style={{ margin: '0.83em 0.7em' }}>
                             <div className='row'>
                                 {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data, index) => {

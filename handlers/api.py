@@ -5384,7 +5384,7 @@ class PackageDetailsAjax(BaseHandler):
                 if ebco_id:
                     # Get ebook course details
                     q = '''
-                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity, CDEB.date_created) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity, CDEB.date_created) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity, CDEB.date_created) AS folder_names, ARRAY_AGG(CDEB.share_with_other_domains ORDER BY CEBM.popularity, CDEB.date_created) AS share_with_other_domains_status
+                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity, CDEB.date_created) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity, CDEB.date_created) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity, CDEB.date_created) AS folder_names, ARRAY_AGG(CDEB.share_with_other_domains ORDER BY CEBM.popularity, CDEB.date_created) AS share_with_other_domains_status, EBC.description
                         FROM eg_ebook_courses AS EBC
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -5596,7 +5596,9 @@ class PackageDetailsAjax(BaseHandler):
                         ]
                         for idx_row in range(len(db_result_ebook_course_details["dropbox_ebook_file_ids"]))
                     ],
-                    ebook_course_purchased
+                    ebook_course_purchased,
+                    db_result_ebook_course_details['description'],
+                    getCoursesDefaultHighlights('ebook_course')
                 ]
                 if db_result_ebook_course_details["folder_ids"][0] is not None:
                     # Add key 'folder_details' if folders is present

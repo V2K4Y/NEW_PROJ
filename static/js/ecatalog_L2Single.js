@@ -402,7 +402,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						is_all_ebooks_free = false;
 					}
 				});
-				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details, is_all_ebooks_free];
+				let ebook_course_highlights;
+				// Check ebook course decription data is available and assign custom highlights to variable ebook_course_highlights
+				if (data.result.data.ebook_course_details[8]) {
+					data.result.data.ebook_course_details[8] = JSON.parse(data.result.data.ebook_course_details[8]);
+					ebook_course_highlights = data.result.data.ebook_course_details[8].custom_highlights;
+				}
+				// Assign default highlights in a variable ebook_course_highlights, if custom highlights is not available
+				if (!ebook_course_highlights) {
+					ebook_course_highlights = data.result.data.ebook_course_details[9];
+				}
+				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details, is_all_ebooks_free, ebook_course_highlights];
+				$scope.total_ebooks_count += $scope.e_library_course_details_data[ebco_id][0][6].length;
 				$scope.e_library_course_details_accordion_data[ebco_id] = [data.result.data.folder_details, data.result.data.ebook_course_details];
 				$scope.e_library_course_details_accordion_data[ebco_id][1][6].forEach(e_library_data => {
 					if (!(e_library_data[3] in $scope.e_library_accordion_inner_data)) {

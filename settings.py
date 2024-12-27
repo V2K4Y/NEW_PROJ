@@ -2228,7 +2228,8 @@ def getCoursesDefaultHighlights(course_type):
     Function used to provide default highlights of video course (course_type - video_course).
     '''
     course_highlights = {
-        "video_course" : ["100% Positive Reviews by Students", "High Quality and Engaging Content", "Latest Syllabus Covered by Experienced Educators"]
+        "video_course" : ["100% Positive Reviews by Students", "High Quality and Engaging Content", "Latest Syllabus Covered by Experienced Educators"],
+        "ebook_course" : ["Top-notch Content Tailored by Experts", "100% Positive Reviews by Students", "Updated as per the Latest Syllabus"]
     }
     if course_type in course_highlights:
         return course_highlights[course_type]
