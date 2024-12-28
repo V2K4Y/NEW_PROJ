@@ -5044,8 +5044,8 @@ async def getPackageDetails(self, version, L3_id, l2_id = None):
                 addition_q_3 = '''LEFT JOIN eg_%s_payment_transactions AS ET ON ET.live_class_course_id = LCC.id AND ET.user_id = $3
                                 WHERE LCC.origin_wl_id = $1 AND LCC.l2_id = $2 AND LCC.active AND ET.live_class_course_id IS NULL''' % self.eg_hosttable_prefix
             else:
-                addition_q = "WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active"
-                addition_q_2 = "WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND CDEB.active"
+                addition_q = "WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active AND NOT CVM.is_free"
+                addition_q_2 = "WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active AND CDEB.active AND NOT CEBM.is_free"
                 addition_q_3 = "WHERE LCC.origin_wl_id = $1 AND LCC.l2_id = $2 AND LCC.active"
                 
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
