@@ -1559,9 +1559,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						if ($scope.selectedLiveCoursePack.id != 0) {
 							active_packages_arr.push($scope.vernacularStaticTextContent['products'][5]);
 						}
-						if ($scope.ft_active_creator_mode) {
-							active_packages_arr.push($scope.vernacularStaticTextContent['products'][6]);
-						}
 						$scope.active_packages = active_packages_arr.join(" + ");
 						if(active_packages_arr.length > 1) {
 							$scope.show_active_packages  = active_packages_arr.slice(0, -1).join(", ") + " & " + active_packages_arr.slice(-1).join("");
