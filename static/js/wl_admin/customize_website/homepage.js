@@ -942,6 +942,8 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         // Clear all CSS styles
         gJeditor.CssComposer.clear();
         showHideSaveButton(true);
+        // Reset min height on empty canvas case
+        document.querySelector("#gjs .gjs-editor").style.minHeight = 'auto';
     } 
 }
 
