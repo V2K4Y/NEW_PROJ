@@ -752,9 +752,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						if ($scope.selectedLiveCoursePack.id != 0) {
 							active_packages_arr.push($scope.vernacularStaticTextContent['products'][5]);
 						}
-						if ($scope.ft_active_creator_mode) {
-							active_packages_arr.push($scope.vernacularStaticTextContent['products'][6]);
-						}
 						$scope.active_packages = active_packages_arr.join(" + ");
 						if (lang_code == '2') {
 							separator = " और ";
