@@ -15,10 +15,11 @@ export default class CourseHighLightsAndDescription extends Component {
                 3 - course logo mobile
                 4 - original price
                 5 - current price
-                6 - ebook list {}
+                6 - ebook list {} || video_course_list
                 7 - is_course_purchased
-                8 - course decription
-                9 - course highlights list {}
+                8 - course decription (ebbok) || Validity in video List
+                9 - course highlights list for ebbok || course decription for video list
+                10. - course highlights list for video
     */
 
     constructor(props) {
@@ -30,8 +31,12 @@ export default class CourseHighLightsAndDescription extends Component {
         this.ref_course_description = createRef();
         this.description_collapsed_height = "2.9rem";
         this.description_max_height = 0;
-        this.parse_custom_highlights_data = this.props.course_api_response[8] ? JSON.parse(this.props.course_api_response[8]).custom_highlights : null;
+        // courses api response
+        this.highlights_data = this.props.course_key === "video_course_key" ? this.props.course_api_response[10] : this.props.course_api_response[9];
+        this.parse_custom_highlights_data =  this.highlights_data ?  this.highlights_data.custom_highlights : null;
         this.custom_highlights_present = this.parse_custom_highlights_data ? true: false;
+        this.description_index = this.props.course_key === "video_course_key" ? 9 : 8;
+        this.highlights_index = this.props.course_key === "video_course_key" ? 10 : 9;
     }
 
     componentDidMount() {
@@ -70,10 +75,10 @@ export default class CourseHighLightsAndDescription extends Component {
         return (
             <div className="row" style={{ margin: '5px' }}>
                 <div style={{ padding: '0 12px', fontSize: '14px', fontWeight: '400' }}>
-                    {(this.props.course_api_response[9] || this.props.course_api_response[8]) ? <b>About Course:</b> : null }
+                    {(this.props.course_api_response[this.highlights_index] || this.props.course_api_response[this.description_index]) ? <b>About Course:</b> : null }
                     <div>
-                        {(!this.custom_highlights_present && this.props.course_api_response[9])
-                            ? this.props.course_api_response[9].slice(0, 3).map((item, id) => (
+                        {(!this.custom_highlights_present && this.props.course_api_response[this.highlights_index])
+                            ? this.props.course_api_response[this.highlights_index].slice(0, 3).map((item, id) => (
                                 <div className="d-flex align-items-center" key={id}>
                                     <img className="h-25 me-2" src={start_icon} alt="star icon" />
                                     <div>{item}</div>
@@ -91,10 +96,10 @@ export default class CourseHighLightsAndDescription extends Component {
                             : null
                         }
                     </div>
-                    {this.props.course_api_response[8] 
+                    {this.props.course_api_response[this.description_index]
                         ? <>
                             <div ref={this.ref_course_description} style={{ overflow: 'hidden', transition: 'height 0.5s ease'}}>
-                                {JSON.parse(this.props.course_api_response[8]).about}
+                                {JSON.parse(this.props.course_api_response[this.description_index]).about}
                             </div>
                             {this.state.show_expand_collapse_arrow
                                 ? <div className="d-flex justify-content-center" onClick={() => this.toggleDescription()}>
