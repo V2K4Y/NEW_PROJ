@@ -286,9 +286,14 @@ export default class L2Page extends Component {
                 removeAllQueryParameterFromURL();
             }
         } else if (idx_tab === 2) {
-            if (this.state.elibrary_courses_data.length === 1 && this.parentRef) {
+            if (this.state.elibrary_courses_data.length === 1 && this.elibrary_ref) {
                 // Call function on Parent, which forwards to Child
-                this.parentRef.calculateDescriptionHeight();
+                this.elibrary_ref.calculateDescriptionHeight();
+            }
+        } else if (idx_tab === 3) {
+            if (this.state.app_features_data.video_course_ids.length === 1 && this.video_ref) {
+                // Call function on Parent, which forwards to Child
+                this.video_ref.calculateDescriptionHeight();
             }
         }
     }
@@ -1110,7 +1115,7 @@ export default class L2Page extends Component {
                                             : this.state.elibrary_course_api_response !== null
                                                 ? this.state.elibrary_course_api_response.folder_details !== undefined
                                                     ? <ParentFolderScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} course_api_response={this.state.elibrary_course_api_response} is_video_course={false} />
-                                                    : <ELibraryListScreenBase  ref={(ref) => this.parentRef = ref} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
+                                                    : <ELibraryListScreenBase  ref={(ref) => this.elibrary_ref = ref} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} folder_id={null} allow_e_books_download={this.state.elibrary_course_api_response.allow_e_books_download} />
                                                 : null
                                         }
                                     </div>
@@ -1121,7 +1126,7 @@ export default class L2Page extends Component {
                                                 : (this.state.video_course_api_response !== null
                                                     ? (this.state.video_course_api_response.folder_details !== undefined
                                                         ? <ParentFolderScreen paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} course_api_response={this.state.video_course_api_response} is_video_course={true} />
-                                                        : <VideosListScreenBase paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                                        : <VideosListScreenBase ref={(ref) => this.video_ref = ref} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
                                                     )
                                                     : null
                                                 )

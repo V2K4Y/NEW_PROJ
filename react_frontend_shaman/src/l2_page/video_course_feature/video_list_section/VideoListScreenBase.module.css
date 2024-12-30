@@ -6,7 +6,7 @@
     box-shadow: 0 3px 3px 0px rgba(0, 0, 0, 0.1);
     display: flex;
     justify-content: space-between;
-    padding: 0px 16px;
+    padding: 0 16px 10px 16px;
 }
 
 .video_list_card {

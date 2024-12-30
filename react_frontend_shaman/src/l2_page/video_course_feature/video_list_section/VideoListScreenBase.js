@@ -11,6 +11,8 @@ import CardImages from '../../../general_components/CardImage';
 import ErrorHandling from '../../../general_components/ErrorHandling';
 import ShowStudyMaterialModal from '../../../general_components/ShowStudyMaterialModal';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import CourseHighLightsAndDescription from '../../../general_components/CourseHighLightsAndDescription';
+import video_icon from './assets/vdo_icon.png';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -140,6 +142,13 @@ export default class VideosListScreenBase extends Component {
         });
     }
 
+    // Forward the 'calculateDescriptionHeight' function to the course highlight and description(child compoennt)
+    calculateDescriptionHeight = () => {
+        if (this.childRef) {
+            this.childRef.calculateDescriptionHeight();
+        }
+    };
+
     updateLoaderState = (loader_state) => {
         this.setState({ api_call_data_loading: loader_state });
     }
@@ -158,20 +167,29 @@ export default class VideosListScreenBase extends Component {
                                 <CardImages image_src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} />
                             </div>
                             <div className={styles.video_module_info}>
-                                <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Videos: {Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}/{this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length}</h6>
+                                <span className='d-flex align-items-center' style={{ fontWeight: '520', fontSize: '0.75em', background: '#FFC224', padding: '0 5px', borderRadius: '5px'}}><img style={{height: '13px', marginRight: '3px'}} src={video_icon} alt="video_icon_vdo_courses" /> {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length} <span style={{ fontWeight: '400', marginLeft: '3px'}}>{ this.props.video_course_api_response.video_course_details[6].length > 1 ? 'Videos' : 'Video' }</span></span>
                                 {this.props.video_course_api_response.video_course_details[8] !== null
                                     ? <span style={{ fontWeight: '520', fontSize: '0.85em' }}>
                                         {this.props.video_course_api_response.video_course_details[7]
                                             ? `Valid till: ${formatDate(this.props.video_course_api_response.video_course_details[8])}`
-                                            : `Validity: ${this.props.video_course_api_response.video_course_details[8]} ${(this.props.video_course_api_response.video_course_details[8] > 1 ? 'Days' : 'Day')}`
+                                            : <> Validity: <span style={{color: '#995229'}}>{this.props.video_course_api_response.video_course_details[8]} {this.props.video_course_api_response.video_course_details[8] > 1 ? 'Days' : 'Day'}</span></>
                                         }
                                     </span>
                                     : null
                                 }
                             </div>
+                            {/*  
+                                1. - "ref={(ref) => this.childRef = ref}"" Pass reference to Parent Component
+                                2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
+                            */}
+                            <CourseHighLightsAndDescription course_api_response = {this.props.video_course_api_response.video_course_details} course_key="video_course_key" ref={(ref) => this.childRef = ref}/>
                         </div>
                     </div>
                     <div style={{ margin: '0.83em 0.7em' }}>
+                        <div className='d-flex justify-content-between my-2 mx-1'>
+                            <div className='' style={{ fontSize: '12px'}}><b>Modules completed</b></div>
+                            <div style={{ fontWeight: '520', fontSize: '0.85em' }}>{Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length < 10 ? `0${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}` : `${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}`}</div>
+                        </div>
                         <div className='row'>
                             {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data, index) => {
                                 return (
