@@ -153,10 +153,22 @@ function nextStepAddEbook() {
     let form_node = $("#form_create_ebook_course_step_1");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
     let curr_price = parseFloat(form_node.find("input[name='current_price']").val());
+    let course_name = form_node.find('input[name="course_name"]').val().trim();
     form_node.find("input[name='original_price']").attr("min", EBCO_BASE_PRICE);
     form_node.find("input[name='current_price']").attr("max", orig_price);
+    let about_course = form_node.find("textarea[name='about_course']").val().trim();
+    if (!course_name) form_node.find('input[name="course_name"]').val("");
+    if (!about_course) form_node.find("textarea[name='about_course']").val("");
+    let course_highlights_list = [];
+    $.each($('.course_highlight'), function (_, element) {
+        course_highlights_list.push($(this).find('input').val().trim());
+    });
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
+        return;
+    }
+    if (course_highlights_list.includes("")) {
+        generateAlert(false, "Course highlights cannot be empty");
         return;
     }
     // Proceed to step 2
@@ -1287,26 +1299,31 @@ function deleteSelectedCourseOrEbookOrFolder(btn_node, course_id, ebook_id, fold
 }
 
 function saveEditedCourseDetails(btn_node, course_id) {
-    if (!$('#edit_ebook_class_course_modal form')[0].checkValidity()) {
-        $('#edit_ebook_class_course_modal form')[0].reportValidity();
-        return;
-    }
+    event.preventDefault();
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     let form_node = $('#edit_ebook_class_course_modal form');
     let course_name = form_node.find("input[name='course_name']").val().trim();
     let orig_price = parseFloat(form_node.find("input[name='orig_price']").val());
     let curr_price = parseFloat(form_node.find("input[name='curr_price']").val());
     let is_active = form_node.find("input[name='active']").is(":checked");
+    let about_course = form_node.find("textarea[name='about_course']").val().trim();
     if (!course_name) form_node.find("input[name='course_name']").val("");
+    if (!about_course) form_node.find("textarea[name='about_course']").val("");
+    let course_highlights_list = [];
+    $.each($('.edit_course_highlight'), function (_, element) {
+        course_highlights_list.push($(this).find('input').val().trim());
+    });
     // Validate input
     form_node.find("input[name='orig_price']").attr("min", EBCO_BASE_PRICE);
-    form_node.find("input[name='curr_price']").attr("max", orig_price);
-    let form_node_tr = tr_handle.parents("form");
-    if (!form_node_tr[0].checkValidity()) {
-        form_node_tr.find(':submit').click();
+    form_node.find("input[name='curr_price']").attr('max', orig_price);
+    if (!$('#edit_ebook_class_course_modal form')[0].checkValidity()) {
+        $('#edit_ebook_class_course_modal form')[0].reportValidity();
         return;
     }
-
+    if (course_highlights_list.includes("")){
+        generateAlert(false, "Course highlights cannot be empty");
+        return;
+    }
     // Disable button to prevent repeated inputs
     $(btn_node).attr("disabled", true);
     let request_ds = {
@@ -1319,13 +1336,9 @@ function saveEditedCourseDetails(btn_node, course_id) {
     };
 
     request_ds['description'] = {
-       'about' : form_node.find("textarea[name='about_course']").val().trim()
+       'about' : about_course
     }
     if ($('input[name="edit_enable_custom_highlights"]').prop('checked')) {
-        let course_highlights_list = [];
-        $.each($('.edit_course_highlight'), function (_, element) {
-            course_highlights_list.push($(this).find('input').val().trim());
-        });
         request_ds['description']['custom_highlights'] = course_highlights_list;
     }
     request_ds['description'] = JSON.stringify(request_ds['description']);
@@ -1361,8 +1374,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
                     current_pagination_page_number = 1;
                 }
                 updateExistingCoursesCard(current_pagination_page_number);
-                $('#edit_ebook_class_course_modal').modal('hide');
                 alert("Successfully updated!");
+                $('#edit_ebook_class_course_modal').modal('hide');
             } else {
                 alert(resp.msg);
             }
