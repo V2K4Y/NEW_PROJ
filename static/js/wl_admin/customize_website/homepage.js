@@ -1484,24 +1484,14 @@ function initializeGJEditor() {
         isComponentAlreadyExistCanvas(block);
     });
     gJeditor.on('block:drag', () => {
-        // Threshold for triggering scroll down/up
-        const lower_threshold = 3 * window.innerHeight / 4;
-        const upper_threshold = window.innerHeight / 4;
-        // Scroll down when dragging towards the bottom of the viewport
-        if (event.screenY > lower_threshold) {
-            if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
-                window.scrollBy({ top: 35, behavior: 'instant' });
-                LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
-            }
-        }
-        // Scroll up when dragging towards the top of the viewport
-        else if (event.screenY < upper_threshold) {
-            if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
-                window.scrollBy({ top: -35, behavior: 'instant' });
-                LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
-            }
-        }
+        handleDragAutoScroll();
     });
+
+    gJeditor.on('component:drag', () => {
+        // Start auto scroll when drag canvas component from one place to another place.
+        handleDragAutoScroll();
+    });
+
     // Event listener for showing save button on updating components.
     gJeditor.on('component:update', (model) => {
         // This ensures that unnecessary updates are avoided when the video URL is embedded
@@ -1678,6 +1668,26 @@ function resetIframeHeightAdjusterInterval() {
     if (IFRAME_HEIGHT_ADJUSTER_INTERVAL) {
         clearInterval(IFRAME_HEIGHT_ADJUSTER_INTERVAL);
         IFRAME_HEIGHT_ADJUSTER_INTERVAL = null;
+    }
+}
+
+function handleDragAutoScroll() {
+    // Threshold for triggering scroll down/up
+    const lower_threshold = 3 * window.innerHeight / 4;
+    const upper_threshold = window.innerHeight / 2;
+    // Scroll down when dragging towards the bottom of the viewport
+    if (event.screenY > lower_threshold) {
+        if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
+            window.scrollBy({ top: 35, behavior: 'instant' });
+            LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
+        }
+    }
+    // Scroll up when dragging towards the top of the viewport
+    else if (event.screenY < upper_threshold) {
+        if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
+            window.scrollBy({ top: -35, behavior: 'instant' });
+            LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
+        }
     }
 }
 
