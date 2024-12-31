@@ -1838,27 +1838,13 @@ $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e)
 });
 
 let ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL = null;
-let style_manager_clicked = false;
-let style_manager_button = $(`.fa-paint-brush`);
-style_manager_button.on('click', function () {
-    style_manager_clicked = true;
-    // Get the current scroll position of the body
-    const currentScroll = document.documentElement.scrollTop || document.body.scrollTop;
-    if (!IS_FULL_SCREEN_ENABLED) {
-        window.scrollTo({
-            top: currentScroll + 5,
-            behavior: 'smooth'
-        });
-    }
-});
-
+const views_container = document.querySelector('.gjs-pn-views-container');
 window.addEventListener('scroll', () => {
     // Canvas sidebar sticky functionality.
     const gjs_editor = document.getElementById('gjs');
-    let gjs_categories_block = document.querySelector('.gjs-block-categories');
     let gjs_pn_views = document.querySelector('.gjs-pn-views');
     // Add click event listener
-    if (!gjs_editor || !gjs_categories_block || !gjs_pn_views)
+    if (!gjs_editor || !views_container || !gjs_pn_views)
         return;
 
     if (ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL === null) {
@@ -1866,52 +1852,33 @@ window.addEventListener('scroll', () => {
     }
 
     const header_height = document.querySelector('header').offsetHeight;
-    let gjs_clm_tags =  document.querySelector('.gjs-clm-tags');
     if (gjs_editor.getBoundingClientRect().top <= header_height) {
-        // Apply sticky styles to categories block
-        gjs_categories_block.style.position = 'fixed';
-        gjs_categories_block.style.top = `${header_height + gjs_pn_views.offsetHeight}px`;
-        gjs_categories_block.style.zIndex = '800';
-        gjs_categories_block.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
-        gjs_categories_block.style.maxHeight = `${gjs_editor.offsetHeight - document.querySelector('.app-footer').offsetHeight - header_height - gjs_pn_views.offsetHeight}px`;
-        gjs_categories_block.style.overflowY = 'auto';
+        // Apply sticky styles to views container
+        views_container.style.position = 'fixed';
+        views_container.style.top = `${header_height}px`;
+        views_container.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
+        views_container.style.maxHeight = `${gjs_editor.offsetHeight - document.querySelector('.app-footer').offsetHeight - header_height}px`;
+        views_container.style.overflowY = 'auto';
+        views_container.style.marginRight = '15px';
 
         // Apply sticky styles to pn views
         gjs_pn_views.style.position = 'fixed';
         gjs_pn_views.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
         gjs_pn_views.style.marginRight = '15px';
         gjs_pn_views.style.top = `${header_height}px`;
-
-        if (style_manager_clicked) {
-            // Handle style manager clicked state
-            gjs_clm_tags.parentElement.parentElement.style.position = 'fixed';
-            gjs_clm_tags.parentElement.parentElement.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
-            gjs_clm_tags.parentElement.parentElement.style.marginRight = '15px';
-            gjs_clm_tags.parentElement.parentElement.style.top = `${header_height + 42}px`;
-            gjs_clm_tags.parentElement.parentElement.style.maxHeight = `${gjs_editor.offsetHeight - document.querySelector('.app-footer').offsetHeight - header_height -42 }px`;
-            gjs_clm_tags.parentElement.parentElement.style.overflowY = 'auto';
-        }
     } else {
         // Reset styles when no longer sticky
-        gjs_categories_block.style.position = '';
-        gjs_categories_block.style.width = '';
-        gjs_categories_block.style.maxHeight = '';
-        gjs_categories_block.style.overflowY = '';
+        views_container.style.position = '';
+        views_container.style.top = '0px';
+        views_container.style.width = '';
+        views_container.style.maxHeight = '';
+        views_container.style.marginRight = '0px';
 
         // Reset sticky styles to pn views
         gjs_pn_views.style.position = '';
         gjs_pn_views.style.width = ``;
         gjs_pn_views.style.marginRight = '';
         gjs_pn_views.style.top = ``; 
-
-        if (style_manager_clicked) {
-            // Reset style manager clicked state
-            gjs_clm_tags.parentElement.parentElement.style.position = '';
-            gjs_clm_tags.parentElement.parentElement.style.width = ``;
-            gjs_clm_tags.parentElement.parentElement.style.marginRight = '';
-            gjs_clm_tags.parentElement.parentElement.style.top = ``;
-            gjs_clm_tags.parentElement.parentElement.style.overflowY = ``;
-        }
     }
 });
 
