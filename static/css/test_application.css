@@ -1006,7 +1006,9 @@ img.ins_image {
  width: -moz-calc(100% - 300px);
  width: calc(100% - 300px);
  padding: 15px 30px;
- border-top:1px solid #bec4dc
+ border-top:1px solid #bec4dc;
+ background-color: white;
+ z-index: 1000;
 }
 .NwQs_marking_time {
   display: inline-block;
