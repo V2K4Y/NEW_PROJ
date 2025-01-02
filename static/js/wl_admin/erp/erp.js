@@ -17,6 +17,9 @@ function init() {
         return keyValue ? keyValue[2].replace(/"/g, '') : null;
     }
 
+    // Show demo video icon
+    $('.erp_demo_video_icon').show();
+
     // Make height of initial loader same as container
     $('.wpsp-preLoading').height($("main").height()).fadeIn();
 

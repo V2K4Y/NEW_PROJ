@@ -92,6 +92,9 @@
             display: inline-block;
             margin-right: 1.5%;
         }
+        .erp_demo_video_icon {
+            margin-right: 1.5%;
+        }
         .bell {
             font-size: 26px;
             margin-right: 2%;
@@ -113,17 +116,17 @@
             vertical-align: baseline;
         }
         @media (max-width: 1275px) {
-            .notifier {
+            .notifier, .erp_demo_video_icon {
                 margin-right: 2%;
             }
         } 
         @media (max-width: 1000px) {
-            .notifier {
+            .notifier, .erp_demo_video_icon {
                 margin-right: 2.5%;
             }
         }
         @media (max-width: 750px) {
-            .notifier {
+            .notifier, .erp_demo_video_icon {
                 margin-right: 4%;
             }
         }
@@ -149,7 +152,7 @@
             <img class="navbar-brand-minimized" src="{{ rdata['logo_favicon'] }}" width="30" height="30"
                 alt="CoreUI Logo">
         </a>
-        <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment();">
+        <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment();" style="display: none;">
             <img src="/static/images/wl_admin/gift_icon.gif" style="width: 30px; margin-right: 1.5%; cursor: pointer;">
         </div>
         <div class="dropdown-menu col-md-5 p-3 alert-success" aria-labelledby="dropdownMenuButton">
@@ -164,6 +167,9 @@
             <div class="text-center mt-2 btn-text">
                 <button class="btn btn-success" onclick="(()=>{window.location.href = '/wl_admin/customize_website/customize_web_pages?action=render_customize_homepage'})()">Let's get started!</button>
             </div>
+        </div>
+        <div class="erp_demo_video_icon" style="display: none;">
+            <img title="How to Use ERP on your Portal" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px; cursor: pointer;" data-toggle="modal" data-target="#erp_teaser_modal"/>
         </div>
     </header>
     <div class="app-body {% if rdata.get('hide_header_footer_sidebar') %}mt-0{% end %}">
