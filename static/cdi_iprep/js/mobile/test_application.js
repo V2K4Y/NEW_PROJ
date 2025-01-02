@@ -1289,8 +1289,8 @@
 			if ($scope.isFullScreen()) {
 				exitFullScreen();
 			}
-			else
-				requestFullScreen(element || document.documentElement);
+			// else
+			// 	requestFullScreen(element || document.documentElement);
 		}
 		
 		// Security Feature
