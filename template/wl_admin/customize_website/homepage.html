@@ -2221,7 +2221,18 @@
                 {
                     name: 'Typography',
                     open: false,
-                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background', 'text-decoration', 'vertical-align']
+                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background', 'text-decoration', 'vertical-align'],
+                    properties: [
+                        {
+                            name: 'text-decoration',
+                            property: 'text-decoration',
+                            type: 'select',
+                            options: [
+                                { value: 'underline', name: 'underline' },
+                                { value: 'none', name: 'none' },
+                            ]
+                        }
+                    ]
                 },
                 {
                     name: 'Decorations',
