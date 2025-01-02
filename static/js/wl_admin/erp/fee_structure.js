@@ -3,6 +3,8 @@
 window.onload = init;
 
 function init() {
+    // Show demo video icon
+    $('.erp_demo_video_icon').show();
     // Activate sidebar option
     $('#erp_li').addClass('open');
     $('#erp_fee_structure').addClass('active');
