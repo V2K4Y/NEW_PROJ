@@ -3703,15 +3703,15 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
                            SUM(target_day_revenue_goal) AS target_month_revenue, GU.user_name, GU.user_phone, GU.user_email, GU.date_created::TEXT
                     FROM eg_global_users AS GU
                     LEFT JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GU.ID
-                    WHERE GU.access_level=7 AND GU.origin_wl_id = (
+                    WHERE GU.access_level = ANY($1::INT[]) AND GU.origin_wl_id = (
                         SELECT origin_wl_id
                         FROM eg_global_users
-                        WHERE ID=$1
+                        WHERE ID = $2
                     )
                     GROUP BY GU.ID, target_month_start_date
                     ORDER BY GU.user_name, GU.ID, target_month_start_date DESC;
                     '''
-                db_result = await connection.fetch(q, self.current_user)
+                db_result = await connection.fetch(q, [6,7], self.current_user)     # Allow to transfer the clients to the users with access level 6 and 7.
             response_ds = [
                 (
                     user['user_id'],
