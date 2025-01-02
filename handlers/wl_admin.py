@@ -15682,7 +15682,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, VC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count, VC.validity
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, VC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count, VC.validity, VC.description
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -15717,7 +15717,8 @@ class VideoCoursePackages(BaseHandler):
                         row['date_created'],
                         row['course_logo_mobile'],
                         row['course_logo_desktop'],
-                        row['validity']
+                        row['validity'],
+                        row['description']
                     ] for row in db_result_courses
                 ],
                 'default_highlights' : getCoursesDefaultHighlights('video_course') if page == 1 else None
@@ -16082,10 +16083,11 @@ class VideoCoursePackages(BaseHandler):
             previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
             raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
             validity = self.get_body_argument("validity", None)
+            description = self.get_body_argument("description")
             additional_q = ""
             if validity is not None:
                 validity = int(validity)
-            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id, validity]
+            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id, validity, description]
             query_argument_count = 7
 
             async with self.settings['pool'].acquire() as connection:
@@ -16119,7 +16121,7 @@ class VideoCoursePackages(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, validity = $7 %s
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, validity = $7, description = $8 %s
                         WHERE origin_wl_id = $5 AND ID = $6;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
