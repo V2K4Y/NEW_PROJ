@@ -10405,11 +10405,26 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds) 
 
         elif action == 'wlc_xcelit':
-            if not self.current_user:
-                return self.write_api_response("", False, "User authentication data not provided in the request")
+            api_key = self.get_argument('api_key', None)
+            if api_key:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT api_key
+                        FROM eg_whitelabel_clients
+                        WHERE ID = $1;
+                        '''
+                    db_client_api_key = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if api_key != db_client_api_key:
+                    return self.write_api_response("", False, "The API key authentication has failed due to an incorrect API key.")
+            elif not self.current_user:
+                return self.write_api_response("", False, "Authentication data not provided in the request")
 
             sub_action = self.get_argument('sub_action', None)
             if sub_action == 'get_attempted_tests':
+                # User authentication data required to get user attempted test details
+                if not self.current_user:
+                    return self.write_api_response("", False, "User authentication data not provided in the request")
+                
                 page_no = self.get_argument('page', '1')
                 if not page_no.isdigit():
                     return self.write_api_response("", False, "Invalid page number")
