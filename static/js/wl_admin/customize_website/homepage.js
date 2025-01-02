@@ -1501,6 +1501,10 @@ function initializeGJEditor() {
         if (get_selected_component) {
             $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
 
+            if (get_selected_component.attributes.type !== 'video' && get_selected_component.attributes.type !== 'map' && get_selected_component.attributes.type !== 'link') {
+                // Open Style manager
+                $(`span[title='Open Style Manager']`).click();
+            }
             let style_manager_button = $(`.fa-paint-brush`);
             if (get_selected_component.attributes.classes.toJSON().includes('hide_style_manager')) {
                 style_manager_button.hide();
@@ -1896,6 +1900,8 @@ window.addEventListener('scroll', () => {
 window.addEventListener('message', (event) => {
     // Hide the save button if the event type is 'HideSaveButton' and no drag action occurred on the explore all products component.
     if (event.data.type === 'HideSaveButton' && !BLOCK_EXPLORE_ALL_PRODUCT_DRAG) {
+        // Automatically open the "Blocks" panel on page load, as the "Explore All Products" section is selected due to tab clicked, and the "Style Manager" would otherwise be displayed.
+        $(`span[title='Open Blocks']`).click();
         showHideSaveButton(false);
     }
 });
