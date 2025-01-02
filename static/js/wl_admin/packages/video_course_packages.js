@@ -1317,6 +1317,9 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 7: exam_url
                 8: date_created
                 9: course_banner_url
+                10: course_logo_desktop
+                11: validity
+                12: description
             `
             let mobile_img_style = '';
             let desktop_img_style = '';
@@ -1401,7 +1404,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <i class="fa fa-film"></i> <span>Videos (${row[5]})</span>
                         </button>
                         <br>
-                        <button class="btn btn-sm btn-warning edit_course_details" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                        <button class="btn btn-sm btn-warning edit_course_details" type="button" onclick="editSelectedCourseDetails(${row[0]}, '${encodeDataToString(row[1])}', ${row[2]}, ${row[3]},  ${row[4]}, '${row[9]}', '${row[10]}', '${encodeDataToString(JSON.parse(row[12]))}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                             <i class="fa fa-pencil"></i>
                         </button>
                         <button class="btn btn-sm btn-success save_course_details" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
@@ -1462,14 +1465,127 @@ function editSelectedFolderName(edit_folder_name_icon) {
     $(edit_folder_name_icon).siblings(`.save_folder_name`).show();
 }
 
-function editSelectedCourseDetails(course_id) {
-    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
-    // Enable the disabled input fields
-    tr_handle.find("input").attr("disabled", false);
-    tr_handle.find(".edit_course_details").tooltip("hide");
-    // Show the save button
-    tr_handle.find(".edit_course_details, .course_banner_img, .course_banner_desktop_img, .logo_img").hide();
-    tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
+
+function editSelectedCourseDetails(course_id, course_name, original_price, current_price, is_active, desktop_image_url, mobile_image_url, description) {
+    course_name = decodeStringToObject(course_name);
+    description = decodeStringToObject(description) || {custom_highlights: [], about: ''};
+    if (!('custom_highlights' in description)) {
+        description.custom_highlights = [];
+    }
+    if (!('about' in description)) {
+        description.about = '';
+    }
+    let highlights = []
+    if (description['custom_highlights'].length > 0) {
+        $.each(description.custom_highlights, function(_, highlight) {
+            highlights.push(highlight);
+        });
+    }
+    let ebook_class_course_details_html = `
+    <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <input class="form-control" type="text" name="course_name" minlength="4" value="${scapeSequence(course_name)}" title="${scapeSequence(course_name)}" required>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Active <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <input type="checkbox" name="active" value="1" ${is_active ? "checked" : ""}>    
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Original Price <sup class="red">*</sup></label>
+            <div class="col-md-6 form-inline">
+                <div class="currency_box">${CURRENCY_SYMBOL}</div>
+                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="${VDCO_BASE_PRICE}" step="0.01" max="99999" name="orig_price" value="${original_price}" required>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Current Price <sup class="red">*</sup></label>
+            <div class="col-md-6 form-inline">
+                <div class="currency_box">${CURRENCY_SYMBOL}</div>
+                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="${VDCO_BASE_PRICE}" step="0.01" name="curr_price" value="${current_price}" required>
+            </div>
+        </div>
+        <div class="form-group row justify-content-center" id="update_image_upload">
+            <label class="col-md-3 col-form-label">Upload Course Banner Image <sup class="red">*</sup><br>
+                <span class="small text-muted">Image size must be less than 1 MB.</span>
+            </label>
+            <div class="col-md-6">
+                <div class="form-group">
+                <!-- The upload icon will become visible once the image is uploaded, allowing for the option to replace it by re-uploading. -->
+                    <div class="mb-1" ><strong>Desktop</strong></div>
+                    <div class="preview_image_container desktop_banner_image">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <img class="img-responsive" src="${desktop_image_url}" style="max-width: 100%;"/>
+                                <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('edit_course_image_desktop')">Change Image</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input_image_container desktop_banner_image" style="display: none;">
+                        <input class="custom-form-file" type="file" name="edit_course_image_desktop" accept=".png, .jpg" onchange="showImagePreview(this, 'desktop')">
+                        <span class="small text-muted">Desktop screen image (Recommended size: 1000 x 500)</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                    <div class="mb-1"><strong>Mobile</strong></div>
+                    <div class="preview_image_container" style="max-width: 50%;">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <img class="img-responsive" src="${mobile_image_url}" style="max-width: 100%;"/>
+                                <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('edit_course_image_mobile')">Change Image</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input_image_container" style="display: none;">
+                        <input class="custom-form-file" type="file" name="edit_course_image_mobile" accept=".png, .jpg" onchange="showImagePreview(this, 'mobile')">
+                        <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">About Course <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <textarea class="form-control" rows="2" name="about_course" required="">${description['about']}</textarea>
+            </div>
+        </div>
+       <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Custom Highlights <sup class="optional">optional</sup> <p class="small text-muted mt-2 mb-0">The highlights will resemble the image <a href="/static/images/wl_admin/preview_video_course_highlights.png" target="_blank">as shown here</a></p> </label>
+            <div class="col-md-6">
+                <label class="switch-sm switch-label switch-pill switch-primary">
+                    <input class="switch-input" type="checkbox" name="edit_enable_custom_highlights" value="0" onchange="editEnableCustomHighlights('${encodeDataToString(highlights)}')">
+                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                </label>
+                <div id="custom_highlights"></div>
+                <p class="text-danger" id="edit_empty_highlight_alert" style="display: none;">Please fill content in Custom Highlights.</p>
+                <p class="text-danger" id="edit_atleast_one_highlight_alert" style="display: none;">Minimum of one highlight is required.</p>
+                <button class="btn btn-sm btn-success" id="edit_add_custom_highlights" title="Add A New Highlights" type="button" style="border-radius: 50%; display: none; button:hover{cursor: pointer;}" onclick="addCustomHighlights(true)">
+                    <i class="fa fa-plus" aria-hidden="true"></i>
+                </button>
+            </div>
+       </div>
+        
+        <div class="text-center">
+            <button class="btn btn-success" onclick="saveEditedCourseDetails(this, ${course_id})">Save</button>
+        </div>
+        <input type="submit" hidden>`;
+    
+    $('#edit_video_class_course_modal form').html(ebook_class_course_details_html);
+    $('#edit_video_class_course_modal').modal('show');
+    // Hide desktop image icon if image url is not available
+    if (desktop_image_url === 'null') {
+        $('#update_image_upload div.preview_image_container.desktop_banner_image').hide();
+        $('#update_image_upload div.input_image_container.desktop_banner_image').show();
+    }
+    if (highlights.length > 0){
+        $('input[name="edit_enable_custom_highlights"]').prop('checked', true);
+    }
+    editEnableCustomHighlights(encodeDataToString(highlights));
 }
 
 function deleteSelectedCourseOrVideoOrFolder(btn_node, course_id, video_id, folder_id, total_videos_in_course) {
@@ -1642,21 +1758,30 @@ function saveEditedFolderName(folder_id, save_folder_name_icon) {
 }
 
 function saveEditedCourseDetails(btn_node, course_id) {
+    event.preventDefault();
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
-    let course_name = tr_handle.find("input[name='course_name']").val().trim();
-    let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
-    let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
-    let is_active = tr_handle.find("input[name='active']").is(":checked");
-    if(orig_price < curr_price) {
-        generateAlert(false, "Original price cannot be less than current price");
+    let form_node = $('#edit_video_class_course_modal form');
+    let course_name = form_node.find("input[name='course_name']").val().trim();
+    let orig_price = parseFloat(form_node.find("input[name='orig_price']").val());
+    let curr_price = parseFloat(form_node.find("input[name='curr_price']").val());
+    let is_active = form_node.find("input[name='active']").is(":checked");
+    let about_course = form_node.find("textarea[name='about_course']").val().trim();
+    if (!course_name) form_node.find("input[name='course_name']").val("");
+    if (!about_course) form_node.find("textarea[name='about_course']").val("");
+    let course_highlights_list = [];
+    $.each($('.edit_course_highlight'), function (_, element) {
+        course_highlights_list.push($(this).find('input').val().trim());
+    });
+    form_node.find("input[name='orig_price']").attr("min", VDCO_BASE_PRICE);
+    form_node.find("input[name='curr_price']").attr("max", orig_price);
+    if (!$('#edit_video_class_course_modal form')[0].checkValidity()) {
+        $('#edit_video_class_course_modal form')[0].reportValidity();
         return;
     }
-    let form_node = tr_handle.parents("form");
-    if (!form_node[0].checkValidity()) {
-        form_node.find(':submit').click();
+    if (course_highlights_list.includes("")){
+        generateAlert(false, "Course highlights cannot be empty");
         return;
     }
-
     // Disable button to prevent repeated inputs
     $(btn_node).attr("disabled", true);
     let request_ds = {
@@ -1667,7 +1792,13 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "curr_price": curr_price,
         "is_active": is_active ? 1 : 0
     }
-
+    request_ds['description'] = {
+        'about' : form_node.find("textarea[name='about_course']").val().trim()
+    }
+    if ($('input[name="edit_enable_custom_highlights"]').prop('checked')) {
+        request_ds['description']['custom_highlights'] = course_highlights_list;
+    }
+    request_ds['description'] = JSON.stringify(request_ds['description']);
     let course_banner_image = tr_handle.find("input[type=file]")[1].files[0];
     let course_banner_desktop_image = tr_handle.find("input[type=file]")[0].files[0];
     let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
@@ -1705,6 +1836,7 @@ function saveEditedCourseDetails(btn_node, course_id) {
                 }
                 updateExistingCoursesCard(current_pagination_page_number);
                 alert("Successfully updated!");
+                $('#edit_video_class_course_modal').modal('hide');
             } else {
                 alert(resp.msg);
             }
@@ -3267,33 +3399,85 @@ function enableCustomHighlights() {
     }
 }
 
-function removeCustomHighlight(element) {
-    if ($('.delete_custom_highlights').length > 1) {
-        $(element).parent().remove();
+function getHighlightsHtml(highlights) {
+     return `<div class="d-flex flex-row justify-content-center mb-2 edit_course_highlight">
+                <input class="form-control" type="text" name="edit_custom_highlights" value="${scapeSequence(highlights)}" required="required" disabled>
+                <button class="btn btn-sm btn-danger ml-2 my-auto edit_delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%; display: none;" onclick="removeCustomHighlight(this, true)">
+                    <i class="fa fa-trash" aria-hidden="true"></i>
+                </button>
+            </div>`;
+}
+
+function editEnableCustomHighlights(c_highlights) {
+    c_highlights =  decodeStringToObject(c_highlights);
+    if (c_highlights.length > 0) {
+        if ($('input[name="edit_enable_custom_highlights"]').prop('checked')) {
+            let html = ""
+            c_highlights.forEach(highlight => {
+                html += getHighlightsHtml(highlight);
+            });
+            $('#custom_highlights').html(html);
+            $('#edit_add_custom_highlights, .edit_delete_custom_highlights').show();
+            $('input[name="edit_custom_highlights"]').prop({'disabled': false});
+        } else {
+            let default_html = "";
+            $('#edit_add_custom_highlights, .edit_delete_custom_highlights').hide();
+            $('input[name="edit_custom_highlights"]').prop({'required': false, 'disabled': true});
+            $('input[name="edit_custom_highlights"]').parent().remove();
+            VIDEO_COURSE_DAFALUT_HIGHLIGHTS.forEach(highlight => {
+                default_html += getHighlightsHtml(highlight);
+            });
+            $('#custom_highlights').html(default_html);
+        }
     } else {
-        $('#atleast_one_highlight_alert').show();
-        $('#atleast_one_highlight_alert').delay(3000).fadeOut();
+        if ($('input[name="edit_enable_custom_highlights"]').prop('checked')) {
+            $('#edit_add_custom_highlights, .edit_delete_custom_highlights').show();
+            $('input[name="edit_custom_highlights"]').prop({'disabled': false});
+        } else {
+            $('#edit_add_custom_highlights, .edit_delete_custom_highlights').hide();
+            $('input[name="edit_custom_highlights"]').prop({'required': false, 'disabled': true});
+            $('input[name="edit_custom_highlights"]').parent().remove();
+            let default_html = "";
+            VIDEO_COURSE_DAFALUT_HIGHLIGHTS.forEach(hightlight => {
+                default_html += getHighlightsHtml(hightlight);
+            });
+            $('#custom_highlights').html(default_html);
+        }
     }
 }
 
-function addCustomHighlights() {
-    let checke_empty_custom_highlight = false;
-    $.each($('.course_highlight'), function (_, element) {
+function removeCustomHighlight(element, edited = false) {
+    let delete_button_class = edited ? '.edit_delete_custom_highlights' : '.delete_custom_highlights';
+    let alert_selector = edited ? '#edit_atleast_one_highlight_alert' : '#atleast_one_highlight_alert';
+    if ($(delete_button_class).length > 1) {
+        $(element).parent().remove();
+    } else {
+        $(alert_selector).show().delay(3000).fadeOut();
+    }
+}
+
+function addCustomHighlights(editing = false) {
+    let highlight_class = editing ? 'edit_course_highlight' : 'course_highlight';
+    let alert_selector = editing ? '#edit_empty_highlight_alert' : '#empty_highlight_alert';
+    let input_name = editing ? 'edit_custom_highlights' : 'custom_highlights';
+
+    let empty_highlight = false;
+    $(`.${highlight_class}`).each(function () {
         if (!$(this).find('input').val().trim()) {
             // Show alert message on previous empty highlight field.
-            $('#empty_highlight_alert').show();
-            $('#empty_highlight_alert').delay(3000).fadeOut();
-            checke_empty_custom_highlight = true;
-            return;
+            $(alert_selector).show().delay(3000).fadeOut();
+            empty_highlight = true;
+            return false;
         }
     });
-    // Skip adding a new input for custom highlights if the previous ones are already empty.
-    if (checke_empty_custom_highlight) return;
-    $('#empty_highlight_alert').hide();
-    $('input[name="custom_highlights"]:last').parent().after(
-        `<div class="d-flex flex-row justify-content-center mb-2 course_highlight">
-            <input class="form-control" type="text" name="custom_highlights">
-            <button class="btn btn-sm btn-danger ml-2 my-auto delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%;" onclick="removeCustomHighlight(this)">
+    if (empty_highlight) return;
+    $(alert_selector).hide();
+    $(`input[name="${input_name}"]:last`).parent().after(`
+        <div class="d-flex flex-row justify-content-center mb-2 ${highlight_class}">
+            <input class="form-control" type="text" name="${input_name}" required="required">
+            <button class="btn btn-sm btn-danger ml-2 my-auto ${editing ? 'edit_delete_custom_highlights' : 'delete_custom_highlights'}" 
+                    title="Delete Selected Highlights" type="button" style="border-radius: 50%;" 
+                    onclick="removeCustomHighlight(this, ${editing})">
                 <i class="fa fa-trash" aria-hidden="true"></i>
             </button>
         </div>`
@@ -3309,6 +3493,11 @@ function showBaseLoader() {
 // The function used to hide the full screen loader placed at base.html.
 function hideBaseLoader() {
     $('#add_loader').hide();
+}
+
+// Escapes double quotes (") and single quotes (') to their HTML entities (&quot; and &#39;).
+function scapeSequence(str) {
+    return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
