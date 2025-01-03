@@ -55,10 +55,11 @@ function resetSSOConfig() {
     $('#website_framework')[0].selectedIndex = -1;
 }
 
-function submitSocialLoginInfo () {
+function submitSocialLoginInfo (btn_node) {
     if(!validateSocialLoginForm()) {
         return;
     }
+    $(btn_node).prop('disabled', true);
     var formData = new FormData($('#card_1 form')[0]);
     var url = "/wl_admin/settings/social_login_sso?action=social_login_info";
     $.ajax({
@@ -73,14 +74,18 @@ function submitSocialLoginInfo () {
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Somethinhg went wrong");
+        },
+        complete: function() {
+            $(btn_node).prop('disabled', false);
         }
     });
 }
 
-function submitAndroidSocialLoginInfo() {
+function submitAndroidSocialLoginInfo(btn_node) {
     if(!validateSocialLoginForm(true)) {
         return;
     }
+    $(btn_node).prop('disabled', true);
     let formData = new FormData($('#card_3 form')[0]);
     let url = "/wl_admin/settings/social_login_sso?action=update_android_login_credentials";
     $.ajax({
@@ -99,6 +104,9 @@ function submitAndroidSocialLoginInfo() {
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
+        },
+        complete: function() {
+            $(btn_node).prop('disabled', false);
         }
     });
 }
