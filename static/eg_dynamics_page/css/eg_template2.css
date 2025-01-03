@@ -312,20 +312,6 @@
 .offer_link {
     height: 300px;
 }
-.gjs-row {
-    width: auto !important;
-    display: flex !important;
-    justify-content: flex-start;
-    align-items: stretch;
-    flex-wrap: nowrap;
-    padding: 10px;
-}
-.gjs-cell {
-    width: 100% !important;
-    flex-grow: 1 !important;
-    min-height: 75px !important;
-    height: auto !important;
-}
 [data-gjs-type="text"] {
     word-break: break-word !important;
 }
@@ -355,11 +341,6 @@
         margin-top: 1.5em;
     }
     
-}
-@media screen and (max-width: 772px) {
-    .gjs-row {
-        flex-wrap: wrap !important;
-    }
 }
 @media screen and (max-width: 550px) {
     .offer_link {
