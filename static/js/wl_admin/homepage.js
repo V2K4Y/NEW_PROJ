@@ -198,17 +198,17 @@ function getLabels(interval, dataset_date=null, dataset_date_interval_gap=null) 
         const to_date = new Date( moment().format());
         const dates_list = [];
         while (from_date <= to_date) {
-            dates_list.push((new Date(from_date)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            dates_list.push((new Date(from_date)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }));
             from_date.setDate(from_date.getDate() + date_intervals_for_x_axis[interval]);
         }
         return dates_list;
     }
-    
+
     dataset_date = new Date(dataset_date)
     if (dataset_date_interval_gap) {
         dataset_date.setDate(dataset_date.getDate() + parseInt(interval));
     }
-    let fomatted_date = dataset_date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    let fomatted_date = dataset_date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
     return fomatted_date;
 }
 
