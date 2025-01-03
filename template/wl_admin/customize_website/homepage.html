@@ -3044,7 +3044,7 @@
     gJeditor.on('component:selected', function(selectedComponent) {
         if (selectedComponent && selectedComponent.get('type') === 'text') {
             // Customize the color to be set when the brush icon is clicked
-            selectedComponent.set('style', { color: 'auto' });
+            selectedComponent.set('style', { color: window.getComputedStyle(selectedComponent.view.el).color });
         }
     });
 
