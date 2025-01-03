@@ -941,6 +941,11 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         gJeditor.DomComponents.clear();
         // Clear all CSS styles
         gJeditor.CssComposer.clear();
+        // Hide toolbar items
+        const toolbar_items = document.querySelector('.gjs-toolbar-items');
+        if (toolbar_items) {
+            toolbar_items.style.display = 'none';
+        }
         showHideSaveButton(true);
         // Reset min height on empty canvas case
         document.querySelector("#gjs .gjs-editor").style.minHeight = 'auto';
@@ -1558,6 +1563,10 @@ function initializeGJEditor() {
 
     // Add double up arrow to reach the parent tag
     gJeditor.on('component:selected', component => {
+        const toolbar_items = document.querySelector('.gjs-toolbar-items');
+        if (toolbar_items) {
+            toolbar_items.style.display = 'block';
+        }
         if (component.get('tagName') !== 'body') {
             if (!component.get('toolbar')) {
               component.set('toolbar', []); // Ensure toolbar is initialized
