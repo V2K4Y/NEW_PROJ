@@ -2208,7 +2208,8 @@
             },
             "grapesjs-custom-code": {
                 category: 'Basic Components',
-            }
+            },
+            flexGrid: true, // Enable FlexGrid
         },
         // In selectorManager, 'componentFirst: true' is set to prioritize components over classes. 
         // This means that if we change CSS, the styles will be added using component IDs rather than class names.
@@ -2235,6 +2236,16 @@
                             options: [
                                 { value: 'underline', name: 'underline' },
                                 { value: 'none', name: 'none' },
+                            ]
+                        },
+                        {
+                            name: 'vertical-align',
+                            property: 'vertical-align',
+                            type: 'select',
+                            options: [
+                                { value: 'top', name: 'top' },
+                                { value: 'middle', name: 'middle' },
+                                { value: 'bottom', name: 'bottom' },
                             ]
                         }
                     ]
