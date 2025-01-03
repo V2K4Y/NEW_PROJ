@@ -77,6 +77,32 @@ function submitSocialLoginInfo () {
     });
 }
 
+function submitAndroidSocialLoginInfo() {
+    if(!validateSocialLoginForm(true)) {
+        return;
+    }
+    let formData = new FormData($('#card_3 form')[0]);
+    let url = "/wl_admin/settings/social_login_sso?action=update_android_login_credentials";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            if (resp.status) {
+                generateAlert(true, "Succesfully Updated");
+            } else {
+                generateAlert(false, resp.msg);
+            }
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something went wrong");
+        }
+    });
+}
+
 function submitSSOConfig() {
     if(!$('#card_2 form')[0].checkValidity()) {
         $("#card_2 form input[type='submit']").click();
@@ -229,10 +255,10 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
 
 // ####################### UTILITY FUNCTIONS ###########################################
 
-function validateSocialLoginForm() {
+function validateSocialLoginForm(is_type_android= false) {
     // Below function is used to validate ids.
     function checkCorrectness(id, regexp) {
-        var res = regexp.test($(id).val());
+        let res = regexp.test($(id).val());
         if(res) {
             $(id).css('border-color', 'green');
             return true;
@@ -244,20 +270,27 @@ function validateSocialLoginForm() {
     }
     // FB Validation: If any fb_id is filled then all should be filled
     // This is realized by conditionally toggling the required attribute
-    var fb_ids = ['#social_login_fb_app_id', '#social_login_fb_secret', '#social_login_fb_version'];
-    var any_fb_id_not_empty = fb_ids.some(function(node_id) {
+    let fb_ids = ['#social_login_fb_app_id', '#social_login_fb_secret', '#social_login_fb_version'];
+    if (is_type_android) {
+        fb_ids = ['#fb_app_id', '#fb_app_secret']
+    }
+    let any_fb_id_not_empty = fb_ids.some(function(node_id) {
         return Boolean($(node_id).val().trim())
     });
-    var fb_ids_valid = true; // initially all fb ids are valid.
+    let fb_ids_valid = true; // initially all fb ids are valid.
     if(any_fb_id_not_empty) {
         // Make sure that all fb ids have required
         fb_ids.map(function(node_id) {
             $(node_id).prop('required',true);
         });
-        var fb_id_valid = checkCorrectness(fb_ids[0], /^\d{13,}$/);                 // fb_ids have no size limit but mostly all ids are 15 digit long.
-        var fb_secret_valid = checkCorrectness(fb_ids[1], /^[a-z0-9A-Z]{15,}$/);    // no limitation on size as well but should be of atleast 20 characters long.
-        var fb_version_valid = checkCorrectness(fb_ids[2], /^v\d[\d.]+\d$/);        // version should have format like vx.x where x should be a number.
-        fb_ids_valid = fb_id_valid && fb_secret_valid && fb_version_valid;
+        let fb_id_valid = checkCorrectness(fb_ids[0], /^\d{13,}$/);                 // fb_ids have no size limit but mostly all ids are 15 digit long.
+        let fb_secret_valid = checkCorrectness(fb_ids[1], /^[a-z0-9A-Z]{15,}$/);    // no limitation on size as well but should be of atleast 20 characters long.
+        fb_ids_valid = fb_id_valid && fb_secret_valid;
+        if (!is_type_android) {
+            let fb_version_valid = checkCorrectness(fb_ids[2], /^v\d[\d.]+\d$/);        // version should have format like vx.x where x should be a number.
+            fb_ids_valid = fb_ids_valid && fb_version_valid;
+        }
+
     } else {
         // Remove required attributes & empty them as well as trim was used to check
         fb_ids.map(function(node_id) {
@@ -266,12 +299,26 @@ function validateSocialLoginForm() {
         });
     }
     // As there exists only 1 element in Google App ID, no need to toggle required attribute
-    var google_id_valid = checkCorrectness('#social_login_google_cl_id', /^([a-z0-9A-Z][a-z0-9A-Z\-]+)?$/); // contains alphanumeric values separated by '-' / empty client id is also valid.
-    // Trigger the submit if form not valid
-    if(!$('#card_1 form')[0].checkValidity()) {
-        $("#card_1 form input[type='submit']").click();
-        return false;
-    } 
+    let google_id_valid = true;
+    // This regex matches:
+    // 1. An empty string (valid input)
+    // 2. A string that starts with exactly 12 digits, followed by a hyphen and an alphanumeric identifier (which can include underscores and hyphens)
+    const google_client_ID_regex = /^$|^\d{12}-[a-zA-Z0-9_-]+$/;
+    if (is_type_android) {
+        google_id_valid = checkCorrectness('#google_client_id ',google_client_ID_regex);
+        // Trigger the submit if form not valid
+        if(!$('#card_3 form')[0].checkValidity()) {
+            $("#card_3 form input[type='submit']").click();
+            return false;
+        }
+    } else {
+        google_id_valid = checkCorrectness('#social_login_google_cl_id', google_client_ID_regex);
+        // Trigger the submit if form not valid
+        if(!$('#card_1 form')[0].checkValidity()) {
+            $("#card_1 form input[type='submit']").click();
+            return false;
+        }
+    }
     if(!fb_ids_valid || !google_id_valid) {
         generateAlert(false, 'Invalid information');
         return false;
@@ -320,4 +367,23 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function getKeyHash() {
+    const fingerprint = $(`#sha1-input`).val();
+    if (!fingerprint) {
+        generateAlert(false, 'Please enter a valid SHA-1 fingerprint.');
+        return;
+    }
+    // Convert hexadecimal string to byte array
+    const hex = fingerprint.replace(/:/g, '');
+    let bytes = [];
+    for (let i = 0; i < hex.length; i += 2) {
+        bytes.push(parseInt(hex.substr(i, 2), 16));
+    }
+    // Encode the byte array as a base64 string as needed by FB
+    $('#key_fb').html(btoa(String.fromCharCode(...bytes)));
+    // Directly pass on the fingerprint as needed by Google
+    $('#key_gg').html(fingerprint);
+    $('#output_area').fadeIn();
 }

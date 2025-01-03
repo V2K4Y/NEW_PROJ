@@ -3346,7 +3346,11 @@ class SocialLogin_SSO(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                 resp = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+                q = "SELECT social_signin_credentials FROM eg_android_app_packages WHERE origin_wl_id = $1;"
+                android_social_login_info = await connection.fetchval(q, self.eg_hosttable_prefix)
             data = {x['meta_key']:x['meta_value'] for x in resp}
+            if android_social_login_info:
+                data.update(escape.json_decode(android_social_login_info))
             return self.write_api_response(data)
 
         elif action == 'sso_config_info':
@@ -3440,6 +3444,51 @@ class SocialLogin_SSO(BaseHandler):
                         '''
                     await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key, signup_url, self.eg_hosttable_prefix)
             self.write_api_response(1)
+        
+        elif action == 'update_android_login_credentials':
+            fb_app_id = self.get_body_argument('fb_app_id', None)
+            fb_app_secret = self.get_body_argument('fb_app_secret', None)
+            google_client_id = self.get_body_argument('google_client_id', None)
+
+            # Validate Facebook credentials
+            async with aiohttp.ClientSession() as session:
+                if fb_app_id and fb_app_secret:
+                    # Generate App Access Token
+                    app_access_token = "%s|%s" % (fb_app_id, fb_app_secret)
+                    # Check Access Token validity
+                    debug_url = "https://graph.facebook.com/debug_token"
+                    params = {
+                        "input_token": app_access_token,
+                        "access_token": app_access_token
+                    }
+                    fb_resp = await session.get(debug_url, params=params)
+                    fb_resp_json = await fb_resp.json()
+                    if fb_resp.status != 200 or 'error' in fb_resp_json:
+                        err_msg = 'Facebook credentials error -> %s' % fb_resp_json['error']['message']
+                        return self.write_api_response("", False, err_msg)
+
+            social_signin_credentials = {}
+            # For facebook login type
+            if fb_app_id and fb_app_secret:
+                social_signin_credentials['fb_app_id'] = fb_app_id
+                social_signin_credentials['fb_app_secret'] = fb_app_secret
+            # For google login type
+            if google_client_id:
+                social_signin_credentials['google_client_id'] = google_client_id
+
+            social_signin_credentials = escape.json_encode(social_signin_credentials)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_android_app_packages 
+                        SET social_signin_credentials = $1
+                        WHERE origin_wl_id = $2;
+                        '''
+                    await connection.execute(q, social_signin_credentials, self.eg_hosttable_prefix)
+            self.write_api_response(1)
+        
+        else:
+            return self.write_api_response("", False, "Invalid action!")
 
 
 class DynamicTestCreation(BaseHandler):
