@@ -26,7 +26,7 @@ input[type=button] {
 {% block body %}
 <div name="hide">
     <ol>
-        <li><a href="javascript:void(0);" onclick="showUIforMissingSocialLoginCredentials();">Show UI for missing Social login credentials</a></li>
+        <li style="display: none;"><a href="javascript:void(0);" onclick="showUIforMissingSocialLoginCredentials();">Show UI for missing Social login credentials</a></li>
         <li><a href="javascript:void(0);" onclick="downloadMissingCrdentialAppsData();">Download Apps with Missing Social Login Credentials</a></li>
         <li><a href="javascript:void(0);" onclick="updateSocialLoginKeys(step=1, true);">Upload Google social signin keys</a></li>
         <li><a href="javascript:void(0);" onclick="updateSocialLoginKeys(step=1);">Upload Facebook social signin keys</a></li>

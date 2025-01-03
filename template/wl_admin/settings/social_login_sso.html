@@ -9,6 +9,9 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .accordion .card:first-of-type, .accordion .card:not(:first-of-type):not(:last-of-type) {
+        border: 1px solid #c8ced3;
+    }
 </style>
 {% end %}
 
@@ -18,14 +21,14 @@
         <div class="card" id="card_1" style="display: none;">
             <div class="card-header" style="padding-bottom: 19px;">
                 <i class="fa fa-align-justify"></i>
-                <b>Social Login Buttons</b>
+                <b>Web Social Login</b>
             </div>
             <div class="card-body">
                 <form class="form-horizontal">
                     <!-- Facebook Social Login Button -->
                     <div class="text-center mb-3">
                         <div><b>Facebook App Credentials</b></div>
-                        <div class="small text-muted">Check here for <a target="__self__" href="https://developers.facebook.com/docs/app-ads/app-setup/">support</a></div>
+                        <div class="small text-muted">Check here for <a target="__self__" href="https://developers.facebook.com/docs/development/create-an-app/facebook-login-use-case/">support</a></div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">App ID</label>
@@ -54,7 +57,7 @@
                         <div class="small text-muted">Check here for <a target="_self_0_" href="https://developers.google.com/identity/sign-in/web/sign-in">support</a></div>
                     </div>
                     <div class="form-group row mb-0">
-                        <label class="col-md-3 col-form-label" for="text-input">App ID</label>
+                        <label class="col-md-3 col-form-label" for="text-input">Client ID</label>
                         <div class="col-md-9">
                             <input class="form-control" id="social_login_google_cl_id" type="text" name="social_login_google_cl_id" placeholder="Google Client ID">
                         </div>
@@ -64,6 +67,54 @@
             </div>
             <div class="card-footer">
                 <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="submitSocialLoginInfo();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetSocialLoginInfo();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card" id="card_3" >
+            <div class="card-header" style="padding-bottom: 19px;">
+                <i class="fa fa-align-justify"></i>
+                <b>Android Social Login</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal">
+                    <!-- Facebook Social Login Button -->
+                    <div class="text-center mb-3">
+                        <div><b>Facebook App Credentials</b></div>
+                        <div class="small text-muted">Check here for <a data-toggle="modal" href="#android_social_login_support">support</a></div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">App ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="fb_app_id" type="text" name="fb_app_id" placeholder="Facebook App ID">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">App Secret </label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="fb_app_secret" type="text" name="fb_app_secret" placeholder="Facebook App Secret">
+                        </div>
+                    </div>
+                    <hr style="margin-top: 2rem; margin-bottom: 1.5rem;"/>
+                    <!-- Google Social Login Button -->
+                    <div class="text-center mb-3">
+                        <div><b>Google App Credentials</b></div>
+                        <div class="small text-muted">Check here for <a data-toggle="modal" href="#android_social_login_support">support</a></div>
+                    </div>
+                    <div class="form-group row mb-0">
+                        <label class="col-md-3 col-form-label" for="text-input">Client ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="google_client_id" type="text" name="google_client_id" placeholder="Google Client ID">
+                        </div>
+                    </div>
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" id="android_social_login_info_submit" onclick="submitAndroidSocialLoginInfo();">
                     <i class="fa fa-dot-circle-o"></i> Submit</button>
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetSocialLoginInfo();">
                     <i class="fa fa-ban"></i> Reset</button>
@@ -112,6 +163,172 @@
         </div>
     </div>
     {% end %}
+</div>
+<!-- Modal for Configuring Android Social Login -->
+<div class="modal fade" id="android_social_login_support" tabindex="-1" role="dialog"
+    aria-labelledby="android_social_login_support" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <!-- Header Section -->
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title w-100 text-center">How to Configure Android Social Login</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <!-- Body Section -->
+            <div class="modal-body">
+                <div class="accordion" id="socialLoginSteps">
+                    <!-- Step 1: Retrieve SHA-1 Fingerprint -->
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <h6 class="mb-0">
+                                <button class="btn btn-link text-dark font-weight-bold" type="button"
+                                    data-toggle="collapse" data-target="#collapseOne" aria-expanded="true"
+                                    aria-controls="collapseOne">
+                                    Step 1: Retrieve SHA-1 Certificate Fingerprint
+                                </button>
+                            </h6>
+                        </div>
+                        <div id="collapseOne" class="collapse show" aria-labelledby="headingOne"
+                            data-parent="#socialLoginSteps">
+                            <div class="card-body">
+                                <p>To retrieve the SHA-1 certificate fingerprint, follow these steps:
+                                </p>
+                                <ol>
+                                    <li>Go to the <a href="https://play.google.com/console" target="_blank">Android App
+                                            Console</a>.</li>
+                                    <li>Select your project and navigate to <strong>Test and Release > Setup > App Signing</strong>.</li>
+                                    <li>Copy the SHA-1 certificate fingerprint from the console.</li>
+                                </ol>
+                                <img class="tooltip-image img-fluid my-3"
+                                    src="static/images/wl_admin/sha1_demo_image.png"
+                                    alt="Example of SHA-1 Key Retrieval">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Generate Google and Facebook Hash -->
+                    <div class="card">
+                        <div class="card-header" id="headingTwo">
+                            <h6 class="mb-0">
+                                <button class="btn btn-link text-dark font-weight-bold collapsed" type="button"
+                                    data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false"
+                                    aria-controls="collapseTwo">
+                                    Step 2: Generate Google and Facebook Hash
+                                </button>
+                            </h6>
+                        </div>
+                        <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo"
+                            data-parent="#socialLoginSteps">
+                            <div class="card-body">
+                                <form id="generate-hash-form">
+                                    <div class="form-group">
+                                        <label for="sha1-input" class="font-weight-bold">Enter SHA-1 Certificate
+                                            Fingerprint:</label>
+                                        <input type="text" id="sha1-input" class="form-control"
+                                            placeholder="Paste your SHA-1 fingerprint here">
+                                        <small class="form-text text-muted">Example: AA:BB:CC:DD:EE:FF...</small>
+                                    </div>
+                                    <div class="text-center">
+                                        <button type="button" id="generate-hash-btn" class="btn btn-primary btn-block"
+                                            onclick="getKeyHash();">Generate Hashes</button>
+                                    </div>
+                                    <div id="output_area" class="alert alert-light mt-4" style="display: none;">
+                                        <p><strong>Google Hash:</strong> <span id="key_gg"></span></p>
+                                        <p><strong>Facebook Hash:</strong> <span id="key_fb"></span></p>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Configure Google Login -->
+                    <div class="card">
+                        <div class="card-header" id="headingThree">
+                            <h6 class="mb-0">
+                                <button class="btn btn-link text-dark font-weight-bold collapsed" type="button"
+                                    data-toggle="collapse" data-target="#collapseThree" aria-expanded="false"
+                                    aria-controls="collapseThree">
+                                    Step 3: Configure Google Login
+                                </button>
+                            </h6>
+                        </div>
+                        <div id="collapseThree" class="collapse" aria-labelledby="headingThree"
+                            data-parent="#socialLoginSteps">
+                            <div class="card-body">
+                                <ol>
+                                    <li>Log in to the <a href="https://console.cloud.google.com/" target="_blank">Google
+                                            Cloud Console</a>.</li>
+                                    <li>Select your project and navigate to <strong>APIs and Services > Credentials</strong>.</li>
+                                    <li>Click on <strong>Create Credentials</strong> and select <strong>Create OAuth client ID</strong>.</li>
+                                    <li>Select <strong>Application type: Android</strong> and fill in the details:
+                                        <ul>
+                                            <li><strong>Package Name:</strong> Enter your app’s package name.</li>
+                                            <li><strong>SHA-1:</strong> Paste the Google Hash generated in Step 2.</li>
+                                        </ul>
+                                    </li>
+                                    <li>Copy the <strong>Client ID</strong> from the OAuth screen and paste it into
+                                        <strong>Google App Credentials</strong>.
+                                        <br>
+                                        <small class="form-text text-danger">Example: <em><strong>887767531640-3pqd7aso9tqf55nfbeu86g1hbm7s41if</strong>.apps.googleusercontent.com</em> – only copy the part before the “.”. The required part of the Google Client ID is marked as <strong>bold</strong>.</small>
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Configure Facebook Login -->
+                    <div class="card">
+                        <div class="card-header" id="headingFour">
+                            <h6 class="mb-0">
+                                <button class="btn btn-link text-dark font-weight-bold collapsed" type="button"
+                                    data-toggle="collapse" data-target="#collapseFour" aria-expanded="false"
+                                    aria-controls="collapseFour">
+                                    Step 4: Configure Facebook Login
+                                </button>
+                            </h6>
+                        </div>
+                        <div id="collapseFour" class="collapse" aria-labelledby="headingFour"
+                            data-parent="#socialLoginSteps">
+                            <div class="card-body">
+                                <ol>
+                                    <li>
+                                        Log in to the
+                                        <a href="https://developers.facebook.com/" target="_blank">Facebook Developer
+                                            Console</a>.
+                                    </li>
+                                    <li>
+                                        Navigate to <strong>My Apps</strong> and select your Facebook app.
+                                        <ul>
+                                            <li>
+                                                If the app is not already created, <a
+                                                    href="https://developers.facebook.com/docs/development/create-an-app"
+                                                    target="_blank">Create an App</a> with
+                                                <strong>Authenticate and request data from users with Facebook
+                                                    Login</strong> use case.
+                                            </li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        Go to <strong>Settings > Basic > Android</strong> and paste the generated
+                                        Facebook Hash.
+                                    </li>
+                                    <li>
+                                        Enter your app’s package name and click <strong>Save Changes</strong>.
+                                    </li>
+                                    <li>
+                                        Copy the <strong>App ID</strong> and <strong>App Secret</strong>, then paste
+                                        them into <strong>Facebook App Credentials</strong>.
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Alert -->
