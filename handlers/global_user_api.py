@@ -1489,7 +1489,7 @@ class Clients(GlobalUser_BaseHandler):
                     4239327     - Ritik Dwivedi             ("CC" if Android app exists)
                     4853785     - Shalini Singh             ("CC" if iOS app exists)
                     4853998     - Bhanu Pratap Singh        ("To" in all categories)
-                    4988429     - Anushika Saxena           ("CC" if ERP exists)
+                    5988442     - Rohit Kumar Yadav         ("CC" if ERP exists)
                     '''
                     to_mail_recipient_members = 4853998
                     cc_mail_recipient_members = [1, 4370791]
@@ -1500,7 +1500,7 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
                     if ft_allow_erp is not None:
-                        cc_mail_recipient_members.extend([4988429, 5205768])
+                        cc_mail_recipient_members.extend([5988442, 5205768])
 
                     q = '''
                         SELECT meta_key
