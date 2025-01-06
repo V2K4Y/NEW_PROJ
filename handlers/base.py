@@ -769,9 +769,8 @@ def salesTeam(method):
             # 4239327   - Ritik Diwedi
             # 4771721   - Rajat Yadav
             # 4853998   - Bhanu Pratap Singh
-            # 4988429   - Anushika Saxena
             # 5164526   - Alisha Verma
-            user_ids = [1, 120, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 4988429, 5164526]
+            user_ids = [1, 120, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 5164526]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644])
             if self.current_user in user_ids:
