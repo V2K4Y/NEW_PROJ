@@ -1579,6 +1579,7 @@ function initializeGJEditor() {
                     class: 'gjs-toolbar-item fa fa-angle-double-up parent_selector',
                     style: "font-size:15px",
                     command: 'select-top-level-parent', // Command to trigger
+                    'data-tooltip': 'select-top-level-parent'
                 },
                 command: 'select-top-level-parent', // Command to trigger
               });

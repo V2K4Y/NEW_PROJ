@@ -445,6 +445,51 @@
     .gjs-block {
         justify-content: center;
     }
+    /* Tooltip for toolbar items */
+    .gjs-toolbar-item {
+        position: relative;
+        display: inline-block;
+    }
+    .gjs-toolbar-item::after {
+        position: absolute;
+        bottom: 80%;
+        right: -230%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 5px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+        z-index: 1999;
+        pointer-events: none;
+    }
+    .gjs-toolbar-item:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+    /* Specific tooltips for each command */
+    .gjs-toolbar-item[data-tooltip="select-parent"]::after {
+        content: "Go to Outer Component";
+    }
+    .gjs-toolbar-item[data-tooltip="tlb-move"]::after {
+        content: "Move Component";
+    }
+    .gjs-toolbar-item[data-tooltip="custom-code-tooltip"]::after {
+        content: "Open Custom Code Block";
+    }
+    .gjs-toolbar-item[data-tooltip="tlb-clone"]::after {
+        content: "Copy Component";
+    }
+    .gjs-toolbar-item[data-tooltip="tlb-delete"]::after {
+        content: "Delete Component";
+    }
+    .gjs-toolbar-item[data-tooltip="select-top-level-parent"]::after {
+        content: "Go to Main Component";
+    }
     /**************************** Load animation related CSS ***********************/
     .custom_code_loader {
         position: absolute;
@@ -3041,6 +3086,23 @@
             'data-tooltip': 'Video Tutorials'
         },
         active: false
+    });
+
+    // Add tooltip in toolbar items
+    gJeditor.on('component:create', (component) => {
+        const toolbar = component.get('toolbar') || [];
+        const tooltips = {
+            'tlb-move': 'tlb-move',
+            'tlb-clone': 'tlb-clone',
+            'tlb-delete': 'tlb-delete',
+            'custom-code:open-modal': 'custom-code-tooltip',
+        };
+
+        toolbar.forEach((item) => {
+            if (!item.attributes) item.attributes = {};
+            item.attributes['data-tooltip'] = tooltips[item.command] || 'select-parent';
+        });
+        component.set({ toolbar });
     });
 
     gJeditor.Panels.getButton('options', 'preview').set('attributes', {
