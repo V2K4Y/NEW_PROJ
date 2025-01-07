@@ -53,6 +53,7 @@ margin-left: 0.5rem;
 margin-right: 0.5rem;
 }
 </style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
 </head>
 <body>
@@ -228,7 +229,7 @@ margin-right: 0.5rem;
 <div class="stickyDiv_start" ng-show="ins_step == 1">
 <button ng-click="nis('prev')" type="button" class="btn MobN_reviewBtn"><i class="fa fa-angle-left"></i><span ng-bind="vernacularStaticTextContent['instructions'][3]"></span></button>
 <button ng-if="checkedCount < test_data['mn_non_comp']" style="float:right;" type="button" class="btn MobN_reviewBtn" ng-click="checkOptionalSectionChecked()" ng-bind="vernacularStaticTextContent['instructions'][2]"></button>
-<button ng-if="checkedCount >= test_data['mn_non_comp']" style="float:right; opacity: 1;" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'MobN_next'" type="button" class="btn MobN_reviewBtn" ng-click="start_test();toggleFullScreen();"><span ng-bind="vernacularStaticTextContent['instructions'][2]"></span><img ng-if="ajaxLoading" src="/static/images/gif/spinner.gif?v=37b57924e091db44d3a007333e166017" /></button>
+<button ng-if="checkedCount >= test_data['mn_non_comp']" style="float:right; opacity: 1;" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'MobN_next'" type="button" class="btn MobN_reviewBtn" ng-click="start_test();"><span ng-bind="vernacularStaticTextContent['instructions'][2]"></span><img ng-if="ajaxLoading" src="/static/images/gif/spinner.gif?v=37b57924e091db44d3a007333e166017" /></button>
 </div>
 </div>
 </div>
@@ -550,7 +551,7 @@ margin-right: 0.5rem;
 <h3 ng-if="consoleOpenStatus" ng-bind="vernacularStaticTextContent['cheating_alert'][1]"></h3>
 <h3 ng-if="exitFullScreen" ng-bind="vernacularStaticTextContent['cheating_alert'][2]"></h3>
 <h3 ng-if="hideFocus" ng-bind="vernacularStaticTextContent['cheating_alert'][3]"></h3>
-<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-click="toggleFullScreen(document.documentElement)" ng-bind="vernacularStaticTextContent['cheating_alert'][4]"></button>
+<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-bind="vernacularStaticTextContent['cheating_alert'][4]"></button>
 </center>
 </div>
 </div>

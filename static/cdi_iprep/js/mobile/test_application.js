@@ -286,6 +286,20 @@
 			}
 		};
         $scope.start_test = function () {
+			// First prevent default fullscreen behavior
+			if (document.fullscreenElement) {
+				document.exitFullscreen().catch(err => {
+					console.log('Error exiting fullscreen:', err);
+				});
+			}
+			
+			// Prevent future fullscreen
+			window.addEventListener('fullscreenchange', function(e) {
+				if (document.fullscreenElement) {
+					document.exitFullscreen();
+				}
+			});
+
         	$scope.ajaxLoading = true;
 			$scope.moengageEvent("start_test");
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
@@ -1285,13 +1299,13 @@
 			else if (document.webkitExitFullscreen)
 				document.webkitExitFullscreen();
 		}
-		$scope.toggleFullScreen =  function (element) {
-			if ($scope.isFullScreen()) {
-				exitFullScreen();
-			}
-			// else
-			// 	requestFullScreen(element || document.documentElement);
-		}
+		//$scope.toggleFullScreen =  function (element) {
+		//	if ($scope.isFullScreen()) {
+		//		exitFullScreen();
+		//	}
+		//	// else
+		//	// 	requestFullScreen(element || document.documentElement);
+		//}
 		
 		// Security Feature
 		$scope.findConsoleStatus = function () {

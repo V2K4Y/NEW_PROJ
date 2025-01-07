@@ -1139,3 +1139,11 @@ ul.mobQS_quest_ans_click {
     font-size: 16px;
     margin-bottom: 23px;
   }
+
+*:fullscreen, *:-webkit-full-screen, *:-moz-full-screen {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+}
