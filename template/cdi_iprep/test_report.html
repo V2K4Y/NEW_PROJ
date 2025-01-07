@@ -119,11 +119,16 @@ vertical-align: middle;
             
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
-                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" style="position: fixed;width: 100%;z-index: 999999;" >
+                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" style="position: fixed;width: 100%;z-index: 999999; display: flex; align-items: center;" >
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
-                            <a target="_self" href="/">
-                                <span class="lg_logPopup_Logo" style="display: block;background: url(/static/cdi_iprep/images/logo.svg) no-repeat;height: 48px;background-size: contain;background-position: center;"></span></a>
+                            <div style="display: flex; align-items: center;">
+                                <a style="cursor: pointer; width: fit-content;" href="javascript:history.back()">
+                                    <img src="/static/cdi_iprep/images/header-cross-btn.svg" alt="close-btn">
+                                </a>
+                                <span style="font-size: 20px; font-weight: 500; color: #212121; margin-left: 16px;">Result</span>
+                            </div>
+                            
                         </div>
                         
                         
@@ -240,33 +245,32 @@ vertical-align: middle;
 <center><img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" /></center>
 </div>
 
-<div class="TSeries_Breadcrumb" style="top: 60px;position: relative;left: 140px; width: 80%;">
+<div class="TSeries_Breadcrumb" style="top: 60px;position: relative; padding: 0 82px;">
 
 <div class="row">
 <div class="col-xs-12 col-sm-12 col-md-12 performance">
-<h1 style="font-size: 24px;color: #212121;"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span></span> <span ng-show="!show_one" ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span> <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
+
 
 
 <div class="top_btn" style="z-index: 1">
-    <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" style="border: 1px solid #9E9E9E;font-size: 20px; color: #9E9E9E; border-radius: 10px;" ng-click="show_test_data_in_full_screen()">
-    <span>Reading Mode</span> </button>
     
     
-    <button ng-click="toogle_div('close');" style="background-color: white; color: #0070FF; font-size: 20px; border-radius: 10px" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-    <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
-    <button ng-click="toogle_div('open'); refresh_charts();" style="border-radius: 12px;color: #0070FF;background: white;font-size: 20px;" ng-if="!show_one" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-    <span ng-bind="vernacularStaticTextContent['content'][5]"></span> </button>
+    
+    
+    
 </div>
 
 </div>
 </div>
 <div class="row">
     <div class="col-lg-12">
-        <ul class="TS_breadcrumb_div">
-            <li><a style="color: #0070FF; font-size: 18px;" target="_self" href="/" ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][0]"></a></li>
-            <li><a style="color: #0070FF; font-size: 18px;" target="_self" href="/my_profile" ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][1]"></a></li>
-            <li style="color: #212121; font-size: 18px;" ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][2]"></li>
-            <li style="color: #212121; font-size: 18px;" ng-bind="report_data.test_details.L5"></li>
+        <ul class="TS_breadcrumb_div" style="display: flex; justify-content: space-between; padding: 16px 0;">
+            
+            <li style="color: #212121; font-size: 18px; display: flex; justify-content: center; align-items: center;" ng-bind="report_data.test_details.L5"></li>
+            <button ng-click="toogle_div('close');" style="background-color: #F2F8FF; color: #0070FF; font-size: 16px; border-radius: 4px; padding: 11px 18px; border: none !important;" ng-if="show_one" class="">
+            <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
+            <button ng-click="toogle_div('open'); refresh_charts();" style="background-color: #F2F8FF; color: #0070FF; font-size: 16px; border-radius: 4px; padding: 11px 18px; border: none !important;" ng-if="!show_one" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <span ng-bind="vernacularStaticTextContent['content'][5]"></span> </button>
             </ul>
     </div>
 </div>
@@ -274,7 +278,7 @@ vertical-align: middle;
 </div>
 
 
-<div class="test_report_start" style="margin:0 auto; width: 80%;">
+<div class="test_report_start" style="margin:0 auto; padding: 0 82px;">
 
 <div id="content" class="edith" style="font-family: Inter;">
 <div class="d-flex align-items-center justify-content-between mb-4 mt-2 top-bar">
@@ -660,11 +664,11 @@ style="font-size: medium;" ng-bind="1+$index"></span>
 
 <div class="row" ng-if="!show_one">
 <div class="col col-md-12">
-<div class="NwQs_ExamTopic" style="background: white;">
+<div class="NwQs_ExamTopic" style="background: #F2F8FF; border: none;">
 <div class="NwQs_ExamNameTab">
 <span class="NwQs_sectionText" style="margin-right: 0;" ng-bind="vernacularStaticTextContent['no_show'][0] + ' |'"></span>
 <div class="NwQs_ExamName_scroll">
-<button class="NwQs_Exname" style="background: white;font-size: 16px;color: #212121;" title="{{!z[0]}}" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
+<button class="NwQs_Exname" title="{{!z[0]}}" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
 <span ng-bind="z[0]"></span>
 </button>
 </div>

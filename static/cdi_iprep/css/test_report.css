@@ -1475,7 +1475,7 @@ span.select2-container.select2-container--default.select2-container--open {
 	border: 1px solid #bdc5dc;
 	display: block;
 	width: 100%;
-	padding: 5px 10px 5px 15px;
+	padding: 10px 10px 10px 15px;
     position: relative;
     margin-bottom: 5px;
 }
@@ -1519,11 +1519,10 @@ span.select2-container.select2-container--default.select2-container--open {
 	margin-left: 5px !important;
 }
 
-.NwQs_ExamNameTab button.active,
-.NwQs_ExamNameTab button:hover {
-	background-color: #314175;
-	color: #dee3e9;
-	border-radius: 6px
+.NwQs_ExamNameTab button.active {
+	background-color: #007fff;
+	color: #ffffff;
+	border-radius: 16px
 }
 
 .NwQs_ExamNameTab .NwQs_paddles {
