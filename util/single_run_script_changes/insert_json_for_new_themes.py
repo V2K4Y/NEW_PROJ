@@ -17,7 +17,8 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-    with open('../general/default_homepage_template_4_json.json', 'r', encoding='utf-8') as f:
+    key_name = 'default_homepage_template_5_json'
+    with open('../general/%s.json' % key_name, 'r', encoding='utf-8') as f:
         meta_value = f.read()
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -26,7 +27,7 @@ async def main():
                 VALUES ($1, $2)
                 ON CONFLICT(meta_key) DO UPDATE SET meta_value = $2;
                 '''
-            await connection.execute(q, 'default_homepage_template_4_json', meta_value)
+            await connection.execute(q, key_name, meta_value)
             print(">> Keys inserted successfully")
 
 
