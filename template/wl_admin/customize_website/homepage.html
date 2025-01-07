@@ -2195,7 +2195,7 @@
             }
         }
     }
-    let extra_msg_with_drag_icon = ' (This component is not editable, and can only be relocated. To relocate, first click on component and then drag with icon <i class="fa fa-arrows"></i>)';
+    let extra_msg_with_drag_icon = ' (This component is not editable, and can only be relocated)';
     // We can safely assume that "client_features_status" is already set in local storage by "base.template" of root (not wl-admin), because before wl_admin page is opened, a user will definitely pass through login/signup page.
     let client_features_status = localStorage.getItem('client_features_status');
     if (client_features_status !== null) {
@@ -2318,7 +2318,7 @@
                         ...eg_gjs_hide_style_manager_parent_component_properties,
                         components: [
                             {
-                                name: `Banner${extra_msg_with_drag_icon}, You can update banner from homepage offer ads.`,
+                                name: `Banner${extra_msg_with_drag_icon}. You can update the banner by navigating to <b>"Customization > Homepage Offer Ads"</b>.`,
                                 tagName: 'div',
                                 ...eg_gjs_child_component_properties,
                                 content: `
