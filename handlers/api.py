@@ -10460,13 +10460,18 @@ class GenericHandler(BaseHandler):
                 l2_id = int(l2_id)
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, section_name
-                        FROM eg_sections
-                        WHERE exam_id = $1 AND origin_wl_id = ANY($2::INT[]) AND level = 3
+                        SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS l3_name
+                        FROM eg_sections AS L3
+                        INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                        INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                        INNER JOIN eg_tests AS L5 ON L4.ID = L5.section_id
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                        WHERE L3.exam_id = $1 AND L3.level = 3 AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($2::INT[])
+                        GROUP BY L3.ID, L3.section_name, LL3.section_name
                         ORDER BY ID;
-                        '''
+                        ''' % self.eg_hosttable_prefix
                     db_result_l3_data = await connection.fetch(q, l2_id, [self.eg_hosttable_prefix, 1])
-                response_ds = [[_['id'], _['section_name']] for _ in db_result_l3_data]
+                response_ds = [[_['id'], _['l3_name']] for _ in db_result_l3_data]
                 return self.write_api_response(response_ds)
 
             elif sub_action == 'get_l4_l5':
