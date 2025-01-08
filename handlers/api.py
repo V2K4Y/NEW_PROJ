@@ -10939,7 +10939,7 @@ class GenericHandler(BaseHandler):
 
                 async def getLiveClassMissedRecordingData(connection, cutoff_date):
                     q = '''
-                        SELECT SLC.ID, SLC.zoom_meeting_id, ZAP.zoom_s2s_oauth_access_token, LCC.origin_wl_id, SLC.last_ping_from_host
+                        SELECT SLC.ID, SLC.zoom_meeting_id, ZAP.zoom_s2s_oauth_access_token, LCC.origin_wl_id, SLC.last_ping_from_host + INTERVAL '4 HOURS' AS auto_pull_date_created_shaman
                         FROM eg_zoom_scheduled_live_classes AS SLC 
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
@@ -11012,7 +11012,7 @@ class GenericHandler(BaseHandler):
                         zoom_credential['id'],
                         zoom_credential['zoom_meeting_id'],
                         getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id']),
-                        str(zoom_credential['last_ping_from_host'])
+                        str(zoom_credential['auto_pull_date_created_shaman'])
                     ) for zoom_credential in db_result_missed_live_class_recording
                 ]
 
