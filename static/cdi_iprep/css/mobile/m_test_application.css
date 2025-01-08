@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
 
 body{
-    font-family: 'Inter';
+    font-family:'Inter', sans-serif !important;
     font-size:14px
 }
 .MobN_Qs_exam_hedaer {
@@ -11,7 +11,6 @@ body{
 	z-index: 99;
 	background-color: #fff;
 	padding: 5px 10px;
-	box-shadow: 0 0 4px 1px #545454;
 	top: 0;
 }
 .MobN_Qs_exam_hedaer .MobN_Qs_logo_image {
@@ -23,15 +22,11 @@ body{
 	max-width: 107px;
 	max-height: 37px;
 }
-.MobN_Qs_exam_hedaer p {
-	color: #545454;
+.instructionHeading {
+	color: #212121;
 	text-decoration: none;
-	position: absolute;
-	top: 50%;
-	transform: translateY(-50%);
-	right: 17px;
-	font-size: 21px;
-	margin: 0;
+	font-size: 16px;
+	margin: 0 0 0 11px;
 }
 .MobQs_ins {
 	position: relative;
@@ -42,15 +37,13 @@ body{
 	margin-bottom: 8px;
 }
 .MobQsIns_text,.MobQsIns_SelectLang{
-	width: 44%;
 	display: inline-block;
-	/* padding: 0 3px; */
-	padding-left: 14px;
 }
 .MobQsIns_text .MobQsGen_ins {
-	color: #272727;
+	color: #212121;
 	margin: 0;
-	font-size: 17px;
+	font-size: 14px;
+	font-weight: 500;
 }
 .MobQsIns_SelectLang label {
 	font-weight: normal;
@@ -64,14 +57,13 @@ body{
 }
 .ts_inst_quest_instrcn{
 	list-style: none;
-	padding: 0 0 0 6px;
+	padding: 0;
 }
 .ts_inst_quest_instrcn li {
 	display: table-row;
 }
 .ts_inst_quest_instrcn li span {
 	display: table-cell;
-	padding: 8px 0px;
 }
 .ts_inst_quest_instrcn .iid {
 	display: inline-block;
@@ -96,9 +88,10 @@ body{
 }
 .Second_MobQs_instruction {
 	overflow-y: auto;
-	height: -moz-calc(100vh - (82px + 330px)); 
-	height: -webkit-calc(100vh - (82px + 330px)); 
-	height: calc(100vh - (82px + 330px));
+	height: -moz-calc(100vh - (82px + 160px)); 
+	height: -webkit-calc(100vh - (82px + 160px)); 
+	height: calc(100vh - (82px + 160px));
+	padding: 0 20px;
 }
 .MobN_Qs_startExam {
 	margin: 29px -10px 0 -10px;
@@ -115,7 +108,7 @@ body{
 	margin: 10px 0;
 }
 .MobN_lg,.ques_heading_text {
-	color: #202020;
+	color: #212121;
 	font-size: 16px;
 	margin-top: 1px;
 }
@@ -196,7 +189,6 @@ body{
 	color: #2e4275;
 	font-size: 16px;
 	display: block;
-	margin: 0px auto 0px;
 	padding: 5px 23px;
 }
 .stickyDiv_start .MobN_reviewBtn {
@@ -211,7 +203,7 @@ body{
 	width: 43%;
 }
 .MobN_Qs_exam_hedaer .MobN_timer {
-	width: 54%;
+	width: 30%;
 }
 .MobN_ExamName span {
 	display: block;
@@ -225,11 +217,10 @@ body{
 }
 .MobN_timer span {
 	display: block;
-	background: #fff;
 	border-radius: 4px;
-	color: #495271;
-	padding: 4px 2px;
+	color: #0077FF;
 	text-align: center;
+	font-weight: 500;
 }
 .MobN_QsExamStart_top {
 	/* background: #495271; */
@@ -304,9 +295,8 @@ body{
 
 .MobN_user_detail {
 	margin: 0;
-	padding: 5px 15px 0;
-	border-bottom: 1px solid #7c87a7;
-	background: #495271;
+	padding: 16px 12px;
+	background: #F2F8FF;
 	width: 100%;
 }
 .MobN_user_image {
@@ -336,20 +326,17 @@ body{
 }
 .MobN_ans_details {
 	padding-left: 0;
-	list-style-type: none;
-	padding-top: 4px;
 	margin: 0;
 }
-.MobN_ans_details li {
-	width: 32%;
-	display: inline-block;
-	/* color: #fff; */
+.MobN_ans_details section {
+	display: flex;
+	width: 100%;
 	font-size: 12px;
 	/* margin-bottom: 13px; */
 }
-.MobN_ans_details li span {
-	width: 16px;
-	height: 39px;
+.MobN_ans_details section span {
+	width: 28px;
+	height: 28px;
 	background: #fff;
 	display: inline-block;
 	margin-right: 6px;
@@ -358,22 +345,22 @@ body{
 	vertical-align: middle;
 	line-height: 22px;
 	color: #000003;
-	font-family: 'Inter';
+	font-family:'Inter', sans-serif !important;
 }
-.MobN_ans_details li .green {
+.MobN_ans_details section .green {
 	background: #57bd72;
 	color: #fff;
 }
-.MobN_ans_details li .yellow {
+.MobN_ans_details section .yellow {
 	background: #eeca38;
 }
-.MobN_ans_details li .red {
+.MobN_ans_details section .red {
 	background: #da5450;
 	color: #fff;
 }
 .section_name_class {
 	padding: 8px 15px;
-	background: #e6e6fa;
+	background: #ffffff;
 	font-size: 14px;
 }
 .MobN_nobs_details {
@@ -394,7 +381,6 @@ body{
 .MobN_nob_list li {
 	width: 40px;
 	background: #fff;
-	color: #5e6d96;
 	font-size: 16px;
 	text-align: center;
 	margin: 7px;
@@ -403,15 +389,15 @@ body{
 	cursor: pointer;
 	background: white none repeat scroll 0% 0%;
 	/* border: 1px solid rgba(0, 0, 0, 0.51); */
-	color: black;
+	color: #666666;
 }
 .MobN_report_submit {
-	padding: 2px 5px 5px;
+	padding: 2px 15px ;
 	position: fixed;
 	text-align: center;
 	bottom: 10px;
 	width: 299px;
-	box-shadow: 2px -4px 5px #b5dcef85;
+	background-color: #F2F8FF;
 	margin: 0 0px 0 -12px;
 }
 .MobN_NextBtn {
@@ -454,7 +440,6 @@ body{
 .MobQs_paper_1 {
 	width: 100%;
 	margin-top: 50px;
-    padding-left: 8px;
     /* padding-right: 16px; */
 }
 .MobQs_paper_2, .MobQs_paper_3 {
@@ -513,18 +498,21 @@ body{
 	display: inline-block;
 }
 .MobQsSet_mark .MobQs_nobs{
-	width: 35%;
+	font-size: 16px;
+	font-weight: 700;
+	color: #212121;
 }
 .MobQsSet_mark .nobs_marks {
-	width: 63%;
 	text-align: right;
 }
 .nobs_detail {
-	margin: 0;
+	display: flex;
+	align-items: center;
 }
 .nobs_detail .quesTime {
-	display: inline-block;
-	margin-right: 5px;
+	color: #0077FF;
+	font-size: 12px;
+	font-weight: 500;
 }
 .marks_plus, .marks_minus {
 	display: inline-block;
@@ -533,12 +521,13 @@ body{
     height: 19px;
     /* width: 33px; */
 }
-.Mob_icon_cirle {
-	display: inline-block;
-	text-align: center;
-	border-radius: 50%;
-	height: 21px;
-	width: 22px;
+.report_button {
+	font-size: 12px;
+	color: #212121;
+	font-weight: 400;
+	padding: 6px;
+	background-color: #F2F8FF;
+	border-radius: 4px;
 }
 .marks_plus, .marks_minus {
 	/* background: #57bd73; */
@@ -549,13 +538,6 @@ body{
 }
 .marks_minus{
 	/* background: #da554e; */
-}
-.Mob_icon_cirle {
-	/* border: 1px solid #495271; */
-	cursor: pointer;
-}
-.Mob_icon_cirle a {
-	color: #495271;
 }
 .MobN_reviewBtn {
 	color: #495271;
@@ -574,11 +556,12 @@ body{
 }
 .Qs_tick_green {
 	position: relative;
+	border: none !important;
+	border-radius: 3px !important;
 }
 .Qs_mark_top {
 	position: absolute;
-	left: 16px;
-	top: -12px;
+	left: 6px;
 }
 .Qs_checkmark {
     display:inline-block;
@@ -592,7 +575,7 @@ body{
 	position: absolute;
 	width: 3px;
 	height: 17px;
-	/* background-color: #31a542; */
+	background-color: #31a542;
 	left: 11px;
 	top: 2px;
 }
@@ -600,7 +583,7 @@ body{
 	position: absolute;
 	width: 10px;
 	height: 3px;
-	/* background-color: #31a542; */
+	background-color: #31a542 !important;
 	left: 4px;
 	top: 19px;
 }
@@ -638,8 +621,7 @@ body{
 .MobQsIns_marks_table {
     display: block;
     overflow: auto;
-    width: 94%;
-    margin: 0px auto 20px;
+    margin: 0 0 20px 0;
 }
 
 .btn_MobQs_paddle_box {
@@ -649,11 +631,11 @@ body{
     display: block;
 }
 .left-MobQs_paddle {
-     left: 0;
+     left: -11px;
      display: none;
 }
 .right-MobQs_paddle {
-     right: 0;
+     right: -11px;
      display: none;
 }
 .MobQs_paddle {
@@ -675,7 +657,7 @@ ul.mobQS_quest_ans_click {
 	padding: 0;
 	list-style: none;
 	width: 100%;
-	font-family: 'Inter';
+	font-family:'Inter', sans-serif !important;
   }
   ul.mobQS_quest_ans_click li {
 	padding: 10px 10px;
@@ -756,7 +738,7 @@ ul.mobQS_quest_ans_click {
   color: #212121;
   font-size: 14px;
   width: 352px;
-  font-family: 'Inter';
+  font-family:'Inter', sans-serif !important;
   padding-left: 25px;
  
 }
@@ -825,7 +807,7 @@ ul.mobQS_quest_ans_click {
   color: #fff !important;
   padding: 7px 8px;
   font-size: 16px;
-  font-family: 'Inter';
+  font-family:'Inter', sans-serif !important;
   outline: none !important;
   width: 100%;
   border-radius: 0px;
@@ -898,7 +880,7 @@ ul.mobQS_quest_ans_click {
 }
 .mobQS_report_input .form-control::placeholder {
   color: #b6b3b3;
-  font-family: 'Inter';
+  font-family:'Inter', sans-serif !important;
 }
 .mobQS_report_submit {
   text-align: right;
@@ -1024,8 +1006,8 @@ ul.mobQS_quest_ans_click {
 	width: 2px;
 }
 .ts_inst_quest_instrcn li .Qs_mark_instr {
-	left: 16px;
-	top: -5px;
+	left: 6px;
+	top: 10px;
 }
 .ts_inst_quest_instrcn li span {
 	display: unset;
@@ -1037,7 +1019,7 @@ ul.mobQS_quest_ans_click {
 	overflow: auto;
 }
 .ts_inst_quest_instrcn li {
-	margin: 12px 0 12px 0;
+	margin: 0 0 24px 0;
 	display: table;
 }
 .Mob_ins_sq, .Mob_ins_text {
@@ -1052,6 +1034,7 @@ ul.mobQS_quest_ans_click {
     border-radius: 7px;
 	/* box-shadow: 1px 1px 5px grey; */
 }
+
 .MobN_nob_list::-webkit-scrollbar {
 	width: 4px;
 	background-color: #ececec;
@@ -1146,4 +1129,9 @@ ul.mobQS_quest_ans_click {
     right: auto !important;
     bottom: auto !important;
     left: auto !important;
+}
+
+.insTd{
+	font-size: 12px;
+	font-weight: 400;
 }
