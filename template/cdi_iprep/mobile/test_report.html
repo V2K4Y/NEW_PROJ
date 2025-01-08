@@ -106,8 +106,8 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 <center><img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" /></center>
 </div>
 <div ng-if="show_one"  style="font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
-    <span class="back-but">
-        <a target="_self" ng-href="/" >
+    <span class="back-but" style="margin-left: 12px;">
+        <a target="_self" href="javascript:history.back()" >
         <img src="/static/cdi_iprep/images/arrow-left.svg" style="position: relative; top: -2px;" alt="arrow"></span></a>
     {{!reportHeading}}
 </div>
@@ -118,7 +118,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 
 <div class="row mob_pf_test_perform">
 <div>
-<div ng-if='showResult' style="padding-top: 30px;font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
+<div ng-if='showResult' style="padding-top: 20px;font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
 <h1 class="h4 text-gray-800 text-center">
     <span ng-show="show_one">
         
@@ -165,18 +165,24 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 		</div>
     </div>
 
-    <div style="display: inline-block;text-align: center; margin-left: 20%;">
-        <span class = "t-big" ng-bind="your_data['Overall'].percentage"></span>%
-        <p> Percentage<br>
-            (Score)</p>
+    <div style="display: flex; align-items: center; justify-content: space-evenly; margin-bottom: 30px;">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <div style="display: flex; justify-content: center; align-items: center;">
+                <span class = "t-big" ng-bind="your_data['Overall'].percentage"></span><span>%</span>
+            </div>
+            <p style="margin-bottom: 0; text-align: center;"> Percentage<br>
+                (Score)</p>
+        </div>
+        <div style="width: 2px; background-color: #dedede; height: 38px;"></div>
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <div style="display: flex; justify-content: center; align-items: center;">
+                <span class = "t-big" ng-bind="your_data['Overall'].percentile"></span><span>%</span>
+            </div>
+            <p style="margin-bottom: 0;"> Percentage</p>
+        </div>
     </div>
 
-    <div style="display: inline-block; text-align: center; margin-right: 20%; float: right;">
-        <span class = "t-big" ng-bind="your_data['Overall'].percentile"></span>%
-        <p> Percentage</p>
-    </div>
-
-    <div style="display: block; text-align: center; font-weight: bold;">Score</div>   
+    <div style="display: block; text-align: center; font-weight: bold; margin-bottom: 12px;">Score</div>   
     
         
         <div class="card shadow mb-4">
@@ -185,40 +191,40 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
         <div class="card-body">
         <div class="row" style="margin-right: 0;">
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
-        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][1]"></h5>
-        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].attempted"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
+        <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][1]"></h5>
+        <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].attempted"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
         </div>
 
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background: white;">
-        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][3]"></h5>
-        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].correct"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
+        <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][3]"></h5>
+        <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].correct"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
         </div>
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
-        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]"></h5>
-        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></h5>
+        <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]"></h5>
+        <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></h5>
         </div>
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: white;">
-        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase"
+        <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase"
         >Not Attempted</h5>
-        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+        <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag">
             <span ng-bind="your_data['Overall'].not_attempted"></h5>
         </div>
 
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
-        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Not Visited</h5>
-        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+        <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Not Visited</h5>
+        <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag">
             <span ng-bind="your_data['Overall'].not_visited"></h5>
         </div>
 
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: white;">
-            <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Time Taken / Question</h5>
-            <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+            <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Time Taken / Question</h5>
+            <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag">
                 <span ng-bind="your_data['Overall'].avg_time"></h5>
         </div>
 
         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
-            <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Total Time</h5>
-            <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+            <h5 style="display: inline-block; float: left; font-size: 12px; font-weight: 400; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Total Time</h5>
+            <h5 style="display: inline-block; float: right; font-size: 12px; font-weight: 400; margin-right: 6%;" class="text-seag">
                 <span ng-bind="your_data['Overall'].total_time"></h5>
         </div>
       
@@ -247,59 +253,62 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 
 
 <div class="col-xl-4" ng-if='scoreCard'>
-    <div class="card shadow mb-4" style="padding-top: 37px;">
+    <div class="card shadow mb-4" style="padding-top: 20px;">
     
     <div class="collapse show" id="collapsableCardsRow1">
         
-        <div class="yourPerformance">
-            <p><img src="/static/cdi_iprep/images/topper.png" alt="you"></p>
-            <span scope="col" style="margin-left: 21px;" ng-bind="vernacularStaticTextContent['score_block'][2]"></span>
+        <div style="display: flex; align-items: center; justify-content: space-evenly; padding: 20px 0; border-top: 1px solid #dedede;">
+            <div class="yourPerformance">
+                <p><img src="/static/cdi_iprep/images/topper.png" alt="you"></p>
+                <span scope="col" ng-bind="vernacularStaticTextContent['score_block'][2]"></span>
+            </div>
+            <div style="width: 1px; background-color: #c9c9c9; height: 64px;"></div>
+            <div class="topperPerformance">
+                <p><img src="/static/cdi_iprep/images/topper.png" alt="you"></p>
+                <span scope="col" ng-bind="vernacularStaticTextContent['score_block'][3]"></span>
+            </div>
         </div>
-        <div class="topperPerformance">
-            <p><img src="/static/cdi_iprep/images/topper.png" alt="you"></p>
-            <span scope="col" ng-bind="vernacularStaticTextContent['score_block'][3]"></span>
-        </div>
-        <hr>
+        <hr style="margin: 0;">
     <div class="card-body">
         <div scope="row" class="score" ng-bind="vernacularStaticTextContent['score_block'][4]"></div>
 
-        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+        <div style="width: 33%; border-right: 1px solid #c9c9c9; display: inline-block; margin-left: 17%;">
             <span ng-bind = "your_data['Overall'].your_score"></span>
         </div>
-        <div style="display: inline-block; float: right; margin-right: 10%;">
+        <div style="display: inline-block; float: right; margin-right: 17%;">
             <span ng-bind = "comparison_data.topper.score"></span>
         </div>
 
 
         <div scope="row" class="accuracy" ng-bind="vernacularStaticTextContent['score_block'][5]"></div>
-        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+        <div style="width: 33%; border-right: 1px solid #c9c9c9; display: inline-block; margin-left: 17%;">
             <span>{{!your_data['Overall'].accuracy}}%</span>
         </div>
-        <div style="display: inline-block; float: right; margin-right: 10%;">
+        <div style="display: inline-block; float: right; margin-right: 17%;">
             <span>{{!comparison_data.topper.accuracy}}%</span>
         </div>
 
         <div scope="row" class="correct" ng-bind="vernacularStaticTextContent['score_block'][6]"></div>
-        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+        <div style="width: 33%; border-right: 1px solid #c9c9c9; display: inline-block; margin-left: 17%;">
             <span>{{!your_data['Overall'].correct}}</span>
         </div>
-        <div style="display: inline-block; float: right; margin-right: 10%;">
+        <div style="display: inline-block; float: right; margin-right: 17%;">
             <span>{{!comparison_data.topper.correct}}</span>
         </div>
 
         <div scope="row" class="inCorrect" ng-bind="vernacularStaticTextContent['score_block'][7]"></div>
-        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+        <div style="width: 33%; border-right: 1px solid #c9c9c9; display: inline-block; margin-left: 17%;">
             <span>{{!your_data['Overall'].incorrect}}</span>
         </div>
-        <div style="display: inline-block; float: right; margin-right: 10%;">
+        <div style="display: inline-block; float: right; margin-right: 17%;">
             <span>{{!comparison_data.topper.incorrect}}</span>
         </div>
 
         <div scope="row" class="time">Time Taken / Question</div>
-        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+        <div style="width: 33%; border-right: 1px solid #c9c9c9; display: inline-block; margin-left: 17%;">
             <span>{{!your_data['Overall'].avg_time}}</span>
         </div>
-        <div style="display: inline-block; float: right; margin-right: 10%;">
+        <div style="display: inline-block; float: right; margin-right: 17%;">
             <span>{{!your_data['Overall'].avg_time}}</span>
         </div>
 
@@ -327,23 +336,25 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 <div class="col-xl-4" ng-if='leaderBoard'>
     <div class="card shadow mb-4">
         <div>
-            <span style="display: block;text-align: center; padding-top: 37px;"><img src="/static/cdi_iprep/images/top.png" height="85px" alt="rank 1st"></span>
+            <span style="display: block;text-align: center; padding-top: 20px;"><img src="/static/cdi_iprep/images/top.png" height="85px" alt="rank 1st"></span>
             <span style="display: block;text-align: center;" ng-bind="your_data['Overall'].your_score">Score</span>
         </div>
     <div class="collapse show" id="collapsableCardsRow1">
     <hr>
     <div class="card-body">
-    <ol style="max-height: 320px; overflow-y: scroll; padding-left: 25px;">
-    <li ng-repeat="lead in report_data.leaderboard" style="border: none !important; padding-right: 15px;">
-    <div class="d-inline-block my-auto" style="padding-bottom: 4%;">
-    <img src="/static/cdi_iprep/images/topper.png" height="39px" width = "39px" alt="you">
-    <p class="h6 font-weight-light" style="font-family: 'Inter'; font-size: 14px; margin-top: 5px; display: inline-block; font-weight: bold;" ng-bind="lead[0]">
-    </p>
+    <ol style="max-height: 380px; overflow-y: scroll; padding-left: 34px;">
+    <li ng-repeat="lead in report_data.leaderboard" style="border: none !important; padding-right: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px;">
+    <div>
+        <img style="margin:0 8px;" src="/static/cdi_iprep/images/topper.png" height="39px" width = "39px" alt="you">
+        <p class="h6 font-weight-light" style="font-family: 'Inter'; font-size: 14px; margin-top: 5px; display: inline-block; font-weight: 400;" ng-bind="lead[0]">
+        </p>
+    </div>
     <p class="font-weight-bold" style="margin-bottom: 0px; display: inline-block; float: right; font-weight: bold;">
         <span ng-bind="lead[1]"></span>
+    </p>
     </div>
-    <span ng-if = "1+$index > 3" class="badge badge-secondary badge-pill"
-    style="font-size: medium;" ng-bind="1+$index"></span>
+    
     </li>
     </ol>
     </div>

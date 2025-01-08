@@ -42,7 +42,7 @@ body{
   height:50px;
   position:fixed;
   top:50%;
-  background:url(../images/slide-arrow2.png) no-repeat;
+  background:url(../images/new-side-arrow-2.svg) no-repeat;
   z-index:9999;
   cursor:pointer;
   -webkit-transition:right .5s;
