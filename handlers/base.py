@@ -174,7 +174,8 @@ USER_LEVEL_5 = {
         ('ajaxRevenueAnalytics', {'get'}),
         ('FirebaseFetchSendNotification', {'get', 'post'}),
         ('DiscountCoupons', {'get', 'post'}),
-        ('Support', {'get', 'post'})
+        ('Support', {'get', 'post'}),
+        ('Notification', {'get', 'post'})
     ], *list(USER_LEVEL_6['handlers.wl_admin'].items()),
        *[('ajaxPackages', {'get','post'})]]),
     'handlers.admin': {

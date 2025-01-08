@@ -229,6 +229,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             (r"/wl_admin/classroom_assist/add_open_tests", handlers.wl_admin.ClassroomAssistAddOpenTests),
             (r"/wl_admin/firebase_notification/manage", handlers.wl_admin.FirebaseFetchSendNotification),
+            (r"/wl_admin/notification", handlers.wl_admin.Notification),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),

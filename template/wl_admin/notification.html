@@ -1,0 +1,212 @@
+{% extends base.html %}
+
+{% block resources_header %} 
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
+<style>
+.tooltip-inner {
+    max-width: 400px !important;
+    width: 400px !important;
+    height: auto !important;
+    padding: 10px;
+    background-color: #333; 
+    color: #fff; 
+    text-align: center;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: normal;
+}
+/* If tooltip contains an image, set custom width */
+.tooltip-inner img {
+    max-width: 100%; 
+    height: auto;
+    border-radius: 5px;
+}
+</style>
+{% end %}
+
+{% block main %} 
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col col-md-10">
+                <i class="fa fa-align-justify"></i>
+                <b id="notification_devices">Send Notifications to Users</b>
+                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="<div><img src='static/images/wl_admin/notification_img.png' alt='Tooltip Image'><p style='padding-top: 12px;'>This is the appearance of your notification on Android and iOS devices<p></div>" style="vertical-align: baseline;">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <form class="form-horizontal" id="notification_form">
+        <div class="card-body">
+            <div class="form-group row justify-content-center">
+                <label class="col-md-1 col-form-label" for="notification_title">Title: </label>
+                <div class="col-md-4">
+                    <input class="form-control" type="text" name="notification_title" required/>
+                    <span class="small text-muted">Recommended limit for title is 50 characters.</span>
+                </div>
+            </div>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-1 col-form-label" for="notification_body">Body: </label>
+                <div class="col-md-4">
+                    <textarea class="form-control" type="text" name="notification_body" style="height: 100px;" required></textarea>
+                    <span class="small text-muted">Recommended limit for body is 100 characters.</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-center">
+            <button class="btn btn-sm btn-primary" type="button" onclick="send_notification(this)"><i class="fa fa-dot-circle-o"></i> <span>Submit</span></button>
+            <button class="btn btn-sm btn-danger" type="reset"><i class="fa fa-ban"></i> Reset</button>
+        </div>
+    </form>
+    <div id="notification_content" style="display: none;">
+        <div class="card-body">
+            <div class="form-group row justify-content-center">
+                <strong class="text-center text-danger">You do not have any app to send notification.</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="egAlertTop justify-content-center" style="display: none;">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Successfully Updated</strong>
+            <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+            <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script>
+    window.onload = init()
+    function init() {
+        $('[data-toggle="tooltip"]').tooltip();                      // Enable the tooltip present in the HTML
+        getDevices();
+    }
+    function generateAlert(status, msg) {
+        $('.egAlertTop div').removeClass('alert-success');
+        $('.egAlertTop div').removeClass('alert-danger');
+        if (status) {
+            $('.egAlertTop div').addClass('alert-success');
+            $('.egAlertTop div strong').html(msg);
+        } else {
+            $('.egAlertTop div').addClass('alert-danger');
+            $('.egAlertTop div strong').html(msg);
+        }
+        $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+    }
+  
+    // Get Local Storage
+    function getLocalStorageByName(session_name) {
+        local_storage_data = localStorage.getItem(session_name);
+        if (local_storage_data) {
+            return local_storage_data
+        }
+        return null;
+    }
+
+    // Get cookie
+    function getCookie(cookie_name) {
+        // Split cookie string and get all individual name=value pairs in an array
+        let cookie_arr = document.cookie.split(";");
+        // Loop through the array elements
+        for(let i = 0; i < cookie_arr.length; i++) {
+            let cookie_pair = cookie_arr[i].split("=");
+            // Removing whitespace at the beginning of the cookie name and compare it with the given string
+            if(cookie_name == cookie_pair[0].trim()) {
+                // Decode the cookie value and return
+                return decodeURIComponent(cookie_pair[1]);
+            }
+        }
+        // Return null if not found
+        return null;
+    }
+    
+    function updateNotificationText(is_android, is_iOS) {
+        let devices = [];
+        if (is_android) devices.push("Android");
+        if (is_iOS) devices.push("iOS");
+        if (devices.length === 0) {
+            $("#notification_form").hide();
+            $('#notification_content').show();
+            return;
+        }
+        $("#notification_form").show();
+        $('#notification_devices').html(`Send Notifications to Users (${devices.join(" & ")})`);
+    }
+
+    function getDevices() {
+        let client_meta = getCookie('client_meta');      
+        let client_features_status = getLocalStorageByName('client_features_status');
+        let is_iOS=false;
+        if (client_features_status != null) {
+            client_features_status_data = JSON.parse(client_features_status);
+            if (client_features_status_data['ft_ios_app_created']) is_iOS=true;
+        }
+        let is_android=false;
+        if (client_meta != null) {
+            client_meta_data = JSON.parse(client_meta);
+            if (client_meta_data['android_main_app_url']) is_android=true;
+            updateNotificationText(is_android, is_iOS);
+        } else {
+            let url = "/api/v1/generic_handler?action=get_client_meta";
+            $.get(url, function(resp) {
+                if (resp.status) {
+                    let api_response_data = resp.result.data;
+                    if (api_response_data['cookies_data']['android_main_app_url']) is_android=true;
+                } else {
+                    console.log(resp.msg);
+                }
+            }).fail(function() {
+                console.log("Server side error");
+            }).always(() => updateNotificationText(is_android, is_iOS));
+        }
+        
+    }
+
+    function getByteSize(str) {
+        return new Blob([str]).size; // Get byte size of string
+    }
+
+    function send_notification(btn) {
+        if (!$('#notification_form')[0].checkValidity()) {
+            $('#notification_form')[0].reportValidity();
+            return;
+        }
+        if (getByteSize($('input[name="notification_title"]').val()) + getByteSize($('textarea[name="notification_body"]').val()) > 1500) {
+            generateAlert(false, "Character limit exceeded.");
+            return;
+        }
+        let formData = new FormData($('#notification_form')[0]);
+        $(btn).prop('disabled', true);
+        let url = "/wl_admin/notification?action=notification_alert";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function (resp) {
+                if(resp.status) {
+                    $('input[name="notification_title"]').val("");
+                    $('textarea[name="notification_body"]').val("");
+                    generateAlert(true, `This notification will be sent to ${resp.result.data} users shortly.`);
+                } else {
+                    generateAlert(false, resp.msg);
+                }
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, 'Something went wrong.');
+            }
+        }).always(() => {
+            $(btn).prop('disabled', false);
+        });
+    }
+</script>
+{% end %}
