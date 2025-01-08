@@ -174,6 +174,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.host_name = window.location.host;
 	$scope.start_test_button_key = null;
 	$scope.bundle_packages_count = 0;
+	// Hide feature section as requested by the client : erootclasses.com
+	$scope.hideKeyFeatureSection = ['erootclasses.com'].includes(location.host);
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
