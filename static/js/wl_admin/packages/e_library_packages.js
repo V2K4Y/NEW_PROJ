@@ -1131,6 +1131,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                     <input class="switch-input" type="checkbox" name="edit_enable_custom_highlights" value="0" onchange="editEnableCustomHighlights('${encodeDataToString(highlights)}')">
                     <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                 </label>
+                <div class="small text-muted mb-2">The default highlights will be displayed in the ebook course, even if the toggle is off.</div>
                 <div id="custom_highlights"></div>
                 <p class="text-danger" id="edit_empty_highlight_alert" style="display: none;">Please fill content in Custom Highlights.</p>
                 <p class="text-danger" id="edit_atleast_one_highlight_alert" style="display: none;">Minimum of one highlight is required.</p>
