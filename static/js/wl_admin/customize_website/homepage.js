@@ -1506,6 +1506,16 @@ function initializeGJEditor() {
         if (get_selected_component) {
             $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
 
+            // Update image style to ensure horizontal centering by setting display property to 'block'
+            if (get_selected_component.attributes.type === 'image') {
+                // Ensure the component's style object exists
+                const style = get_selected_component.getStyle() || {};
+                // Update the display property to block
+                style.display = 'block';
+                // Apply the updated style back to the component
+                get_selected_component.setStyle(style);
+            }
+
             if (get_selected_component.attributes.type !== 'video' && get_selected_component.attributes.type !== 'map' && get_selected_component.attributes.type !== 'link') {
                 // Open Style manager
                 $(`span[title='Open Style Manager']`).click();
