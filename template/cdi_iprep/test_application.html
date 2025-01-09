@@ -119,7 +119,7 @@
 			</div>
 		</div>
 		<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer" style="border-bottom: none; justify-content: space-between;">
-			<div class="NwQs_ExamNameTab" style="width:40%; display: flex; align-items: center;">
+			<div class="NwQs_ExamNameTab" style="width:60%; display: flex; align-items: center;">
 				<a class="NwQs_logo_image" href="javascript:history.back()">
 					<img src="/static/cdi_iprep/images/back-button.svg" class="img-responsive" alt="logo">
 				</a>
@@ -265,13 +265,10 @@
 							<span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span>
 						</p>
 						
-						<div ng-if="!hideReportButton" class="NwQsExplore_modal reportBtn" ng-click="toggleReport()">
-							<img src="/static/cdi_iprep/images/exclamation-symbol.svg" alt="report-btn-logo">
-							<span ng-bind="vernacularStaticTextContent['feature_text'][12]" style="color: #212121; font-weight: 400;"></span>
-						</div>
+						
 					</div>
 				</div>
-				<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
+				<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px 82px;" ng-show="insideInstruction">
 					<h4>
 						<b ng-bind="vernacularStaticTextContent['feature_text'][6]"></b>
 					</h4>
@@ -486,7 +483,7 @@
 					</div>
 				</div>
 				
-				<div class="container-fluid" ng-show="insideInstruction">
+				<div class="container-fluid" ng-show="insideInstruction" style="padding-left: 82px;">
 					<div class="row">
 						<div class="col-sm-12 col-md-12 NwQs_show_Ques">
 							<div class="NwQs_Content_Open">
@@ -559,7 +556,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction" style="padding-left: 82px;">
+			<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction" style="padding-left: 82px; background-color: #ffffff; z-index: 1111;">
 				<div class="row">
 					<div class="stickyDiv_left">
 						<button type="button" class="btn NwQs_ResponseBtn lightBgBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
@@ -570,7 +567,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="NwQs_stickyDiv" ng-show="insideInstruction" id="sticky_div_visible_when_inside_instruction">
+			<div class="NwQs_stickyDiv" ng-show="insideInstruction" id="sticky_div_visible_when_inside_instruction" style="padding: 15px 82px;">
 				<div class="row">
 					<div class="stickyDiv_left">
 						<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
@@ -744,7 +741,7 @@
 						</div>
 					</div>
 					<div class="NwIns_scroll_Section" style="border-top: 1px solid #DEDEDE;">
-						<div class="NwQs_ExamTopic NwIns_genIns">
+						<div class="NwQs_ExamTopic NwIns_genIns" style="padding: 0;">
 							<div class="NwQs_ExamNameTab">
 								<p>
 									<ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins>
@@ -761,7 +758,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="scrollIns_Section_first" ng-if="ins_step == 0">
+						<div class="scrollIns_Section_first firstInstructionDiv" ng-if="ins_step == 0">
 							<div>
 								<ol class="ts_inst_list">
 									<li class="instructionLi" ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>

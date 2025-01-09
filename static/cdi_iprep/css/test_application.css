@@ -1338,3 +1338,20 @@ textarea {
   padding: 6px 18px;
   border-radius: 6px;
 }
+
+#sticky_div_visible_when_not_inside_instruction {
+  width: calc(100% - 300px);
+}
+
+.firstInstructionDiv{
+  overflow-y: scroll;
+  height: 570px;
+  padding: 0 4px;
+}
+
+@media (max-height: 800px) {
+  .firstInstructionDiv{
+    overflow-y: scroll;
+    height: 400px;
+  }
+}

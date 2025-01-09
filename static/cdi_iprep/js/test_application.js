@@ -681,7 +681,7 @@
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
 				$scope.user_input_arr[$scope.currentSecIndex].current_question = q_index;
-				closeNav(true);
+				//closeNav(true);
 				$scope.fix_ng_repeat(sec_id, qid);
 				$scope.showHideInstruction(true);
 			}

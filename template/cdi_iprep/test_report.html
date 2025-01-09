@@ -1292,6 +1292,26 @@ $('#expandedImgViewModaal').show();
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
     }
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Find the close button
+            const closeButton = document.querySelector('a[href="javascript:history.back()"]');
+            
+            if (closeButton) {
+                closeButton.href = 'javascript:void(0)';
+                closeButton.onclick = function(e) {
+                    e.preventDefault();
+                    
+                    // Send message to parent window to close iframe
+                    if (window.top !== window) {
+                        window.top.postMessage('closeIframe', 'https://learn.iprep.in');
+                    } else {
+                        window.history.back();  // Fallback if not in iframe
+                    }
+                };
+            }
+        });
+    </script>
 </body>
 
 </html>

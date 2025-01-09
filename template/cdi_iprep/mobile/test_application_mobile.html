@@ -83,7 +83,7 @@ margin-right: 0.5rem;
 </div>
 </div>
 <div class="MobN_instPart_1" ng-show="test_status == 0">
-<div id="mobNQsExamHeader" class="MobN_Qs_exam_hedaer">
+<div id="mobNQsExamHeader" class="MobN_Qs_exam_hedaer borderBottom">
   <div style="display: flex; align-items: center;">
     <a class="MobN_Qs_logo_image" href="javascript:history.back()"><img src="/static/cdi_iprep/images/back-button.svg" class="img-responsive" alt="back-button"></a>
     <p class="instructionHeading" ng-bind="test_name"></p>
@@ -128,7 +128,7 @@ margin-right: 0.5rem;
 </div>
 <div class="Mobins_secondPage" ng-show="ins_step == 1">
 <div class="MobQsIns_head MobQs_Head_2" style="margin-bottom: 18px;">
-  <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0 20px;">
     <p style="margin: 0;" class="MobQsGen_ins"><ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins></p>
     <div class="MobQsIns_SelectLang" style="margin: 0;">
       <select style="width: 100%;" class="form-control" id="sel2" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
@@ -344,7 +344,7 @@ margin-right: 0.5rem;
 <span style="color: #8AC926; font-weight: 500; font-size: 12px;" class="marks_plus" ng-bind="'+' + show_single_question['max_marks']"></span>
 <span style="color: #FF5753; font-weight: 400; font-size: 12px;" class="marks_minus" ng-bind="'-' + show_single_question['neg_marks']"></span>
 </div>
-<span ng-if="!hideReportButton" class="report_button" ng-click="toggleReport()">Report</span>
+
 </div>
 </div>
 </div>
