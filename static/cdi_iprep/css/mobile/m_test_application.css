@@ -1135,3 +1135,7 @@ ul.mobQS_quest_ans_click {
 	font-size: 12px;
 	font-weight: 400;
 }
+
+.borderBottom{
+	border-bottom: 1px solid #dedede;
+}
