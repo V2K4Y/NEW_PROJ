@@ -2267,7 +2267,18 @@
                 {
                     name: 'Dimension',
                     open: false,
-                    buildProps: ['width', 'height', 'margin']
+                    buildProps: ['width', 'height','margin-top', 'margin-right', 'margin-bottom', 'margin-left'],
+                        properties: [
+                            {
+                                name: 'Center Horizontally',
+                                property: 'margin',
+                                type: 'select',
+                                options: [
+                                    { value: 'none', name: 'none' },
+                                    { value: 'auto', name: 'center' },
+                                ]
+                            },
+                        ]
                 },
                 {
                     name: 'Typography',
