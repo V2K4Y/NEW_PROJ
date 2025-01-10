@@ -850,6 +850,26 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
     } else if (mode === 4) {
         // Toggle template
         let template = getActiveHomepageTemplateTab();
+        if (!$('#template_btn_grp').data('previous_active_button')) {
+            // Retrieve the previous active button ID stored in data attributes
+            $('#template_btn_grp').data('previous_active_button', template);
+        }
+        if ($('#v2_ui_save_icon').is(':visible')) {
+            let user_confirmed = confirm("Unsaved changes detected. Leave without saving?");
+            if (!user_confirmed) {
+                template = $('#template_btn_grp').data('previous_active_button');
+                 // Get the currently active button element based on the active homepage template tab
+                const active_btn = $(`#template_${getActiveHomepageTemplateTab()}_btn`);     
+                // Ensure the previous button is set as active
+                $(`input[name="homepage_template_id"][value="${template}"]`).prop('checked', true).parent().addClass('active');
+                let focus_out_events = new FocusEvent('focusout');
+                active_btn.dispatchEvent(focus_out_events);
+                return;
+            } else {
+                showHideSaveButton(false);
+            }
+        }
+        $('#template_btn_grp').data('previous_active_button', template);
         let homepage_customization_data = null;
         let website_features_status = JSON.parse(getCookie('website_features_status'));
         if ('ft_allow_homepage_customization' in website_features_status) {
@@ -1145,15 +1165,6 @@ function showHideSaveButton(show) {
     if (!$('#purchase_select_option:visible').length && !$('#purchase_customization_button:visible').length) {
         // Show - Hide save button
         $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
-        /*
-        When save button is getting shown we need to disable the input which allows changing the template and
-        also enable a helpful tooltip to express why its disabled. And we do the reverse when its not getting shown.
-        */
-        if (show) {
-            $('input[name="homepage_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
-        } else {
-            $('input[name="homepage_template_id"]:not(:checked)').parent().removeAttr('disabled').tooltip('disable');
-        }
     }
 }
 
