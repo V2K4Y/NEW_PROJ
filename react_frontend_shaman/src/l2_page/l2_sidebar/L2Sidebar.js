@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -271,7 +271,10 @@ export default class L2Sidebar extends Component {
                                         "user_name": api_response_data.user_name,
                                         "meeting_id": api_response_data.zoom_meeting_id,
                                         "zak": zak,
-                                        "jwt_token": zoom_sdk_jwt_resp.result.data.jwt_token
+                                        "jwt_token": zoom_sdk_jwt_resp.result.data.jwt_token,
+                                        'live_class_schedule_id': `${e.data.if_data.live_class_schedule_id}`,
+                                        'eg_user_cookie': getCookie('eg_user'),
+                                        'host_ping_duration': `${api_response_data.host_ping_duration_second}`
                                     })
                                 }
                                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
@@ -301,28 +304,47 @@ export default class L2Sidebar extends Component {
                                 window.meetingStartedAsHost = () => {
                                     // Hide Loader
                                     this.setState({ show_loader_live_class: false });
-                                    // Update server about the join time of the host.
-                                    egHostPingService('update_host_join_time');
-                                    // Call the "update_host_last_ping" action first time as the same action written with "setInterval" will not be called immediately.
-                                    egHostPingService('update_host_last_ping');
-                                    window.meeting_interval_status = setInterval(() => {
-                                        // Call the "update_host_last_ping" action every "host_ping_duration_second" seconds that the host is active in the meeting.
+                                    if (!isAppUpdatedToLatestVersion(6.8)) {
+                                        // Update server about the join time of the host.
+                                        egHostPingService('update_host_join_time');
+                                        // Call the "update_host_last_ping" action first time as the same action written with "setInterval" will not be called immediately.
                                         egHostPingService('update_host_last_ping');
-                                    }, api_response_data.host_ping_duration_second * 1000);
+                                        window.meeting_interval_status = setInterval(() => {
+                                            // Call the "update_host_last_ping" action every "host_ping_duration_second" seconds that the host is active in the meeting.
+                                            egHostPingService('update_host_last_ping');
+                                        }, api_response_data.host_ping_duration_second * 1000);
+                                    }  
                                 }
 
                                 // Global function called from Swift when host ends the meeting.
-                                window.meetingEnded = () => {
-                                    // Clear the setInterval function
-                                    clearInterval(window.meeting_interval_status);
-                                    // API call to notify the DB that the meeting has concluded.
-                                    egHostPingService('class_explicitly_ended_by_user', () => {
+                                window.meetingEnded = (error_code = -1) => {
+                                    if (isAppUpdatedToLatestVersion(6.8)) {
+                                        /* Error Codes:
+                                            (i)   0 - When live class schedule id or eg_user_cookie is empty
+                                            (ii)  1 - Error occurred while calling API to update host join time
+                                            (iii) 2 - Error occurred while calling API to update that class is ended
+                                            (iv) -1 - No error and class is concluded by the host only
+                                        */
+                                        if (error_code !== -1) {
+                                            this.errorStateHandler(`The meeting has been ended unexpectedly due to some issue. Error Code: ${error_code}`);
+                                        }
                                         // Sending event to JS to refresh the live class courses modal.
                                         let msg_child = {
                                             'if_action': 'live_class_ended'
                                          }
                                         this.ref_iframe_wl_admin.current.contentWindow.postMessage(msg_child, '*');
-                                    });
+                                    } else {
+                                        // Clear the setInterval function
+                                        clearInterval(window.meeting_interval_status);
+                                        // API call to notify the DB that the meeting has concluded.
+                                        egHostPingService('class_explicitly_ended_by_user', () => {
+                                            // Sending event to JS to refresh the live class courses modal.
+                                            let msg_child = {
+                                                'if_action': 'live_class_ended'
+                                            }
+                                            this.ref_iframe_wl_admin.current.contentWindow.postMessage(msg_child, '*');
+                                        });
+                                    }
                                 }
                             } else {
                                 // To show the API call error message.
