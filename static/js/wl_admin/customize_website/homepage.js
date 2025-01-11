@@ -1545,7 +1545,7 @@ function initializeGJEditor() {
             }
         }
     });
-     
+
     // Stop the visibilty of custom code prompt on double click. 
     gJeditor.DomComponents.addType('custom-code', {
         model: {
@@ -1667,6 +1667,37 @@ function initializeGJEditor() {
             }
           },
     }); 
+
+    // Optional: Handle the situation where a new asset is added, close the modal
+    gJeditor.on('asset:add', (asset) => {
+        const selected = gJeditor.getSelected();
+        // Ensure an image component is selected before setting the asset
+        if (selected && selected.is('image')) {
+            selected.set('src', asset.get('src'));
+            gJeditor.Modal.close();
+        }
+    });
+
+    gJeditor.on('asset:open', () => {
+        // Get the asset manager instance
+        const am = gJeditor.AssetManager;
+        // Access the list of assets in the asset manager
+        const asset_list = am.getAll();
+        // Add a single-click event listener to each asset
+        asset_list.forEach((asset) => {
+            const el = asset.view.el;
+            if (el) {
+                el.onclick = () => {
+                    const selected = gJeditor.getSelected();
+                    // Set the image source to the selected component
+                    if (selected && selected.is('image')) {
+                        selected.set('src', asset.get('src'));
+                        gJeditor.Modal.close();
+                    }
+                };
+            }
+        });
+    });
 
     // Update fullscreen state when commands are run/stop
     gJeditor.on('run:fullscreen', () => {
