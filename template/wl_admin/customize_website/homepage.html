@@ -2250,6 +2250,7 @@
         pluginsOpts: {
             "gjs-blocks-basic": {
                 category: 'Basic Components',
+                flexGrid: true
             },
             "grapesjs-custom-code": {
                 category: 'Basic Components',
@@ -2283,7 +2284,7 @@
                 {
                     name: 'Typography',
                     open: false,
-                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background', 'text-decoration', 'vertical-align'],
+                    buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background', 'text-decoration'],
                     properties: [
                         {
                             name: 'text-decoration',
@@ -2296,12 +2297,12 @@
                         },
                         {
                             name: 'vertical-align',
-                            property: 'vertical-align',
+                            property: 'justify-content',
                             type: 'select',
                             options: [
-                                { value: 'top', name: 'top' },
-                                { value: 'middle', name: 'middle' },
-                                { value: 'bottom', name: 'bottom' },
+                                { value: 'flex-start', name: 'top' },
+                                { value: 'center', name: 'center' },
+                                { value: 'flex-end', name: 'bottom' },
                             ]
                         }
                     ]
