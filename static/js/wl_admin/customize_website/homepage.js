@@ -1716,8 +1716,40 @@ function initializeGJEditor() {
         iframeHeightAdjusterInterval();
     });
 
+    gJeditor.on("component:resize", function(model) {
+        let get_selected_component = gJeditor.getSelected();
+        if(get_selected_component.attributes.type === 'image' || get_selected_component.attributes.type === 'video' || get_selected_component.attributes.type === 'map') {
+            // Convert actual width of an elements in percentage
+            convertWidthInPercentage(get_selected_component);
+        }
+    });
+
     // $('#template_2_non_customizable_iframe').hide();
     hideShowpurchaseButtons();
+}
+
+function convertWidthInPercentage(selected_element) {
+    const element = selected_element.view && selected_element.view.el;
+    if (element) {
+        const parent = element.parentElement;
+        if (parent) {
+            // Get the actual width of the element and its parent
+            const element_width = element.offsetWidth;
+            const parent_width = parent.offsetWidth;
+            // Calculate the percentage width
+            const percentage_width = (element_width / parent_width) * 100;
+             // Get the current styles before applying new ones
+             const store_current_styles = selected_element.getStyle();
+            // Apply styles to the selected component
+            selected_element.setStyle({
+                ...store_current_styles,
+                "width": `${percentage_width}%`,
+                "height": `${element.offsetHeight}px`,
+                "max-width": "100%",
+                "max-height": "100%",
+            });
+        }
+    }
 }
 
 function iframeHeightAdjusterInterval() {
