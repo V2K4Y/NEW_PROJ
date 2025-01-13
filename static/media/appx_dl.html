@@ -118,8 +118,17 @@
             window.location.href = `${window.location.origin + digest['exam_url']}?${course_link_data}`;
             return;
         } else if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-            url = "/api/v1/generic_handler?action=get_ios_app_url";
-            os = "iOS";
+            if (!digest['is_ios_app']) {
+                // When User not logged in then redirect to the login page
+                if (!getCookie('eg_user')) redirectToLoginPage();
+                document.getElementById("app_url_desc").style.display = "none";
+                document.getElementById("joining_class_msg").style.display = "block";
+                joinLiveClass(digest['act_data']);
+                return;
+            } else {
+                url = "/api/v1/generic_handler?action=get_ios_app_url";
+                os = "iOS";
+            }
         } else {
             os = "Android";   
             let data = {};

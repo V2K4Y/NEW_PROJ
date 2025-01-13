@@ -3123,7 +3123,13 @@ function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id
         }
         generateAlert(true, "Course share URL copied to clipboard.");
     } else if (live_class_schedule_id !== null) {
-        let data = {"act_code": 2, "act_data": live_class_schedule_id}
+        // Check clients have iOS app
+        let is_ios_app = false;
+        let client_features_status = localStorage.getItem('client_features_status') ? JSON.parse(localStorage.getItem('client_features_status')) : null;
+        if (client_features_status !== null && 'ft_ios_app_created' in client_features_status && client_features_status["ft_ios_app_created"]) {
+            is_ios_app = true;
+        }
+        let data = {"act_code": 2, "act_data": live_class_schedule_id, "is_ios_app": is_ios_app}
         let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
         if (COOKIE_FOR_IPHONE !== null) {
             // In case of iPhone, it will send event to React to copy the url.
