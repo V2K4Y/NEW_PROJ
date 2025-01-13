@@ -46,17 +46,17 @@
             <div class="col-lg-12 p-0">
                 <div class="row mb-2 d-flex justify-content-around align-items-center">
                     <div class="col-lg-5 col-sm-12 d-flex justify-content-center align-items-center">
-                        <label class="col-form-label font-weight-bold">Enable test limit:</label>
+                        <label class="col-form-label font-weight-bold">Enable package test limit:</label>
                         <label class="switch-sm switch-label switch-pill switch-primary mt-2 ml-2">
                             <input class="switch-input" type="checkbox" name="enable_disable_limit_field" value="0" onchange="showHideLimitField(this)">
                             <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                         </label>
-                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="Toggle to enable or disable the option to set custom test limit for packages. On enable toggle, the package will expire once the test limit is breached." style="vertical-align: baseline;">
+                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="Toggle to enable or disable the option to set custom test limit for packages. On enable toggle, the package will expire once the test limit is breached for purchased package." style="vertical-align: baseline;">
                             <i class="fa fa-info-circle fa-lg"></i>
                         </button>
                     </div>
                     <div class="col-lg-4 col-sm-12" id="set_limit_form" style="display: none;">
-                        <input class="form-control" id="test_limit" min="1" type="number" placeholder="Enter new test limit.">
+                        <input class="form-control" id="test_limit" min="1" type="number" placeholder="Enter new test limit for package.">
                     </div>
                     <button class="btn btn-sm btn-primary ml-0 my-2" id="set_test_limit" type="button" name="apply_btn" style="margin-left:5px; cursor: pointer; display: none;" onclick="submitTestLimit(this)">Submit</button>
                 </div>
