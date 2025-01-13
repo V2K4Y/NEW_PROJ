@@ -555,35 +555,47 @@ function uploadNewVideo(slide_index, trigger_file_select) {
         }
     } else {
         // Check for video bitrate before upload and inform client with alert which doesn't have multi-quality feature.
-        if (CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED === false) {
-            checkUploadingVideoBitRate(file_node);
-        }
-        // Get handle to video file
-        let video_file_object = file_node[0].files[0];
-        // If a file is being uploaded then deny going back to previous step
-        if (video_file_object.name.length) $('button.create_video_course_step_2_items.go_back_button').fadeOut();
-        let file_extention = (video_file_object.name).split('.').pop().toLowerCase();
-        if (file_extention !== 'mp4' && file_extention !== 'webm'){
-            alert("Selected wrong file! Only '.mp4' and '.webm' files are allowed.");
-            $(file_node).val('');
-            return false;
-        }
-        // Read video file, generate its thumbnail and then upload video+thumbnail to dropbox
-        getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
-            let video_title = form_node.find('input[name="video_title"]').val().trim();
-            // This is added to get the duration of live class downloaded video from file name where video duration comes infinity for webm files. 
-            if (file_extention === 'webm' && video_duration === Infinity) {
-                try {
-                    let file_name_properties = (video_file_object.name).match(/- ([0-9.]+)\.([a-zA-Z0-9]+)/);
-                    video_duration = parseFloat(file_name_properties[1]);
-                } catch (error) {
-                    alert("This file is not supported.");
-                } 
+        checkUploadingVideoBitRate(file_node, CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED).then((message) => {
+            // Handle the resolved promise
+            if (message == 1 || confirm(message)) {
+                // Get handle to video file
+                let video_file_object = file_node[0].files[0];
+                // If a file is being uploaded then deny going back to previous step
+                if (video_file_object.name.length) $('button.create_video_course_step_2_items.go_back_button').fadeOut();
+                let file_extention = (video_file_object.name).split('.').pop().toLowerCase();
+                if (file_extention !== 'mp4' && file_extention !== 'webm'){
+                    alert("Selected wrong file! Only '.mp4' and '.webm' files are allowed.");
+                    $(file_node).val('');
+                    return false;
+                }
+                // Read video file, generate its thumbnail and then upload video+thumbnail to dropbox
+                getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
+                    let video_title = form_node.find('input[name="video_title"]').val().trim();
+                    // This is added to get the duration of live class downloaded video from file name where video duration comes infinity for webm files. 
+                    if (file_extention === 'webm' && video_duration === Infinity) {
+                        try {
+                            let file_name_properties = (video_file_object.name).match(/- ([0-9.]+)\.([a-zA-Z0-9]+)/);
+                            video_duration = parseFloat(file_name_properties[1]);
+                        } catch (error) {
+                            alert("This file is not supported.");
+                        } 
+                    }
+                    uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, function (video_id, video_thumbnail_preview_url) {
+                        finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url);
+                    });
+                });
+            } else {
+                file_node.val('');
             }
-            uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, function (video_id, video_thumbnail_preview_url) {
-                finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url);
-            });
         })
+        .catch((error) => {
+            // Handle the rejected promise
+            if (error instanceof Error) {
+                console.error('Error:', error.message);
+            } else {
+                console.log('Bitrate is within acceptable limits.');
+            }
+        });
     }
 }
 

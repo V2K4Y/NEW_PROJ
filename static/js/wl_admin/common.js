@@ -215,29 +215,43 @@ function getLocalStorageKeyExpireStatus(key) {
     return true;
 }
 
-function checkUploadingVideoBitRate(input_field) {
-    // This function used to provide an alert message to the client on uploading video have high bitrate as normal.
-    let video_file_object = input_field[0].files[0];
-    const allowedVideoBitRate = 5000;   // Reference: https://restream.io/learn/what-is/video-bitrate/
-    
-    if (video_file_object) {
-        const fileSize = video_file_object.size;
-        const videoElement = document.createElement("video");
-        const fileURL = URL.createObjectURL(video_file_object);
-        videoElement.src = fileURL;
-
-        videoElement.addEventListener("loadedmetadata", () => {
-            const duration = videoElement.duration;
-            const bitrate = (((fileSize * 8) / duration) / 1_000).toFixed(2); // Bitrate in kbps
-            // Only allow normal video play bitrate rate in kbps
-            if (bitrate > allowedVideoBitRate) {
-                alert("Warning: The uploaded video's bitrate is very high, which may lead to increased buffering during play.\nThe video has short duration with high video size.")
-            }
-            // Clean up the video URL
-            URL.revokeObjectURL(fileURL);
-        });
-    }
-}
+function checkUploadingVideoBitRate(inputField, isMultiQualityEnabled) {
+    return new Promise((resolve, reject) => {
+      // Ensure a file is selected
+      if (!inputField[0].files.length) {
+        reject(new Error("No file selected."));
+        return;
+      }
+  
+      const videoFile = inputField[0].files[0];
+      const fileSize = videoFile.size;
+      const allowedVideoBitRate = 5000;     // Reference: https://restream.io/learn/what-is/video-bitrate/
+  
+      // Create a video element to load the file
+      const videoElement = document.createElement("video");
+      const fileURL = URL.createObjectURL(videoFile);
+      videoElement.src = fileURL;
+      // Event listener for when metadata is loaded
+      videoElement.addEventListener("loadedmetadata", () => {
+        const duration = videoElement.duration;
+        const bitrate = (((fileSize * 8) / duration) / 1_000).toFixed(2); // Bitrate in kbps
+  
+        // Check if bitrate exceeds allowed limit and multi-quality is not enabled
+        if (bitrate > allowedVideoBitRate && !isMultiQualityEnabled) {
+          resolve("The uploaded video's bitrate is high, which may cause buffering during playback. Do you wish to proceed with the upload?");
+        } else {
+          resolve(1);
+        }
+        // Clean up the object URL
+        URL.revokeObjectURL(fileURL);
+      });
+      // Error handling for video loading issues
+      videoElement.addEventListener("error", () => {
+        reject(new Error("Error loading video file."));
+        URL.revokeObjectURL(fileURL);
+      });
+    });
+  }
 
 function checkInternationalLanguages(lang_code) {
     // international_lang store list of international languages
