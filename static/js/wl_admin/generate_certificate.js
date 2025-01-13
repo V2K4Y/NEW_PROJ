@@ -616,7 +616,7 @@ function goToTemplates() {
     loadCertificate(true);
 }
 
-async function saveDefaultTemplateForCertGeneration() {
+async function saveDefaultTemplateForCertGeneration(btn) {
     const form = $('#form_certificate_generation')[0];
     const toggle = $('input[name="certificate_generation_toggle"]');
     const select = $('select[name="certificate_template_select"]');
@@ -626,7 +626,7 @@ async function saveDefaultTemplateForCertGeneration() {
         form.querySelector('[type="submit"]').click();
         return;
     }
-
+    $(btn).prop('disabled', true);
     try {
         const form_data = new FormData();
         if (toggle.is(':checked')) {
@@ -641,10 +641,12 @@ async function saveDefaultTemplateForCertGeneration() {
             contentType: false
         });
 
-        generateAlert(status, status ? "Saved Successfully!" : "Something went wrong");
+        generateAlert(status, status ? ($('input[name="certificate_generation_toggle"]').is(':checked') ? `${select.find('option:selected').html()} applied in Classroom Assistant for certificate generation.` : "Saved successfully.") : "Something went wrong");
     } catch (err) {
         console.error(err);
-        generateAlert(false, "Error saving template settings");
+        generateAlert(false, "Error saving template settings.");
+    } finally {
+        $(btn).prop('disabled', false);
     }
 }
 
