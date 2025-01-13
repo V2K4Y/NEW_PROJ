@@ -1481,7 +1481,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
             highlights.push(highlight);
         });
     }
-    let ebook_class_course_details_html = `
+    let video_class_course_details_html = `
     <div class="row form-group justify-content-center">
             <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
             <div class="col-md-6">
@@ -1576,7 +1576,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
         </div>
         <input type="submit" hidden>`;
     
-    $('#edit_video_class_course_modal form').html(ebook_class_course_details_html);
+    $('#edit_video_class_course_modal form').html(video_class_course_details_html);
     $('#edit_video_class_course_modal').modal('show');
     // Hide desktop image icon if image url is not available
     if (desktop_image_url === 'null') {
@@ -1800,8 +1800,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
         request_ds['description']['custom_highlights'] = course_highlights_list;
     }
     request_ds['description'] = JSON.stringify(request_ds['description']);
-    let course_banner_image = tr_handle.find("input[type=file]")[1].files[0];
-    let course_banner_desktop_image = tr_handle.find("input[type=file]")[0].files[0];
+    let course_banner_image = form_node.find("input[type=file]")[1].files[0];
+    let course_banner_desktop_image = form_node.find("input[type=file]")[0].files[0];
     let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
     let previous_course_desktop_banner_img_path = tr_handle.find(".course_banner_desktop_img").prop('src');
     if (course_banner_image) {

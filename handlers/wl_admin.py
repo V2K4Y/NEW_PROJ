@@ -16169,7 +16169,7 @@ class VideoCoursePackages(BaseHandler):
             if validity is not None:
                 validity = int(validity)
             arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id, validity, description]
-            query_argument_count = 7
+            query_argument_count = 8
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
