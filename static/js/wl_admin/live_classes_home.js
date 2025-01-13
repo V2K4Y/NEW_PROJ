@@ -1931,28 +1931,40 @@ function uploadNewLiveClassrecording() {
         return false;
     }
     // Check for video bitrate before upload and inform client with alert which doesn't have multi-quality feature.
-    if (CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED === false) {
-        checkUploadingVideoBitRate(form_node);
-    }
-    let video_file_object = $(form_node)[0].files[0];
-    let file_extention = (video_file_object.name).split('.').pop();
-    if (file_extention !== 'mp4' && file_extention !== 'webm') {
-        alert("Please select a valid file!");
-        $(form_node).val('');
-        return false;
-    }
-    let temp_video_element = document.createElement('video');
-    temp_video_element.src = URL.createObjectURL(video_file_object);
-    temp_video_element.onloadedmetadata = (function() {
-        let video_duration_seconds = temp_video_element.duration;
-        $("#upload_live_class_video_modal").modal('hide');
-        // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
-        if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
-            updateTempDropBoxConfigVariable(function () {
-                uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name);
+    checkUploadingVideoBitRate(form_node, CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED).then((message) => {        
+        // Handle the resolved promise
+        if (message == 1 || confirm(message)) {
+            let video_file_object = $(form_node)[0].files[0];
+            let file_extention = (video_file_object.name).split('.').pop();
+            if (file_extention !== 'mp4' && file_extention !== 'webm') {
+                alert("Please select a valid file!");
+                $(form_node).val('');
+                return false;
+            }
+            let temp_video_element = document.createElement('video');
+            temp_video_element.src = URL.createObjectURL(video_file_object);
+            temp_video_element.onloadedmetadata = (function() {
+                let video_duration_seconds = temp_video_element.duration;
+                $("#upload_live_class_video_modal").modal('hide');
+                // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
+                if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+                    updateTempDropBoxConfigVariable(function () {
+                        uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name);
+                    });
+                } else {
+                    uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name);
+                }
             });
         } else {
-            uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name);
+            $(form_node).val('');
+        }
+    })
+    .catch((error) => {
+        // Handle the rejected promise
+        if (error instanceof Error) {
+            console.error('Error:', error.message);
+        } else {
+            console.log('Bitrate is within acceptable limits.');
         }
     });
 }
