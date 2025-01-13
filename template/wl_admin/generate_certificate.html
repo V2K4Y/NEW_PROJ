@@ -158,18 +158,18 @@
                 <div class="row">
                     <div class="col col-md-10">
                         <i class="fa fa-align-justify"></i>
-                        <strong>Certificate Generation for Test Reports</strong>
+                        <strong>Generate certificates based on classroom test reports</strong>
                     </div>
                 </div>
             </div>
             <div class="card-body">
                 <form id="form_certificate_generation" class="form-group row" onsubmit="event.preventDefault();">
                     <!-- A simple toggle to turn the feature of generation of the certificates at test report -->
-                    <label class="col-8 col-form-label">Enable Automatic Certificate Generation for Test Reports:
-                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="Toggle to allow users to download certificates from the test report page of scheduled test(s) after schedule expiry." style="vertical-align: baseline;">
+                    <label class="col-8 col-form-label">Automatically generate certificates for completed classroom tests:
+                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="Allow users to download certificates from Classroom test reports post-expiry" style="vertical-align: baseline;">
                             <i class="fa fa-info-circle fa-lg"></i>
                         </button>
-                        <div class="text-muted small">The "Name" field will be used to fill the student name and the "Rank" field will be used to fill the rank of the student.</div>
+                        <div class="text-muted small">Only the 'Name' and 'Rank' fields will automatically populate the certificate, displaying the student's name and rank.</div>
                     </label>
                     <div class="col-4">
                         <label class="switch switch-label switch-pill switch-primary">
@@ -178,7 +178,7 @@
                         </label>
                     </div>
                     <!-- A simple dropdown form for the User to select the template they wish to use for automated certificate generation on the report page -->
-                    <label class="col-8 col-form-label template_selection" style="display: none;">Template for Automated Certificate Generation for Test Reports:</label>
+                    <label class="col-8 col-form-label template_selection" style="display: none;">Select a template to generate certificate:</label>
                     <div class="col-4 template_selection" style="display: none;">
                         <select class="form-control w-100" name="certificate_template_select"></select>
                     </div>
@@ -187,7 +187,7 @@
                 </form>
             </div>
             <div class="card-footer d-flex justify-content-center">
-                <button onclick="saveDefaultTemplateForCertGeneration();" class="btn btn-sm btn-primary">Save</button>
+                <button onclick="saveDefaultTemplateForCertGeneration(this);" class="btn btn-sm btn-primary">Save</button>
             </div>
         </div>
         {% end %}
