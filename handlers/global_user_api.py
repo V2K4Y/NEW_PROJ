@@ -61,7 +61,7 @@ class Homepage(GlobalUser_BaseHandler):
                     # AFFILIATE - Get only registered clients
                     q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
                     clients = await connection.fetch(q, self.current_user)
-                elif self.access_level in [0, 3, 6]:
+                elif self.access_level in [0, 3, 5]:
                     # ADMIN, Support Team Members & Sales Team Managers (Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.)
                     q = "SELECT ID FROM eg_whitelabel_clients WHERE ID != $1;"
                     clients = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])
@@ -377,7 +377,7 @@ class Clients(GlobalUser_BaseHandler):
                 q = '''
                     SELECT ID, user_name
                     FROM eg_global_users
-                    WHERE access_level = 7 AND origin_wl_id IN (
+                    WHERE access_level = ANY(array[6, 7]) AND origin_wl_id IN (
                         SELECT origin_wl_id
                         FROM eg_global_users
                         WHERE ID = $1
@@ -803,7 +803,7 @@ class Clients(GlobalUser_BaseHandler):
                 optional_q.append(q); optional_q_args.append(brand_name)
             # CASE: Access Level (We have defined onlye below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
             db_left_join_query_as_per_access_level = ""
-            if self.access_level == 7:
+            if self.access_level in  [6, 7]:
                 # Get those clients list who are allotted to the current user or their reportees.
                 q = 'GU.user_email = ANY($%s::TEXT[])' %  (len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q)
@@ -827,7 +827,7 @@ class Clients(GlobalUser_BaseHandler):
                 q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q); optional_q_args.append(self.current_user)
                 db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = EWC.ID"
-            elif self.access_level not in [0, 3, 6]:
+            elif self.access_level not in [0, 3, 5]:
                 # Current level 3 are Support Team Members and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
 
@@ -998,7 +998,7 @@ class Clients(GlobalUser_BaseHandler):
         # Below actions have been carefully picked to only allow for sales team mangers (access level 6) and Support Team Members (access level 3), as POST access has been given to both access level 4 and 6.
         # This security is needed because ones a client is assigned to CSE (access level 4), they need access to some form action in them which shouldn't be the case.
         actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client', 'client_live_class_renewal_date_submit']
-        if self.access_level not in [0, 3, 6] and action in actions_only_for_sales_team_managers:
+        if self.access_level not in [0, 3, 5] and action in actions_only_for_sales_team_managers:
             return self.write_api_response("", False, "You are not allowed for this action. Contact your manager.")
 
         if action == 'owner_detail_submit':
@@ -3067,7 +3067,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
         # CASE: Get clients list as per access level (We have defined only below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
         db_inner_join_query_as_per_access_level = ""
-        if self.access_level == 7:
+        if self.access_level in [6, 7]:
             # Get those clients list who are allotted to the current user or their reportees.
             q = 'GU.user_email = ANY($%s::TEXT[])' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q)
@@ -3091,7 +3091,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
             db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = WCM.client_id"
-        elif self.access_level not in [0, 3, 6]:
+        elif self.access_level not in [0, 3, 5]:
             # Current level 3 are Support Team Members; level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
             return self.write_api_response("", False, "Invalid access level")
 
@@ -3154,7 +3154,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
         # CASE: Get clients list as per access level (We have defined only below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
         db_inner_join_query_as_per_access_level = ""
-        if self.access_level == 7:
+        if self.access_level in [6, 7]:
             # BDAs
             q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
@@ -3164,7 +3164,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
             db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = PT.origin_wl_id"
-        elif self.access_level not in [0, 3, 6]:
+        elif self.access_level not in [0, 3, 5]:
             # Current level 3 are Support Team Members; level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
             return self.write_api_response("", False, "Invalid access level")
 
@@ -3173,7 +3173,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
         optional_q.append(q); optional_q_args.append(self.settings['whitelabel_priviledge_client_id'])
 
         # Get those clients list who are allotted to the current user.
-        if self.access_level == 7:
+        if self.access_level in [6, 7]:
             q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
 
@@ -3323,7 +3323,7 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
                     date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
 
                     optional_q_args = []
-                    if self.access_level == 7:
+                    if self.access_level in [6, 7]:
                         q = """
                             SELECT user_email
                             FROM eg_global_users
@@ -3711,7 +3711,7 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
                     GROUP BY GU.ID, target_month_start_date
                     ORDER BY GU.user_name, GU.ID, target_month_start_date DESC;
                     '''
-                db_result = await connection.fetch(q, [6,7], self.current_user)     # Allow to transfer the clients to the users with access level 6 and 7.
+                db_result = await connection.fetch(q, [5, 6, 7], self.current_user)     # Allow to transfer the clients to the users with access level 5, 6 and 7.
             response_ds = [
                 (
                     user['user_id'],
@@ -3911,7 +3911,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                 q = '''
                     SELECT ID, user_name, date_created::TEXT
                     FROM eg_global_users
-                    WHERE access_level=7 AND origin_wl_id = (
+                    WHERE access_level= ANY(array[6, 7]) AND origin_wl_id = (
                         SELECT origin_wl_id
                         FROM eg_global_users
                         WHERE ID = $1

@@ -70,6 +70,28 @@ USER_ROLES = {
         'allowed_modules': {
             'handlers.global_user_common': {
                 'Logout': {'get'},
+                'Clients': {'get'},
+                'PostSalesAutomation': {'get'},
+                'WL_Client_Analytics_Sales': {'get'},
+                'Sales_Team_Performance': {'get'},
+                'WL_Client_Analytics_Earnings': {'get'},
+                'Sales_Team_Target': {'get'},
+            },
+            'handlers.global_user_api': {
+                'Clients': {'get'},
+                'PostSalesAutomation': {'get', 'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
+                'Sales_Team_Target': {'get', 'post'},
+                'WL_Client_Analytics_Earnings': {'post'},
+            }
+        },
+    },
+    # Internal content team managers. They have access to eduogrilla analytics as well as the home dashboard
+    5: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
                 'Homepage': {'get'},
                 'Clients': {'get'},
                 'PostSalesAutomation': {'get'},
@@ -87,24 +109,6 @@ USER_ROLES = {
                 'WL_Client_Analytics_Earnings': {'post'},
                 'Sales_Team_Target': {'get', 'post'},
                 'Sales_Team_Performance': {'get', 'post'},
-            }
-        },
-    },
-    # Internal content team managers. They have access to eduogrilla analytics as well as the home dashboard
-    5: {
-        'allowed_modules': {
-            'handlers.global_user_common': {
-                'Homepage': {'get'},
-                'Logout': {'get'},
-                'PaymentAnalytics': {'get'},
-                'CohortAnalytics': {'get'},
-                'ExamBasedAnalytics': {'get'}
-            },
-            'handlers.global_user_api': {
-                'Homepage': {'get'},
-                'PaymentAnalytics': {'post'},
-                'CohortAnalytics': {'post'},
-                'ExamBasedAnalytics': {'post'}
             }
         },
     },
