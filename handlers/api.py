@@ -3836,6 +3836,9 @@ class LoginHandler(BaseHandler):
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         country_code = await self.sanitize_input(data.get('country_code'))
+        datetime_current_utc = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+        MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
+        datetime_minimum_without_host = datetime_current_utc - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
         additional_q, args = "", [username.lower()]
         if country_code:
             additional_q = ' AND phone_country_code = $2'
@@ -3853,11 +3856,17 @@ class LoginHandler(BaseHandler):
             if not res:
                 return self.write_api_response(2, True, "User doesn't exist")
             q = '''
-                SELECT meta_value
-                FROM eg_%s_usermeta
-                WHERE user_id = $1 AND meta_key = $2;
-                ''' % self.eg_hosttable_prefix
-            is_hosting_live_class = await connection.fetchval(q, res['id'], 'hosting_live_class')
+                SELECT SLC.ID
+                FROM eg_zoom_scheduled_live_classes AS SLC
+                WHERE (SLC.last_ping_from_host >= $1 OR (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || ' MIN')::INTERVAL > NOW()))))
+                AND SLC.ID = (
+                    SELECT meta_value::INT
+                    FROM eg_%s_usermeta
+                    WHERE user_id = $2 AND meta_key = $3
+                    );
+                ''' % (self.eg_hosttable_prefix)
+            is_hosting_live_class = await connection.fetchval(q,datetime_minimum_without_host, res['id'], 'hosting_live_class')
+            
         if hpassword == res['user_pass']:
             # Preventing user to login on another place until it's hosting live class
             if is_hosting_live_class:
@@ -4881,6 +4890,9 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                 response_ds = {
                     'type':''
                 }
+                datetime_utc_current = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+                MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
+                datetime_minimum_without_host = datetime_utc_current - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         if user_email:
@@ -4902,8 +4914,17 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                                 new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False, send_password_via_mail_after_social_signup=send_password_via_mail_after_social_signup)
                             response_ds['type'] = 'signup'
                         else:
-                            q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2;" % self.eg_hosttable_prefix
-                            is_hosting_live_class = await connection.fetchval(q, user_data['id'], 'hosting_live_class')
+                            q = '''
+                                SELECT SLC.ID
+                                FROM eg_zoom_scheduled_live_classes AS SLC
+                                WHERE (SLC.last_ping_from_host >= $1 OR (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || ' MIN')::INTERVAL > NOW()))))
+                                AND SLC.ID = (
+                                    SELECT meta_value::INT
+                                    FROM eg_%s_usermeta
+                                    WHERE user_id = $2 AND meta_key = $3
+                                    );
+                                ''' % self.eg_hosttable_prefix
+                            is_hosting_live_class = await connection.fetchval(q, datetime_minimum_without_host, res['id'], 'hosting_live_class')
                             # prevent user to login in another device while hosting a Live Class
                             if is_hosting_live_class:
                                 return self.write_api_response(2, True, "User Hosting Live Class!")
