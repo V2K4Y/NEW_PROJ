@@ -1381,10 +1381,47 @@
 		}
 		$scope.showHideInstruction = function (arg = null) {
 			$scope.insideInstruction = arg != null ? false : !$scope.insideInstruction;
+			// Close the sidenav when entering instruction mode
+			if ($scope.insideInstruction) {
+				$("#main").animate({
+					'margin-right': '0px'
+				}, {
+					queue: false
+				});
+				document.getElementById("mySidenav").style.width = "0";
+				document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/cdi_iprep/images/new-side-arrow.svg')";
+				document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
+				document.getElementsByClassName("quest_profile_ans")[0].style.display = "none";
+				document.getElementsByClassName("ques_sumbit_input")[0].style.display = "none";
+
+				// Add timeout to ensure width is set after sidenav animation completes
+				$timeout(function() {
+					if(document.getElementById("mySidenav").style.width === "0px") {
+						document.getElementById("sticky_div_visible_when_inside_instruction").style.width = "100%";
+					}
+				}, 200);
+			}
+			// Open the sidenav when exiting instruction mode
+			else {
+				$("#main").animate({
+					'margin-right': '300px'
+				}, {
+					queue: false
+				});
+				document.getElementById("mySidenav").style.width = "300px";
+				document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/cdi_iprep/images/new-side-arrow-2.svg')";
+				document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
+				document.getElementsByClassName("quest_profile_ans")[0].style.display = "block";
+				document.getElementsByClassName("ques_sumbit_input")[0].style.display = "block";
+			}
+
 			$timeout(function(){
 				$scope.instructionPage = 1;
+				// Double check sidenav state and sticky div width
+				if(document.getElementById("mySidenav").style.width === "0px") {
+					document.getElementById("sticky_div_visible_when_inside_instruction").style.width = "100%";
+				}
 			}, 100);
-			closeNav(true);
 		}
 		$scope.checkOptionalSectionChecked = function () {
 			if($scope.optionalCats.length > 0) {
