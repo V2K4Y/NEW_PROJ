@@ -570,11 +570,11 @@
 			<div class="NwQs_stickyDiv" ng-show="insideInstruction" id="sticky_div_visible_when_inside_instruction" style="padding: 15px 82px;">
 				<div class="row">
 					<div class="stickyDiv_left">
-						<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
-						<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)" ng-bind="vernacularStaticTextContent['change_inst_page'][4]"></button>
+						<button type="button" class="btn NwQs_ResponseBtn instructionStartTest" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
+						<button type="button" class="btn NwQs_ResponseBtn instructionStartTest" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)" ng-bind="vernacularStaticTextContent['change_inst_page'][4]"></button>
 					</div>
 					<div class="stickyDiv_right">
-						<button type="button" class="btn NwQs_ResponseBtn" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['change_inst_page'][5]"></button>
+						<button type="button" class="btn NwQs_ResponseBtn instructionStartTest" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['change_inst_page'][5]"></button>
 					</div>
 				</div>
 			</div>
@@ -644,9 +644,9 @@
 										</center>
 									</div>
 									<div class="report_submit testConf">
-										<center>
+										<center style="display: flex; justify-content: center; align-items: center;">
 											<button class="yes_conf yes" type="submit" ng-disabled="onGoingTestSubmit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
-											<button class="no_conf" type="button" ng-disabled="onGoingTestSubmit" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
+											<button class="no_conf noConfirm" type="button" ng-disabled="onGoingTestSubmit" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
 										</center>
 									</div>
 								</form>

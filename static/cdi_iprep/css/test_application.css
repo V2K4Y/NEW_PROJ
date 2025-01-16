@@ -804,7 +804,10 @@ background-color: #ffffff;
   }
   .yes_conf.yes {
     background: #2c802c;
-    border-color: #2c802c; 
+    border-color: #2c802c;
+    width: 70px !important;
+    height: 40px !important;
+    margin: 0 !important;
   }
   .testConf {
     padding-bottom: 21px;
@@ -1354,4 +1357,14 @@ textarea {
     overflow-y: scroll;
     height: 400px;
   }
+}
+
+.instructionStartTest:hover{
+  color: #ffffff !important;
+}
+
+.noConfirm{
+  width: 70px !important;
+  height: 40px !important;
+  margin: 0 0 0 8px !important;
 }
