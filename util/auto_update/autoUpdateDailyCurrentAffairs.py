@@ -1,5 +1,5 @@
 from tornado import escape
-import os, asyncpg, asyncio, aiohttp
+import os, asyncpg, asyncio, aiohttp, re
 from datetime import datetime
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
@@ -66,7 +66,7 @@ async def currentAffairScrapper(pool):
             for anchor_tag in html_data("a"):
                 del anchor_tag['href']
                 # Added check to avoid the removel of required content available in anchor tag
-                if "read full news" in anchor_tag.text.lower():
+                if re.search(r"read\s*full\s*news", anchor_tag.get_text(strip=True).lower()):
                     anchor_tag.decompose()
             for p_tag in html_data.find_all("span" , {"style": "color: #ff0000;"}):
                 p_tag.decompose()
