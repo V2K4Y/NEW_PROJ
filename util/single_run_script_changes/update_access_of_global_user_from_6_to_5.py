@@ -23,7 +23,7 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_global_users WHERE access_level = $1 AND ID != ALL($2::INT[]);"
-        db_result_global_user_ids = connection.fetch(q, 6, [42, 46, 122])
+        db_result_global_user_ids = await connection.fetch(q, 6, [42, 46, 122])
         global_user_ids_list_with_access_level = [[5, _['id']] for _ in db_result_global_user_ids]
         async with connection.transaction():
             # updating acsess level from 6 to 5
