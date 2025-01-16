@@ -4924,7 +4924,7 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                                     WHERE user_id = $2 AND meta_key = $3
                                     );
                                 ''' % self.eg_hosttable_prefix
-                            is_hosting_live_class = await connection.fetchval(q, datetime_minimum_without_host, res['id'], 'hosting_live_class')
+                            is_hosting_live_class = await connection.fetchval(q, datetime_minimum_without_host, user_data['id'], 'hosting_live_class')
                             # prevent user to login in another device while hosting a Live Class
                             if is_hosting_live_class:
                                 return self.write_api_response(2, True, "User Hosting Live Class!")
