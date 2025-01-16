@@ -90,7 +90,7 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
             So we run that algorithm for maximum 5 times to fullfill the current question limit.
             Alter that if the picked question count is less than the assigned question count then skip that L2.
             '''
-            trial_count = 0                 # The no of trials for random picking of L5 and questions of an L2 
+            trial_count = 0             # The no of trials for random picking of L5 and questions of an L2 
             async with pool.acquire() as connection:
                 # Get the questions ids, which have used to make previous quizes
                 q = 'SELECT used_questions FROM eg_quiz_used_question WHERE l2_id=$1;'
@@ -186,7 +186,14 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
                         trial_count += 1
                         # If the selected question count is less than questions_count_limit after using 4 trial for a spefic L2 then skip that L2
                         if trial_count > 4 and len(questions) < questions_count_limit:
-                            skip_current_l2 = True
+                            if trial_count == 5 :
+                               # Use a transaction to delete the row from eg_quiz_used_question based on l2_id
+                                async with connection.transaction():
+                                    q = 'DELETE FROM eg_quiz_used_question WHERE l2_id = $1;'
+                                    await connection.execute(q, node_l2['id'])
+                                used_questions = dict()
+                            elif trial_count > 8:
+                                skip_current_l2 = True
                 else:
                     # Skip the current L2 if there is no L5 available matched with current condition
                     skip_current_l2 = True
@@ -200,7 +207,7 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
                 quiz_duration = len(questions) * time_per_question
                 quiz_table_column_data = {
                     'quiz_name': '%s - Quiz (%s)' % (node_l2['exam_name'], quiz_name_date_suffix),
-                    'qdata': {
+                    'qdata': { 
                         'sec_details': []
                     },
                     'answer': dict(),
@@ -257,7 +264,9 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
                             ids_list.append(quiz_id)
                         q = '''
                             INSERT INTO eg_generated_quiz_ids_data (q_id, test_id, section_id, quiz_id)
-                            VALUES ($1, $2, $3, $4);
+                            VALUES ($1, $2, $3, $4)
+                            ON CONFLICT
+                            DO NOTHING;
                             '''
                         await connection.executemany(q, save_ids_data)
             else:
