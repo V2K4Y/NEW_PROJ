@@ -44,6 +44,32 @@ async def moveExpiredAccountToFreePool(pool, account_email):
         await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
         print(">> Account %s moved to free pool due to plan expiry and mail has been sent to stakeholders" % account_email)
 
+async def handleLargeMeetingAddonExpiration(pool, account_email):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "UPDATE eg_zoom_accounts_pool SET max_participants = 100 WHERE account_email = $1;"
+            await connection.execute(q, account_email)
+        '''
+        Send a mail notification to below mentioned team members when large meeting add-on expires for a Paid Zoom Account
+        1       - Shashwat Vikram
+        4370791 - Shivam Singh
+        5205768 - Shah Fahad
+        '''
+        q = '''
+            SELECT meta_value 
+            FROM eg_general_configurations_data 
+            WHERE meta_key = 'generic_mail_access_key';
+            '''
+        generic_mail_access_key = await connection.fetchval(q)
+        generic_mail_subject = 'Alert: Zoom Large Meeting Add-on Expired for %s' % account_email
+        generic_mail_body = '''
+                <p>You are receiving this email because the large meeting add-on subscription for your paid Zoom account with the email %s has expired and it has been moved to 100 max participants pool.</p>
+                <br>
+                <p>Please take the necessary actions.</p>
+            ''' % account_email
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+        print(">> Account %s moved to 100 max participants pool due to plan expiry and mail has been sent to stakeholders" % account_email)
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
@@ -55,7 +81,7 @@ async def main():
             # Return if the cron id is not valid
             return
         q = '''
-            SELECT ID, account_email, zoom_s2s_oauth_access_token, total_zoom_cloud_space_in_mb::FLOAT
+            SELECT ID, account_email, zoom_s2s_oauth_access_token, total_zoom_cloud_space_in_mb::FLOAT, max_participants
             FROM eg_zoom_accounts_pool
             WHERE is_account_paid IS TRUE
             ORDER BY ID;
@@ -76,6 +102,9 @@ async def main():
                 await moveExpiredAccountToFreePool(pool, db_row_zoom_account['account_email'])
                 continue
             resp_json = await resp.json()
+            if db_row_zoom_account['max_participants'] == 500 and 'plan_large_meeting' not in resp_json:
+                await handleLargeMeetingAddonExpiration(pool, db_row_zoom_account['account_email'])
+                continue
         used_cloud_storage_string = resp_json['plan_recording']['plan_storage_usage']
         used_cloud_storage = float(used_cloud_storage_string.split()[0])
         if used_cloud_storage_string != '0' and used_cloud_storage_string.split()[1] == 'GB':
