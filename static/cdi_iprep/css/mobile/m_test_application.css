@@ -236,7 +236,7 @@ body{
 	top: 50px;
 }
 .MobQs_part .MobQs_ins_scroll {
-	height: calc(100vh - 250px);
+	height: calc(100vh - 290px);
 }
 #wrapper {
     -moz-transition: all 0.5s ease;
@@ -374,7 +374,7 @@ body{
 	/* position: fixed; */
 	/* height: calc(100vh - 400px); */
 	/* height: calc(100vh - 640px); */
-	height: 137px;
+	height: 350px;
 
 	/* width: 100%; */
 }
@@ -392,13 +392,9 @@ body{
 	color: #666666;
 }
 .MobN_report_submit {
-	padding: 2px 15px ;
-	position: fixed;
-	text-align: center;
-	bottom: 10px;
+	padding: 2px 15px;
 	width: 299px;
 	background-color: #F2F8FF;
-	margin: 0 0px 0 -12px;
 }
 .MobN_NextBtn {
 	margin: 6px 0;
@@ -991,6 +987,7 @@ ul.mobQS_quest_ans_click {
   background: #0077FF;
   color: #fff;
   border-radius: 12px;
+  width: 85px;
 }
 .ins_span_text {
 	transform: translate(0px, -7px);
@@ -1138,4 +1135,19 @@ ul.mobQS_quest_ans_click {
 
 .borderBottom{
 	border-bottom: 1px solid #dedede;
+}
+
+.sidebarQuesSubmitContainer{
+	display: flex;
+	flex-direction: column;
+	height: calc(100% - 200px);
+	justify-content: space-between;
+}
+
+.ans_li p{
+	margin: 0 !important;
+}
+
+.ans_li .radioInput{
+	margin: 0 !important;
 }

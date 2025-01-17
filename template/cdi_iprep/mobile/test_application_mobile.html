@@ -20,7 +20,7 @@
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
 <script src="/static/js/shuffle.js?v=296214b9c07e5688396bd00cec2a5290"></script>
-<script src="/static/cdi_iprep/js/mobile/test_application.js?v=83c72621c1dceeaaa4acce1be4698195"></script>
+<script src="/static/js/mobile/test_application.js?v=83c72621c1dceeaaa4acce1be4698195"></script>
 <script src="/static/cdi_iprep/js/mobile/hammer.min.js?v=15065981497259d972918a646ab771e0"></script>
 <script src="/static/js/calculator.js?v=b095204e92180705f20973e358899b4a"></script>
 
@@ -256,22 +256,24 @@ margin-right: 0.5rem;
 <div class="section_name_class">
 <b style="color: #212121; font-size: 14px; font-weight: 500;" class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][5]"></b><span ng-bind="show_questions.sec_name[defaultLangINT]" style="color: #0077FF; font-size: 14px; font-weight: 500;"></span>
 </div>
-<div class="MobN_nobs_details">
-<ul class="MobN_nob_list">
-<li class="Qs_tick_green" ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])">
-<span ng-bind="in + $index"></span>
-<div class="Qs_checkmark Qs_mark_top" ng-if="get_SLA_question(show_questions.sec_id, q_i_count['qid'])=='sla'">
-<div class="Qs_checkmark_stem"></div>
-<div class="Qs_checkmark_kick"></div>
-</div>
-</li>
-</ul>
-<div class="MobN_report_submit">
-<div class="MobN_NextBtn">
-<button style="color: #666666; font-size: 12px; font-weight: 600; background-color: #ffffff; padding: 7px 10px;" type="button" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
-</div>
-<button style="color: #ffffff; font-size: 12px; font-weight: 600; background-color: #8AC926; padding: 7px 10px;" type="button" class="MobSubmit_btn" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1">{{! s==0 ? 'Submit Test' : 'SUBMITTED!!' }}</button>
-</div>
+<div class="sidebarQuesSubmitContainer">
+  <div class="MobN_nobs_details">
+    <ul class="MobN_nob_list">
+    <li class="Qs_tick_green" ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])">
+    <span ng-bind="in + $index"></span>
+    <div class="Qs_checkmark Qs_mark_top" ng-if="get_SLA_question(show_questions.sec_id, q_i_count['qid'])=='sla'">
+    <div class="Qs_checkmark_stem"></div>
+    <div class="Qs_checkmark_kick"></div>
+    </div>
+    </li>
+    </ul>
+  </div>
+  <div class="MobN_report_submit">
+    <div class="MobN_NextBtn">
+    <button style="color: #666666; font-size: 12px; font-weight: 600; background-color: #ffffff; padding: 7px 10px;" type="button" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
+    </div>
+    <button style="color: #ffffff; font-size: 12px; font-weight: 600; background-color: #8AC926; padding: 7px 10px;" type="button" class="MobSubmit_btn" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1">{{! s==0 ? 'Submit Test' : 'SUBMITTED!!' }}</button>
+  </div>
 </div>
 </nav>
 <div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top" style="margin-top: 0; justify-content: space-between;">
@@ -279,7 +281,7 @@ margin-right: 0.5rem;
 <a class="MobN_Qs_logo_image" href="javascript:history.back()"><img src="/static/cdi_iprep/images/back-button.svg" class="img-responsive" alt="back-button"></a>
 <span style="margin-left: 9px; color: #212121; font-size: 16px; font-weight: 500;" ng-bind="test_name"></span>
 </div>
-<div class="MobN_timer" style="display: flex; align-items: center; justify-content: center; text-align:right; padding:11px 9px; background-color: #f5f5f5; border-radius: 4px;" ng-if="!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
+<div class="MobN_timer" style="width: auto; display: flex; align-items: center; justify-content: center; text-align:right; padding:11px 9px; background-color: #f5f5f5; border-radius: 4px;" ng-if="!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
 <span style="font-size: 12px; font-weight: 500; color: #212121;">{{!vernacularStaticTextContent['time']}} :</span>
 <span style="margin-left: 3px;">{{!display_time}}</span>
 </div>
@@ -299,7 +301,7 @@ margin-right: 0.5rem;
 <option title="{{!parent['sec_name'][viewLangInt]}}" ng-selected="show_current_parent_index === (parent_count + $index)" ng-init="parent_count=0" ng-repeat="parent in sec_parent_details track by $index" ng-click="show_subsection(parent_count + $index)" ng-class="(show_current_parent_index === (parent_count + $index)) ? 'active':''" ng-disabled="parent.sec_time && !section_timer_flag && show_current_parent_index !== (parent_count + $index)" ng-value="{{!parent['sec_name'][viewLangInt]}}" ng-bind="parent['sec_name'][viewLangInt]"></option>
 </select>
 </div>
-<div class="MobQsSet_paper" style="margin: 0; padding: 0; background-color: #F2F8FF; margin: 22px 0 15px 0;">
+<div class="MobQsSet_paper" style="padding: 0; margin: 22px 0 10px 0;">
 <div class="MobQs_paper_1" style="margin: 0;">
 <div class="dropdown">
 <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" >
@@ -318,9 +320,9 @@ margin-right: 0.5rem;
 </ul>
 </div>
 </div>
-<div class="MobQs_paper_2" ng-if="totalLang.length > 1">
+<div class="MobQs_paper_2" ng-if="totalLang.length > 1" style="width: 100%;">
 <div class="form-group">
-<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
+<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width: 100%; border-radius: 4px;">
 <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 </select>
 </div>
@@ -365,7 +367,7 @@ margin-right: 0.5rem;
 </div>
 <p style="margin-top:10px;" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
-<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
+<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input class="radioInput" type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)" class=""></label></div></li>
 </ul>
 <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 2">
 <li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
@@ -484,7 +486,7 @@ margin-right: 0.5rem;
 <button type="button" class="btn MobN_reviewBtn MobN_next" style="width:32%; border-radius: 3px; background-color: #0077FF; font-weight: 600; font-size: 12px; color: #ffffff;" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
 </div>
 </div>
-<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="insideInstruction">
+<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="insideInstruction" style="padding: 3px 10px;">
 <div class="col-xs-4 text-left">
 <button type="button" class="btn MobN_reviewBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]">Prev</button>
 </div>
