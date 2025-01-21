@@ -13421,7 +13421,7 @@ class LiveClasses(BaseHandler):
                 # Get temporary share link for the video
                 dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
                 if not dropbox_temp_link:
-                    return self.write_api_response('', False, 'Something Went Wrong')
+                    return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
                 response_ds = {
                     'dropbox_file_path': db_row_dropbox_data['dropbox_recorded_video_path'],                            # This data is not needed at the moment in live class wl_admin UI, but needed in video course UI which uses this API
@@ -13444,7 +13444,7 @@ class LiveClasses(BaseHandler):
                                 video_data[0] = 480
                             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not dropbox_temp_link:
-                                return self.write_api_response('', False, 'Something Went Wrong')
+                                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                             response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 return self.write_api_response(response_ds)
 
@@ -14350,7 +14350,7 @@ class LiveClasses(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
             response_ds = {
                 'duration_seconds': demo_video_file_data[1],
@@ -14443,7 +14443,7 @@ class LiveClasses(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(dropbox_temp_link)
         
         elif action == "add_live_class_study_material_files":
@@ -15872,7 +15872,7 @@ class VideoCoursePackages(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -15901,7 +15901,7 @@ class VideoCoursePackages(BaseHandler):
                             video_data[0] = 480
                         dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not dropbox_temp_link:
-                            return self.write_api_response('', False, 'Something Went Wrong')
+                            return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                         response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
             return self.write_api_response(response_ds)
 
@@ -16806,7 +16806,7 @@ class VideoCoursePackages(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(dropbox_temp_link)
 
         elif action == 'delete_study_material_file':
@@ -17985,7 +17985,7 @@ class ELibraryPackages(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(dropbox_temp_link)
         
         elif action == 'update_folder_details':

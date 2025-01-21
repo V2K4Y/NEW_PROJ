@@ -767,12 +767,12 @@ class GenericHandler(BaseHandler):
                                 video_data[0] = 480
                             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not dropbox_temp_link:
-                                return self.write_api_response('', False, 'Something Went Wrong')
+                                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                             dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                     # Get temporary share link for the video
                     dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
                     if not dropbox_temp_link:
-                        return self.write_api_response('', False, 'Something Went Wrong')
+                        return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                     dropbox_videos_ds['temp_link'] = dropbox_temp_link
                     url_info = {
                         'duration_seconds': video_duration_seconds,
@@ -1179,12 +1179,12 @@ class GenericHandler(BaseHandler):
                             video_data[0] = 480
                         dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not dropbox_temp_link:
-                            return self.write_api_response('', False, 'Something Went Wrong')
+                            return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                         dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 # Get temporary share link for the video
                 dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
                 if not dropbox_temp_link:
-                    return self.write_api_response('', False, 'Something Went Wrong')
+                    return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                 dropbox_videos_ds['temp_link'] = dropbox_temp_link
                 url_info = {
                     'duration_seconds': video_duration_seconds,
@@ -1410,7 +1410,7 @@ class GenericHandler(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(
                 {
                     "dropbox_temp_link" : dropbox_temp_link, 
@@ -1466,7 +1466,7 @@ class GenericHandler(BaseHandler):
             # Get temporary share link for the live class
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(
                 {
                     "dropbox_temp_link" : dropbox_temp_link, 
@@ -1532,7 +1532,7 @@ class GenericHandler(BaseHandler):
             # Get temporary share link for the ebook
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             
             # Update database with ebook play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for ebook opening URL only when its getting opened.
@@ -1984,7 +1984,7 @@ class GenericHandler(BaseHandler):
             # Get temporary share link for the video
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
             if not dropbox_temp_link:
-                return self.write_api_response('', False, 'Something Went Wrong')
+                return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
             # Encode information in URL and send back the response
             url_info = {
