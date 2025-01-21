@@ -57,7 +57,7 @@ body{
 }
 .ts_inst_quest_instrcn{
 	list-style: none;
-	padding: 0;
+	padding: 0 0 0 3px;
 }
 .ts_inst_quest_instrcn li {
 	display: table-row;
@@ -71,7 +71,7 @@ body{
 	height: 2em;
 	margin-right: 6px;
 	margin-bottom: -8px;
-	/* box-shadow: 1px 1px 5px grey; */
+	box-shadow: 1px 1px 5px grey;
 }
 .MobQs_Head_2 .MobQsIns_SelectLang {
 	text-align: right;
@@ -205,6 +205,11 @@ body{
 .MobN_Qs_exam_hedaer .MobN_timer {
 	width: 30%;
 }
+
+.MobN_Qs_exam_hedaer .widthAuto {
+	width: auto !important;
+}
+
 .MobN_ExamName span {
 	display: block;
 	/* max-width: 82%; */
@@ -374,8 +379,8 @@ body{
 	/* position: fixed; */
 	/* height: calc(100vh - 400px); */
 	/* height: calc(100vh - 640px); */
-	height: 350px;
-
+	height: 335px;
+	margin-bottom: 0 !important;
 	/* width: 100%; */
 }
 .MobN_nob_list li {
@@ -392,7 +397,7 @@ body{
 	color: #666666;
 }
 .MobN_report_submit {
-	padding: 2px 15px;
+	padding: 16px 15px;
 	width: 299px;
 	background-color: #F2F8FF;
 }
@@ -414,16 +419,26 @@ body{
 	/* background: #314175; */
 	color: blue;
 }
-#sidebar-wrapper .close {
+.close {
 	position: fixed;
 	height: 60px;
 	width: 24px;
 	bottom: 144px;
 	right: 0;
-	z-index: 999;
-	opacity: 1;
+	z-index: 99999;
+	opacity: 1 !important;
 	display: block;
+	/* Match the sidebar transition exactly */
+    -moz-transition: all 0.3s linear;
+    -o-transition: all 0.3s linear;
+    -webkit-transition: all 0.3s linear;
+    transition: all 0.3s linear;
 }
+
+#wrapper.toggled .close {
+    right: 300px;
+}
+
 .MobQsSet_paper {
 	display: block;
 	/* background: #eef3f9; */
@@ -584,8 +599,8 @@ body{
 	top: 19px;
 }
 .MobN_nob_list .Qs_mark_top {
-	left: 25px;
-	top: -11px;
+	left: 14px;
+	top: 0px;
 }
 .Qs_tick_small .Qs_checkmark_stem {
 	height: 14px;
@@ -671,13 +686,11 @@ ul.mobQS_quest_ans_click {
 /*popup css start*/
 .mBques_reviewModal {
     position: fixed; 
-    z-index: 9999999; 
-    padding-top: 10px; 
+    z-index: 9999999;
     left: 0;
-    /* top: 0; */
+    top: 0 !important;
     width: 100%;
-	bottom: -6;
-    /* height: 50%;  */
+    height: 100% !important;
     /* overflow: auto;  */
     background-color: rgb(0,0,0);
     background-color: rgba(0, 0, 0, 0.62);
@@ -688,14 +701,14 @@ ul.mobQS_quest_ans_click {
   margin: auto;
   /* padding: 6px 9px; */
   /* border: 1px solid #888; */
-  /* width: 89%; */
+  width: 89% !important;
   box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
   -webkit-animation-name: animatetop;
   -webkit-animation-duration: 0.4s;
   animation-name: animatetop;
   animation-duration: 0.4s;
   border-radius: 11px;
-  /* top: 56%; */
+  top: 25% !important;
 }
 @-webkit-keyframes animatetop {
     from {top:-300px; opacity:0} 
@@ -721,7 +734,7 @@ ul.mobQS_quest_ans_click {
     cursor: pointer;
 }
 .mBques_review_modal-header {
-  padding: 2px 6px;
+  padding: 2px 14px;
   background-color: transparent;
   text-align: center;
 }
@@ -733,10 +746,7 @@ ul.mobQS_quest_ans_click {
 .mBques_review_modal-header p {
   color: #212121;
   font-size: 14px;
-  width: 352px;
-  font-family:'Inter', sans-serif !important;
-  padding-left: 25px;
- 
+  font-family:'Inter', sans-serif !important; 
 }
 .mBques_review_modal-body {
   padding-bottom: 4%;
@@ -913,7 +923,11 @@ ul.mobQS_quest_ans_click {
 	opacity: 0;
 }
   .submitCnfContent {
-	margin-top: 30%;
+	margin: 0 !important;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
   }
   .submitCnfContent .yes {
 	background: #2c802c;
@@ -986,7 +1000,7 @@ ul.mobQS_quest_ans_click {
 .ins-back {
   background: #0077FF;
   color: #fff;
-  border-radius: 12px;
+  border-radius: 6px;
   width: 85px;
 }
 .ins_span_text {
@@ -1010,9 +1024,9 @@ ul.mobQS_quest_ans_click {
 	display: unset;
 }
 .MobQs_ins_scroll {
-	height: calc(100vh - (65px + 125px));
-	height: -moz-calc(100vh - (65px + 125px));
-	height: -webkit-calc(100vh - (65px + 125px));
+	height: calc(100vh - (65px + 100px));
+	height: -moz-calc(100vh - (65px + 100px));
+	height: -webkit-calc(100vh - (65px + 100px));
 	overflow: auto;
 }
 .ts_inst_quest_instrcn li {
@@ -1076,11 +1090,9 @@ ul.mobQS_quest_ans_click {
 	background-color: #0077FF !important;
 	border: none !important;
     color: white !important;
-    width: 50% !important;
-
-	border-radius: 12px;
-    height: 48px;
-    width: 138px !important;
+	border-radius: 6px;
+    height: 40px;
+    width: 80px;
 }
 
 .no_conf{
@@ -1150,4 +1162,16 @@ ul.mobQS_quest_ans_click {
 
 .ans_li .radioInput{
 	margin: 0 !important;
+}
+
+.multiLineEllipsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-clamp: 2;
+}
+
+.dropdown-menu>.active>a{
+	background-color: #0077FF !important;
 }

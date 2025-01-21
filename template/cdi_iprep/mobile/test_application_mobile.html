@@ -89,7 +89,7 @@ margin-right: 0.5rem;
     <p class="instructionHeading" ng-bind="test_name"></p>
   </div>
 </div>
-<div class="MobQs_ins" style="top: 48px; padding: 0 !important;">
+<div class="MobQs_ins" id="testMainBody" style="top: 48px; padding: 0 !important;">
 <div class="MobQs_ins_scroll">
 <div class="Mobins_firstPage" ng-if="ins_step == 0">
 <div class="MobQsIns_head" style="margin-bottom: 20px;">
@@ -232,8 +232,9 @@ margin-right: 0.5rem;
 <div class="MobN_ExamStart_2" id="wrapper" ng-show="test_status != 0">
 <div class="overlay" onclick="closeNav(true)"></div>
 
+<a href="#" class="close" onclick="closeNav()"><img src="/static/cdi_iprep/images/new-mob-side-arrow.svg" class="img-responsive" alt="arrow"></a>
 <nav style="background-color: #F2F8FF;" class="navbar navbar-inverse navbar-fixed-top" id="sidebar-wrapper" role="navigation">
-<a href="#" class="close" onclick="closeNav()"><img src="/static/cdi_iprep/images/new-mob-side-arrow.svg?v=bde4292204d3182b5af5cc3778b95641" class="img-responsive" alt="arrow"></a>
+
 <div class="row MobN_user_detail">
 
 <ul class="MobN_ans_details" style="display: flex; flex-direction: column;">
@@ -276,12 +277,12 @@ margin-right: 0.5rem;
   </div>
 </div>
 </nav>
-<div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top" style="margin-top: 0; justify-content: space-between;">
-<div style="display: flex; align-items: center;">
+<div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top" id="quesTestNameParent" style="margin-top: 0; justify-content: space-between;">
+<div style="display: flex; align-items: center;" id="quesTestNameHeader">
 <a class="MobN_Qs_logo_image" href="javascript:history.back()"><img src="/static/cdi_iprep/images/back-button.svg" class="img-responsive" alt="back-button"></a>
-<span style="margin-left: 9px; color: #212121; font-size: 16px; font-weight: 500;" ng-bind="test_name"></span>
+<span style="margin-left: 9px; color: #212121; font-size: 16px; font-weight: 500; max-width: 180px;" class="multiLineEllipsis" ng-bind="test_name"></span>
 </div>
-<div class="MobN_timer" style="width: auto; display: flex; align-items: center; justify-content: center; text-align:right; padding:11px 9px; background-color: #f5f5f5; border-radius: 4px;" ng-if="!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
+<div class="MobN_timer widthAuto" style="display: flex; align-items: center; justify-content: center; text-align:right; padding:11px 9px; background-color: #f5f5f5; border-radius: 4px;" ng-if="!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
 <span style="font-size: 12px; font-weight: 500; color: #212121;">{{!vernacularStaticTextContent['time']}} :</span>
 <span style="margin-left: 3px;">{{!display_time}}</span>
 </div>
@@ -310,9 +311,9 @@ margin-right: 0.5rem;
 </div>
 <span class="caret"></span>
 </button>
-<ul class="dropdown-menu" style="width: 95vw;">
+<ul class="dropdown-menu" style="width: 92vw;">
 <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections track by $index" ng-click="load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id">
-<a style="white-space: normal; background-color: #0077FF;">
+<a style="white-space: normal;">
 <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id" class="fa fa-lock"></i>
 <span ng-bind="sec['sec_name'][viewLangInt]"></span>
 </a>
@@ -320,7 +321,7 @@ margin-right: 0.5rem;
 </ul>
 </div>
 </div>
-<div class="MobQs_paper_2" ng-if="totalLang.length > 1" style="width: 100%;">
+<div class="MobQs_paper_2" ng-if="totalLang.length > 1" style="width: 100%; margin-top: 8px;">
 <div class="form-group">
 <select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width: 100%; border-radius: 4px;">
 <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
@@ -486,7 +487,7 @@ margin-right: 0.5rem;
 <button type="button" class="btn MobN_reviewBtn MobN_next" style="width:32%; border-radius: 3px; background-color: #0077FF; font-weight: 600; font-size: 12px; color: #ffffff;" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
 </div>
 </div>
-<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="insideInstruction" style="padding: 3px 10px;">
+<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="insideInstruction" style="padding: 3px 10px; bottom: 12px;">
 <div class="col-xs-4 text-left">
 <button type="button" class="btn MobN_reviewBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]">Prev</button>
 </div>
@@ -597,11 +598,11 @@ margin-right: 0.5rem;
 </div>
 <div class="modal mobQS_reportQModel submitCnf" ng-show="onSubmitTestConf" style="display: block;">
 <div class="modal-dialog submitCnfContent">
-<div class="modal-content">
+<div class="modal-content" style="padding-top: 0; width: 90%;">
 <div class="modal-body">
 <div class="mobQS_report_blog">
 <form method="post" ng-submit="checkOnSubmitTestConf(1)">
-<div class="form-group mobQS_report_input">
+<div class="form-group mobQS_report_input" style="margin-bottom: 22px;">
 <center>
 <h4 ng-if="test_data.sec_timing && sections.length != currentSecIndex + 1"><span ng-bind="vernacularStaticTextContent['section_text'][0]"></span> <span ng-bind="sections.length - currentSecIndex - 1"></span> <span ng-bind="vernacularStaticTextContent['section_text'][1]"></span><span ng-if="sections.length - currentSecIndex - 1 > 1">s</span> <span ng-bind="vernacularStaticTextContent['section_text'][2]"></span></h4>
 <h3 ng-bind="vernacularStaticTextContent['section_text'][3]"></h3>
@@ -868,15 +869,17 @@ function closeNav(typpe = false) {
 var overlay = $('.overlay'), close = $('.close');
 if($('#sidebar-wrapper').width() == 0 && !typpe) {
 overlay.show();
-$('#wrapper').addClass('toggled');
-close.animate({right: '300px'}, 300, 'linear');
-$('.close img').attr('src', '/static/cdi_iprep/images/new-mob-side-arrow-2.svg?v=65552008c7485cfc8159c639e4c870af');
+requestAnimationFrame(() => {
+  $('#wrapper').addClass('toggled');
+  $('.close img').attr('src', '/static/cdi_iprep/images/new-mob-side-arrow-2.svg');
+});
 }
 else {
 overlay.hide();
-$('#wrapper').removeClass('toggled');
-close.animate({right: '0px'}, 300, 'linear');
-$('.close img').attr('src', '/static/cdi_iprep/images/new-mob-side-arrow.svg?v=bde4292204d3182b5af5cc3778b95641');
+requestAnimationFrame(() => {
+  $('#wrapper').removeClass('toggled');
+  $('.close img').attr('src', '/static/cdi_iprep/images/new-mob-side-arrow.svg');
+});
 }
 }
 Hammer(document.getElementById('wrapper')).on('swiperight', function(e) {
@@ -912,36 +915,66 @@ window.location.reload();
 </script>
 
 <script>
-        //hide back button on webview
+//hide back button on webview
 var isWebView = false;
 var userAgent = navigator.userAgent;
 
 if (/Android/.test(userAgent)) {
   // Check the Android version to determine how to differentiate WebView from Chrome
   var androidVersion = parseFloat(userAgent.slice(userAgent.indexOf("Android") + 8));
-  if (androidVersion >= 10) {
-    // For Android 10 and above, check for the "wv" field in the user-agent string
-    isWebView = /(wv)/.test(userAgent);
-  } else {
-    // For versions of Android below 10, check for the "Version/_X.X_" string in the user-agent string
-    isWebView = userAgent.includes("Version/");
-  }
+  // More comprehensive WebView detection for Android
+  isWebView = /(wv|WebView|Version\/|; wv)/.test(userAgent) || 
+                   !(/Chrome\/[.0-9]*/.test(userAgent));
 } else if (/iPhone|iPad|iPod/.test(userAgent)) {
-  // Check if the user is using an iOS device (iPhone, iPad, iPod)
-  // Since iOS does not use a WebView-like identifier, we assume it's a WebView if it's not Safari
-  isWebView = !/Safari/.test(userAgent);
+  // Enhanced iOS WebView detection
+  isWebView = !(/Safari/.test(userAgent)) || 
+             /CriOS|FxiOS|EdgiOS/.test(userAgent) ||
+             window.webkit?.messageHandlers;
+}
+
+function hideHeader() {
+  var element = document.getElementById("mobNQsExamHeader");
+  var element2 = document.getElementById("quesTestNameHeader");
+  var testMainBody = document.getElementById("testMainBody");
+  var quesTestNameParent = document.getElementById("quesTestNameParent");
+  if (element || element2 || testMainBody) {
+      element.style.display = "none";
+      element2.style.display = "none";
+      testMainBody.style.top = "0";
+      quesTestNameParent.style.justifyContent = "flex-end";
+      // Also add !important to ensure it stays hidden
+      element.style.setProperty('display', 'none', 'important');
+      element2.style.setProperty('display', 'none', 'important');
+      testMainBody.style.setProperty('top', '0', 'important');
+      quesTestNameParent.style.setProperty('justify-content', 'flex-end', 'important');
+  } else {
+      // If element isn't found, retry after a short delay
+      setTimeout(hideHeader, 200);
+  }
 }
 
 if (isWebView) {
-  window.onload = function () {
-    var element = document.getElementById("mobNQsExamHeader");
-    // for (var i = 0; i < elements.length; i++) {
-      element.style.display = "none";
-    // }
-  };
+  // Try to hide as soon as possible
+  hideHeader();
+        
+  // Also hide on load to be sure
+  window.addEventListener('load', hideHeader);
+        
+  // Add a MutationObserver to handle dynamic content
+  var observer = new MutationObserver(function(mutations) {
+      var element = document.getElementById("mobNQsExamHeader");
+      if (element && element.style.display !== "none") {
+          hideHeader();
+      }
+  });
+
+  // Start observing the document with configured parameters
+  observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+  });
 } else {
-  // For non-WebView browsers (regular browsers), you can put any fallback logic here if needed.
-  // For example, if you want the back buttons to be visible in regular browsers, you don't need to do anything here.
+  console.log('Not a WebView, header will remain visible');
 }
 </script>
 </html>
