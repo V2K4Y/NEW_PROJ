@@ -315,7 +315,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_allow_live_classes': False,
             'live_classes_allotted': True,    # TODO: To be removed once all the client's android app gets force updates.
             'ft_allow_video_course': False,
-            'ft_allow_e_library': None,
+            'ft_allow_e_library': False,
             'ft_exam_calendar': False,
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
