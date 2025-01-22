@@ -1475,9 +1475,10 @@
 		}
         
         function getDaysInMonth(year, month) {
-            let is_leap_year = (((year % 4 === 0) && (year % 100 !== 0)) || (year % 400 === 0)); 
-            return [31, (is_leap_year ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
-        };
+            // Retrieving the month using the getMonth function, which returns values from 0 to 11. Adding 1 to get the correct month.
+            let date = new Date(year, month + 1, 0);
+            return date.getDate();
+        }
         
         function getOneMonthScheduledClassData(start_date, days_in_month) {
             let url = "/api/v1/generic_handler?action=get_scheduled_live_classes_count_between_date";
