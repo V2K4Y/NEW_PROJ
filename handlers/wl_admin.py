@@ -13331,9 +13331,7 @@ class LiveClasses(BaseHandler):
                     else:
                         q = '''
                             INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                            VALUES ($1, $2, $3)
-                            ON CONFLICT (user_id, meta_key) 
-                            DO UPDATE SET meta_value = $3;
+                            VALUES ($1, $2, $3);
                             ''' % self.eg_hosttable_prefix
                         await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))   
             return self.write_api_response(1)
