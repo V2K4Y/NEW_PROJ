@@ -6,7 +6,8 @@ function init() {
     initializeRankingPreference();
 }
 
-function submitEnableDisableRequest() {
+function submitEnableDisableRequest(btn) {
+    $(btn).prop("disabled", true);
     let request_ds = {
         'action': 'insert_global_ranking_preference',
         'status': $('#enable_disable_preference').is(":checked") ? 1 : 0
@@ -20,6 +21,8 @@ function submitEnableDisableRequest() {
     }).fail(() => {
         generateAlert(false, "Server Side Error");
         initializeRankingPreference();
+    }).always(() => {
+        $(btn).prop("disabled", false);
     });
 }
 

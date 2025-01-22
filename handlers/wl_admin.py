@@ -11235,7 +11235,8 @@ class SingleTestReport(BaseHandler):
                         q = '''
                             INSERT INTO eg_whitelabel_client_features
                             (meta_key, meta_value, client_id)
-                            VALUES ($1, $2, $3);
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT DO NOTHING;
                             '''
                         await connection.execute(q, 'ft_allow_global_ranking', '1', self.eg_hosttable_prefix)
                         return self.write_api_response(1)
