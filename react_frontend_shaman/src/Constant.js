@@ -25,27 +25,20 @@ export let LIVE_APP = {
     'status': true
 };
 
-export function updateLoaderCounterState(global_loader_state) {
-    if (isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened()) {
-        // Send message to Swift either to increment or decrement loader count
-        let msg_wv = {
-            'wv_action': global_loader_state ? 'increment_loader_counter' : 'decrement_loader_counter'
-        }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-    } else {
-         // Send message to update global loader counter
-        const bd_comm_channel = getInternalBroadcastChannel();
-        bd_comm_channel.postMessage({
-            'if_action': global_loader_state ? "increment_global_loader_counter" : "decrement_global_loader_counter"
-        });
-    }
+export function updateLoaderCounterState(global_loader_state, shimmer_key = 0) {
+    // Send message to update global loader counter
+    const bd_comm_channel = getInternalBroadcastChannel();
+    bd_comm_channel.postMessage({
+        'if_action': global_loader_state ? "increment_global_loader_counter" : "decrement_global_loader_counter",
+        'if_data': shimmer_key
+    });
 }
 
-export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null, show_loader_api_call = true, login_error_handling=true) {
+export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null, show_loader_api_call = true, login_error_handling=true, shimmer_key = 0) {
     function apiCallUserNotLoggedInHandling(user_already_logged_in_callback) {
         // Check if the user is logged in or not.
         let login_url = "/api/v2/userprofile?action=myaccount";
-        egAPICall(login_url, null, null, {}, null, true, false).always((_, __, xhr) => {
+        egAPICall(login_url, null, null, {}, null, true, false, shimmer_key).always((_, __, xhr) => {
             let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
             if (logged_in === false) {
                 // As the user is not logged in, send event to L2Page.js to start the login process.
@@ -62,7 +55,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
                         // We also remove the added eventlistener to prevent consecutive callbacks.
                         bd_comm_channel.removeEventListener(message_event, handlePostLogin);
                         // Do the API call again, so that control flow can be restored
-                        egAPICall(rel_url, callback, eg_this, opt_req_parameters, error_callback, show_loader_api_call, false);
+                        egAPICall(rel_url, callback, eg_this, opt_req_parameters, error_callback, show_loader_api_call, false, shimmer_key);
                     }
                 }
                 bd_comm_channel.addEventListener(message_event, handlePostLogin);
@@ -76,7 +69,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
     let url = BASE_URL + rel_url
 
     // If app is updated, then we set the value as true otherwise depends on the Global loader
-    const is_global_loader_active = isAppUpdatedToLatestVersion(6.0) && !isIosMwebOpened() ? true : GLOBAL_LOADER_READY.active;
+    const is_global_loader_active = GLOBAL_LOADER_READY.active;
 
     const options = {
         url: url,
@@ -84,7 +77,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
         beforeSend: () => {
             // Incrementing loader count just before sending the request
             if (show_loader_api_call && is_global_loader_active) {
-                updateLoaderCounterState(true);
+                updateLoaderCounterState(true, shimmer_key);
             }
         },
         success: (resp) => {
@@ -122,7 +115,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
             return new Promise((p_resolve, p_reject) => {
                 egAPICall(rel_url, (eg_this, resp) => {
                     p_resolve(resp);
-                }, eg_this, opt_req_parameters, error_callback, show_loader_api_call, login_error_handling);
+                }, eg_this, opt_req_parameters, error_callback, show_loader_api_call, login_error_handling, shimmer_key);
             });
         }
     }

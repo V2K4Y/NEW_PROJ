@@ -34,7 +34,7 @@ export class AddMoreExamsScreen2 extends Component {
                         l1_ds_array: resp.result.data
                     });
                 }
-                egAPICall(l1_data_get_url, callback, this);
+                egAPICall(l1_data_get_url, callback, this, {}, null, true, true, 4);
             } else {
                 this.setState({ selected_l2_id: null });
             }
@@ -75,7 +75,7 @@ export class AddMoreExamsScreen2 extends Component {
                 })
             }
             // Not showing global loader for this as gloabl loader is defined for full screen and this is accordion loader which doesn't cover full screen.
-            egAPICall(url, callback, this, null, null, false);
+            egAPICall(url, callback, this, {}, null, false, true, 4);
         }
     }
 

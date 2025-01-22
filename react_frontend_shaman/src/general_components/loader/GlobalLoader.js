@@ -4,14 +4,22 @@ import mweb_loader_img from '../loader/iOS_mweb_loading.gif';
 import styles from './Loader.module.css';
 import { useEffect, useState } from 'react';
 import { GLOBAL_LOADER_READY } from '../../Constant';
+import DashboardShimmerLoader from './DashboardShimmerLoader';
+import CourseListShimmerLoader from './CourseListShimmerLoader';
+import AddMoreScreen2ShimmerLoader from './CourseListShimmerLoader';
+import CoiShimmerLoader from './CourseListShimmerLoader';
+import AddMoreExamShimmerLoader from './AddMoreExamShimmerLoader';
 
 const loader_text_style = (transition_ms) => ({
     opacity: '1',
     transition: `opacity ${transition_ms}ms`
 });
 
+let need_to_update_shimmer_key = true;
+
 export default function GlobalLoader({ loader_text = null }) {
-    const [global_loader_counter, updateGlobalLoaderCounter] = useState(0);
+    const [global_loader_counter, updateGlobalLoaderCounter] = useState(null);
+    const [shimmer_key, setShimmerKey] = useState(null);
     // We are not updating "loader_text" in DOM directly. Rather we are doing it indirectly through "loader_internal_text".
     // Having this architecture allows to detect the change of value of "loader_text" so that we can do fade-in-out animations.
     const [loader_internal_text, updateLoaderText] = useState(null);
@@ -34,8 +42,13 @@ export default function GlobalLoader({ loader_text = null }) {
         const bd_case_channel = getInternalBroadcastChannel();
         bd_case_channel.onmessage = e => {
             if (e.data.if_action === 'increment_global_loader_counter') {
-                // Increasing the counter when api call starts.
+                // Increasing the counter when api call starts and update shimmer key
                 updateGlobalLoaderCounter((loader_counter) => loader_counter + 1);
+                // The shimmer key will be set only during the first API call when this action is triggered. Even if multiple API calls are made subsequently, the shimmer key will only be updated during the first call to prevent displaying multiple shimmer UIs simultaneously.
+                if (need_to_update_shimmer_key) {
+                    need_to_update_shimmer_key = false;
+                    setShimmerKey(e.data.if_data);
+                }
             } else if (e.data.if_action === 'decrement_global_loader_counter') {
                 /* 
                     1. Decreasing the counter when it completes.
@@ -55,13 +68,34 @@ export default function GlobalLoader({ loader_text = null }) {
         GLOBAL_LOADER_READY.active = true;
     }, []);
 
+    useEffect(() => {
+        // The value of 'need_to_update_shimmer_key' will be reset when the loader counter reaches 0, indicating that all API calls for a particular action have been completed, and the shimmer key needs to be updated after this.
+        if (global_loader_counter === 0) {
+            need_to_update_shimmer_key = true;
+        }
+    }, [global_loader_counter]);
+
     return (
         global_loader_counter > 0
-            ? <div className={`${styles.loading} ${isIosMwebOpened() ? styles.mweb_styles : ''}`} style={{ zIndex: '100000' }}>
-                <img src={isIosMwebOpened ? mweb_loader_img : LoaderImg} style={{ width: isIosMwebOpened() ? '37.5px' : '27px' }} alt="loader_img" />
-                {/* The importance of wiriting logic using "loader_text" and not just relying on "loader_internal_text" is to show animation for initial case when "loader_text" is supplied for first time */}
-                {(loader_text || loader_internal_text) ? <div className={`text-muted ${add_loader_text_hide_class ? styles.loader_text_hide : ''}`} style={loader_text_style(transition_ms)}>{loader_internal_text}</div> : null}
-            </div>
+            ? ((loader_text || loader_internal_text) 
+                ? (<div className={`${styles.global_loader_style} ${styles.loading} ${isIosMwebOpened() ? styles.mweb_styles : ''}`} style={{ zIndex: '100000' }}>
+                    <div className={`text-muted ${add_loader_text_hide_class ? styles.loader_text_hide : ''}`} style={loader_text_style(transition_ms)}>
+                        <img src={isIosMwebOpened ? mweb_loader_img : LoaderImg} style={{ width: isIosMwebOpened() ? '37.5px' : '27px' }} alt="loader_img" />
+                        {loader_internal_text}
+                    </div>
+                </div>)
+                : (<div className={styles.global_loader_style} style={{ zIndex: '100000' }}>
+                    {shimmer_key !== null
+                        ? ({
+                            0: <DashboardShimmerLoader />,
+                            1: <CourseListShimmerLoader show_hide_banner={true}/>,
+                            2: <CoiShimmerLoader show_hide_banner={false} is_curved_header={true} is_coi_screen={true}/>,
+                            3: <AddMoreExamShimmerLoader />,
+                            4: <AddMoreScreen2ShimmerLoader show_hide_banner={false} is_curved_header={true} is_add_more_screen2 = {true} is_bottom_nav={false}/>
+                        }[shimmer_key])
+                        : null
+                    }
+                </div>))
             : null
     )
 }

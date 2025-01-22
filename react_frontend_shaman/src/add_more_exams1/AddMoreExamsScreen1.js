@@ -51,14 +51,14 @@ export class AddMoreExamsScreen1 extends Component {
                         this.togglePopularAllExamTab(false);
                     }
                 }
-                egAPICall(url, callback, this)
+                egAPICall(url, callback, this, {}, null, true, true, 3)
                 url = "/api/v1/ecatalog/L0";
                 callback = (eg_this, resp) => {
                     eg_this.setState({
                         all_exams_data: resp.result.data.L0
                     })
                 }
-                egAPICall(url, callback, this);
+                egAPICall(url, callback, this, {}, null, true, true, 3);
             }
         });
     }

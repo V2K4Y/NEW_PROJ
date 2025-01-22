@@ -57,7 +57,7 @@ export class Coi extends Component {
                         myprofile_data: coi
                     });
                 }
-                egAPICall(url, callback, this);
+                egAPICall(url, callback, this, {}, null, true, true, 2);
             }
         });
     }
@@ -76,7 +76,7 @@ export class Coi extends Component {
             method: 'POST'
         };
         let url = '/api/v2/get_update_coi?action=update_coi';
-        await egAPICall(url, null, null, opt_req_parameters);
+        await egAPICall(url, null, null, opt_req_parameters, null, true, true, 2);
         this.setState({
             myprofile_data: new_myprofile_data
         });
