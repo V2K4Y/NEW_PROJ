@@ -1341,10 +1341,11 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
 
 def getIPAddress(request_headers):
     '''
-    Keep a record of IP address of user during Sign-up 
+    Keep a record of IP address of user during Sign-up
+    HTTP X-Forwarded-For contain client and proxy IP with comma seperated hence client IP at first place. Documentation : https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-For
     '''
     ip_address = request_headers.get('cf-connecting-ip') or \
-                 request_headers.get('X-Forwarded-For') or \
+                 request_headers.get('X-Forwarded-For', '').split(',')[0].strip() or \
                  request_headers.get('X-Real-IP') 
     return ip_address
 
