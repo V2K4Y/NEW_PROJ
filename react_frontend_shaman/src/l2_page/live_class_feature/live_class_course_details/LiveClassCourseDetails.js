@@ -104,7 +104,7 @@ export default class LiveClassCourseDetails extends Component {
     updateUnPurchasedData = async () => {
         // API call for unpurchased course
         let url = `/api/v2/cart/exam_package/0?lcco_id=${this.course_data[0]}`;
-        let resp = await egAPICall(url, null, null);
+        let resp = await egAPICall(url, null, null, {}, null, true, true, 1);
         this.setState({
             live_class_unpurchased_course_details: resp.result.data.live_class_course_details
         }, () => {
@@ -122,7 +122,7 @@ export default class LiveClassCourseDetails extends Component {
             method: 'POST'
         };
         let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, true, true, 1);
         this.setState({
             live_class_purchased_course_details: resp.result.data
         }, () => {

@@ -30,6 +30,7 @@ import VideoCourseCards from './dashboard_feature_cards/VideoCourseCards';
 import ELibraryCourseCards from './dashboard_feature_cards/ELibraryCourseCards';
 import LiveClassCourseCardsDashboard from './dashboard_feature_cards/LiveClassCourseCardsDashboard';
 import TestQuizOrReportModal from './TestQuizOrReportModal';
+import TestShimmerLoader from '../general_components/loader/CourseListShimmerLoader';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1';
 
 export default class L2Page extends Component {
@@ -78,7 +79,7 @@ export default class L2Page extends Component {
             show_modal_l2_page: false,
             show_modal_login: false,
             // Loader visibility state of each modal
-            show_loader_l2_page_modal: false,
+            show_shimmer_test_page_modal: false,
             show_loader_login: false,
             // Page needs to open in mWeb
             mweb_page: null,
@@ -166,7 +167,7 @@ export default class L2Page extends Component {
                     }
                 });
             }
-        }, this);
+        }, this, null, null, true, true, 1);
     }
 
     updateElibraryCourses() {
@@ -220,7 +221,7 @@ export default class L2Page extends Component {
             } else {
                 eg_this.errorStateHandler(resp.msg);
             }
-        }, this);
+        }, this, null, null, true, true, 1);
     }
 
     updateLiveClassCourseDataInState = () => {
@@ -248,11 +249,11 @@ export default class L2Page extends Component {
     async tabSwitch(idx_tab, l3_id = null) {
         // Define a common callback function that should be called after tab switching is over.
         const tabSwitchPostReady = () => {
-            this.setState({ show_loader_l2_page_modal: false });
+            this.setState({ show_shimmer_test_page_modal: false });
         };
         if (idx_tab === 0 || idx_tab === 1) {
             // Start the loader
-            this.setState({ show_loader_l2_page_modal: true });
+            this.setState({ show_shimmer_test_page_modal: true });
         }
         // Hide last active tab in L2 Page
         this.ref_bottom_navigation_tabs[this.last_active_tab].current.style.display = "none";
@@ -970,7 +971,7 @@ export default class L2Page extends Component {
                         getIframeEventHandler(this.ref_l2_modal, this.ref_test_page_iframe, ev_sign, (e) => {
                             // Event based actions
                             if (e.data.if_action === 'page_loaded') {
-                                this.setState({ show_loader_l2_page_modal: false });
+                                this.setState({ show_shimmer_test_page_modal: false });
                                 // As per user's email, tell AngularJS to hide the payment's section
                                 if (this.state.user_data.email === 'androiddemosupport@testseries.com') {
                                     let msg_child = {
@@ -1083,7 +1084,7 @@ export default class L2Page extends Component {
                                 : null
                         : <div>
                             <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
-                                {this.state.show_loader_l2_page_modal ? <Loader /> : null}
+                                {this.state.show_shimmer_test_page_modal ? <TestShimmerLoader show_hide_banner={false} is_curved_header={true} is_bottom_nav={true} is_test_section={true} /> : null}
                                 <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_data={this.state.user_data} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} app_features_data={this.state.app_features_data} app_data={this.state.app_data} is_live_class_enabled={this.state.is_live_class_enabled} updateUserDataState={(email, name, level, profile_image_url) => this.updateUserDataState(email, name, level, profile_image_url)}/>
                                 <Modal.Body style={custom_modal_styles.modal_body}>
                                     <div ref={this.ref_bottom_navigation_tabs[0]} className="container" style={{ display: 'none' }}>
