@@ -13780,9 +13780,10 @@ class LiveClasses(BaseHandler):
                 q = '''
                     SELECT ID FROM eg_live_class_courses WHERE course_name = $1 AND l2_id = $2;
                     '''
-                all_live_class_courses_id = await connection.fetchval(q, 'All Live Class Courses', 1937) # 1937 is the L2 id ok 'Books' which is used internally 
-                mod_optional_q = '%s AND LCC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
-                optional_q_args.append(all_live_class_courses_id)
+                all_live_class_courses_id = await connection.fetchval(q, 'All Live Class Courses', 1937) # 1937 is the L2 id ok 'Books' which is used internally
+                if all_live_class_courses_id:
+                    mod_optional_q = '%s AND LCC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
+                    optional_q_args.append(all_live_class_courses_id)
                 
                 q = '''
                     SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count, LCC.description
@@ -15776,8 +15777,9 @@ class VideoCoursePackages(BaseHandler):
                     SELECT ID FROM eg_video_courses WHERE course_name = $1 AND l2_id = $2;
                     '''
                 all_video_courses_id = await connection.fetchval(q, 'All Video Courses', 1937)  # 1937 is the L2 id ok 'Books' which is used internally
-                mod_optional_q = '%s AND VC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
-                optional_q_args.append(all_video_courses_id)
+                if all_video_courses_id:
+                    mod_optional_q = '%s AND VC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
+                    optional_q_args.append(all_video_courses_id)
 
                 q = '''
                     SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, VC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count, VC.validity, VC.description
@@ -17372,8 +17374,9 @@ class ELibraryPackages(BaseHandler):
                     SELECT ID FROM eg_ebook_courses WHERE course_name = $1 AND l2_id = $2;
                     '''
                 all_e_book_courses_id = await connection.fetchval(q, 'All E-Library Courses', 1937)  # 1937 is the L2 id ok 'Books' which is used internaly
-                mod_optional_q = '%s AND EBC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
-                optional_q_args.append(all_e_book_courses_id)
+                if all_e_book_courses_id:
+                    mod_optional_q = '%s AND EBC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
+                    optional_q_args.append(all_e_book_courses_id)
 
                 q = '''
                     SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, EBC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count, EBC.description
