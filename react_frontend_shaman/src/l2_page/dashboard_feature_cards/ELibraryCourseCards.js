@@ -70,7 +70,7 @@ export default class ELibraryCourseCards extends Component {
                                                     </div>
                                                     <div className={styles.ebook_course_name}>{data[1]}</div>
                                                     <div className={`${styles.total_pdfs} d-flex align-items-center justify-content-center`}>
-                                                        <img className={styles.pdf_icon} src={pdfIcon} width={12} height={10} loading='lazy' alt="icon" />
+                                                        <img className={styles.pdf_icon} src={pdfIcon} width={10} height={12} loading='lazy' alt="icon" />
                                                         <span className={styles.total_pdf_count}>{data[3]}</span>
                                                         <span className={styles.pdf_heading}>{data[3] > 1 ? 'PDFs' : 'PDF'}</span>
                                                     </div>

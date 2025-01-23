@@ -2,8 +2,8 @@ import { Component, createRef } from 'react';
 import styles from './DailyNewsAndCurrentAffairs.module.css'
 import { error_dialog_button } from '../Constant';
 import { Modal } from 'react-bootstrap';
-import CurrentAffairsImg from './l2_assets/current_affairs.svg';
-import DailyNewsImg from './l2_assets/daily_news.svg';
+import CurrentAffairsImg from './l2_assets/current_affairs.webp';
+import DailyNewsImg from './l2_assets/daily_news.webp';
 import CurrentAffairs from './current_affairs/CurrentAffairs';
 import DailyNews from './daily_news/DailyNews';
 
