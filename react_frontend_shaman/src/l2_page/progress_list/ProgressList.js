@@ -3,8 +3,8 @@ import { Card } from 'react-bootstrap';
 import styles from './ProgressList.module.css';
 import 'react-circular-progressbar/dist/styles.css';
 import { getCourseOrExamKeyword } from '../../Constant';
-import totalIcons from './assets/total_test_icons.svg'
-import examBanner from './assets/exam_banner.svg'
+import totalIcons from './assets/total_test_icons.webp'
+import examBanner from './assets/exam_banner.webp'
 
 export class ProgressList extends Component {
     constructor(props) {
@@ -73,12 +73,12 @@ export class ProgressList extends Component {
                                 return (
                                     <div key={`progress_list${idx}`}>
                                         <Card className={`position-relative ${styles.progress_card}`}>
-                                            <img className={`${styles.card_icon}`} src={examBanner} alt="icon" />
+                                            <img className={`${styles.card_icon}`} src={examBanner} width={41} height={42} alt="icon" />
                                             <div style={{ height: this.state.l3_heading_height }}>
                                                 <div className={styles.progress_cards_heading_container}>{data[0]}</div>
                                             </div>
                                             <div className={`${styles.total_tests} d-flex align-items-center justify-content-center`}>
-                                                    <img src={totalIcons} alt="icon" />
+                                                    <img src={totalIcons} width={12} height={14} alt="icon" />
                                                     <span className={styles.total_test_count}>{data[2]}</span>
                                                     <span style={{ marginTop: '1px' }}>Tests</span>
                                                 </div>
