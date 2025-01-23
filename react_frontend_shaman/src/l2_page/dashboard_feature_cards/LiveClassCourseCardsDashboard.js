@@ -58,7 +58,7 @@ export default class LiveClassCourseCardsDashboard extends Component {
                                                 <div className={styles.course_name}>{data[1]}</div>
                                                 <div className='w-100 d-flex justify-content-center' style={{ margin: '2px 0 4px 0' }}>
                                                     <div className={`${styles.total_videos} d-flex align-items-center justify-content-center `} style={{ padding: '3px', marginRight: '3px' }}>
-                                                        <img src={CountIcon} alt="icon" />
+                                                        <img src={CountIcon} width={12} height={10} loading='lazy' alt="icon" />
                                                         <span className={styles.total_videos_count}>{data[12]}</span>
                                                         <span className={styles.class_heading}>{data[12] > 1 ? 'Classes' : 'Class'}</span>
                                                     </div>
