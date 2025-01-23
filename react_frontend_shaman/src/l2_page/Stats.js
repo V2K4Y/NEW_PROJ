@@ -43,7 +43,7 @@ export default class Stats extends Component {
                 {this.props.app_features_data.ft_allow_live_classes
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
-                            <img className={styles.stats_img} src={images['total_live_class.png']} alt="" />
+                            <img className={styles.stats_img} src={images['total_live_class.png']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(156, 42, 97)' }}>{this.convertToNumberSystem(this.props.app_features_data.ft_allow_live_classes)}</div>
                             <div className={styles.icons_name}>Live Classes</div>
                         </div>
@@ -53,7 +53,7 @@ export default class Stats extends Component {
                 {this.props.app_features_data.ft_allow_video_course && this.props.app_features_data.video_course_ids.length > 0
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
-                            <img className={styles.stats_img} src={images['total_vdo.png']} alt="" />
+                            <img className={styles.stats_img} src={images['total_vdo.png']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(12, 132, 24)' }} >{this.convertToNumberSystem(this.props.app_features_data.video_course_ids.length)}</div>
                             <div className={styles.icons_name}>Video Courses</div>
                         </div>
@@ -63,7 +63,7 @@ export default class Stats extends Component {
                 {this.props.app_features_data.ft_allow_e_library
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
-                            <img className={styles.stats_img} src={images['total_ebook.png']} alt="" />
+                            <img className={styles.stats_img} src={images['total_ebook.png']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(3, 141, 133)' }}>{this.convertToNumberSystem(this.props.app_features_data.ft_allow_e_library)}</div>
                             <div className={styles.icons_name}>E-Library</div>
                         </div>
@@ -73,7 +73,7 @@ export default class Stats extends Component {
                 {this.props.app_features_data.ft_show_quizes && this.props.l2_details_ds && this.props.l2_details_ds.quizes.length > 0
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
-                            <img className={styles.stats_img} src={images['total_exam.png']} alt="" />
+                            <img className={styles.stats_img} src={images['total_exam.png']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(130, 17, 219)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.quizes.length)}</div>
                             <div className={styles.icons_name}>Quizzes</div>
                         </div>
@@ -83,7 +83,7 @@ export default class Stats extends Component {
                 {this.props.app_features_data.tests_available && this.props.l2_details_ds
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
-                            <img className={styles.stats_img} src={images['total_test.png']} alt="" />
+                            <img className={styles.stats_img} src={images['total_test.png']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(153, 129, 0)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.tests_available)}</div>
                             <div className={styles.icons_name} >{getCourseOrExamKeyword(false, true) === 'Courses' ? 'Courses' : 'Tests'} Available</div>
                         </div>
@@ -93,7 +93,7 @@ export default class Stats extends Component {
                 {this.props.app_features_data.tests_available && this.props.l2_details_ds
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
-                            <img className={styles.stats_img} src={images['total_user.png']} alt="" />
+                            <img className={styles.stats_img} src={images['total_user.png']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(207, 37, 0)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.students)}</div>
                             <div className={styles.icons_name} >Students</div>
                         </div>

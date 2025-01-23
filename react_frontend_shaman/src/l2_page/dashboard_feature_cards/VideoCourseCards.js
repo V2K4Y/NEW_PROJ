@@ -91,7 +91,7 @@ export default class VideoCourseCards extends Component {
                                             <Card.Body className='d-flex flex-column align-items-center'>
                                                 <div className='position-relative text-center' style={{ height: '4em', width: '100%' }}>
                                                     <CardImages image_src={`${BASE_URL}${this.props.video_courses_data.length === 1 ? data[3] : data[2]}`} />
-                                                    <img className={styles.play_btn} src={playIcon} alt="icon" />
+                                                    <img className={styles.play_btn} src={playIcon} width={17} height={17} loading='lazy' alt="icon" />
                                                 </div>
                                                 <div className={styles.video_course_name}>{data[1]}</div>
                                                 {(this.props.video_courses_data.length === 1 ? data[8] : data[4]) !== null
@@ -101,7 +101,7 @@ export default class VideoCourseCards extends Component {
                                                     : <span className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>Validity:&nbsp;</span> Unlimited</span>
                                                 }
                                                 <div className={`${styles.total_videos} d-flex align-items-center justify-content-center`}>
-                                                    <img src={cameraIcon} alt="icon" />
+                                                    <img src={cameraIcon} width={12} height={12} loading='lazy' alt="icon" />
                                                     <span className={styles.total_videos_count}>{this.props.video_courses_data.length === 1 ? data[6].length : data[3]}</span>
                                                     <span className={styles.videos_heading}>{this.props.video_courses_data.length === 1 ? (data[6].length > 1 ? 'Videos' : 'Video') : data[3] > 1 ? 'Videos' : 'Video'}</span>
                                                 </div>

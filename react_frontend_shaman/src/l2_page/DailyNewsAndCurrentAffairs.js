@@ -52,12 +52,12 @@ export class DailyNewsAndCurrentAffairs extends Component {
                 <div className={`row flex-nowrap overflow-auto ${styles.daily_news_current_affairs_container}`}>
                     <div className="col-11 col-md-6 col-sm-6 text-center">
                         <div onClick={() => this.openDailyNewsPage()}>
-                            <img className={styles.image} src={DailyNewsImg} alt="daily_news" ></img>
+                            <img className={styles.image} src={DailyNewsImg} width="100%" height="100%" loading='lazy' alt="daily_news" ></img>
                         </div>
                     </div>
                     <div className="col-11 col-md-6 col-sm-6 text-center" onClick={() => this.openCaListPage()} >
                         <div>
-                            <img className={styles.image} src={CurrentAffairsImg} alt="current_affairs"></img>
+                            <img className={styles.image} width="100%" height="100%" src={CurrentAffairsImg} loading='lazy' alt="current_affairs"></img>
                         </div>
                     </div>
                 </div>
