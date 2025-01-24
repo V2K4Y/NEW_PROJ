@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import OpenHomepageModal from './OpenHomepageModal';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isIosAppOrPwaOpened, isAppOpenedByAppleUserLooseCheck } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE, isIosMwebOpened, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, DISABLE_HOMEPAGE_WEBVIEW, isIosAppOrPwaOpened, isAppOpenedByAppleUserLooseCheck, isAppleUserLoggedInAsGuest } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -351,6 +351,10 @@ export default class L2Page extends Component {
                         if (sessionStorage.getItem('is_homepage_visited')) {
                             sessionStorage.removeItem("is_homepage_visited");
                         }
+                        // If Apple user was logged in as a guest earlier, then we will remove it.
+                        if (isAppleUserLoggedInAsGuest()) {
+                            localStorage.removeItem('is_guest_login_for_apple');
+                        }
                         // When this event is received, it indicates that the user is not on the L2 page. Therefore, we call 'verifyLoginAndOpenNext'.
                         // The 'verifyLoginAndOpenNext' function takes a parameter to distinguish between an auto-logout scenario and a general case. If it is an auto-logout case, we pass 'true' as the argument.
                         // If "called_due_to_autologout_with_event_data" is true, it means the user was auto logged out and then logged in again. So, we send an event to resume the flow from that point.
@@ -506,8 +510,8 @@ export default class L2Page extends Component {
                 if (logged_in === false && isIosAppOrPwaOpened() && !isAppOpenedByAppleUserLooseCheck()) {
                     nonLoggedInCallback();
                 } else {
-                    if (logged_in) {
-                        // Save user's email, name and level, if login is successfull, as we will be using it later
+                    if (logged_in && !isAppleUserLoggedInAsGuest()) {
+                        // Save user's email, name and level, if login is successfull and apple guest login is not there, as we will be using it later
                         this.updateUserDataState( xhr.responseJSON.result.data.email, xhr.responseJSON.result.data.name, xhr.responseJSON.result.user.level, xhr.responseJSON.result.data.profile_image);
                     }
                     // If notiifcation request granted, then we will call the function to store device token

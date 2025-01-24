@@ -5,13 +5,13 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsGiftFill, BsBroadcast } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
-import { MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
+import { MdMessage, MdEmail, MdContactSupport, MdRestorePage } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
 import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -395,6 +395,33 @@ export default class L2Sidebar extends Component {
         } else if (heading_name === "Admin Panel") {
             // Open the WL Admin page on mWeb
             window.open(BASE_URL + "/wl_admin?action=initial_call", "_self")
+        } else if (heading_name === "Restore Purchase") {
+            // This block of code is applicable only when app is not live i.e. for Apple team.
+            window.getDeviceIdAndBundleId = (device_verifcation_id, bundle_id) => {
+                // API call to restore purchase if exist
+                let url = '/api/v1/generic_handler';
+                let opt_req_parameters = {
+                    data: {
+                        'action': 'restore_ios_transactions',
+                        'guest_user_email': `${device_verifcation_id}@${bundle_id}.appleios.com`,
+                        'ios_version_code': `${window.eg_new_app_build_version_check}`,
+                    },
+                    method: 'POST'
+                }
+                egAPICall(url, (eg_this, resp) => {
+                    if (resp.status) {
+                        eg_this.errorStateHandler("Package successfully allotted! You can now seamlessly access the content from any device.")
+                    } else {
+                        eg_this.errorStateHandler(resp.msg);
+                    }
+                }, this, opt_req_parameters);
+            }
+
+            // Send message to Swift to get device verification id and bundle id.
+            let msg_wv = {
+                wv_action: "get_device_verification_id_and_bundle_id"
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
             let url = BASE_URL;
             if (heading_name === "My Account") {
@@ -662,9 +689,10 @@ export default class L2Sidebar extends Component {
                             <img src={`${BASE_URL}/${this.props.user_data.profile_image !== null ? this.props.user_data.profile_image : 'static/images/user_profile.png'}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
                         </div>
                         {/* If user is logged in, then show the user name else show the option for login/singup */}
+                        {/* We will logout if apple user is logged in as guest and opted for login */}
                         {this.props.user_data.email !== null
                             ? <div className="sidebar_top_text">{this.props.user_data.name}</div>
-                            : <div className="sidebar_top_text" onClick={() => this.showLoginModalAndHideL2Modal()}> Log In | Sign Up </div>
+                            : <div className="sidebar_top_text" onClick={() => isAppleUserLoggedInAsGuest() ? this.logoutFunctionality() : this.showLoginModalAndHideL2Modal()}> Log In | Sign Up </div>
                         }
                     </div>
                     <div className="sidebar_hr_line">.</div>
@@ -724,6 +752,14 @@ export default class L2Sidebar extends Component {
                                     <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
                                     <div className="sidebar_text"> My Packages </div>
                                 </div>
+                                {/* Show only when app is not live and apple user is genuinely logged in */}
+                                {isAppOpenedByAppleUserLooseCheck() && this.props.user_data.email !== null
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Restore Purchase")}>
+                                        <div className="sidebar_icons"><MdRestorePage /></div>
+                                        <div className="sidebar_text"> Restore Purchase </div>
+                                    </div>
+                                    : null
+                                }
                                 {this.props.is_live_class_enabled && !isPWAApp()
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class")}>
                                         <div className="sidebar_icons"><TbDeviceDesktopAnalytics /></div>

@@ -246,7 +246,7 @@
 				<div class="col-xs-12 col-sm-12 col-md-12 TS_payLeft_Section">
 					<div class="TS_pay_leftPart">
 						<ul class="TS_pay_tabHeading">
-							<li ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][0]"></span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>
+							<li ng-if="!loggedin" ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][0]"></span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>
 								<div class="TS_pay_SignUp" ng-class="loggedin?'toggle_cards':''">
 									<ul class="nav nav-tabs Ts_payloginTabs">
 										<li class="active"><a data-toggle="tab" href="#login" aria-expanded="true" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][1]"></a></li>

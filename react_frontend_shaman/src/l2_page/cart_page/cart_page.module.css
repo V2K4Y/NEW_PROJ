@@ -8,3 +8,24 @@
 .back_arrow {
     margin-right: 2%;
 }
+
+.confirmation_text_msg {
+    text-align: center;
+    margin-bottom: 1.8em;
+    padding: em;
+    color: rgba(186, 2, 2, 1);
+    border-radius: 0.5em;
+    font-weight: 800;
+    padding-top: 0.5em;
+}
+
+.purchase_option_list {
+    margin: 0px 0px 1.5em;
+    padding-left: 1.5em;
+    font-size: 0.95rem;
+}
+
+.purchase_type_heading {
+    font-weight: bold;
+    margin-bottom: 0.8em;
+}

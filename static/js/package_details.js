@@ -132,10 +132,22 @@
 					gtagFired = true;
 				}
 			},1000);
-			if (!$scope.loggedin && $scope.cookie_for_iPhone !== null) {
-				// If user is not logged in, then it will redirect the user to the login page and once login then will open the cart page.
-				let url = `${window.location.origin}/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
-				window.location.href = url;
+			if ((!$scope.loggedin && $scope.cookie_for_iPhone !== null) || ($scope.is_app_opened_by_apple_user && localStorage.getItem('is_guest_login_for_apple'))) {
+				// Ask user whether to login before purchase or not only if argument 'open_login_modal' and 'proceed_purchase_without_login' are false.
+				// Need to check 'proceed_purchase_without_login' argument as control came here when key 'is_guest_login_for_apple' is present in local storage also, so that it will not ask again for login or guest purchase again. 
+				if ($scope.is_app_opened_by_apple_user && getUrlArgument('open_login_modal') === 'false' && getUrlArgument('proceed_purchase_without_login') === 'false' ) {
+					let msg_parent = {
+						'if_action': 'ask_user_for_login_or_proceed_as_guest',
+					}
+					parent.postMessage(msg_parent, "*");
+					return;
+				}
+				if (!$scope.cookie_for_iPhone || !$scope.is_app_opened_by_apple_user || getUrlArgument('open_login_modal') === 'true') {
+					// Control came here only if iOS app is live, opened in mWeb, and url argument 'open_login_modal' is true.
+					// If user is not logged in, then it will redirect the user to the login page and once login then will open the cart page.
+					let url = `${window.location.origin}/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+					window.location.href = url;
+				}
 			} else {
 				$scope.get_user_data();
 			}

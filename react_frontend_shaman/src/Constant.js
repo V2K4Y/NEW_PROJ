@@ -789,3 +789,7 @@ export function isAppOpenedByAppleUserLooseCheck() {
     // Return false directly if not iOS app.
     return false;
 }
+
+export function isAppleUserLoggedInAsGuest() {
+    return localStorage.getItem('is_guest_login_for_apple') !== null;
+}
