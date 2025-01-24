@@ -2097,10 +2097,10 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
             'encoded_course_name': encoded_course_name,
             'folder_details':[]
         };
-        $.each(folder_id_to_name_mapping, (folder_id, folder_name)=> {
+        $.each(folder_id_to_name_mapping, (_, folder_detail)=> {
             folders['folder_details'].push({
-                'folder_id': parseInt(folder_id),
-                'folder_name': folder_name,
+                'folder_id': parseInt(folder_detail[0]),
+                'folder_name': folder_detail[1],
                 'video_details': []
             });
         });
@@ -2115,9 +2115,9 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         
         $.each(folders['folder_details'], (folder_index, folder_details) => {
             html += `
-                <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder justify-content-center">
+                <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder justify-content-center"  data-value="${folder_details['folder_id']}">
                     <div class="border border-secondary pt-1" style="width: 90%; border-radius: 0.3rem">
-                        <div onclick="showVideosInFolder(${folder_details['folder_id']})">
+                        <div class="folder_icon" onclick="showVideosInFolder(${folder_details['folder_id']})">
                             <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
                         </div>
                         <div class="row justify-content-center edit-folder-name-input">
@@ -2138,11 +2138,17 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 </div>`;
         });
         FOLDERS = folders;
-        return `<div class="row">${html}</div>
+        return `<div class="row" id="parent_folder">${html}</div>
             <div class="row justify-content-center">
                 <div class="row justify-content-center" id="folders"></div>
-                <button class="btn btn-sm btn-warning mt-3 mr-2" title="Add A New Folder" type="button" style="button:hover{cursor: pointer;}" onclick="addNewFolderInVideoCourse()">
+                <button class="btn btn-sm btn-warning mt-3 mr-2" id="add_new_folder_in_existed_video_course" title="Add A New Folder" type="button" style="button:hover{cursor: pointer;}" onclick="addNewFolderInVideoCourse()">
                     <i class="fa fa-plus-circle"></i> Add New Folder</i>
+                </button>
+                <button type="button" class="btn btn-sm btn-primary mt-3 mr-2" id="btn_reorder_folders" onclick="allowFolderReordering()">
+                    <i class="fa fa-refresh"></i>&nbsp; Reorder Folders
+                </button>
+                <button class="btn btn-sm btn-success mt-3 mr-2" id="btn_save_folders_order" type="button" onclick="saveReorderedFolders(this, ${course_id})" style="display: none;">
+                    <i class="fa fa-save"></i>&nbsp; Save Folders Order
                 </button>
             </div>`;
     }
@@ -2439,6 +2445,57 @@ function allowVideoReordering(){
 
     // Adding these to bypass the issue when user wants to reorder again.
     $("#modal_existing_video_in_selected_course tr").prop("style","cursor: move;");
+}
+
+function allowFolderReordering(){
+    $("#modal_existing_video_in_selected_course .eg_video_parent_folder button").prop('disabled', true);    // Added to disabled the input elements inside the table.
+    $("#modal_existing_video_in_selected_course .eg_video_parent_folder .folder_icon").removeAttr('onclick');   // Remove onclick to disable folders in video course.
+    // Allow reordering of rows in the table using jquery-ui js.
+    $('#parent_folder').sortable({disabled: false, items: "div.eg_video_parent_folder",appendTo: "parent",helper:'clone'});
+
+    $("#add_new_folder_in_existed_video_course, #btn_reorder_folders").hide();
+    $("#btn_save_folders_order").show();
+
+    // Adding these to bypass the issue when user wants to reorder again.
+    $("#modal_existing_video_in_selected_course .eg_video_parent_folder").prop("style","cursor: move;");
+}
+
+function saveReorderedFolders(element, course_id) {
+    $(element).prop('disabled', true);
+    let folders_ids_order = [];
+    $('#modal_existing_video_in_selected_course .eg_video_parent_folder').each(function(index, node) {
+        folders_ids_order.push([index+1, parseInt($(this).data('value'))]);
+    });
+
+    // Submit data to server
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        'action': 'reorder_video_course_folders',
+        'folders_ids_order': JSON.stringify(folders_ids_order),
+        'course_id':course_id
+    };
+    $.post(url, request_ds, function(response) {
+        if(response.status) {
+            // Add onlclick for folders in video course to enable. 
+            $('#modal_existing_video_in_selected_course .eg_video_parent_folder').each(function(index, node) {
+                $(this).find('.folder_icon').attr('onclick', `showVideosInFolder(${parseInt($(this).data('value'))})`)
+            });        
+            // Show alert
+            alert(response.msg);
+            $(element).hide();
+            $("#add_new_folder_in_existed_video_course, #btn_reorder_folders").show();
+            $("#modal_existing_video_in_selected_course .eg_video_parent_folder button").prop('disabled', false);
+            // Added to disable drag and drop functionality from the table.
+            $("#modal_existing_video_in_selected_course .eg_video_parent_folder").prop("style", "cursor: default;");
+            $('#parent_folder').sortable({disabled: true});
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function() {
+        alert(false, "Something went wrong!");
+    }).always(function(){
+        $(element).prop('disabled', false);
+    });
 }
 
 function saveReorderedVideos(element, course_id) {

@@ -15844,21 +15844,23 @@ class VideoCoursePackages(BaseHandler):
                     LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
                     %s
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
-                    GROUP BY CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration, CDV.date_created, CVM.is_free, CDV.study_material, CDV.active, CVM.popularity
-                    ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created;
+                    GROUP BY CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration, CDV.date_created, CVM.is_free, CDV.study_material, CDV.active, CVM.popularity, CVC.popularity
+                    ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created;
                     ''' % (additional_q_select_column, additional_q_joins)
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
                 return self.write_api_response("", False, "Invalid Course ID")
             else:
-                response_ds, folder_details = dict(), dict()
+                response_ds, folder_details, folder_ids = dict(), [], set()
                 # Create video course details with optional 'parent_id'
                 response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id'], row['tags_data'] if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] else None] for row in db_result_videos]
                 # Create folder_details
                 if db_result_videos[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
                     for row in db_result_videos:
-                        folder_details[row['parent_id']] = row['parent_name']
+                        if row['parent_id'] not in folder_ids:
+                            folder_ids.add(row['parent_id'])
+                            folder_details.append([row['parent_id'], row['parent_name']])
                     # Add key 'folder_details' if folders are present
                     response_ds['folder_details'] = folder_details
                 return self.write_api_response(response_ds)
@@ -16747,6 +16749,20 @@ class VideoCoursePackages(BaseHandler):
                         ''' % course_id
                     await connection.executemany(q, videos_ids_order)
             return self.write_api_response("", True, "Successfully Updated!")
+
+        elif action == 'reorder_video_course_folders':
+            course_id = int(self.get_body_argument('course_id'))
+            folders_ids_order = escape.json_decode(self.get_body_argument('folders_ids_order'))
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to reorder as this course is not owned by you.")
+                async with connection.transaction():
+                    q = "UPDATE eg_course_videos_classification SET popularity = $1 WHERE ID = $2;"
+                    await connection.executemany(q, folders_ids_order)
+                return self.write_api_response("", True, "Successfully Updated!")
 
         elif action == "add_study_material_files":
             video_id = int(self.get_body_argument('video_id'))

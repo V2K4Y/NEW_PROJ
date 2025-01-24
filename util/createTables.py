@@ -1747,7 +1747,7 @@ Important columns:
       because we want to have that flexibility at a course level and not keep that at video level. This allows to mark a particular video as paid/free depending on the course.
       When its value is not marked "TRUE", then by defual we assume that the video needs subscription to play.
     • popularity
-      It decides the position of video in the Video Course. Client can change the position of video accoriding to the course.
+      It decides the position of video in the Video Course. Client can change the position of video according to the course.
     • parent_id
       Used to reference 'eg_course_videos_classification' in order to get details of the parents of the course videos.
       Absence of a value indicates no parent is present.
@@ -1776,6 +1776,8 @@ This table ('eg_course_videos_classification') stores the parent details of the 
       Used to store the parent name of the video course video which references its primary key (ID)
     • video_course_id
       Used to reference the eg_video_courses (ID)
+    • popularity
+      It decides the position of folder in the Video Course. Client can change the position of folder according to the course.
 
     Adding the 'UNIQUE(parent_name, video_course_id)' constraint to a TEXT column will be taxing for the DB and thus, has been avoided.
 '''
@@ -1784,6 +1786,7 @@ CREATE TABLE eg_course_videos_classification (
     ID SERIAL NOT NULL,
     parent_name TEXT NOT NULL,
     video_course_id INTEGER NOT NULL,
+    popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID)
 );
