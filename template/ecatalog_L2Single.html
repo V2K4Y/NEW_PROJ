@@ -758,8 +758,8 @@
 								</div>
 							</div>
 							<!-- Video Courses Accordion -->
-							<div ng-if="current_product_in_modal === 'vdco'" class="panel panel-default month_panel" ng-init="showCaret = (total_folder_in_vdco === 1 ? true : false); total_free_vdo = getTotalFreeVideosInFolder(video_course_accordion_list);" ng-repeat="(folder_id, video_course_accordion_list) in video_course_accordion_data">
-								<div ng-if="folder_id !== 'null'" ng-class="'live_class_subjects_card'" class="panel-heading" style="background: #FFFFFF; border-bottom: 0.2px solid #E5E5E5 !important; padding: 3px 15px !important;" role="tab">
+							<div ng-if="current_product_in_modal === 'vdco'" class="panel panel-default month_panel" ng-init="showCaret = (total_folder_in_vdco === 1 ? true : false); total_free_vdo = getTotalFreeVideosInFolder(video_course_accordion_data[folder_id]);" ng-repeat="folder_id in folders_order">
+								<div ng-if="folder_id !== null" ng-class="'live_class_subjects_card'" class="panel-heading" style="background: #FFFFFF; border-bottom: 0.2px solid #E5E5E5 !important; padding: 3px 15px !important;" role="tab">
 									<div class="panel-title month_tittle row" ng-click="showCaret = !showCaret">
 										<a class="collapsed" ng-click="preventDefaultPropertyScrollTop($event)" role="button" class="accordion-toggle" data-toggle="collapse" href="#collapse{{!folder_id}}" aria-controls="collapse{{!folder_id}}" style="text-decoration: none;">
 											<div class="row" style="display: flex; align-items: center; margin: 0 0 !important; padding: 8px 0;">
@@ -777,15 +777,15 @@
 										</a>
 									</div>
 								</div>
-								<div id="collapse{{!folder_id}}" role="tabpanel" ng-class="{'panel-collapse collapse in' : folder_id !== 'null' && total_folder_in_vdco === 1, 'panel-collapse collapse' : folder_id !== 'null' && total_folder_in_vdco > 1  }" aria-labelledby="heading{{!folder_id}}">
+								<div id="collapse{{!folder_id}}" role="tabpanel" ng-class="{'panel-collapse collapse in' : folder_id !== null && total_folder_in_vdco === 1, 'panel-collapse collapse' : folder_id !== null && total_folder_in_vdco > 1  }" aria-labelledby="heading{{!folder_id}}">
 									<div class="panel-body" style="padding-top: 0px !important; padding-bottom: 0px !important;">
-										<div class="row" ng-repeat="video_course_accordion_details in video_course_accordion_list" style="position: relative;">
-											<div class="video_courses_tooltip_container" id="vdo_idd{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
+										<div class="row" ng-repeat="video_course_accordion_details in video_course_accordion_data[folder_id]" style="position: relative;">
+											<div class="video_courses_tooltip_container" id="vdo_idd{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === null) ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
 													<div>{{!hide_price_container === false ? 'Click' : 'Contact administrator' }} to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
-											<div class="video_courses_tooltip_container" id="vdo_id_pdf{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
+											<div class="video_courses_tooltip_container" id="vdo_id_pdf{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === null) ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message_pdf" style="pointer-events: none;" disabled>
 													<div>{{!hide_price_container}} Click on icons at right to access study material or video</div>
 												</div>

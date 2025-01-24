@@ -487,7 +487,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 							if (!video_course_highlights) {
 								video_course_highlights = data.result.data.video_course_details[10];
 							}
-							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free, video_course_highlights];
+							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free, video_course_highlights, data.result.data.folders_order];
 						}
 					},
 					function (error) {
@@ -517,6 +517,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.video_course_accordion_data = {};
 		$scope.total_videos_duration = 0;
 		$scope.show_amount_and_btn = show_amount_and_btn;
+		$scope.folders_order = $scope.video_courses_deatils[vdco_id][4] ? $scope.video_courses_deatils[vdco_id][4] : [null];		// Consider folder id as null for non folder cases
 
 		$scope.video_courses_deatils[vdco_id][1][6].forEach(video_course_data => {
 			$scope.total_videos_duration = $scope.total_videos_duration + video_course_data[2]

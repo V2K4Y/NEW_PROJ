@@ -25,6 +25,15 @@ export default class ParentFolderScreen extends Component {
         this.setState({ select_folder_ds: folder_ds });
     }
 
+    processFolderData() {
+        const mapping_data = this.props.is_video_course ? this.props.course_api_response.folders_order : Object.entries(this.props.course_api_response.folder_details);
+        // Process folder data for either video courses or eBooks
+        return mapping_data.map((folder_data) => {
+            const folder_ds = this.props.is_video_course ? [folder_data, this.props.course_api_response.folder_details[folder_data]] : folder_data;
+            return { folder_ds };
+        });
+    }
+
     componentDidMount() {
         // This code is written to check whether we need to open the list screen and play video/open pdf. This case implies that user navigates here from URL
         const course_id = getParamValueOrPathNameFromMwebURL(this.props.is_video_course ? 'vdco_id' : 'ebco_id');
@@ -46,7 +55,7 @@ export default class ParentFolderScreen extends Component {
                 <div className="row">
                     <div className="col-12">
                         <div className='row' style={{ margin: '0.7em 0.2em' }}>
-                            {Object.entries(this.props.course_api_response.folder_details).map((folder_ds) => {
+                            {this.processFolderData().map(({folder_ds}) => {
                                 return (
                                     <div className='col-12 col-md-6 col-sm-6' key={folder_ds[0]}>
                                         <Card className={styles.parent_cards} onClick={() => { this.toggleModalScreen(folder_ds) }}>

@@ -5364,7 +5364,7 @@ class PackageDetailsAjax(BaseHandler):
                 if vdco_id:
                     # Get video course details
                     q = '''
-                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names, VC.validity, VC.description
+                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVC.popularity, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names, VC.validity, VC.description
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -5596,10 +5596,12 @@ class PackageDetailsAjax(BaseHandler):
 
                 if db_result_video_course_details["folder_ids"][0] is not None:
                     # Add key 'folder_details' if folders is present
-                    response_ds['folder_details'] = dict()
+                    response_ds['folder_details'], response_ds['folders_order'], folder_ids = dict(), [], set()
                     for idx_row in range(len(db_result_video_course_details["video_ids"])):
                         response_ds['folder_details'][db_result_video_course_details["folder_ids"][idx_row]] = db_result_video_course_details["folder_names"][idx_row]
-                    
+                        if db_result_video_course_details["folder_ids"][idx_row] not in folder_ids:
+                            folder_ids.add(db_result_video_course_details["folder_ids"][idx_row])
+                            response_ds['folders_order'].append(db_result_video_course_details["folder_ids"][idx_row])
             if ebco_id:
                 response_ds['ebook_course_details'] = [
                     db_result_ebook_course_details["id"],
