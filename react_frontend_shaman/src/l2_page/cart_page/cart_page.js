@@ -3,7 +3,7 @@ import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
-import { egAPICall, randString, BASE_URL, getIframeEventHandler, isAppUpdatedToLatestVersion, isIosMwebOpened } from '../../Constant';
+import { egAPICall, randString, BASE_URL, getIframeEventHandler, isAppUpdatedToLatestVersion, isIosMwebOpened, isAppOpenedByAppleUserLooseCheck, custom_modal_styles, isAppleUserLoggedInAsGuest } from '../../Constant';
 
 export class CartPage extends Component {
     constructor(props) {
@@ -18,10 +18,13 @@ export class CartPage extends Component {
             },
             show_loader: false,
             hide_header: false,
-            show_cancel_button: false
+            show_cancel_button: false,
+            show_modal_user_login_choice: false,
+            show_guest_login_loader: false
         }
         this.ref_iframe = createRef();
         this.ref_modal = createRef();
+        this.iframe_url_cart_page = `${this.props.iframe_url_cart_page}&ios_version_code=${window.eg_new_app_build_version_check}`;
     }
 
     closeLoader() {
@@ -32,11 +35,15 @@ export class CartPage extends Component {
         });
     }
 
-    cartPageToggleModal() {
+    cartPageToggleModal(open_login_modal = false, proceed_purchase_without_login = false) {
         this.setState({
             show_modal: !this.state.show_modal,
         }, () => {
             if (this.state.show_modal) {
+                // Send extra arguments if app is not live to decide whether user wants to login or not
+                if (isAppOpenedByAppleUserLooseCheck()) {
+                    this.iframe_url_cart_page += `&open_login_modal=${open_login_modal}&proceed_purchase_without_login=${proceed_purchase_without_login}`;
+                }
                 // Show loader as the modal is opened
                 this.setState({ show_loader: true });
                 // Add the event listener to iframe
@@ -45,7 +52,8 @@ export class CartPage extends Component {
                     if (['page_loaded', 'cart_page_loaded'].includes(e.data.if_action)) {
                         this.closeLoader();
                         this.setState({
-                            hide_header: false
+                            hide_header: false,
+                            show_guest_login_loader: false
                         });
                     } else if (e.data.if_action === 'razorpay_payment_modal_open') {
                         this.setState({ hide_header: true });
@@ -223,6 +231,11 @@ export class CartPage extends Component {
                         this.cartPageToggleModal();
                     }else if (['open_l2_page', 'checkout_button_clicked'].includes(e.data.if_action)) {
                         this.setState({ show_loader: true });
+                    } else if (e.data.if_action === 'ask_user_for_login_or_proceed_as_guest') {
+                        // Hide cart page modal
+                        this.cartPageToggleModal();
+                        // Show optional login modal
+                        this.setState({ show_modal_user_login_choice: true });
                     }
                 });
             } else {
@@ -239,6 +252,52 @@ export class CartPage extends Component {
         this.setState({ show_cancel_button: false });
     }
 
+    async handleClickForPurchase(is_opted_for_login = true) {
+        const hideChooseLoginModalAndOpenCartPageModal = (open_login_modal = false, proceed_purchase_without_login = false) => {
+            this.cartPageToggleModal(open_login_modal, proceed_purchase_without_login);
+            this.setState({ show_modal_user_login_choice: false });
+        }
+
+        // These cases are applied only for the time being app is not live
+        if (is_opted_for_login) {
+            if (isAppleUserLoggedInAsGuest()) {
+                // We will first logout the apple user, if already logged in as a guest earlier and opted for genuine login before purchase
+                this.setState({ show_guest_login_loader: true });
+                await egAPICall(`/logout`, null, null, {}, null, false, false);
+            }
+            hideChooseLoginModalAndOpenCartPageModal(true);
+        } else {
+            // If opted for non-logged in purchase, the user will be internally logged in as a guest to maintain the current flow. The cart page will open for purchase, but the user will remain unaware of being logged in.
+            this.setState({ show_guest_login_loader: true }, () => {
+                window.getDeviceIdAndBundleId = (device_verifcation_id, bundle_id) => {
+                    // Make the user logged in using device verification id and bundle id.
+                    let url = '/api/v1/auth/otp_login_signup';
+                    let opt_req_parameters = {
+                        data: {
+                            'action': 'without_otp',
+                            'name': "Guest User",
+                            'email': `${device_verifcation_id}@${bundle_id}.appleios.com`,
+                        },
+                        method: 'POST'
+                    }
+                    egAPICall(url, (eg_this, resp) => {
+                        if (resp.status) {
+                            localStorage.setItem('is_guest_login_for_apple', true);
+                        }
+                        // Hide the current modal and open the cart page.
+                        hideChooseLoginModalAndOpenCartPageModal(false, true);
+                    }, this, opt_req_parameters, null, false);
+                }
+    
+                // send message to Swift to get device verification id and bundle id.
+                let msg_wv = {
+                    wv_action: "get_device_verification_id_and_bundle_id"
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            });
+        }
+    }
+
     render() {
         return (
             <>
@@ -249,7 +308,7 @@ export class CartPage extends Component {
                             {this.state.show_loader ? <Loader loader_text={this.state.loader_text} hideLoaderAndCancelButton={this.state.show_cancel_button ? () => this.hideLoaderAndCancelButton() : null}/> : null}
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
-                                <iframe ref={this.ref_iframe} src={`${this.props.iframe_url_cart_page}&ios_version_code=${window.eg_new_app_build_version_check}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                                <iframe ref={this.ref_iframe} src={this.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                             </Modal.Body>
                         </Modal>
                         <Modal show={this.state.alert_modal.show} centered={true}>
@@ -257,6 +316,45 @@ export class CartPage extends Component {
                             <Modal.Footer>
                                 <button className={`btn btn-danger text-white`} onClick={() => { this.setState({ alert_modal: { show: false, msg: '' } }) }}>Ok</button>
                             </Modal.Footer>
+                        </Modal>
+                        <Modal show={this.state.show_modal_user_login_choice} fullscreen={true}>
+                            {this.state.show_guest_login_loader ? <Loader/> : null}
+                            <Modal.Header className={`d-block ${styles.modal_header}`}>
+                                <MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.setState({ show_modal_user_login_choice: false })} />
+                                Choose an Option to Continue
+                            </Modal.Header>
+                            <Modal.Body style={custom_modal_styles.modal_body}>
+                                <div className="d-flex flex-column align-items-center" style={{ padding: '1.4em' }}>
+                                    <p className={styles.confirmation_text_msg}>
+                                        Please confirm whether you want to log in or proceed as a guest to complete your purchase.
+                                    </p>
+                                    <div className="d-flex flex-column align-items-start" style={{ gap: "1.5em" }}>
+                                        {/* Option: Login */}
+                                        <div className="d-flex flex-column p-3 border rounded" style={{ backgroundColor: "rgba(213, 245, 230, 0.19)" }}>
+                                            <h5 className={styles.purchase_type_heading}>
+                                                Purchase after Login
+                                                <span style={{ fontSize: '0.65em', marginLeft: '0.4em', fontStyle: 'italic' }}>(Recommended)</span>
+                                            </h5>
+                                            <ul className={styles.purchase_option_list}>
+                                                <li>Secure your purchases and restore access anytime, even after reinstalling.</li>
+                                                <li>Manage and access your content easily from any device.</li>
+                                                <li>Get robust support for resolving issues like accidental purchases or inaccessible content.</li>
+                                            </ul>
+                                            <button className="btn btn-success align-self-center" onClick={() => this.handleClickForPurchase()}>Purchase after Login</button>
+                                        </div>
+                                        {/* Option: Guest Purchase */}
+                                        <div className="d-flex flex-column p-3 border rounded" style={{ backgroundColor: "rgba(199, 221, 252, 0.19)" }}>
+                                            <h5 className={styles.purchase_type_heading}>Purchase as a Guest</h5>
+                                            <ul className={styles.purchase_option_list}>
+                                                <li>Access purchased content on this device only.</li>
+                                                <li>Purchased content will be lost if the app is deleted.</li>
+                                                <li>To extend access to other devices in the future, first register on the same device and restore your purchase.</li>
+                                            </ul>
+                                            <button className="btn btn-primary align-self-center" onClick={() => this.handleClickForPurchase(false)}>Purchase as a Guest</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </Modal.Body>
                         </Modal>
                     </div>
                 }
