@@ -5380,23 +5380,28 @@ class PackageDetailsAjax(BaseHandler):
                     if self.current_user:
                         # Check if video course purchased by user
                         additional_q = ""
-                        arguments_list = [vdco_id, self.current_user]
+                        vdco_ids_list = [vdco_id]
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                        if all_video_courses_id:
+                            vdco_ids_list.append(int(all_video_courses_id))
+                        arguments_list = [vdco_ids_list, self.current_user]
                         if db_result_video_course_details['validity'] is not None:
                             additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
                             arguments_list.append(db_result_video_course_details['validity'])
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions
-                            WHERE video_course_id = $1 AND user_id = $2 %s;
+                            WHERE video_course_id = ANY($1::INT[]) AND user_id = $2 %s;
                             ''' % (self.eg_hosttable_prefix, additional_q)
                         video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
                         if version == '3' and video_course_purchased and video_course_validity is not None:
                             q = '''
                                 SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
                                 FROM eg_%s_payment_transactions AS PT
-                                WHERE video_course_id = $2 AND user_id = $3;
+                                WHERE video_course_id = ANY($2::INT[]) AND user_id = $3;
                                 ''' % self.eg_hosttable_prefix
-                            video_course_expiry = await connection.fetchval(q, video_course_validity, vdco_id, self.current_user)
+                            video_course_expiry = await connection.fetchval(q, video_course_validity, vdco_ids_list, self.current_user)
                             video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased and version == '3'.
                         # Allow access to users with an access level of 7 or below.
                         if not video_course_purchased and self.access_level <= 7:
@@ -5418,14 +5423,19 @@ class PackageDetailsAjax(BaseHandler):
                     if db_result_ebook_course_details is None:
                         return self.write_api_response("", False, "Invalid ebook course id")
                     ebook_course_purchased = False
+                    ebco_ids_list = [ebco_id]
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    all_e_book_courses_id = await connection.fetchval(q, 'all_ebook_courses_id')
+                    if all_e_book_courses_id:
+                        ebco_ids_list.append(int(all_e_book_courses_id))
                     if self.current_user:
                         # Check if ebook course purchased by user
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions
-                            WHERE ebook_course_id = $1 AND user_id = $2;
+                            WHERE ebook_course_id = ANY($1::INT[]) AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
-                        ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
+                        ebook_course_purchased = bool(await connection.fetchval(q, ebco_ids_list, self.current_user))
                         # Allow access to users with an access level of 7 or below.
                         ebook_course_purchased = True if self.access_level <= 7 else ebook_course_purchased
 
@@ -5467,12 +5477,18 @@ class PackageDetailsAjax(BaseHandler):
                     live_class_course_purchased = False
                     if self.current_user:
                         # Check if ebook course purchased by user
+                        lcco_ids_list = [lcco_id]
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        all_live_class_courses_id = await connection.fetchval(q, 'all_live_class_courses_id')
+                        if all_live_class_courses_id:
+                            lcco_ids_list.append(int(all_live_class_courses_id))
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions
-                            WHERE live_class_course_id = $1 AND user_id = $2;
+                            WHERE live_class_course_id = ANY($1::INT[]) AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
-                        live_class_course_purchased = bool(await connection.fetchval(q, lcco_id, self.current_user))
+                        print(q, lcco_ids_list, self.current_user)
+                        live_class_course_purchased = bool(await connection.fetchval(q, lcco_ids_list, self.current_user))
                         # Allow access to users with an access level of 7 or below.
                         live_class_course_purchased = True if self.access_level <= 7 else live_class_course_purchased
 
@@ -5740,7 +5756,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
             # The checks after this block will be skipped as code would break if coupon_type is 5 and we follow below checks.
             # In below code block we are calculating total cart value of the transaction for which this fuction has been called.
             # We get that by getting price of availabe purchasables i.e ts_package, book, pi_package.
-            if coupon['coupon_type'] in [5, 10]:
+            if coupon['coupon_type'] in [5, 10, 11]:
                 cart_value = 0
                 if ts_package_id:
                     ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
@@ -5835,7 +5851,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5, 6, 7, 8, 9, 10]:
+    if coupon['coupon_type'] in [1, 5, 6, 7, 8, 9, 10, 11]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.

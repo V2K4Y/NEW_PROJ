@@ -1370,6 +1370,15 @@ Currently listed configurations:
         • ip2location_access_keys:
         This key stores an array of API keys used for accessing the IP2Location API. Each API key in the array is represented as a string.
         Sample DS- ["<API Key 1>", "<API Key 2>", ...]
+    
+    • all_video_courses_id
+        This key holds the id of 'All Video Courses' course which is specifically created to represent all the video courses present in the client portal.
+    
+    • all_live_class_courses_id
+        This key holds the id of 'All Live Class Courses' course which is specifically created to represent all the live class courses present in the client portal.
+    
+    • all_ebook_courses_id
+        This key holds the id of 'All E-Library Courses' course which is specifically created to represent the the e-library courses present in the client portal.
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -1633,6 +1642,8 @@ Coupon Types:
         • It should be used to allot e_library courses.
     ## Type 10
         • It should be used to allot combined product which includes test series, live class course, video course, e-book course.
+    ## Type 11
+        • It should be used to allot all test series(premium package), all live class courses, all video courses, all e-book courses.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
@@ -3178,7 +3189,7 @@ Currently below are the defined feature keys:
         5 : Email OTP with EduGorilla service provider
     
     • ft_allow_test_report_delay
-        Presence of this key is used to store the delay time of test report of students. 
+        Presence of this key is used to store the delay time of test report of students.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

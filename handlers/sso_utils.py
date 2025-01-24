@@ -394,10 +394,10 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=Non
             q = '''
                 SELECT coupon_code
                 FROM eg_%s_coupons
-                WHERE coupon_type = 10 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
+                WHERE coupon_type = $1 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
                 ORDER BY ID DESC LIMIT 1;
                 ''' % self.eg_hosttable_prefix
-            coupon_code = await connection.fetchval(q)
+            coupon_code = await connection.fetchval(q, combined_pack)
             if pack_id:
                 json_data['pack_id'] = pack_id
             if live_class_course_id:

@@ -1003,7 +1003,16 @@ class GenericHandler(BaseHandler):
                         return self.write_api_response("", False, "Meeting credentials not available")
 
                     # Restrict live class access to users who have not purchased or obtained free access and access level above 7.
-                    if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"] and self.access_level > 7:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        all_live_class_courses_id = await connection.fetchval(q, 'all_live_class_courses_id')
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE live_class_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        all_live_class_course_purchased = await connection.fetchval(q, int(all_live_class_courses_id), self.current_user)
+                    if not all_live_class_course_purchased and not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"] and self.access_level > 7:
                         return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
                         
                     if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios':
@@ -1135,7 +1144,16 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response("", False, "Invalid schedule data")    # error msg for invalid schedule live class id.
 
                 # If users with an access level of above 7, check user is authorized to play live class recorded video or not.
-                if not user_authorized['is_purchased'] and not user_authorized['is_free'] and self.access_level > 7:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_payment_transactions AS PT
+                        WHERE video_course_id = $1 AND user_id = $2;
+                        ''' % self.eg_hosttable_prefix
+                    all_video_course_purchased = await connection.fetchval(q, int(all_video_courses_id), self.current_user)
+                if not all_video_course_purchased and not user_authorized['is_purchased'] and not user_authorized['is_free'] and self.access_level > 7:
                     return self.write_api_response("", False, "", user_authorized['course_id'])
                 
                 q = '''
@@ -1242,16 +1260,20 @@ class GenericHandler(BaseHandler):
                 else:
                     additional_q = ""
                     optional_select_q = "COUNT(1)"
-                    arguments_list = [course_id, self.current_user]
+                    arguments_list = [[course_id], self.current_user]
                     if db_row_dropbox_data['validity'] is not None:
                         optional_select_q = "date_created + (INTERVAL '1 DAY' * $3) AS video_course_expiry_date"
                         additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $4)"
                         arguments_list.append(db_row_dropbox_data['validity'])
                         arguments_list.append(db_row_dropbox_data['validity'])
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                    if all_video_courses_id:
+                        arguments_list[0].append(int(all_video_courses_id))
                     q = '''
                         SELECT %s
                         FROM eg_%s_payment_transactions AS PT
-                        WHERE video_course_id = $1 AND user_id = $2 %s;
+                        WHERE video_course_id = ANY($1::INT[]) AND user_id = $2 %s;
                         ''' % (optional_select_q, self.eg_hosttable_prefix, additional_q)
                     user_has_subscription = await connection.fetchval(q, *arguments_list)
                     # If users with an access level of above 7, check user is authorized to play video or not.
@@ -1335,7 +1357,12 @@ class GenericHandler(BaseHandler):
                     validity = db_row['validity']
                     if self.current_user:
                         additional_q = ""
-                        arguments_list = [db_row['id'], self.current_user]
+                        arguments_list = [[db_row['id']], self.current_user]
+                        async with self.settings['pool'].acquire() as connection:
+                            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                            all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                        if all_video_courses_id:
+                            arguments_list[0].append(int(all_video_courses_id))
                         if validity is not None:
                             additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
                             arguments_list.append(validity)
@@ -1343,16 +1370,16 @@ class GenericHandler(BaseHandler):
                             q = '''
                                 SELECT COUNT(1)
                                 FROM eg_%s_payment_transactions AS PT
-                                WHERE video_course_id = $1 AND user_id = $2 %s;
+                                WHERE video_course_id = ANY($1::INT[]) AND user_id = $2 %s;
                                 ''' % (self.eg_hosttable_prefix, additional_q)
                             video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
                             if video_course_purchased and validity is not None:
                                 q = '''
                                     SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
                                     FROM eg_%s_payment_transactions AS PT
-                                    WHERE video_course_id = $2 AND user_id = $3;
+                                    WHERE video_course_id = ANY($2::INT[]) AND user_id = $3;
                                     ''' % self.eg_hosttable_prefix
-                                video_course_expiry = await connection.fetchval(q, validity, db_row['id'], self.current_user)
+                                video_course_expiry = await connection.fetchval(q, validity, arguments_list[0], self.current_user)
                                 validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')  # We send the Video Course Expiry date in place of validity when the course is purchased.
                     response_ds.append([db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos'], validity, video_course_purchased])
             return self.write_api_response(response_ds)
@@ -1389,14 +1416,19 @@ class GenericHandler(BaseHandler):
                     # If user access level is greater than 7, check the video is free or not then check if the use has bought the course
                     if not db_row_dropbox_data["is_free"] and self.access_level > 7:
                         additional_q = ""
-                        arguments_list = [course_id, self.current_user]
+                        arguments_list = [[course_id], self.current_user]
                         if db_row_dropbox_data['validity'] is not None:
                             additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
                             arguments_list.append(db_row_dropbox_data['validity'])
+                        
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                        if all_video_courses_id:
+                            arguments_list[0].append(int(all_video_courses_id))
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions AS PT
-                            WHERE video_course_id = $1 AND user_id = $2 %s;
+                            WHERE video_course_id = ANY($1::INT[]) AND user_id = $2 %s;
                             ''' % (self.eg_hosttable_prefix, additional_q)
                         user_has_subscription = await connection.fetchval(q, *arguments_list)
                         if not user_has_subscription:
@@ -1449,12 +1481,17 @@ class GenericHandler(BaseHandler):
                 else:
                     # If user access level is greater than 7, check the video is free or not then check if the use has bought the course
                     if not db_row_dropbox_data["is_free"] and self.access_level > 7:
+                        lcco_ids_list = [course_id]
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        all_live_class_courses_id = await connection.fetchval(q, 'all_live_class_courses_id')
+                        if all_live_class_courses_id:
+                            lcco_ids_list.append(int(all_live_class_courses_id))
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions AS PT
-                            WHERE live_class_course_id = $1 AND user_id = $2;
+                            WHERE live_class_course_id = ANY($1::INT[]) AND user_id = $2;
                             ''' % (self.eg_hosttable_prefix)
-                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                        user_has_subscription = await connection.fetchval(q, lcco_ids_list, self.current_user)
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Live class is not free and you don't have the subscription to view.")
 
@@ -1521,12 +1558,18 @@ class GenericHandler(BaseHandler):
                 else:
                     # If user access level is greater than 7, check the ebook is free or not then check if the use has bought the course
                     if not db_row_dropbox_data["is_free"] and self.access_level > 7:
+                        ebco_ids_list = [course_id]
+                        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                        all_e_book_courses_id = await connection.fetchval(q, 'all_ebook_courses_id')
+                        if all_e_book_courses_id:
+                            ebco_ids_list.append(int(all_e_book_courses_id))
+                        user_has_subscription = False
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions AS PT
-                            WHERE ebook_course_id = $1 AND user_id = $2;
+                            WHERE ebook_course_id = ANY($1::INT[]) AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
-                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                        user_has_subscription = await connection.fetchval(q, ebco_ids_list, self.current_user)
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Ebook is not free and you don't have the subscription to open.")
             # Get temporary share link for the ebook
@@ -1661,6 +1704,15 @@ class GenericHandler(BaseHandler):
                     row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
                     row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
             response_ds = []
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE video_course_id = $1 AND user_id = $2;
+                    ''' % (self.eg_hosttable_prefix)
+                all_video_course_purchased =  await connection.fetchval(q, int(all_video_courses_id), self.current_user)
             for db_row in db_result_video_courses_details:
                 video_course_validity = db_row['validity']
                 if db_row['video_course_purchased'] and video_course_validity:
@@ -1668,10 +1720,10 @@ class GenericHandler(BaseHandler):
                         q = '''
                             SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
                             FROM eg_%s_payment_transactions AS PT
-                            WHERE video_course_id = $2 AND user_id = $3;
+                            WHERE video_course_id = ANY($2::INT[]) AND user_id = $3;
                             ''' % self.eg_hosttable_prefix
-                        video_course_expiry = await connection.fetchval(q, video_course_validity, db_row['id'], self.current_user)
-                        video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased.
+                        video_course_expiry = await connection.fetchval(q, video_course_validity, [db_row['id'], int(all_video_courses_id)], self.current_user)
+                    video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased.
                 data_list = [
                     db_row['id'],
                     db_row['course_name'],
@@ -1681,7 +1733,7 @@ class GenericHandler(BaseHandler):
                     db_row['orig_price'],
                     db_row['curr_price'],
                     video_course_validity,
-                    True if self.current_user and self.access_level <= 7 else db_row['video_course_purchased'],       # Allow access to users with an access level of 7 or below.
+                    True if self.current_user and self.access_level <= 7 or self.current_user and all_video_course_purchased else db_row['video_course_purchased'],       # Allow access to users with an access level of 7 or below.
                     db_row['course_duration'],
                     db_row['video_course_free_status']
                 ]
@@ -1734,6 +1786,15 @@ class GenericHandler(BaseHandler):
                 if self.isMobile() == 'ios':
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                     portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+                
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_ebook_courses_id = await connection.fetchval(q, 'all_ebook_courses_id')
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE ebook_course_id = $1 AND user_id = $2;
+                    ''' % (self.eg_hosttable_prefix)
+                all_e_book_course_purchased =  await connection.fetchval(q, int(all_ebook_courses_id), self.current_user) #10622 is the id of 'All E-Books'.
 
             # If the device is iOS, we need to change the package price to one of the available iOS price tiers
             # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
@@ -1755,7 +1816,7 @@ class GenericHandler(BaseHandler):
                     db_row['course_logo_desktop'],
                     db_row['orig_price'],
                     db_row['curr_price'],
-                    True if self.current_user and self.access_level <= 7 else db_row['ebook_course_purchased'],       # Allow access to users with an access level of 7 or below.
+                    True if self.current_user and self.access_level <= 7 or self.current_user and all_e_book_course_purchased else db_row['ebook_course_purchased'],       # Allow access to users with an access level of 7 or below.
                     db_row['e_book_course_free_status']
                 ]
                 if l1_id is not None:
@@ -1764,6 +1825,16 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_live_class_courses_id = await connection.fetchval(q, 'all_live_class_courses_id')
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE live_class_course_id = $1 AND user_id = $2;
+                    ''' % (self.eg_hosttable_prefix)
+                all_live_class_course_purchased =  await connection.fetchval(q, int(all_live_class_courses_id), self.current_user)
+            
             if version == '3':
                 l2_id = self.get_body_argument('l2_id', None)
                 l1_id = self.get_body_argument('l1_id', None)
@@ -1807,7 +1878,6 @@ class GenericHandler(BaseHandler):
                     if self.isMobile() == 'ios':
                         q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                         portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-
                 # If the device is iOS, we need to change the package price to one of the available iOS price tiers
                 # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
                 # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
@@ -1832,7 +1902,7 @@ class GenericHandler(BaseHandler):
                         db_row['total_classes'],
                         db_row['orig_price'],
                         db_row['curr_price'],
-                        True if self.current_user and self.access_level <= 7 else db_row['live_course_purchased'],        # Allow access to users with an access level of 7 or below.
+                        True if self.current_user and self.access_level <= 7 or self.current_user and all_live_class_course_purchased else db_row['live_course_purchased'],        # Allow access to users with an access level of 7 or below.
                         db_row['live_course_free_status']
                     ]
                     if l1_id is not None:
@@ -1877,7 +1947,15 @@ class GenericHandler(BaseHandler):
                     if self.isMobile() == 'ios':
                         q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                         portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-
+                    
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    all_live_class_courses_id = await connection.fetchval(q, 'all_live_class_courses_id')
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_payment_transactions AS PT
+                        WHERE live_class_course_id = $1 AND user_id = $2;
+                        ''' % (self.eg_hosttable_prefix)
+                    all_live_class_course_purchased =  await connection.fetchval(q, int(all_live_class_courses_id), self.current_user)
                 # If the device is iOS, we need to change the package price to one of the available iOS price tiers
                 # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
                 # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
@@ -1890,7 +1968,7 @@ class GenericHandler(BaseHandler):
 
                 # Allow access to users with an access level of 7 or below.
                 if version == "1":
-                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], True if self.current_user and self.access_level <= 7 else _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
+                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], True if self.current_user and self.access_level <= 7 or self.current_user and all_live_class_course_purchased else _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
                 else:
                     upcoming_events_list = [
                         [
@@ -1902,7 +1980,7 @@ class GenericHandler(BaseHandler):
                             _["zoom_meeting_password"],
                             _["meeting_scheduled_date"],
                             _["duration_minutes"],
-                            True if self.current_user and self.access_level <= 7 else _["live_class_course_purchased"],       # Allow access to users with an access level of 7 or below.
+                            True if self.current_user and self.access_level <= 7 or self.current_user and all_live_class_course_purchased else _["live_class_course_purchased"],       # Allow access to users with an access level of 7 or below.
                             _['is_free'],
                             None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
                             _['course_name'],
@@ -1913,7 +1991,7 @@ class GenericHandler(BaseHandler):
                 
                 response_ds = {
                     # Allow access to users with an access level of 7 or below.
-                    'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], True if self.current_user and self.access_level <= 7 else _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
+                    'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], True if self.current_user and self.access_level <= 7 or self.current_user and all_live_class_course_purchased else  _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
                     'upcoming_events': upcoming_events_list
                 }
                 return self.write_api_response(response_ds)

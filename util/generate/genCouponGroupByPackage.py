@@ -39,8 +39,8 @@ async def create_coupongroup(pool, group_name, group_code, description, level_ap
     async with pool.acquire() as connection:
         async with connection.transaction():
             if packages_covered_by_this_group == 'ALL':
-                q = "SELECT ID FROM eg_exam_packages;"
-                packages_covered_by_this_group = [_['id'] for _ in await connection.fetch(q)]
+                q = "SELECT ID FROM eg_exam_packages WHERE pack_type = $1 AND validity = $2;"
+                packages_covered_by_this_group = [_['id'] for _ in await connection.fetch(q, 'PT_6', 365)]
             q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description, level_applicable, activation_code_only, purchasable, validity) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;"
             if db_commit:
                 GID = await connection.fetchval(q, group_name, group_code, date_created, description, level_applicable, activation_code_only, purchasable, validity)
@@ -57,13 +57,13 @@ async def create_coupongroup(pool, group_name, group_code, description, level_ap
 
 async def main(db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    date_created = "03/Feb/2024 12:00:00 AM"
+    date_created = "23/Jan/2025 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
-    group_name = 'Master Key'
-    group_code = '1098'
-    description = "This covers Live Class Course, Video Course, E-Book Course and Testseries, combined or optional for a user."
+    group_name = 'All Content of All Products'
+    group_code = '1099'
+    description = "This covers All Live Class Course, All Video Course, All E-Book Course and All Testseries, combined or optional for a user."
     level_applicable = 2
     packages_covered_by_this_group = 'ALL'
     activation_code_only = True

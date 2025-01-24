@@ -96,7 +96,7 @@ function fillCouponDropdownAndShowCard(combined_pack = false) {
                 }
                 // Update global variable to give live status update to user on coupon change
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
-                if ([7, 8, 9].includes(dt[7])) {
+                if ([7, 8, 9, 10, 11].includes(dt[7])) {
                     return;
                 }
                 html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
@@ -134,8 +134,15 @@ function fillCouponDropdownAndShowCard(combined_pack = false) {
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count'] = data.ebook_course_coupons_count;
             }
             if (data.single_activation_coupons_count) {
-                html += `<option value="combined_pack">All Products Key</option>`;
+                html += `<option value="combined_pack">Products Bundle Key</option>`;
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['single_activation_coupons_count'] = data.single_activation_coupons_count;
+            }
+            if (data.all_content_of_all_products_coupons_count) {
+                html += `<option value="all_content_of_all_products">All Products Keys | 365 days</option>`;
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['all_content_of_all_products_coupons_count'] = data.all_content_of_all_products_coupons_count;
+                $('#all_live_class_courses').val(data.all_courses_id_data['all_live_class_courses_id']);
+                $('#all_video_courses').val(data.all_courses_id_data['all_video_courses_id']);
+                $('#all_e_book_courses').val(data.all_courses_id_data['all_ebook_courses_id']);
             }
             $('#coupongroup_type select').html(html);
             // Check if a previous activation group exists in URL. In which case select it by default.
@@ -352,42 +359,72 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status, #all_product_checkboxes_container').fadeOut();
         $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
         $('#select_live_class_course_id select').prop('required', true);
-        $('#select_package select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
+        $('#select_package select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false).val("");
+        $('#all_test_series, #all_live_class_courses, #all_video_courses, #all_e_book_courses').prop('checked', false);
     } else if (coupongroup_id_or_type === 'video_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status, #all_product_checkboxes_container').fadeOut();
         $('#coupongroup_status, #video_course_coupon_status').fadeIn();
         $('#select_video_course_id select').prop('required', true);
-        $('#select_package select, #select_live_class_course_id select, #select_ebook_course_id select').prop('required', false);
+        $('#select_package select, #select_live_class_course_id select, #select_ebook_course_id select').prop('required', false).val("");
+        $('#all_test_series, #all_live_class_courses, #all_video_courses, #all_e_book_courses').prop('checked', false);
     } else if (coupongroup_id_or_type === 'ebook_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #ebook_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #combined_coupon_status').fadeOut();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #combined_coupon_status, #all_product_checkboxes_container').fadeOut();
         $('#coupongroup_status, #ebook_course_coupon_status').fadeIn();
         $('#select_ebook_course_id select').prop('required', true);
-        $('#select_package select, #select_live_class_course_id select, #select_video_course_id select').prop('required', false);
+        $('#select_package select, #select_live_class_course_id select, #select_video_course_id select').prop('required', false).val("");
+        $('#all_test_series, #all_live_class_courses, #all_video_courses, #all_e_book_courses').prop('checked', false);
     } else if (coupongroup_id_or_type === 'combined_pack') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['single_activation_coupons_count']}`;
         $('#coupongroup_status #combined_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status').fadeOut()
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #all_product_checkboxes_container').fadeOut()
         $('#coupongroup_status, #combined_coupon_status').fadeIn();
         fillCouponDropdownAndShowCard(true)
         $('#select_category').show();
-        $('#select_category select, #select_package select, #select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false)
+        $('#select_category select, #select_package select, #select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false).val("");
+        $('#all_test_series, #all_live_class_courses, #all_video_courses, #all_e_book_courses').prop('checked', false);
         let coupon_groups_name = ['live_class_course', 'ebook_course', 'video_course']
         coupon_groups_name.forEach((element) => {
             showAllCourses(element, true);
         })
-    } else {
+    } else if (coupongroup_id_or_type === 'all_content_of_all_products') {
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #all_product_checkboxes_container, #student_search',).hide();
+        $('#select_category').hide();
+        let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['all_content_of_all_products_coupons_count']}`;
+        $('#coupongroup_status #combined_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #combined_coupon_status').fadeIn();
+        if (PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['all_content_of_all_products_coupons_count'] > 0) {
+            let all_products_cokkie_name_mapping = {
+                'ft_allow_test_series'  : 'test_series',
+                'ft_allow_live_classes' : 'live_class_courses',
+                'ft_allow_video_course' : 'video_courses',
+                'ft_allow_e_library' : 'e_book_courses'
+            };
+            let features_cookie = getCookie('website_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                for (let key in all_products_cokkie_name_mapping) {
+                    if (features_cookie_data[key]) {
+                        $(`#all_${all_products_cokkie_name_mapping[key]}_checkbox_container`).show();
+                    }
+                }
+            }
+            $('#all_product_checkboxes_container').fadeIn();
+        }
+        $('#select_package select, #select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false).val("");
+    } else {        
         $('#select_package select').prop('required', true);
-        $('#select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
-        $('#live_class_course_coupon_status, #video_course_coupon_status, #ebook_course_coupon_status').fadeOut();
+        $('#select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false).val("");
+        $('#all_test_series, #all_live_class_courses, #all_video_courses, #all_e_book_courses').prop('checked', false);
+        $('#live_class_course_coupon_status, #video_course_coupon_status, #ebook_course_coupon_status, #all_product_checkboxes_container').fadeOut();
         if (!combined_pack) {
             $('#combined_coupon_status, #select_category, #select_live_class_course_id, #select_video_course_id, #select_ebook_course_id').fadeOut();
         }
@@ -465,12 +502,27 @@ function allotCoupon() {
     };
 
     let coupongroup_type = $('select[name="coupongroup_type"]').val();
-    let combined_pack = $('#coupongroup_type select').val() == 'combined_pack';
+    let combined_pack = null;
+    if ($('#coupongroup_type select').val() === 'combined_pack') {
+        combined_pack = 10;
+    } else if ($('#coupongroup_type select').val() === 'all_content_of_all_products') {
+        combined_pack = 11;
+    }
+    if (combined_pack) {
+        data['combined_pack'] = combined_pack
+    }
     let combined_success_message_array = [];
-    let selected_live_class_course_id = $('#select_live_class_course_id select').val()
-    if ((coupongroup_type === 'live_class_course' || combined_pack) && selected_live_class_course_id) {
-        data['coupon_for_live_class'] = true;
-        if (typeof(selected_live_class_course_id) === 'object') {
+    // Preparing live class course payload
+    let selected_live_class_course_id = null;
+    if ($('#select_live_class_course_id select').val() && typeof($('#select_live_class_course_id select').val()) === 'object' && $('#select_live_class_course_id select').val().length > 0) {
+        selected_live_class_course_id = $('#select_live_class_course_id select').val();
+    } else if ($('#select_live_class_course_id select').val() && typeof($('#select_live_class_course_id select').val()) !== 'object') {
+        selected_live_class_course_id = $('#select_live_class_course_id select').val();
+    } else if ($('#all_live_class_courses:checked').val()) {
+        selected_live_class_course_id = parseInt($('#all_live_class_courses').val());
+    }
+    if (((coupongroup_type === 'live_class_course' || coupongroup_type === 'all_content_of_all_products' || combined_pack) && selected_live_class_course_id)) {
+        if (typeof(selected_live_class_course_id) === 'object' && coupongroup_type !== 'all_content_of_all_products') {
             if(!checkAvailibility(selected_live_class_course_id, PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count'])) {
                 generateAlert(false, "Selected courses or packages is greater than available activation keys.");
                 return;
@@ -479,19 +531,28 @@ function allotCoupon() {
                 generateAlert(false, "Maximum 10 courses can be allot at a time");
                 return;
             }
-            data['live_class_course_id'] = JSON.stringify($('#select_live_class_course_id select').val());
+            data['live_class_course_id'] = JSON.stringify(selected_live_class_course_id);
         } else {
-            data['live_class_course_id'] = $('#select_live_class_course_id select').val();
+            data['live_class_course_id'] = selected_live_class_course_id;
         }
-        if (combined_pack) {
+        if (combined_pack == 10) {
             combined_success_message_array.push("Live Class Course");
+        } else if (combined_pack == 11) {
+            combined_success_message_array.push("All Live Class Courses");
         }
     }
 
-    let selected_video_course_id = $('#select_video_course_id select').val();
-    if ((coupongroup_type === 'video_course' || combined_pack) && selected_video_course_id) {
-        data['coupon_for_video_courses'] = true;
-        if (typeof(selected_video_course_id) === 'object'){
+    // Preparing video course payload 
+    let selected_video_course_id = null;
+    if ($('#select_video_course_id select').val() && typeof($('#select_video_course_id select').val()) === 'object' && $('#select_video_course_id select').val().length > 0) {
+        selected_video_course_id = $('#select_video_course_id select').val();
+    } else if ($('#select_video_course_id select').val() && typeof($('#select_video_course_id select').val()) !== 'object') {
+        selected_video_course_id = $('#select_video_course_id select').val();
+    } else if ($('#all_video_courses:checked').val()) {
+        selected_video_course_id = parseInt($('#all_video_courses').val());
+    }
+    if ((coupongroup_type === 'video_course' || coupongroup_type === 'all_content_of_all_products' || combined_pack) && selected_video_course_id) {
+        if (typeof(selected_video_course_id) === 'object' && coupongroup_type !== 'all_content_of_all_products'){
             if(!checkAvailibility(selected_video_course_id, PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count'])) {
                 generateAlert(false, "Selected courses or packages is greater than available activation keys.");
                 return;
@@ -500,20 +561,29 @@ function allotCoupon() {
                 generateAlert(false, "Maximum 10 courses can be allot at a time");
                 return;
             }
-            data['video_course_id'] = JSON.stringify($('#select_video_course_id select').val());
+            data['video_course_id'] = JSON.stringify(selected_video_course_id);
         } else {
-            data['video_course_id'] = $('#select_video_course_id select').val();
+            data['video_course_id'] = selected_video_course_id;
         }
-        if (combined_pack) {
+        if (combined_pack === 10) {
             combined_success_message_array.push("Video Course");
+        } else if (combined_pack === 11) {
+            combined_success_message_array.push("All Video Courses");
         }
     }
 
-    let selected_ebook_course_id = $('#select_ebook_course_id select').val();
-    if ((coupongroup_type === 'ebook_course' || combined_pack) && selected_ebook_course_id) {
-        data['coupon_for_ebook_courses'] = true;
-        if (typeof(selected_ebook_course_id) === 'object'){
-            if(!checkAvailibility(selected_video_course_id, PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count'])) {
+    // Preparing e-book course payload
+    let selected_ebook_course_id = null;
+    if ($('#select_ebook_course_id select').val() && typeof($('#select_ebook_course_id select').val()) === 'object' && $('#select_ebook_course_id select').val().length > 0) {
+        selected_ebook_course_id = $('#select_ebook_course_id select').val();
+    } else if ($('#select_ebook_course_id select').val() && typeof($('#select_ebook_course_id select').val()) !== 'object') {
+        selected_ebook_course_id = $('#select_ebook_course_id select').val();
+    } else if ($('#all_e_book_courses:checked').val()) {
+        selected_ebook_course_id = parseInt($('#all_e_book_courses').val());
+    }
+    if ((coupongroup_type === 'ebook_course' || coupongroup_type !== 'all_content_of_all_products' || combined_pack) && selected_ebook_course_id) {
+        if (typeof(selected_ebook_course_id) === 'object' && coupongroup_type !== 'all_content_of_all_products'){
+            if(!checkAvailibility(selected_ebook_course_id, PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count'])) {
                 generateAlert(false, "Selected courses or packages is greater than available activation keys.");
                 return;
             }
@@ -521,9 +591,9 @@ function allotCoupon() {
                 generateAlert(false, "Maximum 10 courses can be allot at a time");
                 return;
             }
-            data['ebook_course_id'] = JSON.stringify($('#select_ebook_course_id select').val());
+            data['ebook_course_id'] = JSON.stringify(selected_ebook_course_id);
         } else {
-            data['ebook_course_id'] = $('#select_ebook_course_id select').val();
+            data['ebook_course_id'] = selected_ebook_course_id;
         }
         if (combined_pack) {
             combined_success_message_array.push("E-Book Course");
@@ -531,16 +601,17 @@ function allotCoupon() {
     }
     
     let selected_package = $('#select_package select').val();
-    if ($('#coupongroup_type select').val()) {
+    if (($('#coupongroup_type select').val() && selected_package) || $('#all_test_series').val()) {
         if (combined_pack) {
-            data['combined_pack'] = true;
-            if (selected_package) {
+            if (selected_package && combined_pack === 10) {
                 combined_success_message_array.push("Test Series");
+            } else if (combined_pack === 11) {
+                combined_success_message_array.push("All Test Series");
             }
         } else {
             data['coupongroup_id']= $('#coupongroup_type select').val();
         }
-        if (typeof(selected_package) === 'object') {
+        if (selected_package && typeof(selected_package) === 'object' && selected_package.length > 0) {
             if(!checkAvailibility(selected_package, PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[$('#coupongroup_type select').val()])) {
                 generateAlert(false, "Selected courses or packages is greater than available activation keys.");
                 return;
@@ -551,7 +622,11 @@ function allotCoupon() {
             }
             data['pack_id'] =  JSON.stringify($('#select_package select').val());
         } else {
-            data['pack_id'] = $('#select_package select').val();
+            if (typeof(selected_package) !== 'object') {
+                data['pack_id'] = selected_package;
+            } else if ($('#all_test_series:checked').val()) {
+                data['pack_id'] = parseInt($('#all_test_series').val());
+            }
         }
     }
     $.post(url, data).done(function(resp) {
@@ -777,13 +852,14 @@ function getCousesCouponStatus(data) {
     // Update card showing coupon allotment existing status
     let course_coupons_available = false;
     for(let i=0; i < data.testseries_coupon.length; i++) {
-        if ([7, 8, 9, 10].includes(data.testseries_coupon[i][7])) {
+        if ([7, 8, 9, 10, 11].includes(data.testseries_coupon[i][7])) {
             course_coupons_available = true;
             break;
         }
     }
     let courses_html = "";
     let all_products_html = "";
+    let all_content_of_all_products_html = "";
     let courses_heading = [];
     if(course_coupons_available) {
         $.each(data.testseries_coupon, function(_, row) {
@@ -832,7 +908,7 @@ function getCousesCouponStatus(data) {
                         <tbody">
                             <tr id="cgid_${row[0]}">
                             <td class="download_and_activation_btn">
-                                <div style="display:inline-table">All Products Key</div>
+                                <div style="display:inline-table">Products Bundle Keys</div>
                                 <div style="display: inline-block;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
                                     <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
                                         <i class="fa fa-clone fa-flip-horizontal"></i>
@@ -851,6 +927,38 @@ function getCousesCouponStatus(data) {
                     </table>`;
                 $('#all_products_key_card').css('display', 'flex');
                 $('#all_products_activation_key .card-body').html(all_products_html);
+            }  else if (row[7] === 11) {
+                all_content_of_all_products_html = `
+                    <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Activation Key Name</th>
+                                <th>Total Issued</th>
+                                <th>Currently Available</th>
+                            </tr>
+                        </thead>
+                        <tbody">
+                            <tr id="cgid_${row[0]}">
+                            <td class="download_and_activation_btn">
+                                <div style="display:inline-table">All Products Keys</div>
+                                <div style="display: inline-block;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
+                                    <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
+                                        <i class="fa fa-clone fa-flip-horizontal"></i>
+                                    </button>
+                                </div>
+                                <div style="display: inline-block;" data-toggle="tooltip" data-original-title="Download Alloted Activation Key">
+                                    <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">
+                                        <i class="fa fa-download"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td>${row[2]}</td>
+                            <td>${row[3]}</td>
+                            </tr>
+                        </tbody>
+                    </table>`;
+                $('#all_content_of_all_products_activation_key_card').css('display', 'flex');
+                $('#all_content_of_all_products_activation_key .card-body').html(all_content_of_all_products_html);
             }
         });
         if (courses_html) {
@@ -1075,13 +1183,17 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null, s
             let html_table = "", html_footer = "";
             if(json_data['paged_results'].length) {
                 $.each(json_data['paged_results'], function(idx, node) {
+                    // if premiun package is purchased in case of coupon type 11 then add package name
+                    if (coupon_type === 11) {
+                        node[6] = ['Premium Package', ...node[6]];
+                    }
                     html_table += `
                         <tr id="coupon_alloted_${node[5]}">
                             <td>${idx + 1 + (page_id - 1) * 10}</td>
                             <td>${node[0]}</td>
                             <td>${node[2]}</td>
                             <td>${node[3]}</td>
-                            <td>${node[6]}</td>
+                            <td>${node[6].join(", ")}</td>
                             <td style="min-width: 8em;">
                                 <div>${localDatetimeString(node[1])}</div>
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[1])}</div>
@@ -1272,4 +1384,20 @@ function downloadManualAllottedCoupon(btn_node, coupon_group_id, validity, coupo
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     });
+}
+
+function showUserSearchBox () {
+    let all_produts = ['all_test_series', 'all_live_class_courses', 'all_video_courses', 'all_e_book_courses'];
+    let checkboxes_selected = false;
+    all_produts.forEach(function(product) {
+        if ($(`#${product}`).is(':checked')) {
+            checkboxes_selected = true;
+        }
+    });
+    if (!checkboxes_selected) {
+        $('#student_search, #student_suggestions, #allot_button').hide();
+        $('#search_text').val("");
+    } else {
+        $('#student_search').show();
+    }
 }

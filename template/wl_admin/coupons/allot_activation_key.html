@@ -116,12 +116,26 @@ th, td {
                         <div class="card-header" id="headingOne" role="tab">
                             <h5 class="mb-0">
                                 <a class="collapsed accordion_tab" data-toggle="collapse" href="#all_products_activation_key" aria-expanded="false" aria-controls="all_products_activation_key">
-                                <span>All Products Activation Keys</span>
+                                <span>Products Bundle Activation Keys</span>
                                 <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
                                 </a>
                             </h5>
                         </div>
                         <div class="collapse" id="all_products_activation_key" role="tabpanel" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" id="all_content_of_all_products_activation_key_card" style="display: none;">
+                        <div class="card-header" id="headingOne" role="tab">
+                            <h5 class="mb-0">
+                                <a class="collapsed accordion_tab" data-toggle="collapse" href="#all_content_of_all_products_activation_key" aria-expanded="false" aria-controls="all_content_of_all_products_activation_key">
+                                <span>All Products Activation Keys</span>
+                                <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                </a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="all_content_of_all_products_activation_key" role="tabpanel" aria-labelledby="headingOne" data-parent="#accordion">
                             <div class="card-body">
                             </div>
                         </div>
@@ -159,6 +173,34 @@ th, td {
                             </select>
                         </div>
                     </div>
+                    <!-- Secelct All checkboxes DOM for 'All Content of All Product' -->
+                     <div id="all_product_checkboxes_container" style="display:none; margin-left: -0.5%;">
+                        <div class="form-group row justify-content-center" id="all_test_series_checkbox_container" style="display: none;">
+                            <label class="col-md-3 col-form-label">All Testseries | 365 Days Validity</label>
+                            <div class="col-md-6" style="align-content: center;">
+                                <!-- At present values are hard coded after create of courses in db udate these values -->
+                                <input type="checkbox" name="all_test_series" id="all_test_series" value="1164" onchange="showUserSearchBox()">
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center" id="all_live_class_courses_checkbox_container" style="display: none;">
+                            <label class="col-md-3 col-form-label">All Live Class Courses</label>
+                            <div class="col-md-6" style="align-content: center;">
+                                <input type="checkbox" name="all_live_class_courses" id="all_live_class_courses" value="" onchange="showUserSearchBox()">
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center" id="all_video_courses_checkbox_container" style="display: none;">
+                            <label class="col-md-3 col-form-label">All Video Courses</label>
+                            <div class="col-md-6" style="align-content: center;">
+                                <input type="checkbox" name="all_video_courses" id="all_video_courses" value="" onchange="showUserSearchBox()">
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center" id="all_e_book_courses_checkbox_container" style="display: none;">
+                            <label class="col-md-3 col-form-label">All E-Book Courses</label>
+                            <div class="col-md-6" style="align-content: center;">
+                                <input type="checkbox" name="all_e_book_courses" id="all_e_book_courses" value="" onchange="showUserSearchBox()">
+                            </div>
+                        </div>
+                     </div>
                     <!-- To display choosen coupon status -->
                     <div class="callout callout-info p-0">
                         <div class="form-group row justify-content-center" id="select_category" style="display:none;">
