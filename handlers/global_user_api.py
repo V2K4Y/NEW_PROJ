@@ -648,7 +648,7 @@ class Clients(GlobalUser_BaseHandler):
             for _ in res:
                 if _['group_name'] == 'All Products Key':
                     response_ds.append((_['id'], 'Products Bundle Key', '-', 10))
-                if _['group_name'] == 'All Content of All Products':
+                elif _['group_name'] == 'All Content of All Products':
                     response_ds.append((_['id'], 'All Products Key', '-', 11))
                 else:
                     response_ds.append((_['id'], _['group_name'], _['validity']))
