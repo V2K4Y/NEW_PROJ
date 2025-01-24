@@ -425,7 +425,7 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % (client_id, client_id)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            response_ds = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
+            response_ds = [[ins['id'], 'Proucts Bundle Key' if ins['group_name'] == 'All Products Key' else 'All Products Key' if ins['group_name'] == 'All Content of All Products' else ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
             return self.write_api_response(response_ds)
 
         elif action == 'coupon_group_prices':
@@ -647,7 +647,9 @@ class Clients(GlobalUser_BaseHandler):
             response_ds = []
             for _ in res:
                 if _['group_name'] == 'All Products Key':
-                    response_ds.append((_['id'], _['group_name'], '-', 10))
+                    response_ds.append((_['id'], 'Products Bundle Key', '-', 10))
+                if _['group_name'] == 'All Content of All Products':
+                    response_ds.append((_['id'], 'All Products Key', '-', 11))
                 else:
                     response_ds.append((_['id'], _['group_name'], _['validity']))
             # Update response with live class, video course and e-library coupons data if these courses are enabled for the client.
@@ -691,7 +693,7 @@ class Clients(GlobalUser_BaseHandler):
                 _['admin_user_name'], 
                 _['sales_representative_user_name'], 
                 _['date_created'], 
-                'Live Class Course' if _['coupon_type'] == 7 else 'Video Course' if _['coupon_type'] == 8 else 'E-Library Course' if _['coupon_type'] == 9 else _['group_name'], 
+                'Live Class Course' if _['coupon_type'] == 7 else 'Video Course' if _['coupon_type'] == 8 else 'E-Library Course' if _['coupon_type'] == 9 else 'Products Bundle Key' if _['coupon_type'] == 10 else 'All Products Key' if _['coupon_type'] == 11 else _['group_name'], 
                 '-' if _['coupon_type'] in [7, 8, 9] else _['validity'],
                 _['coupon_count'], 
                 _['coupon_sales_amount'],

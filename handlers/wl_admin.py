@@ -9504,14 +9504,14 @@ class CouponsStatus(BaseHandler):
                     ) AS AC ON AC.coupongroup_id = TC.coupongroup_id AND TC.coupon_type = AC.coupon_type
                     ORDER BY CG.ID, CG.group_name, CG.validity DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                insight = await connection.fetch(q, [3, 4, 7, 8, 9, 10])
+                insight = await connection.fetch(q, [3, 4, 7, 8, 9, 10, 11])
                 q = '''
                     SELECT coupon_type, COUNT(coupongroup_id) AS active_count
                     FROM eg_%s_coupons
                     WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = ANY($1::INT[])
                     GROUP BY coupon_type;
                     ''' % self.eg_hosttable_prefix
-                db_result_coupon_count = await connection.fetch(q, [7, 8, 9, 10])
+                db_result_coupon_count = await connection.fetch(q, [7, 8, 9, 10, 11])
                 coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
                 q = '''
@@ -9520,6 +9520,10 @@ class CouponsStatus(BaseHandler):
                     WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
                 db_result_of_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_bulk_signup', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library'])
+                
+                q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
+                all_courses_id_data = await connection.fetch(q, ['all_video_courses_id', 'all_live_class_courses_id', 'all_ebook_courses_id'])
+            
             response_ds = {
                 'testseries_coupon': [
                     (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'], ins['coupon_type'])
@@ -9545,6 +9549,9 @@ class CouponsStatus(BaseHandler):
                 response_ds['ebook_course_coupons_count'] = coupon_type_and_active_count_mapping[9]
             if coupon_type_and_active_count_mapping.get(10) is not None:
                 response_ds['single_activation_coupons_count'] = coupon_type_and_active_count_mapping[10]
+            if coupon_type_and_active_count_mapping.get(11) is not None:
+                response_ds['all_courses_id_data'] = {_['meta_key'] : _['meta_value'] for _ in all_courses_id_data}
+                response_ds['all_content_of_all_products_coupons_count'] = coupon_type_and_active_count_mapping[11]
             self.write_api_response(response_ds)
 
         elif action == "get_alloted_coupon_data":
@@ -9569,7 +9576,7 @@ class CouponsStatus(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional)
 
                 q_data = '''
-                    SELECT EC.coupon_code, EPT.date_created::TEXT, EU.user_name, EU.user_phone, EC.id AS coupon_id, EU.id AS user_id, EPWL.pack_name, EU.id AS user_id, ECG.validity::TEXT AS validity
+                    SELECT EC.coupon_code, EPT.date_created::TEXT, EU.user_name, EU.user_phone, EC.id AS coupon_id, EU.id AS user_id, ARRAY[EPWL.pack_name] as pack_name, EU.id AS user_id, ECG.validity::TEXT AS validity
                     FROM eg_%s_users AS EU
                     INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = EPT.package_id
@@ -9582,7 +9589,7 @@ class CouponsStatus(BaseHandler):
 
                 if coupon_type:
                     q_data = '''
-                        SELECT EC.coupon_code, EPT.date_created::TEXT, EU.user_name, EU.user_phone, EC.id AS coupon_id, EU.id AS user_id, COALESCE(LCC.course_name, VCC.course_name, EBC.course_name) as pack_name, EU.id AS user_id, ECG.validity::TEXT AS validity
+                        SELECT EC.coupon_code, EPT.date_created::TEXT, EU.user_name, EU.user_phone, EC.id AS coupon_id, EU.id AS user_id, array_remove(ARRAY[LCC.course_name, VCC.course_name, EBC.course_name], NULL) as pack_name, EU.id AS user_id, ECG.validity::TEXT AS validity
                         FROM eg_%s_users AS EU
                         INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
                         INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
@@ -9597,7 +9604,7 @@ class CouponsStatus(BaseHandler):
                 paged_results = await connection.fetch(q_data, coupon_group_id)
                 count = await connection.fetchval(q_count, coupon_group_id)
             DS = dict()
-            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone'], _['coupon_id'], _['user_id'], _['pack_name'], _['validity'] if not coupon_type else '-') for _ in paged_results]
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone'], _['coupon_id'], _['user_id'], _['pack_name'], '-' if (coupon_type and coupon_type in ['7', '8', '9']) else _['validity']) for _ in paged_results]
             DS['count'] = count
             self.write_api_response(DS)
 
@@ -9835,13 +9842,10 @@ class ajaxAllotActivationKey(BaseHandler):
 
         if action == 'allot_coupon':
             user_id = int(self.get_body_argument("user_id"))
-            coupon_for_live_class = self.get_body_argument('coupon_for_live_class', None)
-            coupon_for_video_courses = self.get_body_argument('coupon_for_video_courses', None)
-            coupon_for_ebook_courses = self.get_body_argument('coupon_for_ebook_courses', None)
+            live_class_course_id = self.get_body_argument('live_class_course_id', None)
+            video_course_id = self.get_body_argument('video_course_id', None)
+            ebook_course_id = self.get_body_argument('ebook_course_id', None)
             combined_pack = self.get_body_argument('combined_pack', None)
-            live_class_course_id = None
-            video_course_id = None
-            ebook_course_id = None
             pack_id = self.get_body_argument("pack_id", None)
             if pack_id is not None:
                 pack_id = escape.json_decode(pack_id)
@@ -9859,20 +9863,17 @@ class ajaxAllotActivationKey(BaseHandler):
                     return course_purchased_by_user
 
             # Check live class course,video course and E-Library coupon has already been alloted to the selected user.
-            if coupon_for_live_class or coupon_for_video_courses or coupon_for_ebook_courses:
-                live_class_course_id = self.get_body_argument("live_class_course_id", None)
+            if live_class_course_id or video_course_id or ebook_course_id:
                 if live_class_course_id is not None:
                     live_class_course_id = escape.json_decode(live_class_course_id)
                     if isinstance(live_class_course_id, list):  
                         live_class_course_id = [int(pid) for pid in live_class_course_id] # converting str to int when multiple courses are selected
                 
-                video_course_id = self.get_body_argument("video_course_id", None)
                 if video_course_id is not None:
                     video_course_id = escape.json_decode(video_course_id)
                     if isinstance(video_course_id, list):  
                         video_course_id = [int(pid) for pid in video_course_id] # converting str to int when multiple courses are selected
 
-                ebook_course_id = self.get_body_argument("ebook_course_id", None)
                 if ebook_course_id is not None:
                     ebook_course_id = escape.json_decode(ebook_course_id)
                     if isinstance(ebook_course_id, list):  
@@ -9881,17 +9882,17 @@ class ajaxAllotActivationKey(BaseHandler):
                 additional_q = ""
                 error_message_array = []
                 if combined_pack:
-                    if coupon_for_live_class:
+                    if live_class_course_id:
                         additional_q = "live_class_course_id"
                         result = await checkPayment(additional_q, [live_class_course_id])
                         if result:
                             error_message_array.append("Live Class Course")
-                    if coupon_for_video_courses:
+                    if video_course_id:
                         additional_q = "video_course_id"
                         result = await checkPayment(additional_q, [video_course_id])
                         if result:
                             error_message_array.append("Video Course")
-                    if coupon_for_ebook_courses:
+                    if ebook_course_id:
                         additional_q = "ebook_course_id"
                         result = await checkPayment(additional_q, [ebook_course_id])
                         if result:
@@ -9909,13 +9910,12 @@ class ajaxAllotActivationKey(BaseHandler):
                         )
                         return self.write_api_response("", False, error_message)
                 else:
-                    additional_q  = "live_class_course_id" if coupon_for_live_class else "video_course_id" if coupon_for_video_courses else "ebook_course_id"
+                    additional_q  = "live_class_course_id" if live_class_course_id else "video_course_id" if video_course_id else "ebook_course_id"
                     course_id = live_class_course_id if live_class_course_id else video_course_id if video_course_id else ebook_course_id
                     result = await checkPayment(additional_q, course_id)
                     if result:
                         return self.write_api_response("", False, "Selected courses are already allocated to the selected user.")
                 
-                if not combined_pack:
                     success_courses_ids = []
                     async def getCoursesName(table_name, success_courses_ids):
                         async with self.settings['pool'].acquire() as connection:
@@ -9927,21 +9927,21 @@ class ajaxAllotActivationKey(BaseHandler):
                             db_result_package_names = await connection.fetch(q, success_courses_ids)
                             success_courses_names = [package_name['course_name'] for package_name in db_result_package_names]
                         return success_courses_names
-                    if coupon_for_live_class:
+                    if live_class_course_id:
                         for course_id in live_class_course_id:
                             status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=course_id)
                             if status:
                                 success_courses_ids.append(course_id)
                         response_ds = await getCoursesName('eg_live_class_courses', success_courses_ids)
                         return self.write_api_response(response_ds)
-                    elif coupon_for_video_courses:
+                    elif video_course_id:
                         for course_id in video_course_id:
                             status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=course_id)
                             if status:
                                 success_courses_ids.append(course_id)
                         response_ds = await getCoursesName('eg_video_courses', success_courses_ids)
                         return self.write_api_response(response_ds) 
-                    elif coupon_for_ebook_courses:
+                    elif ebook_course_id:
                         for course_id in ebook_course_id:
                             status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=course_id)
                             if status:
@@ -9977,7 +9977,7 @@ class ajaxAllotActivationKey(BaseHandler):
                         return self.write_api_response(package_names)
             
             if combined_pack:
-                status, error_msg = await allotActivationKeyFunc(self, user_id, pack_id=pack_id, live_class_course_id=live_class_course_id, video_course_id=video_course_id, ebook_course_id=ebook_course_id, combined_pack=True)
+                status, error_msg = await allotActivationKeyFunc(self, user_id, pack_id=pack_id, live_class_course_id=live_class_course_id, video_course_id=video_course_id, ebook_course_id=ebook_course_id, combined_pack=combined_pack)
             if status:
                 return self.write_api_response(True)
             else:
@@ -13749,14 +13749,14 @@ class LiveClasses(BaseHandler):
 
             # Start preparing the optional query args structure
             max_rows_per_page = 0
-            optional_argument_start_idx = 2
+            optional_argument_start_idx = 3
             offset = 0
             optional_q, optional_q_args = [], []
             result_limit_query = ''
             if not page == -1:
                 max_rows_per_page = 15
                 offset = (page - 1) * max_rows_per_page
-                result_limit_query = 'LIMIT $2 OFFSET $3'
+                result_limit_query = 'LIMIT $3 OFFSET $4'
                 optional_q_args.extend([max_rows_per_page, offset])
             else:
                 q = "LCC.active = true"
@@ -13776,15 +13776,9 @@ class LiveClasses(BaseHandler):
             mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             async with self.settings['pool'].acquire() as connection:
-                # Fetching  'All Live Class Courses' ID to remove from main query result
-                q = '''
-                    SELECT ID FROM eg_live_class_courses WHERE course_name = $1 AND l2_id = $2;
-                    '''
-                all_live_class_courses_id = await connection.fetchval(q, 'All Live Class Courses', 1937) # 1937 is the L2 id ok 'Books' which is used internally
-                if all_live_class_courses_id:
-                    mod_optional_q = '%s AND LCC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
-                    optional_q_args.append(all_live_class_courses_id)
-                
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_live_class_courses_id = await connection.fetchval(q, 'all_live_class_courses_id')
+           
                 q = '''
                     SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count, LCC.description
                     FROM eg_live_class_courses AS LCC
@@ -13793,11 +13787,11 @@ class LiveClasses(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE LCC.origin_wl_id = $1 %s
+                    WHERE LCC.origin_wl_id = $1 AND LCC.ID != $2 %s
                     GROUP BY LCC.ID
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
-                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, int(all_live_class_courses_id), *optional_q_args)
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
@@ -15746,13 +15740,13 @@ class VideoCoursePackages(BaseHandler):
             course_name = self.get_body_argument('course_name', None)
 
             # Start preparing the optional query args structure
-            optional_argument_start_idx = 2
+            optional_argument_start_idx = 3
             offset = 0
             optional_q, optional_q_args = [], []
             result_limit_query = ''
             if not page == -1:
                 offset = (page - 1) * max_rows_per_page
-                result_limit_query = 'LIMIT $2 OFFSET $3'
+                result_limit_query = 'LIMIT $3 OFFSET $4'
                 optional_q_args.extend([max_rows_per_page, offset])
             else:
                 q = "VC.active = true"
@@ -15772,14 +15766,8 @@ class VideoCoursePackages(BaseHandler):
             mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             async with self.settings['pool'].acquire() as connection:
-                # Fetching  'All Video Courses' ID to remove from main query result
-                q = '''
-                    SELECT ID FROM eg_video_courses WHERE course_name = $1 AND l2_id = $2;
-                    '''
-                all_video_courses_id = await connection.fetchval(q, 'All Video Courses', 1937)  # 1937 is the L2 id ok 'Books' which is used internally
-                if all_video_courses_id:
-                    mod_optional_q = '%s AND VC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
-                    optional_q_args.append(all_video_courses_id)
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
 
                 q = '''
                     SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, VC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count, VC.validity, VC.description
@@ -15789,11 +15777,11 @@ class VideoCoursePackages(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE origin_wl_id = $1 %s
+                    WHERE origin_wl_id = $1 AND VC.ID != $2 %s
                     GROUP BY VC.ID
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
-                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, int(all_video_courses_id), *optional_q_args)
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
@@ -17358,14 +17346,14 @@ class ELibraryPackages(BaseHandler):
 
             # Start preparing the optional query args structure
             max_rows_per_page = 0
-            optional_argument_start_idx = 2
+            optional_argument_start_idx = 3
             offset = 0
             optional_q, optional_q_args = [], []
             result_limit_query = ''
             if not page == -1:
                 max_rows_per_page = 15
                 offset = (page - 1) * max_rows_per_page
-                result_limit_query = 'LIMIT $2 OFFSET $3'
+                result_limit_query = 'LIMIT $3 OFFSET $4'
                 optional_q_args.extend([max_rows_per_page, offset])
             else:
                 q = "EBC.active = true"
@@ -17385,15 +17373,9 @@ class ELibraryPackages(BaseHandler):
             mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             async with self.settings['pool'].acquire() as connection:
-                 # Fetching  'All E-Library Courses' ID to remove from main query result
-                q = '''
-                    SELECT ID FROM eg_ebook_courses WHERE course_name = $1 AND l2_id = $2;
-                    '''
-                all_e_book_courses_id = await connection.fetchval(q, 'All E-Library Courses', 1937)  # 1937 is the L2 id ok 'Books' which is used internaly
-                if all_e_book_courses_id:
-                    mod_optional_q = '%s AND EBC.ID != $%s' % (mod_optional_q, len(optional_q_args) + optional_argument_start_idx)
-                    optional_q_args.append(all_e_book_courses_id)
-
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_ebook_courses_id = await connection.fetchval(q, 'all_ebook_courses_id')
+                
                 q = '''
                     SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, EBC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count, EBC.description
                     FROM eg_ebook_courses AS EBC
@@ -17402,11 +17384,11 @@ class ELibraryPackages(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE origin_wl_id = $1 %s
+                    WHERE origin_wl_id = $1 AND EBC.ID != $2 %s
                     GROUP BY EBC.ID
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
-                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, int(all_ebook_courses_id), *optional_q_args)
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
