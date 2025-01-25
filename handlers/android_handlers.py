@@ -1144,15 +1144,16 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response("", False, "Invalid schedule data")    # error msg for invalid schedule live class id.
 
                 # If users with an access level of above 7, check user is authorized to play live class recorded video or not.
-                async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
-                    all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_%s_payment_transactions AS PT
-                        WHERE video_course_id = $1 AND user_id = $2;
-                        ''' % self.eg_hosttable_prefix
-                    all_video_course_purchased = await connection.fetchval(q, int(all_video_courses_id), self.current_user)
+              
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                all_video_courses_id = await connection.fetchval(q, 'all_video_courses_id')
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE video_course_id = $1 AND user_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                all_video_course_purchased = await connection.fetchval(q, int(all_video_courses_id), self.current_user)
+                
                 if not all_video_course_purchased and not user_authorized['is_purchased'] and not user_authorized['is_free'] and self.access_level > 7:
                     return self.write_api_response("", False, "", user_authorized['course_id'])
                 
