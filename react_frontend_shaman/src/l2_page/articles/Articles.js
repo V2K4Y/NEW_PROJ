@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import styles from "./Articles.module.css";
-import ArticleImg from "../l2_assets/exam_updates.png";
+import ArticleImg from "../l2_assets/exam_updates.webp";
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
