@@ -58,7 +58,7 @@ export default class ELibraryCourseCards extends Component {
                                 <div className={styles.course_sub_heading}>Digital Books for Digital Eduation on the go</div>
                             </div>
                         </div>
-                        <div className={`row ${styles.ebook_cards_container}`}>
+                        <div className={`row ${styles.ebook_cards_container}`} style={{ minHeight: '170px'}}>
                             {this.props.elibrary_courses_data.map((data) => {
                                 return (
                                     <div className={`col-5 col-sm-4 col-md-3 d-flex align-items-stretch p-1`} key={data[0]} onClick={() => this.toggleNextModal(data[0])}>

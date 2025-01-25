@@ -49,7 +49,7 @@ export class DailyNewsAndCurrentAffairs extends Component {
         return (
             <>
                 <div className={styles.dn_ca_heading}> STAY UPDATED WITH THESE FEATURES </div>
-                <div className={`row flex-nowrap overflow-auto ${styles.daily_news_current_affairs_container}`}>
+                <div className={`row flex-nowrap overflow-auto ${styles.daily_news_current_affairs_container}`} style={{ minHeight: '100px'}}>
                     <div className="col-11 col-md-6 col-sm-6 text-center">
                         <div onClick={() => this.openDailyNewsPage()}>
                             <img className={styles.image} src={DailyNewsImg} width="100%" height="100%" loading='lazy' alt="daily_news" ></img>
