@@ -39,7 +39,7 @@ export default class Stats extends Component {
 
     render() {
         return (
-            <div className="row justify-content-evenly" style={{ padding: '20px 10px', marginBottom: '1em', overflowX: 'auto', flexWrap: 'nowrap', background: 'linear-gradient(180deg, #FEEBE7 0%, #FFF 100%)' }}>
+            <div className="row justify-content-evenly" style={{ padding: '20px 10px', marginBottom: '1em', overflowX: 'auto', flexWrap: 'nowrap', minHeight: '105px', background: 'linear-gradient(180deg, #FEEBE7 0%, #FFF 100%)' }}>
                 {this.props.app_features_data.ft_allow_live_classes
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
