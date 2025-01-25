@@ -67,6 +67,7 @@
 }
 
 .ebook_cards_container {
+    min-height: 170px;
     overflow-x: auto;
     flex-wrap: nowrap !important;
     padding: 0 0.5em 0.5em 0.5em !important;

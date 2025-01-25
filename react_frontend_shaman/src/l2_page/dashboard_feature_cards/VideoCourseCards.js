@@ -83,7 +83,7 @@ export default class VideoCourseCards extends Component {
                                 <div className={styles.course_sub_heading}>Learn, Revise & Clear Doubts with Video Lessons</div>
                             </div>
                         </div>
-                        <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em' }}>
+                        <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em', minHeight: '210px' }}>
                             {this.props.video_courses_data.map((data, index) => {
                                 return (
                                     <div className='col-5 col-sm-4 col-md-3 p-0 d-flex align-items-stretch' key={data[0]}>

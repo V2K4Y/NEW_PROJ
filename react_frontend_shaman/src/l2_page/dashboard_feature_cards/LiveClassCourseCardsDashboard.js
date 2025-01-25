@@ -46,7 +46,7 @@ export default class LiveClassCourseCardsDashboard extends Component {
                                 <div className={styles.course_sub_heading}>Learn & Clear Doubts with Interactive LIVE classes</div>
                             </div>
                         </div>
-                        <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em' }}>
+                        <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em', minHeight: '200px' }}>
                             {this.props.live_class_course_cards_data.map((data, index) => {
                                 return (
                                     <div className='col-5 col-sm-4 col-md-3 p-0 d-flex align-items-stretch' key={data[0]}>
