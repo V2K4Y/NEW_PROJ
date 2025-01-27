@@ -2336,7 +2336,21 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     '''
                 db_result_client_data = await connection.fetchrow(q, customer_id)
 
-            payment_history = [[_['id'], _['total_deal_amount'], _['deal_data'], _['payment_history'], _['date_created'], _['due_date_validity']] for _ in db_result_client_details] if db_result_client_details else []
+            payment_history = (
+                [
+                    [
+                        _["id"],
+                        _["total_deal_amount"],
+                        _["deal_data"],
+                        _["payment_history"],
+                        _["date_created"],
+                        _["due_date_validity"],
+                    ]
+                    for _ in db_result_client_details
+                ]
+                if db_result_client_details
+                else []
+            )
 
             if db_result_client_data:
                 resp_json[0]['origin_wl_id'] = db_result_client_data['id']
@@ -2364,10 +2378,17 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 return
             return {row['meta_key']: row['meta_value'] for row in db_result_razorpay_credentials}
 
-        async def createRazorPayPaymentLink(txn_id, amount_to_recieve, name, mobile, email):
+        async def createRazorPayPaymentLink(txn_id, amount_to_recieve, name, mobile, email, days_to_expiry):
             razor_pay_credentials_psa = await getRazorPayCredentialsForPSA()
             headers = {'Content-type': 'application/json'}
-            create_payment_link_url = 'https://%s:%s@%s/v1/payment_links' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'))
+            create_payment_link_url = "https://%s:%s@%s/v1/payment_links" % (
+                razor_pay_credentials_psa["razor_pay_credentials_psa_key"],
+                razor_pay_credentials_psa["razor_pay_credentials_psa_secret"],
+                os.getenv("RAZORPAY_API_DOMAIN"),
+            )
+            # https://razorpay.com/docs/api/payments/payment-links/create-standard/
+            # As we have checked with API response and documentation of razorpay, expire_by should be minimum 15 min.
+            # Expiry time: days_to_expiry days from now
             data = {
                 'amount': amount_to_recieve * 100,
                 'currency': 'INR',
@@ -2383,64 +2404,21 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                 'reminder_enable': False,
                 'notes': {
                     'txn_id': txn_id
-                }
-            }
-            async with aiohttp.ClientSession() as session:
-                res = await session.post(create_payment_link_url, data=escape.json_encode(data), headers=headers)
-                if res:
-                    response_data = await res.json()
-                    return {
-                        'gateway_id': response_data['id'],
-                        'short_url': response_data['short_url']
-                    }
-
-        async def createRazorPayVirtualBankAccount(txn_id):
-            razor_pay_credentials_psa = await getRazorPayCredentialsForPSA()
-            headers = {'Content-type': 'application/json'}
-            create_payment_link_url = 'https://%s:%s@%s/v1/virtual_accounts' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'))
-            data = {
-                'receivers': {
-                    'types': [
-                        'bank_account'
-                    ]
                 },
-                'notes': {
-                    'txn_id': txn_id
-                }
+                'expire_by': int(
+                    (datetime.now() + timedelta(days=int(days_to_expiry))).timestamp()
+                ),
             }
             async with aiohttp.ClientSession() as session:
-                res = await session.post(create_payment_link_url, data=escape.json_encode(data), headers=headers)
-                if res:
-                    response_data = await res.json()
-                    receivers = response_data['receivers'][0]
-                    return {
-                        'gateway_id': response_data['id'],
-                        'account_number': receivers['account_number'],
-                        'bank_name': receivers['bank_name'],
-                        'ifsc': receivers['ifsc'],
-                        'name': receivers['name']
-                    }
-
-        async def createRazorPayQrCode(txn_id, amount_to_recieve):
-            razor_pay_credentials_psa = await getRazorPayCredentialsForPSA()
-            headers = {'Content-type': 'application/json'}
-            create_payment_link_url = 'https://%s:%s@%s/v1/payments/qr_codes' % (razor_pay_credentials_psa['razor_pay_credentials_psa_key'], razor_pay_credentials_psa['razor_pay_credentials_psa_secret'], os.getenv('RAZORPAY_API_DOMAIN'))
-            data = {
-                "type": "upi_qr",
-                "usage": "single_use",
-                "fixed_amount": True,
-                "payment_amount": amount_to_recieve * 100,
-                'notes': {
-                    'txn_id': txn_id
-                }
-            }
-            async with aiohttp.ClientSession() as session:
-                res = await session.post(create_payment_link_url, data=escape.json_encode(data), headers=headers)
+                res = await session.post(
+                    create_payment_link_url, data=escape.json_encode(data), headers=headers
+                )
                 if res:
                     response_data = await res.json()
                     return {
                         'gateway_id': response_data['id'],
-                        'image_url': response_data['image_url']
+                        'short_url': response_data['short_url'],
+                        'days_to_link_expiry': days_to_expiry,
                     }
 
         def getFlattenedJSON(get_all_under_ids=None):
@@ -2524,86 +2502,140 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
         customer_id = int(self.get_body_argument('customer_id'))
 
         if action == 'init_payment':
+            resend_last_mail = self.get_body_argument("resend_last_mail", False) == "true"
+            is_last_link_expired = self.get_body_argument("is_last_link_expired", False) == "true"
             client_deal_id = self.get_body_argument('client_deal_id', None)
             name = self.get_body_argument('customer_name')
             mobile = self.get_body_argument('customer_mobile')
             email = self.get_body_argument('customer_email')
             customer_deal_owner_email = self.get_body_argument('customer_deal_owner_email')
-            txn_cur_amount_to_recieve, txn_cur_total_gst, txn_cur_gst_exclusive_amount = float(self.get_body_argument('amount_to_recieve')), 0, 0
+            days_to_expiry = self.get_body_argument("days_to_expiry")
+            txn_cur_amount_to_recieve = float(self.get_body_argument("amount_to_recieve", 0))
+            
+            txn_cur_total_gst = 0
+            txn_cur_gst_exclusive_amount = 0
+            all_payment_mode_details = None
+            txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0, 1000)))                  # Local reference order id generated from random token
 
-            txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
-
-            all_payment_mode_details = {
-                'razor': await createRazorPayPaymentLink(txnid, txn_cur_amount_to_recieve, name, mobile, email),
-                'bank_account': await createRazorPayVirtualBankAccount(txnid),
-                'qr': await createRazorPayQrCode(txnid, txn_cur_amount_to_recieve)
-            }
-    
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    if client_deal_id is None:
-                        deal_data = self.get_body_argument('deal_data')
-                        deal_total_amount, deal_total_gst, deal_gst_exclusive_amount = float(self.get_body_argument('total_deal_amount')), float(self.get_body_argument('total_gst')), float(self.get_body_argument('gst_exclusive_amount'))
-
-                        deal_data_json = escape.json_decode(deal_data)
-                        optional_q      = ['lead_squared_id', 'deal_data', 'total_deal_amount', 'due_date_validity', 'total_gst', 'gst_exclusive_amount']
-                        optional_q_vals = [customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount]
-
-                        # Update query for marking columns as False if products under those categories have been sold
-                        if any(prod_id_or_name in post_sales_products_categorization['notes'] for prod_id_or_name in deal_data_json['sold_products']):
-                            optional_q.append('is_notes_delivered')
-                            optional_q_vals.append(False)
-                        if any(prod_id_or_name in post_sales_products_categorization['app'] for prod_id_or_name in deal_data_json['sold_products']):
-                            optional_q.append('is_app_delivered')
-                            optional_q_vals.append(False)
-                        if any(prod_id_or_name in post_sales_products_categorization['website'] for prod_id_or_name in deal_data_json['sold_products']):
-                            optional_q.append('is_website_delivered')
-                            optional_q_vals.append(False)
-
+                if resend_last_mail:
+                    if not is_last_link_expired:
                         q = '''
-                            INSERT INTO eg_client_deals_for_post_sales (%s)
-                            VALUES(%s)
-                            RETURNING ID;
-                            ''' % (', '.join(optional_q), ', '.join(['$%s' % i for i in range(1, len(optional_q_vals) + 1)]))
-                        client_deal_id = await connection.fetchval(q, *optional_q_vals)
-                    else:
-                        # Get the deal data if the client deal ID is provided
-                        q = '''
-                            SELECT deal_data
-                            FROM eg_client_deals_for_post_sales
-                            WHERE ID = $1;
+                            SELECT amount_received, all_payment_mode_details
+                            FROM eg_client_post_sales_transactions
+                            WHERE client_deal_id = $1
+                            ORDER BY date_created DESC
+                            LIMIT 1;
                             '''
-                        deal_data = await connection.fetchval(q, int(client_deal_id))
-
-                    # Get the products with GST not applicable
-                    prods_with_gst_not_applicable = {prod_id: prod_details for prod_id, prod_details in post_sales_products_json_flattended.items() if prod_details.get('gst_not_applicable', False)}
-                    deal_data_json = escape.json_decode(deal_data)
-
-                    # Calculate the BDA sales amount
-                    bda_sales_amount = 0
-                    books_sold = any(prod_id in prods_with_gst_not_applicable for prod_id in deal_data_json['sold_products'])
-
-                    if books_sold:
-                        # Books are sold. So, don't cut GST from the total amount
-                        for prod_id, prod_details in deal_data_json['sold_products'].items():
-                            if prod_id in prods_with_gst_not_applicable:
-                                mf_cost = prods_with_gst_not_applicable[prod_id]['min_price'] - prods_with_gst_not_applicable[prod_id]['bda_sale_amount_at_min_price']
-                                bda_sales_amount += prod_details['price'] - mf_cost * prod_details['units']
-                        txn_cur_total_gst = 0
-                        txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve
+                        db_result_last_transaction_details = await connection.fetchrow(q, int(client_deal_id))
+                        if db_result_last_transaction_details:
+                            txn_cur_amount_to_recieve = float(db_result_last_transaction_details["amount_received"])
+                            all_payment_mode_details = escape.json_decode(db_result_last_transaction_details["all_payment_mode_details"])
                     else:
-                        # Cut GST from the total amount
-                        txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve / 1.18
-                        txn_cur_total_gst = txn_cur_amount_to_recieve - txn_cur_gst_exclusive_amount
-                        bda_sales_amount = txn_cur_gst_exclusive_amount
+                        q = '''
+                            SELECT amount_received
+                            FROM eg_client_post_sales_transactions
+                            WHERE client_deal_id = $1
+                            ORDER BY date_created DESC
+                            LIMIT 1;
+                            '''
+                        txn_cur_amount_to_recieve = float(await connection.fetchval(q, int(client_deal_id)))
 
-                    bda_sales_amount = round(bda_sales_amount, 2)
+                        # Generate the new payment links
+                        all_payment_mode_details = {
+                            "razor": await createRazorPayPaymentLink(
+                                txnid,
+                                txn_cur_amount_to_recieve,
+                                name,
+                                mobile,
+                                email,
+                                days_to_expiry,
+                            )
+                        }
 
-                    q = '''
-                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount, bda_sales_amount)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
-                        '''
-                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount, bda_sales_amount)
+                        async with connection.transaction():
+                            q = '''
+                                UPDATE eg_client_post_sales_transactions
+                                SET all_payment_mode_details = $1, date_created = NOW() AT TIME ZONE 'UTC'
+                                WHERE client_deal_id = $2
+                                '''
+                            await connection.execute(q, escape.json_encode(all_payment_mode_details), int(client_deal_id))
+                else:
+                    async with connection.transaction():
+                        if client_deal_id is None:
+                            deal_data = self.get_body_argument('deal_data')
+                            deal_total_amount, deal_total_gst, deal_gst_exclusive_amount = float(self.get_body_argument('total_deal_amount')), float(self.get_body_argument('total_gst')), float(self.get_body_argument('gst_exclusive_amount'))
+
+                            deal_data_json = escape.json_decode(deal_data)
+                            optional_q      = ['lead_squared_id', 'deal_data', 'total_deal_amount', 'due_date_validity', 'total_gst', 'gst_exclusive_amount']
+                            optional_q_vals = [customer_id, deal_data, deal_total_amount, 21, deal_total_gst, deal_gst_exclusive_amount]
+
+                            # Update query for marking columns as False if products under those categories have been sold
+                            if any(prod_id_or_name in post_sales_products_categorization['notes'] for prod_id_or_name in deal_data_json['sold_products']):
+                                optional_q.append('is_notes_delivered')
+                                optional_q_vals.append(False)
+                            if any(prod_id_or_name in post_sales_products_categorization['app'] for prod_id_or_name in deal_data_json['sold_products']):
+                                optional_q.append('is_app_delivered')
+                                optional_q_vals.append(False)
+                            if any(prod_id_or_name in post_sales_products_categorization['website'] for prod_id_or_name in deal_data_json['sold_products']):
+                                optional_q.append('is_website_delivered')
+                                optional_q_vals.append(False)
+
+                            q = '''
+                                INSERT INTO eg_client_deals_for_post_sales (%s)
+                                VALUES(%s)
+                                RETURNING ID;
+                                ''' % (', '.join(optional_q), ', '.join(['$%s' % i for i in range(1, len(optional_q_vals) + 1)]))
+                            client_deal_id = await connection.fetchval(q, *optional_q_vals)
+                        else:
+                            # Get the deal data if the client deal ID is provided
+                            q = '''
+                                SELECT deal_data
+                                FROM eg_client_deals_for_post_sales
+                                WHERE ID = $1;
+                                '''
+                            deal_data = await connection.fetchval(q, int(client_deal_id))
+
+                        # Get the products with GST not applicable
+                        prods_with_gst_not_applicable = {prod_id: prod_details for prod_id, prod_details in post_sales_products_json_flattended.items() if prod_details.get('gst_not_applicable', False)}
+                        deal_data_json = escape.json_decode(deal_data)
+
+                        # Calculate the BDA sales amount
+                        bda_sales_amount = 0
+                        books_sold = any(prod_id in prods_with_gst_not_applicable for prod_id in deal_data_json['sold_products'])
+
+                        if books_sold:
+                            # Books are sold. So, don't cut GST from the total amount
+                            for prod_id, prod_details in deal_data_json['sold_products'].items():
+                                if prod_id in prods_with_gst_not_applicable:
+                                    mf_cost = prods_with_gst_not_applicable[prod_id]['min_price'] - prods_with_gst_not_applicable[prod_id]['bda_sale_amount_at_min_price']
+                                    bda_sales_amount += prod_details['price'] - mf_cost * prod_details['units']
+                            txn_cur_total_gst = 0
+                            txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve
+                        else:
+                            # Cut GST from the total amount
+                            txn_cur_gst_exclusive_amount = txn_cur_amount_to_recieve / 1.18
+                            txn_cur_total_gst = txn_cur_amount_to_recieve - txn_cur_gst_exclusive_amount
+                            bda_sales_amount = txn_cur_gst_exclusive_amount
+
+                        bda_sales_amount = round(bda_sales_amount, 2)
+
+                        all_payment_mode_details = {
+                            "razor": await createRazorPayPaymentLink(
+                                txnid,
+                                txn_cur_amount_to_recieve,
+                                name,
+                                mobile,
+                                email,
+                                days_to_expiry,
+                            )
+                        }
+
+                        q = '''
+                            INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details, total_gst, gst_exclusive_amount, bda_sales_amount)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                            '''
+                        await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, txn_cur_amount_to_recieve, escape.json_encode(all_payment_mode_details), txn_cur_total_gst, txn_cur_gst_exclusive_amount, bda_sales_amount)
 
                 q = '''
                     SELECT deal_data, gst_exclusive_amount, total_gst, total_deal_amount
@@ -2719,7 +2751,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                    "{:,}".format(db_result_deal_data['total_deal_amount'] - total_paid_amount)
                 )
 
-            email_body = '''
+            email_body = """
                 <p>Dear %s,<br/><br/></p>
                 <p>We hope you are doing well.<br/><br/></p>
                 <p>We're delighted to have you here! Kindly complete your transaction by making the payment. Current payable amount: ₹%s<br/><br/></p>
@@ -2732,32 +2764,25 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     <strong>Deal Amount Distribution:</strong>
                     %s
                 </p>
-                <p>For a smoother payment experience and added convenience, we are pleased to offer you three convenient payment options:</p>
+                <br/>
                 <p>
-                    <ol style="padding: unset;">
-                        <li style="margin-bottom: 10px;">
-                            <b>Payment Link:</b> Simply click on the payment link below to easily complete your transaction. Our secure online payment system ensures fast processing. %s
-                        </li>
-                        <li style="margin-bottom: 10px;">
-                            <b>QR Code:</b> If you find it more convenient, you can pay by scanning the QR code provided in this email. This effortless method ensures quick and seamless transactions.
-                            <div style="text-align:center;">
-                                <a href="%s"><img src="%s" style="height:500px;" title="Click To Download the QR Code"/></a>
-                            </div>
-                        </li>
-                        <li style="margin-bottom: 10px;">
-                            <b>Bank Transfer (Requires First Party Bank Application rather than 3rd party Apps linked to Bank via UPI like PhonePe or Google Pay):</b> If you prefer the method of bank transfer, please find our bank account details below:<br/><br/>
-                            <table border="1" cellspacing="0" align="center" cellpadding="5">
-                                <tr><th><b>Bank Name:</b></th><td>%s</td></tr>
-                                <tr><th><b>Account Holder:</b></th><td>%s</td></tr>
-                                <tr><th><b>Account Number:</b></th><td>%s</td></tr>
-                                <tr><th><b>IFSC:</b></th><td>%s</td></tr>
-                            </table>
-                        </li>
-                    </ol>
+                    For a smoother payment experience and added convenience, we are pleased to 
+                    offer you multiple payment options through our secure online payment system 
+                    ensuring fast processing. Simply click on the payment link below to easily 
+                    complete your transaction.
                 </p>
+                <br/>
+                <b>Payment Link:</b> %s
+                <br/><br/>
                 <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
                 <p>Thanks for being part of our community.<br/><br/></p>
-                ''' % (name, "{:,}".format(txn_cur_amount_to_recieve), outer_html, pay_info, all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
+                """ % (
+                name,
+                "{:,}".format(txn_cur_amount_to_recieve),
+                outer_html,
+                pay_info,
+                all_payment_mode_details["razor"]["short_url"],
+            )
 
             ################### Send email to the customer, deal owner and reporting manager ###################
 

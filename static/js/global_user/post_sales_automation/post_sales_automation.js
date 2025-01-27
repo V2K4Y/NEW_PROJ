@@ -18,6 +18,7 @@ function parseFloatWithLimitedPrecision(text) {
 }
 
 function localDatetimeString(date, show_time=true) {
+    if (!date) return '';
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
     if (show_time) {
@@ -115,7 +116,7 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                 total_requested_not_paid_amount += payment_history_details[4];
                 total_requested_not_paid_amount_in_deal += payment_history_details[4];
                 is_all_txn_paid = false;
-                payment_received_date_html = `<br/><i class="fa fa-info-circle text-primary show_receiver_details_icon" title="Click to see Reciever Details" onclick="showRecieverDetails(${payment_history_details[4]}, '${btoa(payment_history_details[7])}');" style="cursor: pointer;"></i>`;
+                payment_received_date_html = `<br/><i class="fa fa-info-circle text-primary show_receiver_details_icon" title="Click to see Receiver Details" onclick="showRecieverDetails(${payment_history_details[4]}, '${btoa(payment_history_details[7])}');" style="cursor: pointer;"></i>`;
             }
             temp_html += `
                 <tr>
@@ -142,6 +143,8 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
             }
         }
 
+        let is_last_txn_link_expired = isLastLinkExpired(payment_history);
+
         html += `
             <div class="row">
                 <div class="col-sm-12 text-center">
@@ -158,6 +161,14 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                                                 ? `<span class="badge badge-success mr-3">Delivered</span>`
                                                 : `<span class="badge badge-danger mr-3">Not Delivered</span>`
                                             : ''
+                                        }
+                                    </td>
+                                    <td class="align-middle border-0" style="font-size:medium;">
+                                        ${is_all_txn_paid ? ''
+                                            : `<button class="btn ${is_last_txn_link_expired ? "btn-danger" : "btn-success"}"
+                                                onclick="resendLastUnpaidTxnMail(this, ${deal_id}, ${is_last_txn_link_expired})">
+                                                    ${is_last_txn_link_expired ? "Generate Link and Send the Last Unpaid Transaction Mail" : "Resend the Last Unpaid Transaction Mail"}
+                                            </button>`
                                         }
                                     </td>
                                 </tr>
@@ -243,7 +254,7 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
         post_sales_automation_modal.find('.modal-title').html('Deal Description');
     }
     deal_details = JSON.parse(deal_details);
-    let modal_body_html = '';    
+    let modal_body_html = '';
     $.each(deal_details.sold_products, function (prod_id, prod_details) {
         // Get the product name
         let prod_name = '';
@@ -318,6 +329,60 @@ function ShowSelectedProductListInDeal(elem_or_sold_products_data, deal_id = nul
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
     showModal(true);
 }
+
+function resendLastUnpaidTxnMail(button, deal_id, is_last_link_expired) {
+    if (!CUSTOMER_ID) {
+        generateAlert(false, 'Invalid Lead ID');
+        return;
+    }
+
+    function toggleButtonState(btn, expired) {
+        if (!expired) return;
+        $(btn).removeClass('btn-danger').addClass('btn-success')
+            .html('Resend the Last Unpaid Transaction Mail')
+            .attr('onclick', `resendLastUnpaidTxnMail(this, ${deal_id}, false)`);
+    }
+
+    let days_to_expiry = null;
+    if (is_last_link_expired) {
+        while (true) {
+            let input = prompt("Number of days after which the link should expire? (1-180)");
+            if (input === null) return;
+
+            let days = parseInt(input, 10);
+            if (!isNaN(days) && days >= 1 && days <= 180) {
+                days_to_expiry = days;
+                break;
+            }
+            alert("Please enter a valid number between 1 and 180.");
+        }
+    }
+
+    let form_data = {
+        action: 'init_payment',
+        resend_last_mail: true,
+        is_last_link_expired: is_last_link_expired,
+        days_to_expiry: days_to_expiry,
+        customer_id: CUSTOMER_ID,
+        client_deal_id: deal_id,
+        customer_mobile: $('[name="Mobile"]').val(),
+        customer_name: $('[name="FirstName"]').val(),
+        customer_email: $('[name="EmailAddress"]').val(),
+        customer_deal_owner_email: $('[name="OwnerIdEmailAddress"]').val()
+    };
+
+    // Show the loader
+    $('#ajax_loader').fadeIn();
+    $.post('/api/v1/global_user/post_sales_automation', form_data, resp => {
+        generateAlert(resp.status, resp.status ? 'Email sent successfully' : resp.msg);
+        toggleButtonState(button, is_last_link_expired);
+    }).always(() => {
+        // Hide the loader and adjust UI
+        $('#ajax_loader').fadeOut();
+        $('#add_loader').css('display', 'none');
+    });
+}
+
 
 function openCollectDueAmountModal(client_deal_id, total_pending_amount) {
     let post_sales_automation_modal = $(`#post_sales_automation_modal`);
@@ -834,7 +899,7 @@ function addSelectedProductsToMainTable(called_from_the_first_deal_reserved_addo
     // Select all the checked products and add them to the main table
     let grand_parent_id = $(`#grand_parent_id`).val(),
         children_selected_products = $(`input[data-parent_prod_id="${grand_parent_id}"]:checked`);
-    
+
     if (BOOKS_PROD_IDS.includes(root_prod_id.toString())) {
         const total_units_in_set = post_sales_products[root_prod_id].total_unit_in_set;
         let total_units = 0;
@@ -1047,52 +1112,20 @@ function showRecieverDetails(amount_to_recieve, reciever_details) {
                     <td>₹${parseFloatWithLimitedPrecision(amount_to_recieve).toLocaleString('en-IN')}</td>
                 </tr>
                 <tr>
-                    <td class="font-weight-bold" colspan="2">
-                        Payment Link <span class="fa fa-copy ml-2" style="cursor: pointer;" title="Click to Copy Payment Link" onclick="copClipboardData('payment_link_data');"></span>
+                    <td colspan="2">
+                        <strong>Payment Link: </strong>
+                        <a href="${reciever_details.razor.short_url}" target="_blank">${reciever_details.razor.short_url}</a>
+                        <span class="fa fa-copy ml-2" style="cursor: pointer;" title="Click to Copy Payment Link" onclick="copyToClipboard('payment_link_data');"></span>
                         <textarea id="payment_link_data" class="clipboard_custom_textarea">${reciever_details.razor.short_url}</textarea>
                     </td>
                 </tr>
-                <tr>
-                    <td colspan="2"><a href="${reciever_details.razor.short_url}" target="_blank">${reciever_details.razor.short_url}</a></td>
-                </tr>
-                <tr>
-                    <td class="font-weight-bold" colspan="2">QR Code <span class="fa fa-download ml-2" style="cursor: pointer;" title="Click to download QR Code" onclick="window.open('${reciever_details.qr.image_url}');"></span></td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <img class="img-fluid" src="${reciever_details.qr.image_url}" style="height: 500px;" />
-                    </td>
-                </tr>
-                <tr>
-                    <td class="font-weight-bold" colspan="2">
-                        Bank Details (Requires First Party Bank Application rather than 3rd party Apps linked to Bank via UPI like PhonePe or Google Pay) <span class="fa fa-copy ml-2" style="cursor: pointer;" title="Click to Copy Bank Details" onclick="copClipboardData('bank_account_data');"></span>
-                        <textarea id="bank_account_data" class="clipboard_custom_textarea">Name: ${reciever_details.bank_account.name}\nBank Name: ${reciever_details.bank_account.bank_name || ''}\nIFSC: ${reciever_details.bank_account.ifsc}\nAccount Number: ${reciever_details.bank_account.account_number}</textarea>
-                    </td>
-                </tr>
-                <tr>
-                    <td>Name:</td>
-                    <td>${reciever_details.bank_account.name}</td>
-                </tr>
-                <tr>
-                    <td>Bank Name:</td>
-                    <td>${reciever_details.bank_account.bank_name || ''}</td>
-                </tr>
-                <tr>
-                    <td>IFSC:</td>
-                    <td>${reciever_details.bank_account.ifsc}</td>
-                </tr>
-                <tr>
-                    <td>Account Number:</td>
-                    <td>${reciever_details.bank_account.account_number}</td>
-                </tr>
             </table>
-        </div>
-        `;
+        </div>`;
     post_sales_automation_modal.find('.modal-body').html(modal_body_html);
     showModal();
 }
 
-function copClipboardData(target_elem_id) {
+function copyToClipboard(target_elem_id) {
     let target = document.getElementById(target_elem_id);
     target.focus();
     target.setSelectionRange(0, target.value.length);
@@ -1197,6 +1230,33 @@ function editRemarks(el) {
     $(el).parent().parent().find('input').prop('disabled', false);
     $(el).parent().find('button').toggle();
 }
+
+function isLastLinkExpired(cur_deal_payment_history) {
+    if (!Array.isArray(cur_deal_payment_history) || !cur_deal_payment_history.length) return false;
+
+    const last_txn = cur_deal_payment_history[cur_deal_payment_history.length - 1];
+    if (!last_txn || last_txn.length < 8) return false;
+
+    const txn_creation_time = last_txn[5];
+    const raw_txn_info = last_txn[7];
+    if (!txn_creation_time || !raw_txn_info) return false;
+
+    let txn_data;
+    try {
+        txn_data = JSON.parse(raw_txn_info);
+    } catch {
+        return false;
+    }
+
+    const days_to_link_expiry = txn_data?.razor?.days_to_link_expiry;
+    if (!days_to_link_expiry) return false;
+
+    const expiry_date = new Date(txn_creation_time);
+    expiry_date.setDate(expiry_date.getDate() + parseInt(days_to_link_expiry));
+
+    return Date.now() > expiry_date;
+}
+
 
 $('#post_sales_automation_modal').on('hidden.bs.modal', function () {   // if the modal is being closed, clear the modal body and remove the footer
     let grand_parent_id = $(`#grand_parent_id`).val(),

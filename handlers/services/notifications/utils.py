@@ -58,11 +58,15 @@ def integerSecondsReadable(seconds):
         return "%s hour%s %s minute%s %s second%s" % (hour, append_s(hour), min, append_s(min), sec, append_s(sec))
 
 def paymentGatewayTypeReadable(gateway_type):
-    """ Get the short-form payment gateway type names into readable full form """
-    if gateway_type == 'payu': return "PayUmoney"
-    elif gateway_type == 'razor': return "Razorpay"
-    elif gateway_type == 'paypl': return "PayPal"
-    else: return gateway_type
+    """Get the short-form payment gateway type names into readable full form"""
+    if gateway_type == "payu":
+        return "PayUmoney"
+    elif gateway_type == "razor":
+        return "Razorpay"
+    elif gateway_type == "paypl":
+        return "PayPal"
+    else:
+        return gateway_type
 
 def convertJSONPackDescriptionTOHTML(pack_descr):
     """
