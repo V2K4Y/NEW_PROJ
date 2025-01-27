@@ -1,6 +1,6 @@
 const BOOKS_PROD_IDS = ['43', '44', '45'];
 
-// ##################### CARD BACK CLICK STATEMANAGEMENT DEPENDENCIES ###########################################
+// ##################### CARD BACK CLICK STATE MANAGEMENT DEPENDENCIES ##########################################
 
 const STATE_MANAGEMENT_STACK = [];
 
@@ -1061,6 +1061,20 @@ function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_o
         element.reportValidity();
     }
 
+    let days_to_expiry;
+    if (!get_sold_product_ids_only) {
+        let isValid = false;
+        while (!isValid) {  // Loop until the user provides a valid input or cancels the prompt
+            let input = prompt("Number of days after which the link should expire? (Min: 1, Max: 180)");
+            if (input === null) return; // User canceled the prompt
+
+            days_to_expiry = parseInt(input);
+            // Validate the input to ensure it's an integer between 1 and 180
+            if (Number.isInteger(days_to_expiry) && days_to_expiry >= 1 && days_to_expiry <= 180) isValid = true; // Valid input, exit the loop
+            else alert("Please enter a valid integer between 1 and 180.");
+        }
+    }
+
     // Confirm the submission of the form
     if (!get_sold_product_ids_only && !confirm('Are you sure you want to Create the Deal? Please double check the details before submitting.')) {
         return;
@@ -1072,7 +1086,8 @@ function checkAndSubmitForm(element, client_deal_id=null, get_sold_product_ids_o
         'customer_mobile': $('[name="Mobile"]').val(),
         'customer_name': $('[name="FirstName"]').val(),
         'customer_email': $('[name="EmailAddress"]').val(),
-        'customer_deal_owner_email': $('[name="OwnerIdEmailAddress"]').val()
+        'customer_deal_owner_email': $('[name="OwnerIdEmailAddress"]').val(),
+        'days_to_expiry': days_to_expiry
     };
 
     if (client_deal_id) {
