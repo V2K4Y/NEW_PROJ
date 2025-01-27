@@ -65,12 +65,12 @@ export class OfferBanner extends Component {
                             return (
                                 <Carousel.Item className={styles.offer_banner_img_container} key={`offer_img${idx_banner}`}>
                                     <div className={styles.img_container} style={{...banner_styles, display: data[1] === 1 ? 'flex' : 'none', width: '100%'}} onClick={() => { this.openBrandingOfferUrl(`${JSON.parse(data[0]).target_url}`) }}>
-                                        <img className={styles.bleed_blur_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
-                                        <img className={styles.main_image_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
+                                        <img className={styles.bleed_blur_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} loading='lazy' alt="offer img" />
+                                        <img className={styles.main_image_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} loading='lazy' alt="offer img" />
                                     </div>
                                     <div className={styles.img_container} style={{...banner_styles, display: data[1] === 2 ? 'flex' : 'none', width: '100%'}} onClick={() => { this.generateOfferUrlAndOpenModal(data[2], data[3], data[4], JSON.parse(data[0]).coupon_code) }}>
-                                        <img className={styles.main_image_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
-                                        <img className={styles.bleed_blur_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} alt="offer img" />
+                                        <img className={styles.main_image_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} loading='lazy' alt="offer img" />
+                                        <img className={styles.bleed_blur_img} src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} loading='lazy' alt="offer img" />
                                     </div>
                                 </Carousel.Item>
                             );
