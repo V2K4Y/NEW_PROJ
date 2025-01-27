@@ -154,7 +154,7 @@ async def L5Details(self, connection, L4_ids, package_bought, version):
     
     if self.current_user is None:
         q = '''
-            SELECT ET.ID, ET.section_id, COALESCE(LL5.test_name, ET.test_name) AS test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
+            SELECT ET.ID, ET.section_id, COALESCE(LL5.test_name, ET.test_name) AS test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, ET.qdata
             FROM eg_tests AS ET
             LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = ET.ID
             INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
@@ -165,7 +165,7 @@ async def L5Details(self, connection, L4_ids, package_bought, version):
 
     else: 
         q = '''
-            SELECT L5.ID, L5.section_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
+            SELECT L5.ID, L5.section_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted, L5.qdata
             FROM eg_tests AS L5
             LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -201,19 +201,20 @@ async def L5Details(self, connection, L4_ids, package_bought, version):
         for val in sect_data.values():
             questions += val.get('mx_que_attempt') or val['q_count']
             marks += val['max_marks']
+        optional_section = 1 if 'optional_sec' in lr['qdata'] else 0
         # Generate test element and decide visibility
         if version and version == '2':
             is_free = 1 if lr['test_free'] else 0
             test_link = '/testapp/%s' % lr['id'] if is_free or package_bought or (self.current_user is not None and self.access_level <= 8) else ''
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], is_free, test_link, lr['lang_supported'], attempted, report_id, lr['test_free'])
+            tdata = (lr['test_name'], questions, marks, lr['duration'], is_free, test_link, lr['lang_supported'], attempted, report_id, lr['test_free'], optional_section)
         else:
             if package_bought or lr['test_free'] or (self.current_user is not None and self.access_level <= 8):
                 # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
-                tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'])
+                tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'], optional_section)
             else:
                 # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted, report_id)
-                tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id, lr['test_free'])
+                tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id, lr['test_free'], optional_section)
 
         # Update DS
         if lr['section_id'] not in data:
@@ -3044,7 +3045,7 @@ class MyTestsAttempted(BaseHandler):
             async with connection.transaction():
                 # Aggregate tests given by user based on page numnber and offset
                 q = '''
-                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted, ET.qdata
                     FROM eg_tests AS ET
                     INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
                     WHERE UR.user_id=$1
@@ -3092,11 +3093,12 @@ class MyTestsAttempted(BaseHandler):
         attemped_ds = []
         for test in user_attempted_tests:
             sect_data = escape.json_decode(test['sect_data'])
+            optional_section = 1 if 'optional_sec' in test['qdata'] else 0
             questions, marks = 0, 0
             for val in sect_data.values():
                 questions += val.get('mx_que_attempt') or val['q_count']
                 marks += val['max_marks']
-            attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+            attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted']), optional_section])
 
         # Currently "packages bought" & "offline purchase" don't have pagination because of lack of abundance nature, hence served only on page 1
         if page_no == 1:
