@@ -650,7 +650,13 @@ async function saveDefaultTemplateForCertGeneration(btn) {
     }
 }
 
+function showBtn() {
+    $('button[name="save_template"]').prop('disabled', false);
+}
+
 function toggleCertificateGeneration(element) {
+    let btn_initial = $('button[name="save_template"]').prop('disabled');
+    $('button[name="save_template"]').prop('disabled', !btn_initial);
     const template_section = $('.template_selection');
     template_section.toggle(element.checked);
     $('select[name="certificate_template_select"]').prop('required', element.checked);
