@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
 <link rel="stylesheet" href="/static/node_modules/grapejs/grapejs-min.css">
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <script src="/static/node_modules/grapejs/grapejs.js"></script>
 <script src="/static/node_modules/grapejs/grapejs-basic-blocks.js"></script>
 <script src="https://unpkg.com/grapesjs-custom-code@1.0.2/dist/index.js"></script>
@@ -3022,6 +3023,36 @@
                         ]
                     },
                 },
+                {
+                    category: 'Homepage Components',
+                    id: 'lead_form_card',
+                    label: '<img style="width: 27px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/leads_icon.png"/><br/><b>Leads</b>',
+                    content: {
+                        ...eg_gjs_parent_component_properties,
+                        style: { 'background-color': '#F5F5F5', 'padding-top': '50px', 'padding-bottom': '50px' },
+                        name: 'Lead Form Card (Editable)',
+                        components: [
+                            convertToNativeGrapeJSComponent({
+                                ...eg_gjs_container_editable,
+                                tagName: 'div',
+                                type: 'text',
+                                ...eg_gjs_child_component_properties,
+                                components: `
+                                    <div id="form_container">
+                                        <div class="eg_gjs_main_heading">LEAD FORM</div>
+                                    </div>`
+                            }),
+                            {
+                                tagName: 'div',
+                                ...eg_gjs_child_component_properties,
+                                content: `
+                                    <div id="eg_gjs_form_content_container" class="container">
+                                    </div>  
+                                `
+                            }
+                        ]
+                    }
+                },
             ]
         }
     });
@@ -3145,6 +3176,7 @@
 </script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/homepage.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.26.0/plugins/fontsize/trumbowyg.fontsize.min.js"></script>

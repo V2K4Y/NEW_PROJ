@@ -11366,7 +11366,56 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, "Invalid generic_mail_access_key")
+        elif action == 'send_new_lead_mail_notification':
+            data = escape.json_decode(self.get_body_argument('data'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = 'json_owner_details' AND client_id = $1;
+                    '''
+                owner_details = await connection.fetchval(q, self.eg_hosttable_prefix)
+                owner_details = escape.json_decode(owner_details)
 
+            rest_form_fields = "".join([
+                """
+                    <li>
+                        <strong>%s: </strong>
+                        <span>%s</span>
+                    </li>
+                """ % (k.capitalize(), v) for k , v in data.items() if k not in ['name']
+            ])
+
+            html = """
+                <div>
+                    <p>Dear <span >%s</span>,</p>
+                    <br>
+                    <div>
+                        This is an automated notification to inform you that a new lead has been added to the portal.
+                        <br><br>
+                        <strong>Lead Details:</strong>
+                        <ul>
+                           <li><strong>Name: </strong><span>%s</span></li>
+                           %s
+                        </ul>
+                    </div>
+                    <p>Please review the lead and take the necessary actions accordingly. For any further assistance or queries, kindly reach out to the support team.</p>
+                </div>
+                <br>
+                Best Regards
+                <br>
+                The EduGorilla Team
+            """ % (owner_details['name'], data.get('name'), rest_form_fields)
+
+            email_ds = {
+                'generic_mail_subject': "A New Lead Just Came in through your Portal!",
+                'generic_mail_body': html,
+                'user_email': owner_details['emails'][0],
+                'user_name': owner_details['name'],
+                'company_logo_header_url': '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
+            }
+            await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
+            return self.write_api_response(1)
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

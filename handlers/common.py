@@ -200,6 +200,10 @@ class Logout(BaseHandler):
             # redirects are significant for only browser based devices
             self.redirect("/")
 
+class Success(BaseHandler):
+    async def get(self):
+        self.render("mail_success.html")
+
 
 ##############################################
 # Navigation from landing to e-catalog

@@ -1086,5 +1086,63 @@ EG_GR_HELPER = {
         if (courses_count <= 1 && product_count <= 1 && l0_node.querySelectorAll("ul li").length <= 1 && l1_node.querySelectorAll("ul li").length <= 1 && $(".explore_all_product_tab_body").find(".row:nth-child(1) ul li").text().trim() !== 'Test Series') {
             $(".explore_all_product_container").parent().parent().remove();
         }
+    },
+    sendLeadsData: (element) => {
+        let form_node = element.parentElement.parentElement;
+        if (!$(form_node)[0].checkValidity()) {
+            $(form_node)[0].reportValidity();
+            alert("Invalid input.");
+            return;
+        }
+        let form_data_object = {};
+        let inputs = $(form_node).find('input');
+        let selects = $(form_node).find('select');
+        let is_invalid = true
+        inputs.each(function() {
+            if($(this).attr('required') && $(this).val().trim()===''){
+                alert("Invalid input.");
+                is_invalid=false;
+                return is_invalid;
+            }
+            let name = $(this).attr('name');
+            if (name) { // Only include inputs with a name attribute
+                form_data_object[name] = $(this).val().trim();
+            }
+        });
+        if(selects){
+            selects.each(function() {
+                let name = $(this).attr('name');
+                if (name) { 
+                    form_data_object[name] = $(this).val();
+                }
+            });
+        }
+        if(!is_invalid) return;
+        let form_data = new FormData();
+        $(element).prop('disabled', true);
+        form_data.append('data', JSON.stringify(form_data_object));
+        form_data.append('action', 'send_new_lead_mail_notification');
+        let url = '/api/v1/generic_handler';
+        fetch(url, {
+            "method": 'PUT',
+            "body": form_data
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(result => {
+            window.open('/success', '_parent');
+            inputs.each(function() {
+                $(this).val('');
+            })
+            selects.each(function() {
+                $(this).val('');
+            })
+        })
+        .catch(error => {alert("Something went wrong."); console.error('Error:', error)})
+        .finally(() => $(element).prop('disabled', false))
     }
 }
