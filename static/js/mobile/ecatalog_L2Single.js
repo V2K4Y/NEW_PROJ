@@ -408,6 +408,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							if (!$scope.sub_data.package_bought) {
 								for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
 									if ($scope.sub_data.L4[i].L5[j][4]) {
+										$scope.sub_data.L4[i].L5[j][10] = JSON.parse($scope.sub_data.L4[i].L5[j][10]);
 										++ $scope.sub_data.L4[i].free;
 									}
 								}
