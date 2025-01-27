@@ -1415,6 +1415,60 @@ function initializeGJEditor() {
                         'Style Manager');
                 }
             }
+            
+            if (model_name === 'Lead Form Card (Editable)') {
+                gJeditor.Modal.open({
+                    title: `<div style="font-size: 18px; font-weight: 600; margin-left: 12px; text-align: center;">Lead Form</div>`,
+                    content: `<div style="overflow-y: auto; max-height: 500px;">
+                                <div class="all_form_fields">
+                                    <div class="row justify-content-center ml-0 mr-0" style="margin-top: 16px; border: 1px white solid;">
+                                        <form class="col-12" id="lead_form">
+                                            <div class="mb-2 mt-3">
+                                                <div class="row justify-content-center">
+                                                    <div class="col-10 pr-0">
+                                                        <input placeholder="Full Name*" name="name" required="" type="text" class="form-control" style="cursor: not-allowed;" disabled/>
+                                                    </div>
+                                                    <div class="col-1 trash_container"></div>
+                                                </div>
+                                            </div>
+                                            <br />
+                                            <div class="text-center mb-2" style="display: none;">
+                                                <button type="button" value="submit" class="btn btn-primary" onclick="EG_GR_HELPER.sendLeadsData(this)" disabled>Submit</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <div id="form_custom_fields">
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button id="add_fields_btn" type="button" class="btn btn-warning my-2" onclick="addMoreFields(this)">Add more fields</button>
+                                    <button type="button" class="btn btn-sm btn-success my-2" id="remove_custom_field_section" style="display: none;"onclick="removeCustomFieldSection(this)"><i class="fa fa-arrow-left"></i> Go back</button>
+                                    <button id="update_list_btn_id" type="button" class="btn btn-primary my-2" style="color: white;" onclick=addForm()>Submit</button>
+                                </div>
+                            </div>`
+                });
+                gJeditor.on('modal:close', props => {
+                    let form_content = $('.all_form_fields').html();
+                    $('#lead_form input').prop('disabled', false).css('cursor', 'text');
+                    $('#lead_form select').prop('disabled', false).css('cursor', 'pointer');
+                    $('#lead_form .trash_container').remove();
+                    $('#lead_form').parent().css('border', 'none');
+                    $('#lead_form button').prop('disabled', false);
+                    $('#lead_form button').parent().show();
+                    $('.trash_icon').hide();
+                    let iframe =  document.querySelector("#gjs iframe");
+                    let iframe_document = iframe.contentDocument || iframe.contentWindow.document;
+                    if (iframe) {
+                        let form_container = iframe_document.getElementById('eg_gjs_form_content_container');
+                        form_container.innerHTML = form_content;
+                    }
+                    $('#eg_gjs_form_content_container').html(form_content);
+                    model.attributes.components.models[1].attributes.content = `<div id="eg_gjs_form_content_container" class="container">${form_content}</div>`
+                });
+            }
+
             if (['Video Courses (Editable)', 'Live Courses (Editable)', 'E-Library (Editable)'].includes(model_name)) {
                 let page_id = -1;
                 // Live Course
@@ -1728,6 +1782,155 @@ function initializeGJEditor() {
     hideShowpurchaseButtons();
 }
 
+function addForm() {
+    gJeditor.Modal.close(); 
+}
+
+function addMoreFields(btn) {
+    $(btn).hide();
+    $("#update_list_btn_id").hide();
+    $("#remove_custom_field_section").show();
+    let html = `
+                <div class="border container-fluid mb-2 custom_field">
+                    <div class="form-group row mt-3" style="margin-bottom:0px !important;">
+                        <label class="col-md-2 col-form-label" for="text-input">Field Name</label>
+                        <div class="col-md-7">
+                            <input type="text" class="form-control field_name" required>
+                            <div class="small field_name_help_text text-muted mt-1">It will be reflected as placeholder in leads form.</div>
+                        </div>
+                        <div class="col-md-2 text-center field_col">
+                            <div class="field_label">
+                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                    <input class="switch-input" type="checkbox">
+                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                </label>
+                            </div>
+                            <input type="text" id="field_required" hidden>
+                            <div class="small text-muted">Required</div>
+                        </div> 
+                    </div>
+                    <div class="form-group row mt-3" id="field_type">
+                        <label class="col-md-2 col-form-label" for="text-input">Field Type</label>
+                        <div class="col-md-7">
+                            <select class="form-control field_type_dropdown" onchange="createDropdownValueField($(this).parent().parent().parent())">
+                                <option value="text">Text</option>
+                                <option value="dropdown">Dropdown</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div" class="dropdown_values mt-2"></div>
+                    <div class="text-center mb-2 mt-2" id="field_add_remove_buttons">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addCustomField($(this).parent().parent())">Add Field</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="resetCustomField($(this).parent().parent())">Reset Field</button>
+                    </div>
+                </div>`;
+    $('#form_custom_fields').html(html);
+}
+
+function removeCustomFieldSection(btn) {
+    $(btn).hide();
+    $("#add_fields_btn").show();
+    $("#update_list_btn_id").show();
+   $('#form_custom_fields').html('');
+
+}
+
+function addCustomField(parent_element) {
+    if(parent_element.find('.field_name').val().trim() == '') {
+        generateAlert(false, "Fields can not be empty");
+        return;
+    }
+    if(parent_element.find('.field_type_dropdown option:selected').val() == 'dropdown' && $('.dropdown_value_field select').val().length == 0) {
+        generateAlert(false, "Option fields can not be empty");
+        return;
+    }
+    let input_label = parent_element.find('.field_name').val();
+    let input_field_required = parent_element.find(`input.switch-input`)[0].checked;
+    let label_with_field_required =  input_field_required ? `${input_label}*`: input_label
+    let selected_field_type = parent_element.find('.field_type_dropdown option:selected').val();
+    let form_br_tag = $('#lead_form br')[0];
+    let custom_field_html = "";
+    if (selected_field_type === 'dropdown') {
+        let options_list = $('.dropdown_value_field select').val();
+        custom_field_html = `
+                            <div class="mb-2 customized_field">
+                                <div class="row align-items-center justify-content-center">
+                                    <div class="col-10 pr-0">
+                                        <select name="${input_label.toLowerCase()}" type="text" class="form-control" style=" cursor: not-allowed; appearance: auto;" ${input_field_required ? 'required': ''} disabled>
+                                            <option value="" selected disabled>Select ${input_field_required ? label_with_field_required : input_label}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-1 trash_container">
+                                        <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%;" onclick="removeAddedCustomField($(this).parent().parent())">
+                                            <i class="fa fa-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            `
+        $(form_br_tag).before(custom_field_html);
+        options_list.forEach(option => {
+            $(`select[name="${input_label}"]`).append(`<option value="${option}">${option}</option>`);
+        });
+        $('.dropdown_value_field select').html('');
+    } else if(selected_field_type==='text') {
+        custom_field_html = `
+                            <div class="mb-2 customized_field">
+                                <div class="row align-items-center justify-content-center">
+                                    <div class="col-10 pr-0">
+                                        <input placeholder="${input_field_required ? label_with_field_required : input_label}" name="${input_label.toLowerCase()}" type="text" class="form-control" style=" cursor: not-allowed;" ${input_field_required ? 'required': ''} disabled/>
+                                    </div>
+                                     <div class="col-1 trash_container">
+                                        <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%;" onclick="removeAddedCustomField($(this).parent().parent())">
+                                            <i class="fa fa-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>`
+        $(form_br_tag).before(custom_field_html);
+    }
+    parent_element.find('.field_name').val('');
+}
+
+function resetCustomField(parent_element) {
+    parent_element.find('.field_name').val("");
+    parent_element.find(`input.switch-input`).prop('checked', false);
+    $('.field_type_dropdown').val('');
+    $('.dropdown_value_field select').html('');
+    $(`.dropdown_values`).hide();
+}
+
+function removeAddedCustomField(parent_element) {
+    $(parent_element).remove();
+}
+
+function createDropdownValueField(parent_element) {
+    let field_type = parent_element.find('select').val().toLowerCase().split(' ').join('_');
+    if (field_type === 'dropdown') {
+        let html = `
+                <div class="form-group row dropdown_value_field">
+                    <label class="col-md-2 col-form-label" for="text-input">Enter Dropdown Options </label>
+                    <div class="col-md-7" style="color: #2f353a;">
+                        <select class="form-control" type="text" name="dropdown_option_field" required></select>
+                    </div>
+                </div>`;
+        $(`.dropdown_values`).show();
+        $('.dropdown_values').html(html);
+        initializeSelect2($(`select[name="dropdown_option_field"]`));
+    } else {
+        $(`.dropdown_values`).hide();
+    }
+}
+
+function initializeSelect2(element) {
+    element.select2({               // Initialize Select2
+        tags: true,
+        tokenSeparators: [','],
+        multiple: true,
+    });
+}
+
+
 function convertWidthInPercentage(selected_element) {
     const element = selected_element.view && selected_element.view.el;
     if (element) {
@@ -1924,7 +2127,8 @@ function isComponentAlreadyExistCanvas(block) {
             'daily_updates_component': '#eg_gjs_current_affair_id',
             'trending_exams_component': '.trending_exam_body',
             'explore_all_products': '.explore_all_product_tab_body',
-            'about_us_component': '.eg_gjs_about_us_body'
+            'about_us_component': '.eg_gjs_about_us_body',
+            'lead_form_card': '#eg_gjs_form_content_container'
         };
         // Check if the component already exists
         if (block && components[block.attributes.id]) {
