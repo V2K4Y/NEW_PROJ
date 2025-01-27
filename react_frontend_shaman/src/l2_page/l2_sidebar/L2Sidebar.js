@@ -812,7 +812,7 @@ export default class L2Sidebar extends Component {
                         ? <div className='d-flex justify-content-center'>
                             <div className="d-flex flex-column justify-content-center align-items-center" style={{flexShrink: '0', marginBottom: '0.2em', width: isIosMwebOpened() ? '8.5em' : ''}}>
                                 <div style={{ height: '2.5em', maxwidth: '100%', width: !isIosMwebOpened() ? '2.5em' : ''}}>
-                                    <img src={this.props.app_data.app_logo} alt='app_logo' style={{ width: '100%', height: '100%' }} />
+                                    <img src={this.props.app_data.app_logo} alt='app_logo' loading='lazy' style={{ width: '100%', height: '100%' }} />
                                 </div>
                                 <div style={{ color: 'rgba(255, 255, 255, 0.5)', fontWeight: '500', fontSize: '0.55em' }}>{this.props.app_data.app_name}</div>
                             </div>
