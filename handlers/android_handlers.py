@@ -324,6 +324,10 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_active_creator_mode': False
         }
 
+        # Handled here since Android expects an integer when app_active_l2_id is present.
+        if app_active_l2_id:
+            response_ds['ft_allow_e_library'] = 0
+
         async with self.settings['pool'].acquire() as connection:
             '''
             Desciption of below query for the 2nd sub-query to pick current affairs.
