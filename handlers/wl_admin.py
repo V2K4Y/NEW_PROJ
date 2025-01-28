@@ -13381,14 +13381,15 @@ class LiveClasses(BaseHandler):
                 course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "Video uploading is not allowed as this course is not owned by you.")
-                
+                # As we are getting size in bytes, so convert it to MBs
+                dropbox_video_file_size = resp_json['metadata']['size'] / 1024 / 1024
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
-                        SET dropbox_recorded_video_path = $2, dropbox_recorded_video_id = $3
+                        SET dropbox_recorded_video_path = $2, dropbox_recorded_video_id = $3, dropbox_file_size = $4
                         WHERE ID = $1;
                         '''
-                    await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id)
+                    await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id, dropbox_video_file_size)
             return self.write_api_response(1)
 
         elif action == "get_dropbox_recorded_video_data":
@@ -13421,6 +13422,15 @@ class LiveClasses(BaseHandler):
                 dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
                 if not dropbox_temp_link:
                     return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+
+                async with self.settings['pool'].acquire() as connection:
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_zoom_live_class_recorded_video_play_analytics (live_class_schedule_id, origin_wl_id, user_id, xda_device_id)
+                            VALUES ($1, $2, $3, $4);
+                            '''
+                        await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user, xda_device_ids_ds['xda_device_id'])
 
                 response_ds = {
                     'dropbox_file_path': db_row_dropbox_data['dropbox_recorded_video_path'],                            # This data is not needed at the moment in live class wl_admin UI, but needed in video course UI which uses this API
@@ -14146,6 +14156,9 @@ class LiveClasses(BaseHandler):
                             q = "DELETE FROM eg_scheduled_live_class_network_data WHERE zoom_schedule_id = $1;"
                             await connection.execute(q, no_course_deletion_only_selected_live_class_id_to_delete)
 
+                            q = "DELETE FROM eg_zoom_live_class_recorded_video_play_analytics WHERE live_class_schedule_id = $1;"
+                            await connection.execute(q, no_course_deletion_only_selected_live_class_id_to_delete)
+
                             q = '''
                                 DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1
                                 RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data, study_material;
@@ -14192,6 +14205,12 @@ class LiveClasses(BaseHandler):
                                 ''' % self.eg_hosttable_prefix
                             await connection.execute(q, delete_course_id, self.eg_hosttable_prefix)
 
+                            q = '''
+                                DELETE FROM eg_zoom_live_class_recorded_video_play_analytics as LCRVPA
+                                USING eg_zoom_scheduled_live_classes AS SLC
+                                WHERE SLC.ID = LCRVPA.live_class_schedule_id AND course_id = $1;
+                                '''
+                            await connection.execute(q, delete_course_id)
 
                             # Remove classes scheduled in a course.
                             q = '''
@@ -15882,12 +15901,13 @@ class VideoCoursePackages(BaseHandler):
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
             async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id)
-                        VALUES ($1, $2, $3);
+                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id, xda_device_id)
+                        VALUES ($1, $2, $3, $4);
                         '''
-                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user)
+                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user, xda_device_ids_ds['xda_device_id'])
 
             response_ds = {
                 'duration_seconds': db_row_dropbox_data['duration'],
@@ -15964,8 +15984,13 @@ class VideoCoursePackages(BaseHandler):
                         "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_file_path
                     }
                     resp = await session.post(url, json=data, headers=req_headers)
-                    if 'error' in await resp.json():
+                    resp_json = await resp.json()
+                    if 'error' in resp_json:
                         raise Exception('Unable to move files to Live Folder')
+                    
+                    if dropbox_file_path == dropbox_video_file_path:
+                        dropbox_file_size = resp_json['metadata']['size'] / 1024 / 1024             # Convert bytes to MB
+
                 # Create thumbnail preview URL
                 url = "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings"
                 req_headers = {
@@ -15988,11 +16013,11 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, dropbox_file_size)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                         RETURNING ID;
                         '''
-                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, video_duration)
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, video_duration, dropbox_file_size)
                 response_ds = {
                     "video_id": uploaded_video_id,
                     "dropbox_video_thumbnail_preview_url": dropbox_video_thumbnail_preview_url,
@@ -17494,16 +17519,19 @@ class ELibraryPackages(BaseHandler):
                 async with session.post(url, json=data, headers=req_headers) as resp:
                     if resp.status != 200:
                         return self.write_api_response('', False, "Something went wrong!")
+                    else:
+                        resp_json = await resp.json()
+                        dropbox_file_size = resp_json['metadata']['size'] / 1024 / 1024         # Convert bytes to MB
 
             # Insert the new ebook entry in DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_ebook_courses_dropbox_ebooks(origin_wl_id, user_id, ebook_name, dropbox_ebook_path, dropbox_ebook_file_id)
-                        VALUES($1, $2, $3, $4, $5)
+                        INSERT INTO eg_ebook_courses_dropbox_ebooks(origin_wl_id, user_id, ebook_name, dropbox_ebook_path, dropbox_ebook_file_id, dropbox_file_size)
+                        VALUES($1, $2, $3, $4, $5, $6)
                         RETURNING ID;
                         '''
-                    uploaded_ebook_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, ebook_title, dropbox_ebook_file_path, dropbox_ebook_file_id)
+                    uploaded_ebook_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, ebook_title, dropbox_ebook_file_path, dropbox_ebook_file_id, dropbox_file_size)
                 response_ds = {
                     "ebook_id": uploaded_ebook_id
                 }

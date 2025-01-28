@@ -1122,6 +1122,29 @@ CREATE TABLE eg_zoom_scheduled_class_attendee_data (
 
 
 '''
+Holds the analytics of playing live class courses video
+    • live_class_schedule_id                        : Stored the id of video stored in eg_zoom_scheduled_live_classes
+    • user_id                                       : Stored the id of user who played the video
+    • date_created                                  : Time at which user played the video
+    • origin_wl_id                                  : whitelabel client id to which the above user_id belongs
+'''
+eg_zoom_live_class_recorded_video_play_analytics = '''
+CREATE TABLE eg_zoom_live_class_recorded_video_play_analytics (
+    ID SERIAL NOT NULL,
+    live_class_schedule_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (live_class_schedule_id) REFERENCES eg_zoom_scheduled_live_classes(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+
+'''
 Idea of this table is to store the common configuration setting which are needed to run various service in the shaman project.
 Because there are many setting, which are independant of clients, due to which there was no suitable table for such use-cases.
 TODO: Most of the items currently kept in ".env" should be moved here.
@@ -4941,8 +4964,10 @@ CREATE TABLE eg_dropbox_video_play_analytics (
     video_id INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
+    xda_device_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
@@ -5777,6 +5802,7 @@ async def addMainTables(pool):
             await connection.execute(eg_client_deals_for_post_sales)
             await connection.execute(eg_client_post_sales_transactions)
             await connection.execute(eg_apple_ios_app_live)
+            await connection.execute(eg_zoom_live_class_recorded_video_play_analytics)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

@@ -1209,6 +1209,16 @@ class GenericHandler(BaseHandler):
                 if not dropbox_temp_link:
                     return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                 dropbox_videos_ds['temp_link'] = dropbox_temp_link
+
+                async with self.settings['pool'].acquire() as connection:
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_zoom_live_class_recorded_video_play_analytics (live_class_schedule_id, origin_wl_id, user_id, xda_device_id)
+                            VALUES ($1, $2, $3, $4);
+                            '''
+                        await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user, xda_device_ids_ds['xda_device_id'])
+
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
@@ -1314,6 +1324,7 @@ class GenericHandler(BaseHandler):
             # Update database with video play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for video play URL only when its getting played.
             async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses_dropbox_videos
@@ -1323,10 +1334,10 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, video_id)
 
                     q = '''
-                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id)
-                        VALUES ($1, $2, $3);
+                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id, xda_device_id)
+                        VALUES ($1, $2, $3, $4);
                         '''
-                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user)
+                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user, xda_device_ids_ds['xda_device_id'])
 
             # Encode information in URL and send back the response
             url_info = {
