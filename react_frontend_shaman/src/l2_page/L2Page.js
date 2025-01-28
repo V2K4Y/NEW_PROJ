@@ -921,7 +921,7 @@ export default class L2Page extends Component {
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.getAppFeatureStatus(this.state.l2_id, () => {
                         // Call the Classroom Assistance API if it's enabled.
-                        if (this.state.app_features_data.active_classroom_assistant) {
+                        if (this.state.app_features_data.active_classroom_assistant && this.state.user_data.email !== null ) {
                             this.getClassroomAssitanceScheduledTestsCount();
                         }
                         // Update the browser url with selected l2 id and name
