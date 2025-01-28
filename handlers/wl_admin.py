@@ -16197,11 +16197,9 @@ class VideoCoursePackages(BaseHandler):
             raw_file_course_image = self.request.files.get("course_banner_image", None)
             previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
             raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
-            validity = self.get_body_argument("validity", None)
+            validity = int(self.get_body_argument("validity", None)) if self.get_body_argument("validity", None) else None
             description = self.get_body_argument("description")
             additional_q = ""
-            if validity is not None:
-                validity = int(validity)
             arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id, validity, description]
             query_argument_count = 8
 

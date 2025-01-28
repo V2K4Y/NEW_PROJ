@@ -1416,7 +1416,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <i class="fa fa-film"></i> <span>Videos (${row[5]})</span>
                         </button>
                         <br>
-                        <button class="btn btn-sm btn-warning edit_course_details" type="button" onclick="editSelectedCourseDetails(${row[0]}, '${encodeDataToString(row[1])}', ${row[2]}, ${row[3]},  ${row[4]}, '${row[9]}', '${row[10]}', '${encodeDataToString(JSON.parse(row[12]))}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                        <button class="btn btn-sm btn-warning edit_course_details" type="button" onclick="editSelectedCourseDetails(${row[0]}, '${encodeDataToString(row[1])}', ${row[2]}, ${row[3]},  ${row[4]}, '${row[9]}', '${row[10]}', '${encodeDataToString(JSON.parse(row[12]))}', ${row[11]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                             <i class="fa fa-pencil"></i>
                         </button>
                         <button class="btn btn-sm btn-success save_course_details" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
@@ -1438,7 +1438,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>Name</th>
                             <th>Original Price (${CURRENCY_SYMBOL})</th>
                             <th>Current Price (${CURRENCY_SYMBOL})</th>
-                            <th>Course Validity (In days)</th>
+                            <th>Validity (In days)</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Target Exam</th>
@@ -1478,7 +1478,7 @@ function editSelectedFolderName(edit_folder_name_icon) {
 }
 
 
-function editSelectedCourseDetails(course_id, course_name, original_price, current_price, is_active, desktop_image_url, mobile_image_url, description) {
+function editSelectedCourseDetails(course_id, course_name, original_price, current_price, is_active, desktop_image_url, mobile_image_url, description, validity) {
     course_name = decodeStringToObject(course_name);
     description = decodeStringToObject(description) || {custom_highlights: [], about: ''};
     if (!('custom_highlights' in description)) {
@@ -1559,7 +1559,13 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                 </div>
             </div>
         </div>
-        
+        <div class="form-group row justify-content-center">
+            <label class="col-md-3 col-form-label" for="edit_validity_duration">Validity <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <input class="form-control" type="number" id="edit_validity_duration" name="edit_validity_duration" value="${validity}" step="1" min="1" max="3653">
+                <div class="text-muted small" style="text-align:left">Add video course validity in days</div>
+            </div>
+        </div>
         <div class="row form-group justify-content-center">
             <label class="col-md-3 col-form-label">About Course <sup class="red">*</sup></label>
             <div class="col-md-6">
@@ -1779,6 +1785,7 @@ function saveEditedCourseDetails(btn_node, course_id) {
     let curr_price = parseFloat(form_node.find("input[name='curr_price']").val());
     let is_active = form_node.find("input[name='active']").is(":checked");
     let about_course = form_node.find("textarea[name='about_course']").val().trim();
+    let validity = form_node.find("input[name='edit_validity_duration']").val();
     if (!course_name) form_node.find("input[name='course_name']").val("");
     if (!about_course) form_node.find("textarea[name='about_course']").val("");
     let course_highlights_list = [];
@@ -1803,7 +1810,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "course_name": course_name,
         "orig_price": orig_price,
         "curr_price": curr_price,
-        "is_active": is_active ? 1 : 0
+        "is_active": is_active ? 1 : 0,
+        "validity": validity
     }
     request_ds['description'] = {
         'about' : form_node.find("textarea[name='about_course']").val().trim()
@@ -1823,10 +1831,6 @@ function saveEditedCourseDetails(btn_node, course_id) {
     if (course_banner_desktop_image) {
         request_ds['course_banner_desktop_image'] = course_banner_desktop_image;
         request_ds['previous_course_desktop_banner_img_path'] = previous_course_desktop_banner_img_path;
-    }
-
-    if (tr_handle.find("input[name='validity']").val()) {
-        request_ds['validity'] = parseInt(tr_handle.find("input[name='validity']").val());
     }
 
     let form_data = new FormData();
