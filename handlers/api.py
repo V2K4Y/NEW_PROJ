@@ -11083,16 +11083,17 @@ class GenericHandler(BaseHandler):
                 live_class_id = int(self.get_argument('live_class_id'))
                 dropbox_file_id = self.get_argument('dropbox_file_id')
                 dropbox_file_path = self.get_argument('dropbox_file_path')
+                dropbox_file_size = self.get_argument('dropbox_file_size', None)
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
                             UPDATE eg_zoom_scheduled_live_classes AS SLC
-                            SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
+                            SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2, dropbox_file_size = $4
                             FROM eg_live_class_courses AS LCC
                             WHERE LCC.ID = SLC.course_id AND SLC.ID = $3
                             RETURNING SLC.lecture_name, SLC.scheduler_user_id, LCC.origin_wl_id, LCC.course_name;
                             '''
-                        db_result_live_class_data = await connection.fetchrow(q, dropbox_file_path, dropbox_file_id, live_class_id)
+                        db_result_live_class_data = await connection.fetchrow(q, dropbox_file_path, dropbox_file_id, live_class_id, dropbox_file_size)
 
                     # Get Email of the live class scheduler user to sent the email notification
                     q = '''
