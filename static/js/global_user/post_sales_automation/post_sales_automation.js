@@ -163,14 +163,14 @@ function generatePaymentRequestHistoryTableHtml(payment_history_data_list) {
                                             : ''
                                         }
                                     </td>
-                                    <td class="align-middle border-0" style="font-size:medium;">
-                                        ${is_all_txn_paid ? ''
-                                            : `<button class="btn ${is_last_txn_link_expired ? "btn-danger" : "btn-success"}"
-                                                onclick="resendLastUnpaidTxnMail(this, ${deal_id}, ${is_last_txn_link_expired})">
-                                                    ${is_last_txn_link_expired ? "Generate Link and Send the Last Unpaid Transaction Mail" : "Resend the Last Unpaid Transaction Mail"}
-                                            </button>`
-                                        }
-                                    </td>
+                                    ${IS_SUPPORT_TEAM_USER || is_all_txn_paid ? ''
+                                        : `<td class="align-middle border-0" style="font-size:medium;">
+                                                <button class="btn ${is_last_txn_link_expired ? "btn-danger" : "btn-success"}"
+                                                    onclick="resendLastUnpaidTxnMail(this, ${deal_id}, ${is_last_txn_link_expired})">
+                                                        ${is_last_txn_link_expired ? "Generate Link and Send the Last Unpaid Transaction Mail" : "Resend the Last Unpaid Transaction Mail"}
+                                                </button>
+                                            </td>`
+                                    }
                                 </tr>
                                 <tr class="hide_for_support">
                                     <td class="align-middle">
