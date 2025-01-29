@@ -2000,6 +2000,7 @@ $('#purchase_customization_button').click(() => {
         '3' : [11799, 52999],
         '4' : [11799, 52999],
         '5' : [11799, 52999],
+        '6' : [11799, 52999]
     }
     $('#title_text').text(`Live Editor For Theme ${template}`);
     $('#only_theme_title').text(`Theme ${template}`);
@@ -2019,6 +2020,7 @@ $('#purchase_select_option').click(() => {
         '3' : [11799, 52999, 58999],
         '4' : [11799, 52999, 58999],
         '5' : [11799, 52999, 59000],
+        '6' : [11799, 52999, 59000],
     }
     let template = getActiveHomepageTemplateTab();
     $('#theme_2_check_btn').attr('onclick', `paymentHandler(7, ${template_pricing[template][0]}, ${template})`);

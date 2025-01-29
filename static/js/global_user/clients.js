@@ -658,7 +658,7 @@ function createTemplatePreviewUI(json_data="") {
     let customization_data = ""
     let options_html = "";
     // ads theme in the dropdown from here
-    let themes = [["2", "- Educator"], ["3", "- Createor"], ["4", "- Yoga"], ["5", "- Music"]];
+    let themes = [["2", "- Educator"], ["3", "- Createor"], ["4", "- Yoga"], ["5", "- Music"], ["6", "- K5"]];
     customization_data =  json_data['ui_customization_data'];
     if (customization_data) {
         // preparing options for theme selection
@@ -671,7 +671,8 @@ function createTemplatePreviewUI(json_data="") {
             '2' : 'Theme 2 - Educator',
             '3' : 'Theme 3 - Creator',
             '4' : 'Theme 4 - Yoga',
-            '5' : 'Theme 5 - Music'
+            '5' : 'Theme 5 - Music',
+            '6' : 'Theme 6 - K5'
         }
         customization_data[1].forEach((element) => {
             let purchased_product = '';

@@ -15458,6 +15458,7 @@ class CustomizeWebPages(BaseHandler):
                     "3" : ['Theme 3', '11,799', 'Theme 3 With Live Editor', '58,999'],
                     "4" : ['Theme 4', '11,799', 'Theme 4 With Live Editor', '58,999'],
                     "5" : ['Theme 5', '11,799', 'Theme 5 With Live Editor', '58,999'],
+                    "6" : ['Theme 6', '11,799', 'Theme 6 With Live Editor', '58,999'],
                     "LE" : ['Live Editor For Themes', '52,999'],
                 }
                 async with self.settings['pool'].acquire() as connection:

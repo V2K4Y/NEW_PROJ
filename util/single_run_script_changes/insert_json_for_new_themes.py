@@ -17,7 +17,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-    key_name = 'default_homepage_template_5_json'
+    key_name = 'default_homepage_template_6_json'
     with open('../general/%s.json' % key_name, 'r', encoding='utf-8') as f:
         meta_value = f.read()
     async with pool.acquire() as connection:
