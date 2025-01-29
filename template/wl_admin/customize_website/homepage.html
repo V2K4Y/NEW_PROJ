@@ -3053,6 +3053,28 @@
                                     <div id="eg_gjs_form_content_container" class="container">
                                     </div>  
                                 `
+                            },
+                            {
+                                tagName: 'div',
+                                ...eg_gjs_child_component_properties,
+                                content: `
+                                    <div class="text-center mb-2" >
+                                        <button type="button" id="submit_lead_form" value="submit" class="btn btn-primary" onclick="EG_GR_HELPER.sendLeadsData()" disabled>Submit</button>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const doc_script = document.currentScript.previousElementSibling;
+                                    let eg_user_cookie = EG_GR_HELPER.getCookieValueByName('eg_user');
+                                    const is_admin_page = window.location.href.includes('/wl_admin/');
+                                    doc_script.parentElement.style.display = (eg_user_cookie === null || is_admin_page) ? 'block' : 'none';
+                                    const submit_lead_form_btn = doc_script.querySelector('#submit_lead_form');
+                                    if (submit_lead_form_btn) {
+                                        submit_lead_form_btn.disabled = is_admin_page;
+                                    }
+                                }).toString() + ")()"
                             }
                         ]
                     }
