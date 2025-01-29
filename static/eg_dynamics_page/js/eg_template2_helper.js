@@ -1087,8 +1087,8 @@ EG_GR_HELPER = {
             $(".explore_all_product_container").parent().parent().remove();
         }
     },
-    sendLeadsData: (element) => {
-        let form_node = element.parentElement.parentElement;
+    sendLeadsData: () => {
+        let form_node = $('#lead_form');
         if (!$(form_node)[0].checkValidity()) {
             $(form_node)[0].reportValidity();
             alert("Invalid input.");
@@ -1119,7 +1119,7 @@ EG_GR_HELPER = {
         }
         if(!is_invalid) return;
         let form_data = new FormData();
-        $(element).prop('disabled', true);
+        $('#submit_lead_form').prop('disabled', true);
         form_data.append('data', JSON.stringify(form_data_object));
         form_data.append('action', 'send_new_lead_mail_notification');
         let url = '/api/v1/generic_handler';
@@ -1143,6 +1143,6 @@ EG_GR_HELPER = {
             })
         })
         .catch(error => {alert("Something went wrong."); console.error('Error:', error)})
-        .finally(() => $(element).prop('disabled', false))
+        .finally(() => $('#submit_lead_form').prop('disabled', false))
     }
 }

@@ -1432,9 +1432,6 @@ function initializeGJEditor() {
                                                 </div>
                                             </div>
                                             <br />
-                                            <div class="text-center mb-2" style="display: none;">
-                                                <button type="button" value="submit" class="btn btn-primary" onclick="EG_GR_HELPER.sendLeadsData(this)" disabled>Submit</button>
-                                            </div>
                                         </form>
                                     </div>
                                 </div>
@@ -1444,8 +1441,7 @@ function initializeGJEditor() {
                                 </div>
                                 <div class="text-center">
                                     <button id="add_fields_btn" type="button" class="btn btn-warning my-2" onclick="addMoreFields(this)">Add more fields</button>
-                                    <button type="button" class="btn btn-sm btn-success my-2" id="remove_custom_field_section" style="display: none;"onclick="removeCustomFieldSection(this)"><i class="fa fa-arrow-left"></i> Go back</button>
-                                    <button id="update_list_btn_id" type="button" class="btn btn-primary my-2" style="color: white;" onclick=addForm()>Submit</button>
+                                    <button id="update_form_btn_id" type="button" class="btn btn-success my-2" style="color: white;" onclick=addForm()>Submit</button>
                                 </div>
                             </div>`
                 });
@@ -1455,7 +1451,6 @@ function initializeGJEditor() {
                     $('#lead_form select').prop('disabled', false).css('cursor', 'pointer');
                     $('#lead_form .trash_container').remove();
                     $('#lead_form').parent().css('border', 'none');
-                    $('#lead_form button').prop('disabled', false);
                     $('#lead_form button').parent().show();
                     $('.trash_icon').hide();
                     let iframe =  document.querySelector("#gjs iframe");
@@ -1783,13 +1778,15 @@ function initializeGJEditor() {
 }
 
 function addForm() {
-    gJeditor.Modal.close(); 
+    $('#lead_form input').prop('disabled', false).css('cursor', 'text');
+    $('#lead_form select').prop('disabled', false).css('cursor', 'pointer');
+    $('#form_custom_fields').html('');
+    gJeditor.Modal.close();
+    alert("This form will be displayed only to unauthenticated users");
 }
 
 function addMoreFields(btn) {
     $(btn).hide();
-    $("#update_list_btn_id").hide();
-    $("#remove_custom_field_section").show();
     let html = `
                 <div class="border container-fluid mb-2 custom_field">
                     <div class="form-group row mt-3" style="margin-bottom:0px !important;">
@@ -1825,14 +1822,6 @@ function addMoreFields(btn) {
                     </div>
                 </div>`;
     $('#form_custom_fields').html(html);
-}
-
-function removeCustomFieldSection(btn) {
-    $(btn).hide();
-    $("#add_fields_btn").show();
-    $("#update_list_btn_id").show();
-   $('#form_custom_fields').html('');
-
 }
 
 function addCustomField(parent_element) {
