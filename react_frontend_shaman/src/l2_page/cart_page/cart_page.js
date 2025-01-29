@@ -348,7 +348,7 @@ export class CartPage extends Component {
                                             <ul className={styles.purchase_option_list}>
                                                 <li>Access purchased content on this device only.</li>
                                                 <li>Purchased content will be lost if the app is deleted.</li>
-                                                <li>To extend access to other devices in the future, first register on the same device and restore your purchase.</li>
+                                                <li>To extend access to other devices in the future, first register on the same device and link purchase with your account.</li>
                                             </ul>
                                             <button className="btn btn-primary align-self-center" onClick={() => this.handleClickForPurchase(false)}>Purchase as a Guest</button>
                                         </div>
