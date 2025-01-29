@@ -455,6 +455,9 @@ class BaseHandler(RequestHandler):
 
         UA = self.request.headers.get('User-Agent')
         if UA:
+            # Consider iPad as a desktop view to resolve issues on pages like Login and Signup.
+            if 'iPad' in UA:
+                return False
             if 'Mobile' in UA:
                 return True
             if 'Android' in UA:
