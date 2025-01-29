@@ -48,20 +48,12 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     additional_user_for_ios_app_for_apple_use = [
         {
-            "user_name": "New Android User 1",
-            "user_email": "ajeymishra29@gmail.com",
-            "user_pass": "ajey@1234",
-            "user_phone": "1111220799",
+            "user_name": "IOS demo user",
+            "user_email": "iosdemouser@testseries.com",
+            "user_pass": "iosdemouser2025",
+            "user_phone": "1111239099",
             "access_level": 9,
-            "allow_to_activate_all_tests": True
-        },
-        {
-            "user_name": "New Android User 2",
-            "user_email": "kavidhami2024@gmail.com",
-            "user_pass": "Kavi@2024",
-            "user_phone": "1111230899",
-            "access_level": 9,
-            "allow_to_activate_all_tests": True
+            "allow_to_activate_all_tests": False
         }
     ]
     async with pool.acquire() as connection:
