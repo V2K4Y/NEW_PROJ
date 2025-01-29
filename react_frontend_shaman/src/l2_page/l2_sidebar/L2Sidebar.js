@@ -395,10 +395,10 @@ export default class L2Sidebar extends Component {
         } else if (heading_name === "Admin Panel") {
             // Open the WL Admin page on mWeb
             window.open(BASE_URL + "/wl_admin?action=initial_call", "_self")
-        } else if (heading_name === "Restore Purchase") {
+        } else if (heading_name === "Link Purchase") {
             // This block of code is applicable only when app is not live i.e. for Apple team.
             window.getDeviceIdAndBundleId = (device_verifcation_id, bundle_id) => {
-                // API call to restore purchase if exist
+                // API call to link purchase if exist
                 let url = '/api/v1/generic_handler';
                 let opt_req_parameters = {
                     data: {
@@ -754,9 +754,9 @@ export default class L2Sidebar extends Component {
                                 </div>
                                 {/* Show only when app is not live and apple user is genuinely logged in */}
                                 {isAppOpenedByAppleUserLooseCheck() && this.props.user_data.email !== null
-                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Restore Purchase")}>
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Link Purchase")}>
                                         <div className="sidebar_icons"><MdRestorePage /></div>
-                                        <div className="sidebar_text"> Restore Purchase </div>
+                                        <div className="sidebar_text"> Link Purchase </div>
                                     </div>
                                     : null
                                 }
