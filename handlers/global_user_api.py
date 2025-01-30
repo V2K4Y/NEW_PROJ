@@ -927,8 +927,9 @@ class Clients(GlobalUser_BaseHandler):
     async def post(self):
         def duplicateCourseBannerImage(client_id, original_image):
                 directory_location = getWhitelabelClientMediaLocation("video_course_images", client_id)
-                new_course_logo = "%s/%s" % (directory_location, os.path.basename(original_image))
-                reachable_path_new_course_logo = new_course_logo
+                new_course_logo = "/%s/%s" % (directory_location, os.path.basename(original_image))
+                # Avoid adding / at the beginning to prevent the error: PermissionError: [Errno 13] Permission denied: '/static'
+                reachable_path_new_course_logo = new_course_logo[1:]
                 reachable_path_original_course_logo = original_image.lstrip("/")
                 if not os.path.exists(os.path.dirname(reachable_path_new_course_logo)):
                     os.makedirs(os.path.dirname(reachable_path_new_course_logo))
