@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { doASCheckOfIPAndUpdateInLocalStorage, HOSTED_URL, isAppOpenedByAppleUserHardCheck, isAppUpdatedToLatestVersion, isIosAppOpened, isPWAApp, removeCookie, setCookie } from './../Constant';
+import { doASCheckOfIPAndUpdateInLocalStorage, HOSTED_URL, isAppOpenedByAppleUserHardCheck, isAppUpdatedToLatestVersion, isIosAppOpened, isPWAApp, removeCookie, setCookie, DISABLE_SLIDER_LAYOUT, BASE_URL } from './../Constant';
 
 function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -72,7 +72,7 @@ function SliderLayout(props) {
 
     useEffect(() => {
         isAppOpenedByAppleUserHardCheck((is_app_opened_by_apple_user) => {
-            if (getCookie("eg_fto") !== null) {
+            if (getCookie("eg_fto") !== null || DISABLE_SLIDER_LAYOUT.includes(BASE_URL)) {
                   /* 
                     1. Control here implies that the app is not being opened for the first time.
                     2. If iOS app of version is >= 6.7 and opened by apple user, then we will first check if app is updated and if yes, then we will do the 'AS' check of IP.
