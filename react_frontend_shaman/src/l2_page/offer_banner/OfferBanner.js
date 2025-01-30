@@ -59,7 +59,7 @@ export class OfferBanner extends Component {
     render() {
         return (
             <div className="row">
-                <div className="col-12">
+                <div className="col-12" style={{  minHeight: '181px'}}>
                     <Carousel indicators={true} interval={3000} controls={false}>
                         {this.props.offer_banner_data.map((data, idx_banner) => {
                             return (
