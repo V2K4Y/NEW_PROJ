@@ -2858,7 +2858,12 @@
                                             const resp = JSON.parse(xhr.responseText);
                                             if (resp.status) {
                                                 const is_mobile = EG_GR_HELPER.isMobile();
-                                                const products  = resp.result.data.products
+                                                const products  = resp.result.data.products;
+                                                if (Object.entries(products).length === 0 && resp.result.data.tests_available === 0) {
+                                                    // Remove the explore all product component when products become empty and test avaialble become 0.
+                                                    doc_script.parentElement.remove();
+                                                    return;
+                                                }
                                                 let product_array_ft_key_mapping = [
                                                     ['Live Courses', 'total_live_classes_courses' in products && products.total_live_classes_courses > 0 ? true : null],
                                                     ['Video Courses', 'total_video_courses' in products && products.total_video_courses > 0 ? true : null],
