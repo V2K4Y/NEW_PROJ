@@ -97,7 +97,7 @@
 								</div>
 								{% end %}
 								<!-- Value of cookie_for_iPhone will be 1 in case of iOS app -->
-								<div ng-if="cookie_for_iPhone === '1' && (is_apple_login_allowed || is_google_login_allowed)" style="margin: 25px 0 25px 0;">
+								<div ng-if="cookie_for_iPhone === '1' && is_google_login_allowed" style="margin: 25px 0 25px 0;">
 									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
 								{% if r_data.get('ft_ios_google_login') %}
