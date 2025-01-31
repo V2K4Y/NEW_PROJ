@@ -838,6 +838,7 @@
 				'if_action': 'apple_pay_button_clicked_step_1',
 			}
 			parent.postMessage(msg_parent, "*");
+			return;
 			// Send API call to server to initiate the payment pre-process
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = 'apple';
