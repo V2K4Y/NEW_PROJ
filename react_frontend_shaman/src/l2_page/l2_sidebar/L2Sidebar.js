@@ -623,7 +623,7 @@ export default class L2Sidebar extends Component {
             // Functions that needs to be executed when user logged out.
             // We haven't written the code to reset the state of 'show_loader_api_call' to false because anyway it will get over shadowed by the login page loader. If we explicitly reset it's state then for some milliseconds L2 page gets visible and then login page loader comes.
             // No need to check whether user is login or not in this case as this is a logout case and user will obviously land to login page.
-            await egAPICall(`/logout`, null, null, {}, null, true, false);
+            await egAPICall(`/logout`, null, null, {}, null, true, false, 6);
             removeCookie(['eg_user', 'eg_coi']);
             this.showLoginModalAndHideL2Modal();
             // It will get define again after login so set the function to null after logout to avoid any side effect after login 
