@@ -2742,7 +2742,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
             <label class="col-md-3 col-form-label">Original Price <sup class="red">*</sup></label>
             <div class="col-md-6 form-inline">
                 <div class="currency_box">${CURRENCY_SYMBOL}</div>
-                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="${LCCO_BASE_PRICE}" step="0.01" max="99999" name="orig_price" value="${original_price}" required>
+                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="${LCCO_BASE_PRICE}" step="0.01" max="999999" name="orig_price" value="${original_price}" required>
             </div>
         </div>
         <div class="row form-group justify-content-center">
