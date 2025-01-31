@@ -51,7 +51,7 @@ export class CurrentAffairs extends Component {
         }
         // Get the selected CA data from API
         let url = `/api/v1/currentAffairs?action=get_single_current_affair_by_id&id=${ca_id}`;
-        let resp = await egAPICall(url, null);
+        let resp = await egAPICall(url, null, null, {}, null, true, true, 6);
         // Prepare HTML from the formatted data
         this.setState({
             ca_details_title: resp.result.data.title,

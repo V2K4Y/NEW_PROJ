@@ -10,6 +10,7 @@ import AddMoreScreen2ShimmerLoader from './CourseListShimmerLoader';
 import CoiShimmerLoader from './CourseListShimmerLoader';
 import AddMoreExamShimmerLoader from './AddMoreExamShimmerLoader';
 import HomepageShimmerLoader from './HomepageShimmerLoader';
+import { Loader } from './Loader';
 
 const loader_text_style = (transition_ms) => ({
     opacity: '1',
@@ -93,7 +94,8 @@ export default function GlobalLoader({ loader_text = null }) {
                             2: <CoiShimmerLoader show_hide_banner={false} is_curved_header={true} is_coi_screen={true}/>,
                             3: <AddMoreExamShimmerLoader />,
                             4: <AddMoreScreen2ShimmerLoader show_hide_banner={false} is_curved_header={true} is_add_more_screen2 = {true} is_bottom_nav={false}/>,
-                            5: <HomepageShimmerLoader />
+                            5: <HomepageShimmerLoader />, 
+                            6: <Loader />
                         }[shimmer_key])
                         : null
                     }
