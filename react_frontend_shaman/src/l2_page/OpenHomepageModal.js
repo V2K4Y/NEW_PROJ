@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import { Modal } from 'react-bootstrap';
-import { BASE_URL, custom_modal_styles, getIframeEventHandler, randString } from '../Constant';
+import { BASE_URL, custom_modal_styles, getIframeEventHandler, IS_HOMEPAGE_LOADED, randString } from '../Constant';
 import HomepageShimmerLoader from '../general_components/loader/HomepageShimmerLoader';
 
 export default class OpenHomepageModal extends Component {
@@ -40,6 +40,10 @@ export default class OpenHomepageModal extends Component {
         getIframeEventHandler(this.ref_homepage_modal, this.ref_homepage_iframe, ev_sign, (e) => {
             if (e.data.if_action === 'homepage_loaded') {
                 this.setState({ show_shimmer_loader: false });
+                // This tracks whether the homepage hasbeen laoded so that we can set the correct shimmer key value. Otherwise, if the user navigates from the homepage for the first time and the COI cookie is not set, the homepage shimmer appears instead of the L2 page shimmer.
+                if (!IS_HOMEPAGE_LOADED.status) { 
+                    IS_HOMEPAGE_LOADED.status = true;
+                }
             } else if (e.data.if_action === 'open_url_outside_app') {
                 // To handle URLs by opening it outside app which are of different domain as we are unable to acces the url of different domain inside iframe due to security errors
                 let msg_wv = {

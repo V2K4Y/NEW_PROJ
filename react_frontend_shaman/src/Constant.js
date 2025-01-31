@@ -26,13 +26,17 @@ export let CREATOR_MODE = {
 export let LIVE_APP = {
     'status': true
 };
+export let IS_HOMEPAGE_LOADED = {
+    'status': false
+}
 
 export function updateLoaderCounterState(global_loader_state, shimmer_key = 0) {
     // Send message to update global loader counter
+    // When we open the homepage for the first time after login and the course of interest is not set, the shimmer key becomes 5 to display the homepage shimmer loader, otherwise it will show two shimmer loader.
     const bd_comm_channel = getInternalBroadcastChannel();
     bd_comm_channel.postMessage({
         'if_action': global_loader_state ? "increment_global_loader_counter" : "decrement_global_loader_counter",
-        'if_data': shimmer_key
+        'if_data': getCookie('eg_coi') !== null || IS_HOMEPAGE_LOADED.status ? shimmer_key : 5
     });
 }
 
