@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, IS_HOMEPAGE_LOADED } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -628,6 +628,8 @@ export default class L2Sidebar extends Component {
             this.showLoginModalAndHideL2Modal();
             // It will get define again after login so set the function to null after logout to avoid any side effect after login 
             window.redirectToPassedURLOrOpenL2AsPerCOICookie = null;
+            // Reset the status of homepage loaded
+            IS_HOMEPAGE_LOADED.status = false;
         }
 
         this.setState({ show_loader_api_call: true }, () => {
