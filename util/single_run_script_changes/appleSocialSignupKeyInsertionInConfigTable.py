@@ -34,7 +34,7 @@ async def insertConfig(meta_key, meta_value):
     print(">>>>> %s Inserted" % meta_key)
 
 
-def processConfig(private_key_filename, meta_key, config_data):
+def processConfig(private_key_filename, meta_key, config_data, key_name):
     # Processes the configuration by reading the private key and inserting it into the database.
     private_key_path = join(dirname(__file__), private_key_filename)
     if os.path.exists(private_key_path):
@@ -42,7 +42,7 @@ def processConfig(private_key_filename, meta_key, config_data):
             key_data = f.read()
         
         # Update key data in config
-        config_data[next(iter(config_data.keys())) + '_data'] = b64encode(key_data).decode('utf-8')
+        config_data[key_name] = b64encode(key_data).decode('utf-8')
         
         # Insert configuration into the database
         loop = asyncio.get_event_loop()
@@ -60,7 +60,8 @@ if __name__ == '__main__':
             'team_id': 'VX97G6ZC29',
             'apple_login_key_id': 'WHU637Q329',
             'apple_signin_token_verify_url': 'https://appleid.apple.com/auth/token'
-        }
+        },
+        'apple_login_api_key_data'
     )
     
     # To insert appstore admin account config for IAP
@@ -70,5 +71,6 @@ if __name__ == '__main__':
         {
             'app_store_connect_api_key_id': '3L5QR48589',
             'issuer_id': '7b88dc06-4e91-4826-b9c5-9dc63138483a'
-        }
+        },
+        'app_store_connect_api_key_data'
     )
