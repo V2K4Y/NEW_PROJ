@@ -62,17 +62,10 @@ export class CartPage extends Component {
                     } else if (e.data.if_action === 'razorpay_payment_response_handler_called') {
                         this.setState({ show_loader: true });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_1') {
-                        this.setState({ 
-                            show_loader: false,
-                            alert_modal: {
-                                show: true,
-                                msg: "In-app purchases are temporarily unavailable and will be available again within 48 hours. Meanwhile, you can purchase from our website and continue accessing your content. Thank you for your patience!"
-                            }
+                        this.setState({
+                            show_loader: true,
+                            loader_text: 'Gathering product details for purchase'
                         });
-                        // this.setState({
-                        //     show_loader: true,
-                        //     loader_text: 'Gathering product details for purchase'
-                        // });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_1_error') {
                         this.closeLoader();
                         this.setState({
