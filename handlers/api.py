@@ -8761,6 +8761,16 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
             await session.post(url, headers=headers)
 
     async with self.settings['pool'].acquire() as connection:
+        # If the transaction is already paid, then return 1
+        q = """
+            SELECT is_paid
+            FROM eg_client_post_sales_transactions
+            WHERE txn_id = $1 AND amount_received = $2;
+            """
+        is_paid = await connection.fetchval(q, txnid, str(amount))
+        if is_paid:
+            return self.write_api_response(1)
+
         async with connection.transaction():
             q = '''
                 UPDATE eg_client_post_sales_transactions
