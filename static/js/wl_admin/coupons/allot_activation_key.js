@@ -180,7 +180,7 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
     // In such we might need to execute same instruction from 2 places
     function showActivationKeyDetail(html="") {
         let table_html = `
-            <div class="form-group row justify-content-center" id="coupongroup_status" style="padding-left: 18px;">
+            <div class="form-group row justify-content-center" id="coupongroup_status">
                 <div class="col-md-3"></div>
                 <div class="col-md-6" id="testseries_coupon_status">
                     <table class="table table-sm table-bordered text-center mb-0">
