@@ -294,7 +294,7 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
                         $('#select_live_class_course_id label').text('Select Live Class Course');
                         $('#select_live_class_course_id select').select2({width: '100%'});
                     } else {
-                        $('#video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
+                        $('#video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #select_category').fadeOut();
                     }
                 }
                 if (coupongroup_id_or_type === 'video_course') {
@@ -305,7 +305,7 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
                         $('#select_video_course_id select').select2({width: '100%'});
                         $('#select_video_course_id label').text('Select Video Course');
                     } else {
-                        $('#live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
+                        $('#live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #select_category').fadeOut();
                     }
                 }
                 if (coupongroup_id_or_type === 'ebook_course') {
@@ -316,7 +316,7 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
                         $('#select_ebook_course_id select').select2({width: '100%'});
                         $('#select_ebook_course_id label').text('Select Ebook Course');
                     } else {
-                        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
+                        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id, #select_category').fadeOut();
                     }
                 }
             } else {
