@@ -17323,7 +17323,7 @@ class ELibraryPackages(BaseHandler):
                 optional_q_args.append(exam_filter_level_id)
             # Add optional fiter "ebook_name"
             if ebook_name is not None:
-                q = "CEB.ebook_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                q = "CDEB.ebook_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append("%%%s%%" % ebook_name.strip())
 
