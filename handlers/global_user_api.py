@@ -3939,7 +3939,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                 q = '''
                     SELECT ID, user_name, date_created::TEXT
                     FROM eg_global_users
-                    WHERE access_level= ANY(array[6, 7]) AND origin_wl_id = (
+                    WHERE access_level= ANY(array[5, 6, 7]) AND origin_wl_id = (
                         SELECT origin_wl_id
                         FROM eg_global_users
                         WHERE ID = $1
