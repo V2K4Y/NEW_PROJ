@@ -2551,7 +2551,7 @@
                                     const doc_script = document.currentScript.previousElementSibling.parentElement;
                                     let default_string = "SAVE YOUR STUDY TIME UPTO 40%";
                                     let current_string = doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML;
-                                    if (window.location.host === 'testseries.edugorilla.com' || window.location.host === 'stgtestseries.edugorilla.com') {
+                                    if (window.top.location.host === 'testseries.edugorilla.com' || window.top.location.host === 'stgtestseries.edugorilla.com') {
                                         default_string = 'Increase Selection Chances by 16X';
                                         doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML = default_string;
                                     }
