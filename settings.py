@@ -1031,10 +1031,10 @@ async def userTestAccessEligibility(self, test_id):
                 ORDER BY ETS.date_created DESC;
                 '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_classroom = await connection.fetchrow(q, test_id)
+            is_classroom_test_allowed = False
             if db_result_classroom:
                 if db_result_classroom['is_open'] is True:
-                    if test_free:
-                        return (True, "", "")
+                    is_classroom_test_allowed = True
                 elif db_result_classroom['is_open'] is False:
                     current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     msg, error_code = "", 412
@@ -1057,6 +1057,7 @@ async def userTestAccessEligibility(self, test_id):
                     else:
                         if test_free:
                             return (True, "", "")
+                        is_classroom_test_allowed = True
                     # When a test is not free, then also it can happen that no error condition arose.
                     # In such cases "msg" will remain empty string and we need to let other parts of the code handle the error.
                     if msg:
@@ -1101,6 +1102,9 @@ async def userTestAccessEligibility(self, test_id):
             active_subscription = await connection.fetchrow(q, self.current_user, test_id)
 
             if active_subscription or test_free:
+                # For classroom assitance, allow test if is_open is set to all or if a scheduled test is ready to start, whether purchased or free.
+                if is_classroom_test_allowed:
+                    return (True, "", "")
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 q = '''
                     SELECT ID
