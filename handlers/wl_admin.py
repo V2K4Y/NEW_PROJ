@@ -6313,7 +6313,7 @@ class ClassroomAssistSchedules(BaseHandler):
                     INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
                     %s
                     %s
-                    WHERE ETS.id = $1 AND EUR.test_id = $2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end %s
+                    WHERE ETS.id = $1 AND EUR.test_id = $2 AND EUR.date_submitted BETWEEN ETS.sch_start AND (ETS.sch_end + (L5.duration || 'SEC')::INTERVAL) %s
                     ORDER BY EU.ID, EUR.date_submitted DESC;
                     ''' % (optional_column_college_name, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, user_group_mapping_optional_q, optional_inner_join_for_college_name, mod_optional_q)
                 res = await connection.fetch(q, sch_id, test_id)
