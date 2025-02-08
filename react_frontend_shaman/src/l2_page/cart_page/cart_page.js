@@ -24,7 +24,7 @@ export class CartPage extends Component {
         }
         this.ref_iframe = createRef();
         this.ref_modal = createRef();
-        this.iframe_url_cart_page = `${this.props.iframe_url_cart_page}&ios_version_code=${window.eg_new_app_build_version_check}`;
+        this.iframe_url_cart_page = null;
     }
 
     closeLoader() {
@@ -40,6 +40,7 @@ export class CartPage extends Component {
             show_modal: !this.state.show_modal,
         }, () => {
             if (this.state.show_modal) {
+                this.iframe_url_cart_page = `${this.props.iframe_url_cart_page}&ios_version_code=${window.eg_new_app_build_version_check}`;
                 // Send extra arguments if app is not live to decide whether user wants to login or not
                 if (isAppOpenedByAppleUserLooseCheck()) {
                     this.iframe_url_cart_page += `&open_login_modal=${open_login_modal}&proceed_purchase_without_login=${proceed_purchase_without_login}`;
