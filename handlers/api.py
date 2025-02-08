@@ -1253,16 +1253,21 @@ class TestEvaluation(BaseHandler):
 
         # Ensuring whether test_session cookie matches with authenticated values
         ################
-        token, user_id, test_id = None, None, None
+        token, user_id, test_id, user_name = None, None, None, None
         ################
         c_user_id, c_token = auth_data
         ################
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT test_token, user_id, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
+            q = '''
+                SELECT ETS.test_token, ETS.user_id, ETS.test_id, EU.user_name
+                FROM eg_%s_test_session AS ETS
+                INNER JOIN eg_%s_users AS EU ON EU.ID = ETS.user_id
+                WHERE ETS.user_id=$1 AND ETS.test_token=$2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res = await connection.fetchrow(q, c_user_id, c_token)
             self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
         if res:
-            token, user_id, test_id = res['test_token'], res['user_id'], res['test_id']
+            token, user_id, test_id, user_name = res['test_token'], res['user_id'], res['test_id'], res['user_name']
             if token != c_token or user_id != c_user_id:
                 msg = 'Cannot submit. Test session / user_id not matching in cookie'
                 self.settings['log'].info(msg)
@@ -1520,7 +1525,7 @@ class TestEvaluation(BaseHandler):
                         ON CONFLICT (user_id, test_id, origin_wl_id)
                         DO UPDATE  SET user_name = $3, report_id = $4, marks_scored = $5, time_taken = $6, date_submitted = $7;
                         '''
-                    await connection.execute(q, user_id, test_id, self.current_user_name, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, self.eg_hosttable_prefix)
+                    await connection.execute(q, user_id, test_id, user_name, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, self.eg_hosttable_prefix)
         ##########################
 
         data = {'rid': report_id}
