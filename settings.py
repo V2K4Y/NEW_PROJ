@@ -971,7 +971,7 @@ async def userTestAccessEligibility(self, test_id):
                 msg = "Test already submitted! The result will be announced by administrator."
             else:
                 # For browser based
-                msg = '''<p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>''' % msg
+                msg = '''<p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>'''
             return (False, error_code, msg)
         # The re-attempt test feature is true as default.
         # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
