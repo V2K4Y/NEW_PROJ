@@ -1039,6 +1039,9 @@ Columns details:
                                             "dropbox_path"
                                         ],
                                     ]
+    • max_participants_allowed
+        This column stores the maximum number of participants allowed in a scheduled live class. Currently, two pool sizes are allowed: 100 and 500 and this column holds
+        'NULL' for 100 and same value for other than 100.
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -1046,6 +1049,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     subject_id VARCHAR(255),
     course_id INTEGER,
     scheduler_user_id INTEGER NOT NULL,
+    max_participants_allowed INTEGER,
     host_join_time TIMESTAMP WITH TIME ZONE,
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
@@ -3001,9 +3005,11 @@ Currently below are the defined feature keys:
             Presence of this key in this table would allow client to diable testseries content at their portal.
 
     • ft_paid_zoom_account_live_class
+        Structure:
+            {"max_participants_allowed" : number_of_live_classes_allowed}
         Idea:
             Presence of this key in this table would make it mandatory to conduct live classes of client with only paid account.
-            Also the meta value of this key holds the number of participants that is allowed for the client.
+            Also the meta value of this key holds the key value pair of max participants allowed and number of live classes allowed against it for the client.
             Based on its meta-value the right paid account will be picked up from the table "eg_zoom_accounts_pool" as per its column "max_participants".
 
     • ft_exam_calendar

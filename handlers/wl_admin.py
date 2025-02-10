@@ -12369,7 +12369,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, max_participants_allowed=100):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -12420,13 +12420,18 @@ class LiveClasses(BaseHandler):
                         FROM eg_whitelabel_client_features
                         WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                         '''
-                    db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_live_class_recording', 'ft_allow_multi_res_video', 'ft_ios_app_created'])
+                    db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_live_class_recording', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_paid_zoom_account_live_class'])
                     recording_enabled_at_website_level, is_clients_multi_res_enabled_or_ios_app = False, False
                     for client_enabled_feature in db_result_client_enabled_features:
                         if client_enabled_feature['meta_key'] == 'ft_allow_live_class_recording':
                             recording_enabled_at_website_level = True
                         else:
                             is_clients_multi_res_enabled_or_ios_app = True
+
+                        # Fetching max live classes allowed
+                        if client_enabled_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
+                            no_of_allowed_live_classes = int(escape.json_decode(client_enabled_feature['meta_value'])[str(max_participants_allowed)])
+
                     q = '''
                         SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret, ZAP.is_account_paid
@@ -12460,38 +12465,34 @@ class LiveClasses(BaseHandler):
                         return True, None, meeting_details
 
                 async with connection.transaction():
-                    # STEP 1: Check if client has quota to host live class
                     q = '''
-                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted, x3.recording_enabled_at_website_level
+                        SELECT x1.total_active_schedules, x2.recording_enabled_at_website_level
                         FROM (
                             SELECT COUNT(1) AS total_active_schedules
                             FROM eg_zoom_scheduled_live_classes AS SLC
                             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                            INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id AND ZAP.max_participants = $2
                             WHERE LCC.origin_wl_id = $1 AND SLC.zoom_account_id IS NOT NULL
                         ) AS x1, (
-                            SELECT meta_value::INTEGER AS max_allowed_schedules
-                            FROM eg_whitelabel_client_features
-                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
-                        ) AS x2, (
                             SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
                             FROM eg_whitelabel_client_features
                             WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
-                        ) AS x3;
+                        ) AS x2;
                         '''
-                    db_result_live_class_client_config = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    db_result_live_class_client_config = await connection.fetchrow(q, self.eg_hosttable_prefix, max_participants_allowed)
                     if db_result_live_class_client_config is None:
                         # We get "None" only when the subquery "x2" has no rows due to which the overall query "q" returns "None"
                         # The subquery "x1" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
                         msg = "Live class is not enabled for your portal."
                         return False, msg, None
-                    if db_result_live_class_client_config['live_class_quota_exhausted']:
-                        msg = "Your plan allows having only %s active live class at a time. Contact your support representative to increase this quota." % db_result_live_class_client_config["max_allowed_schedules"]
+                    if db_result_live_class_client_config['total_active_schedules'] >= no_of_allowed_live_classes:
+                        msg = "Your plan allows having only %s active live class at a time. Contact your support representative to increase this quota." % no_of_allowed_live_classes
                         return False, msg, None
                     if not db_result_live_class_client_config['recording_enabled_at_website_level'] and recording_enabled:
                         msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
                         return False, msg, None
 
-                    # STEP 2: Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
+                    # Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
                     if schedule_id is None:
                         # Control coming here implies that its a direct go live case
                         if not lecture_name:
@@ -12542,7 +12543,7 @@ class LiveClasses(BaseHandler):
                     paid_zoom_account_participants, is_clients_multi_res_enabled_or_ios_app = None, False
                     for client_feature in db_result_client_enabled_features:
                         if client_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
-                            paid_zoom_account_participants = int(client_feature['meta_value'])
+                            paid_zoom_account_participants = max_participants_allowed
                         else:
                             is_clients_multi_res_enabled_or_ios_app = True
                     if paid_zoom_account_participants is None:
@@ -12679,7 +12680,7 @@ class LiveClasses(BaseHandler):
                     }
                     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
                     # If an error occurs with a Zoom account when starting a live class, re-run the function to allocate a different Zoom account
-                    return await assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id)
+                    return await assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, max_participants_allowed=max_participants_allowed)
 
             meeting_details = {
                 'schedule_id': schedule_id,
@@ -12801,7 +12802,7 @@ class LiveClasses(BaseHandler):
             course_id = int(course_id) if course_id else None
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
-
+            max_participants_allowed = int(self.get_body_argument("max_participants_allowed"))
             async with self.settings['pool'].acquire() as connection:
                 # Check the live class is already hosting
                 if live_class_schedule_id:
@@ -12833,11 +12834,11 @@ class LiveClasses(BaseHandler):
                 recording_enabled = True if recording_enabled is not None else None
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, max_participants_allowed=max_participants_allowed)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id, max_participants_allowed=max_participants_allowed)
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
@@ -12912,7 +12913,8 @@ class LiveClasses(BaseHandler):
                     course_id,
                     cur_live_class_data.get('subject_id'),
                     cur_live_class_data.get('live_stream_id') if cur_live_class_data.get('live_stream_id') else None,
-                    True if cur_live_class_data.get('recording_enabled') else None
+                    True if cur_live_class_data.get('recording_enabled') else None,
+                    int(cur_live_class_data.get('max_participant_allowed')) if cur_live_class_data.get('max_participant_allowed') else None
                 ]
                 # Required to schedule multiple classes if weekly schedule live class available.
                 if cur_live_class_data.get('weekly_schedule_live_class_days'):
@@ -12933,8 +12935,8 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, course_id, subject_id, live_stream_id, recording_enabled)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, course_id, subject_id, live_stream_id, recording_enabled, max_participants_allowed)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
                         '''
                     await connection.executemany(q, scheduled_live_classes_data_list)
 
@@ -13086,7 +13088,7 @@ class LiveClasses(BaseHandler):
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, SLC.last_ping_from_host::TEXT, SLC.study_material,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
-                        SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
+                        SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count, SLC.max_participants_allowed
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
@@ -13095,6 +13097,9 @@ class LiveClasses(BaseHandler):
                     LIMIT $3 OFFSET $4;
                     ''' % self.eg_hosttable_prefix
                 db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, course_id, max_rows_per_page, offset)
+                
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                max_participants_allowed =  await connection.fetchval(q , 'ft_paid_zoom_account_live_class', self.eg_hosttable_prefix)
 
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
@@ -13102,6 +13107,7 @@ class LiveClasses(BaseHandler):
                 'course_start_date': db_result_course_data['course_start_date'],
                 'course_end_date': db_result_course_data['course_end_date'],
                 'count' : db_result_scheduled_classes[0]['total_row_count'] if db_result_scheduled_classes else 0,
+                'max_participants_allowed' : list(escape.json_decode(max_participants_allowed).keys()) if max_participants_allowed else ["100"],
                 'scheduled_live_classes_data' : [
                     [
                         _['id'],
@@ -13117,7 +13123,8 @@ class LiveClasses(BaseHandler):
                         _['is_free'],
                         _['live_stream_id'],
                         _['last_ping_from_host'],
-                        _['study_material']
+                        _['study_material'],
+                        _['max_participants_allowed'] if _['max_participants_allowed'] else 100
                     ] for _ in db_result_scheduled_classes
                 ]
             }
@@ -13147,7 +13154,7 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get scheduled classes data. If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date, SLC.last_ping_from_host::TEXT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, SLC.max_participants_allowed, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date, SLC.last_ping_from_host::TEXT,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, LCC.course_name, SLC.course_id, LCC.description, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -13179,7 +13186,8 @@ class LiveClasses(BaseHandler):
                         'description' : _['description'],
                         'course_start_date' : _['course_start_date'],
                         'course_end_date' : _['course_end_date'],
-                        'last_ping_from_host' : _['last_ping_from_host']
+                        'last_ping_from_host' : _['last_ping_from_host'],
+                        'max_participants_allowed' : _['max_participants_allowed'] if _['max_participants_allowed'] else 100
                     } for _ in db_result_scheduled_classes
                 ]
             }
@@ -13215,7 +13223,7 @@ class LiveClasses(BaseHandler):
                     '''
                 db_result_live_class_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_youtube_livestreaming', 'ft_paid_zoom_account_live_class', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_allow_live_class_recording'])
                 q = '''
-                    SELECT GUT.feature_expiry_date, GU.user_name, GU.user_phone
+                    SELECT GUT.feature_expiry_date, GU.user_name, GU.user_phone, GUT.transaction_meta
                     FROM eg_global_user_transaction AS GUT
                     LEFT JOIN eg_global_user_assigned_clients AS UAC ON UAC.origin_wl_id = GUT.origin_wl_id
                     INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
@@ -13240,7 +13248,7 @@ class LiveClasses(BaseHandler):
                 live_class_enabled_features_dict['enable_feature_multi_res_video_or_ios_app'] = enable_feature_multi_res_video_or_ios_app
             if feature_expiry_detail and feature_expiry_detail['feature_expiry_date'].date() <= datetime.now().date() + timedelta(days=30):        # Check for the last 30 days
                 live_class_enabled_features_dict['live_class_subscription_expiry_date'] = str(feature_expiry_detail['feature_expiry_date'])
-                live_class_enabled_features_dict['ft_paid_zoom_account_live_class'] = paid_zoom_live_class_recording_allowed
+                live_class_enabled_features_dict['ft_paid_zoom_account_live_class'] = list(escape.json_decode(feature_expiry_detail['transaction_meta']).keys())[0]
                 if feature_expiry_detail['user_name'] and feature_expiry_detail['user_phone']:
                     live_class_enabled_features_dict['sales_executive_detail'] = {
                         "user_name" : feature_expiry_detail['user_name'],
@@ -13581,6 +13589,9 @@ class LiveClasses(BaseHandler):
             scheduled_date_changed = int(self.get_body_argument('scheduled_date_changed'))
             updated_live_class_status = True if self.get_body_argument('updated_live_class_status', None) == 'true' else None
             course_id = int(self.get_body_argument('course_id'))
+            max_participants_allowed = self.get_body_argument('max_participants_allowed', None)
+            if max_participants_allowed:
+                max_participants_allowed = int(max_participants_allowed)
 
             async with self.settings['pool'].acquire() as connection:
                 # Checking if course is owned by the client.
@@ -13624,11 +13635,11 @@ class LiveClasses(BaseHandler):
                     # Update course details
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
-                        SET lecture_name = $1, meeting_scheduled_date = $2, duration_minutes = $3, subject_id = $4, is_free = $5
-                        WHERE ID = $6
+                        SET lecture_name = $1, meeting_scheduled_date = $2, duration_minutes = $3, subject_id = $4, is_free = $5, max_participants_allowed = $6
+                        WHERE ID = $7
                         RETURNING course_id;
                         '''
-                    course_id = await connection.fetchval(q, live_class_name, live_class_start_date, time_durations, subject_id, updated_live_class_status, live_class_schedule_id)
+                    course_id = await connection.fetchval(q, live_class_name, live_class_start_date, time_durations, subject_id, updated_live_class_status, max_participants_allowed, live_class_schedule_id)
 
                 q = "SELECT COUNT(1) FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
                 check_email_provider_configuration = (await connection.fetchval(q, ['notif_email', 'notif_delivery_agent'], self.eg_hosttable_prefix)) == 2
@@ -13848,11 +13859,15 @@ class LiveClasses(BaseHandler):
                         course_description
                     ])
 
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                max_participants_allowed =  await connection.fetchval(q , 'ft_paid_zoom_account_live_class', self.eg_hosttable_prefix)
+                
             response_ds = {
                 'lcco_base_price' : 10 if ft_reduce_min_base_price_to_10 else float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
-                'courses_data': courses_data
+                'courses_data': courses_data,
+                'max_participants_allowed' : list(escape.json_decode(max_participants_allowed).keys()) if max_participants_allowed else ["100"]
             }
             return self.write_api_response(response_ds)
 
