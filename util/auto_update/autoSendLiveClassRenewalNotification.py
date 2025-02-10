@@ -42,14 +42,14 @@ async def main():
         logo_header = await connection.fetchval(q, WHITELABEL_PRIVILEDGE_CLIENT_ID, 'logo_header')
 
         q = '''
-            SELECT WC.ID, EWCA.meta_value AS owner_details, MAX(EGUT.feature_expiry_date) AS feature_expiry_date, GU.user_name, GU.user_phone
+            SELECT WC.ID, EWCA.meta_value AS owner_details, MAX(EGUT.feature_expiry_date) AS feature_expiry_date, EGUT.transaction_meta, GU.user_name, GU.user_phone
             FROM eg_whitelabel_clients AS WC
             INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWCA.client_id = WC.ID AND EWCA.meta_key = $1
             INNER JOIN eg_global_user_transaction AS EGUT ON EGUT.origin_wl_id = WC.ID AND EGUT.transaction_type = 2
             LEFT JOIN eg_global_user_assigned_clients AS UAC ON UAC.origin_wl_id = WC.ID
             INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
-            WHERE feature_expiry_date BETWEEN NOW() AND NOW() + INTERVAL '31 DAYS'
-            GROUP BY WC.ID, EWCA.meta_value, GU.user_name, GU.user_phone;
+            WHERE feature_expiry_date BETWEEN DATE_TRUNC('day', NOW()) AND DATE_TRUNC('day', NOW()) + INTERVAL '31 DAYS'
+            GROUP BY WC.ID, EWCA.meta_value, GU.user_name, GU.user_phone, EGUT.transaction_meta;
             '''
         db_result_live_class_expiry_data = await connection.fetch(q, 'json_owner_details')
 
@@ -78,9 +78,25 @@ async def main():
             allowed_live_class_max_participants = await connection.fetchval(q, row['id'], 'ft_paid_zoom_account_live_class')
             if days_difference == 0:
                 # Disable Live Class if expired
+                # Subtracting expired live classes from the allowed number of classes
+                expired_live_classes_data = escape.json_decode(row['transaction_meta'])
+                allowed_live_class_max_participants = escape.json_decode(allowed_live_class_max_participants)
+                max_participants_allowed = list(expired_live_classes_data.keys())[0]
+                expired_live_class_count = list(expired_live_classes_data.values())[0]
+                allowed_live_class_max_participants[max_participants_allowed] = int(allowed_live_class_max_participants[max_participants_allowed]) - int(expired_live_class_count)
+                if allowed_live_class_max_participants[max_participants_allowed] == 0:
+                    del allowed_live_class_max_participants[max_participants_allowed]
                 async with connection.transaction():
-                    q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
-                    await connection.execute(q, ['ft_allow_live_classes', 'ft_paid_zoom_account_live_class'], row['id'])
+                    if allowed_live_class_max_participants:
+                        q = '''
+                            UPDATE eg_whitelabel_client_features
+                            SET meta_value = $1
+                            WHERE meta_key = $2 AND client_id = $3;
+                            '''
+                        await connection.execute(q, escape.json_encode(allowed_live_class_max_participants), 'ft_paid_zoom_account_live_class', row['id'])
+                    else:
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                        await connection.execute(q, ['ft_allow_live_classes', 'ft_paid_zoom_account_live_class'], row['id'])
         await sendNotificationMail(user_name, expiry_date, days_difference, emails, generic_mail_access_key, fqdn, logo_header, sales_representative_details, allowed_live_class_max_participants)
         
         async with pool.acquire() as connection:

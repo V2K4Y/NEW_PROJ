@@ -35,7 +35,6 @@ function init() {
             }
         }
         resetExistingCoursesFilters();
-        appendLiveClassScheduleHTML();
         showScheduleNewClassCard();
         updateLanguage(lang_map);
     });
@@ -98,6 +97,25 @@ function getComparableDate(date, time=false) {
         comparable_date += `T${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
     }
     return (comparable_date);
+}
+
+function addMaxParticipantOptions() {
+    let max_participant_allowed_html = ""
+    if ($('#card_live_classes').data('max_participant_allowed').length > 1) {
+        let options_html = '<option value="">Select Max Participants</option>';
+        if ($('#card_live_classes').data('max_participant_allowed')) {
+            $('#card_live_classes').data('max_participant_allowed').forEach((element) => {
+                options_html += `<option ${$('#card_live_classes').data('max_participant_allowed').length == 1 ? 'selected': ''} value="${element}">${element}</option>`;
+            })
+        }
+        max_participant_allowed_html = `<select class="form-control" name="max_participant_allowed" required>${options_html}</select>`;
+    } else {
+        let max_participant_allowed = $('#card_live_classes').data('max_participant_allowed')[0];
+        max_participant_allowed_html = `
+        <input type="text" class="form-control" name="max_participant_allowed" value="${max_participant_allowed}" disabled>
+        <div class="small field_name_help_text text-muted mt-1">The maximum of ${max_participant_allowed} participants is allowed in your live class.</div>`;
+    }
+    $('.max_participant_allowed_input_container:last').html(max_participant_allowed_html);
 }
 
 function showScheduleNewClassCard() {
@@ -202,7 +220,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                 if (!info.event._def.extendedProps.live_stream_id && info.event._def.extendedProps.is_schedule_active) {
                     $('#calendar_view_class_details_modal .modal-body .container div[role="alert"]').show();
                     html_btn_schedule_action = `
-                        <button class="btn btn-sm btn-primary disable_button_on_edit_calendar_view" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}')">
+                        <button class="btn btn-sm btn-primary disable_button_on_edit_calendar_view" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}', ${null}, ${info.event._def.extendedProps.max_participants_allowed})">
                             <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                         </button>
                         <button class="btn btn-sm btn-success disable_button_on_edit_calendar_view" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${info.event._def.extendedProps.slc_id})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
@@ -249,6 +267,14 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                             <input class="form-control live_class_duration" type="number" name="live_class_duration" value="${info.event._def.extendedProps.duration_minutes}" min="1" max='1800' required disabled>
                         </div>
                     </div>
+                    ${$('#card_live_classes').data('max_participant_allowed').length > 1 ? `
+                        <div class="row" style="margin-top: 20px;">
+                            <div class="col-md-6 event_head">Max Participants Allowed</div>
+                            <div class="col-md-6" id="modal_max_participants_allowed_container">
+                                <input type="text" value="${info.event._def.extendedProps.max_participants_allowed}" class="form-control" name="max_participants_allowed" disabled>
+                            </div>
+                        </div>` : ''
+                    }
                     <div class="row" style="margin-top: 20px;">
                         <div class="col-md-6 event_head">Subject (Teacher)</div>
                         <div class="col-md-6"><span class="live_class_subjects">${info.event._def.extendedProps.subject_id ? subjects_data[info.event._def.extendedProps.subject_id][0] + '<br> (' + subjects_data[info.event._def.extendedProps.subject_id][1] + ')' : '-'}</span></div>
@@ -316,6 +342,23 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         course_data = encodeDataToString(response.result.data)
                     }
                 }).then(function () {
+                    let max_participant_allowed_html = ""
+                    if ($('#card_live_classes').data('max_participant_allowed').length > 1) {
+                        let options_html = '<option value="">Select Max Participants</option>';
+                        if ($('#card_live_classes').data('max_participant_allowed')) {
+                            $('#card_live_classes').data('max_participant_allowed').forEach((element) => {
+                                options_html += `<option ${$('#card_live_classes').data('max_participant_allowed').length == 1 ? 'selected': ''} value="${element}">${element}</option>`;
+                        }) 
+                        max_participant_allowed_html = `<select class="form-control" name="max_participant_allowed" required>${options_html}</select>`;
+                    } else {
+                        let max_participant_allowed = $('#card_live_classes').data('max_participant_allowed')[0];
+                        max_participant_allowed_html = `
+                        <input type="text" class="form-control" name="max_participant_allowed" value="${max_participant_allowed}" disabled>
+                        <div class="small field_name_help_text text-muted mt-1">The maximum of ${max_participant_allowed} participants is allowed in your live class.</div>`;
+                    }
+                    }
+
+
                     let html = `
                     <div class="row mb-1">
                         <label class="col-form-label">Course <sup class="red">*</sup></label>
@@ -327,6 +370,12 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         <label class="col-form-label">Class Name <sup class="red">*</sup></label>
                         <input class="form-control" type="text" name="lecture_name" minlength="4" required="">
                     </div>
+                    ${max_participant_allowed_html ? `
+                        <div class="row mb-1">
+                            <label class="col-form-label">Max Participants Allowed <sup class="red">*</sup></label>
+                            ${max_participant_allowed_html}
+                        </div>` : ''}
+                     
                     ${ CHECK_RECORDING_FEATURE_ENABLED ? `
                         <div class="row mb-1 row_checkbox_recording_enabled">
                             <label class="col-md-5 pl-0 col-form-label">Enable Auto Recording <sup class="optional">optional</sup></label>
@@ -542,6 +591,10 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
             selectedValues.push(weekday_value);
         });
         current_live_classes_form_data['weekly_schedule_live_class_days'] = selectedValues;
+    }
+
+    if (parseInt(form_node.find('[name="max_participant_allowed"]').val()) === 500 || ($('#card_live_classes').data('max_participant_allowed').length == 1 && parseInt($('#card_live_classes').data('max_participant_allowed')[0]) === 500)) {
+        current_live_classes_form_data['max_participant_allowed'] = form_node.find('[name="max_participant_allowed"]').val() || $('#card_live_classes').data('max_participant_allowed')[0]
     }
 
     if (total_schedule_live_classes_count) {
@@ -764,7 +817,7 @@ function directGoLive() {
     openLiveClass(false, null, null, lecture_name);
 }
 
-function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null) {
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null, auto_recording=null, max_participants_allowed=null) {
     if ($('#calendar_view_class_details_modal').is(':visible')) {
         $('#calendar_view_class_details_modal').modal('hide');
     }
@@ -798,7 +851,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
             // All cases coming here implies they are for direct go live scenarios
             request_ds['lecture_name'] = lecture_name;
         }
-    
+        request_ds['max_participants_allowed'] = max_participants_allowed
         // Start load animation
         let toggle_animation_card_id = opening_prescheduled ? 'card_scheduled_classes' : 'card_live_classes';
         toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "on");
@@ -875,8 +928,12 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         let current_live_classes_form_data = {
             lecture_name: $(live_class_schedule_sub_form).find("input[name='lecture_name']").val().trim(),
             schedule_date: getFormattedDateWithTimezoneOffset($(live_class_schedule_sub_form).find("input[name='schedule_date']").val()),
-            duration_minutes: $(live_class_schedule_sub_form).find("input[name='duration_minutes']").val()
+            duration_minutes: $(live_class_schedule_sub_form).find("input[name='duration_minutes']").val(),
         };
+
+        if (parseInt(form_node.find('[name="max_participant_allowed"]').val()) === 500 || ($('#card_live_classes').data('max_participant_allowed').length == 1 && parseInt($('#card_live_classes').data('max_participant_allowed')[0]) === 500)) {
+            current_live_classes_form_data['max_participant_allowed'] = form_node.find('[name="max_participant_allowed"]').val() || $('#card_live_classes').data('max_participant_allowed')[0]
+        }
 
         // These are optional arguments in the back-end, and decision is made according to its presence. Thus are conditionally included
         if ($(live_class_schedule_sub_form).find("input[name='checkbox_enable_recording']").is(':checked')) {
@@ -1382,6 +1439,7 @@ function updateExistingCoursesCard(page_id) {
         if (resp.status) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
+            $('#card_live_classes').data('max_participant_allowed', json_data['max_participants_allowed']);
             LCCO_BASE_PRICE = INTERNATIONAL_CURRENCY ? 1 : json_data.lcco_base_price;
             $("input[name='current_price']").attr("min", LCCO_BASE_PRICE);
             $("input[name='original_price']").attr("min", LCCO_BASE_PRICE);
@@ -1411,6 +1469,7 @@ function updateExistingCoursesCard(page_id) {
             } else {
                 $("#card_create_new_live_class_course").fadeIn();
             }
+            appendLiveClassScheduleHTML();
         } else {
             alert(resp.msg);
         }
@@ -2175,7 +2234,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.html('').prop('required', false);;
             }
             if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data);
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data, json_data['max_participants_allowed']);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -2232,7 +2291,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     }
 }
 
-function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data=null) {
+function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data=null, max_participant_allowed) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -2252,6 +2311,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 11: live_stream_id
                 12: last_ping_from_host
                 13: study_material
+                14: max_participants_allowed
             `
             let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url, html_btn_network_data, show_study_material_file_html] = ['', '', '', '', ''];
             let is_date_editable = false;
@@ -2278,7 +2338,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 if (row[7]) {
                     // Control here implies that class isn't over
                     html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary mt-1 disable_live_class_button_on_edit" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]})">
+                    <button class="btn btn-sm btn-primary mt-1 disable_live_class_button_on_edit" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]}, ${row[14]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
                     // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
@@ -2331,6 +2391,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <td><span class="live_class_subjects">${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</span></td>
                     <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
                     <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}"  min="1" max='1800' required disabled>` : '-'}</td>
+                    ${max_participant_allowed.length > 1 ? `<td class="max_participants_allowed_cell_container"><input type="text" value="${row[14]}" class="form-control" name="max_participants_allowed" disabled></td>` : ``}
                     <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled></td>
                     <td ${row[13] ? 'data-dropboxfileid=' + JSON.parse(row[13])[0][0] : ''}>
                         <div class="d-flex justify-content-center" id="study_material_btn_div_${row[0]}" style="display:${row[13] ? 'none !important': 'block'}">
@@ -2361,6 +2422,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                             <th>Subject (Teacher)</th>
                             <th>Start Date</th>
                             <th>Duration <p>(In minutes)</p></th>
+                            ${max_participant_allowed.length > 1 ? '<th>Max Participants Allowed</th>' : ''}
                             <th class="iphone_not_compatible">Is Free</th>
                             <th>Study Material</th>
                             <th>Date Created</th>
@@ -2401,6 +2463,16 @@ function editSelectedLiveClassDetails(live_class_id, course_start_date, course_e
         tr_live_class.find('.fa-trash-o').show();
         tr_live_class.find('.fa-file-pdf-o').hide();
     }
+
+    let max_participant_options_html = "";
+    let max_participant_allowed = $('#card_live_classes').data('max_participant_allowed');
+    if (max_participant_allowed.length > 1) {
+        max_participant_allowed.forEach((element) => {
+            max_participant_options_html += `<option value="${element}">${element}</option>`
+        })
+    }
+    let max_participant_select_html = `<select class="form-control" name="max_participants_allowed">${max_participant_options_html}</select>`;
+    $(`#tr_live_class_id_${live_class_id} .max_participants_allowed_cell_container`).html(max_participant_select_html);
 }
 
 function editLiveClassByCalendarView(course_start_date, course_end_date, live_class_start_date, is_date_editable, subject_id, subject_data, user_access_level) {
@@ -2427,6 +2499,16 @@ function editLiveClassByCalendarView(course_start_date, course_end_date, live_cl
         form_live_class.find('.live_class_subjects').replaceWith(`<select class="form-control" name="subject_id_calender_view" required>${select_option_html}</select>`);
         form_live_class.find(`option[value=${subject_id}]`).prop('selected', true); 
     }
+
+    let max_participant_options_html = "";
+    let max_participant_allowed = $('#card_live_classes').data('max_participant_allowed');
+    if (max_participant_allowed.length > 1) {
+        max_participant_allowed.forEach((element) => {
+            max_participant_options_html += `<option value="${element}">${element}</option>`
+        })
+    }
+    let max_participant_select_html = `<select class="form-control" name="max_participants_allowed">${max_participant_options_html}</select>`;
+    $(`#modal_max_participants_allowed_container`).html(max_participant_select_html);
 }
 
 function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_class_name, meeting_scheduled_date, course_id) {
@@ -2458,6 +2540,9 @@ function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_
     }
     if (subject_id) {
         request_ds['subject_id'] = subject_id
+    }
+    if (parseInt(live_class_form_node.find('[name="max_participants_allowed"]').val()) === 500 || ($('#card_live_classes').data('max_participant_allowed').length == 1 && parseInt($('#card_live_classes').data('max_participant_allowed')[0]) === 500)) {
+        request_ds['max_participants_allowed'] = live_class_form_node.find('[name="max_participants_allowed"]').val() || $('#card_live_classes').data('max_participant_allowed')[0];
     }
     let url = "/wl_admin/live_classes";
     $.post(url, request_ds, function (response) {
@@ -2638,7 +2723,6 @@ function saveEditedLiveClassDetails(btn_node, live_class_id, course_id, encoded_
         return alert("You can't schedule a live class for a time that has already passed.");
     }
     let scheduled_date_changed = start_date.getTime() === new Date(meeting_scheduled_date).getTime() ? 0 : 1;
-
     // Disable button to prevent repeated inputs
     $(btn_node).attr("disabled", true);
     let request_ds = {
@@ -2654,6 +2738,11 @@ function saveEditedLiveClassDetails(btn_node, live_class_id, course_id, encoded_
     if (subject_id) {
         request_ds['subject_id'] = subject_id
     }
+
+    if (parseInt(tr_live_class.find("select[name='max_participants_allowed']").val()) == 500 || ($('#card_live_classes').data('max_participant_allowed').length == 1 && parseInt($('#card_live_classes').data('max_participant_allowed')[0]) === 500)) {
+        request_ds['max_participants_allowed'] = tr_live_class.find("select[name='max_participants_allowed']").val() || $('#card_live_classes').data('max_participant_allowed')[0];
+    }
+
 
     let url = "/wl_admin/live_classes";
     $.post(url, request_ds, function (response) {
@@ -3237,6 +3326,10 @@ function appendLiveClassScheduleHTML() {
                     <small class="text-muted">The classes will be scheduled as per the Start Date's time</small>
                 </div>
             </div>
+            <div class="row form-group justify-content-center" id="max_participant_allowed">
+                <label class="col-md-3 col-form-label">Max Participants Allowed <sup class="red">*</sup></label>
+                <div class="col-md-6 max_participant_allowed_input_container"></div>
+            </div>
             <div class="row form-group justify-content-center schedule_later_items live_class_schedule_date">
                 <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
@@ -3258,6 +3351,7 @@ function appendLiveClassScheduleHTML() {
             <input type="submit" hidden>
         </div>`;
     $(`#card_live_classes form`).append(html);
+    addMaxParticipantOptions()
     // Initiating the selectpicker for weekly schedule options.
     initializeSelectPicker();
     // Show Screen camera together alert message on load schedule live class card

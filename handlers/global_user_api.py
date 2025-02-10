@@ -222,18 +222,15 @@ class Clients(GlobalUser_BaseHandler):
                 live_class_enabled  = client_features_dict['ft_allow_live_classes'] if 'ft_allow_live_classes' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
-                        SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
+                        SELECT feature_expiry_date, date_created, transaction_amount::FLOAT, transaction_meta
                         FROM eg_global_user_transaction
-                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        WHERE origin_wl_id = $1 AND transaction_type = $2 AND transaction_meta IS NOT NULL
                         ORDER BY date_created DESC;
                         '''
-                    feature_expiry_date = await connection.fetchrow(q, client_id, 2)
-                    if feature_expiry_date:
-                        live_class_subscription_data = [live_class_enabled, feature_expiry_date['transaction_amount'], datetime.strftime(feature_expiry_date['date_created'], "%Y-%m-%d")]
-                        if feature_expiry_date['feature_expiry_date']:
-                            live_class_subscription_data.append(datetime.strftime(feature_expiry_date['feature_expiry_date'], "%Y-%m-%d"))
-                    else:
-                        live_class_subscription_data = [live_class_enabled, None, None, None]
+                    db_result_live_class_transaction_data = await connection.fetch(q, client_id, 2)
+                    if db_result_live_class_transaction_data:
+                        live_class_subscription_data = [[_['transaction_meta'], datetime.strftime(_['date_created'], "%Y-%m-%d"), _['transaction_amount'] if _['transaction_amount'] else 'N/A', datetime.strftime(_['feature_expiry_date'], "%Y-%m-%d")] for _ in db_result_live_class_transaction_data]
+
                     # Get data of YouTube Live Stream
                     q = '''
                         SELECT meta_value
@@ -1000,7 +997,7 @@ class Clients(GlobalUser_BaseHandler):
 
         # Below actions have been carefully picked to only allow for sales team mangers (access level 6) and Support Team Members (access level 3), as POST access has been given to both access level 4 and 6.
         # This security is needed because ones a client is assigned to CSE (access level 4), they need access to some form action in them which shouldn't be the case.
-        actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client', 'client_live_class_renewal_date_submit']
+        actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client']
         if self.access_level not in [0, 3, 5] and action in actions_only_for_sales_team_managers:
             return self.write_api_response("", False, "You are not allowed for this action. Contact your manager.")
 
@@ -1532,59 +1529,44 @@ class Clients(GlobalUser_BaseHandler):
             else:
                 return self.write_api_response("", True, "Client Added")
 
-        elif action == 'client_live_class_renewal_date_submit':
-            json_data = escape.json_decode(self.request.body.decode())
-            client_id = int(json_data['client_id'])
-            live_class_count, youtube_livestream_feature_enabled, live_class_maximum_participants = None, None, None
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT meta_key, meta_value
-                    FROM eg_whitelabel_client_features
-                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
-                    '''
-                enabled_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_youtube_livestreaming', 'ft_paid_zoom_account_live_class'], client_id)
-                for client_feature in enabled_client_features:
-                    if client_feature['meta_key'] == 'ft_allow_live_classes':
-                        live_class_count = client_feature['meta_value']
-                    elif client_feature['meta_key'] == 'ft_allow_youtube_livestreaming':
-                        youtube_livestream_feature_enabled = client_feature['meta_value']
-                    elif client_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
-                        live_class_maximum_participants = client_feature['meta_value']
-                async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
-                    await connection.execute(q, client_id, 2, float(json_data['amount']), datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
-                    if live_class_count != json_data['live_classes_count']:
-                        q = '''
-                            UPDATE eg_whitelabel_client_features
-                            SET meta_value = $1
-                            WHERE meta_key = $2 AND client_id = $3;
-                            '''
-                        await connection.execute(q, json_data['live_classes_count'], 'ft_allow_live_classes', client_id)
-                    if not live_class_maximum_participants:
-                        q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
-                        await connection.execute(q, client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT'))    
-            if youtube_livestream_feature_enabled:
-                self.write_api_response(youtube_livestream_feature_enabled)
-            else:
-                self.write_api_response(1)
-
         elif action == 'enable_live_class_for_client':
             json_data = escape.json_decode(self.request.body.decode())
             client_id = int(json_data.pop('client_id'))
             amount_charged = float(json_data.pop('amount_charged'))
+            max_participants_allowed = json_data.pop('max_participants_allowed')
             client_features_list = [[client_id, 'ft_allow_live_classes', json_data['live_classes_count']]]
             demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
             #Checking for demo portal to prevent it from using paid pool accounts.
-            if client_id not in demo_portal_wl_ids:
-                client_features_list.extend([[client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')],[client_id, 'ft_allow_live_class_recording', '1']])
             async with self.settings['pool'].acquire() as connection:
+                if client_id not in demo_portal_wl_ids and max_participants_allowed:
+                    q = '''
+                        SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;
+                        '''
+                    max_participants_and_no_live_classes_allowed = await connection.fetchval(q, 'ft_paid_zoom_account_live_class', client_id)
+                    if max_participants_and_no_live_classes_allowed:
+                        max_participants_and_no_live_classes_allowed = escape.json_decode(max_participants_and_no_live_classes_allowed)
+                        if max_participants_allowed in max_participants_and_no_live_classes_allowed:
+                            max_participants_and_no_live_classes_allowed[max_participants_allowed] = max_participants_and_no_live_classes_allowed[max_participants_allowed] + int(json_data['live_classes_count'])
+                        else:
+                            max_participants_and_no_live_classes_allowed[max_participants_allowed] = int(json_data['live_classes_count'])
+                    else:
+                        max_participants_and_no_live_classes_allowed = {max_participants_allowed : int(json_data['live_classes_count'])}
+
+                    client_features_list.extend([[client_id, 'ft_paid_zoom_account_live_class', escape.json_encode(max_participants_and_no_live_classes_allowed)],[client_id, 'ft_allow_live_class_recording', '1']])
                 async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
-                    await connection.execute(q, client_id, 2, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
-                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING;'
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date, transaction_meta) VALUES($1, $2, $3, $4, $5, $6);"
+                    await connection.execute(q, client_id, 2, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"), escape.json_encode({max_participants_allowed : json_data['live_classes_count']}))       # Here transaction_type = 2 represents payment for live class
+                    
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3) 
+                        ON CONFLICT (client_id, meta_key)
+                        DO UPDATE SET meta_value = $3;
+                        '''
                     await connection.executemany(q, client_features_list)
+                    
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
+                    
                     q = '''
                         SELECT account_id, revenue_relationship_breakdown
                         FROM eg_affiliate_client_revenue_relationship
@@ -1623,8 +1605,16 @@ class Clients(GlobalUser_BaseHandler):
                                         '''
                                     await connection.execute(q, client_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
                                     break
-
-            self.write_api_response(1)
+                    
+                    q = '''
+                        SELECT transaction_meta, date_created, transaction_amount::FLOAT, feature_expiry_date FROM eg_global_user_transaction
+                        WHERE transaction_type = $1 AND origin_wl_id = $2 AND transaction_meta IS NOT NULL
+                        ORDER BY date_created DESC;
+                        '''
+                    # Remove condition 'AND transaction_meta IS NOT NULL' after udating the global user transaction data
+                    db_result_max_allowed_classes_on_pool_size = await connection.fetch(q, 2, client_id)
+                    max_allowed_classes_on_pool_size = [[_['transaction_meta'], datetime.strftime(_['date_created'], "%Y-%m-%d"), _['transaction_amount'], datetime.strftime(_['feature_expiry_date'], "%Y-%m-%d")] for _ in db_result_max_allowed_classes_on_pool_size]
+            self.write_api_response({'allowed_max_classes_on_pool_size' : max_allowed_classes_on_pool_size})
 
         elif action == 'enable_video_course_for_client':
             json_data = escape.json_decode(self.request.body.decode())
