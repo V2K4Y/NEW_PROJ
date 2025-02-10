@@ -79,24 +79,28 @@ async def main():
             if days_difference == 0:
                 # Disable Live Class if expired
                 # Subtracting expired live classes from the allowed number of classes
-                expired_live_classes_data = escape.json_decode(row['transaction_meta'])
-                allowed_live_class_max_participants = escape.json_decode(allowed_live_class_max_participants)
-                max_participants_allowed = list(expired_live_classes_data.keys())[0]
-                expired_live_class_count = list(expired_live_classes_data.values())[0]
-                allowed_live_class_max_participants[max_participants_allowed] = int(allowed_live_class_max_participants[max_participants_allowed]) - int(expired_live_class_count)
-                if allowed_live_class_max_participants[max_participants_allowed] == 0:
-                    del allowed_live_class_max_participants[max_participants_allowed]
-                async with connection.transaction():
-                    if allowed_live_class_max_participants:
-                        q = '''
-                            UPDATE eg_whitelabel_client_features
-                            SET meta_value = $1
-                            WHERE meta_key = $2 AND client_id = $3;
-                            '''
-                        await connection.execute(q, escape.json_encode(allowed_live_class_max_participants), 'ft_paid_zoom_account_live_class', row['id'])
-                    else:
-                        q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
-                        await connection.execute(q, ['ft_allow_live_classes', 'ft_paid_zoom_account_live_class'], row['id'])
+                if allowed_live_class_max_participants:
+                    expired_live_classes_data = escape.json_decode(row['transaction_meta'])
+                    allowed_live_class_max_participants = escape.json_decode(allowed_live_class_max_participants)
+                    max_participants_allowed = list(expired_live_classes_data.keys())[0]
+                    expired_live_class_count = list(expired_live_classes_data.values())[0]
+                    allowed_live_class_max_participants[max_participants_allowed] = int(allowed_live_class_max_participants[max_participants_allowed]) - int(expired_live_class_count)
+                    if allowed_live_class_max_participants[max_participants_allowed] == 0:
+                        del allowed_live_class_max_participants[max_participants_allowed]
+                    async with connection.transaction():
+                        if allowed_live_class_max_participants:
+                            q = '''
+                                UPDATE eg_whitelabel_client_features
+                                SET meta_value = $1
+                                WHERE meta_key = $2 AND client_id = $3;
+                                '''
+                            await connection.execute(q, escape.json_encode(allowed_live_class_max_participants), 'ft_paid_zoom_account_live_class', row['id'])
+                        else:
+                            q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                            await connection.execute(q, ['ft_allow_live_classes', 'ft_paid_zoom_account_live_class'], row['id'])
+                else:
+                    q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                    await connection.execute(q, ['ft_allow_live_classes', 'ft_paid_zoom_account_live_class'], row['id'])
         await sendNotificationMail(user_name, expiry_date, days_difference, emails, generic_mail_access_key, fqdn, logo_header, sales_representative_details, allowed_live_class_max_participants)
         
         async with pool.acquire() as connection:
