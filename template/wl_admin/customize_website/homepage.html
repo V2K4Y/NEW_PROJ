@@ -620,6 +620,9 @@
         display: flex;
         padding-top: 1%;
     }
+    .eg_gjs_trash_container {
+        padding-top: 24px;
+    }
     .feature_points {
         display: flex;
         flex-wrap: wrap;
@@ -639,6 +642,14 @@
         padding: 1% 12px 1% 12px;
         background-color: #e93a5b;
         color: white;
+    }
+    .trash_container {
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        padding-left: 10px;
+        position: relative;
+        top: 6px;
     }
 </style>
 {% end %}
@@ -3037,35 +3048,108 @@
                     id: 'lead_form_card',
                     label: '<img style="width: 27px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/leads_icon.png"/><br/><b>Leads</b>',
                     content: {
-                        ...eg_gjs_parent_component_properties,
-                        style: { 'background-color': '#F5F5F5', 'padding-top': '50px', 'padding-bottom': '50px' },
+                        style:  { 'background-color': '', 'padding-top': '50px', 'padding-bottom': '50px' },
                         name: 'Lead Form Card (Editable)',
-                        components: [
-                            convertToNativeGrapeJSComponent({
+                        ...eg_gjs_parent_component_properties,
+                        "components": [
+                            {
+                                ...eg_gjs_child_component_properties,
                                 ...eg_gjs_container_editable,
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div id="form_container">
-                                        <div class="eg_gjs_main_heading">LEAD FORM</div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div id="eg_gjs_form_content_container" class="container">
-                                    </div>  
-                                `
-                            },
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div class="text-center mb-2" >
-                                        <button type="button" id="submit_lead_form" value="submit" class="btn btn-primary" onclick="EG_GR_HELPER.sendLeadsData()" disabled>Submit</button>
-                                    </div>`
+                                "classes": [{"name": "container"}],
+                                "components": [
+                                    {
+                                        "classes": [{"name": "row"}],
+                                        "type": "text",
+                                        "components": [
+                                            {
+                                                "classes": [{"name": "col-12"}, {"name": "eg_gjs_main_heading"}],
+                                                "components": [
+                                                    {
+                                                        "type": "textnode",
+                                                        "content": "Contact Us"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "classes": [{"name": "row"}],
+                                        "components": [
+                                            {
+                                                "classes": [{"name": "col-12"}, {"name": "text-center"}],
+                                                "components": [
+                                                    {
+                                                        "type": "image",
+                                                        "editable": false,
+                                                        "selectable": false,
+                                                        "attributes": {
+                                                            "src": "/static/eg_dynamics_page/images/horizontal_line.png"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "classes": [{"name": "row"}, {"name": "eg_gjs_lead_form_body"}, {"name": "mt-3"}],
+                                        "components": [
+                                            {
+                                                "classes": [{"name": "col-12"}, {"name": "col-lg-7"}, {"name": "m-0"}, {"name": "text-secondary"}, {"name": "text-break"}, {"name": "eg_gjs_lead_form_parent"}],
+                                                "components": [
+                                                    {
+                                                        "type": "form",
+                                                        "attributes": {
+                                                            "class": "lead_form_container",
+                                                            "id": "eg_gjs_lead_form"
+                                                        },
+                                                        "components": [
+                                                            {
+                                                                "type": "text",
+                                                                "attributes": {
+                                                                    "class": "lead_from_fields_container",
+                                                                    "id": "eg_gjs_form_content_container"
+                                                                },
+                                                                "components": [
+                                                                    {
+                                                                        "type": "textnode",
+                                                                        "content": ""
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "classes": [{"name": "col-12"}, {"name": "col-lg-6"}, {"name": "d-flex"}],
+                                                                "components": [
+                                                                    {
+                                                                        "type": "button",
+                                                                        "id": "submit_lead_form",
+                                                                        "classes": [{"name": "submit_lead_form"}],
+                                                                        "attributes": {
+                                                                            "type": "submit"
+                                                                        },
+                                                                        "content": "Submit"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "classes": [{"name": "col-12"}, {"name": "col-lg-5"}, {"name": "d-flex"}, {"name": "eg_lead_form_right_part_container"}, {"align-items": "start"}, {"justify-content": "center"}],
+                                                "components": [
+                                                    {
+                                                        "type": "image",
+                                                        "attributes": {
+                                                            "src": "/static/images/lead_from_default_img.png",
+                                                            "class": "eg_lead_form_banner_img"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    
+                                ]
                             },
                             {
                                 tagName: 'script',
@@ -3075,15 +3159,18 @@
                                     let eg_user_cookie = EG_GR_HELPER.getCookieValueByName('eg_user');
                                     const is_admin_page = window.location.href.includes('/wl_admin/');
                                     doc_script.parentElement.style.display = (eg_user_cookie === null || is_admin_page) ? 'block' : 'none';
-                                    const submit_lead_form_btn = doc_script.querySelector('#submit_lead_form');
-                                    if (submit_lead_form_btn) {
-                                        submit_lead_form_btn.disabled = is_admin_page;
-                                    }
+                                    const submit_lead_form_btn = doc_script.querySelector('.submit_lead_form');
+                                    submit_lead_form_btn.addEventListener('click', () => {
+                                        if (!window.location.href.includes('/wl_admin/')) {
+                                            // Call the function EG_GR_HELPER.sendLeadsData() when the button is clicked.
+                                            EG_GR_HELPER.sendLeadsData();
+                                        }
+                                    });
                                 }).toString() + ")()"
                             }
                         ]
-                    }
-                },
+                    },
+                }
             ]
         }
     });
