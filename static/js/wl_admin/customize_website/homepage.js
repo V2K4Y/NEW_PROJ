@@ -1425,10 +1425,44 @@ function initializeGJEditor() {
                                         <form class="col-12" id="lead_form">
                                             <div class="mb-2 mt-3">
                                                 <div class="row justify-content-center">
-                                                    <div class="col-10 pr-0">
-                                                        <input placeholder="Full Name*" name="name" required="" type="text" class="form-control" style="cursor: not-allowed;" disabled/>
+                                                    <div class="col-11 pr-0">
+                                                        <div>
+                                                            <label class="form_label">Name<span class="eg_gjs_text_red">*</span></label>
+                                                            <input placeholder="Enter name" name="name" required="" type="text" class="form-control" style="cursor: not-allowed;" disabled/>
+                                                        </div>
                                                     </div>
                                                     <div class="col-1 trash_container"></div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-2 mt-3" id="email_field">
+                                                <div class="row justify-content-center">
+                                                    <div class="col-11 pr-0">
+                                                        <label class="form_label">Email<span class="eg_gjs_text_red">*</span></label>
+                                                        <input placeholder="Enter email" name="email" type="email" class="form-control eg_email_input" required style="cursor: not-allowed;" disabled/>
+                                                        <small class="eg_email_error" style="color: red; display: none;">Invalid email format</small>
+                                                    </div>
+                                                    <div class="col-1 trash_container">
+                                                        <label class="switch-sm switch-label switch-pill switch-primary mb-0">
+                                                            <input class="switch-input" type="checkbox" name="email_field">
+                                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                        </label>
+                                                        <div class="small text-muted">Show/Hide</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-2 mt-3" id="phone_field">
+                                                <div class="row justify-content-center">
+                                                    <div class="col-11 pr-0">
+                                                        <label class="form_label">Phone<span class="eg_gjs_text_red">*</span></label>
+                                                        <input placeholder="Enter phone" name="phone" type="tel" required class="form-control" pattern="[0-9]{10}" style="cursor: not-allowed;" disabled/>
+                                                    </div>
+                                                    <div class="col-1 trash_container">
+                                                        <label class="switch-sm switch-label switch-pill switch-primary mb-0">
+                                                            <input class="switch-input field_required" name="phone_field" type="checkbox">
+                                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                        </label>
+                                                        <div class="small text-muted">Show/Hide</div>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <br />
@@ -1453,14 +1487,25 @@ function initializeGJEditor() {
                     $('#lead_form').parent().css('border', 'none');
                     $('#lead_form button').parent().show();
                     $('.trash_icon').hide();
-                    let iframe =  document.querySelector("#gjs iframe");
-                    let iframe_document = iframe.contentDocument || iframe.contentWindow.document;
-                    if (iframe) {
-                        let form_container = iframe_document.getElementById('eg_gjs_form_content_container');
-                        form_container.innerHTML = form_content;
+                    // Find and update the GrapesJS component
+                    let form_component = gJeditor.getWrapper().find('#eg_gjs_form_content_container')[0];
+                    if (form_component) {
+                        // Update the component content
+                        form_component.components(form_content);
+                        // Save the changes in GrapesJS
+                        gJeditor.store();
                     }
-                    $('#eg_gjs_form_content_container').html(form_content);
-                    model.attributes.components.models[1].attributes.content = `<div id="eg_gjs_form_content_container" class="container">${form_content}</div>`
+                    // Update the iframe content
+                    let iframe = document.querySelector("#gjs iframe");
+                    if (iframe) {
+                        let iframe_document = iframe.contentDocument || iframe.contentWindow.document;
+                        let form_container = iframe_document.getElementById('eg_gjs_form_content_container');
+                        if (form_container) {
+                        form_container.innerHTML = form_content;
+                        form_container.innerHTML = form_content;
+                            form_container.innerHTML = form_content;
+                        }
+                    }
                 });
             }
 
@@ -1778,6 +1823,12 @@ function initializeGJEditor() {
 }
 
 function addForm() {
+    if(!($('input[name="email_field"]').is(":checked"))) {
+        $('#email_field').remove();
+    }
+    if(!($('input[name="phone_field"]').is(":checked"))) {
+        $('#phone_field').remove();
+    }
     $('#lead_form input').prop('disabled', false).css('cursor', 'text');
     $('#lead_form select').prop('disabled', false).css('cursor', 'pointer');
     $('#form_custom_fields').html('');
@@ -1844,12 +1895,13 @@ function addCustomField(parent_element) {
         custom_field_html = `
                             <div class="mb-2 customized_field">
                                 <div class="row align-items-center justify-content-center">
-                                    <div class="col-10 pr-0">
-                                        <select name="${input_label.toLowerCase()}" type="text" class="form-control" style=" cursor: not-allowed; appearance: auto;" ${input_field_required ? 'required': ''} disabled>
-                                            <option value="" selected disabled>Select ${input_field_required ? label_with_field_required : input_label}</option>
+                                    <div class="col-11 pr-0">
+                                        <label class="form_label">${input_label.charAt(0).toUpperCase() + input_label.slice(1).toLowerCase()} <span class="eg_gjs_text_red">${input_field_required ? '*' : ''}</span></label>
+                                        <select name="${input_label.toLowerCase()}" class="form-control" style=" cursor: not-allowed; appearance: auto;" ${input_field_required ? 'required': ''} disabled>
+                                            <option value="" selected disabled>Select ${input_label}</option>
                                         </select>
                                     </div>
-                                    <div class="col-1 trash_container">
+                                    <div class="col-1 trash_container" style="padding-top: 18px">
                                         <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%;" onclick="removeAddedCustomField($(this).parent().parent())">
                                             <i class="fa fa-trash" aria-hidden="true"></i>
                                         </button>
@@ -1866,10 +1918,13 @@ function addCustomField(parent_element) {
         custom_field_html = `
                             <div class="mb-2 customized_field">
                                 <div class="row align-items-center justify-content-center">
-                                    <div class="col-10 pr-0">
-                                        <input placeholder="${input_field_required ? label_with_field_required : input_label}" name="${input_label.toLowerCase()}" type="text" class="form-control" style=" cursor: not-allowed;" ${input_field_required ? 'required': ''} disabled/>
+                                    <div class="col-11 pr-0">
+                                        <div>
+                                            <label class="form_label">${input_label.charAt(0).toUpperCase() + input_label.slice(1).toLowerCase()}<span class="eg_gjs_text_red">${input_field_required ? '*' : ''}</span></label>
+                                            <input placeholder="Enter ${input_label}" name="${input_label.toLowerCase()}" type="text" class="form-control" style=" cursor: not-allowed;" ${input_field_required ? 'required': ''} disabled/>
+                                        </div>
                                     </div>
-                                     <div class="col-1 trash_container">
+                                     <div class="col-1 trash_container" style="padding-top: 18px">
                                         <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%;" onclick="removeAddedCustomField($(this).parent().parent())">
                                             <i class="fa fa-trash" aria-hidden="true"></i>
                                         </button>

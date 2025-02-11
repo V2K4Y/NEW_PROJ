@@ -1089,37 +1089,57 @@ EG_GR_HELPER = {
     },
     sendLeadsData: () => {
         let form_node = $('#lead_form');
-        if (!$(form_node)[0].checkValidity()) {
-            $(form_node)[0].reportValidity();
-            alert("Invalid input.");
-            return;
-        }
         let form_data_object = {};
         let inputs = $(form_node).find('input');
         let selects = $(form_node).find('select');
         let is_invalid = true
-        inputs.each(function() {
-            if($(this).attr('required') && $(this).val().trim()===''){
-                alert("Invalid input.");
-                is_invalid=false;
-                return is_invalid;
+        inputs.each(function () {
+            let $this = $(this);
+            let name = $this.attr('name');
+            let value = $this.val().trim();
+            let type = $this.attr('type');
+            if ($this.attr('required') && value === '') {
+                $(form_node)[0].reportValidity();
+                alert("" + name + " is required.");
+                is_invalid = false;
+                return false;
             }
-            let name = $(this).attr('name');
-            if (name) { // Only include inputs with a name attribute
-                form_data_object[name] = $(this).val().trim();
+            if (type === "email") {
+                let email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email_regex.test(value)) {
+                    $(form_node)[0].reportValidity();
+                    alert("Invalid email format.");
+                    is_invalid = false;
+                    return false;
+                }
+            }
+            if (type === "tel") {
+                let phone_regex = /^[0-9]{8,15}$/; // Allows only numbers with length between 8 to 15
+                if (!phone_regex.test(value)) {
+                    $(form_node)[0].reportValidity();
+                    alert("Invalid phone number.");
+                    is_invalid = false;
+                    return false;
+                }
             }
         });
         if(selects){
             selects.each(function() {
-                let name = $(this).attr('name');
-                if (name) { 
-                    form_data_object[name] = $(this).val();
+                let $this = $(this);
+                let name = $this.attr('name');
+                let value = ($this.val() || "").trim();
+                if ($this.attr('required') && value === '') {
+                    alert("" + name + " is required.");
+                    is_invalid = false;
+                    return false;
+                } else if (name) { 
+                    form_data_object[name] = value;
                 }
             });
         }
         if(!is_invalid) return;
         let form_data = new FormData();
-        $('#submit_lead_form').prop('disabled', true);
+        $('.submit_lead_form').prop('disabled', true);
         form_data.append('data', JSON.stringify(form_data_object));
         form_data.append('action', 'send_new_lead_mail_notification');
         let url = '/api/v1/generic_handler';
@@ -1143,6 +1163,6 @@ EG_GR_HELPER = {
             })
         })
         .catch(error => {alert("Something went wrong."); console.error('Error:', error)})
-        .finally(() => $('#submit_lead_form').prop('disabled', false))
+        .finally(() => $('.submit_lead_form').prop('disabled', false))
     }
 }
