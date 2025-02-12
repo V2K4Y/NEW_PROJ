@@ -167,7 +167,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.language_code = null;
 	$scope.hide_price_container = false;
 	// Hide feature section as requested by the client : erootclasses.com
-	$scope.hideKeyFeatureSection = ['erootclasses.com'].includes(location.host);
+	$scope.hideKeyFeatureSection = ['erootclasses.com','bnttrading.in'].includes(location.host);
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	// Improve CLS score
