@@ -12802,18 +12802,20 @@ class LiveClasses(BaseHandler):
             course_id = int(course_id) if course_id else None
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
-            max_participants_allowed = int(self.get_body_argument("max_participants_allowed"))
+            max_participants_allowed = 100
             async with self.settings['pool'].acquire() as connection:
                 # Check the live class is already hosting
                 if live_class_schedule_id:
                     q = '''
-                        SELECT last_ping_from_host > NOW() - INTERVAL '10 SECONDS'
+                        SELECT last_ping_from_host > NOW() - INTERVAL '10 SECONDS' AS last_ping, max_participants_allowed
                         FROM eg_zoom_scheduled_live_classes
                         WHERE ID = $1;
                         '''
-                    check_live_class_already_in_progress = await connection.fetchval(q, live_class_schedule_id)
-                    if check_live_class_already_in_progress:
+                    db_result_scheduled_live_class = await connection.fetchrow(q, live_class_schedule_id)
+                    if db_result_scheduled_live_class['last_ping']:
                         return self.write_api_response("", False, "This live class is already in progress.")
+                    
+                    max_participants_allowed = db_result_scheduled_live_class['max_participants_allowed'] if db_result_scheduled_live_class['max_participants_allowed'] else 100
                 
                 # Resetting the 'eg_user' cookie to extend its expiry.
                 q = '''
