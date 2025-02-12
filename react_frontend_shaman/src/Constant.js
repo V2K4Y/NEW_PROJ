@@ -103,9 +103,12 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
                 updateLoaderCounterState(false);
             }
         },
-        error: () => {
+        error: (error_request) => {
             if (show_loader_api_call && is_global_loader_active) {
                 updateLoaderCounterState(false);
+            }
+            if (error_callback) {
+                error_callback(`Something went wrong. Please try again later. \n Error Status: ${error_request.status}`);
             }
         },
         ...opt_req_parameters

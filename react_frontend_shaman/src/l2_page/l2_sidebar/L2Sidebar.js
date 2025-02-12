@@ -223,6 +223,15 @@ export default class L2Sidebar extends Component {
                 true
             )
         } else if (heading_name === "Live Class Admin") {
+            const showErrorMsg = (error_msg) => {
+                 // To show the API call error message when API call fails
+                 this.errorStateHandler(error_msg);
+                 // Hide the loader.
+                 this.setState({ 
+                     show_loader_live_class: false,
+                     loader_text: null
+                 });
+            }
             // Show the WL Admin Live Class Modal.
             this.setState({
                 show_modal_wl_admin: true
@@ -248,7 +257,7 @@ export default class L2Sidebar extends Component {
                             method: 'POST'
                         }
                         // Hiding global loader for this API call otherwise it will overwrite the local loader and it's text.
-                        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
+                        let resp = await egAPICall(url, null, null, opt_req_parameters, (error_msg) => showErrorMsg(error_msg), false);
                         if (resp.status) {
                             // Decoding the data from the url that we get from the API response.
                             const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(`${BASE_URL}${resp.result.data}`).search).get('digest')));
@@ -262,7 +271,7 @@ export default class L2Sidebar extends Component {
                                 method: 'POST'
                             };
                             let url = '/api/v2/android/generic_handler';
-                            let zoom_sdk_jwt_resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
+                            let zoom_sdk_jwt_resp = await egAPICall(url, null, null, opt_req_parameters, (error_msg) => showErrorMsg(error_msg), false);
                             if (zoom_sdk_jwt_resp.status) {
                                 // Sending message to Swift to start zoom meeting as host.
                                 let msg_wv = {
