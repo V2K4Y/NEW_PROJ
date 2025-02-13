@@ -331,7 +331,7 @@ async def main():
                             'url': '/tests/%s/%s' % (l2['id'], seo_transform(l2['l2_name']))
                         }
                         courses_l2_formatted_data.append(single_l2)
-                    remaining_l2s_formatted_data, rem_trending_l2_ids = await fetchL2Details(pool, wlc, remaining_l2_limit, escape_l2_ids=list(remaining_trending_l2_ids))
+                    remaining_l2s_formatted_data, rem_trending_l2_ids = await fetchL2Details(pool, wlc, remaining_l2_limit, escape_l2_ids=(list(remaining_trending_l2_ids) + trending_l2_ids))
                     trending_l2s_formatted_data = [*trending_l2s_in_last_seven_days, *courses_l2_formatted_data, *remaining_l2s_formatted_data]
                     db_keys_data['trending_l2s'] = escape.json_encode(trending_l2s_formatted_data)
 
