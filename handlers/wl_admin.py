@@ -9853,12 +9853,20 @@ class ajaxAllotActivationKey(BaseHandler):
                     pack_id = [int(pid) for pid in pack_id] # converting str to int when multiple courses are selected
             
             async def checkPayment(additional_q, course_id):
+                additional_join, additional_check = '', ''
+                if additional_q == 'package_id':
+                    additional_join += 'INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id '
+                    additional_check += "AND NOW() < PT.date_created + (EEP.validity || ' DAYS')::INTERVAL"
+                elif additional_q == 'video_course_id':
+                    additional_join += 'INNER JOIN eg_video_courses AS VC ON VC.id = PT.video_course_id'
+                    additional_check += "AND (VC.validity IS NULL OR (VC.validity IS NOT NULL AND NOW() < PT.date_created + (VC.validity || ' DAYS')::INTERVAL))"
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT COUNT(1)
-                        FROM eg_%s_payment_transactions
-                        WHERE user_id = $1 AND %s = ANY($2::INT[]);
-                        ''' %(self.eg_hosttable_prefix, additional_q)
+                        FROM eg_%s_payment_transactions AS PT
+                        %s
+                        WHERE PT.user_id = $1 AND PT.%s = ANY($2::INT[]) %s;
+                        ''' %(self.eg_hosttable_prefix, additional_join, additional_q, additional_check)
                     course_purchased_by_user = await connection.fetchval(q, user_id, course_id)
                     return course_purchased_by_user
 
