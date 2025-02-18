@@ -1363,7 +1363,7 @@
 										<div ng-if="freshSinglePackageData.bundle_id && (freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id)"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span><span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
 										<h4 ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]' style="margin-right: 0.5rem"><span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></h4>
 										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
-										<div>
+										<div ng-if="currentPackageIndex === 0">
 											<div ng-if="is_priveledged_client" class="row">
 												<div class="bundle-package-header">
 													<p>
