@@ -12679,12 +12679,13 @@ class LiveClasses(BaseHandler):
                     1           - Shashwat Vikram
                     4370791     - Shivam Singh
                     5205768     - Shah Fahad
+                    5994451     - Rajesh Kewat
                     '''
                     ds_userdetails = {
                         'generic_mail_subject': "Alert: Error in hosting Live Class for account (%s)" % db_result_zoom_account['zoom_account_email'],
                         'generic_mail_body': email_body,
                         'user_id': 4370791,
-                        'cc_user_ids' : [1, 5205768]
+                        'cc_user_ids' : [1, 5205768, 5994451]
                     }
                     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
                     # If an error occurs with a Zoom account when starting a live class, re-run the function to allocate a different Zoom account
