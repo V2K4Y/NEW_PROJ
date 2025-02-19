@@ -3866,7 +3866,7 @@ class LoginHandler(BaseHandler):
                 SELECT SLC.ID
                 FROM eg_zoom_scheduled_live_classes AS SLC
                 WHERE (SLC.last_ping_from_host >= $1 OR (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || ' MIN')::INTERVAL > NOW()))))
-                AND SLC.ID = (
+                AND SLC.ID IN (
                     SELECT meta_value::INT
                     FROM eg_%s_usermeta
                     WHERE user_id = $2 AND meta_key = $3
@@ -4926,7 +4926,7 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                                 SELECT SLC.ID
                                 FROM eg_zoom_scheduled_live_classes AS SLC
                                 WHERE (SLC.last_ping_from_host >= $1 OR (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || ' MIN')::INTERVAL > NOW()))))
-                                AND SLC.ID = (
+                                AND SLC.ID IN (
                                     SELECT meta_value::INT
                                     FROM eg_%s_usermeta
                                     WHERE user_id = $2 AND meta_key = $3
