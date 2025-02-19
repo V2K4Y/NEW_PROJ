@@ -343,7 +343,7 @@ async def main():
                     enabled_features_data = await connection.fetch(q, wlc['id'], ['ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_live_classes'])
                     enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
 
-                    optional_q, optional_course_count_key, products = "", [], dict()
+                    products = dict()
                     if wlc['id'] == 1:
                             q = '''
                                 SELECT total_books.total_books_count, total_pi.total_pi_count
@@ -355,31 +355,67 @@ async def main():
                                 products['total_books_count'] = db_result_pi_and_books_count['total_books_count']
                             if db_result_pi_and_books_count['total_pi_count'] > 0:
                                 products['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
+                                
+                    optional_fields, optional_query =[], []
                     if 'ft_allow_video_course' in enabled_features:
-                        optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
-                        optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
-                    if 'ft_allow_live_classes' in enabled_features:
-                        optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
-                        optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
-                    if 'ft_allow_e_library' in enabled_features:
-                        optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
-                        optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
-                    optional_course_count_key = ", ".join(optional_course_count_key)
-                    if optional_course_count_key:
-                        q = '''
-                            SELECT %s
-                            FROM eg_exams AS L2
-                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
-                            ''' % (optional_course_count_key, wlc['id'], optional_q)
-                        db_result_courses_count = await connection.fetchrow(q, wlc['id'])
-                        if 'ft_allow_video_course' in enabled_features and db_result_courses_count['total_video_courses'] > 0:
-                            products[ 'total_video_courses'] = db_result_courses_count['total_video_courses']
-                        if 'ft_allow_live_classes' in enabled_features and db_result_courses_count['total_live_class_courses'] > 0:
-                            products['total_live_classes_courses'] = db_result_courses_count['total_live_class_courses']
-                        if 'ft_allow_e_library' in enabled_features and db_result_courses_count['total_ebook_courses'] > 0:
-                            products[ 'total_e_book_courses'] = db_result_courses_count['total_ebook_courses']
-                    db_keys_data['products_count'] = escape.json_encode(products)
+                        optional_fields.append('x3.count as video_count')
+                        optional_query.append('''(SELECT COUNT(*) AS count 
+                                                    FROM (
+                                                        SELECT ARRAY_AGG(video_id) 
+                                                        FROM eg_video_courses AS VC
+                                                        LEFT JOIN eg_video_course_and_video_mapping AS VCM ON VCM.course_id = VC.ID
+                                                        WHERE VC.origin_wl_id = 1 AND VC.active = TRUE AND VCM.course_id IS NOT NULL
+                                                        GROUP BY course_id
+                                                    ) AS subquery
+                                                    ) AS x3''')
                     
+                        
+                    if 'ft_allow_live_classes' in enabled_features:
+                        optional_fields.append('x2.count as live_class_count')
+                        optional_query.append(''' (SELECT COUNT(*) AS count 
+                                                    FROM (
+                                                        SELECT ARRAY_AGG(ZLM.ID) 
+                                                        FROM eg_live_class_courses AS LCC
+                                                        LEFT JOIN eg_zoom_scheduled_live_classes AS ZLM ON ZLM.course_id = LCC.ID
+                                                        WHERE LCC.origin_wl_id = 1 AND LCC.active = TRUE AND ZLM.course_id IS NOT NULL
+                                                        GROUP BY course_id
+                                                    ) AS subquery
+                                                    ) AS x2''')
+
+                            
+                    if 'ft_allow_e_library' in enabled_features:
+                        optional_fields.append('x1.count as ebook_count')
+                        optional_query.append(''' (SELECT COUNT(*) AS count 
+                                                    FROM (
+                                                        SELECT ARRAY_AGG(ECM.ebook_id) 
+                                                        FROM eg_ebook_courses AS EBC
+                                                        LEFT JOIN eg_ebook_course_and_ebook_mapping AS ECM ON ECM.course_id = EBC.ID
+                                                        WHERE EBC.origin_wl_id = 1 AND EBC.active = TRUE AND ECM.course_id IS NOT NULL
+                                                        GROUP BY course_id
+                                                    ) AS subquery
+                                                    ) AS x1''')
+
+                    if 'ft_allow_video_course' in enabled_features or 'ft_allow_live_classes' in enabled_features or 'ft_allow_e_library' in enabled_features:
+                        optional_fields = ','.join(optional_fields)
+                        optional_query = ','.join(optional_query)
+                        q = '''
+                            SELECT %s FROM
+                            %s;
+                           ''' %(optional_fields, optional_query)
+                        db_result_courses_count = await connection.fetchrow(q)
+                
+                         # Check and assign counts to products
+                        if db_result_courses_count:
+                            db_result_courses_count = dict(db_result_courses_count)
+                            if db_result_courses_count.get('video_count',0) > 0:
+                                products['total_video_courses'] = db_result_courses_count['video_count']
+                            if db_result_courses_count.get('live_class_count',0) > 0:
+                                products['total_live_classes_courses'] = db_result_courses_count['live_class_count']
+                            if db_result_courses_count.get('ebook_count',0) > 0:
+                                products['total_e_book_courses'] = db_result_courses_count['ebook_count']
+                            
+                    db_keys_data['products_count'] = escape.json_encode(products)
+    
                     # INSERT / UPDATE values in database
                     current_update_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     db_insert_update_data = [(wlc['id'], key_name, key_value, current_update_time) for key_name, key_value in db_keys_data.items()]
