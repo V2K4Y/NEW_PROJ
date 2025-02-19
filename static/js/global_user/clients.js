@@ -331,7 +331,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             </div>
         `;
 
-        if ('live_class_subscription_data' in json_data) {
+        if ('live_class_subscription_data' in json_data && json_data['live_class_subscription_data'] != null)  {
             $('#live_class_title div').show();
             showLiveClassEnableForm();
             $('#customer_live_class label i').remove();

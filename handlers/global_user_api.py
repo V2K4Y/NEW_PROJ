@@ -198,8 +198,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library'], client_id)
-                
+                db_result_client_features = await connection.fetch(q, ['ft_paid_zoom_account_live_class', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library'], client_id)
                 client_features_dict = dict()
                 if db_result_client_features:
                     client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
@@ -218,8 +217,7 @@ class Clients(GlobalUser_BaseHandler):
                     ist_date = db_result_certificate_payment_data['date_created'].astimezone(ist_timezone)
                     if db_result_certificate_payment_data:
                         certificate_payment_data = {'payment_date' : ist_date.date().isoformat(), 'payment_amount' : db_result_certificate_payment_data['transaction_amount']}
-                
-                live_class_enabled  = client_features_dict['ft_allow_live_classes'] if 'ft_allow_live_classes' in client_features_dict else False
+                live_class_enabled  = client_features_dict['ft_paid_zoom_account_live_class'] if 'ft_paid_zoom_account_live_class' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
                         SELECT feature_expiry_date, date_created, transaction_amount::FLOAT, transaction_meta
@@ -228,6 +226,7 @@ class Clients(GlobalUser_BaseHandler):
                         ORDER BY date_created DESC;
                         '''
                     db_result_live_class_transaction_data = await connection.fetch(q, client_id, 2)
+                    live_class_subscription_data = None
                     if db_result_live_class_transaction_data:
                         live_class_subscription_data = [[_['transaction_meta'], datetime.strftime(_['date_created'], "%Y-%m-%d"), _['transaction_amount'] if _['transaction_amount'] else 'N/A', datetime.strftime(_['feature_expiry_date'], "%Y-%m-%d")] for _ in db_result_live_class_transaction_data]
 
