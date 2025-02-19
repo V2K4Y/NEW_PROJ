@@ -368,10 +368,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			let data = response.data;
 			if (data.status) {
 				$scope.e_library_course_details = data.result.data;
-				
-				$scope.e_library_course_details.forEach((item) => {
+				$scope.e_library_course_details.forEach((item) => {	
 					$scope.total_ebooks_count += item[3];
-					$scope.getDetailsELibraryData(item[0]);
 				})
 			}
 		},
