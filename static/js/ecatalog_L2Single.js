@@ -192,6 +192,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.live_class_course_details_modal = [];
 	$scope.free_live_class_data = [];
 	$scope.video_courses_ids = [];
+	$scope.video_courses_card_data_deatils = []
 	$scope.video_courses_deatils = {};
 	$scope.total_product_in_l2 = 0;
 	$scope.client_meta_data = {};
@@ -263,8 +264,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let promise3 = $scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all").then(function (_) { return _; });
 		let promise4 = $scope.loadDesc().then(function (_) { return _; }); 
 		let promise5 = $scope.getELibraryCourseDetails().then(function (_) { return _; });
+		let promise6 = $scope.getVideoCourseDetails().then(function (_) { return _; });
 
-		$q.all([promise1, promise2, promise3, promise4, promise5]).then(function (_) {
+		$q.all([promise1, promise2, promise3, promise4, promise5, promise6]).then(function (_) {
 			$timeout(function() {
 				// For Successfull Login from redirect open Modal.
 				$scope.openModalOnRedirectSuccessLogin();
@@ -437,6 +439,27 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return total_free_ebook;
 	}
 
+	$scope.getVideoCourseDetails = function() {
+		let req = {
+			method: 'POST',
+			url: '/api/v2/android/generic_handler',
+			data: $.param({
+				action: 'get_video_courses_with_l2_id',
+				l2_id: $scope.l2_id
+			}),
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+		};
+		return $http(req).then(function (response) {
+			let data = response.data;
+			if (data.status) {
+				$scope.video_courses_card_data_deatils = data.result.data;
+			}
+		},
+		function (error) {
+			console.log("Something went wrong! Please try again later......!");
+		});
+	}
+
 	$scope.showVideoCourses = function () {
 		let req = {
 			url: `/api/v1/android/app_feature_status?l2_id=${$scope.l2_id}`
@@ -462,49 +485,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				}
 
 				$scope.video_courses_ids = data.result.data.video_course_ids;
-				data.result.data.video_course_ids.forEach((vdco_id) => {
-					let req = {
-						url: `/api/v3/cart/exam_package/0?vdco_id=${vdco_id}`
-					};
-					$http(req).then(function (response) {
-						let data = response.data;
-						if (data.status) {
-							let is_all_videos_free = true;
-							data.result.data.video_course_details[6].forEach((videos_data) => {
-								if (videos_data[4] === false) {
-									is_all_videos_free = false;
-								}
-							});
-							let video_course_highlights;
-							// Check video course description data is available and assign custom highlights to variable video_course_highlights
-							if (data.result.data.video_course_details[9]) {
-								data.result.data.video_course_details[9] = JSON.parse(data.result.data.video_course_details[9]);
-								video_course_highlights = data.result.data.video_course_details[9].custom_highlights;
-							}
-							// Assign default highlights in a variable video_course_highlights, if custom highlights is not available 
-							if (!video_course_highlights) {
-								video_course_highlights = data.result.data.video_course_details[10];
-							}
-							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free, video_course_highlights, data.result.data.folders_order];
-						}
-					},
-					function (error) {
-						console.log("Something went wrong! Please try again later......!");
-					});
-				});
 			}
 		},
 		function (error) {
 			console.log("Something went wrong! Please try again later......!");
 		});
-	}
-
-	$scope.getTotalFreeVideosInFolder = function(video_course_accordion_list) {
-		let total_free_vdo = 0;
-		for (let i = 0; i < video_course_accordion_list.length; i++) {
-			total_free_vdo = video_course_accordion_list[i][4] ? total_free_vdo + 1 : total_free_vdo;
-		}
-		return total_free_vdo;
 	}
 
 	$scope.togglePopupVideoCourses = function(vdco_id, show_amount_and_btn=false) {
@@ -515,17 +500,56 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.video_course_accordion_data = {};
 		$scope.total_videos_duration = 0;
 		$scope.show_amount_and_btn = show_amount_and_btn;
-		$scope.folders_order = $scope.video_courses_deatils[vdco_id][4] ? $scope.video_courses_deatils[vdco_id][4] : [null];		// Consider folder id as null for non folder cases
 
-		$scope.video_courses_deatils[vdco_id][1][6].forEach(video_course_data => {
-			$scope.total_videos_duration = $scope.total_videos_duration + video_course_data[2]
-			if (!(video_course_data[6] in $scope.video_course_accordion_data)) {
-				$scope.video_course_accordion_data[video_course_data[6]] = [];
+		let req = {
+			url: `/api/v3/cart/exam_package/0?vdco_id=${vdco_id}`
+		};
+		$http(req).then(function (response) {
+			let data = response.data;
+			if (data.status) {
+				let is_all_videos_free = true;
+				data.result.data.video_course_details[6].forEach((videos_data) => {
+					if (videos_data[4] === false) {
+						is_all_videos_free = false;
+					}
+				});
+				let video_course_highlights;
+				// Check video course description data is available and assign custom highlights to variable video_course_highlights
+				if (data.result.data.video_course_details[9]) {
+					data.result.data.video_course_details[9] = JSON.parse(data.result.data.video_course_details[9]);
+					video_course_highlights = data.result.data.video_course_details[9].custom_highlights;
+				}
+				// Assign default highlights in a variable video_course_highlights, if custom highlights is not available 
+				if (!video_course_highlights) {
+					video_course_highlights = data.result.data.video_course_details[10];
+				}
+				$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free, video_course_highlights, data.result.data.folders_order];
+				$scope.folders_order = data.result.data.folders_order ? data.result.data.folders_order : [null];		// Consider folder id as null for non folder cases
+				$scope.showVideoCourses(vdco_id)
+				data.result.data.video_course_details[6].forEach(video_course_data => {
+					$scope.total_videos_duration = $scope.total_videos_duration + video_course_data[2]
+					if (!(video_course_data[6] in $scope.video_course_accordion_data)) {
+						$scope.video_course_accordion_data[video_course_data[6]] = [];
+					}
+					$scope.video_course_accordion_data[video_course_data[6]].push(video_course_data);
+				});
+				$scope.total_folder_in_vdco = data.result.data.folder_details !== undefined ? Object.values(data.result.data.folder_details).length : 0;
 			}
-			$scope.video_course_accordion_data[video_course_data[6]].push(video_course_data);
+		},
+		function (error) {
+			console.log("Something went wrong! Please try again later......!");
 		});
-		$scope.total_folder_in_vdco = $scope.video_courses_deatils[vdco_id][0] !== undefined ? Object.values($scope.video_courses_deatils[vdco_id][0]).length : 0;
 	}
+
+	$scope.getTotalFreeVideosInFolder = function(video_course_accordion_list) {
+		let total_free_vdo = 0;
+		if (video_course_accordion_list !== undefined) {
+			for (let i = 0; i < video_course_accordion_list.length; i++) {
+				total_free_vdo = video_course_accordion_list[i][4] ? total_free_vdo + 1 : total_free_vdo;
+			}
+		}
+		return total_free_vdo;
+	};
 
 	$scope.timeConversionHrsAndMinsGivenInSeconds = function (given_time_in_seconds) {
 		let splitted_time = new Date(given_time_in_seconds * 1000).toISOString().substr(11, 8).split(':');
