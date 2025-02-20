@@ -364,7 +364,7 @@ async def main():
                                                         SELECT ARRAY_AGG(video_id) 
                                                         FROM eg_video_courses AS VC
                                                         LEFT JOIN eg_video_course_and_video_mapping AS VCM ON VCM.course_id = VC.ID
-                                                        WHERE VC.origin_wl_id = 1 AND VC.active = TRUE AND VCM.course_id IS NOT NULL
+                                                        WHERE VC.origin_wl_id = $1 AND VC.active = TRUE AND VCM.course_id IS NOT NULL
                                                         GROUP BY course_id
                                                     ) AS subquery
                                                     ) AS x3''')
@@ -377,7 +377,7 @@ async def main():
                                                         SELECT ARRAY_AGG(ZLM.ID) 
                                                         FROM eg_live_class_courses AS LCC
                                                         LEFT JOIN eg_zoom_scheduled_live_classes AS ZLM ON ZLM.course_id = LCC.ID
-                                                        WHERE LCC.origin_wl_id = 1 AND LCC.active = TRUE AND ZLM.course_id IS NOT NULL
+                                                        WHERE LCC.origin_wl_id = $1 AND LCC.active = TRUE AND ZLM.course_id IS NOT NULL
                                                         GROUP BY course_id
                                                     ) AS subquery
                                                     ) AS x2''')
@@ -390,7 +390,7 @@ async def main():
                                                         SELECT ARRAY_AGG(ECM.ebook_id) 
                                                         FROM eg_ebook_courses AS EBC
                                                         LEFT JOIN eg_ebook_course_and_ebook_mapping AS ECM ON ECM.course_id = EBC.ID
-                                                        WHERE EBC.origin_wl_id = 1 AND EBC.active = TRUE AND ECM.course_id IS NOT NULL
+                                                        WHERE EBC.origin_wl_id = $1 AND EBC.active = TRUE AND ECM.course_id IS NOT NULL
                                                         GROUP BY course_id
                                                     ) AS subquery
                                                     ) AS x1''')
@@ -402,7 +402,7 @@ async def main():
                             SELECT %s FROM
                             %s;
                            ''' %(optional_fields, optional_query)
-                        db_result_courses_count = await connection.fetchrow(q)
+                        db_result_courses_count = await connection.fetchrow(q, wlc['id'])
                 
                          # Check and assign counts to products
                         if db_result_courses_count:
