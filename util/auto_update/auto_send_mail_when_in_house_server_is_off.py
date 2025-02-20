@@ -44,11 +44,11 @@ async def main():
                 1           - Shashwat Vikram
                 4370791     - Shivam Singh
                 5205768     - Shah Fahad
-                5950410     - Anupesh Verma
+                5995945     - Ashutosh Verma
                 '''
                 server_name = 'Multi Quality'
                 to_user_ids = [4370791]
-                cc_user_ids = [1, 5205768, 5950410]
+                cc_user_ids = [1, 5205768, 5995945]
             elif 'last_ping_project_everest_server' in meta_key:
                 '''
                 Send a mail notification to below mentioned team members when the project everest server is off'.
