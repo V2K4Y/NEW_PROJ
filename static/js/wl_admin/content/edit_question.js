@@ -2,6 +2,7 @@
 
 let Q_ID = null;
 let QC_ID = null;
+let DUPLICATE_QUE_DATA_LIST = [];
 let QUE_QP_QC_QCR_DATA = {
     'qp': {
         'msg': '',
@@ -102,6 +103,79 @@ function load_body() {
                 Q_ID = resp_data.q_id;
 
                 let qc_details = resp_data.qc_details;
+                if (resp_data.duplicate_que_data_list) {
+                    DUPLICATE_QUE_DATA_LIST = resp_data.duplicate_que_data_list;
+                    let html_table_body = "";
+                    let icons_cui_chevron_right_html = `&nbsp; <i class="icons cui-chevron-right"></i> &nbsp;`;
+                    let icon_fa_check_html = `<i class="fa fa-check" aria-hidden="true"></i>`;
+                    let icon_fa_times_html = `<i class="fa fa-times" aria-hidden="true"></i>`;
+                    let qs_l5 = parseInt(cookies['qs_L5']);
+                    DUPLICATE_QUE_DATA_LIST.forEach(function (row_que, index) {
+                        let qp_qc_msg_html = '';
+                        let qp_qc_qcr_status_class = '';
+                        if (row_que[10]) {
+                            if (row_que[9]) {
+                                qp_qc_qcr_status_class = 'qp_pass';
+                                qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                            }
+                            else {
+                                qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_times_html}`;
+                            }
+                        }
+                        if (row_que[12]) {
+                            if (row_que[11]) {
+                                if (row_que[13] !== null) {
+                                    qp_qc_qcr_status_class = 'qcr_pass';
+                                    qp_qc_msg_html += `<br/><b>QA Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                                }
+                                else {
+                                    qp_qc_qcr_status_class = 'qc_pass';
+                                    qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                                }
+                            }
+                            else {
+                                qp_qc_qcr_status_class = 'qc_fail';
+                                qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_times_html}`;
+                            }
+                        }
+
+                        html_table_body += `
+                            <tr>
+                                <td>
+                                    ${index + 1}
+                                </td>
+                                <td>
+                                    ${row_que[0]} ${icons_cui_chevron_right_html} ${row_que[1]} ${icons_cui_chevron_right_html} ${row_que[2]} ${icons_cui_chevron_right_html} ${row_que[3]} ${icons_cui_chevron_right_html} ${row_que[4]} ${icons_cui_chevron_right_html} ${row_que[5]}
+                                </td>
+                                <td>
+                                    ${qp_qc_msg_html}
+                                </td>
+                                <td>${LANG_MAP[row_que[14]]}</td>
+                                <td>
+                                    <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}&lang_id=${row_que[14]}" target="_blank">Open Question</a>
+                                </td>
+                                <td>
+                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) && (row_que[14] === parseInt(resp_data.lang_code) ? true : CURRENT_USER_ACCESS_LEVEL > 5) ? "disabled" : ""} checked data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" data-lang_id="${row_que[14]}"/>
+                                </td>
+                            </tr>`;
+                    });
+
+                    let table_html = `
+                        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="align-middle">S. No.</th>
+                                    <th class="align-middle">Question Location</th>
+                                    <th class="align-middle" style="padding-right:25px; padding-left:25px;">QP / QC Status</th>
+                                    <th class="align-middle">Language</th>
+                                    <th class="align-middle">Question Link</th>
+                                    <th class="align-middle"><input class="btn btn-block btn-secondary" value="Toggle" type="button" onclick="toggleQuestionSelectionAtDuplicateQuestionsList()"/></th>
+                                </tr>
+                            </thead>
+                            <tbody>${html_table_body}</tbody>
+                        </table>`;
+                    $('#duplicate_question_list .modal-body').html(table_html);
+                }
                 if (qc_details) {
                     // Show modal if QC is passed
                     if (qc_details.status) {
@@ -205,102 +279,12 @@ function showDuplicateQuestionsListModal(submit_type) {
     });
     $('.tooltip').remove();
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        let q_no = parseInt($('#hidden_q_no').val());
-        let cookies = getCookies();
-        let request_ds = {
-            'q_no': q_no,
-            'qs_L2': cookies['qs_L2'],
-            'qs_L5': cookies['qs_L5'],
-            'qs_L5_Section': cookies['qs_L5_Section'],
-            'duplicate_data_required': true
-        };
-        if(cookies['qs_lang_code']) {
-            request_ds['qs_lang_code'] = cookies['qs_lang_code'];
+        if (DUPLICATE_QUE_DATA_LIST.length > 1) {
+            $("#duplicate_question_list button").attr("onclick", `modalQuestionsAction('${submit_type}');`);
+            $('#duplicate_question_list').modal();
+        } else {
+            modalQuestionsAction(submit_type);
         }
-        let url = `/admin/updateAjaxQuePreload`;
-        $.getJSON(url, request_ds, function (resp) {
-            if ((!resp.status) || (!resp.result.data.duplicate_que_data_list)) {
-                modalQuestionsAction(submit_type);
-            } else {
-                let duplicate_que_data_list = resp.result.data.duplicate_que_data_list;
-                if (duplicate_que_data_list.length > 1) {
-                    let html_table_body = "";
-                    let icons_cui_chevron_right_html = `&nbsp; <i class="icons cui-chevron-right"></i> &nbsp;`;
-                    let icon_fa_check_html = `<i class="fa fa-check" aria-hidden="true"></i>`;
-                    let icon_fa_times_html = `<i class="fa fa-times" aria-hidden="true"></i>`;
-                    let qs_l5 = parseInt(cookies['qs_L5']);
-                    duplicate_que_data_list.forEach(function (row_que, index) {
-                        let qp_qc_msg_html = '';
-                        let qp_qc_qcr_status_class = '';
-                        if (row_que[10]) {
-                            if (row_que[9]) {
-                                qp_qc_qcr_status_class = 'qp_pass';
-                                qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_check_html}`;
-                            }
-                            else {
-                                qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_times_html}`;
-                            }
-                        }
-                        if (row_que[12]) {
-                            if (row_que[11]) {
-                                if (row_que[13] !== null) {
-                                    qp_qc_qcr_status_class = 'qcr_pass';
-                                    qp_qc_msg_html += `<br/><b>QA Pass : &nbsp;</b> ${icon_fa_check_html}`;
-                                }
-                                else {
-                                    qp_qc_qcr_status_class = 'qc_pass';
-                                    qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_check_html}`;
-                                }
-                            }
-                            else {
-                                qp_qc_qcr_status_class = 'qc_fail';
-                                qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_times_html}`;
-                            }
-                        }
-
-                        html_table_body += `
-                            <tr>
-                                <td>
-                                    ${index + 1}
-                                </td>
-                                <td>
-                                    ${row_que[0]} ${icons_cui_chevron_right_html} ${row_que[1]} ${icons_cui_chevron_right_html} ${row_que[2]} ${icons_cui_chevron_right_html} ${row_que[3]} ${icons_cui_chevron_right_html} ${row_que[4]} ${icons_cui_chevron_right_html} ${row_que[5]}
-                                </td>
-                                <td>
-                                    ${qp_qc_msg_html}
-                                </td>
-                                <td>${LANG_MAP[row_que[14]]}</td>
-                                <td>
-                                    <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}&lang_id=${row_que[14]}" target="_blank">Open Question</a>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) && (row_que[14] === parseInt(resp_data.lang_code) ? true : CURRENT_USER_ACCESS_LEVEL > 5) ? "disabled" : ""} checked data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" data-lang_id="${row_que[14]}"/>
-                                </td>
-                            </tr>`;
-                    });
-
-                    let table_html = `
-                        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th class="align-middle">S. No.</th>
-                                    <th class="align-middle">Question Location</th>
-                                    <th class="align-middle" style="padding-right:25px; padding-left:25px;">QP / QC Status</th>
-                                    <th class="align-middle">Language</th>
-                                    <th class="align-middle">Question Link</th>
-                                    <th class="align-middle"><input class="btn btn-block btn-secondary" value="Toggle" type="button" onclick="toggleQuestionSelectionAtDuplicateQuestionsList()"/></th>
-                                </tr>
-                            </thead>
-                            <tbody>${html_table_body}</tbody>
-                        </table>`;
-                    $('#duplicate_question_list .modal-body').html(table_html);
-                    $("#duplicate_question_list button").attr("onclick", `modalQuestionsAction('${submit_type}');`);
-                    $('#duplicate_question_list').modal();
-                } else {
-                    modalQuestionsAction(submit_type);
-                }
-            }
-        });
     }
     else {
         modalQuestionsAction(submit_type);
