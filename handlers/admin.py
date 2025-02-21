@@ -2409,7 +2409,7 @@ class updateAjaxQuePreload(BaseHandler):
         L5_id = int(self.get_argument('qs_L5'))
         L5_Section = self.get_argument('qs_L5_Section')
         lang_code = self.get_argument('qs_lang_code', 'default')
-        duplicate_data_required = self.get_argument('duplicate_data_required', False)
+
         async with self.settings['pool'].acquire() as connection:
             '''
             When question topics are added at an L2, then adding it to a question is mandatory as per the current front-end logic.
@@ -2417,7 +2417,7 @@ class updateAjaxQuePreload(BaseHandler):
             for a whitelabel client is not good, when they need flexibility. Until that feature is developed, we are sending the topic data only for us.
             Therefore for empty cases, the front-end will automatically hide the topic tagging option and its manadtory nature will be supressed.
             '''
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and not duplicate_data_required:
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                 q = '''
                     SELECT EGQT.ID, EGQT.tag_name
                     FROM eg_global_question_tags AS EGQT
@@ -2461,88 +2461,85 @@ class updateAjaxQuePreload(BaseHandler):
                         if 0 <= q_no < len(sec_node['sec_questions']):
                             que_node = sec_node['sec_questions'][q_no]
                             if self.eg_hosttable_prefix in [1, 2]:
+                                # Find QC details
                                 async with self.settings['pool'].acquire() as connection:
-                                    if duplicate_data_required:
-                                        # Get data for current question tag from eg_global_question_tag_mapping
-                                            q = '''
-                                                SELECT que_topic_id, que_signature
-                                                FROM eg_global_question_tag_mapping
-                                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4;
-                                                '''
-                                            db_result_que_data = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], int(lang_code))
-                                            if db_result_que_data:
-                                                q_data['qa_topic_id'] = db_result_que_data['que_topic_id']
-
-                                                # Current Affairs tag is manually excluded from the result of the following query when editing questions from L2 other than Current Affairs (L2 ID 1536)
-                                                l3_tags_to_exclude, current_affairs_l2_id = ['Previous Year Paper'], 1536
-                                                if L2_id != current_affairs_l2_id:
-                                                    l3_tags_to_exclude.append('Current Affairs')
-
-                                                q = '''
-                                                    SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, EGQTM.lang_id,
-                                                    ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EQQCT.status AS qc_status, EQQCT.ID AS qc_id, EQQCT.qc_review_user_id, EQQPT.status AS qp_status, EQQPT.ID AS qp_id
-                                                    FROM eg_tests AS ET
-                                                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
-                                                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                                                    LEFT JOIN eg_l3_tag_name_mapping AS L3TNP ON L3TNP.l3_id = L3.ID
-                                                    LEFT JOIN eg_l3_tags AS L3T ON L3T.ID = L3TNP.l3_tag_id
-                                                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                                                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                                                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                                                    INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = ET.ID
-                                                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                                                    LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
-                                                    LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
-                                                    WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND ((EGQTM.l5_id = $3 AND EGQTM.sec_id = $4 AND EGQTM.q_id = $5) OR L3T.tag_name_1 != ALL($6::TEXT[]));
-                                                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                                                db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], L5_id, L5_Section, que_node['qid'], l3_tags_to_exclude)
-                                                if db_result_duplicate_que_data_list:
-                                                    q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id'], _['qc_review_user_id'], _['lang_id']] for _ in db_result_duplicate_que_data_list]
-                                                    break
+                                    q = '''
+                                        SELECT ID AS id, status AS status, qc_review_fail_comment AS comment, qc_review_fail_screenshots AS screenshots, qc_review_user_id, 'qc' AS verified_type
+                                        FROM eg_%s_question_quality_check_tracking
+                                        WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
+                                        ORDER BY qc_date DESC;
+                                        ''' % self.eg_hosttable_prefix
+                                    qc_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
+                                    if qc_res:
+                                        q_data['qc_details'] = dict(qc_res)
                                     else:
-                                        # Find QC details
                                         q = '''
-                                            SELECT ID AS id, status AS status, qc_review_fail_comment AS comment, qc_review_fail_screenshots AS screenshots, qc_review_user_id, 'qc' AS verified_type
-                                            FROM eg_%s_question_quality_check_tracking
+                                            SELECT ID AS id, status AS status, qp_review_fail_comment AS comment, qp_review_fail_screenshots AS screenshots, 'qp' AS verified_type
+                                            FROM eg_%s_question_question_pass_tracking
                                             WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
-                                            ORDER BY qc_date DESC;
+                                            ORDER BY qp_date DESC;
                                             ''' % self.eg_hosttable_prefix
-                                        qc_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
-                                        if qc_res:
-                                            q_data['qc_details'] = dict(qc_res)
-                                        else:
-                                            q = '''
-                                                SELECT ID AS id, status AS status, qp_review_fail_comment AS comment, qp_review_fail_screenshots AS screenshots, 'qp' AS verified_type
-                                                FROM eg_%s_question_question_pass_tracking
-                                                WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
-                                                ORDER BY qp_date DESC;
-                                                ''' % self.eg_hosttable_prefix
-                                            qp_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
-                                            if qp_res:
-                                                q_data['qc_details'] = dict(qp_res)
+                                        qp_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
+                                        if qp_res:
+                                            q_data['qc_details'] = dict(qp_res)
 
-                            if not duplicate_data_required:
-                                if q_no > 0:
-                                    q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
-                                if 'pid' in que_node:
-                                    q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
-                                if 'spid' in que_node:
-                                    q_data['sol_passage'] = sol_passage[L5_Section][que_node['spid']][lang_code]
-                                if 'qd_id' in que_node:
-                                    q_data['qa_difficulty_id'] = que_node['qd_id']
+                                    # Get data for current question tag from eg_global_question_tag_mapping
+                                    q = '''
+                                        SELECT que_topic_id, que_signature
+                                        FROM eg_global_question_tag_mapping
+                                        WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4;
+                                        '''
+                                    db_result_que_data = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], int(lang_code))
+                                    if db_result_que_data:
+                                        q_data['qa_topic_id'] = db_result_que_data['que_topic_id']
 
-                                q_data['q_id']           = que_node['qid']
-                                q_data['lang_supported'] = lang_supported
-                                q_data['last_q_no']      = len(sec_node['sec_questions']) 
-                                q_data['lang_code']      = lang_code
-                                q_data['max_marks']      = que_node['max_marks']
-                                q_data['neg_marks']      = que_node['neg_marks']
-                                q_data['qtmpl']          = que_node['qtmpl']
-                                q_data['slug_pos']       = sect_data[L5_Section]['slug_pos']
-                                q_data['slug_neg']       = sect_data[L5_Section]['slug_neg']
-                                q_data['q_string']       = que_node['que'][lang_code]['q_string']
-                                q_data['q_option']       = que_node['que'][lang_code]['q_option']
-                                q_data['ans_arr']        = answer[L5_Section][que_node['qid']][lang_code]
+                                        # Current Affairs tag is manually excluded from the result of the following query when editing questions from L2 other than Current Affairs (L2 ID 1536)
+                                        l3_tags_to_exclude, current_affairs_l2_id = ['Previous Year Paper'], 1536
+                                        if L2_id != current_affairs_l2_id:
+                                            l3_tags_to_exclude.append('Current Affairs')
+
+                                        q = '''
+                                            SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, EGQTM.lang_id,
+                                            ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EQQCT.status AS qc_status, EQQCT.ID AS qc_id, EQQCT.qc_review_user_id, EQQPT.status AS qp_status, EQQPT.ID AS qp_id
+                                            FROM eg_tests AS ET
+                                            INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                                            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                                            LEFT JOIN eg_l3_tag_name_mapping AS L3TNP ON L3TNP.l3_id = L3.ID
+                                            LEFT JOIN eg_l3_tags AS L3T ON L3T.ID = L3TNP.l3_tag_id
+                                            INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                                            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                                            INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                                            INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = ET.ID
+                                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                                            LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                                            LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
+                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND ((EGQTM.l5_id = $3 AND EGQTM.sec_id = $4 AND EGQTM.q_id = $5) OR L3T.tag_name_1 != ALL($6::TEXT[]));
+                                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                                        db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], L5_id, L5_Section, que_node['qid'], l3_tags_to_exclude)
+                                        if db_result_duplicate_que_data_list:
+                                            q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id'], _['qc_review_user_id'], _['lang_id']] for _ in db_result_duplicate_que_data_list]
+
+                            if q_no > 0:
+                                q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
+                            if 'pid' in que_node:
+                                q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
+                            if 'spid' in que_node:
+                                q_data['sol_passage'] = sol_passage[L5_Section][que_node['spid']][lang_code]
+                            if 'qd_id' in que_node:
+                                q_data['qa_difficulty_id'] = que_node['qd_id']
+
+                            q_data['q_id']           = que_node['qid']
+                            q_data['lang_supported'] = lang_supported
+                            q_data['last_q_no']      = len(sec_node['sec_questions']) 
+                            q_data['lang_code']      = lang_code
+                            q_data['max_marks']      = que_node['max_marks']
+                            q_data['neg_marks']      = que_node['neg_marks']
+                            q_data['qtmpl']          = que_node['qtmpl']
+                            q_data['slug_pos']       = sect_data[L5_Section]['slug_pos']
+                            q_data['slug_neg']       = sect_data[L5_Section]['slug_neg']
+                            q_data['q_string']       = que_node['que'][lang_code]['q_string']
+                            q_data['q_option']       = que_node['que'][lang_code]['q_option']
+                            q_data['ans_arr']        = answer[L5_Section][que_node['qid']][lang_code]
 
                             break
                         else:
