@@ -633,8 +633,8 @@ EG_GR_HELPER = {
                     <div onclick="EG_GR_HELPER.redirectToL2Url('${live_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
                         <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                         <div class="img_container">
-                            <img class="main_image_img" src="${image_url}">
-                            <img class="bleed_blur_img" src="${image_url}">
+                            <img class="main_image_img" src="${image_url}" loading="lazy">
+                            <img class="bleed_blur_img" src="${image_url}" loading="lazy">
                         </div>    
                         <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12">
@@ -702,8 +702,8 @@ EG_GR_HELPER = {
                     <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
                         <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                             <div class="img_container">
-                                <img class="main_image_img" src="${image_url}">
-                                <img class="bleed_blur_img" src="${image_url}">
+                                <img class="main_image_img" src="${image_url}" loading="lazy">
+                                <img class="bleed_blur_img" src="${image_url}" loading="lazy">
                             </div>   
                             <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12">
@@ -802,8 +802,8 @@ EG_GR_HELPER = {
                     <div onclick="EG_GR_HELPER.redirectToL2Url('${e_library_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
                         <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                         <div class="img_container">
-                            <img class="main_image_img" src="${image_url}">
-                            <img class="bleed_blur_img" src="${image_url}">
+                            <img class="main_image_img" src="${image_url}" loading="lazy">
+                            <img class="bleed_blur_img" src="${image_url}" loading="lazy">
                         </div>
                         <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12">
@@ -1004,7 +1004,7 @@ EG_GR_HELPER = {
                     <li class="nav-item col-4 col-lg-3 col-xl-2 ${is_mobile ? 'mx-1' : 'mx-2'} p-0" onclick="EG_GR_HELPER.exploreAllProductL0ClickHandler(${idx_tab}, this, '${btoa(unescape(encodeURIComponent(JSON.stringify(l0_ds[3]))))}')">
                         <a class="nav-link eg_gjs_lo_tab_hover_style" style="${is_mobile ? 'min-width: 115px; height: 120px;' : 'width: 100%; height: 152px; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15);'}; background: white; border-radius: 8px;">
                             <div style="width: 100%; height:100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                                <img style="${is_mobile ? 'width:  20px' : 'width:  49px' };" src="${l0_ds[2]}">
+                                <img style="${is_mobile ? 'width:  20px' : 'width:  49px' };" src="${l0_ds[2]}" laoding="lazy">
                                 <div style="text-align: center; color: #262626; ${is_mobile ? 'font-size: 12px' :'font-size: 14px'}; font-family: 'Poppins'; font-weight: 600; word-wrap: break-word; margin: 4px; overflow: hidden; text-overflow: ellipsis; max-width: 14em;">${l0_ds[1]}</div>
                             </div>
                         </a>
