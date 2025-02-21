@@ -190,7 +190,7 @@
 						<li ng-if="live_class_course_details.length > 0">
 							<a ng-click="scrollToDivNav('l2_page_live_class')">
 								<div class="nav_items">
-									<img class="nav_icon" src="{{ static_url('images/l2_page/live_class.svg') }}" alt="live_class">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/live_class.svg') }}" width="39" height="32" loading="lazy" alt="live_class">
 									<div class="menu_item_name">{{!live_class_course_details.length > 1 ? 'Live Classes' : 'Live Class'}}</div>
 									<div class="menu_item_total_counts" ng-bind="live_class_course_details.length"></div>
 								</div>
@@ -199,7 +199,7 @@
 						<li ng-if="video_courses_ids.length > 0">
 							<a ng-click="scrollToDivNav('l2_page_video_course')">
 								<div class="nav_items">
-									<img class="nav_icon" src="{{ static_url('images/l2_page/video_courses.svg') }}" alt="video_courses">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/video_courses.svg') }}" width="33" height="32" loading="lazy" alt="video_courses">
 									<div class="menu_item_name">{{!video_courses_ids.length > 1 ? 'Video Courses' : 'Video Course'}}</div>
 									<div class="menu_item_total_counts" ng-bind="video_courses_ids.length"></div>
 								</div>
@@ -208,7 +208,7 @@
 						<li ng-if="e_library_course_details.length > 0">
 							<a ng-click="scrollToDivNav('l2_page_e_library')">
 								<div class="nav_items">
-									<img class="nav_icon" src="{{ static_url('images/l2_page/e-library.svg') }}" alt="video_courses">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/e-library.svg') }}" width="37" height="32" loading="lazy" alt="video_courses">
 									<div class="menu_item_name">E-Library</div>
 									<div class="menu_item_total_counts" ng-bind="e_library_course_details.length"></div>
 								</div>
@@ -217,7 +217,7 @@
 						<li ng-if="show_quizes_section">
 							<a ng-click="scrollToDivNav('quiz_cointaoner')">
 								<div class="nav_items">
-									<img class="nav_icon" src="{{ static_url('images/l2_page/quizes.svg') }}" alt="quizes">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/quizes.svg') }}" width="29" height="33" loading="lazy" alt="quizes">
 									<div class="menu_item_name">{{!all_test.quizes.length > 1 ? 'Quizzes' : 'Quize'}}</div>
 									<div class="menu_item_total_counts" ng-bind="all_test.quizes.length"></div>
 								</div>
@@ -226,7 +226,7 @@
 						<li ng-if="bundlePackage.ts_package_bundle_id != ''">
 							<a ng-click="scrollToDivNav('testseries_container')">
 								<div class="nav_items">
-									<img class="nav_icon" src="{{ static_url('images/l2_page/online_test.svg') }}" alt="online_test">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/online_test.svg') }}" width="37" height="33" loading="lazy" alt="online_test">
 									<div class="menu_item_name">Test Series</div>
 									<div class="menu_item_total_counts" ng-bind="all_test.tests_available"></div>
 								</div>
@@ -235,7 +235,7 @@
 						<li ng-if="about_exam_data.length > 0">
 							<a ng-click="scrollToDivNav('about')">
 								<div class="nav_items">
-									<img class="nav_icon" src="{{ static_url('images/l2_page/exam_info.svg') }}" alt="exam_info">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/exam_info.svg') }}" width="25" height="32" loading="lazy" alt="exam_info">
 									<div class="menu_item_name">{{!content_exam_or_course}} Info</div>
 								</div>
 							</a>
@@ -243,7 +243,7 @@
 						<li ng-if="exam_faq_data.length > 0">
 							<a ng-click="scrollToDivNav('exam_faq')">
 								<div class="nav_items">
-									<img class="nav_icon" style="width: 80%;" src="{{ static_url('images/l2_page/faqs.svg') }}" alt="exam_info">
+									<img class="nav_icon" style="width: 80%;" src="{{ static_url('images/l2_page/faqs.svg') }}" width="35" height="34" loading="lazy" alt="exam_info">
 									<div class="menu_item_name">FAQs</div>
 								</div>
 							</a>
@@ -381,12 +381,12 @@
 			<div class="mt-5">
 				<div class="video_course_container w-100 img_loading_background" ng-click="togglePopupData(live_class_course_detail[0], live_class_course_detail[10])" data-toggle="modal" data-target="#live_class_details_modal" ng-repeat="live_class_course_detail in live_class_course_details">
 					<div class="img_container">
-						<img class="bleed_blur_img" src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}">
-						<img class='main_image_img' src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}" />
+						<img class="bleed_blur_img" src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}" loading="lazy" />
+						<img class='main_image_img' src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}" loading="lazy" />
 					</div>
 					<div class="live_class_bestseller">Bestseller</div>
 					<div class="live_class_courses_shadow">
-						<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+						<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" loading="lazy" alt="eye_gif">
 						<div class="row video_course_content_bottom">
 							<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9 left_content">
 								<div class="row" style="display: flex;">
@@ -900,11 +900,11 @@
 									<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container">
 											<div class="img_container">
-												<img class="bleed_blur_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[1][2])}}">
-												<img class="main_image_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[1][2])}}">
+												<img class="bleed_blur_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[1][2])}}" loading="lazy" />
+												<img class="main_image_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[1][2])}}" loading="lazy" />
 											</div>
 											<div class="add_shadow">
-												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif" loading="lazy" />
 												<div class="video_courses_total_videos">
 													<img style="width:14px;" src="/static/images/l2_page/video_icon_vdo_courses.png" alt="video_icon_vdo_courses">
 													<span style="margin:0 5px; font-weight: 600;" ng-bind="video_courses_deatil[4]"></span>{{!video_courses_deatil[4] > 1 ? 'Videos' : 'Video'}}
@@ -950,13 +950,13 @@
 									<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card">
 											<div class="img_container">
-												<img class="bleed_blur_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[2])}}">
-												<img class="main_image_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[2])}}">
+												<img class="bleed_blur_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[2])}}" loading="lazy"/>
+												<img class="main_image_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[2])}}" loading="lazy"/>
 											</div>
 											<div class="add_shadow" style="border-radius: 12px;">
 												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
 												<div class="video_courses_total_videos">
-													<img style="width:14px;" src="/static/images/l2_page/video_icon_vdo_courses.png" alt="video_icon_vdo_courses">
+													<img style="width:14px;" src="/static/images/l2_page/video_icon_vdo_courses.png" alt="video_icon_vdo_courses" loading="lazy" />
 													<span style="margin:0 5px; font-weight: 600;" ng-bind="video_courses_deatil[4]"></span>{{!video_courses_deatil[4] > 1 ? 'Videos' : 'Video'}}
 												</div>
 											</div>
@@ -1021,13 +1021,13 @@
 										<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
 											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container">
 												<div class="img_container">
-													<img class="bleed_blur_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}">
-													<img class="main_image_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}">
+													<img class="bleed_blur_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}" loading="lazy" />
+													<img class="main_image_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}" loading="lazy" />
 												</div>
 												<div class="add_shadow">
-													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif" loading="lazy" />
 													<div class="video_courses_total_videos ">
-														<img style="width:10.5px; margin: auto 0px;" src="/static/images/l2_page/pdf_icon.png" alt="pdf_icon">
+														<img style="width:10.5px; margin: auto 0px;" src="/static/images/l2_page/pdf_icon.png" loading="lazy" alt="pdf_icon">
 														<span style="margin:0 5px; font-weight: 600;" ng-bind="e_library_course_detail[3]"></span>{{!e_library_course_detail[3] > 1 ? 'PDFs' : 'PDF'}}
 													</div>
 												</div>
@@ -1070,13 +1070,13 @@
 										<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
 											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card">
 												<div class="img_container">
-													<img class="bleed_blur_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}">
-													<img class="main_image_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}">
+													<img class="bleed_blur_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}" loading="lazy" />
+													<img class="main_image_img" src="{{!(e_library_course_detail[4] !== null ? e_library_course_detail[4] : e_library_course_detail[2])}}" loading="lazy" />
 												</div>
 												<div class="add_shadow" style="border-radius: 12px;">
-													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" loading="lazy" alt="eye_gif">
 													<div class="video_courses_total_videos">
-														<img style="width:10.5px; margin: auto 0px;" src="/static/images/l2_page/pdf_icon.png" alt="pdf_icon">
+														<img style="width:10.5px; margin: auto 0px;" src="/static/images/l2_page/pdf_icon.png" loading="lazy" alt="pdf_icon">
 														<span style="margin:0 5px; font-weight: 600;" ng-bind="e_library_course_detail[3]"></span>{{!e_library_course_detail[3] > 1 ? 'PDFs' : 'PDF'}}
 													</div>
 												</div>
@@ -1098,14 +1098,14 @@
 											</div>
 											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="e_library_course_detail[7]">
 												<div class="video_courses_discount_price" style="display: flex; align-items: center; font-size: 16px; padding-right: 12px; padding-bottom: 8px; padding-top: 10px;">
-													<img src="/static/images/l2_page/purchaed_icn.png" alt="purchaed_icn" style="margin-right:5px; width: 14px;height: 14px;">
+													<img src="/static/images/l2_page/purchaed_icn.png" loading="lazy" alt="purchaed_icn" style="margin-right:5px; width: 14px;height: 14px;">
 													Purchased
 												</div>
 											</div>
 											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!e_library_course_detail[7] && e_library_course_detail[8]">
 												<div class="video_courses_discount_price" style="padding-right: 12px; padding-bottom: 8px; padding-top: 5px;">
 													<div style="display: flex; align-items: center; background-color: #07C269; border-radius: 4px; padding: 0px 5px; ">
-														<img src="/static/images/l2_page/free_course_gift_icon.png" alt="free_icn" style="margin-right:5px; width: 14px;height: 14px;">
+														<img src="/static/images/l2_page/free_course_gift_icon.png" alt="free_icn" loading="lazy" style="margin-right:5px; width: 14px;height: 14px;">
 														<div style="font-size: 16px; font-weight: bold; color: white;">FREE</div>
 													</div>
 												</div>
@@ -1380,7 +1380,7 @@
 														</label>
 													</div>
 													<a class="thumbnail">
-														<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
+														<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" loading="lazy" alt="test_series_pack">
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedTsPack.id === 0 ? 'unselected-text' : ''">TEST SERIES</h5>
@@ -1804,70 +1804,70 @@
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/actuarial-science-as-a-career-option-all-you-need-to-know-by-our-ceo-mr-rohit-manglik-covered-by-media-houses/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/hindustan-times.png') }}" alt="Hindustan Times Image">
+										<img src="{{ static_url('images/as_seen_on/hindustan-times.png') }}" loading="lazy" alt="Hindustan Times Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/meet-rohit-manglik-who-create-his-third-startup-edugorilla/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/asia-net.png') }}" alt="Asianet Image">
+										<img src="{{ static_url('images/as_seen_on/asia-net.png') }}" loading="lazy" alt="Asianet Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/edugorilla-launches-test-series-for-international-driving-exams-covered-by-media-houses/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/live-mint.png') }}" alt="Live Mint Image">
+										<img src="{{ static_url('images/as_seen_on/live-mint.png') }}" loading="lazy" alt="Live Mint Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/lucknow-based-edtech-startup-edugorilla-raises-angel-round-from-ah-ventures-angel-platform-covered-by-media-houses/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/your-story.png') }}" alt="Your Story Image">
+										<img src="{{ static_url('images/as_seen_on/your-story.png') }}" loading="lazy" alt="Your Story Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/left-job-with-salary-of-rs-42-lakh-failed-twice-is-now-ceo-of-a-multi-crore-company-covered-by-media-houses/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/dna-india.png') }}" alt="DNA India Image">
+										<img src="{{ static_url('images/as_seen_on/dna-india.png') }}" loading="lazy" alt="DNA India Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/money-control.png') }}" alt="Money Control Image">
+										<img src="{{ static_url('images/as_seen_on/money-control.png') }}" loading="lazy" alt="Money Control Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/india-today.png') }}" alt="India Today Image">
+										<img src="{{ static_url('images/as_seen_on/india-today.png') }}" loading="lazy" alt="India Today Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/toi.png') }}" alt="Toi Image">
+										<img src="{{ static_url('images/as_seen_on/toi.png') }}" loading="lazy" alt="Toi Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/neet-ug-last-minute-preparation-tips-by-our-ceo-mr-rohit-manglik-covered-by-media-houses/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/ndtv.png') }}" alt="Ndtv Image">
+										<img src="{{ static_url('images/as_seen_on/ndtv.png') }}" loading="lazy" alt="Ndtv Image">
 									</a>
 								</div>
 							</li>
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/" target="_blank">
-										<img src="{{ static_url('images/as_seen_on/inc42.png') }}" alt="Inc42 Image">
+										<img src="{{ static_url('images/as_seen_on/inc42.png') }}" loading="lazy" alt="Inc42 Image">
 									</a>
 								</div>
 							</li>
