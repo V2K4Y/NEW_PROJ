@@ -766,7 +766,10 @@ class NotificationHome(BaseHandler):
         elif action == 'msg_existing':
             # HTML render for editing existing messages
             self.render("admin/notifications/existing_messages.html")
-
+            
+        elif action == 'register_firebase_notification_for_android':
+            return self.render("admin/register_firebase_notification.html")
+        
         elif action == 'api_get_existing_messages':
             # Get all exiting notification messages
             async with self.settings['pool'].acquire() as connection:
@@ -806,10 +809,10 @@ class NotificationHome(BaseHandler):
                 'notification_id': resp['notification_id']
             }
             self.write_api_response(data)
-
+        
         else:
             raise HTTPError(403, "Invalid Action")
-
+        
     @privdomainauthenticated
     @userLevel5
     async def post(self):
@@ -883,6 +886,45 @@ class NotificationHome(BaseHandler):
                 'send_to_email': user_email
             }
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, msg['event_name'], msg['audience_name'], "", test_mail)
+            return self.write_api_response(1)
+       
+        elif action == 'register_firebase_notification_json':
+            # Attempt to get the jsonFile from the request
+            json_data = self.request.files.get("jsonFile", None)
+
+            # Check if json_data is None or empty
+            if json_data is None or len(json_data) == 0:
+                return self.write_api_response("", False, "No JSON data found")
+
+            # Proceed to decode the JSON data
+            file_data = escape.json_decode(json_data[0]['body'].decode('utf-8'))
+
+             # Validate the server_key structure based on is_apn
+            if file_data.get('is_apn'):
+                # Validate for APN
+                required_keys = ['team_id', 'app_store_connect_api_key_data']
+            else:
+                # Validate for FCM
+                required_keys = [
+                    "auth_provider_x509_cert_url", "auth_uri", "universe_domain",
+                    "client_email", "project_id", "private_key_id", "token_uri",
+                    "client_id", "type", "private_key", "client_x509_cert_url"
+                ]
+
+            # Check for required keys
+            for key in required_keys:
+                if key not in file_data:
+                    return self.write_api_response("", False, 'Missing %s in JSON structure.' % key)
+                
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_fcm_project_id_server_key_mapping (fcm_project_id, server_key)
+                        VALUES ($1, $2)
+                        ON CONFLICT (fcm_project_id) DO UPDATE
+                        SET server_key = $2;
+                        '''
+                    await connection.execute(q ,file_data['project_id'],escape.json_encode(file_data))
             return self.write_api_response(1)
         else:
             raise HTTPError(403, "Invalid Action")

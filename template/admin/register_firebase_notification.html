@@ -1,0 +1,105 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Register Firebase Notification json</title>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    table td {
+        text-align: left;
+        padding: 5px 0px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align:center;">
+    <div>
+        <h2>Register Firebase Notification json</h2>
+    </div>
+    <div style="border:1px solid; padding:10px; max-width:50%; margin:0 auto;">
+        <form id="register_firebase_notification_form" onsubmit="registerFirebaseNotification(event); return false;">
+            <table align="center">
+                <tr>
+                    <td>Upload JSON File:</td>
+                    <td>
+                        <input type="file" id="upload_json_files" name="upload_json_files" accept=".json" multiple required>
+                        <pre id="jsonOutput"></pre>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align:center;">
+                        <button type="submit">Submit</button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+{% end %}
+
+
+{% block footer %}
+<script>
+    function registerFirebaseNotification(event) {
+        event.preventDefault(); // Prevent form submission
+    
+        $(":submit").prop("disabled", true);
+        
+        let url = "/admin/notification?action=register_firebase_notification_json";
+        let file = $('#upload_json_files')[0].files[0];
+        
+        if (!file) {
+            generateAlert(false, "Please select a JSON file.");
+            $(":submit").prop("disabled", false);
+            return;
+        }
+    
+        // Create FormData to send the file
+        let formData = new FormData();
+        formData.append("jsonFile", file); // "jsonFile" is the key sent to the backend
+        // Send JSON File via AJAX
+        $.ajax({
+            url: url,
+            type: "POST",
+            data: formData,
+            contentType: false,  // Important: Let browser set this automatically
+            processData: false,  // Prevent jQuery from processing data
+        })
+        .done(function (resp) {
+            if (resp.status) {
+                generateAlert(true, "Your JSON file has been successfully uploaded.");
+                $('#upload_json_files').val('');
+                alert("Data submitted successfully!");
+            } else {
+                generateAlert(false, resp.error || "Something went wrong.");
+            }
+        })
+        .fail(function () {
+            generateAlert(false, "Server Side Error!");
+        })
+        .always(() => {
+            $(":submit").prop("disabled", false);
+        });
+    }
+    
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+</script>
+
+
+
+
+{% end %}
+

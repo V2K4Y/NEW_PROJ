@@ -764,11 +764,27 @@ are used as authorization purposes when making API calls for sending notificatio
     Holds value true if fcm_project_id is related to 'apple' else it holds null.
 
 • server_key:
-    In case when 'is_apn' is true server_key holds json structure:
-        [ 
-            'team_id',                        # team id in string.
-            'app_store_connect_api_key_data'  # seceret key encoded in base64 string.
-        ]
+    The server key holds a JSON structure used for authentication and authorization.
+  When is_apn key is available in Firebase Json, it should contain the following keys.
+    [ 
+        'team_id',                        # team id in string.
+        'app_store_connect_api_key_data'  # seceret key encoded in base64 string.
+    ]
+ 
+  When is_apn is not available in Firebase Json, the json should contain the following keys:
+    [
+    'auth_provider_x509_cert_url',  # Auth provider x509 certificate URL in string.
+    'auth_uri',                      # Authentication URI in string.
+    'universe_domain',               # Firebase universe domain in string.
+    'client_email',                  # Client email address in string.
+    'project_id',                    # Firebase project ID in string.
+    'private_key_id',                # Private key identifier in string.
+    'token_uri',                     # Token endpoint URI in string.
+    'client_id',                     # Client identifier in string.
+    'type',                          # Type of authentication in string.
+    'private_key',                   # Private authentication key in string.
+    'client_x509_cert_url'           # x509 certificate URL for the client in string.
+    ]
 '''
 eg_fcm_project_id_server_key_mapping = '''
 CREATE TABLE eg_fcm_project_id_server_key_mapping (
