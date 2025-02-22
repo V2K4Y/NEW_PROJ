@@ -46,10 +46,11 @@ async def main():
                 INNER JOIN eg_sections AS ES ON ES.ID = L5.section_id
                 INNER JOIN eg_1_section_subscription AS SS ON SS.ID = ES.ID
                 WHERE ES.parent_id = $1
-                AND ES.level=4 AND  ETM.visibility = 9 AND ETM.origin_wl_id = 1;
+                AND ES.level=4 AND  ETM.visibility IN (7, 9) AND ETM.origin_wl_id = 1;
             '''
             db_result_l5_ids = await connection.fetch(q, l3_id)
-            curr_batch_l5_ids = [key['id'] for key in db_result_l5_ids]
+            curr_batch_l5_ids = set([key['id'] for key in db_result_l5_ids])
+            print(">>>>>>>>>>>>>>>>>> Current L5 batch", curr_batch_l5_ids)
             
             q = '''
                 SELECT L5.ID AS l5_id, L5.qdata, L5.answer, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
