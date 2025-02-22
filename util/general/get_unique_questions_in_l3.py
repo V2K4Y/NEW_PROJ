@@ -21,36 +21,52 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-LANG_MAPPING = {"1":{"fullname":"English","lang_code":"ENG","symbol":"E"},"2":{"fullname":"हिन्दी","lang_code":"HIN","symbol":"ह"},"3":{"fullname":"Bi-Lingual","lang_code":"BIL","symbol":"BL"},"4":{"fullname":"తెలుగు","lang_code":"TEL","symbol":"తే"},"5":{"fullname":"संस्कृत","lang_code":"SAN","symbol":"सं"},"6":{"fullname":"বাংলা","lang_code":"BEN","symbol":"ব"},"7":{"fullname":"मराठी","lang_code":"MAR","symbol":"म"},"8":{"fullname":"ગુજરાતી","lang_code":"GUJ","symbol":"ગુ"},"9":{"fullname":"ಕನ್ನಡ","lang_code":"KAN","symbol":"ಕ"},"10":{"fullname":"ଓଡ଼ିଆ","lang_code":"ODI","symbol":"ଓ"},"11":{"fullname":"മലയാളം","lang_code":"MLYM","symbol":"മീ"},"12":{"fullname":"தமிழ்","lang_code":"TAML","symbol":"டி"},"13":{"fullname":"اردو","lang_code":"URD","symbol":"ار"}}
+
+async def getL5FromRowId(connection, level, level_ids_array, include_in_review):
+    if level == 2:
+        q_args = "L4.exam_id"
+    elif level == 3:
+        q_args = "L4.parent_id"
+    elif level == 5:
+        q_args = "L5.ID"
+    else:
+        return None
+    
+    visibility = [9]
+    if include_in_review:
+        visibility = [7,9]
+
+    # Currently we check duplicats among the tests visibility between 7 (In-Review) and 9 (Published).
+    # We don't consider the 5 (Archieved), because they are only kept for historical refernce.
+    # We consider the "In-Review" ones because they will eventually go live, and hence play a vital role in duplicate correction.
+    q = '''
+        SELECT L5.ID AS l5_id
+        FROM eg_sections AS L4
+        INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID = L4.ID
+        INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+        WHERE %s = $1
+        AND L4.origin_wl_id = 1 AND ETM.origin_wl_id = 1 AND ETM.visibility = ANY($2::INT[])
+        ORDER BY L4.parent_id, L4.ID, L5.ID;
+        ''' % q_args
+    resp = await connection.fetch(q, level_ids_array, visibility)
+    return resp
 
 
 async def main():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     data_mappings = OrderedDict()
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    level = 2                                           # Allowed levels: 2, 3, 5
+    level_ids_array = [300]                             # In this, only add IDs associated with previous level
+    lang_to_check = ['1']                               # Leave it empty array, if you want to pick questions of all language
+    include_in_review = False                           # Without this, only "Published" test will be considered
 
-
-
-   # To get below L5 ids, we have used API: https://testseries.edugorilla.com/api/v2/ecatalog/L4/<L2 ID>/<L3 ID> 
-   # While using it, do make sure that admin user is logged in, otherwise test ids will not be available
-    L3_ids = [47933]
-    lang_to_check = ['1']
     async with pool.acquire() as connection:
-        for l3_id in L3_ids:
-            q = '''
-                SELECT L5.ID
-                FROM eg_tests AS L5
-                LEFT JOIN eg_1_test_subscription AS LL5 ON LL5.ID = L5.ID
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                INNER JOIN eg_sections AS ES ON ES.ID = L5.section_id
-                INNER JOIN eg_1_section_subscription AS SS ON SS.ID = ES.ID
-                WHERE ES.parent_id = $1
-                AND ES.level=4 AND  ETM.visibility IN (7, 9) AND ETM.origin_wl_id = 1;
-            '''
-            db_result_l5_ids = await connection.fetch(q, l3_id)
-            curr_batch_l5_ids = set([key['id'] for key in db_result_l5_ids])
-            print(">>>>>>>>>>>>>>>>>> Current L5 batch", curr_batch_l5_ids)
+        for level_id in level_ids_array:
+            db_result_l5_ids = await getL5FromRowId(connection, level, level_id, include_in_review)
+            curr_batch_l5_ids = set([key['l5_id'] for key in db_result_l5_ids])
+            print(">>>>>>>>>>>>>>>>>> Current L5 batch", len(curr_batch_l5_ids))
             
             q = '''
                 SELECT L5.ID AS l5_id, L5.qdata, L5.answer, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
@@ -70,7 +86,7 @@ async def main():
                     for sec_node in qdata['sec_details']:
                         for idx_que, que_node in enumerate(sec_node['sec_questions']):
                             for lang_key, que_data in que_node['que'].items():
-                                if lang_key not in lang_to_check:
+                                if len(lang_to_check) > 0 and lang_key not in lang_to_check:
                                     continue
                                 
                                 que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)    # "que_hash" is useful to detect sameness
@@ -87,7 +103,7 @@ async def main():
                 except Exception as e:
                     print(e)
                     pass
-            print(l3_id, len(data_mappings))
+            print(level_id, len(data_mappings))
     
 
 
