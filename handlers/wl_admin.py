@@ -12554,7 +12554,8 @@ class LiveClasses(BaseHandler):
                             paid_zoom_account_participants = max_participants_allowed
                         else:
                             is_clients_multi_res_enabled_or_ios_app = True
-                    if paid_zoom_account_participants is None:
+                    # By checking the key 'ft_allow_live_class_recording' in the condition below, we ensure that the client has either a paid Zoom pool account or a free pool account.
+                    if not db_result_live_class_client_config['recording_enabled_at_website_level']:
                         # Control here implies that client is not configured to use paid account. Hence we pick one from the free accounts pool.
                         q = '''
                             SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_sdk_client_id , zoom_sdk_client_secret, zoom_s2s_oauth_access_token
