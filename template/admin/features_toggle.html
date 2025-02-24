@@ -283,7 +283,7 @@ function pagination(current, last) {
 
 function submitAllowInternationalCurrency(checkbox_object) {
     if (checkbox_object.checked) {
-        if(!confirm('All existing payment gateways except stripe/paypal will be disabled.')) {
+        if(!confirm('If non INR currency is selected, All existing payment gateways except stripe/paypal will be disabled.')) {
             $(obj).prop("checked", !$(obj).prop("checked"));
             return;
         }
