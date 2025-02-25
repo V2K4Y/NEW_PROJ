@@ -54,15 +54,28 @@ async def getL5FromRowId(connection, level, level_ids_array, include_in_review):
 
 
 async def main():
-    data_mappings = OrderedDict()
+    current_level_id_hash_and_location_mapping = OrderedDict()
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    level = 2                                           # Allowed levels: 2, 3, 5
-    level_ids_array = [300]                             # In this, only add IDs associated with previous level
-    lang_to_check = ['1']                               # Leave it empty array, if you want to pick questions of all language
-    include_in_review = False                           # Without this, only "Published" test will be considered
+    level = 2                                                                   # Allowed levels: 2, 3, 5
+    level_ids_array = [300]                                                     # In this, only add IDs associated with previous level
+    lang_to_check = ['1']                                                       # Leave it empty array, if you want to pick questions of all language
+    include_in_review = False                                                   # Without this, only "Published" test will be considered
+    include_ids_from_l1 = []                                                    # In case some L1 ids are also needed to get unique question count, then provide that ids.
 
     async with pool.acquire() as connection:
+        if include_ids_from_l1 and level == 2:
+            q = '''
+                SELECT L2.ID
+                FROM eg_exams AS L2
+                INNER JOIN eg_1_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                WHERE L1.ID = ANY($1::INT[]);
+                '''
+            db_result_l2_ids = await connection.fetch(q, include_ids_from_l1)
+            level_ids_array.extend([row['id'] for row in db_result_l2_ids])
+
+        overall_unique_hashes = set()
         for level_id in level_ids_array:
             db_result_l5_ids = await getL5FromRowId(connection, level, level_id, include_in_review)
             curr_batch_l5_ids = set([key['l5_id'] for key in db_result_l5_ids])
@@ -78,7 +91,7 @@ async def main():
                 '''
             l5_nodes_data_array = await connection.fetch(q, curr_batch_l5_ids)
 
-            data_mappings = {}
+            current_level_id_hash_and_location_mapping = {}
             for l5_data_node in l5_nodes_data_array:
                 try:
                     qdata = json.loads(l5_data_node['qdata'])
@@ -91,20 +104,24 @@ async def main():
                                 
                                 que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)    # "que_hash" is useful to detect sameness
                                 location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
-                                if que_hash in data_mappings:
-                                    if location_hash == data_mappings[que_hash][-1][-1]:
+                                if que_hash in current_level_id_hash_and_location_mapping:
+                                    if location_hash == current_level_id_hash_and_location_mapping[que_hash][-1][-1]:
                                         # Ignore the commoness coming due to same location but different language
                                         continue
                                     curr_que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
-                                    data_mappings[que_hash].append(curr_que_location)
+                                    current_level_id_hash_and_location_mapping[que_hash].append(curr_que_location)
                                 else:
                                     que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
-                                    data_mappings[que_hash] = [que_location]
+                                    current_level_id_hash_and_location_mapping[que_hash] = [que_location]
                 except Exception as e:
                     print(e)
                     pass
-            print(level_id, len(data_mappings))
-    
+            print("    | Level Id: ", level_id)
+            print("    | Unique question count in current level: ", len(current_level_id_hash_and_location_mapping))
+            overall_unique_hashes.update(current_level_id_hash_and_location_mapping.keys())
+
+        print(">> Overall unique hashes: ", len(overall_unique_hashes))
+
 
 
 if __name__ == "__main__":
