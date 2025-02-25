@@ -765,7 +765,7 @@ are used as authorization purposes when making API calls for sending notificatio
 
 • server_key:
     The server key holds a JSON structure used for authentication and authorization.
-  When is_apn key is available in Firebase Json, it should contain the following keys.
+• When is_apn key is available in Firebase Json, it should contain the following keys.
     [ 
         'team_id',                        # team id in string.
         'app_store_connect_api_key_data'  # seceret key encoded in base64 string.

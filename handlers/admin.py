@@ -900,7 +900,8 @@ class NotificationHome(BaseHandler):
             file_data = escape.json_decode(json_data[0]['body'].decode('utf-8'))
 
              # Validate the server_key structure based on is_apn
-            if file_data.get('is_apn'):
+            is_apn_value = True if file_data.get('is_apn') else None
+            if is_apn_value:
                 # Validate for APN
                 required_keys = ['team_id', 'app_store_connect_api_key_data']
             else:
@@ -919,12 +920,12 @@ class NotificationHome(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_fcm_project_id_server_key_mapping (fcm_project_id, server_key)
-                        VALUES ($1, $2)
+                        INSERT INTO eg_fcm_project_id_server_key_mapping (fcm_project_id, server_key, is_apn)
+                        VALUES ($1, $2, $3)
                         ON CONFLICT (fcm_project_id) DO UPDATE
-                        SET server_key = $2;
+                        SET server_key = $2, is_apn = $3;
                         '''
-                    await connection.execute(q ,file_data['project_id'],escape.json_encode(file_data))
+                    await connection.execute(q ,file_data['project_id'],escape.json_encode(file_data), is_apn_value)
             return self.write_api_response(1)
         else:
             raise HTTPError(403, "Invalid Action")
