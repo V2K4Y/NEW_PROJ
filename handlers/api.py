@@ -25,7 +25,7 @@ from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
                       checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights)
 
-from .base import BaseHandler, USER_ROLES
+from .base import BaseHandler, USER_ROLES, userAccessByRole
 from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 from handlers.services.notifications.main import Mail_Notification
@@ -12136,6 +12136,28 @@ class AssetLinksHandlerIOS(BaseHandler):
         # Write the content of the assetlinks.json file
         self.write(assetlinks_content)
 
+
+class AssetLinksHandlerAndroid(BaseHandler):
+    async def get(self):
+     # Open and read the assetlinks.json file
+        assetlink_file_path = getWhitelabelClientMediaLocation('assetlinks', self.eg_hosttable_prefix) + '.json'
+        if not os.path.exists(assetlink_file_path):
+            return self.write('Asset Link file is not registered')
+        with open(assetlink_file_path, 'r') as f:
+            assetlinks_content = f.read()
+        # Set the content type to application/json
+        self.set_header("Content-Type", "application/json")
+        # Write the content of the assetlinks.json file
+        self.write(assetlinks_content)
+    
+    @userAccessByRole
+    async def post(self):
+        request_body = escape.json_decode(self.request.body.decode('utf-8'))
+        assetlink_file_path = getWhitelabelClientMediaLocation('assetlinks', self.eg_hosttable_prefix) + '.json'
+        with open(assetlink_file_path, 'w', encoding="utf-8") as file:
+            file.write(escape.json_encode(request_body['asset_json']))
+        return self.write_api_response(1)
+    
 
 class RobotsTxtFileHandler(BaseHandler):
     async def get(self):
