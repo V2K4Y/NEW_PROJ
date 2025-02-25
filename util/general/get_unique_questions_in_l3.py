@@ -23,7 +23,7 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def getL5FromRowId(connection, level, level_ids_array, include_in_review):
+async def getL5FromRowId(connection, level, level_ids_array, include_in_review, include_current_affairs):
     if level == 2:
         q_args = "L4.exam_id"
     elif level == 3:
@@ -32,7 +32,19 @@ async def getL5FromRowId(connection, level, level_ids_array, include_in_review):
         q_args = "L5.ID"
     else:
         return None
-    
+
+    # Check for current affairs.
+    optional_condition_include_current_affairs = ""
+    optional_q_include_current_affairs = ""
+    l3_l4_names_to_exclude = []
+    if not include_current_affairs:
+        l3_l4_names_to_exclude = [['Current Affairs', 'Current Affair']]
+        optional_condition_include_current_affairs = "AND L3.section_name != ALL($3::TEXT[]) AND L4.section_name != ALL($3::TEXT[])"
+        optional_q_include_current_affairs = '''
+            INNER JOIN eg_l3_tag_name_mapping AS ELTN ON ELTN.l3_id = L3.ID
+            INNER JOIN eg_l3_tags AS ELT ON ELT.ID = ELTN.l3_tag_id AND ELT.tag_name_1 != 'Current Affairs'
+        '''
+
     visibility = [9]
     if include_in_review:
         visibility = [7,9]
@@ -42,15 +54,18 @@ async def getL5FromRowId(connection, level, level_ids_array, include_in_review):
     # We consider the "In-Review" ones because they will eventually go live, and hence play a vital role in duplicate correction.
     q = '''
         SELECT L5.ID AS l5_id
-        FROM eg_sections AS L4
+        FROM eg_sections AS L3
+        INNER JOIN eg_1_section_subscription AS LL3 ON LL3.ID = L3.ID
+        INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
         INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID = L4.ID
         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+        %s
         WHERE %s = $1
-        AND L4.origin_wl_id = 1 AND ETM.origin_wl_id = 1 AND ETM.visibility = ANY($2::INT[])
+        AND L4.origin_wl_id = 1 AND ETM.origin_wl_id = 1 AND ETM.visibility = ANY($2::INT[]) %s
         ORDER BY L4.parent_id, L4.ID, L5.ID;
-        ''' % q_args
-    resp = await connection.fetch(q, level_ids_array, visibility)
+        ''' % (optional_q_include_current_affairs, q_args, optional_condition_include_current_affairs)
+    resp = await connection.fetch(q, level_ids_array, visibility, *l3_l4_names_to_exclude)
     return resp
 
 
@@ -86,7 +101,8 @@ async def main():
     lang_to_check = ['1']                                                       # Leave it empty array, if you want to pick questions of all language
     include_in_review = False                                                   # Without this, only "Published" test will be considered
     include_ids_from_l1 = []                                                    # In case some L1 ids are also needed to get unique question count, then provide that ids.
-    include_questions_with_images = True                                        # If you want to exclude questions with images, then set it to False 
+    include_questions_with_images = True                                        # If you want to exclude questions with images, then set it to False
+    include_current_affairs = True                                              # If you want to exclude current affairs, then set it to False
 
     async with pool.acquire() as connection:
         if include_ids_from_l1 and level == 2:
@@ -102,7 +118,7 @@ async def main():
 
         overall_unique_hashes = set()
         for level_id in level_ids_array:
-            db_result_l5_ids = await getL5FromRowId(connection, level, level_id, include_in_review)
+            db_result_l5_ids = await getL5FromRowId(connection, level, level_id, include_in_review, include_current_affairs)
             curr_batch_l5_ids = set([key['l5_id'] for key in db_result_l5_ids])
             print(">>>>>>>>>>>>>>>>>> Current L5 batch", len(curr_batch_l5_ids))
             
