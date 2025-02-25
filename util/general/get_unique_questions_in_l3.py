@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 import html2text
 import asyncpg, asyncio
 from collections import OrderedDict
+from bs4 import BeautifulSoup
 from hashlib import sha256
 sys.path.append("../../handlers/services")    # path is added to import the function from file which is in different folder.
 from detect_duplictes import getHashedString, getFreshdeskLink
@@ -53,6 +54,29 @@ async def getL5FromRowId(connection, level, level_ids_array, include_in_review):
     return resp
 
 
+async def hasImage(que_node, answer, que_data, lang_key, sec_node):
+    passage = ""
+    if 'pid' in que_node:
+        pid = que_node['pid']
+        passages = sec_node.get('passages')
+        if not passages:
+            passage_node = passages.get(pid)
+            passage = passage_node[lang_key]
+
+    question_string = que_data['q_string']
+    options = que_data['q_option']
+    explanation = answer[sec_node['sec_id']][que_node['qid']][lang_key][1]
+
+    html_string = passage + question_string + ''.join(options) + explanation
+    if not html_string:
+        return False
+    soup = BeautifulSoup(html_string, "html.parser")
+    for img in soup.find_all('img'):
+        src = img.get('src', '').strip()
+        if src:
+            return True
+
+
 async def main():
     current_level_id_hash_and_location_mapping = OrderedDict()
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -62,6 +86,7 @@ async def main():
     lang_to_check = ['1']                                                       # Leave it empty array, if you want to pick questions of all language
     include_in_review = False                                                   # Without this, only "Published" test will be considered
     include_ids_from_l1 = []                                                    # In case some L1 ids are also needed to get unique question count, then provide that ids.
+    include_questions_with_images = True                                        # If you want to exclude questions with images, then set it to False 
 
     async with pool.acquire() as connection:
         if include_ids_from_l1 and level == 2:
@@ -101,7 +126,11 @@ async def main():
                             for lang_key, que_data in que_node['que'].items():
                                 if len(lang_to_check) > 0 and lang_key not in lang_to_check:
                                     continue
-                                
+
+                                # Check if image inclusion is False and question contains the image
+                                if not include_questions_with_images and await hasImage(que_node, answer, que_data, lang_key, sec_node):
+                                    continue
+
                                 que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)    # "que_hash" is useful to detect sameness
                                 location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
                                 if que_hash in current_level_id_hash_and_location_mapping:
