@@ -88,6 +88,9 @@ USER_LEVEL_8 = {
     ], *list(USER_LEVEL_10['handlers.wl_admin'].items())]),
     'handlers.admin': {
         **USER_LEVEL_10['handlers.admin']
+    },
+    'handlers.api': {
+        'AssetLinksHandlerAndroid': {'post'}
     }
 }
 
@@ -122,6 +125,9 @@ USER_LEVEL_7 = {
        *[('ContentAllTest', {'get', 'post'})]]),    
     'handlers.admin': {
         **USER_LEVEL_8['handlers.admin']
+    },
+    'handlers.api': {
+        **USER_LEVEL_8['handlers.api']
     }
 }
 
@@ -151,6 +157,9 @@ USER_LEVEL_6 = {
        *[('ClassroomAssistEditUser', {'get','post'})]]),
     'handlers.admin': {
         **USER_LEVEL_7['handlers.admin']
+    },
+    'handlers.api': {
+        **USER_LEVEL_7['handlers.api']
     }
 }
 
@@ -180,6 +189,9 @@ USER_LEVEL_5 = {
        *[('ajaxPackages', {'get','post'})]]),
     'handlers.admin': {
         **USER_LEVEL_6['handlers.admin']
+    },
+    'handlers.api': {
+        **USER_LEVEL_6['handlers.api']
     }
 }
 
