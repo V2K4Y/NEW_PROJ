@@ -897,6 +897,9 @@ function updatePortalSettings(btn) {
         contentType: false,
         cache: false,
         success: function () {
+            if (localStorage.client_meta_data) {
+                document.cookie = `client_meta=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;domain=.${window.location.hostname};`
+            }
             generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
             $(btn).prop('disabled', false);
         },
