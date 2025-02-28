@@ -407,6 +407,33 @@ class ECatalog_L2Single(BaseHandler):
                 self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 
+class ECatalog_L0_Page(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        if action is None:
+            self.render('ecatalog_L0_Page.html',  r_data=self.eg_hosttable_meta)
+        elif action == 'get_l0_data': 
+            # Fetch exam details for breadcrumbs and meta tags
+            async with self.settings['pool'].acquire() as connection:
+                l0_data_q = '''
+                    SELECT L0.ID, COALESCE(LL0.exam_name, L0.exam_name) AS exam_name
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                    WHERE L0.level = 0
+                    GROUP BY L0.ID, L0.exam_name, LL0.exam_name;
+                    ''' % (self.eg_hosttable_prefix)
+                res = await connection.fetch(l0_data_q)
+            data = list()
+            if res:
+                for x in res:
+                    data.append({
+                        'id': x['id'],
+                        'name': x['exam_name']
+                    })
+            self.write_api_response(data)
+
+
 class CampaignLandingPage(BaseHandler):
     @privdomainauthenticated
     async def get(self):

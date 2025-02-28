@@ -1,0 +1,27 @@
+{% extends base.template %}
+
+{% block head %}
+	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L1Single.css') }}">
+	<script src="{{ static_url('js/ecatalog_L0_Page.js') }}" defer></script>
+{% end %}
+{% block body %}
+	<div class="slct_exam_Page" ng-controller="SingleCtrl" ng-init="getData()">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<h1 class="slct_exam_heading"></h1>
+				</div>
+				<div class="col-xs-12 col-sm-12 col-md-12" ng-class="whitelabel_priviledge_client ? '' : 'buttom_space'">
+				<a ng-repeat="x in allData" ng-href= "/exams/{{!x.name}}/{{!x.id}}" target="_self">
+					<span title="{{!x.name}}" class="slct_exam_series_exam">
+						<span class="tst_exam_center">
+							<h4 ng-bind="x.name"></h4>
+						</span>
+					</span>
+				</a>
+			    </div>
+			</div>
+		</div>
+	</div>
+{% end %}
+
