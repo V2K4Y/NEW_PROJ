@@ -68,7 +68,6 @@ async def main():
     except ValueError:
         return print('FCM server key is invalid!')
 
-    fcm_server_key_json = db_result_fcm_server_key_and_token['fcm_server_key']
     scopes = ["https://www.googleapis.com/auth/firebase.messaging"]
     fcm_send_url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % fcm_server_key_json['project_id']
     async with aiohttp.ClientSession() as session:
