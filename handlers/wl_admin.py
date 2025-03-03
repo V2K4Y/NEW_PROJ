@@ -12623,8 +12623,9 @@ class LiveClasses(BaseHandler):
                 # Reassigning account in case of other classes in progress
                 elif resp_json['total_records'] != 0:
                     reassign_account = True
-                    # Custom error message to be sent in the mail
-                    resp_json['message'] = 'Other meetings are in progress from this account = %s' % resp_json['total_records']
+                    # Custom error message to be sent in the mail. Also sending zoom meeting ID for further identification.
+                    meeting_ids = ", ".join(str(meeting["id"]) for meeting in resp_json["meetings"])
+                    resp_json["message"] = "Other meetings in progress = %s. Meeting IDs: %s" % (resp_json["total_records"], meeting_ids)
                 else:
                     # Create meeting
                     resp = await session.post(url, headers=req_headers, json=req_body)
