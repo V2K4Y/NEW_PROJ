@@ -139,7 +139,8 @@ async def main():
                     await mailNotifyUpcomingPlanExpiry(pool, db_row_zoom_account['account_email'], next_invoice_date.date())
 
         used_cloud_storage_string = resp_json['plan_recording']['plan_storage_usage']
-        used_cloud_storage = float(used_cloud_storage_string.split()[0])
+        # The plan_storage_usage value may contain commas (e.g., "1,009 MB").  This ensures we remove commas and correctly convert the number to a float.
+        used_cloud_storage = float(used_cloud_storage_string.split()[0].replace(",", ""))
         if used_cloud_storage_string != '0' and used_cloud_storage_string.split()[1] == 'GB':
             used_cloud_storage = used_cloud_storage * 1024
         available_cloud_storage_in_mb = db_row_zoom_account['total_zoom_cloud_space_in_mb'] - used_cloud_storage
