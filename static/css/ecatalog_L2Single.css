@@ -1,10 +1,27 @@
 body {
  overflow-x: hidden;
- overflow-y: hidden;
+ overflow-y: auto;
 }
 /* Base loader animation */
 #ajax_loading_base { 
   display: block;
+}
+#scrolling_api_data_lodaing {
+  display: block;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: #25343cea;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(80px);
+  z-index: 9999;
+  margin: auto;
+  top: 0;
+  text-align: center;
+}
+#scrolling_api_data_lodaing img {
+  width: 4%;
+  margin-top: 25%;
 }
 .card_course_details {
   padding: 5px 20px;
