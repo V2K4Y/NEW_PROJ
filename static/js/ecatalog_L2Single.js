@@ -85,17 +85,29 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			anchorSmoothScroll.scrollTo(arg);
 		}, 100);
 	}
+	// Ensures the page scrolls to the top when the user refreshes or leaves the page
+	// However, some browsers may not execute this as expected due to restrictions on `beforeunload`
+	$(window).on('beforeunload', function(){
+		$(window).scrollTop(0);
+	});
 	$(window).scroll(function() {
-		let about_exam_top_positin = $("#about_exam").position().top - window.visualViewport.pageTop;
+		let about_exam = $("#about_exam");
+		let about_sidebar = $("#side_bar_about_exam");
+		if (!about_exam.length || !about_sidebar.length) return;
+		let about_exam_top_positin = about_exam.offset().top - $(window).scrollTop();
 		let about_exam_sidebar_height = $("#side_bar_about_exam").outerHeight(true);
-		let element_after_about_exam_section = $scope.exam_faq_data ? $("#exam_faq") : $("#unlockTest");
-		if (element_after_about_exam_section.length > 0) {
-			let faq_or_package_section_position = element_after_about_exam_section.position().top - window.visualViewport.pageTop - 75;
-			if((about_exam_top_positin < 70) && (about_exam_sidebar_height < faq_or_package_section_position)) {
+		// Get the next section (`exam_faq` if exists, otherwise `unlockTest`)
+		let faqs_or_unlock_section = $("#exam_faq").length ? $("#exam_faq") : $("#unlockTest");
+		if (faqs_or_unlock_section.length > 0) {
+			// Calculate the position of the next section after "About Exam"
+			let faqs_or_unlock_section_position = faqs_or_unlock_section.length ? Math.max(faqs_or_unlock_section.offset().top - $(window).scrollTop() - 75 - 30, 0) : Number.MAX_VALUE;
+			if(about_exam_top_positin < 70 && about_exam_sidebar_height < faqs_or_unlock_section_position) {
+				// If the about_exam section is near the top and its sidebar height is within range
 				$("#side_bar_about_exam").css('position','fixed');
 				$('#side_bar_about_exam').css('top','70px');
 				$('.exams_description').css('left','285px');
-			}else {
+			} else {
+				// Otherwise, set the sidebar back to relative positioning
 				$("#side_bar_about_exam").css('position','relative');
 				$('#side_bar_about_exam').css('top','0px');
 				$('.exams_description').css('left','0px');
@@ -118,6 +130,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.current_article_id = id;
 		});
 	}
+
 	$scope.min_converter = function(sec_) {
 		let min = Math.floor(sec_/60);
 		let sec = Math.floor(sec_ - (min*60));
@@ -131,6 +144,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.sub_data = $scope.package_data = [];
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = package_loader_animation = false;
 	$scope.ajaxLoading = false;
+	$scope.is_scroll_api_data_loading = false;
+	let scroll_api_call_start_height = 0;
+	let is_live_course_api_called = false;
+	let is_video_api_called = false;
+	let is_elibrary_api_called = false;
+	let is_test_api_called = false;
+	let is_show_pk_called = false;
+	let is_load_desc_called  = false;
+	$scope.is_slider_initialized = false;
+	$scope.is_sidebar_exam_info_fixed = true;
+	$scope.is_sidebar_testseries_fixed = false;
+	$scope.is_scroll_parallel_api_called = false;
 	$scope.noPackMsg = "";
 	let current_subdata_id = 0;
 	$scope.FirstElement = [];
@@ -160,6 +185,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.exam_faq_data = []; // FAQ Data
 	$scope.host_name = window.location.host;
 	$scope.articles_data = [];
+	$scope.app_feature_status_data = [];
 	$scope.show_article_individually = false;
 	$scope.get_test_details_function_load_complete = false;
 	$scope.article_mapping_with_side_bar_ids = null;
@@ -191,7 +217,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.ongoing_classes = [];
 	$scope.live_class_course_details_modal = [];
 	$scope.free_live_class_data = [];
-	$scope.video_courses_ids = [];
 	$scope.video_courses_card_data_deatils = []
 	$scope.video_courses_deatils = {};
 	$scope.total_product_in_l2 = 0;
@@ -247,7 +272,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			}
 		}
 	}
-
 	$scope.load = function() {
 		$scope.getClientCookieMetaData();
 		$scope.currency_symbol = getCurrencySymbol();
@@ -257,22 +281,76 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		getVernacularTextContent(getLanguageCode());
 		$scope.language_code = getLanguageCode();
 		$scope.langLoad();
-		$scope.show_pk();
+		$scope.loadDesc();
+		$scope.appFeatureStatusData();
+		if ($scope.is_priveledged_client) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
+			// If user logged in then trigger the event
+			if (getCookie('eg_user')) {
+				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
+			}
+		}
+		// This variable is used to find out dynamic height of desktop nav menu.
+		let desktop_nav_menu_offset_height = document.getElementById('desktop_navbar_height').offsetHeight;
+		// This is used to set margin top dynamically according to nav menu height in the l2 page sticky nav.
+		document.getElementById("sticky_navbar_l2_page").style.top = desktop_nav_menu_offset_height + 'px';
+		$scope.showHeaderScanner();
+		let client_features_value = localStorage.getItem('client_features_status');
+		if (client_features_value) {
+			client_features_value = JSON.parse(client_features_value);
+			if ('ft_hide_packages' in client_features_value) {
+				$scope.hide_price_container = true;
+			}
+		}
+	}
 
-		let promise1 = $scope.showLiveClaassCourse().then(function (_) { return _; });
-		let promise2 = $scope.showVideoCourses().then(function (_) { return _; });
-		let promise3 = $scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all").then(function (_) { return _; });
-		let promise4 = $scope.loadDesc().then(function (_) { return _; }); 
-		let promise5 = $scope.getELibraryCourseDetails().then(function (_) { return _; });
-		let promise6 = $scope.getVideoCourseDetails().then(function (_) { return _; });
+	window.onscroll = function () {
+		let promises = [];
+		let scrollPosition = $(window).scrollTop();
+		if (scrollPosition >= scroll_api_call_start_height) {
+			if ($scope.is_scroll_parallel_api_called ) return;
 
-		$q.all([promise1, promise2, promise3, promise4, promise5, promise6]).then(function (_) {
-			$timeout(function() {
-				// For Successfull Login from redirect open Modal.
-				$scope.openModalOnRedirectSuccessLogin();
-				$scope.setSideBarPosition();
-				Promise.resolve().then(() => {
-					if ($scope.is_priveledged_client) {
+			if ($scope.app_feature_status_data) {
+				if (!is_video_api_called && $scope.app_feature_status_data.ft_allow_video_course && $scope.app_feature_status_data.ft_allow_video_course > 0) {
+					promises.push($scope.getVideoCourseDetails());
+					$scope.is_scroll_api_data_loading = true;
+					$scope.is_scroll_parallel_api_called  = true;
+					is_video_api_called = true;
+				}
+				if (!is_elibrary_api_called && $scope.app_feature_status_data.ft_allow_e_library && $scope.app_feature_status_data.ft_allow_e_library > 0) {
+					promises.push($scope.getELibraryCourseDetails());
+					$scope.is_scroll_api_data_loading = true;
+					$scope.is_scroll_parallel_api_called  = true;
+					is_elibrary_api_called = true;
+				}
+				if (!is_test_api_called && $scope.app_feature_status_data.tests_available && $scope.app_feature_status_data.tests_available > 0) {
+					promises.push($scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all"));
+					$scope.is_scroll_api_data_loading = true;
+					$scope.is_scroll_parallel_api_called  = true;
+					is_test_api_called = true;
+				}
+			}
+			if (!is_show_pk_called) {
+				promises.push($scope.show_pk());
+				is_show_pk_called = true;
+			}
+			if (!is_load_desc_called) {
+				promises.push($scope.loadDesc());
+				is_load_desc_called = true;
+			}
+			$q.all(promises).then(function (_) {
+				// Since another API takes longer to load data compared to loading descriptions,the exam info section calculates its position based on other DOM elements.
+				// To adjust for this, we scroll down by 50 pixels when the scrolling APIs are called.  
+				if ($scope.total_product_in_l2 > 2) {
+					window.scrollBy(0, 50);
+				}
+				$timeout(function () {
+					$scope.openModalOnRedirectSuccessLogin();
+					if (!$scope.is_sidebar_testseries_fixed) {
+						$scope.setSideBarPosition();
+						$scope.is_sidebar_testseries_fixed = true;
+					}
+					if ($scope.is_priveledged_client && !$scope.is_slider_initialized) {
 						$('.slider').lightSlider({
 							loop: true,
 							keyPress: true,
@@ -297,31 +375,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 							],
 							pager: false
 						});
+						$scope.is_slider_initialized = true; 
 					}
-				});
-			}, 1000);
-		});
-		if ($scope.is_priveledged_client) {
-			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
-			// If user logged in then trigger the event
-			if (getCookie('eg_user')) {
-				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
-			}
+					// Stop loader after all API calls succeed
+					$scope.is_scroll_api_data_loading = false;
+				}, 1000);
+			});
 		}
-		// This variable is used to find out dynamic height of desktop nav menu.
-		let desktop_nav_menu_offset_height = document.getElementById('desktop_navbar_height').offsetHeight;
-		// This is used to set margin top dynamically according to nav menu height in the l2 page sticky nav.
-		document.getElementById("sticky_navbar_l2_page").style.top = desktop_nav_menu_offset_height + 'px';
-		$scope.showHeaderScanner();
-		let client_features_value = localStorage.getItem('client_features_status');
-		if (client_features_value) {
-			client_features_value = JSON.parse(client_features_value);
-			if ('ft_hide_packages' in client_features_value) {
-				$scope.hide_price_container = true;
-			}
-		}
-	}
-	
+	};
+
 	$scope.setPopupLeftRightPartMinMaxHeight = function (product_type) {
 		let left_right_min_max_height = {
 			'lcco' : [15, 22],
@@ -356,7 +418,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		event.preventDefault();
 	}
 
-	$scope.getELibraryCourseDetails = function() {
+	$scope.getELibraryCourseDetails = function(show_loader = false) {
 		let req = {
 			method: 'POST',
 			url: '/api/v2/android/generic_handler',
@@ -369,6 +431,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return $http(req).then(function (response) {
 			let data = response.data;
 			if (data.status) {
+				if (show_loader) {
+					$('#ajax_loading_base').css('display', 'none');
+				}
 				$scope.e_library_course_details = data.result.data;
 				$scope.e_library_course_details.forEach((item) => {	
 					$scope.total_ebooks_count += item[3];
@@ -439,7 +504,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return total_free_ebook;
 	}
 
-	$scope.getVideoCourseDetails = function() {
+	$scope.getVideoCourseDetails = function(show_loader = false) {
 		let req = {
 			method: 'POST',
 			url: '/api/v2/android/generic_handler',
@@ -452,6 +517,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return $http(req).then(function (response) {
 			let data = response.data;
 			if (data.status) {
+				if (show_loader) {
+					$('#ajax_loading_base').css('display', 'none');
+				}
 				$scope.video_courses_card_data_deatils = data.result.data;
 			}
 		},
@@ -460,9 +528,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	}
 
-	$scope.showVideoCourses = function () {
+	// Function to get the height of the related section
+	$scope.getElementHeight = function(selector) {
+		$timeout(() => {
+			let element = document.querySelector(selector);
+			scroll_api_call_start_height += element ? element.offsetHeight : 0;
+		}, 1000);
+	};
+	
+
+	$scope.appFeatureStatusData = function () {
 		let req = {
-			url: `/api/v1/android/app_feature_status?l2_id=${$scope.l2_id}`
+			url: `/api/v1/android/app_feature_status?l2_id=${$scope.l2_id}&get_features_count=1`
 		};
 		return $http(req).then(function (response) {
 			let data = response.data;
@@ -471,7 +548,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				if (app_fetaure_status.ft_allow_live_classes) {
 					$scope.total_product_in_l2++;
 				}
-				if (app_fetaure_status.video_course_ids.length > 0) {
+				if (app_fetaure_status.ft_allow_video_course > 0) {
 					$scope.total_product_in_l2++;
 				}
 				if (app_fetaure_status.ft_allow_e_library > 0) {
@@ -483,13 +560,90 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				if (app_fetaure_status.tests_available) {
 					$scope.total_product_in_l2++;
 				}
+				// When the user naviogate to the l2 page from the homepage
+				$scope.handlePageRedirection();
+				// When the L2 page loads directly via URL, trigger only the first available product API; other APIs are triggered in parallel upon scrolling to the next product.
+				$scope.app_feature_status_data = data.result.data;
+				// Exam calender data functionality on l2 page
+				if ($scope.app_feature_status_data.exam_calender) {
+					$scope.key_events_data = [];
+					$scope.exam_calendar_data = $scope.app_feature_status_data.exam_calender;
+					if($scope.exam_calendar_data.length > 0) {
+						Object.keys($scope.exam_calendar_data[0]).forEach((item) => {
+							if ($scope.exam_calendar_data[0][item][3]) {
+								$scope.exam_calendar_data[0][item][3] = JSON.parse($scope.exam_calendar_data[0][item][3]);
+							}
+							$scope.key_events_data.push(item);
+						});
+						$scope.check_events_for_sepration_line = $scope.key_events_data.includes('1') && $scope.key_events_data.includes('4');
+					}
+				}
 
-				$scope.video_courses_ids = data.result.data.video_course_ids;
+				if (!is_live_course_api_called && app_fetaure_status.ft_allow_live_classes && app_fetaure_status.ft_allow_live_classes > 0) {
+					$scope.showLiveClaassCourse(true);
+					$scope.getElementHeight("#l2_page_live_class");
+					is_live_course_api_called = true;
+					return;
+				} else if (!is_video_api_called && app_fetaure_status.ft_allow_video_course && app_fetaure_status.ft_allow_video_course > 0) {
+					$scope.getVideoCourseDetails(true);
+					$scope.getElementHeight("#l2_page_video_course");
+					is_video_api_called = true;
+					return;
+				} else if (!is_elibrary_api_called && app_fetaure_status.ft_allow_e_library && app_fetaure_status.ft_allow_e_library > 0) {
+					$scope.getELibraryCourseDetails(true);
+					$scope.getElementHeight("#l2_page_e_library");
+					is_elibrary_api_called = true;
+					return;
+				} else if (!is_test_api_called && app_fetaure_status.tests_available && app_fetaure_status.tests_available > 0) {
+					$scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all", true);
+					$scope.getElementHeight("#testseries_container");
+					is_test_api_called = true;
+					return;
+				} else {
+					$('#ajax_loading_base').css('display', 'none');
+				}
 			}
 		},
 		function (error) {
 			console.log("Something went wrong! Please try again later......!");
 		});
+	}
+
+	$scope.handlePageRedirection = function () {
+		// Function to wait for an element and then scroll to it
+		function waitForElementAndScroll(selector, scrollTarget) {
+			const observer = new MutationObserver(() => {
+				if (document.querySelector(selector)) {
+					observer.disconnect();
+					$scope.scrollToDivNav(scrollTarget);
+				}
+			});
+			observer.observe(document.body, { childList: true, subtree: true });
+		}
+		// When user rediected from homepage to l2 page then need to call related api by which 
+		const query_param = window.location.search;
+		if (query_param.includes("lcco_id") && !is_live_course_api_called) {
+			$scope.showLiveClaassCourse();
+			$scope.getElementHeight("#l2_page_live_class");
+			is_live_course_api_called = true;
+			waitForElementAndScroll("#l2_page_live_class", 'l2_page_live_class');
+		} else if (query_param.includes("vdco_id") && !is_video_api_called) {
+			console.log('video course api aclled');
+			$scope.getVideoCourseDetails();
+			$scope.getElementHeight("#l2_page_video_course");
+			is_video_api_called = true;
+			waitForElementAndScroll("#l2_page_video_course", 'l2_page_video_course');
+		} else if (query_param.includes("ebco_id") && !is_elibrary_api_called) {
+			$scope.getELibraryCourseDetails(true);
+			$scope.getElementHeight("#l2_page_e_library");
+			is_elibrary_api_called = true;
+			waitForElementAndScroll("#l2_page_e_library", 'l2_page_e_library');
+		} else if (query_param.includes("test_id") && !is_test_api_called) {
+			$scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all");
+			$scope.getElementHeight("#testseries_container");
+			is_test_api_called = true;
+			waitForElementAndScroll("#testseries_container", 'testseries_container');
+		}
 	}
 
 	$scope.togglePopupVideoCourses = function(vdco_id, show_amount_and_btn=false) {
@@ -525,7 +679,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				}
 				$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free, video_course_highlights, data.result.data.folders_order];
 				$scope.folders_order = data.result.data.folders_order ? data.result.data.folders_order : [null];		// Consider folder id as null for non folder cases
-				$scope.showVideoCourses(vdco_id)
 				data.result.data.video_course_details[6].forEach(video_course_data => {
 					$scope.total_videos_duration = $scope.total_videos_duration + video_course_data[2]
 					if (!(video_course_data[6] in $scope.video_course_accordion_data)) {
@@ -609,7 +762,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 	}
 
-	$scope.showLiveClaassCourse = function () {
+	$scope.showLiveClaassCourse = function (show_loader = false) {
 		let req = {
 			method: 'POST',
 			url: '/api/v2/android/generic_handler',
@@ -622,6 +775,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return $http(req).then(function (response) {
 			let data = response.data;
 			if (data.status) {
+				if (show_loader) {
+					$('#ajax_loading_base').css('display', 'none');
+				}
 				$scope.live_class_course_details = data.result.data.live_class_course_details;
 
 				$scope.live_class_course_details.map((item) => {
@@ -1167,7 +1323,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	};
 
-	$scope.get_test_details = function(req_method, req_url, subject_name) {
+	$scope.get_test_details = function(req_method, req_url, subject_name, show_loader = false) {
+		if (!show_loader) {
+			$scope.is_scroll_api_data_loading = true;
+		}
 		let req = {
 			method: req_method,
 			url: req_url,
@@ -1177,23 +1336,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		};
 		return $http(req).then(function(result) {
 			let data = result.data;
-			let key_event;
 			if (data.status) {
 				data = data.result.data;
-				if ('exam_calender' in data) {
-					$scope.key_events_data = [];
-					$scope.exam_calendar_data = data.exam_calender;
-					if($scope.exam_calendar_data.length > 0) {
-						key_event = Object.keys($scope.exam_calendar_data[0])[0];
-						Object.keys($scope.exam_calendar_data[0]).forEach((item) => {
-							if ($scope.exam_calendar_data[0][item][3]) {
-								$scope.exam_calendar_data[0][item][3] = JSON.parse($scope.exam_calendar_data[0][item][3]);
-							}
-							$scope.key_events_data.push(item);
-						});
-						$scope.check_events_for_sepration_line = $scope.key_events_data.includes('1') && $scope.key_events_data.includes('4');
-					}
-				}
 				if (subject_name === "all") {
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.all_test = data;
@@ -1233,7 +1377,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						$scope.toggle_div($scope.sub_data.name);
 					}
 					$('#quiz_cointaoner').show(50);
-					$('#testseries_container').show(100);
 					$scope.get_test_details_function_load_complete = true;
 					$('#about_exam').show(100);
 					$('#no_pack_msg').show(100);
@@ -1276,7 +1419,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				} else {
 					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 				}
-				$scope.ajaxLoading = false;
+				if (show_loader) {
+					$('#ajax_loading_base').css('display', 'none');
+				} else {
+					$scope.is_scroll_api_data_loading = false;
+				}
 			}
 		},
         function(error) {
@@ -1331,7 +1478,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.load_packages = function (scroll_to_package_section = false) {
 		$scope.ajaxLoadingPk = true;
-		$scope.package_loader_animation = true;
 		let url = `/api/v2/ecatalog/unlock/${current_subdata_id ? current_subdata_id : `0?l2_id=${$scope.l2_id}`}`;
 		
 		$http({ method:'GET', url: url }).then(function(response) {
@@ -1805,12 +1951,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						$scope.goToUnlock('unlockTest');
 					}
 					// For disable the package wait animation after loading unlocktest. 
-					$scope.package_loader_animation = false;
 					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 				}, 1000);
 			}
 			else {
-				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
 				$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 			}
@@ -2014,6 +2158,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let brand_name = document.getElementById('brand_name').textContent;
 
 		return $http.get(path_link).then(function(response) {
+			$scope.about_exam_data = response.data.page_data;
 			let meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
@@ -2039,7 +2184,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					page_data[index].card_desc = getModifiedArticleDesc(value);
 				});
 			}
-			$scope.about_exam_data = response.data.page_data;
+			
 			if ($scope.about_exam_data.length > 0) {
 				$scope.total_product_in_l2++;
 			}

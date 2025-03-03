@@ -107,6 +107,9 @@
 	<div ng-show="ajaxLoading" class="update_loading l3Loading">
 		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
 	</div>
+	<div ng-if="is_scroll_api_data_loading" id="scrolling_api_data_lodaing">
+		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
+	</div>
 	<div id="header_container" style="background: url('static/images/l2_page/header_background.jpg'); background-position: center; background-repeat: no-repeat;">
 	<!-- breadcrumb start -->
 		<div class="TSeries_Breadcrumb" id="TSeries_Breadcrumb_l2">
@@ -187,48 +190,48 @@
 			<div class="row" style="display: flex; justify-content: center;">
 				<div class="col-12 nav_class">
 					<ul class="nav_ul" style="position: relative;">
-						<li ng-if="live_class_course_details.length > 0">
+						<li ng-if="app_feature_status_data.ft_allow_live_classes && app_feature_status_data.ft_allow_live_classes > 0">
 							<a ng-click="scrollToDivNav('l2_page_live_class')">
 								<div class="nav_items">
 									<img class="nav_icon" src="{{ static_url('images/l2_page/live_class.svg') }}" width="39" height="32" loading="lazy" alt="live_class">
-									<div class="menu_item_name">{{!live_class_course_details.length > 1 ? 'Live Classes' : 'Live Class'}}</div>
-									<div class="menu_item_total_counts" ng-bind="live_class_course_details.length"></div>
+									<div class="menu_item_name">{{!app_feature_status_data.ft_allow_live_classes > 1 ? 'Live Classes' : 'Live Class'}}</div>
+									<div class="menu_item_total_counts" ng-bind="app_feature_status_data.ft_allow_live_classes"></div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="video_courses_ids.length > 0">
+						<li ng-if="app_feature_status_data.ft_allow_video_course && app_feature_status_data.ft_allow_video_course > 0">
 							<a ng-click="scrollToDivNav('l2_page_video_course')">
 								<div class="nav_items">
 									<img class="nav_icon" src="{{ static_url('images/l2_page/video_courses.svg') }}" width="33" height="32" loading="lazy" alt="video_courses">
-									<div class="menu_item_name">{{!video_courses_ids.length > 1 ? 'Video Courses' : 'Video Course'}}</div>
-									<div class="menu_item_total_counts" ng-bind="video_courses_ids.length"></div>
+									<div class="menu_item_name">{{!app_feature_status_data.ft_allow_video_course > 1 ? 'Video Courses' : 'Video Course'}}</div>
+									<div class="menu_item_total_counts" ng-bind="app_feature_status_data.ft_allow_video_course"></div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="e_library_course_details.length > 0">
+						<li ng-if="app_feature_status_data.ft_allow_e_library && app_feature_status_data.ft_allow_e_library > 0">
 							<a ng-click="scrollToDivNav('l2_page_e_library')">
 								<div class="nav_items">
 									<img class="nav_icon" src="{{ static_url('images/l2_page/e-library.svg') }}" width="37" height="32" loading="lazy" alt="video_courses">
 									<div class="menu_item_name">E-Library</div>
-									<div class="menu_item_total_counts" ng-bind="e_library_course_details.length"></div>
+									<div class="menu_item_total_counts" ng-bind="app_feature_status_data.ft_allow_e_library"></div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="show_quizes_section">
-							<a ng-click="scrollToDivNav('quiz_cointaoner')">
+						<li ng-if="app_feature_status_data.ft_show_quizes && app_feature_status_data.ft_show_quizes > 0">
+							<a ng-click="scrollToDivNav('main_quiz_container')">
 								<div class="nav_items">
 									<img class="nav_icon" src="{{ static_url('images/l2_page/quizes.svg') }}" width="29" height="33" loading="lazy" alt="quizes">
-									<div class="menu_item_name">{{!all_test.quizes.length > 1 ? 'Quizzes' : 'Quize'}}</div>
-									<div class="menu_item_total_counts" ng-bind="all_test.quizes.length"></div>
+									<div class="menu_item_name">{{!app_feature_status_data.ft_show_quizes > 1 ? 'Quizzes' : 'Quize'}}</div>
+									<div class="menu_item_total_counts" ng-bind="app_feature_status_data.ft_show_quizes"></div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="bundlePackage.ts_package_bundle_id != ''">
+						<li ng-if="app_feature_status_data.tests_available && app_feature_status_data.tests_available > 0">
 							<a ng-click="scrollToDivNav('testseries_container')">
 								<div class="nav_items">
 									<img class="nav_icon" src="{{ static_url('images/l2_page/online_test.svg') }}" width="37" height="33" loading="lazy" alt="online_test">
 									<div class="menu_item_name">Test Series</div>
-									<div class="menu_item_total_counts" ng-bind="all_test.tests_available"></div>
+									<div class="menu_item_total_counts" ng-bind="app_feature_status_data.tests_available"></div>
 								</div>
 							</a>
 						</li>
@@ -240,7 +243,7 @@
 								</div>
 							</a>
 						</li>
-						<li ng-if="exam_faq_data.length > 0">
+						<li ng-if="app_feature_status_data.faqs_feature_status">
 							<a ng-click="scrollToDivNav('exam_faq')">
 								<div class="nav_items">
 									<img class="nav_icon" style="width: 80%;" src="{{ static_url('images/l2_page/faqs.svg') }}" width="35" height="34" loading="lazy" alt="exam_info">
@@ -258,23 +261,23 @@
 			<div class="row l2_sticky_nav">
 				<div class="col-12 nav_class_sticky" id="l2_nav_stickyy" style="display: flex; justify-content: center;">
 					<ul class="nav_ul_sticky" id="sticky_navbar_l2_page">
-						<li ng-if="live_class_course_details.length > 0">
+						<li ng-if="app_feature_status_data.ft_allow_live_classes && app_feature_status_data.ft_allow_live_classes > 0">
 							<a ng-click="scrollToDivNav('l2_page_live_class')">
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/live_class.svg') }}" alt="live_class">
-									<div class="nav_text_sticky">{{!live_class_course_details.length > 1 ? 'Live Classes' : 'Live Class'}}</div>
+									<div class="nav_text_sticky">{{!app_feature_status_data.ft_allow_live_classes > 1 ? 'Live Classes' : 'Live Class'}}</div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="video_courses_ids.length > 0">
+						<li ng-if="app_feature_status_data.ft_allow_video_course && app_feature_status_data.ft_allow_video_course > 0">
 							<a ng-click="scrollToDivNav('l2_page_video_course')">
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/video_courses.svg') }}" alt="video_courses">
-									<div class="nav_text_sticky">{{!video_courses_ids.length > 1 ? 'Video Courses' : 'Video Course'}}</div>
+									<div class="nav_text_sticky">{{!app_feature_status_data.ft_allow_video_course > 1 ? 'Video Courses' : 'Video Course'}}</div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="e_library_course_details.length > 0">
+						<li ng-if="app_feature_status_data.ft_allow_e_library && app_feature_status_data.ft_allow_e_library > 0">
 							<a ng-click="scrollToDivNav('l2_page_e_library')">
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/e-library.svg') }}" alt="video_courses">
@@ -282,15 +285,15 @@
 								</div>
 							</a>
 						</li>
-						<li ng-if="show_quizes_section">
-							<a ng-click="scrollToDivNav('quiz_cointaoner')">
+						<li ng-if="app_feature_status_data.ft_show_quizes && app_feature_status_data.ft_show_quizes > 0">
+							<a ng-click="scrollToDivNav('main_quiz_container')">
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/quizes.svg') }}" alt="quizes">
-									<div class="nav_text_sticky">{{!all_test.quizes.length > 1 ? 'Quizzes' : 'Quize'}}</div>
+									<div class="nav_text_sticky">{{!app_feature_status_data.ft_show_quizes > 1 ? 'Quizzes' : 'Quize'}}</div>
 								</div>
 							</a>
 						</li>
-						<li ng-if="bundlePackage.ts_package_bundle_id != ''">
+						<li ng-if="app_feature_status_data.tests_available && app_feature_status_data.tests_available > 0">
 							<a ng-click="scrollToDivNav('testseries_container')">
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/online_test.svg') }}" alt="online_test">
@@ -306,7 +309,7 @@
 								</div>
 							</a>
 						</li>
-						<li ng-if="exam_faq_data.length > 0">
+						<li ng-if="app_feature_status_data.faqs_feature_status">
 							<a ng-click="scrollToDivNav('exam_faq')">
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" style="width: 20%;" src="{{ static_url('images/l2_page/faqs.svg') }}" alt="exam_info">
@@ -320,7 +323,7 @@
 		</div>
 	</div>
 	<!-- Live Class -->
-	<div  id="l2_page_live_class" style="background: linear-gradient(180deg, rgba(255, 229, 220, 0) 0%, #FFE5DC 100%); border-radius: 25px; margin-top: 60px;" ng-if="live_class_course_details.length !== 0">
+	<div  id="l2_page_live_class" style="background: linear-gradient(180deg, rgba(255, 229, 220, 0) 0%, #FFE5DC 100%); border-radius: 25px; margin-top: 60px;" ng-if="app_feature_status_data.ft_allow_live_classes && app_feature_status_data.ft_allow_live_classes > 0">
 		<div class="container live_class_container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" ng-style="ongoing_classes.length === 0 ? {'padding-bottom' : '60px'} : {'padding-bottom' : '' }">
@@ -880,16 +883,16 @@
 		</div>
 	</div>
 	<!-- Video Course -->
-	<div class="container" id="l2_page_video_course" style="margin-top: 60px; margin-bottom: 60px;" ng-if="video_courses_card_data_deatils.length > 0">
+	<div class="container" id="l2_page_video_course" style="margin-top: 60px; margin-bottom: 60px;" ng-if="app_feature_status_data.ft_allow_video_course && app_feature_status_data.ft_allow_video_course > 0">
 		<div class="row">
-			<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">VIDEO {{!video_courses_ids.length > 1 ? ' COURSES' : ' COURSE'}}</div>
+			<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">VIDEO {{!app_feature_status_data.ft_allow_video_course > 0 ? ' COURSES' : ' COURSE'}}</div>
 			<div class="live_class_underline"></div>
 			<div class="live_class_sub_heading">Video Lessons for Engaging & Lucid Learning</div>
 		</div>
 		<div class="row" style="margin-top: 60px;">
 			<div class="xs-12 sm-12 md-12 lg-12 text-center">
 				<div class="container">
-					<div class="row" style="padding: 0 10px; margin: 0px; margin-bottom: 40px;" ng-if="video_courses_card_data_deatils.length === 1" ng-repeat = "video_courses_deatil in video_courses_card_data_deatils">
+					<div class="row" style="padding: 0 10px; margin: 0px; margin-bottom: 40px;" ng-if="app_feature_status_data.ft_allow_video_course === 1" ng-repeat = "video_courses_deatil in video_courses_card_data_deatils">
 						<div class="xs-12 sm-12 md-12 lg-12" style="max-width: 1037px; margin: auto;">
 							<div class="row" style="display: flex; margin: 0px;">
 								<div class="xs-6 sm-6 md-6 lg-6 video_courses_course_name" ng-bind="video_courses_deatil[1]" title="{{!video_courses_deatil[1]}}" style="margin-bottom: -6px; box-shadow: -7px -7px 18px -10px rgba(0, 0, 0, 0.15); z-index: 10; border-radius: 40px 139px 0px 0px; background-color: #FFFFFF;"></div>
@@ -939,8 +942,9 @@
 							</div>
 						</div>
 					</div>
+
 					<!-- Video course card ui for more than three video courses -->
-					<div class="row" ng-if="video_courses_card_data_deatils.length > 1">
+					<div class="row" ng-if="app_feature_status_data.ft_allow_video_course > 1">
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 video_course_parent_small_card" ng-repeat = "video_courses_deatil in video_courses_card_data_deatils">
 							<div class="row video_courses_container_parent_small_card" ng-click="togglePopupVideoCourses(video_courses_deatil[0])" data-toggle="modal" data-target="#live_class_details_modal">
 								<div class="xs-12 sm-12 md-12 lg-12">
@@ -1000,7 +1004,7 @@
 		</div>
 	</div>
 	<!-- E-Libarray of L2 Page -->
-	<div style="background: #F5F5F5; padding-top: 60px; padding-bottom: 60px;" ng-if="e_library_course_details.length > 0">
+	<div style="background: #F5F5F5; padding-top: 60px; padding-bottom: 60px;" ng-if="app_feature_status_data.ft_allow_e_library && app_feature_status_data.ft_allow_e_library > 0">
 		<div class="container" id="l2_page_e_library">
 			<div class="row">
 				<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">E-LIBRARY</div>
@@ -1010,7 +1014,7 @@
 			<div class="row" style="margin-top: 60px;">
 				<div class="xs-12 sm-12 md-12 lg-12 text-center">
 					<div class="container">
-						<div class="row" style="padding: 0 10px; margin-bottom: 40px;" ng-if="e_library_course_details.length === 1" ng-repeat="e_library_course_detail in e_library_course_details">
+						<div class="row" style="padding: 0 10px; margin-bottom: 40px;" ng-if="app_feature_status_data.ft_allow_e_library === 1" ng-repeat="e_library_course_detail in e_library_course_details">
 							<div class="xs-12 sm-12 md-12 lg-12" style="max-width: 1037px; margin: auto;">
 								<div class="row" style="display: flex; margin: 0px;">
 									<div class="xs-6 sm-6 md-6 lg-6 video_courses_course_name" ng-bind="e_library_course_detail[1]"  style="margin-bottom: -6px; box-shadow: -7px -7px 18px -10px rgba(0, 0, 0, 0.15); z-index: 10; border-radius: 40px 139px 0px 0px; background-color: #FFFFFF;"></div>
@@ -1060,7 +1064,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="row" ng-if="e_library_course_details.length > 1">
+						<div class="row" ng-if="app_feature_status_data.ft_allow_e_library > 1">
 							<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 video_course_parent_small_card" ng-repeat="e_library_course_detail in e_library_course_details">
 								<div class="row video_courses_container_parent_small_card" ng-click="getDetailsELibraryData(e_library_course_detail[0], true)" data-toggle="modal" data-target="#live_class_details_modal" data-toggle="modal" data-target="#live_class_details_modal">
 									<div class="xs-12 sm-12 md-12 lg-12">
@@ -1120,7 +1124,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="container" ng-show="show_quizes_section">
+	<div class="container" ng-show="app_feature_status_data.ft_show_quizes && app_feature_status_data.ft_show_quizes > 0" id="main_quiz_container">
 		<div class="row" style="display: none; margin-top: 60px;" id="quiz_cointaoner">
 			<div class="row">
 				<div class="xs-12 sm-12 md-12 lg-12" style="display: flex; justify-content: center;">
@@ -1161,7 +1165,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="container" style="display: none;" id="testseries_container">
+	<div class="container" id="testseries_container">
 		<div class="row" style="margin-top: 60px" ng-if="all_test.tests_available > 0">
 			<div class="row" style="margin-bottom: 60px;">
 				<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">ONLINE TEST SERIES</div>
@@ -1254,8 +1258,8 @@
 		</div>
 		<div style="height: 50px;" id="footer" ng-if="all_test.tests_available > 0"></div>
 	</div>
-	<div class="container" id='about' ng-if="about_exam_data.length > 0" ng-show="get_test_details_function_load_complete">
-		<div class="exam_course_pattern_start" ng-style="{'min-height':main_min_height}">
+	<div class="container" id='about'>
+		<div class="exam_course_pattern_start" ng-style="{'min-height':main_min_height}" ng-if="about_exam_data.length > 0" ng-show="get_test_details_function_load_complete">
 			<div class="tspattern_desktop_view" id="about_exam">
 				<div class="col-xs-12 col-sm-4 col-md-3 sidebarWrap" id="side_bar_about_exam">
 					<div class="snaks_sidebar_fixed sidebar_about_exam">
@@ -1287,8 +1291,8 @@
 		<div id="about_exam">
 		</div>
 	</div>
-	<div class="container" ng-if="exam_faq_data.length > 0" id="exam_faq">
-		<div class="exam_course_pattern_start" style="min-height: auto;">
+	<div class="container" ng-if="app_feature_status_data.faqs_feature_status" id="exam_faq">
+		<div class="exam_course_pattern_start" style="min-height: auto;" ng-if="exam_faq_data.length > 0">
 			<div class="exam_course_test_section">
 				<div class="getTs_About_div">	
 					<h2 class="getTs_AbtHeading">{{ data['L2_name'] }} Frequently Asked Questions (FAQ's)</h2>
@@ -1792,7 +1796,7 @@
 		</div>
 	</div>
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<div class="Nhm_Media" ng-if="live_class_course_details.length + video_courses_ids.length + e_library_course_details.length + about_exam_data.length + exam_faq_data.length">
+	<div class="Nhm_Media" ng-if="(app_feature_status_data.ft_allow_live_classes + app_feature_status_data.ft_allow_video_course + app_feature_status_data.ft_allow_e_library + app_feature_status_data.tests_available) > 0">
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">
@@ -1800,7 +1804,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<div class="row Nhm_Mda Nwh_showPartnr">
-						<ul class="slider">
+						<ul class="slider" style="display: flex;">
 							<li>
 								<div style="padding: 0 30px;">
 									<a href="https://edugorilla.com/actuarial-science-as-a-career-option-all-you-need-to-know-by-our-ceo-mr-rohit-manglik-covered-by-media-houses/" target="_blank">
@@ -1894,7 +1898,7 @@
 <script type="text/javascript">
 	$(window).scroll(() => {
         // Whenever the Nav bar runs out of the viewport, the sticky bar should appear and vice-versa
-        if (document.querySelector('#navbar_l2_page').getBoundingClientRect().bottom > document.querySelector('#Tst_Fixed_navbar').offsetHeight) {
+        if ($(this).scrollTop() <= document.querySelector('#header_container').offsetHeight) {
             $('#sticky_navbar').fadeOut(0);
         } else {
             $('#sticky_navbar').fadeIn();
