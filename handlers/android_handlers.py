@@ -4,7 +4,7 @@ from tornado.web import authenticated
 from settings import getFormattedXDAHeaders, getCurrentTime, getDeviceIdsUsingXDAHeaders, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue, getLiveStreamURLFromId, getCoursesDefaultHighlights
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
-from .api import L4Details
+from .api import L4Details, getExamsCalendarEventTypeDefinition
 
 from tornado.ioloop import IOLoop
 
@@ -297,6 +297,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
         # Therefore when "l2_id" is passed, then we calculate the value of "active_current_affairs" according to it and not package name.
         app_active_l2_id = self.get_argument("l2_id", None)
         also_send_l2_name = self.get_argument("also_send_l2_name", None)
+        get_features_count = self.get_argument("get_features_count", None)
         if app_active_l2_id is not None:
             app_active_l2_id = int(app_active_l2_id)
 
@@ -368,6 +369,28 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             response_ds['active_current_affairs'] = db_result_package_config['active_current_affairs']
             response_ds['active_google_billing'] = db_result_package_config['active_google_billing']
 
+            if app_active_l2_id and get_features_count and self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                # Provide status of FAQ and exam calendar data in L2 on available otherwise empty list as per existing scenario
+                q = '''
+                    SELECT L2.faq_data IS NOT NULL AS faqs_feature_status, EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
+                    FROM eg_exams AS L2
+                    LEFT JOIN eg_exams_calendar AS EEC ON EEC.l2_id = L2.ID AND EEC.event_type = ANY($1::INT[]) AND EEC.date_end >= NOW() AT TIME ZONE 'UTC'
+                    WHERE L2.level = 2 AND L2.ID = $2;
+                    '''
+                db_result_exam_data = await connection.fetch(q, [1, 3, 4], app_active_l2_id)
+                if db_result_exam_data:
+                    exam_calender_data = dict()
+                    for row in db_result_exam_data:
+                        response_ds['faqs_feature_status'] = row['faqs_feature_status']
+                        if row['event_id']:
+                            exam_calender_data[row['event_id']] = [
+                                row['tentative_date'],
+                                row['date_start'],
+                                row['date_end'],
+                                row['reference_url']
+                            ]
+                    response_ds['exam_calender'] = [exam_calender_data, getExamsCalendarEventTypeDefinition()] if exam_calender_data else []
+
             q = '''
                 SELECT meta_key, meta_value
                 FROM eg_whitelabel_client_meta
@@ -410,11 +433,12 @@ class AppFeatureAndFeatureStatus(BaseHandler):
 
             if response_ds['ft_allow_live_classes'] and app_active_l2_id:
                 q = '''
-                    SELECT COUNT(1)
-                    FROM eg_live_class_courses
-                    WHERE l2_id = $1 AND origin_wl_id = $2 AND active;
+                    SELECT COUNT(DISTINCT LCC.ID) AS live_class_courses_count
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active;
                     '''
-                if self.isMobile() == 'ios' or self.isMobile() == 'ios_web_mobile':
+                if self.isMobile() == 'ios' or self.isMobile() == 'ios_web_mobile' or get_features_count:
                     response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix)
                 else:
                     response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0
@@ -426,27 +450,36 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
                     WHERE EQM.visibility = 9 AND EQ.l2_id = $1 AND EQM.origin_wl_id = $2;
                     '''
-                if response_ds.get('show_client_owned_content_quiz') is not None:
-                    response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0
-                else:
-                    response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id, self.settings['whitelabel_priviledge_client_id']) > 0
+                origin_wl_id = self.eg_hosttable_prefix if response_ds.get('show_client_owned_content_quiz') is not None else self.settings['whitelabel_priviledge_client_id']
+                quizes_count = await connection.fetchval(q, app_active_l2_id, origin_wl_id)
+                response_ds['ft_show_quizes'] = quizes_count if get_features_count else quizes_count > 0
 
                 
             if response_ds['ft_allow_video_course'] and app_active_l2_id:
-                # In this case we have intentionally connected video courses with the live classes feature as it's not sure
-                # at the moment how we will bundle it and we just want to enable it with live classes feature
-                q = '''
-                    SELECT VC.ID, COUNT(CASE WHEN CDV.active THEN 1 END) as videos_count
-                    FROM eg_video_courses AS VC
-                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                    WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
-                    GROUP BY VC.ID
-                    ORDER BY VC.date_created DESC;
-                    '''
-                # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
-                response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
-                response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id) if vdco_id['videos_count'] > 0]
+                if get_features_count:
+                    q = '''
+                        SELECT COUNT(DISTINCT VC.ID)
+                        FROM eg_video_courses AS VC
+                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active;
+                        '''
+                    response_ds['ft_allow_video_course'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
+                else:
+                    # In this case we have intentionally connected video courses with the live classes feature as it's not sure
+                    # at the moment how we will bundle it and we just want to enable it with live classes feature
+                    q = '''
+                        SELECT VC.ID, COUNT(CASE WHEN CDV.active THEN 1 END) as videos_count
+                        FROM eg_video_courses AS VC
+                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
+                        GROUP BY VC.ID
+                        ORDER BY VC.date_created DESC;
+                        '''
+                    # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
+                    response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
+                    response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id) if vdco_id['videos_count'] > 0]
 
             if response_ds['ft_allow_e_library'] and app_active_l2_id:
                 # In this case we are getting the count of the course when 'ft_allow_e_library' is true.
@@ -469,7 +502,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     WHERE ETM.visibility = 9 AND L4.exam_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_total_test = await connection.fetchval(q, app_active_l2_id)
-                response_ds['tests_available'] = db_result_total_test > 0
+                response_ds['tests_available'] = db_result_total_test if get_features_count else (db_result_total_test > 0)
             if also_send_l2_name is not None:
                 q = '''
                     SELECT COALESCE(LL2.exam_name, L2.exam_name) as l2_name
