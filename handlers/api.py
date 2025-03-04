@@ -11177,7 +11177,6 @@ class GenericHandler(BaseHandler):
             template = self.get_argument('template', None)
             # Here we are not implementing the condition for checking the presence of key 'ft_allow_homepage_customization' because on disabling this feature, key 'homepage_template_2_json' will also be deleted.
             async with self.settings['pool'].acquire() as connection:
-                customized_homepage_data = ''
                 if template is None:
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
                     ft_allow_homepage_customization = await connection.fetchval(q, self.eg_hosttable_prefix)
@@ -11188,12 +11187,7 @@ class GenericHandler(BaseHandler):
                 if customized_homepage_json is None:
                     q = "SELECT meta_value FROM eg_general_configurations_data WHERE  meta_key = $1;"
                     customized_homepage_json = await connection.fetchval(q, 'default_homepage_template_%s_json' % template)
-                if customized_homepage_json is not None:
-                    customized_homepage_data = escape.json_decode(customized_homepage_json)
-            if customized_homepage_data is not None:
-                return self.write_api_response(customized_homepage_data)
-            else:
-                return self.write_api_response('', False, 'Invalid Request')
+            return self.write_api_response(customized_homepage_json if customized_homepage_json is not None else '[]')
 
         elif action == 'get_product_data_on_homepage':
             sub_action = self.get_argument('sub_action', None)

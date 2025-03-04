@@ -183,7 +183,7 @@
                     let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
                     $.get(url, function(resp) {
                         if (resp.status) {
-                            resolve(resp.result.data)
+                            resolve(JSON.parse(resp.result.data))
                         } else {
                             reject(0)
                         }
