@@ -5494,7 +5494,6 @@ class PackageDetailsAjax(BaseHandler):
                             FROM eg_%s_payment_transactions
                             WHERE live_class_course_id = ANY($1::INT[]) AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
-                        print(q, lcco_ids_list, self.current_user)
                         live_class_course_purchased = bool(await connection.fetchval(q, lcco_ids_list, self.current_user))
                         # Allow access to users with an access level of 7 or below.
                         live_class_course_purchased = True if self.access_level <= 7 else live_class_course_purchased

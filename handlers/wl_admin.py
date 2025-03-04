@@ -3709,7 +3709,6 @@ class DynamicTestCreation(BaseHandler):
                 for origin_sec_id, dist_data in sec_distribution.items():
                     # Check destination section index. Section were created in order of index by the test creation function
                     # Hence we can be certain that questions will be dumped in the correct sections
-                    print('>> dist_data', dist_data)
                     dest_sec_index = dist_data['destination_section_id']
                     dest_sec_id = new_l5_ds['qdata']['sec_details'][dest_sec_index]['sec_id']
                     dest_sec_handle = new_l5_ds['qdata']['sec_details'][dest_sec_index]
@@ -5222,7 +5221,6 @@ class ExamReordering(BaseHandler):
                     # Update the default ordering stored in main table as well, if updated by priviledged client
                     # This will make sure that when new clients subscribe to exams, their order will be in sync with the priviledged client
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                        print('Priv exam update')
                         q = "UPDATE eg_exams SET popularity=$2 WHERE ID=$1;"
                         await connection.executemany(q, data['hidden_exam_ids_order'])
 
@@ -5242,7 +5240,6 @@ class ExamReordering(BaseHandler):
                     # Update the default ordering stored in main table as well, if updated by priviledged client
                     # This will make sure that when new clients subscribe to exams, their order will be in sync with the priviledged client
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                        print('Priv section update')
                         q = "UPDATE eg_sections SET popularity=$2 WHERE ID=$1;"
                         await connection.executemany(q, data['hidden_exam_ids_order'])
                            
@@ -7214,7 +7211,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                 prev_image_path = prev_image_path.lstrip('/')   # To remove forward slash in start
                                 if os.path.exists(prev_image_path):
                                     os.remove(prev_image_path)
-                                    print("  | Image at %s has been deleted successfully." % prev_image_path)
 
             # On inserting special symbols in update site info inputs, HTML code is saving instead of the actual symbol, so here we are fixing that before inserting it into DB by unescaping HTML.
             # We are not doing it through JS because that will require changes in many files.
@@ -7473,9 +7469,6 @@ class HomePage(BaseHandler):
             # Print or process the commits
             if commits:
                 response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
-        else:
-            # If there was an error, print the error message
-            print("Error executing git log:", result.stderr)
 
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
@@ -7683,7 +7676,6 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
     2. Import packges to local tables and update its description
     3. Create / Update coupon pop-up JSON
     '''
-    print('Input Data:', data)
 
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     allowed_origin_wl_ids = [whitelabel_priviledge_client_id, eg_hosttable_prefix]
@@ -7785,11 +7777,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 If current was non-existent, then parent's existence cannot be guaranteed always.
                 Also it should be backtracked because because a user can choose a descendent before an ancestor
                 '''
-                if not start_id_added:
-                    # No backtracking required, as parent is guaranteed to exist because of child
-                    print('>> Current exam id %s already exists at level %s. No backtracking required.' % (start_id, start_level))
-                else:
-                    print('>> Added current exam id %s at level %s. Backtracking might be required.' % (start_id, start_level))
+                if start_id_added:
                     # Check if backtracking is required as current was missing, so could be ancestors if no other child is there.
                     curr_level, backtrack_id = start_level, start_id
                     while curr_level > 0:
@@ -7828,10 +7816,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                 RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                             backtrack_id = await connection.fetchval(q, curr_level-1, backtrack_id, allowed_origin_wl_ids)
                         if not backtrack_id:
-                            print('>> Parent exist for curr_level %s. No more backtracking required.' % curr_level)
                             break
-                        else:
-                            print('>> Backtracked parent inserted at level %s for child at level %s: %s' % (curr_level-1, curr_level, backtrack_id))
 
                         # Decrease level to goto previous state
                         curr_level -= 1
@@ -7847,7 +7832,6 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 the below level if they are non-existent.
                 '''
                 current_parent_ids = [start_id]
-                print('>> Started forward tracking at level', start_level)
                 for curr_level in range(start_level, 5):
                     if 1 <= curr_level <= 2:
                         q = '''
@@ -7862,7 +7846,6 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                 ) AND ID != ALL($3::INT[])
                             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                         res = await connection.fetch(q, curr_level, current_parent_ids, non_relevant_exam_ids)
-                        print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
                         # Update 'current_parent_ids' from previous level to current level ids
                         q = "SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]) AND ID != ALL($3::INT[]);"
@@ -7880,7 +7863,6 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                 ) AND origin_wl_id = ANY($3::int[])
                             RETURNING ID;''' % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
                         res = await connection.fetch(q, curr_level, current_parent_ids, allowed_origin_wl_ids)
-                        print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
                         # Update 'current_parent_ids' from previous level to current level ids
                         q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]) AND origin_wl_id = ANY($3::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
@@ -7936,11 +7918,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                             FROM eg_%s_exam_package_wl_client
                         ) AND ID = ANY($2::int[]) AND visibility=9
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q, currency_exchange_rate, packages_required_joint)
-                if res:
-                    print('>> Inherited following packages')
-                    for r in res:
-                        print('   |', r)
+                await connection.fetch(q, currency_exchange_rate, packages_required_joint)
 
     # Update the JSON and Package info in the background as it can take a long time
     await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
@@ -8062,7 +8040,6 @@ class ImportFromEduGorilla(BaseHandler):
             > Possibilities: {'all_active_count': 1, 'check_stat': [-1, None], 'single_active_check_passed': True}
         '''
         if (data['all_active_count'] > 1 or not data['single_active_check_passed']  or not data['check_stat']):
-            print('>> ERROR: Impossible event occured')
             raise HTTPError(500)
         else:
             await chain_subscribe(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, data)
@@ -8095,7 +8072,6 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
         5. Update package descriptions
         6. Update coupon pop-up menu
     '''
-    print('>> Chain delete:', data)
     # Based on this varible, the page will either reload, or choose to optionally hide a button
     parent_recursive_delete_happened = False
     async with pool.acquire() as connection:
@@ -8108,10 +8084,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
             else:
                 q = "DELETE FROM eg_%s_section_subscription WHERE level=$1 AND ID=$2 RETURNING ID;" % eg_hosttable_prefix
                 res = await connection.fetch(q, start_level, start_id)
-            if len(res) == 1:
-                print('>> Deleted at current level %s the id: %s' % (start_level, start_id))
-            else:
-                print('>> ERROR: Impossible event occured (298)')
+            if len(res) != 1:
                 raise HTTPError(500)
 
             # STEP 2: Recursively delete parent until siblings exist
@@ -8129,7 +8102,6 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                             WHERE level=$1 AND ID=$2
                         );''' % eg_hosttable_prefix
                     siblings_count = await connection.fetchval(q, curr_level, curr_id)
-                    print('>> Sibling count at level %s:' % curr_level, siblings_count)
                     if siblings_count == 0:
                         q = "DELETE FROM eg_%s_exam_subscription WHERE level=$1 AND ID = (SELECT parent_id FROM eg_exams WHERE level=$2 AND ID=$3) RETURNING ID;" % eg_hosttable_prefix
                         res = await connection.fetch(q, curr_level-1, curr_level, curr_id)
@@ -8137,12 +8109,9 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                             # Update curr_id to that of deleted parent
                             curr_id = res[0]['id']
                             parent_recursive_delete_happened = True
-                            print('>> Deleted parent id (%s) at level %s as no sibling existed at level: %s' % (res[0]['id'], curr_level-1, curr_level))
                         else:
-                            print('>> ERROR: Impossible event occured (311):', res)
                             raise HTTPError(500)
                     else:
-                        print('>> Sibling exist at level %s, no need to delete parent at level: %s' % (curr_level, curr_level-1))
                         break
                 elif 3 <= curr_level <= 4:
                     parent_col_name = 'exam_id' if curr_level == 3 else 'parent_id'
@@ -8156,22 +8125,17 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                             WHERE level=$1 AND ID=$2
                         );''' % (eg_hosttable_prefix, parent_col_name, parent_col_name)
                     siblings_count = await connection.fetchval(q, curr_level, curr_id)
-                    print('>> Sibling count at level %s:' % curr_level, siblings_count)
                     if siblings_count == 0:
                         parent_table_name = 'exam' if curr_level == 3 else 'section'
                         q = "DELETE FROM eg_%s_%s_subscription WHERE level=$1 AND ID = (SELECT %s FROM eg_sections WHERE level=$2 AND ID=$3)  RETURNING ID;" % (eg_hosttable_prefix, parent_table_name, parent_col_name)
                         res = await connection.fetch(q, curr_level-1, curr_level, curr_id)
-                        print('>> Sibling count at level %s:', siblings_count)
                         if len(res) == 1:
                             # Update curr_id to that of deleted parent
                             curr_id = res[0]['id']
                             parent_recursive_delete_happened = True
-                            print('>> Deleted parent id (%s) at level %s as no sibling existed at level: %s' % (res[0]['id'], curr_level-1, curr_level))
                         else:
-                            print('>> ERROR: Impossible event occured (3247):', res)
                             raise HTTPError(500)
                     else:
-                        print('>> Sibling exist at level %s, no need to delete parent at level: %s' % (curr_level, curr_level-1))
                         break
                 else:
                     # Invalid level
@@ -8190,7 +8154,6 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 else:
                     q = "DELETE FROM eg_%s_section_subscription WHERE ID IN (SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[])) RETURNING ID;" % (eg_hosttable_prefix, ('exam_id' if curr_level == 3 else 'parent_id'))
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
-                print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
 
             # BEFORE STEP 4 :Delete the offer slider of L0  during unsubscribing.
             q = '''
@@ -8204,7 +8167,6 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 ) RETURNING package_id;
                 ''' % (eg_hosttable_prefix ,eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
-            print('>> Deleted from eg_offers:', res)
 
             # STEP 4: Deleting non-required L0, L2, L3 packages
             q = '''
@@ -8217,7 +8179,6 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     WHERE EES.level = ANY(array[0, 2]) OR ESS.level = 3
                 ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
-            print('>> Deleted L0, L2, L3 local packages:', res)
             # Update the package details JSON and coupon pop-up JSON as well, because package name gets hard-coded inside it
             # This is done on lazeUpdate basis, because disk IO is a slow process
             await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
