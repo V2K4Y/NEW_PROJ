@@ -10,7 +10,7 @@ function renderJsonData(data, template) {
             // Fetch JSON data using AJAX GET request
             if(resp.status) {
                 overall_elements = [];
-                data = resp.result.data;
+                data = JSON.parse(resp.result.data);
                 appendExportedData(data);
             } else {
                 console.log("Something went wrong, try again later!");
