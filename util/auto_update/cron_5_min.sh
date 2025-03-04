@@ -4,7 +4,6 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoUpdateL2JsonFromDb.py
 ~/Python/Python35/bin/python autoExpirePackages.py
 ~/Python/Python35/bin/python autoUpdateGlobalTransactionsTable.py
-~/Python/Python35/bin/python autoRemoveNotOwnedPackages.py
 ~/Python/Python35/bin/python removeUnwantedLevels.py l0_only
 ~/Python/Python35/bin/python removeUnwantedLevels.py l3_only
 ~/Python/Python35/bin/python autoUpdateSectData.py

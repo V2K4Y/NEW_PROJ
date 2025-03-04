@@ -34,6 +34,7 @@ from util.generate.generate_manifest_for_pwa_android_app import generateManifest
 # FCM
 from google.oauth2 import service_account
 import google.auth.transport.requests
+import util.auto_update.autoRemoveNotOwnedPackages
 
 ##################################################################################################################
 
@@ -7923,6 +7924,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
     # Update the JSON and Package info in the background as it can take a long time
     await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
     await createMenuJson(pool, eg_hosttable_prefix)
+    asyncio.ensure_future(util.auto_update.autoRemoveNotOwnedPackages.deleteNotOwnedPackagesByConfig(True, eg_hosttable_prefix))
 
 
 class ImportFromEduGorilla(BaseHandler):
