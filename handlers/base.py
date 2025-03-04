@@ -280,9 +280,8 @@ class BaseHandler(RequestHandler):
         if auth_data:
             user_id, token = auth_data
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT token, user_name, access_level, user_id FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, user_id)
+                q = "SELECT token, user_name, access_level, user_id FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, user_id)
             if res and res['token'] == token:
                 self.current_user = res['user_id']
                 self.current_user_name = res['user_name']
