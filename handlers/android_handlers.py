@@ -503,15 +503,18 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_total_test = await connection.fetchval(q, app_active_l2_id)
                 response_ds['tests_available'] = db_result_total_test if get_features_count else (db_result_total_test > 0)
-            if also_send_l2_name is not None:
+            if app_active_l2_id and (also_send_l2_name or get_features_count):
                 q = '''
-                    SELECT COALESCE(LL2.exam_name, L2.exam_name) as l2_name
+                    SELECT COALESCE(LL2.exam_name, L2.exam_name) as l2_name, COALESCE(LL2.image_url, L2.image_url) AS l2_image
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     WHERE L2.ID = $1;
                     ''' % self.eg_hosttable_prefix
-                l2_name = await connection.fetchval(q, app_active_l2_id)
-                response_ds['l2_name'] = l2_name
+                l2_details = await connection.fetchrow(q, app_active_l2_id)
+                if also_send_l2_name:
+                    response_ds['l2_name'] = l2_details['l2_name']
+                if get_features_count:
+                    response_ds['l2_image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
 
         self.write_api_response(response_ds)
 
