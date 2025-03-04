@@ -101,7 +101,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if (faqs_or_unlock_section.length > 0) {
 			// Calculate the position of the next section after "About Exam"
 			let faqs_or_unlock_section_position = faqs_or_unlock_section.length ? Math.max(faqs_or_unlock_section.offset().top - $(window).scrollTop() - 75 - 30, 0) : Number.MAX_VALUE;
-			if(about_exam_top_positin < 70 && about_exam_sidebar_height < faqs_or_unlock_section_position) {
+			if($scope.is_about_us_section_sticky && about_exam_top_positin < 70 && about_exam_sidebar_height < faqs_or_unlock_section_position) {
 				// If the about_exam section is near the top and its sidebar height is within range
 				$("#side_bar_about_exam").css('position','fixed');
 				$('#side_bar_about_exam').css('top','70px');
@@ -153,6 +153,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	let is_show_pk_called = false;
 	let is_load_desc_called  = false;
 	$scope.is_slider_initialized = false;
+	$scope.is_about_us_section_sticky = false;
 	$scope.is_sidebar_exam_info_fixed = true;
 	$scope.is_sidebar_testseries_fixed = false;
 	$scope.is_scroll_parallel_api_called = false;
@@ -341,9 +342,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$q.all(promises).then(function (_) {
 				// Since another API takes longer to load data compared to loading descriptions,the exam info section calculates its position based on other DOM elements.
 				// To adjust for this, we scroll down by 50 pixels when the scrolling APIs are called.  
-				if ($scope.total_product_in_l2 > 2) {
-					window.scrollBy(0, 50);
-				}
 				$timeout(function () {
 					$scope.openModalOnRedirectSuccessLogin();
 					if (!$scope.is_sidebar_testseries_fixed) {
@@ -377,6 +375,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						});
 						$scope.is_slider_initialized = true; 
 					}
+					// Allow to set position sticky of exam info section side bar.
+					$scope.is_about_us_section_sticky = true;
 					// Stop loader after all API calls succeed
 					$scope.is_scroll_api_data_loading = false;
 				}, 1000);
