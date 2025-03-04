@@ -1457,7 +1457,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.updateCord(1);
 		}
 		else {
-			$scope.ajaxLoading = true;
 			$timeout(function() {
 				$scope.get_test_details("GET", next_url, sub_name);
 			}, 1000);
