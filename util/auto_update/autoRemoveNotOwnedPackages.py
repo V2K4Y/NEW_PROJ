@@ -1,8 +1,6 @@
 import asyncpg, asyncio, os, csv
 from dotenv import load_dotenv
 from tornado.web import escape
-from datetime import datetime
-from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -26,23 +24,10 @@ def getRange(x):
     return data_ids
 
 
-async def deleteNotOwnedPackagesByConfig(db_commit=False):
+async def deleteNotOwnedPackagesByConfig(db_commit=False, client_id=None):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    CRON_ID = None
-    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-
-    print("\n>> Cron started")
     async with pool.acquire() as connection:
-        q = '''
-            SELECT ID 
-            FROM eg_cron_services 
-            WHERE script_name = 'autoRemoveNotOwnedPackages.py';
-            '''
-        CRON_ID = await connection.fetchval(q)
-        if CRON_ID is None:
-            print(">> Script not registered in eg_cron_services")
-            return  # Return if the cron id is not valid
         l0_excluded_packages = [11892]              # Excluding all packages that are only for priviledged clients and already included in 'exclusive_priviledged_client_package_range', currently we are excluding Medical L0 package with 3 years validity.
         q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') AND ID != ALL($1::INT[]) ORDER BY ID;"
         all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q, l0_excluded_packages)]
@@ -196,12 +181,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
-    # This list is helpful when we need to exclude any package for the priviledged clients.
-    priviledged_client_exclude_packages = [
-        942,                        # L0 package "Medical" with 1 year validity. We are removing this package because we are giving the 3 years validity package instead of the 1-year validity package at the same price.
-        981, 982, 1018, 3807        # All Mega packages. We are removing these packages because we are optimizing the price for the test series with the APEX team. They suggested removing these packages from our portal.
-    ]
-
     '''
     The idea of various variable found below is:
         • allow_only_owned_packs
@@ -318,7 +297,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     else:
                         package_owners[row['client_id']]['exclude_packages'] = excluded_packages
                 package_owners[row['client_id']]['allow_only_owned_packs'] = meta_value['allow_only_owned_packs']
-    priviledge_client_id = 1
     priviledge_client_packages = getRange(default_test_series_packages)
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -340,7 +318,18 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             else:
                 print(' ## All packages covered here. Good to proceed next. ##')
             ##############################################################################################################################
-            wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+            optional_q, optional_q_args = "", []
+            if client_id is not None:
+                optional_q = "WHERE ID = $1"
+                optional_q_args.append(client_id)
+
+            q = """
+                SELECT ID, domain
+                FROM eg_whitelabel_clients
+                %s
+                ORDER BY ID;
+                """ % optional_q
+            wl_clients = await connection.fetch(q, *optional_q_args)
             for wlc in wl_clients:
                 # Get the allowed packages for the client
                 p_owner = package_owners.get(wlc['id'])
@@ -411,14 +400,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                         print('\n>> Deletions needed for client id:', wlc['id'])
                         for res in resp:
                             print('  | ', res)
-
-            # Update the cron last run date
-            q = '''
-                INSERT INTO eg_cron_services_log (cron_id, date_created)
-                VALUES ($1, $2);
-                '''
-            await connection.execute(q, CRON_ID, cron_start_date)
-            print(">> Updated eg_cron_services_log.")
 
 
 async def getAllParents(connection, level_applicable, node_id):
