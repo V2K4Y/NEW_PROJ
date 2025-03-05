@@ -452,7 +452,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     '''
                 origin_wl_id = self.eg_hosttable_prefix if response_ds.get('show_client_owned_content_quiz') is not None else self.settings['whitelabel_priviledge_client_id']
                 quizes_count = await connection.fetchval(q, app_active_l2_id, origin_wl_id)
-                response_ds['ft_show_quizes'] = quizes_count if get_features_count else quizes_count > 0
+                # Limit Quizzes count to max 25 hence there is a data limit set for quizzes in L2 page.
+                response_ds['ft_show_quizes'] = min(quizes_count, 25) if get_features_count else quizes_count > 0
 
                 
             if response_ds['ft_allow_video_course'] and app_active_l2_id:
