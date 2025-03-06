@@ -129,7 +129,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False, client_id=None):
         [13114, 13177],
         [13197, 13199],
         [13203, 13205],
-        [13206, 13208]
+        [13206, 13208],
+        [13209, 13212]
     ]
 
     multiple_l2_based_packages  = [
