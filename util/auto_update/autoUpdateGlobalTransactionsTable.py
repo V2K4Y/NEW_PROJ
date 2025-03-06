@@ -44,13 +44,13 @@ async def updateTransactions(pool):
     batch_size = 10
     for batch_start_index in range(0, len(wl_clients), batch_size):
         current_wl_ids = wl_clients[batch_start_index: batch_start_index + batch_size]
-        for wlc in current_wl_ids:
-            print('>> Taking data from domain: %s' % wlc['domain'])
+        async with pool.acquire() as connection:
+            for wlc in current_wl_ids:
+                print('>> Taking data from domain: %s' % wlc['domain'])
 
-            additional_query = ''
-            if wlc['id'] == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-                additional_query += ' AND amount > 0'
-            async with pool.acquire() as connection:
+                additional_query = ''
+                if wlc['id'] == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                    additional_query += ' AND amount > 0'
                 q = '''
                     SELECT PT.ID, PT.amount, PT.gateway_type, PT.date_created, PT.extra_order_data, PT.settlement_date
                     FROM eg_%s_payment_transactions AS PT
@@ -115,11 +115,10 @@ async def updateRevenueEarning(pool):
     batch_size = 10
     for batch_start_index in range(0, len(wl_clients), batch_size):
         current_wl_ids = wl_clients[batch_start_index: batch_start_index + batch_size]
-        for wlc in current_wl_ids:
-            revenue_relationship_model_code = wlc['revenue_relationship_model_code']
-            curr_client_all_rows_ds = []
-
-            async with pool.acquire() as connection:
+        async with pool.acquire() as connection:
+            for wlc in current_wl_ids:
+                revenue_relationship_model_code = wlc['revenue_relationship_model_code']
+                curr_client_all_rows_ds = []
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
@@ -247,13 +246,6 @@ async def main():
         if CRON_ID is None:
             print(">> Script not registered in eg_cron_services")
             return  # Return if the cron id is not valid
-
-        q = '''
-            SELECT MAX(date_created)
-            FROM eg_cron_services_log
-            WHERE cron_id = $1;
-            '''
-        last_updated_date = await connection.fetchval(q, CRON_ID)
 
     await updateTransactions(pool)
     await updateRevenueEarning(pool)
