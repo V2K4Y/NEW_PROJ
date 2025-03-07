@@ -996,6 +996,11 @@ async def userTestAccessEligibility(self, test_id):
         # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.
         # At the same time allow users to re-attempted tests lying in the 24 hrs window.
         permissible_tests_per_day = 15
+        # Extend the test attempt limit for the client
+        # 4880. mocktest.aptitudematters.com
+        if self.eg_hosttable_prefix in [4880]:
+            permissible_tests_per_day = 30
+
         q = '''
             SELECT COUNT(1) FROM (
                 SELECT DISTINCT EUR.test_id FROM eg_%s_user_report AS EUR
