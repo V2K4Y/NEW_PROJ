@@ -121,6 +121,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False, client_id=None):
         [9921, 11867],
         [11929, 12356],
         [12360, 12366],
+        [12377, 12378],
         [12395, 12420],             #Included L2 packages for New Level 0.
         [12427, 12427],             #Included L2 packages for New Level 0.
         [12454, 13073],
