@@ -1,6 +1,6 @@
 import os, shutil, re
 
-SHAMAN_PROJECT_PATH = "/home/shahfahad/Downloads/work/shaman-mirror"
+SHAMAN_PROJECT_PATH = "../.."
 PROXY_SHAMAN_PROJECT_PATH = "/home/shahfahad/Downloads/work/proxy-shaman"
 CURR_CLIENT_IDENTIFIER = "cdi_iprep"
 
