@@ -1,0 +1,312 @@
+let languages_map = {};
+let exam_menu_json_data = [];
+
+function getCookie(key) {
+    var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+    return keyValue ? keyValue[2] : null;
+}
+
+function dateConversion(input_date_data) {
+    // For conversion date into like June 9 2024
+    const input_date = new Date(input_date_data).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    const date_parts = input_date.split(' ');
+    const day = date_parts[1].slice(0, -1);
+    const month = date_parts[0];
+    const year = date_parts[2];
+
+    const formatted_date = `${day} ${month} ${year}`;
+    return formatted_date;
+}
+
+function timeConversionInMinsGivenInSeconds(given_time_in_seconds) {
+    let given_time = '';
+    if (given_time_in_seconds < 60) {
+        given_time = (given_time_in_seconds === 1) ? '1 second' : Math.floor(given_time_in_seconds) + ' seconds';
+    } else {
+        let minutes = Math.floor(given_time_in_seconds / 60);
+        given_time = (minutes === 1) ? '1 Min.' : minutes + ' Mins.';
+    }
+    return given_time;
+}
+
+function seoTransform(exam_name) {
+    // To format the L2 name.
+    // Keeping only alphabets, numbers and space
+    let t1 = exam_name.replace(/[^a-zA-Z0-9 /]/g, '');
+    // Remove consecutive space
+    let t2 = t1.replace(/\s+/g, ' ').trim();
+    // (Converting space and '/' to '-') and (Converting overall to lowercase)
+    let t3 = t2.replace(/[ /]/g, '-').toLowerCase();
+    return t3;
+}
+
+function getLanguageMap() {
+    return $.get(`/static/json/languages_map.json`,
+        function (resp) {
+            languages_map = resp;
+        },
+        "json"
+    );
+}
+
+function getUserProfileData() {
+    return $.get("/api/v2/mytests/profilecard");
+}
+
+$(document).ready(function () {
+    if (getCookie('eg_user') !== null) {
+        $(".ks-btn-for-logged-in-user").show();
+        $(".ks-btn-for-logged-out-user").remove();
+        getUserProfileData().done(function (response) {
+            console.log(response.result.data);
+            let current_user_name = response.result.data.name;
+            let profile_img_url = response.result.data.profile_image;
+            $('.profile_img_url').attr("src", profile_img_url);
+            $('.ks-current_user_name').html(current_user_name);
+        });
+    }
+    else {
+        $(".ks-btn-for-logged-out-user").show();
+        $(".ks-btn-for-logged-in-user").remove();
+    }
+    $(window).scroll(function () {
+        $.each($('img.lazy_img_ks'), function () {
+            if ($(this).attr('data-src')) {
+                let source = $(this).data('src');
+                $(this).attr('src', source);
+                $(this).removeAttr('data-src');
+            }
+        })
+    });
+});
+
+function showHideLoader(show_loader) {
+    setTimeout(() => {
+        $(`#preloader`).hide();
+    }, 1000);
+    if (show_loader) {
+        $(`#preloader`).show();
+    }
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    let options = { month: 'short', day: 'numeric', year: 'numeric' };
+    // Changing Date object into ISO string first so that it support iOS also alog with web.
+    return new Date(new Date(date).toISOString()).toLocaleDateString("en-US", options);
+}
+
+function showSearchBar() {
+    $('#search').addClass('open');
+};
+
+$('#search, #search .close').on('click', function (event) {
+    console.log(event.target.className);
+    if (event.target == this || (event.target.className.split(' ')).includes('close')) {
+        $(this).removeClass('open');
+    }
+});
+
+function searchExam(keyword) {
+    const search_results_elem = $(`#searchResults`);
+    if (keyword.length < 3) {
+        search_results_elem.addClass("d-none");
+        return;
+    }
+    const data = JSON.stringify({ 'keyword': keyword })
+    $.post(`/api/v1/ecatalog/examajaxsearch`, data,
+        function (resp) {
+            const resp_data = resp.result.data;
+            search_results_elem.html(``);
+            search_results_elem.data('selected_index', -1)
+
+            let html = ``;
+            if (resp_data.length > 0) {
+                search_results_elem.removeClass("d-none");
+                resp_data.forEach((option, index) => {
+                    html += `
+                    <li class="list-group-item list-group-item-action p-1" data-index="${index}" data-url="${option.url}" onclick="window.open('${option.url}')">
+                        <img src="${option.image_url}" style="height:32px;">
+                        ${option.name}
+                    </li>
+                `;
+                });
+            } else {
+                html += `
+                <li class="list-group-item list-group-item-action p-1">
+                    No Result Found
+                </li>
+            `;
+            }
+            search_results_elem.html(html);
+        },
+        `json`
+    );
+}
+
+// Handle keyboard navigation
+function chooseSearchBarResultItem(e) {
+    const items = searchResults.querySelectorAll("li");
+    const search_results_elem = $(`#searchResults`);
+    const selected_index = search_results_elem.data('selected_index');
+
+    if (e.key === "ArrowDown" && items.length > 0) {
+        search_results_elem.data('selected_index', (selected_index + 1) % items.length)
+        highlightSelection(items);
+        e.preventDefault();
+    } else if (e.key === "ArrowUp" && items.length > 0) {
+        search_results_elem.data('selected_index', (selected_index - 1 + items.length) % items.length)
+        highlightSelection(items);
+        e.preventDefault();
+    } else if (e.key === "Enter" && selected_index >= 0) {
+        window.open($(items[selected_index]).data('url'));
+        e.preventDefault();
+    }
+}
+
+// Highlight selected item
+function highlightSelection(items) {
+    const selected_index = $(`#searchResults`).data('selected_index');
+    items.forEach(item => item.classList.remove("active"));
+    items[selected_index].classList.add("active");
+    // Scroll to keep selected item in view
+    items[selected_index].scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function getExamMenu() {
+    function generateL0ExamMenuForMobile() {
+        let html = ``;
+        $.each(exam_menu_json_data, function (l0_index, l0_data) {
+            html += `
+            <li class="p-1 border-bottom" onclick="generateL1ExamMenu(true, ${l0_index})">
+                <div class="row">
+                    <div class="col-2">
+                        <img src="${l0_data[1][1]}" />
+                    </div>
+                    <div class="col-10">
+                        ${l0_data[1][0]}
+                    </div>
+                </div>
+            </li>`;
+        });
+        $("#exam_menu_mobile_sidebar_container").show();
+        $(`#exam_menu_mobile_sidebar_container #menu-l0 ul`).html(html);
+        $("#exam_menu_mobile_sidebar_container .exam_menu_sidebar").addClass("active");
+        $("#exam_menu_mobile_sidebar_container #menu-l0").addClass("active");
+    }
+    function generateL0ExamMenuForDesktop() {
+        let html = ``;
+        $.each(exam_menu_json_data, function (l0_index, l0_data) {
+            html += `
+            <li class="p-1 border-bottom exam_menu_l0_li l0-${l0_index}" onmouseover="generateL1ExamMenu(false, ${l0_index})">
+                <a href="/exams/${seoTransform(l0_data[1][0])}/${l0_data[0]}">
+                    <div class="row">
+                        <div class="col-2">
+                            <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="${l0_data[1][1]}" style="max-height: 30px;" />
+                        </div>
+                        <div class="col-9">
+                            ${l0_data[1][0]}
+                        </div>
+                        <div class="col-1">
+                            <i class="flaticon-right-chevron"></i>
+                        </div>
+                    </div>
+                </a>
+            </li>`;
+        });
+        $("#exam_menu_desktop_sidebar_container").show();
+        $(`#exam_menu_desktop_sidebar_container ul`).html(html);
+        generateL1ExamMenu(false, 0);
+    }
+    const is_small_device = window.innerWidth < 900;
+    if (exam_menu_json_data.length) {
+        if (is_small_device) {
+            generateL0ExamMenuForMobile();
+        } else {
+            generateL0ExamMenuForDesktop();
+        }
+        return;
+    }
+    $.get(`/static/media/wl_client/256322/exam_menu/main_menu.json`,
+        function (resp) {
+            exam_menu_json_data = resp;
+            if (is_small_device) {
+                generateL0ExamMenuForMobile();
+            } else {
+                generateL0ExamMenuForDesktop();
+            }
+        },
+        `json`
+    );
+}
+
+function generateL1ExamMenu(is_mobile, l0_index) {
+    $(`.exam_menu_l0_li`).removeClass('hovered');
+    $(`.exam_menu_l0_li.l0-${l0_index}`).addClass('hovered');
+    l0_data = exam_menu_json_data[l0_index][1]
+    l1_data = l0_data[2]
+    if (is_mobile) {
+        let html = ``;
+        $.each(l1_data, function (l1_id, l1_details) {
+            html += `
+            <li class="p-1 border-bottom" onclick="generateL2ExamMenu(${l0_index}, ${l1_id})">
+                ${l1_details[0]}
+            </li>`;
+        });
+        $(`#menu-l1 ul`).html(html);
+        $(`#menu-l1 h4`).html(l0_data[0]);
+        $("#exam_menu_mobile_sidebar_container .menu").removeClass("active");
+        $("#menu-l1").addClass("active");
+    } else {
+        let html = ``;
+        $.each(l1_data, function (l1_id, l1_details) {
+            let l2_html = ``;
+            $.each(l1_details[1], function (l2_index, l2_details) {
+                l2_html += `
+                <div class="col-4 mb-2">
+                    <a href="/tests/${l2_details[0]}/${seoTransform(l2_details[1])}">${l2_details[1]}</a>
+                </div>`;
+            });
+            html += `
+            <div class="row ms-3 me-3 mt-2 pb-2 border-bottom">
+                <div class="col-12 mb-2 font-weight-bold">
+                    <a href="/ecatalog/${l1_id}/${seoTransform(l1_details[0])}">${l1_details[0]}<i class="flaticon-right-chevron"></i></a>
+                </div>
+                ${l2_html}
+            </div>`;
+        });
+        $(`#menu-l1-l2`).html(html);
+        $(`#menu-l1-l2`).addClass('active');
+    }
+}
+
+function generateL2ExamMenu(l0_index, l1_id) {
+    l1_data = exam_menu_json_data[l0_index][1][2][l1_id]
+    l2_data = l1_data[1]
+    let html = ``;
+    $.each(l2_data, function (l2_index, l2_details) {
+        html += `
+        <li class="p-1 border-bottom" onclick="window.open('/tests/${l2_details[0]}/${seoTransform(l2_details[1])}')">
+            ${l2_details[1]}
+        </li>`;
+    });
+    $(`#menu-l2 ul`).html(html);
+    $(`#menu-l2 h4`).html(l1_data[0]);
+    $("#exam_menu_mobile_sidebar_container .menu").removeClass("active");
+    $("#menu-l2").addClass("active");
+}
+
+function goBackInExamMenu(level) {
+    if (level !== null) {
+        $("#exam_menu_mobile_sidebar_container .menu").removeClass("active");
+        $(`#exam_menu_mobile_sidebar #menu-l${level}`).addClass("active");
+    } else {
+        $("#exam_menu_mobile_sidebar_container .menu, .exam_menu_sidebar").removeClass("active");
+        $("#exam_menu_mobile_sidebar_container, #exam_menu_desktop_sidebar_container").hide();
+    }
+}
