@@ -1,12 +1,13 @@
 import os, shutil, re
 
 SHAMAN_PROJECT_PATH = "../.."
-PROXY_SHAMAN_PROJECT_PATH = "/home/shahfahad/Downloads/work/proxy-shaman"
-CURR_CLIENT_IDENTIFIER = "cdi_iprep"
+PROXY_SHAMAN_PROJECT_PATH = "/home/shahfahad/Downloads/work/proxy-shaman-happylearning"
+CURR_CLIENT_IDENTIFIER = "cdi_happylearning"
 
 
 RDATA_MAPPINGS = {
     'Exam Sarathi': "{{ r_data['name_brand'] }}",
+    'Happy Learning': "{{ r_data['name_brand'] }}",
     'I Prep': "{{ r_data['name_brand'] }}",
     'info@examsarathi.in': "{{ r_data['contact_email'] }}",
     'com.app.testseries.examsarathi': "{{ r_data['android_main_app_url'] }}"
@@ -33,16 +34,24 @@ BASIC_HTML_FILES_PATHS = {
     'package_details_m': 'template/%s/mobile/package_details.html' % CURR_CLIENT_IDENTIFIER
 }
 
-BASIC_FOLDER_PATHS = ['static/cdi_iprep/css', 'static/cdi_iprep/js', 'static/cdi_iprep/images']
+BASIC_FOLDER_PATHS = [
+    'static/%s/css' % CURR_CLIENT_IDENTIFIER, 
+    'static/%s/js' % CURR_CLIENT_IDENTIFIER, 
+    'static/%s/images' % CURR_CLIENT_IDENTIFIER, 
+    'static/%s/fonts' % CURR_CLIENT_IDENTIFIER
+]
 
 
 def copyDirectoryFiles(folders_path=BASIC_FOLDER_PATHS):
     for folder_path in folders_path:
-        client_static_folder_path = "%s/%s" % (PROXY_SHAMAN_PROJECT_PATH, folder_path)
-        target_folder_path  = client_static_folder_path.replace(PROXY_SHAMAN_PROJECT_PATH, SHAMAN_PROJECT_PATH)
-        if os.path.exists(target_folder_path):
-            shutil.rmtree(target_folder_path)
-        shutil.copytree(client_static_folder_path, target_folder_path)
+        try:
+            client_static_folder_path = "%s/%s" % (PROXY_SHAMAN_PROJECT_PATH, folder_path)
+            target_folder_path  = client_static_folder_path.replace(PROXY_SHAMAN_PROJECT_PATH, SHAMAN_PROJECT_PATH)
+            if os.path.exists(target_folder_path):
+                shutil.rmtree(target_folder_path)
+            shutil.copytree(client_static_folder_path, target_folder_path)
+        except Exception as e:
+            print("Folder path issue : %s" % e)
 
 
 def createParentDirectoryIfNotAvailable(target_file_path):
@@ -241,8 +250,8 @@ def main():
     transportReportPageMobile()
     transportPackageDetailsPage()
     transportPackageDetailsPageMobile()
-    # transportLoginPageWeb()
-    # transportLoginPageMobile()
+    transportLoginPageWeb()
+    transportLoginPageMobile()
 
     copyDirectoryFiles()
 
