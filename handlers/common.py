@@ -236,6 +236,8 @@ class HomePage(BaseHandler):
                 return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 4328:
+                return self.render('cdi_happylearning/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template in ['2', '3', '4', '5', '6']:
                     return self.render('homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
