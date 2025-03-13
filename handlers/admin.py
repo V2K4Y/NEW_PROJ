@@ -25,7 +25,7 @@ from settings import (broadcastUpdate, externalServices,
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
                    userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager, userAccessByRole)
-from .wl_admin import chain_subscribe
+from .wl_admin import chain_subscribe, deleteL5
 
 
 async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_marking_data = None):
@@ -1198,77 +1198,15 @@ class TaxonomyDeleteL3L4(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def post(self):
-        async def deleteL5(pool, L5_ids, wl_clients):
-            l4_id = 84169
-            if os.getenv('HOME_URL') == 'https://stgtestseries.edugorilla.com':
-                l4_id = 49860
-
-            async with pool.acquire() as connection:
-                # Delete the test traces for all whitelabel clients
-                for wlc in wl_clients:
-                    # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for all client in different
-                    async with connection.transaction():
-                        q = "DELETE FROM eg_%s_ranker WHERE test_id = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_test_session WHERE test_id = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_user_report WHERE test_id = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_report_question WHERE test_id = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_test_subscription WHERE ID = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = ANY($1::INT[]);" % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
-                        q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = ANY($1::INT[]);"  % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = ANY($1::INT[]);"  % wlc['id']
-                        await connection.execute(q, L5_ids)
-                        q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = ANY($1::INT[]);"  % wlc['id']
-                        await connection.execute(q, L5_ids)
-
-            async with pool.acquire() as connection:
-                # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for global tables trasection different
-                async with connection.transaction():
-                    # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
-                    q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    # Delete entry from quiz table that might have been created
-                    q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-
-                    q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "DELETE FROM eg_all_imports WHERE l5_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-
-                    q = "UPDATE eg_test_meta SET visibility = 0 WHERE ID = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
-                    q = "UPDATE eg_tests SET section_id = $2 WHERE ID = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids, l4_id)
-
         async def deleteL4(pool, l4_ids, wl_clients):
             async with pool.acquire() as connection:
                 q ="SELECT ARRAY_AGG(ID) FROM eg_tests WHERE section_id = ANY($1::INT[]);"
                 L5_ids = await connection.fetchval(q, l4_ids)
 
             if L5_ids:
-                await deleteL5(pool, L5_ids, wl_clients)
+                status, msg = await deleteL5(pool, self.current_user, L5_ids, None, True)
+                if not status:
+                    raise Exception(msg)
 
             async with pool.acquire() as connection:
                 async with connection.transaction():
@@ -1290,7 +1228,9 @@ class TaxonomyDeleteL3L4(BaseHandler):
                 L5_ids = await connection.fetchval(q, l3_id)
 
             if L5_ids:
-                await deleteL5(pool, L5_ids, wl_clients)
+                status, msg = await deleteL5(pool, self.current_user, L5_ids, None, True)
+                if not status:
+                    raise Exception(msg)
 
             async with pool.acquire() as connection:
                 async with connection.transaction():
@@ -1614,65 +1554,9 @@ class TaxonomyDeleteL5(BaseHandler):
         async def slave(pool, current_user, L5_id, eg_hosttable_prefix):
             ds_user_details = None
             try:
-                async with pool.acquire() as connection:
-                    # Delete the test traces for all whitelabel clients
-                    wl_clients = await connection.fetch("SELECT ID FROM eg_whitelabel_clients ORDER BY ID;")
-                    for wlc in wl_clients:
-                        # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for all client in different
-                        async with connection.transaction():
-                            q = "DELETE FROM eg_%s_ranker WHERE test_id = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_test_session WHERE test_id = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_report_question WHERE test_id = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = $1;" % wlc['id']
-                            await connection.execute(q, L5_id)
-                            # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
-                            q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;"  % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = $1;"  % wlc['id']
-                            await connection.execute(q, L5_id)
-                            q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = $1;"  % wlc['id']
-                            await connection.execute(q, L5_id)
-
-                    # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for global tables trasection different
-                    async with connection.transaction():
-                        # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
-                        q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
-                        await connection.execute(q, L5_id)
-                        # Delete entry from quiz table that might have been created
-                        q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = $1;"
-                        await connection.execute(q, L5_id)
-
-                        q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = $1;"
-                        await connection.execute(q, L5_id)
-
-                        q = "UPDATE eg_test_meta SET visibility = 0 WHERE ID = $1;"
-                        await connection.execute(q, L5_id)
-                        q = "UPDATE eg_tests SET section_id = 84169 WHERE ID = $1;"
-                        await connection.execute(q, L5_id)
-
+                status, msg = await deleteL5(pool, self.current_user, [L5_id], None, True)
+                if not status:
+                    raise Exception(msg)
                 ds_user_details = {
                     'generic_mail_subject': "Test Deletion Confirmation: Test ID %s Successfully Removed" % L5_id,
                     'generic_mail_body': "We are pleased to inform you that the test with ID %s has been successfully deleted from our portal." % L5_id,

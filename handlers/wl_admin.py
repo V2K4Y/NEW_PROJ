@@ -109,6 +109,114 @@ async def razorpayPostPaymentVerification(pool, payment_id, order_id, signature,
     # Verify Signature
     return await verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_api_key, razorpay_api_secret)
 
+
+async def deleteL5(pool, current_user, l5_ids_array, client_id, is_priviledged_client=False):
+    # This L4 id is a trash type of id from where in future we will keep cleaning test ids.
+    l4_id = 84169
+    if os.getenv('HOME_URL') == 'https://stgtestseries.edugorilla.com':
+        l4_id = 49860
+
+    # We have intentionally defined 2 types of variables "client_id" & "is_priviledged_client" when 1 could have also served the purpose.
+    # This is done to act as a 2 level check, so accidentally no one call it for priviledged client.
+    # For priviledged client, "client_id" should be None.
+    if client_id is None and not is_priviledged_client:
+        return False, "Invalid condition"
+
+    async with pool.acquire() as connection:
+        if client_id is None:
+            # It implies we are doing for priviledged client
+            client_id = int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
+            origin_wl_ids_array = [_['id'] for _ in await connection.fetch("SELECT ID FROM eg_whitelabel_clients ORDER BY ID;")]
+        else:
+            origin_wl_ids_array = [client_id]
+
+            # If its not priviledged client don't allow deleting tests unless the test is owned by that client
+            q = "SELECT ARRAY_AGG(origin_wl_id) FROM eg_test_meta WHERE ID = ANY($1::INT[]) AND origin_wl_id = $2;"
+            ownership_ids = await connection.fetchval(q, l5_ids_array, client_id)
+            if ownership_ids is None or len(ownership_ids) != len(l5_ids_array) or len(set(ownership_ids)) != 1:
+                return False, "Invalid test ids"
+
+        # Delete the test traces for all whitelabel clients
+        for origin_wl_id in origin_wl_ids_array:
+            # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for all client in different
+            async with connection.transaction():
+                q = "DELETE FROM eg_%s_ranker WHERE test_id = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_test_session WHERE test_id = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_user_report WHERE test_id = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_report_question WHERE test_id = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_test_subscription WHERE ID = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = ANY($1::INT[]);" % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
+                q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = ANY($1::INT[]);"  % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = ANY($1::INT[]);"  % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = ANY($1::INT[]);"  % origin_wl_id
+                await connection.execute(q, l5_ids_array)
+
+    async with pool.acquire() as connection:
+        # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for global tables trasection different
+        async with connection.transaction():
+            # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
+            q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            # Delete entry from quiz table that might have been created
+            q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+
+            if is_priviledged_client:
+                q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = ANY($1::INT[]);"
+                await connection.execute(q, l5_ids_array)
+            else:
+                q = '''
+                    DELETE FROM eg_analytics_freshdesk_ticket_status AS AFTS
+                    USING eg_freshdesk_ticket_insight AS FTI
+                    WHERE AFTS.freshdesk_ticket_id = FTI.freshdesk_ticket_id
+                    AND FTI.l5_id = ANY($1::INT[]);
+                    '''
+                await connection.execute(q, l5_ids_array)
+                q = "DELETE FROM eg_freshdesk_ticket_insight WHERE l5_id = ANY($1::INT[]);"
+                await connection.execute(q, l5_ids_array)
+
+            q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "DELETE FROM eg_all_imports WHERE l5_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+
+            q = "UPDATE eg_test_meta SET visibility = 0 WHERE ID = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array)
+            q = "UPDATE eg_tests SET section_id = $2 WHERE ID = ANY($1::INT[]);"
+            await connection.execute(q, l5_ids_array, l4_id)
+
+            # Update the event in activity table. Here event code = 1 is for deleting tests.
+            event_code = 1
+            q = '''
+                INSERT INTO eg_generic_event_tracking
+                (origin_wl_id, user_id, event_code, event_id)
+                VALUES ($1, $2, $3, $4);
+                '''
+            await connection.executemany(q, [(client_id, current_user, event_code, l5_id) for l5_id in l5_ids_array])
+    return True, None
+
+
 class ImportFromDoc(BaseHandler):
     '''
     Below code is responsible to:
@@ -8432,65 +8540,6 @@ class ContentAllTest(BaseHandler):
             'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
         }
 
-    async def deleteTestCreatedByClient(self, connection, L5_test_id):
-        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-            return False
-        # Delete the test traces for all whitelabel clients
-        q = "DELETE FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_test_session WHERE test_id = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_report_question WHERE test_id = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
-        q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
-        await connection.execute(q, L5_test_id)
-        # Delete entry from quiz table that might have been created
-        q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
-        await connection.execute(q, L5_test_id)
-        # Delete test
-        q = "DELETE FROM eg_test_meta WHERE ID = $1 AND origin_wl_id= $2;"
-        await connection.execute(q, L5_test_id, self.eg_hosttable_prefix)
-        q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % self.eg_hosttable_prefix
-        await connection.execute(q, L5_test_id)
-        q = '''
-            DELETE FROM eg_analytics_freshdesk_ticket_status AS AFTS
-            USING eg_freshdesk_ticket_insight AS FTI
-            WHERE AFTS.freshdesk_ticket_id = FTI.freshdesk_ticket_id
-            AND FTI.l5_id = $1;
-            '''
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_freshdesk_ticket_insight WHERE l5_id = $1;"
-        await connection.execute(q, L5_test_id)
-        q = "DELETE FROM eg_tests WHERE ID = $1;"
-        await connection.execute(q, L5_test_id)
-        event_code = 1      # Here event code = 1 is for deleting tests.
-        q = '''
-            INSERT INTO eg_generic_event_tracking
-            (origin_wl_id, user_id, event_code, event_id)
-            VALUES ($1, $2, $3, $4);
-            '''
-        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, event_code, L5_test_id)
-        return True
-
     @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
@@ -9010,12 +9059,11 @@ class ContentAllTest(BaseHandler):
             else:
                 l5_id = int(l5_id)
 
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    test_delete_status = await self.deleteTestCreatedByClient(connection, l5_id)
-                if test_delete_status:
-                    return self.write_api_response("", True, "Test Deleted Successfully!")
-            return self.write_api_response("", False, "Access not allowed!")
+            test_delete_status, msg = await deleteL5(self.settings['pool'], self.current_user, [l5_id], self.eg_hosttable_prefix)
+            if test_delete_status:
+                return self.write_api_response("", True, "Test Deleted Successfully!")
+            else:
+                return self.write_api_response("", False, msg)
 
         elif action == 'pass_test_qc':
             l5_id = self.get_body_argument('l5_id')
