@@ -221,6 +221,11 @@ def importDoc(session_id , user_cookie , testData):
 
 					question = extract_question_option[0].strip()
 					question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />' ] )
+					if question == '':
+						import_msg = "Empty or icorrectly placed image of question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
+						rmtree(docx_file_folder_path)
+						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+						return
 
 					option_temp = extract_question_option[1].strip()
 					option_raw = option_temp
