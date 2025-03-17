@@ -206,14 +206,15 @@ async def deleteL5(pool, current_user, l5_ids_array, client_id, is_priviledged_c
             q = "UPDATE eg_tests SET section_id = $2 WHERE ID = ANY($1::INT[]);"
             await connection.execute(q, l5_ids_array, l4_id)
 
-            # Update the event in activity table. Here event code = 1 is for deleting tests.
-            event_code = 1
-            q = '''
-                INSERT INTO eg_generic_event_tracking
-                (origin_wl_id, user_id, event_code, event_id)
-                VALUES ($1, $2, $3, $4);
-                '''
-            await connection.executemany(q, [(client_id, current_user, event_code, l5_id) for l5_id in l5_ids_array])
+            if current_user:
+                # Update the event in activity table. Here event code = 1 is for deleting tests.
+                event_code = 1
+                q = '''
+                    INSERT INTO eg_generic_event_tracking
+                    (origin_wl_id, user_id, event_code, event_id)
+                    VALUES ($1, $2, $3, $4);
+                    '''
+                await connection.executemany(q, [(client_id, current_user, event_code, l5_id) for l5_id in l5_ids_array])
     return True, None
 
 
@@ -282,10 +283,20 @@ class ImportFromDoc(BaseHandler):
             import_id = int(self.get_argument('import_id'))
             import_status = int(self.get_argument('import_status'))
             import_msg = self.get_argument('import_msg', '')
+            remove_l5_id = ''
+            if import_status == 3:
+                remove_l5_id = ', L5_id = NULL'
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3;"
-                    await connection.execute(q, import_status, import_msg, import_id)
+                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2%s WHERE ID = $3 RETURNING L5_id, origin_wl_id;" % remove_l5_id
+                    import_test_data = await connection.fetchrow(q, import_status, import_msg, import_id)
+                    # Delete test on failure of dynamic test creation using docx file. Failured import_status code is 3.
+            try:
+                if import_test_data['l5_id'] and import_status == 3:
+                    is_priviledge_client = import_test_data['origin_wl_id'] == self.settings['whitelabel_priviledge_client_id']
+                    test_delete_status, msg = await deleteL5(self.settings['pool'], self.current_user, [import_test_data['l5_id']], import_test_data['origin_wl_id'] if not is_priviledge_client else None, is_priviledge_client)
+            except:
+                pass    # No action required if test deletion failured because we need to update the status of import successfully.
             self.write_api_response(1)
         elif action == "update_l5_id":
             '''
