@@ -9,7 +9,16 @@ RDATA_MAPPINGS = {
     'Exam Sarathi': "{{ r_data['name_brand'] }}",
     'Happy Learning': "{{ r_data['name_brand'] }}",
     'I Prep': "{{ r_data['name_brand'] }}",
+    # ------------------------------------------------
+    # L1 page relevant keys (When page is opened for L1 page URL: /ecatalog/59/bank-po-clerical)
+    '521': "{{ data['L0_id'] }}",
+    'Banking': "{{ data['L0_name'] }}",
+    '/exams/banking': "{{ data['L0_url'] }}",
+    '59': "{{ data['L1_id'] }}",
+    'Bank PO/Clerical': "{{ data['L1_name'] }}",
+    # ------------------------------------------------
     'info@examsarathi.in': "{{ r_data['contact_email'] }}",
+    'support@happylearning.in': "{{ r_data['contact_email'] }}",
     'com.app.testseries.examsarathi': "{{ r_data['android_main_app_url'] }}"
 }
 
