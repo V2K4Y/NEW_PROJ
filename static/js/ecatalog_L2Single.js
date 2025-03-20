@@ -144,7 +144,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.sub_data = $scope.package_data = [];
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = package_loader_animation = false;
 	$scope.ajaxLoading = false;
-	$scope.is_scroll_api_data_loading = false;
+	$scope.is_first_view_api_called = false;
 	let scroll_api_call_start_height = 0;
 	let is_live_course_api_called = false;
 	let is_video_api_called = false;
@@ -303,30 +303,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.hide_price_container = true;
 			}
 		}
+		// Start the load data after viewport is laoded.
+		$scope.loadDataOnViewportReady();
 	}
 
-	window.onscroll = function () {
-		let promises = [];
-		let scrollPosition = $(window).scrollTop();
-		if (scrollPosition >= scroll_api_call_start_height) {
+	$scope.loadDataOnViewportReady = function () {
+		if ($scope.is_first_view_api_called) {
+			let promises = [];
 			if ($scope.is_scroll_parallel_api_called ) return;
 
 			if ($scope.app_feature_status_data) {
 				if (!is_video_api_called && $scope.app_feature_status_data.ft_allow_video_course && $scope.app_feature_status_data.ft_allow_video_course > 0) {
 					promises.push($scope.getVideoCourseDetails());
-					$scope.is_scroll_api_data_loading = true;
 					$scope.is_scroll_parallel_api_called  = true;
 					is_video_api_called = true;
 				}
 				if (!is_elibrary_api_called && $scope.app_feature_status_data.ft_allow_e_library && $scope.app_feature_status_data.ft_allow_e_library > 0) {
 					promises.push($scope.getELibraryCourseDetails());
-					$scope.is_scroll_api_data_loading = true;
 					$scope.is_scroll_parallel_api_called  = true;
 					is_elibrary_api_called = true;
 				}
 				if (!is_test_api_called && $scope.app_feature_status_data.tests_available && $scope.app_feature_status_data.tests_available > 0) {
 					promises.push($scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all"));
-					$scope.is_scroll_api_data_loading = true;
 					$scope.is_scroll_parallel_api_called  = true;
 					is_test_api_called = true;
 				}
@@ -340,8 +338,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				is_load_desc_called = true;
 			}
 			$q.all(promises).then(function (_) {
-				// Since another API takes longer to load data compared to loading descriptions,the exam info section calculates its position based on other DOM elements.
-				// To adjust for this, we scroll down by 50 pixels when the scrolling APIs are called.  
 				$timeout(function () {
 					$scope.openModalOnRedirectSuccessLogin();
 					if (!$scope.is_sidebar_testseries_fixed) {
@@ -378,11 +374,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					// Allow to set position sticky of exam info section side bar.
 					$scope.is_about_us_section_sticky = true;
 					// Stop loader after all API calls succeed
-					$scope.is_scroll_api_data_loading = false;
 				}, 1000);
 			});
+		} else {
+			// If is_first_view_api_called is false, retry after some time
+			$timeout($scope.loadDataOnViewportReady, 1000);
 		}
-	};
+	}
 
 	$scope.setPopupLeftRightPartMinMaxHeight = function (product_type) {
 		let left_right_min_max_height = {
@@ -434,6 +432,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				if (show_loader) {
 					$('#ajax_loading_base').css('display', 'none');
 				}
+				$scope.is_first_view_api_called = true;
 				$scope.e_library_course_details = data.result.data;
 				$scope.e_library_course_details.forEach((item) => {	
 					$scope.total_ebooks_count += item[3];
@@ -520,6 +519,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				if (show_loader) {
 					$('#ajax_loading_base').css('display', 'none');
 				}
+				$scope.is_first_view_api_called = true;
 				$scope.video_courses_card_data_deatils = data.result.data;
 			}
 		},
@@ -536,7 +536,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	};
 	
-
 	$scope.appFeatureStatusData = function () {
 		let req = {
 			url: `/api/v1/android/app_feature_status?l2_id=${$scope.l2_id}&get_features_count=1`
@@ -778,6 +777,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				if (show_loader) {
 					$('#ajax_loading_base').css('display', 'none');
 				}
+				$scope.is_first_view_api_called = true;
 				$scope.live_class_course_details = data.result.data.live_class_course_details;
 
 				$scope.live_class_course_details.map((item) => {
@@ -1324,9 +1324,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	};
 
 	$scope.get_test_details = function(req_method, req_url, subject_name, show_loader = false) {
-		if (!show_loader) {
-			$scope.is_scroll_api_data_loading = true;
-		}
 		let req = {
 			method: req_method,
 			url: req_url,
@@ -1338,6 +1335,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			let data = result.data;
 			if (data.status) {
 				data = data.result.data;
+				$scope.is_first_view_api_called = true;
 				if (subject_name === "all") {
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.all_test = data;
@@ -1398,7 +1396,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					} else {
 						$scope.start_test_button_key = $scope.ft_active_creator_mode ? 'start_free_courses' : 'start_free_test';
 					}
-					$scope.show_pk();
 					let temp = [];
 					for (let i = 0; i < $scope.sub_data.L4.length; i++) {
 						$scope.sub_data.L4[i].free = 0;
@@ -1422,7 +1419,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				if (show_loader) {
 					$('#ajax_loading_base').css('display', 'none');
 				} else {
-					$scope.is_scroll_api_data_loading = false;
+					$scope.testseries_tab_internal_laoder = false;
 				}
 			}
 		},
@@ -1457,6 +1454,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.updateCord(1);
 		}
 		else {
+			$scope.testseries_tab_internal_laoder = true;
 			$timeout(function() {
 				$scope.get_test_details("GET", next_url, sub_name);
 			}, 1000);

@@ -107,9 +107,6 @@
 	<div ng-show="ajaxLoading" class="update_loading l3Loading">
 		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
 	</div>
-	<div ng-if="is_scroll_api_data_loading" id="scrolling_api_data_lodaing">
-		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
-	</div>
 	<div id="header_container" style="background: url('static/images/l2_page/header_background.jpg'); background-position: center; background-repeat: no-repeat;">
 	<!-- breadcrumb start -->
 		<div class="TSeries_Breadcrumb" id="TSeries_Breadcrumb_l2">
@@ -1187,7 +1184,7 @@
 				
 			</div>
 			<div class="col-xs-12 col-sm-8 col-md-9 ">
-				<div class="exam_course_test_section">
+				<div class="exam_course_test_section" style="position: relative;">
 					<div class="getTs_About_div" id="TS_exam_testSeries">
 						<h2 class="getTs_AbtHeading" ng-bind="sub_data.name"></h2>
 							<div class="tests_div" ng-show="ajaxLoading">
@@ -1251,6 +1248,9 @@
 									<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span style="margin-left: 0.5rem" ng-bind="sub_data.L4.length - 10"></span>+<span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11 && language_code != 2">s</span></a>
 								</div>
 							</div>
+						</div>
+						<div ng-if="testseries_tab_internal_laoder" style="position: absolute; left: 50%; top: 50%; z-index: 200; background: #25343cea; backdrop-filter: blur(80px); width: 100%; height: 100%; transform: translate(-50%, -50%); display: flex; justify-content: center;">
+							<img src="/static/images/gif/loading.gif" alt="loader_img" style="width: 45px; height: 45px; margin-top: 200px;" />
 						</div>
 				</div>
 			</div>
