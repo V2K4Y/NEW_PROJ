@@ -163,11 +163,12 @@
                 }
             }, false);
         })
-
+        let is_iframe_height_adjusted = false;
         function adjustIframeHeight() {
             let iframe = document.getElementById('iframe_template2_preview');
             iframe.style.height = iframe.contentWindow.document.body.scrollHeight + "px";
             iframe.style.minHeight = 50 + "vh";
+            is_iframe_height_adjusted = true;
         }
 
         function getJsonData() {
@@ -195,7 +196,18 @@
                     let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
                     $.get(url, function(resp) {
                         if (resp.status) {
-                            resolve(JSON.parse(resp.result.data))
+                            const json_parse_data = JSON.parse(resp.result.data);
+                            const json_parse_data_length = json_parse_data.comps.length;
+                            resolve(json_parse_data);
+                            const interval = setInterval(() => {
+                                if (is_iframe_height_adjusted) {
+                                    // Hide the global loader when there are at most three components in the parsed JSON data.
+                                    if (json_parse_data_length < 2) {
+                                        document.getElementById("ajax_loading_base_mobile").style.display = "none";
+                                    }
+                                    clearInterval(interval);
+                                }
+                            }, 100);
                         } else {
                             reject(0)
                         }
@@ -282,8 +294,7 @@
                         let iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
                         let targetElement = iframeDoc.getElementById('iframe_data_loaded');
                         if (targetElement) {
-                            adjustIframeHeight()
-                            let mobile_loader = document.getElementById("ajax_loading_base_mobile");
+                            adjustIframeHeight();
                             if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
                                 // Control here implies homepage is opened in iOS app
                                 let msg_parent = {
@@ -291,15 +302,24 @@
                                 }
                                 parent.postMessage(msg_parent, "*");
                             }
-                            mobile_loader.style.display = 'none';
-                            clearInterval(checkContentInterval);
+                            if(mobile_loader.style.display === 'none') {
+                                clearInterval(checkContentInterval);
+                            }
                         }
                     }, 10);
                     resolve(1)
                 });
             });
         }
+        // Ensures the page scrolls to the top when the user refreshes or leaves the page
+        // However, some browsers may not execute this as expected due to restrictions on `beforeunload`
+        $(window).on('beforeunload', function(){
+            $(window).scrollTop(0);
+        });
         window.addEventListener('resize', function() {
+            adjustIframeHeight();
+        });
+        window.addEventListener('scroll', function() {
             adjustIframeHeight();
         });
     </script>

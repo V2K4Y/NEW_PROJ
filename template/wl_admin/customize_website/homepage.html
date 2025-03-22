@@ -1635,103 +1635,125 @@
                                 }
                             });
                             const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_allow_live_classes = api_response_data.ft_allow_live_classes;
-                                if (ft_allow_live_classes) {
-                                    // Add random id
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const prev_btn = carousel.previousElementSibling;
-                                    const next_btn = carousel.nextElementSibling;
-                                    const lcco_explore_all_body = carousel.parentElement.nextElementSibling;
+                            function liveCourseData () {
+                                if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_live_class_data_func_called) return;
+                                EG_GR_HELPER.is_live_class_data_func_called = true;
+                                EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                    const ft_allow_live_classes = api_response_data.ft_allow_live_classes;
+                                    if (ft_allow_live_classes) {
+                                        // Add random id
+                                        const carousel_id = EG_GR_HELPER.getRandomId();
+                                        doc_script.querySelector('.carousel').id = carousel_id;
+                                        const carousel = doc_script.querySelector('#' + carousel_id);
+                                        const prev_btn = carousel.previousElementSibling;
+                                        const next_btn = carousel.nextElementSibling;
+                                        const lcco_explore_all_body = carousel.parentElement.nextElementSibling;
 
-                                    // Initialize the carousel
-                                    const carousel_instance = $(carousel);
-                                    // Previous button click event
-                                    prev_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("prev")
-                                    });
-                                    // Next button click event
-                                    next_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("next")
-                                    });
+                                        // Initialize the carousel
+                                        const carousel_instance = $(carousel);
+                                        // Previous button click event
+                                        prev_btn.addEventListener('click', function () {
+                                            carousel_instance.carousel("prev")
+                                        });
+                                        // Next button click event
+                                        next_btn.addEventListener('click', function () {
+                                            carousel_instance.carousel("next")
+                                        });
 
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_live_class_courses_with_l2_id');
-                                    form_data.append('l1_id', '-1');
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    })
-                                    .then(response => { return response.json(); })
-                                    .then(resp => {
-                                        EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
-                                            if (resp.status) {
-                                                const temp_live_course_data_array = resp.result.data;
-                                                if (temp_live_course_data_array.length === 0) {
-                                                    // Remove parent div of live course
-                                                    doc_script.parentElement.remove();
+                                        const is_mobile = EG_GR_HELPER.isMobile();
+                                        is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
+                                        let form_data = new FormData();
+                                        form_data.append('action', 'get_live_class_courses_with_l2_id');
+                                        form_data.append('l1_id', '-1');
+                                        fetch("/api/v3/android/generic_handler", {
+                                            "method": "POST",
+                                            "body": form_data
+                                        })
+                                        .then(response => { return response.json(); })
+                                        .then(resp => {
+                                            EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
+                                                if (resp.status) {
+                                                    EG_GR_HELPER.is_first_view_api_called = true;
+                                                    const temp_live_course_data_array = resp.result.data;
+                                                    if (temp_live_course_data_array.length === 0) {
+                                                        // Remove parent div of live course
+                                                        doc_script.parentElement.remove();
+                                                    }
+                                                    if (temp_live_course_data_array.length === 1) {
+                                                        let carousel_elements = doc_script.querySelectorAll('.live-carousel-btn');
+                                                        carousel_elements.forEach(element => {
+                                                            element.style.opacity = '0';
+                                                        });
+                                                        explore_all_btn.remove();
+                                                    }
+                                                    let live_course_data_array = [];
+                                                    for (let data of temp_live_course_data_array) {
+                                                        const parsed_data = data[3] ? JSON.parse(data[3]) : null;
+                                                        const subjects = parsed_data && parsed_data.subjects ? parsed_data.subjects : '';
+                                                        live_course_data_array.push({
+                                                            course_id: data[0],
+                                                            course_name: data[1],
+                                                            lang_supported: data[2],
+                                                            teachers: Object.values(subjects).length > 0 ? Object.values(subjects) : '',
+                                                            course_logo_mobile: data[4],
+                                                            course_logo_desktop: data[5],
+                                                            course_start_date: data[6],
+                                                            course_end_date: data[7],
+                                                            class_count: data[8],
+                                                            original_price: data[9],
+                                                            current_price: data[10],
+                                                            live_course_purchased: data[11],
+                                                            live_course_free_status: data[12],
+                                                            l2_id: data[13],
+                                                            l2_name: data[14],
+                                                            l2_url: EG_GR_HELPER.getL2PageUrl(data[13], data[14]) + "?lcco_id=" + data[0]
+                                                        });
+                                                    }
+                                                    let html_live_course_data_string = '';
+                                                    let html_indicator_btn_string = '';
+                                                    for (let i = 0; i < live_course_data_array.length; i++) {
+                                                        const lang_code_symbol = lang_code_mapping[live_course_data_array[i].lang_supported].symbol;
+                                                        html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
+                                                        html_live_course_data_string += `
+                                                        <div class="carousel-item ${i === 0 ? 'active' : ''}">
+                                                            ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol, false)}
+                                                        </div>`
+                                                    }
+                                                    doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                    doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_live_course_data_string;
+                                                    if (is_mobile) {
+                                                        new bootstrap.Carousel(carousel).cycle();
+                                                    }
+                                                } else {
+                                                    console.error(resp.msg);
                                                 }
-                                                if (temp_live_course_data_array.length === 1) {
-                                                    let carousel_elements = doc_script.querySelectorAll('.live-carousel-btn');
-                                                    carousel_elements.forEach(element => {
-                                                        element.style.opacity = '0';
-                                                    });
-                                                    explore_all_btn.remove();
-                                                }
-                                                let live_course_data_array = [];
-                                                for (let data of temp_live_course_data_array) {
-                                                    const parsed_data = data[3] ? JSON.parse(data[3]) : null;
-                                                    const subjects = parsed_data && parsed_data.subjects ? parsed_data.subjects : '';
-                                                    live_course_data_array.push({
-                                                        course_id: data[0],
-                                                        course_name: data[1],
-                                                        lang_supported: data[2],
-                                                        teachers: Object.values(subjects).length > 0 ? Object.values(subjects) : '',
-                                                        course_logo_mobile: data[4],
-                                                        course_logo_desktop: data[5],
-                                                        course_start_date: data[6],
-                                                        course_end_date: data[7],
-                                                        class_count: data[8],
-                                                        original_price: data[9],
-                                                        current_price: data[10],
-                                                        live_course_purchased: data[11],
-                                                        live_course_free_status: data[12],
-                                                        l2_id: data[13],
-                                                        l2_name: data[14],
-                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[13], data[14]) + "?lcco_id=" + data[0]
-                                                    });
-                                                }
-                                                let html_live_course_data_string = '';
-                                                let html_indicator_btn_string = '';
-                                                for (let i = 0; i < live_course_data_array.length; i++) {
-                                                    const lang_code_symbol = lang_code_mapping[live_course_data_array[i].lang_supported].symbol;
-                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                    html_live_course_data_string += `
-                                                    <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                        ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol, false)}
-                                                    </div>`
-                                                }
-                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_live_course_data_string;
-                                                if (is_mobile) {
-                                                    new bootstrap.Carousel(carousel).cycle();
-                                                }
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                            });
-                                    }).catch(error => {
-                                        console.error('Request error');
-                                    });
-                                } else {
-                                    // Remove parent div of live course when ft_allow_live_classes is false.
-                                    doc_script.parentElement.remove();
+                                                });
+                                        }).catch(error => {
+                                            console.error('Request error');
+                                        });
+                                    } else {
+                                        // Remove parent div of live course when ft_allow_live_classes is false.
+                                        doc_script.parentElement.remove();
+                                    }
+                                });
+                            }
+                            function waitForLiveClassData() {
+                                // If the first view API has already been called, fetch the live course data
+                                if (EG_GR_HELPER.is_first_view_api_called) {
+                                    liveCourseData();
                                 }
-                            });
+                                // If the data function has not been called yet, keep checking periodically
+                                if (!EG_GR_HELPER.is_live_class_data_func_called) {
+                                    // Check again after 1 second
+                                    setTimeout(waitForLiveClassData, 1000);
+                                }
+                            }
+                            // Start checking
+                            waitForLiveClassData();
+                            const target_element = document.querySelector("#lcco_container");
+                            if (target_element) {
+                                EG_GR_HELPER.observeElement(target_element, liveCourseData);
+                            }
                         }).toString() + ")()"
                     }
                 ]
@@ -1772,7 +1794,7 @@
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
                                             <div class="carousel-indicators video-course-carousel-btn" style="bottom: -35px; color:red;"></div>
-                                            <div class="carousel-inner my-3"></div>
+                                            <div class="carousel-inner my-3 eg_vcco_carousel_container"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
                                         <div class="col-1 text-center video-course-carousel-btn">
@@ -1808,98 +1830,120 @@
                                 }
                             });
                             const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_allow_video_course = api_response_data.ft_allow_video_course;
-                                if (ft_allow_video_course) {
-                                    // Custom prev and next button functionality
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-                                    // Custom prev and next button functionality
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const prev_btn = carousel.previousElementSibling;
-                                    const next_btn = carousel.nextElementSibling;
-                                    const video_course_explore_all_body = carousel.parentElement.nextElementSibling;
+                            function videoCourseData () {
+                                if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_video_course_data_func_called) return;
+                                EG_GR_HELPER.is_video_course_data_func_called = true;
+                                EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                    const ft_allow_video_course = api_response_data.ft_allow_video_course;
+                                    if (ft_allow_video_course) {
+                                        // Custom prev and next button functionality
+                                        const carousel_id = EG_GR_HELPER.getRandomId();
+                                        doc_script.querySelector('.carousel').id = carousel_id;
+                                        // Custom prev and next button functionality
+                                        const carousel = doc_script.querySelector('#' + carousel_id);
+                                        const prev_btn = carousel.previousElementSibling;
+                                        const next_btn = carousel.nextElementSibling;
+                                        const video_course_explore_all_body = carousel.parentElement.nextElementSibling;
 
-                                    // Initialize the carousel
-                                    const carousel_instance = $(carousel);
-                                    // Previous button click event
-                                    prev_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("prev")
-                                    });
-                                    // Next button click event
-                                    next_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("next")
-                                    });
+                                        // Initialize the carousel
+                                        const carousel_instance = $(carousel);
+                                        // Previous button click event
+                                        prev_btn.addEventListener('click', function () {
+                                            carousel_instance.carousel("prev")
+                                        });
+                                        // Next button click event
+                                        next_btn.addEventListener('click', function () {
+                                            carousel_instance.carousel("next")
+                                        });
 
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
+                                        const is_mobile = EG_GR_HELPER.isMobile();
+                                        is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
 
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_video_courses_with_l2_id');
-                                    form_data.append('l1_id', '-1');
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    }).then(response => { 
-                                        return response.json(); 
-                                    }).then(resp => {
-                                        if (resp.status) {
-                                            const temp_video_course_data_array = resp.result.data;
-                                            if (temp_video_course_data_array.length === 0) {
-                                                // Remove parent div of video course
-                                                doc_script.parentElement.remove();
+                                        let form_data = new FormData();
+                                        form_data.append('action', 'get_video_courses_with_l2_id');
+                                        form_data.append('l1_id', '-1');
+                                        fetch("/api/v3/android/generic_handler", {
+                                            "method": "POST",
+                                            "body": form_data
+                                        }).then(response => { 
+                                            return response.json(); 
+                                        }).then(resp => {
+                                            if (resp.status) {
+                                                EG_GR_HELPER.is_first_view_api_called = true;
+                                                const temp_video_course_data_array = resp.result.data;
+                                                if (temp_video_course_data_array.length === 0) {
+                                                    // Remove parent div of video course
+                                                    doc_script.parentElement.remove();
+                                                }
+                                                if (temp_video_course_data_array.length === 1) {
+                                                    let carousel_elements = doc_script.querySelectorAll('.video-course-carousel-btn');
+                                                    carousel_elements.forEach(element => {
+                                                        element.style.opacity = '0';
+                                                    });
+                                                    explore_all_btn.remove();
+                                                }
+                                                let video_course_data_array = [];
+                                                for (let data of temp_video_course_data_array) {
+                                                    video_course_data_array.push({
+                                                        course_id: data[0],
+                                                        course_name: data[1],
+                                                        course_logo_mobile: data[2],
+                                                        course_logo_desktop: data[3],
+                                                        video_count: data[4],
+                                                        original_price: data[5],
+                                                        current_price: data[6],
+                                                        validity: data[7],
+                                                        video_course_purchased: data[8],
+                                                        duration: data[9],
+                                                        video_course_free_status: data[10],
+                                                        l2_id: data[11],
+                                                        l2_name: data[12],
+                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[11], data[12]) + "?vdco_id=" + data[0]
+                                                    });
+                                                }
+                                                let html_video_course_data_string = '';
+                                                let html_indicator_btn_string = '';
+                                                for (let i = 0; i < video_course_data_array.length; i++) {
+                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
+                                                    html_video_course_data_string += `
+                                                <div class="carousel-item px-3 ${i === 0 ? 'active' : ''}">
+                                                    ${EG_GR_HELPER.getVideoCourseHtml(video_course_data_array[i], is_mobile, false)}
+                                                </div>`
+                                                }
+                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_video_course_data_string;
+                                                if (is_mobile) {
+                                                    new bootstrap.Carousel(carousel).cycle();
+                                                }
+                                            } else {
+                                                console.error(resp.msg);
                                             }
-                                            if (temp_video_course_data_array.length === 1) {
-                                                let carousel_elements = doc_script.querySelectorAll('.video-course-carousel-btn');
-                                                carousel_elements.forEach(element => {
-                                                    element.style.opacity = '0';
-                                                });
-                                                explore_all_btn.remove();
-                                            }
-                                            let video_course_data_array = [];
-                                            for (let data of temp_video_course_data_array) {
-                                                video_course_data_array.push({
-                                                    course_id: data[0],
-                                                    course_name: data[1],
-                                                    course_logo_mobile: data[2],
-                                                    course_logo_desktop: data[3],
-                                                    video_count: data[4],
-                                                    original_price: data[5],
-                                                    current_price: data[6],
-                                                    validity: data[7],
-                                                    video_course_purchased: data[8],
-                                                    duration: data[9],
-                                                    video_course_free_status: data[10],
-                                                    l2_id: data[11],
-                                                    l2_name: data[12],
-                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[11], data[12]) + "?vdco_id=" + data[0]
-                                                });
-                                            }
-                                            let html_video_course_data_string = '';
-                                            let html_indicator_btn_string = '';
-                                            for (let i = 0; i < video_course_data_array.length; i++) {
-                                                html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                html_video_course_data_string += `
-                                            <div class="carousel-item px-3 ${i === 0 ? 'active' : ''}">
-                                                ${EG_GR_HELPER.getVideoCourseHtml(video_course_data_array[i], is_mobile, false)}
-                                            </div>`
-                                            }
-                                            doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                            doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_video_course_data_string;
-                                            if (is_mobile) {
-                                                new bootstrap.Carousel(carousel).cycle();
-                                            }
-                                        } else {
-                                            console.error(resp.msg);
-                                        }
-                                    }).catch(() => {
-                                        console.error('Request error');
-                                    });
-                                } else {
-                                    // Remove parent div of video course when ft_allow_video_course is false.
-                                    doc_script.parentElement.remove();
+                                        }).catch(() => {
+                                            console.error('Request error');
+                                        });
+                                    } else {
+                                        // Remove parent div of video course when ft_allow_video_course is false.
+                                        doc_script.parentElement.remove();
+                                    }
+                                })
+                            }
+                            function waitForVideoCourseData() {
+                                // If the first view API has already been called, fetch the course data
+                                if (EG_GR_HELPER.is_first_view_api_called) {
+                                    videoCourseData();
                                 }
-                            })
+                                // If the data function has not been called yet, keep checking periodically
+                                if (!EG_GR_HELPER.is_video_course_data_func_called) {
+                                    // Check again after 1 second
+                                    setTimeout(waitForVideoCourseData, 1000);
+                                }
+                            }
+                            // Start checking
+                            waitForVideoCourseData();
+                            const target_element = document.querySelector(".vcco_container");
+                            if (target_element && !EG_GR_HELPER.is_video_course_data_func_called) {
+                                EG_GR_HELPER.observeElement(target_element, videoCourseData);
+                            }
                         }).toString() + ")()"
                     }
                 ]
@@ -1940,7 +1984,7 @@
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
                                             <div class="carousel-indicators e-library-carousel-btn" style="bottom: -35px; color:red;"></div>
-                                            <div class="carousel-inner my-3"></div>
+                                            <div class="carousel-inner my-3 ebco_carousel_container"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
                                         <div class="col-1 text-center e-library-carousel-btn">
@@ -1976,94 +2020,116 @@
                                 }
                             });
                             const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_allow_e_library = api_response_data.ft_allow_e_library;
-                                if (ft_allow_e_library) {
-                                    let is_mobile = EG_GR_HELPER.isMobile();
-                                    // Add random id
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-                                    // Custom prev and next button functionality
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const prev_btn = carousel.previousElementSibling;
-                                    const next_btn = carousel.nextElementSibling;
-                                    const ebooks_explore_all_body = carousel.parentElement.nextElementSibling;
-                                    // Initialize the carousel
-                                    const carousel_instance = $(carousel);
-                                    // Previous button click event
-                                    prev_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("prev");
-                                    });
-                                    // Next button click event
-                                    next_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("next");
-                                    });
-                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
+                            function elibraryData () {
+                                if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_elibrary_data_func_called) return;
+                                EG_GR_HELPER.is_elibrary_data_func_called = true;
+                                EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                    const ft_allow_e_library = api_response_data.ft_allow_e_library;
+                                    if (ft_allow_e_library) {
+                                        let is_mobile = EG_GR_HELPER.isMobile();
+                                        // Add random id
+                                        const carousel_id = EG_GR_HELPER.getRandomId();
+                                        doc_script.querySelector('.carousel').id = carousel_id;
+                                        // Custom prev and next button functionality
+                                        const carousel = doc_script.querySelector('#' + carousel_id);
+                                        const prev_btn = carousel.previousElementSibling;
+                                        const next_btn = carousel.nextElementSibling;
+                                        const ebooks_explore_all_body = carousel.parentElement.nextElementSibling;
+                                        // Initialize the carousel
+                                        const carousel_instance = $(carousel);
+                                        // Previous button click event
+                                        prev_btn.addEventListener('click', function () {
+                                            carousel_instance.carousel("prev");
+                                        });
+                                        // Next button click event
+                                        next_btn.addEventListener('click', function () {
+                                            carousel_instance.carousel("next");
+                                        });
+                                        is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
 
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_ebook_courses_with_l2_id');
-                                    form_data.append('l1_id', '-1');
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    })
-                                    .then(response => { return response.json(); })
-                                    .then(resp => {
-                                        if (resp.status) {
-                                            const temp_e_library_course_data_array = resp.result.data;
-                                            if (temp_e_library_course_data_array.length === 0) {
-                                                // Remove parent div of ebook course
-                                                doc_script.parentElement.remove();
+                                        let form_data = new FormData();
+                                        form_data.append('action', 'get_ebook_courses_with_l2_id');
+                                        form_data.append('l1_id', '-1');
+                                        fetch("/api/v3/android/generic_handler", {
+                                            "method": "POST",
+                                            "body": form_data
+                                        })
+                                        .then(response => { return response.json(); })
+                                        .then(resp => {
+                                            if (resp.status) {
+                                                EG_GR_HELPER.is_first_view_api_called = true;
+                                                const temp_e_library_course_data_array = resp.result.data;
+                                                if (temp_e_library_course_data_array.length === 0) {
+                                                    // Remove parent div of ebook course
+                                                    doc_script.parentElement.remove();
+                                                }
+                                                if (temp_e_library_course_data_array.length === 1) {
+                                                    let carousel_elements = doc_script.querySelectorAll('.e-library-carousel-btn');
+                                                    carousel_elements.forEach(element => {
+                                                        element.style.opacity = '0';
+                                                    });
+                                                    explore_all_btn.remove();
+                                                }
+                                                let e_library_course_data_array = [];
+                                                for (let data of temp_e_library_course_data_array) {
+                                                    e_library_course_data_array.push({
+                                                        course_id: data[0],
+                                                        course_name: data[1],
+                                                        course_logo_mobile: data[2],
+                                                        course_logo_desktop: data[4],
+                                                        ebook_count: data[3],
+                                                        original_price: data[5],
+                                                        current_price: data[6],
+                                                        is_ebook_purchased: data[7],
+                                                        e_book_course_free_status: data[8],
+                                                        l2_id: data[9],
+                                                        l2_name: data[10],
+                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[9], data[10]) + "?ebco_id=" + data[0]
+                                                    });
+                                                }
+                                                let html_ebook_data_string = '';
+                                                let html_indicator_btn_string = '';
+                                                for (let idx = 0; idx < e_library_course_data_array.length; idx++) {
+                                                    html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx + `' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
+                                                    html_ebook_data_string += `
+                                                <div class="carousel-item px-2 ${idx === 0 ? 'active' : ''}">
+                                                    ${EG_GR_HELPER.getELibraryCourseHtml(e_library_course_data_array[idx], is_mobile, false)}
+                                                </div>`
+                                                }
+                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_ebook_data_string;
+                                                if (is_mobile) {
+                                                    new bootstrap.Carousel(carousel).cycle();
+                                                }
+                                            } else {
+                                                console.log(resp.msg);
                                             }
-                                            if (temp_e_library_course_data_array.length === 1) {
-                                                let carousel_elements = doc_script.querySelectorAll('.e-library-carousel-btn');
-                                                carousel_elements.forEach(element => {
-                                                    element.style.opacity = '0';
-                                                });
-                                                explore_all_btn.remove();
-                                            }
-                                            let e_library_course_data_array = [];
-                                            for (let data of temp_e_library_course_data_array) {
-                                                e_library_course_data_array.push({
-                                                    course_id: data[0],
-                                                    course_name: data[1],
-                                                    course_logo_mobile: data[2],
-                                                    course_logo_desktop: data[4],
-                                                    ebook_count: data[3],
-                                                    original_price: data[5],
-                                                    current_price: data[6],
-                                                    is_ebook_purchased: data[7],
-                                                    e_book_course_free_status: data[8],
-                                                    l2_id: data[9],
-                                                    l2_name: data[10],
-                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[9], data[10]) + "?ebco_id=" + data[0]
-                                                });
-                                            }
-                                            let html_ebook_data_string = '';
-                                            let html_indicator_btn_string = '';
-                                            for (let idx = 0; idx < e_library_course_data_array.length; idx++) {
-                                                html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx + `' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
-                                                html_ebook_data_string += `
-                                            <div class="carousel-item px-2 ${idx === 0 ? 'active' : ''}">
-                                                ${EG_GR_HELPER.getELibraryCourseHtml(e_library_course_data_array[idx], is_mobile, false)}
-                                            </div>`
-                                            }
-                                            doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                            doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_ebook_data_string;
-                                            if (is_mobile) {
-                                                new bootstrap.Carousel(carousel).cycle();
-                                            }
-                                        } else {
-                                            console.log(resp.msg);
-                                        }
-                                    }).catch(() => {
-                                        console.error('Request error');
-                                    });
-                                } else {
-                                    // Remove parent div of ebook course
-                                    doc_script.parentElement.remove();
+                                        }).catch(() => {
+                                            console.error('Request error');
+                                        });
+                                    } else {
+                                        // Remove parent div of ebook course
+                                        doc_script.parentElement.remove();
+                                    }
+                                });
+                            }
+                            function waitForElibraryData() {
+                                // If the first view API has already been called, fetch the course data
+                                if (EG_GR_HELPER.is_first_view_api_called) {
+                                    elibraryData();
                                 }
-                            });
+                                // If the data function has not been called yet, keep checking periodically
+                                if (!EG_GR_HELPER.is_elibrary_data_func_called) {
+                                    // Check again after 1 second
+                                    setTimeout(waitForElibraryData, 1000);
+                                }
+                            }
+                            // Start checking
+                            waitForElibraryData();
+                            const target_element = document.querySelector(".ebco_container");
+                            if (target_element && !EG_GR_HELPER.is_elibrary_data_func_called) {
+                                EG_GR_HELPER.observeElement(target_element, elibraryData);
+                            }
                         }).toString() + ")()"
                     }
                 ]
@@ -2349,7 +2415,7 @@
                                 tagName: 'div',
                                 ...eg_gjs_child_component_properties,
                                 content: `
-                                    <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
+                                    <div class="carousel slide eg_gjs_banner_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
                                         <div class="carousel-indicators">
                                         </div>
                                         <div class="carousel-inner">
@@ -2377,51 +2443,64 @@
                                         return url;
                                     };
                                     let doc_script = document.currentScript.previousElementSibling;
-                                    // Add random id
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id  = carousel_id;
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v3/offers") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const offer_data = resp.result.data;
-                                                let html_indicator_btn_string = '';
-                                                let html_banner_image_string = '';
-                                                for (let i = 0; i < offer_data.length; i++) {
-                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 10px; width: 10px; border-radius: 50%; background-color: #B40000;" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                    // Assuming offer_data[i][0] contains a JSON string
-                                                    let image_url = is_mobile ? JSON.parse(offer_data[i][0]).image_urls[1] : JSON.parse(offer_data[i][0]).image_urls[0];
-                                                    let target_link = offer_data[i][1] === 1 ? 'target="_blank"' : '';
-                                                    let href_url = offer_data[i][1] === 1 ? `${parseOfferData(offer_data[i][0], "target_url")}` : `${generateOfferUrl(offer_data[i][2], offer_data[i][3], offer_data[i][4], parseOfferData(offer_data[i][0], "coupon_code"))}`
-                                                    html_banner_image_string += `
-                                                        <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                            <a class="offer_link eg_gjs_parent_item w-100" ` + target_link + ` onclick="EG_GR_HELPER.redirectToL2Url('${href_url}')">
-                                                                <div class="img_container_banner" style="max-width: auto; width: 100%;">
-                                                                    <img  src="` + image_url + `" class="main_image_img" alt="Offer Img" />
-                                                                    <img  src="` + image_url + `" class="bleed_blur_img" alt="Offer Img" />
-                                                                </div>
-                                                            </a>
-                                                        </div>`;
+                                    function bannerData() {
+                                        if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_banner_data_func_called) return;
+                                        EG_GR_HELPER.is_banner_data_func_called = true;
+                                        // Add random id
+                                        const carousel_id = EG_GR_HELPER.getRandomId();
+                                        doc_script.querySelector('.carousel').id  = carousel_id;
+                                        const carousel = doc_script.querySelector('#' + carousel_id);
+                                        const is_mobile = EG_GR_HELPER.isMobile();
+                                        const xhr = new XMLHttpRequest();
+                                        xhr.open('GET', "/api/v3/offers") ;
+                                        xhr.onload = function () {
+                                            if (xhr.status === 200) {
+                                                const resp = JSON.parse(xhr.responseText);
+                                                if (resp.status) {
+                                                    const offer_data = resp.result.data;
+                                                    let html_indicator_btn_string = '';
+                                                    let html_banner_image_string = '';
+                                                    for (let i = 0; i < offer_data.length; i++) {
+                                                        html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 10px; width: 10px; border-radius: 50%; background-color: #B40000;" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
+                                                        // Assuming offer_data[i][0] contains a JSON string
+                                                        let image_url = is_mobile ? JSON.parse(offer_data[i][0]).image_urls[1] : JSON.parse(offer_data[i][0]).image_urls[0];
+                                                        let target_link = offer_data[i][1] === 1 ? 'target="_blank"' : '';
+                                                        let href_url = offer_data[i][1] === 1 ? `${parseOfferData(offer_data[i][0], "target_url")}` : `${generateOfferUrl(offer_data[i][2], offer_data[i][3], offer_data[i][4], parseOfferData(offer_data[i][0], "coupon_code"))}`
+                                                        html_banner_image_string += `
+                                                            <div class="carousel-item ${i === 0 ? 'active' : ''}">
+                                                                <a class="offer_link eg_gjs_parent_item w-100" ` + target_link + ` onclick="EG_GR_HELPER.redirectToL2Url('${href_url}')">
+                                                                    <div class="img_container_banner" style="max-width: auto; width: 100%;">
+                                                                        <img  src="` + image_url + `" class="main_image_img" alt="Offer Img" />
+                                                                        <img  src="` + image_url + `" class="bleed_blur_img" alt="Offer Img" />
+                                                                    </div>
+                                                                </a>
+                                                            </div>`;
+                                                    }
+                                                    doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML =  offer_data.length > 1 ? html_indicator_btn_string : '';
+                                                    doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_banner_image_string;
+                                                    // Reinitialize the bootstrap carousel after updating the content and starting the automatic cycling of slides.
+                                                    new bootstrap.Carousel(carousel).cycle();
+                                                    EG_GR_HELPER.is_first_view_api_called = true;
+                                                } else {
+                                                    console.error(resp.msg);
                                                 }
-                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML =  offer_data.length > 1 ? html_indicator_btn_string : '';
-                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_banner_image_string;
-                                                // Reinitialize the bootstrap carousel after updating the content and starting the automatic cycling of slides.
-                                                new bootstrap.Carousel(carousel).cycle();
                                             } else {
-                                                console.error(resp.msg);
+                                                console.error('something went wrong');
                                             }
-                                        } else {
-                                            console.error('something went wrong');
+                                        };
+                                        xhr.onerror = function () {
+                                            console.error('Request error');
+                                        };
+                                        xhr.send();
+                                    }
+                                    if(!EG_GR_HELPER.is_wl_admin_case) {
+                                        const target_element = document.querySelector(".eg_gjs_banner_container");
+                                        if (target_element) {
+                                            EG_GR_HELPER.observeElement(target_element, bannerData);
                                         }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
+                                    } else {
+                                        bannerData();
+                                    }
                                 }).toString() + ")()"
                             }
                         ]
@@ -2443,6 +2522,7 @@
                                     {
                                         ...eg_gjs_child_component_properties,
                                         "classes": [{"name": "row"}, {"name": "eg_gjs_card_container_row"}],
+                                        "style": { "min-height": "192px" },
                                         components: generateProductCardComponents()
                                     }
                                 ]
@@ -2453,77 +2533,81 @@
                                 content: "(" + (() => {
                                     const img_static_path = '/static/eg_dynamics_page/images';
                                     const doc_script = document.currentScript.previousElementSibling.getElementsByClassName('row')[0];
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', `/api/v1/ecatalog/L0?action=get_count_for_t2`);
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = resp.result.data;
-                                                let currency_symbol = EG_GR_HELPER.getCurrencySymbol();
-                                                let ft_allow_international_currency = currency_symbol !== '₹';
-                                                let analytics_data = {
-                                                    'exams': EG_GR_HELPER.convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
-                                                    'questions_attempted': EG_GR_HELPER.convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
-                                                    'users': EG_GR_HELPER.convertToNumberSystem(data.users_month, ft_allow_international_currency)
-                                                };
-                                                let product_data = [];
-                                                product_data.push(
-                                                    ['#CF2500', analytics_data.users],
-                                                    ['#8211DB', analytics_data.exams]
-                                                )
-                                                let eg_gjs_product_card = doc_script.querySelectorAll('.eg_gjs_product_card');
-                                                const productTypes = [
-                                                    { key: 'total_live_classes_courses', index: 2, color: '#9C2A61' },
-                                                    { key: 'total_video_courses', index: 3, color: '#0C8418' },
-                                                    { key: 'total_e_book_courses', index: 4, color: '#038D85' }
-                                                ];
+                                    function productCardData () {
+                                        if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_product_card_data_func_called) return;
+                                        EG_GR_HELPER.is_product_card_data_func_called = true;
+                                        EG_GR_HELPER.fetchEcatalogCountData(function (data) {
+                                            let currency_symbol = EG_GR_HELPER.getCurrencySymbol();
+                                            let ft_allow_international_currency = currency_symbol !== '₹';
+                                            let analytics_data = {
+                                                'exams': EG_GR_HELPER.convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
+                                                'questions_attempted': EG_GR_HELPER.convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
+                                                'users': EG_GR_HELPER.convertToNumberSystem(data.users_month, ft_allow_international_currency)
+                                            };
+                                            let product_data = [];
+                                            product_data.push(
+                                                ['#CF2500', analytics_data.users],
+                                                ['#8211DB', analytics_data.exams]
+                                            )
+                                            let eg_gjs_product_card = doc_script.querySelectorAll('.eg_gjs_product_card');
+                                            const productTypes = [
+                                                { key: 'total_live_classes_courses', index: 2, color: '#9C2A61' },
+                                                { key: 'total_video_courses', index: 3, color: '#0C8418' },
+                                                { key: 'total_e_book_courses', index: 4, color: '#038D85' }
+                                            ];
 
-                                                for (const { key, index, color } of productTypes) {
-                                                    if (key in data.products && data.products[key] > 0) {
-                                                        const count = EG_GR_HELPER.convertToNumberSystem(data.products[key], ft_allow_international_currency);
-                                                        product_data.push([color, count]);
-                                                    } else {
-                                                        eg_gjs_product_card[index].parentElement.remove();
-                                                    }
-                                                }
-
-                                                if (data.tests_available > 0) {
-                                                    let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
-                                                    product_data.push(['#998100', tests_count]);
+                                            for (const { key, index, color } of productTypes) {
+                                                if (key in data.products && data.products[key] > 0) {
+                                                    const count = EG_GR_HELPER.convertToNumberSystem(data.products[key], ft_allow_international_currency);
+                                                    product_data.push([color, count]);
                                                 } else {
-                                                    eg_gjs_product_card[5].parentElement.remove();      // Index value of test series in productData is 5.
+                                                    eg_gjs_product_card[index].parentElement.remove();
                                                 }
-
-                                                let product_card_container_html = '';
-                                                let eg_gjs_card_count = doc_script.querySelectorAll('.eg_gjs_card_count');
-                                                for (let i = 0; i < Math.min(eg_gjs_card_count.length, product_data.length); i++) {
-                                                    eg_gjs_card_count[i].style.color = product_data[i][0];
-                                                    eg_gjs_card_count[i].innerHTML = product_data[i][1];
-                                                }
-                                                let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
-                                                let default_name = ['User', 'Exam', 'Live Class Course', 'Video Course', 'E-Book Course', 'Test', 'Category'];
-                                                for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
-                                                    let current_name = eg_gjs_product_name[i].innerHTML;
-                                                    if (default_name.includes(current_name) && product_data[i][1] !== "1") {
-                                                        eg_gjs_product_name[i].innerHTML = eg_gjs_product_name[i].innerHTML === "Category" ? "Categories" : `${current_name}s`;
-                                                    }
-                                                }
-                                                // Removing exams tab if count is 1
-                                                if (data.exams_covered <= 1) {
-                                                    eg_gjs_product_card[1].parentElement.remove();
-                                                }
-                                            } else {
-                                                console.error(resp.msg);
                                             }
-                                        } else {
-                                            console.error('something went wrong');
+
+                                            if (data.tests_available > 0) {
+                                                let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
+                                                product_data.push(['#998100', tests_count]);
+                                            } else {
+                                                eg_gjs_product_card[5].parentElement.remove();      // Index value of test series in productData is 5.
+                                            }
+
+                                            let product_card_container_html = '';
+                                            let eg_gjs_card_count = doc_script.querySelectorAll('.eg_gjs_card_count');
+                                            for (let i = 0; i < Math.min(eg_gjs_card_count.length, product_data.length); i++) {
+                                                eg_gjs_card_count[i].style.color = product_data[i][0];
+                                                eg_gjs_card_count[i].innerHTML = product_data[i][1];
+                                            }
+                                            let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
+                                            let default_name = ['User', 'Exam', 'Live Class Course', 'Video Course', 'E-Book Course', 'Test', 'Category'];
+                                            for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
+                                                let current_name = eg_gjs_product_name[i].innerHTML;
+                                                if (default_name.includes(current_name) && product_data[i][1] !== "1") {
+                                                    eg_gjs_product_name[i].innerHTML = eg_gjs_product_name[i].innerHTML === "Category" ? "Categories" : `${current_name}s`;
+                                                }
+                                            }
+                                            // Removing exams tab if count is 1
+                                            if (data.exams_covered <= 1) {
+                                                eg_gjs_product_card[1].parentElement.remove();
+                                            }
+                                        });
+                                    }
+                                    function waitForProductCardData() {
+                                        // If the first view API has already been called, fetch the course data
+                                        if (EG_GR_HELPER.is_first_view_api_called) {
+                                            productCardData();
                                         }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
+                                        // If the data function has not been called yet, keep checking periodically
+                                        if (!EG_GR_HELPER.is_product_card_data_func_called) {
+                                            // Check again after 1 second
+                                            setTimeout(waitForProductCardData, 1000);
+                                        }
+                                    }
+                                    waitForProductCardData();
+                                    const target_element = document.querySelector(".eg_gjs_card_container_row");
+                                    if (target_element) {
+                                        EG_GR_HELPER.observeElement(target_element, productCardData);
+                                    }
                                 }).toString() + ")()"
                             }
                         ]
@@ -2536,7 +2620,7 @@
                     content: {
                         ...eg_gjs_parent_component_properties,
                         name: 'Masthead Tagline (Editable)',
-                        style: {'background': 'url("/static/eg_dynamics_page/images/tagline_bg_img.png") no-repeat center/cover', 'padding-bottom' : '20px'},
+                        style: {'background': 'url("/static/eg_dynamics_page/images/tagline_bg_img.png") no-repeat center/cover', 'padding-bottom' : '20px', 'min-height': '146px'},
                         components: [
                             convertToNativeGrapeJSComponent({
                                 ...eg_gjs_container_editable,
@@ -2560,29 +2644,39 @@
                                 selectable: false,
                                 content: "(" + (() => {
                                     const doc_script = document.currentScript.previousElementSibling.parentElement;
-                                    let default_string = "SAVE YOUR STUDY TIME UPTO 40%";
-                                    let current_string = doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML;
-                                    if (window.top.location.host === 'testseries.edugorilla.com' || window.top.location.host === 'stgtestseries.edugorilla.com') {
-                                        default_string = 'Increase Selection Chances by 16X';
-                                        doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML = default_string;
-                                    }
-                                    // Below should be run only if the text equals the default data.
-                                    if (default_string === current_string) {
-                                        const xhr = new XMLHttpRequest();
-                                        xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
-                                        xhr.onload = function () {
-                                            if (xhr.status === 200) {
-                                                const homepage_masthead = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_masthead);
+                                    function mustheadTaglineData () {
+                                        if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_musthead_data_func_called) return;
+                                        EG_GR_HELPER.is_musthead_data_func_called = true;
+                                        let default_string = "SAVE YOUR STUDY TIME UPTO 40%";
+                                        let current_string = doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML;
+                                        if (window.top.location.host === 'testseries.edugorilla.com' || window.top.location.host === 'stgtestseries.edugorilla.com') {
+                                            default_string = 'Increase Selection Chances by 16X';
+                                            doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML = default_string;
+                                        }
+                                        // Below should be run only if the text equals the default data.
+                                        if (default_string === current_string) {
+                                            EG_GR_HELPER.getClientMetaFeatureForHomepage(function (data) {
+                                                const homepage_masthead = JSON.parse(data.homepage_masthead);
                                                 doc_script.querySelector(".eg_gjs_masthead_tagline_heading").innerHTML = homepage_masthead.tagline;
                                                 EG_GR_HELPER.commonScriptExecutionFunction(doc_script.querySelector(".eg_gjs_masthead_tagline_heading"));
-                                            } else {
-                                                console.error('something went wrong');
-                                            }
+                                            })
                                         }
-                                        xhr.onerror = function () {
-                                            console.error('Request error');
-                                        };
-                                        xhr.send();
+                                    }
+                                    function waitForMustheadTaglineData() {
+                                        // If the first view API has already been called, fetch the course data
+                                        if (EG_GR_HELPER.is_first_view_api_called) {
+                                            mustheadTaglineData();
+                                        }
+                                        // If the data function has not been called yet, keep checking periodically
+                                        if (!EG_GR_HELPER.is_musthead_data_func_called) {
+                                            // Check again after 1 second
+                                            setTimeout(waitForMustheadTaglineData, 1000);
+                                        }
+                                    }
+                                    waitForMustheadTaglineData();
+                                    const target_element = document.querySelector(".eg_gjs_masthead_tagline_heading");
+                                    if (target_element) {
+                                        EG_GR_HELPER.observeElement(target_element, mustheadTaglineData);
                                     }
                                 }).toString() + ")()"
                             }
@@ -2658,63 +2752,84 @@
                                         }
                                     });
                                     const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    // Reverse the flow in mobile view
-                                    is_mobile ? doc_script.querySelector('.testseries_body').style.flexFlow = "column-reverse" : '';
-                                    let testseries_body_left_side_style = doc_script.querySelector('.testseries_body_left_side').style;
-                                    is_mobile ? (testseries_body_left_side_style.marginLeft = '7%', testseries_body_left_side_style.marginTop = '22px', testseries_body_left_side_style.width = '93%', explore_all_btn.fontSize = '16px') : '';
+                                    function testseriesData () {
+                                        if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_testseries_data_func_called) return;
+                                        EG_GR_HELPER.is_testseries_data_func_called = true;
+                                        const is_mobile = EG_GR_HELPER.isMobile();
+                                        // Reverse the flow in mobile view
+                                        is_mobile ? doc_script.querySelector('.testseries_body').style.flexFlow = "column-reverse" : '';
+                                        let testseries_body_left_side_style = doc_script.querySelector('.testseries_body_left_side').style;
+                                        is_mobile ? (testseries_body_left_side_style.marginLeft = '7%', testseries_body_left_side_style.marginTop = '22px', testseries_body_left_side_style.width = '93%', explore_all_btn.fontSize = '16px') : '';
 
-                                    function roundedNumber(number) {
-                                        return number < 10 ? number.toLocaleString('en-IN') : (Math.round(number / 10) * 10).toLocaleString('en-IN') + '+';
-                                    }
-
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_testseries_data_with_l1_id');
-                                    form_data.append('l1_id', -1);
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    })
-                                    .then(response => { return response.json(); })
-                                    .then(resp => {
-                                        if (resp.status) {
-                                            let data = resp.result.data;
-                                            let html_testseries_string = '';
-                                            function generateHTMLForTestSeriesData(key, value) {
-                                                let html_string = `
-                                                    <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                        <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
-                                                        <span style="font-weight: 600;">${roundedNumber(value)}</span>
-                                                        <span style="font-weight: 400;"> ${key + 's'}</span>
-                                                    </div>`
-                                                return html_string;
-                                            }
-                                            let test_counts = 0;
-                                            for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
-                                                if(key !== 'Current Affairs') {
-                                                    test_counts += value;
-                                                }
-                                                if (key === 'Current Affairs') {
-                                                    continue;
-                                                }
-                                                html_testseries_string += generateHTMLForTestSeriesData(key, value);
-                                            };
-                                            if(test_counts === 0) {
-                                                doc_script.parentElement.remove();
-                                            }
-                                            html_testseries_string += generateHTMLForTestSeriesData('Latest Current Affair', '');
-                                            // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
-                                            if ('quizes_count' in data) {
-                                                html_testseries_string += generateHTMLForTestSeriesData('Quizzes', data.quizes_count);
-                                            }
-                                            doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
-                                        } else {
-                                            console.error(resp.msg);
+                                        function roundedNumber(number) {
+                                            return number < 10 ? number.toLocaleString('en-IN') : (Math.round(number / 10) * 10).toLocaleString('en-IN') + '+';
                                         }
-                                    })
-                                    .catch(() => {
-                                        console.error('Request error');
-                                    });
+
+                                        let form_data = new FormData();
+                                        form_data.append('action', 'get_testseries_data_with_l1_id');
+                                        form_data.append('l1_id', -1);
+                                        fetch("/api/v3/android/generic_handler", {
+                                            "method": "POST",
+                                            "body": form_data
+                                        })
+                                        .then(response => { return response.json(); })
+                                        .then(resp => {
+                                            if (resp.status) {
+                                                EG_GR_HELPER.is_first_view_api_called = true;
+                                                let data = resp.result.data;
+                                                let html_testseries_string = '';
+                                                function generateHTMLForTestSeriesData(key, value) {
+                                                    let html_string = `
+                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
+                                                            <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
+                                                            <span style="font-weight: 600;">${roundedNumber(value)}</span>
+                                                            <span style="font-weight: 400;"> ${key + 's'}</span>
+                                                        </div>`
+                                                    return html_string;
+                                                }
+                                                let test_counts = 0;
+                                                for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
+                                                    if(key !== 'Current Affairs') {
+                                                        test_counts += value;
+                                                    }
+                                                    if (key === 'Current Affairs') {
+                                                        continue;
+                                                    }
+                                                    html_testseries_string += generateHTMLForTestSeriesData(key, value);
+                                                };
+                                                if(test_counts === 0) {
+                                                    doc_script.parentElement.remove();
+                                                }
+                                                html_testseries_string += generateHTMLForTestSeriesData('Latest Current Affair', '');
+                                                // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
+                                                if ('quizes_count' in data) {
+                                                    html_testseries_string += generateHTMLForTestSeriesData('Quizzes', data.quizes_count);
+                                                }
+                                                doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
+                                            } else {
+                                                console.error(resp.msg);
+                                            }
+                                        })
+                                        .catch(() => {
+                                            console.error('Request error');
+                                        });
+                                    }
+                                    function waitForTestseriesData() {
+                                        // If the first view API has already been called, fetch the course data
+                                        if (EG_GR_HELPER.is_first_view_api_called) {
+                                            testseriesData();
+                                        }
+                                        // If the data function has not been called yet, keep checking periodically
+                                        if (!EG_GR_HELPER.is_testseries_data_func_called) {
+                                            // Check again after 1 second
+                                            setTimeout(waitForTestseriesData, 1000);
+                                        }
+                                    }
+                                    waitForTestseriesData();
+                                    const target_element = document.querySelector(".testseries_body");
+                                    if (target_element) {
+                                        EG_GR_HELPER.observeElement(target_element, testseriesData);
+                                    }
                                 }).toString() + ")()"
                             }
                         ]
@@ -2735,7 +2850,7 @@
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
                                 components: `
-                                    <div class="container">
+                                    <div class="container eg_gjs_trending_exam">
                                         <div class="eg_gjs_main_heading">TRENDING EXAMS</div>
                                     </div>`
                             }),
@@ -2756,47 +2871,68 @@
                                 content: "(" + (() => {
                                     const doc_script = document.currentScript.previousElementSibling;
                                     const is_mobile = EG_GR_HELPER.isMobile();
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET',"/api/v2/live_stats?p=homepage_popular_exams") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = resp.result.data.trending_l2s ? JSON.parse(resp.result.data.trending_l2s) : [];
-                                                if (data.length === 0) {
-                                                    // Remove parent div of live course
-                                                    doc_script.parentElement.remove();
-                                                }
-                                                let html_trending_exam_card_string= '';
-                                                for (let idx = 0; idx < data.length; idx++){
-                                                    html_trending_exam_card_string += `
-                                                        <div onclick="EG_GR_HELPER.redirectToL2Url('${data[idx].url}')" onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="card_body_content" style="height: 139.82px; background: white; border-radius: 8px; margin: 8px; padding: 10px; filter: drop-shadow(0px 0px 5.377777576446533px rgba(0, 0, 0, 0.15)); cursor: pointer;">
-                                                            <div style="width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                                                                <img style="width: 49px; height: 49px" src="${data[idx].image}" />
-                                                                <div style="text-align: center; color: #262626; font-size: 14px; font-family: 'Inter'; font-weight: 400; word-wrap: break-word; margin: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 14em;" title="${data[idx].name}">${data[idx].name}</div>
+                                    function trendingExamData () {
+                                        if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_trending_exam_data_func_called) return;
+                                        EG_GR_HELPER.is_trending_exam_data_func_called = true;
+                                        const xhr = new XMLHttpRequest();
+                                        xhr.open('GET',"/api/v2/live_stats?p=homepage_popular_exams") ;
+                                        xhr.onload = function () {
+                                            if (xhr.status === 200) {
+                                                const resp = JSON.parse(xhr.responseText);
+                                                if (resp.status) {
+                                                    EG_GR_HELPER.is_first_view_api_called = true;
+                                                    const data = resp.result.data.trending_l2s ? JSON.parse(resp.result.data.trending_l2s) : [];
+                                                    if (data.length === 0) {
+                                                        // Remove parent div of live course
+                                                        doc_script.parentElement.remove();
+                                                    }
+                                                    let html_trending_exam_card_string= '';
+                                                    for (let idx = 0; idx < data.length; idx++){
+                                                        html_trending_exam_card_string += `
+                                                            <div onclick="EG_GR_HELPER.redirectToL2Url('${data[idx].url}')" onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="card_body_content" style="height: 139.82px; background: white; border-radius: 8px; margin: 8px; padding: 10px; filter: drop-shadow(0px 0px 5.377777576446533px rgba(0, 0, 0, 0.15)); cursor: pointer;">
+                                                                <div style="width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
+                                                                    <img style="width: 49px; height: 49px" src="${data[idx].image}" />
+                                                                    <div style="text-align: center; color: #262626; font-size: 14px; font-family: 'Inter'; font-weight: 400; word-wrap: break-word; margin: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 14em;" title="${data[idx].name}">${data[idx].name}</div>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    `;
-                                                }
-                                                doc_script.querySelector('.trending_exam_body').innerHTML = html_trending_exam_card_string;
-                                                let card_body_content = doc_script.querySelectorAll('.card_body_content');
-                                                // Handle card width dynamically for mobile and desktop versions
-                                                for(let idx = 0 ; idx < card_body_content.length; idx++){
-                                                    is_mobile ? (card_body_content[idx].style.minWidth = '28%', card_body_content[idx].style.maxWidth = '28%', card_body_content[idx].style.height = '115px') : (card_body_content[idx].style.minWidth = '14%', card_body_content[idx].style.maxWidth = '14%');
-                                                    is_mobile ? card_body_content[idx].classList.add("col-4") : card_body_content[idx].classList.add("col-2");
+                                                        `;
+                                                    }
+                                                    doc_script.querySelector('.trending_exam_body').innerHTML = html_trending_exam_card_string;
+                                                    let card_body_content = doc_script.querySelectorAll('.card_body_content');
+                                                    // Handle card width dynamically for mobile and desktop versions
+                                                    for(let idx = 0 ; idx < card_body_content.length; idx++){
+                                                        is_mobile ? (card_body_content[idx].style.minWidth = '28%', card_body_content[idx].style.maxWidth = '28%', card_body_content[idx].style.height = '115px') : (card_body_content[idx].style.minWidth = '14%', card_body_content[idx].style.maxWidth = '14%');
+                                                        is_mobile ? card_body_content[idx].classList.add("col-4") : card_body_content[idx].classList.add("col-2");
+                                                    }
+                                                } else {
+                                                    doc_script.parentElement.remove();
+                                                    console.error(resp.msg);
                                                 }
                                             } else {
-                                                doc_script.parentElement.remove();
-                                                console.error(resp.msg);
+                                                console.error('something went wrong');
                                             }
-                                        } else {
-                                            console.error('something went wrong');
+                                        };
+                                        xhr.onerror = function () {
+                                            console.error('Request error');
+                                        };
+                                        xhr.send();
+                                    }
+                                    function waitForTrendingExamData() {
+                                        // If the first view API has already been called, fetch the course data
+                                        if (EG_GR_HELPER.is_first_view_api_called) {
+                                            trendingExamData();
                                         }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
+                                        // If the data function has not been called yet, keep checking periodically
+                                        if (!EG_GR_HELPER.is_trending_exam_data_func_called) {
+                                            // Check again after 1 second
+                                            setTimeout(waitForTrendingExamData, 1000);
+                                        }
+                                    }
+                                    waitForTrendingExamData();
+                                    const target_element = document.querySelector(".eg_gjs_trending_exam");
+                                    if (target_element) {
+                                        EG_GR_HELPER.observeElement(target_element, trendingExamData);
+                                    }
                                 }).toString() + ")()"
                             }
                         ]
@@ -2826,7 +2962,7 @@
                                 ...eg_gjs_child_component_properties,
                                 ...eg_gjs_container_non_editable,
                                 content: `
-                                    <div>
+                                    <div class="eg_gjs_explore_all_product_container">
                                         <div class="text-center pb-2"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
                                         <div class="container">
                                             <div class="row" style="margin-top: 16px;background: linear-gradient(180deg, #EDF0F3 0%, #EDF2F8 7%, #F6F8FA 9%, #F6F8FA 100%); box-shadow: 0px 0px 22.330677032470703px rgba(0, 0, 0, 0.15); border-top-left-radius: 4px; border-top-right-radius: 4px; border-width: 1.79px 1.79px 0 1.79px; border-color: #FF9797; border-style: solid;">
@@ -2862,55 +2998,63 @@
                                 selectable: false,
                                 content: "(" + (() => {
                                     const doc_script = document.currentScript.previousElementSibling;
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v1/ecatalog/L0?action=get_count_for_t2");
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const is_mobile = EG_GR_HELPER.isMobile();
-                                                const products  = resp.result.data.products;
-                                                if (Object.entries(products).length === 0 && resp.result.data.tests_available === 0) {
-                                                    // Remove the explore all product component when products become empty and test avaialble become 0.
-                                                    doc_script.parentElement.remove();
-                                                    return;
-                                                }
-                                                let product_array_ft_key_mapping = [
-                                                    ['Live Courses', 'total_live_classes_courses' in products && products.total_live_classes_courses > 0 ? true : null],
-                                                    ['Video Courses', 'total_video_courses' in products && products.total_video_courses > 0 ? true : null],
-                                                    ['E-Library', 'total_e_book_courses' in products && products.total_e_book_courses > 0 ? true : null]
-                                                ];
-                                                if (resp.result.data.tests_available > 0) {
-                                                    product_array_ft_key_mapping.push(['Test Series', 'testseries']);
-                                                }
-                                                let html_product_tab_string = '';
-                                                for (let idx = 0; idx < product_array_ft_key_mapping.length; idx++) {
-                                                    // Add in HTML only of the product is enabled and 'id === 3' check is added for testseries enabled.
-                                                    if (idx === 3 || product_array_ft_key_mapping[idx][1]) {
-                                                        html_product_tab_string += `
-                                                            <li class="nav-item col" name="${product_array_ft_key_mapping[idx][0]}" role="presentation" onclick="EG_GR_HELPER.exploreAllProductsTabClickHandler(${idx}, this)" style="${is_mobile ? 'border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;' : 'border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;'}; background: #FFF; text-decoration: none; border: 0.85px #F2F2F2 solid; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15); border: 0.85px #F2F2F2 solid; height:60px; padding: 0px; overflow: hidden; justify-content: center; align-items: center; display: inline-flex">
-                                                                <div data-bs-toggle="tab" role="tab" aria-controls="home" aria-selected="true">
-                                                                    <div class="eg_gjs_change_text_color_on_hover" style="color: #3F3F3F; ${is_mobile ? 'font-size: 12px' :'font-size: 16px'}; font-family: Poppins; font-weight: 600; word-wrap: break-word">${product_array_ft_key_mapping[idx][0]}</div>
-                                                                </div>
-                                                            </li>`
-                                                    }
-                                                }
-                                                doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul").innerHTML = html_product_tab_string;
-                                                doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul li").click();
-                                                // Send message to the parent window, to hide the save button on tab click
-                                                const message = {
-                                                    type: 'HideSaveButton'
-                                                };
-                                                window.parent.postMessage(message, '*');
+                                    function ExploreAllProductData () {
+                                        EG_GR_HELPER.fetchEcatalogCountData(function (data) {
+                                            if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_all_product_data_func_called) return;
+                                            EG_GR_HELPER.is_all_product_data_func_called = true;
+                                            EG_GR_HELPER.is_first_view_api_called = true;
+                                            const is_mobile = EG_GR_HELPER.isMobile();
+                                            const products  = data.products;
+                                            if (Object.entries(products).length === 0 && data.tests_available === 0) {
+                                                // Remove the explore all product component when products become empty and test avaialble become 0.
+                                                doc_script.parentElement.remove();
+                                                return;
                                             }
-                                        } else {
-                                            console.error('something went wrong');
+                                            let product_array_ft_key_mapping = [
+                                                ['Live Courses', 'total_live_classes_courses' in products && products.total_live_classes_courses > 0 ? true : null],
+                                                ['Video Courses', 'total_video_courses' in products && products.total_video_courses > 0 ? true : null],
+                                                ['E-Library', 'total_e_book_courses' in products && products.total_e_book_courses > 0 ? true : null]
+                                            ];
+                                            if (data.tests_available > 0) {
+                                                product_array_ft_key_mapping.push(['Test Series', 'testseries']);
+                                            }
+                                            let html_product_tab_string = '';
+                                            for (let idx = 0; idx < product_array_ft_key_mapping.length; idx++) {
+                                                // Add in HTML only of the product is enabled and 'id === 3' check is added for testseries enabled.
+                                                if (idx === 3 || product_array_ft_key_mapping[idx][1]) {
+                                                    html_product_tab_string += `
+                                                        <li class="nav-item col" name="${product_array_ft_key_mapping[idx][0]}" role="presentation" onclick="EG_GR_HELPER.exploreAllProductsTabClickHandler(${idx}, this)" style="${is_mobile ? 'border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;' : 'border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;'}; background: #FFF; text-decoration: none; border: 0.85px #F2F2F2 solid; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15); border: 0.85px #F2F2F2 solid; height:60px; padding: 0px; overflow: hidden; justify-content: center; align-items: center; display: inline-flex">
+                                                            <div data-bs-toggle="tab" role="tab" aria-controls="home" aria-selected="true">
+                                                                <div class="eg_gjs_change_text_color_on_hover" style="color: #3F3F3F; ${is_mobile ? 'font-size: 12px' :'font-size: 16px'}; font-family: Poppins; font-weight: 600; word-wrap: break-word">${product_array_ft_key_mapping[idx][0]}</div>
+                                                            </div>
+                                                        </li>`
+                                                }
+                                            }
+                                            doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul").innerHTML = html_product_tab_string;
+                                            doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul li").click();
+                                            // Send message to the parent window, to hide the save button on tab click
+                                            const message = {
+                                                type: 'HideSaveButton'
+                                            };
+                                            window.parent.postMessage(message, '*');
+                                        })
+                                    }
+                                    function waitForExploreAllProductData() {
+                                        // If the first view API has already been called, fetch the course data
+                                        if (EG_GR_HELPER.is_first_view_api_called) {
+                                            ExploreAllProductData();
+                                        }
+                                        // If the data function has not been called yet, keep checking periodically
+                                        if (!EG_GR_HELPER.is_all_product_data_func_called) {
+                                            // Check again after 1 second
+                                            setTimeout(waitForExploreAllProductData, 1000);
                                         }
                                     }
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
+                                    waitForExploreAllProductData();
+                                    const target_element = document.querySelector(".explore_all_product_container");
+                                    if (target_element) {
+                                        EG_GR_HELPER.observeElement(target_element, ExploreAllProductData);
+                                    }
                                 }).toString() + ")()"
                             }
                         ]
@@ -3005,38 +3149,51 @@
                                 selectable: false,
                                 content: "(" + (() => {
                                     const doc_script = document.currentScript.previousElementSibling;
-                                    let default_string = "Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Unlock this innovative learning experience exclusively through our comprehensive platform!";
-                                    let default_img = "/static/images/Image4_wl.png"
-                                    // Below should be run only if the text and image equals the default data.
-                                    if (default_string === doc_script.querySelector(".eg_gjs_about_us_description").innerHTML && default_img === doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').getAttribute('src')) {
-                                        const xhr = new XMLHttpRequest();
-                                        const commonScriptExecutionFunction = (card_parent_node) => {
-                                            Array.from(card_parent_node.querySelectorAll("script")).forEach( script_tag_old => {
-                                                const script_tag_new = document.createElement("script");
-                                                Array.from(script_tag_old.attributes).forEach( attr => {
-                                                    script_tag_new.setAttribute(attr.name, attr.value) 
+                                    function aboutUsData() {
+                                        if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_all_about_us_data_func_called) return;
+                                        EG_GR_HELPER.is_all_about_us_data_func_called = true;
+                                        let default_string = "Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Unlock this innovative learning experience exclusively through our comprehensive platform!";
+                                        let default_img = "/static/images/Image4_wl.png"
+                                        // Below should be run only if the text and image equals the default data.
+                                        if (default_string === doc_script.querySelector(".eg_gjs_about_us_description").innerHTML && default_img === doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').getAttribute('src')) {
+                                            const xhr = new XMLHttpRequest();
+                                            const commonScriptExecutionFunction = (card_parent_node) => {
+                                                Array.from(card_parent_node.querySelectorAll("script")).forEach( script_tag_old => {
+                                                    const script_tag_new = document.createElement("script");
+                                                    Array.from(script_tag_old.attributes).forEach( attr => {
+                                                        script_tag_new.setAttribute(attr.name, attr.value);
+                                                    });
+                                                    const script_text = document.createTextNode(script_tag_old.innerHTML);
+                                                    script_tag_new.appendChild(script_text);
+                                                    script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
                                                 });
-                                                const script_text = document.createTextNode(script_tag_old.innerHTML);
-                                                script_tag_new.appendChild(script_text);
-                                                script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
-                                            });
-                                        }
-                                        xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
-                                        xhr.onload = function () {
-                                            if (xhr.status === 200) {
-                                                const resp = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_banner);
+                                            }
+                                            EG_GR_HELPER.getClientMetaFeatureForHomepage(function (data) {
+                                                EG_GR_HELPER.is_first_view_api_called = true;
+                                                const resp = JSON.parse(data.homepage_banner);
                                                 doc_script.querySelector(".eg_gjs_main_heading").innerHTML = resp.title
                                                 doc_script.querySelector(".eg_gjs_about_us_description").innerHTML = resp.descr;
                                                 doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').src = resp.img;
                                                 commonScriptExecutionFunction(doc_script.querySelector(".eg_gjs_about_us_description"));
-                                            } else {
-                                                console.error('something went wrong');
-                                            }
+                                           
+                                            })
                                         }
-                                        xhr.onerror = function () {
-                                            console.error('Request error');
-                                        };
-                                        xhr.send();
+                                    }
+                                    function waitForaboutUsData() {
+                                        // If the first view API has already been called, fetch the course data
+                                        if (EG_GR_HELPER.is_first_view_api_called) {
+                                            aboutUsData();
+                                        }
+                                        // If the data function has not been called yet, keep checking periodically
+                                        if (!EG_GR_HELPER.is_all_about_us_data_func_called) {
+                                            // Check again after 1 second
+                                            setTimeout(waitForaboutUsData, 1000);
+                                        }
+                                    }
+                                    waitForaboutUsData();
+                                    const target_element = document.querySelector(".eg_gjs_about_us_body");
+                                    if (target_element) {
+                                        EG_GR_HELPER.observeElement(target_element, aboutUsData);
                                     }
                                 }).toString() + ")()"
                             }
