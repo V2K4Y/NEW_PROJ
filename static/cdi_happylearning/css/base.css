@@ -2,7 +2,7 @@
     font-family: 'Poppins-semibold';
     font-style: normal;
     font-weight: 400;
-    src: url(../../static/matt-mcinerney-poppins/Poppins-SemiBold.ttf) format('woff2');
+    src: url(../../../static/matt-mcinerney-poppins/Poppins-SemiBold.ttf) format('woff2');
     font-display: swap;
 }
 
@@ -10,7 +10,7 @@
     font-family: 'Poppins-Regular';
     font-style: normal;
     font-weight: 400;
-    src: url(../../static/matt-mcinerney-poppins/Poppins-Regular.ttf) format('woff2');
+    src: url(../../../static/matt-mcinerney-poppins/Poppins-Regular.ttf) format('woff2');
     font-display: swap;
 }
 
@@ -18,7 +18,7 @@
     font-family: 'Poppins-Medium';
     font-style: normal;
     font-weight: 400;
-    src: url(../../static/matt-mcinerney-poppins/Poppins-Medium.ttf) format('woff2');
+    src: url(../../../static/matt-mcinerney-poppins/Poppins-Medium.ttf) format('woff2');
     font-display: swap;
 } 
 

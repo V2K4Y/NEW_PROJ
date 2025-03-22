@@ -207,7 +207,7 @@ function getExamMenu() {
                 <a href="/exams/${seoTransform(l0_data[1][0])}/${l0_data[0]}">
                     <div class="row">
                         <div class="col-2">
-                            <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="${l0_data[1][1]}" style="max-height: 30px;" />
+                            <img src="${l0_data[1][1]}" style="max-height: 30px;" />
                         </div>
                         <div class="col-9">
                             ${l0_data[1][0]}
@@ -309,4 +309,16 @@ function goBackInExamMenu(level) {
         $("#exam_menu_mobile_sidebar_container .menu, .exam_menu_sidebar").removeClass("active");
         $("#exam_menu_mobile_sidebar_container, #exam_menu_desktop_sidebar_container").hide();
     }
+}
+
+// function to decode and get query argument in url based on key, if present
+function getUrlArgument(arg) {
+    let vars = {};
+    let parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
 }

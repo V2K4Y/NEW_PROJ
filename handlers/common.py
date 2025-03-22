@@ -279,11 +279,16 @@ class ECatalog_L0Single(BaseHandler):
 
             if self.isMobile():
                 # L0 page is currently not supported by React so if it is opened, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
-                r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
-                self.render('mobile/ecatalog_L0Single.html', data=data, r_data=r_data)
+                if self.eg_hosttable_prefix == 4328:
+                    self.render('cdi_happylearning/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+                else:
+                    r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
+                    self.render('mobile/ecatalog_L0Single.html', data=data, r_data=r_data)
             else:
                 if self.eg_hosttable_prefix == 369:
                     self.render('cdi_iprep/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+                elif self.eg_hosttable_prefix == 4328:
+                    self.render('cdi_happylearning/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
                 else:
                     self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
@@ -326,6 +331,8 @@ class ECatalog_L1Single(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 4328:
+                self.render('cdi_happylearning/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 # L1 page is currently not supported by React so if it is opened, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
                 r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
@@ -333,6 +340,8 @@ class ECatalog_L1Single(BaseHandler):
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 4328:
+                self.render('cdi_happylearning/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
 

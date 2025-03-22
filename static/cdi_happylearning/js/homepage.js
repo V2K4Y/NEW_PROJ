@@ -277,7 +277,7 @@ function getPopularExams() {
             let html2 = ``;
             $.each(trending_l2s, function (index, exam_details) {
                 html2 += `
-                    <div onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="col-md-3 col-lg-2 text-center bg-white p-4 m-4" style="filter: drop-shadow(rgba(0, 0, 0, 0.15) 0px 0px 5.37778px);">
+                    <div onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="col-md-3 col-lg-2 text-center bg-white p-4 m-4" style="filter: drop-shadow(rgba(0, 0, 0, 0.15) 0px 0px 5.37778px);" onclick="window.location.href='${exam_details.url}'">
                         <a href="${exam_details.url}">
                             <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="${exam_details.image}" style="max-width: 60px; max-height: 60px">
                             <p class="mt-3 text-dark font-weight-bold">${exam_details.name}</p>
@@ -329,7 +329,7 @@ function getUpcomingExams(target_month = null) {
                     html1 += `<li><a href="${exam_url}">${exam_name}</a></li>`;
                 }
                 html2 += `
-                    <div onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="col-md-3 col-lg-2 text-center bg-white p-4 m-4" style="filter: drop-shadow(rgba(0, 0, 0, 0.15) 0px 0px 5.37778px);">
+                    <div onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="col-md-3 col-lg-2 text-center bg-white p-4 m-4" style="filter: drop-shadow(rgba(0, 0, 0, 0.15) 0px 0px 5.37778px);" onclick="window.location.href='${exam_url}'">
                         <a href="${exam_url}">
                             <img class="lazy_img_ks" style="max-width: 60px; max-height: 60px" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="${image_url}">
                             <p class="mt-3 mb-1 text-dark font-weight-bold">${exam_name}</p>
