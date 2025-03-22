@@ -1,4 +1,20 @@
 EG_GR_HELPER = {
+    // Global Variable
+    api_client_meta_and_feature_for_homepage_cache: {},
+    api_get_count_for_t2_cache: {},
+    api_languages_map_cache: {},
+    is_banner_data_func_called: false,
+    is_live_class_data_func_called: false,
+    is_video_course_data_func_called: false,
+    is_elibrary_data_func_called: false,
+    is_product_card_data_func_called: false,
+    is_musthead_data_func_called: false,
+    is_testseries_data_func_called: false,
+    is_trending_exam_data_func_called: false,
+    is_all_product_data_func_called: false,
+    is_all_about_us_data_func_called: false,
+    is_first_view_api_called: false,
+    is_wl_admin_case: window.location.href.includes('/wl_admin/'),
     getCurrencySymbol: () => {
         let local_storage_data = localStorage.getItem('client_features_status');
         let currency_symbol = '₹';
@@ -11,18 +27,74 @@ EG_GR_HELPER = {
     calcPercentage: (original_price, current_price) => {
         return (((original_price - current_price) / original_price)*100).toFixed(0);
     },
-    updateAllRelevantShortCodes: () => {
+    onElementVisible: (entries, observer, callback) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                if (typeof callback === "function") {
+                    // Execute callback only once
+                    callback();
+                }
+                // Optional: Stop observing after first trigger
+                observer.unobserve(entry.target);
+            }
+        });
+    },
+    // Function to observe any element globally
+    observeElement : (element, callback) => {
+        if (element) {
+            const observer = new IntersectionObserver((entries, observer) => {
+                EG_GR_HELPER.onElementVisible(entries, observer, callback);
+            }, {
+                root: null, // Observe relative to the viewport
+                threshold: .2 // Trigger when 100% of the element is visible
+            });
+            observer.observe(element);
+        }
+    },
+    fetchEcatalogCountData: (callback) => {
+        const cache_api_key = "/api/v1/ecatalog/L0?action=get_count_for_t2";
+        // Check if data is already cached to avoid repeated API calls.
+        if (EG_GR_HELPER.api_get_count_for_t2_cache[cache_api_key]) {
+            // Use the cached response
+            callback(EG_GR_HELPER.api_get_count_for_t2_cache[cache_api_key]);
+            return;
+        }
+        // Make an API request if data is not cached
         const xhr = new XMLHttpRequest();
-        xhr.open('GET', `/api/v1/ecatalog/L0?action=get_count_for_t2`);
+        xhr.open('GET', cache_api_key);
         xhr.onload = function () {
             if (xhr.status === 200) {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.status) {
-                    const data = resp.result.data;
-                    EG_GR_HELPER.getShortCodeVariables(data);
+                    // Store response in cache
+                    EG_GR_HELPER.api_get_count_for_t2_cache[cache_api_key] = resp.result.data;
+                    callback(resp.result.data);
                 } else {
                     console.error(resp.msg);
                 }
+            } else {
+                console.error('Something went wrong');
+            }
+        };
+        xhr.onerror = function () {
+            console.error('Request error');
+        };
+        xhr.send();
+    },
+    getClientMetaFeatureForHomepage: (callback) => {
+        const cache_api_key = "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage";
+        // Check if data is already cached to avoid repeated API calls.
+        if (EG_GR_HELPER.api_client_meta_and_feature_for_homepage_cache[cache_api_key]) {
+            callback(EG_GR_HELPER.api_client_meta_and_feature_for_homepage_cache[cache_api_key]); // Use the cached response
+            return;
+        }
+        // Make an API request if data is not cached.
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', cache_api_key);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                EG_GR_HELPER.api_client_meta_and_feature_for_homepage_cache[cache_api_key] = JSON.parse(xhr.responseText).result.data;
+                callback(JSON.parse(xhr.responseText).result.data);
             } else {
                 console.error('something went wrong');
             }
@@ -31,6 +103,11 @@ EG_GR_HELPER = {
             console.error('Request error');
         };
         xhr.send();
+    },
+    updateAllRelevantShortCodes: () => {
+        EG_GR_HELPER.fetchEcatalogCountData(function (data) {
+            EG_GR_HELPER.getShortCodeVariables(data);
+        })
     },
     getShortCodeVariables: (data) => {
         let currency_symbol = EG_GR_HELPER.getCurrencySymbol();
@@ -444,11 +521,18 @@ EG_GR_HELPER = {
         return "x" + Math.random().toString(36).substr(2, 6);
     },
     getLanguageCode: (callback) => {
-        // For Language json
+        const cache_api_key = "/static/json/languages_map.json";
+         // Check if data is already cached to avoid repeated API calls.
+        if (EG_GR_HELPER.api_languages_map_cache[cache_api_key]) {
+            callback(EG_GR_HELPER.api_languages_map_cache[cache_api_key]); // Use the cached response
+            return;
+        }
+        // Make an API request if data is not cached.
         const xhr = new XMLHttpRequest();
-        xhr.open('GET', "/static/json/languages_map.json");
+        xhr.open('GET', cache_api_key);
         xhr.onload = function () {
             if (xhr.status === 200) {
+                EG_GR_HELPER.api_languages_map_cache[cache_api_key] = JSON.parse(xhr.responseText);
                 callback(JSON.parse(xhr.responseText));
             } else {
                 console.error('something went wrong');
@@ -880,7 +964,8 @@ EG_GR_HELPER = {
     },
     checkDataIsLoaded: () => {
         const checkContentInterval = setInterval(() => {
-            let loader = document.getElementById("ajax_loading_base");
+            const loader_id = EG_GR_HELPER.isMobile() ? 'ajax_loading_base_mobile' : 'ajax_loading_base';
+            let loader = window.parent.document.getElementById(loader_id);
             let loader_style = window.getComputedStyle(loader);
             let display_value = loader_style.getPropertyValue("display");
             if (display_value === 'none') {
@@ -960,10 +1045,11 @@ EG_GR_HELPER = {
     },
     exploreAllProductsTabClickHandler: (idx_tab, node_tab_clicked) => {
         document.querySelector('.explore_all_product_tab_body').children[3].style.display = "flex";
-        const ajax_base_loading_template2 = document.getElementById("ajax_loading_base");
-        if (ajax_base_loading_template2) {
-            ajax_base_loading_template2.style.width = "0%";
-            ajax_base_loading_template2.style.height = "0%";
+        const loader_id = EG_GR_HELPER.isMobile() ? 'ajax_loading_base_mobile' : 'ajax_loading_base';
+        const ajax_base_loading_element = window.parent.document.getElementById(loader_id);
+        if (ajax_base_loading_element) {
+            ajax_base_loading_element.style.width = "0%";
+            ajax_base_loading_element.style.height = "0%";
         }
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
         // The last step of the multi-step process is product data associated with the L1 getting populated.
