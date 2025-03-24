@@ -83,18 +83,18 @@ async def callApi(url, data, level=""):
     async with aiohttp.ClientSession() as session:
         # Hence 302 will indirectly signify that test creation was a success
         resp = await session.put(url, data = escape.json_encode(data), allow_redirects=False)
-        res_data = escape.json_decode(await resp.read())
-        if resp.status != 200:
-            print("Something went wrong during %s duplication !" % level)
-            print("ERROR:", await resp.read())
-            return None
-        if res_data['status']:
-            return res_data['result']['data']
+        response = await resp.read()
+        if resp.status == 200:
+            res_data = escape.json_decode(response)
+            if res_data['status']:
+                return res_data['result']['data']
+            else:
+                print(res_data['msg'])
+                raise Exception(await resp.read())
         else:
-            print(res_data['msg'])
-            return None
-
-
+            print("Something went wrong during %s duplication !" % level)
+            raise Exception(await resp.read())
+        
 async def createL3(client_url, connection, destination_l2_id, l3_name, user_id, l3_tag_id):
     # Duplicate L3
     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
@@ -137,7 +137,7 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     target_origin_wl_id = 3184 # www.rankboostjee.in
     source_origin_wl_id = 1537 # jeesankalp
-    client_url = "https://www.rankboostjee.in/"
+    client_url = "https://www.rankboostjee.in"
     target_l2_id = 290
     destination_l2_id = 290
     origin_source = 'jeesnklp'
