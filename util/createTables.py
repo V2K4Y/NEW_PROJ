@@ -124,9 +124,9 @@ The idea of the column name in "eg_tests"
                             },
                             "qtmpl": <question template in string format>,
                             "order_sign": <order sign in list format>,
-                            "mx_que_attempt": <total allowed questiion>,            # This key is optional if optional_que_in_sec is available in the qdata then this key will be created in this node.
                         }
                     ],
+                    "mx_que_attempt": <total allowed questiion>,                    # This key is optional if optional_que_in_sec is available in the qdata then this key will be created in this node.
                     "passages": {                                                   # This key will be available if "pid" key is available in any question node
                         <passage_id>: {
                             <lang_code>: <passage string in that language>

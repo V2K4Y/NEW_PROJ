@@ -54,7 +54,7 @@ function updateTestDetails(l5_id) {
         $('#test_details').fadeTo(500, 1);
 
         // Update Test Section Details
-        createTestSectionCards(qdata, custom_features);
+        createTestSectionCards(qdata, sect_data, custom_features);
     });
 }
 
@@ -95,6 +95,23 @@ function addSection() {
     let html = `<div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card new_section_card">
     <br>
     ${generateHtmlInput()}
+    <div class="form-group row max_optional_question_toggle_container" ${$('#optional_que_in_sec').prop('checked') ? '' : 'style="display:none;"'}>
+        <label class="col-md-3 col-form-label">Allow Optional Questions <sup class="optional">optional</sup></label>
+        <div class="col-md-9">
+            <div class="input-group">
+                <input type="checkbox" class="pull-left-md" id="toggle_optional_que_in_sec_${new_index}" name="toggle_optional_que_in_sec_${new_index}" onclick="toggleOptionalQuestionsInSection('${new_index}', true)" value="1" disabled>
+            </div>
+            <div class="text-left text-muted small">Setting a maximum number of optional questions is not allowed because the test section currently contains no questions.</div>
+        </div>
+    </div>
+    <div class="form-group row max_optional_question_input_container" style="display:none;">
+        <label class="col-md-3 col-form-label">Maximum Allowed Optional Questions <sup class="red">*</sup></label>
+        <div class="col-md-9">
+            <div class="input-group">
+                <input type="number" class="form-control" id="mx_que_attempt_new_${new_index}" name="mx_que_attempt_new_${new_index}" min="1" step="1">
+            </div>
+        </div>
+    </div>
     <div class="form-group row">
         <label class="col-md-3 col-form-label">Disable Shuffling <sup class="optional">optional</sup></label>
         <div class="col-md-9">
@@ -111,13 +128,13 @@ function addSection() {
      <div class="form-group row">
         <label class="col-md-3 col-form-label">Positive Marks Per Question <sup class="red">*</sup></label>
         <div class="col-md-9">
-            <select class="form-control question_marks" type="text" name="max_marks_new_${new_index}" placeholder="Please enter positive marks per question" multiple="true" required></select>
+            <select class="form-control question_marks" type="text" id="max_marks_new_${new_index}" name="max_marks_new_${new_index}" placeholder="Please enter positive marks per question" multiple="true" required></select>
         </div>
     </div>
     <div class="form-group row">
         <label class="col-md-3 col-form-label">Negative Marks Per Question <sup class="red">*</sup></label>
         <div class="col-md-9">
-        <select class="form-control question_marks" type="text" name="neg_marks_new_${new_index}" placeholder="Please enter negative marks per question" multiple="true" required></select>
+        <select class="form-control question_marks" type="text" id="neg_marks_new_${new_index}" name="neg_marks_new_${new_index}" placeholder="Please enter negative marks per question" multiple="true" required></select>
         </div>
     </div>
     <div class="form-group row" style="display: none;">
@@ -127,7 +144,7 @@ function addSection() {
         </div>
     </div>`
     $(`#section_details .sec_details`).append(html);
-    initializeQueMarksSelect2();
+    initializeQueMarksSelect2(new_index, true);
     if (!$('#section_details').data('new_sections_added')) {
         $('#section_details').data('new_sections_added', true);
     }
@@ -136,7 +153,7 @@ function addSection() {
     }
 }
 
-function createTestSectionCards(qdata, custom_features) {
+function createTestSectionCards(qdata, sect_data, custom_features) {
     $('#enable_opt_sec').data('section_count', qdata.sec_details.length);
     function getInputTextBox(input_name, text_visible, text_placeholder, value) {
         return `
@@ -158,7 +175,26 @@ function createTestSectionCards(qdata, custom_features) {
             input_name = `sec_name_${key}_${node.sec_id}`;
             text_placeholder = `Enter name`;
             html +=  getInputTextBox(input_name, text_visible, text_placeholder, sec_name);
-        });
+        });        
+        let max_questions_attempted = sect_data[node.sec_id].mx_que_attempt ? sect_data[node.sec_id].mx_que_attempt : 0;
+        html += `
+            <div class="form-group row max_optional_question_toggle_container" ${qdata.optional_que_in_sec ? '' : 'style="display:none;"'}>
+                <label class="col-md-3 col-form-label">Allow Optional Questions <sup class="optional">optional</sup></label>
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <input type="checkbox" class="pull-left-md" id="toggle_optional_que_in_sec_${node.sec_id}" name="toggle_optional_que_in_sec_${node.sec_id}" onclick="toggleOptionalQuestionsInSection('${node.sec_id}')" value="1" ${max_questions_attempted !== 0 ? 'Checked' : ''} ${(sect_data[node.sec_id].slug_pos.length > 1 || sect_data[node.sec_id].slug_neg.length > 1) ? 'disabled' : ''}>
+                    </div>
+                    ${(sect_data[node.sec_id].slug_pos.length > 1 || sect_data[node.sec_id].slug_neg.length > 1) ? '<div class="text-left text-muted small">Enabling optional questions is not permitted because the test already includes questions with varying marks.</div>' : ''}
+                </div>
+            </div>
+            <div class="form-group row max_optional_question_input_container" ${!qdata.optional_que_in_sec || (max_questions_attempted === 0) ? 'style="display:none;"' : ''}>
+                <label class="col-md-3 col-form-label">Maximum Allowed Optional Questions <sup class="red">*</sup></label>
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mx_que_attempt_${node.sec_id}" name="mx_que_attempt_${node.sec_id}" min="1" step="1" ${max_questions_attempted !== 0 ? `value="${max_questions_attempted}" required` : ''}>
+                    </div>
+                </div>
+            </div>`;
 
         // Shuffling
         var checked = node.shuffling ? '': 'checked';
@@ -192,7 +228,7 @@ function createTestSectionCards(qdata, custom_features) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Positive Marks Per Question <sup class="red">*</sup></label>
                 <div class="col-md-9">
-                    <select class="form-control question_marks" type="text" name="max_marks_${node.sec_id}" placeholder="Please enter positive marks per question" multiple="true" required>
+                    <select class="form-control question_marks" type="text" id="max_marks_${node.sec_id}" name="max_marks_${node.sec_id}" placeholder="Please enter positive marks per question" multiple="true" required>
                         ${pos_marks_option_html}
                     </select>
                 </div>
@@ -200,7 +236,7 @@ function createTestSectionCards(qdata, custom_features) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Negative Marks Per Question <sup class="red">*</sup></label>
                 <div class="col-md-9">
-                <select class="form-control question_marks" type="text" name="neg_marks_${node.sec_id}" placeholder="Please enter negative marks per question" multiple="true" required>
+                <select class="form-control question_marks" type="text" id="neg_marks_${node.sec_id}" name="neg_marks_${node.sec_id}" placeholder="Please enter negative marks per question" multiple="true" required>
                     ${neg_marks_option_html}
                 </select>
                 </div>
@@ -214,7 +250,7 @@ function createTestSectionCards(qdata, custom_features) {
             </div>`;
         $(`#section_details .sec_details`).append(html);
         $('.sec_details').data('previous_section_count', qdata.sec_details.length)
-        initializeQueMarksSelect2();
+        initializeQueMarksSelect2(node.sec_id);
     });
     
     if(qdata.disable_partial_marking) {
@@ -273,17 +309,22 @@ function createTestSectionCards(qdata, custom_features) {
     $('#section_details').fadeTo(500, 1);
 }
 
-function initializeQueMarksSelect2() { 
-    $('.question_marks').select2({               // Initialize Select2
+function initializeQueMarksSelect2(section_id, is_new_section=null) {
+    let options = {               // Initialize Select2
         tags: true,
         tokenSeparators: [','],
-        multiple: true,
         language: {
             noResults: function() {
                 return "Enter positive decimal numbers only.";
             }
         },
-    });
+    }    
+    if ($(`#toggle_optional_que_in_sec_${section_id}`).prop("checked")) {        
+        $(`#max_marks_${section_id}, #neg_marks_${section_id}`).removeAttr("multiple");
+    } else {
+        options['multiple'] = true;
+    }
+    $(`#max_marks_${is_new_section === true ? 'new_' : ''}${section_id}, #neg_marks_${is_new_section === true ? 'new_' : ''}${section_id}`).select2(options);
     $(document).on('keypress', '.select2-search__field', function(event) {
         $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
         if((event.which < 48 || event.which > 57) && event.which != 46) {
@@ -338,6 +379,35 @@ function submitCheck() {
         return;
     }
 
+    let old_marks_deleted = false;
+    let max_optional_ques_count_exceed_than_que_count_sections = [];
+    $.each(sect_data, function (sec_id, sec_detail) { 
+        let old_slug_pos = sec_detail.slug_pos.map(Number);
+        let old_slug_neg = sec_detail.slug_neg.map(Number);
+        let new_slug_pos = $(`#toggle_optional_que_in_sec_${sec_id}`).prop('checked') ? [Number($(`select[name="max_marks_${sec_id}"]`).val())] : $(`select[name="max_marks_${sec_id}"]`).val().map(Number);
+        let new_slug_neg = $(`#toggle_optional_que_in_sec_${sec_id}`).prop('checked') ? [Number($(`select[name="neg_marks_${sec_id}"]`).val())] : $(`select[name="neg_marks_${sec_id}"]`).val().map(Number);
+        if (old_slug_neg.filter(n => !new_slug_neg.includes(n)).length || old_slug_pos.filter(n => !new_slug_pos.includes(n)).length) {
+            old_marks_deleted = true;
+        }
+        let mx_que_attempt = $(`input[name=mx_que_attempt_${sec_id}]`).val();
+        let total_sec_questions = sec_detail.q_count;
+        if (mx_que_attempt && mx_que_attempt > total_sec_questions) {
+            max_optional_ques_count_exceed_than_que_count_sections.push(sec_id);
+        }
+    });
+    if (old_marks_deleted) {
+        generateAlert(false, 'You can not delete the old marks');
+        return;
+    }
+    if (max_optional_ques_count_exceed_than_que_count_sections.length !== 0) {
+        let sections = "";
+        $.each(max_optional_ques_count_exceed_than_que_count_sections, (index, section_id) => {
+            sections += `\n${index + 1}. ` + $(`input[name="sec_name_1_${section_id}"]`).val();
+        })
+        alert(`Maximum optional questions count cannot be greater that the available questions count in the sections. \nThe sections are : ${sections}`);
+        return;
+    }
+
     let duration = $('input[name="duration"]').val();
     if ($('input[name="enable_sec_timing"]').prop("checked")) {
         // Update test duration by "total_section_time" if "sectional_timing" is enabled
@@ -352,21 +422,6 @@ function submitCheck() {
     }
     else {
         $('input[name="duration"]').val(duration * 60);
-    }
-
-    let old_marks_deleted = false;
-    $.each(sect_data, function (sec_id, sec_detail) { 
-        let old_slug_pos = sec_detail.slug_pos.map(Number);
-        let old_slug_neg = sec_detail.slug_neg.map(Number);
-        let new_slug_pos = $(`select[name="max_marks_${sec_id}"]`).val().map(Number);
-        let new_slug_neg = $(`select[name="neg_marks_${sec_id}"]`).val().map(Number);
-        if (old_slug_neg.filter(n => !new_slug_neg.includes(n)).length || old_slug_pos.filter(n => !new_slug_pos.includes(n)).length) {
-            old_marks_deleted = true;
-        }
-    });
-    if (old_marks_deleted) {
-        generateAlert(false, 'You can not delete the old marks');
-        return;
     }
 
     let url = '/wl_admin/content/edit_test_properties?action=edit_test_properties';
@@ -428,11 +483,63 @@ function toggleOptionalSection() {
 function toggleOptionalQuestion() {
     $('#all_que_mandatory').parent().parent().toggle(600, function () {});
     $('#all_que_mandatory').prop('checked', false);
+    if ($('#optional_que_in_sec').prop("checked")) {
+        $('.max_optional_question_toggle_container').find('input').prop('checked', false);
+        $('.max_optional_question_toggle_container').show();
+    } else {
+        $('.max_optional_question_toggle_container, .max_optional_question_input_container').hide();
+        $(`.question_marks`).prop('required', false);
+        $(`.question_marks`).select2('destroy').select2({         // Initialize Select2
+            tags: true,
+            multiple: true,
+            language: {
+                noResults: function(){
+                    return "Enter positive decimal numbers only.";
+                }
+            },
+        });
+        $(`.max_optional_question_input_container input`).removeAttr('required').val("");
+    }
+}
+
+function toggleOptionalQuestionsInSection(sec_id, is_new_section=false) {
+    if ($(`input[name=toggle_optional_que_in_sec_${sec_id}]`).prop("checked")){
+        let slug_pos_count = $(`select[name="max_marks_${sec_id}"]`).val();
+        let slug_neg_count = $(`select[name="neg_marks_${sec_id}"]`).val();
+        if ((slug_pos_count && slug_pos_count.length > 1) || (slug_neg_count && slug_neg_count.length > 1)) {
+            $(`input[name=toggle_optional_que_in_sec_${sec_id}]`).prop("checked", false);
+            return alert('Enabling optional questions is not permitted because the test already includes questions with varying marks.');
+        }
+        $(`input[name=mx_que_attempt_${is_new_section === true ? 'new_' : ''}${sec_id}]`).prop('required', true);                
+        $(`#max_marks_${is_new_section === true ? 'new_' : ''}${sec_id}, #neg_marks_${is_new_section === true ? 'new_' : ''}${sec_id}`).removeAttr("multiple");              // Here we remove the "multiple" attribute, because we are not managing the multi marking in optional question marking feature
+        $(`#max_marks_${is_new_section === true ? 'new_' : ''}${sec_id}, #neg_marks_${is_new_section === true ? 'new_' : ''}${sec_id}`).select2('destroy').select2({         // Initialize Select2
+            tags: true,
+            language: {
+                noResults: function(){
+                    return "Enter positive decimal numbers only.";
+                }
+            },
+        });
+    } else {
+        $(`#max_marks_${is_new_section === true ? 'new_' : ''}${sec_id}, #neg_marks_${is_new_section === true ? 'new_' : ''}${sec_id}`).select2('destroy').select2({         // Initialize Select2
+            tags: true,
+            multiple: true,
+            language: {
+                noResults: function(){
+                    return "Enter positive decimal numbers only.";
+                }
+            },
+        });
+        $(`input[name=mx_que_attempt_${is_new_section === true ? 'new_' : ''}${sec_id}]`).removeAttr('required').val("");
+        $(`#max_marks_${is_new_section === true ? 'new_' : ''}${sec_id}, #neg_marks_${is_new_section === true ? 'new_' : ''}${sec_id}`).attr("multiple");
+    }
+    $(`input[name=mx_que_attempt_${is_new_section === true ? 'new_' : ''}${sec_id}]`).parent().parent().parent().toggle(600, function () {});    
 }
 
 function toggleQueMandatory() {
     $('#optional_que_in_sec').parent().parent().toggle(600, function () {});
     $('#optional_que_in_sec').prop('checked', false);
+    $('.max_optional_question_toggle_container, .max_optional_question_input_container').hide();
 }
 
 function toggleTestDuration(value) {
