@@ -157,6 +157,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.is_sidebar_exam_info_fixed = true;
 	$scope.is_sidebar_testseries_fixed = false;
 	$scope.is_scroll_parallel_api_called = false;
+	$scope.is_unlock_pkg_data_called = false;
 	$scope.noPackMsg = "";
 	let current_subdata_id = 0;
 	$scope.FirstElement = [];
@@ -1395,6 +1396,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						$scope.start_test_button_key = $scope.ft_active_creator_mode ? 'start_course' : 'start_test';
 					} else {
 						$scope.start_test_button_key = $scope.ft_active_creator_mode ? 'start_free_courses' : 'start_free_test';
+					}
+					if (!$scope.is_unlock_pkg_data_called ) {
+						$scope.show_pk();
+						$scope.is_unlock_pkg_data_called = true;
 					}
 					let temp = [];
 					for (let i = 0; i < $scope.sub_data.L4.length; i++) {
