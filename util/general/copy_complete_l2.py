@@ -90,7 +90,12 @@ async def callApi(url, data, level=""):
                 return res_data['result']['data']
             else:
                 print(res_data['msg'])
-                raise Exception(await resp.read())
+                if "Level name already exists" in res_data['msg']:
+                    print(">> Trying again with new name")
+                    data['level_name'] = "%s new" % data['level_name']
+                    return await callApi(url, data, level="L3")
+                else:
+                    raise Exception(await resp.read())
         else:
             print("Something went wrong during %s duplication !" % level)
             raise Exception(await resp.read())
@@ -197,3 +202,7 @@ async def main():
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
     loop.run_until_complete(main())
+
+'''
+NOTE: If an issue occurs during the execution of this script, use the 'delete_unnecessary_l2_duplicated_data.py' script to delete the data.
+'''
