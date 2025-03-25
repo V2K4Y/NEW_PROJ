@@ -202,7 +202,7 @@ function enableAutoAPICallsLoader() {
     if (window.eg_dynamic_page_loader_counter === 0) {
         document.getElementById("ajax_loading_base").style.display = "none";
         // Hide Global laoder for customize extra pages case.
-        if(!is_wl_admin_iframe_case && !(window.parent.location.href).includes(window.parent.location.origin)) {
+        if(!is_wl_admin_iframe_case && (window.parent.location.href !== window.parent.location.origin)) {
             if (!isMobile()) {
                 window.parent.document.getElementById("ajax_loading_base").style.display = "none";
             } else {
