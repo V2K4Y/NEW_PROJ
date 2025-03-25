@@ -3143,6 +3143,7 @@ class ContentEditTestProperties(BaseHandler):
                     sec_name = {ls: self.get_body_argument('sec_name_%s%s_%s' % (search_key, ls, sec_id)) for ls in lang_supported}
                     sec_time = int(self.get_body_argument('sec_time_%s%s' % (search_key, sec_id))) if enable_sec_timing else None
                     shuffling = not(self.get_body_argument('disable_shuffling_%s%s' % (search_key, sec_id), None) == '1')
+                    mx_que_attempt = int(self.get_body_argument('mx_que_attempt_%s%s' % (search_key, sec_id))) if enable_optional_section_in_que and self.get_body_argument('mx_que_attempt_%s%s' % (search_key, sec_id)) else None
                     try:
                         slug_pos_list = []
                         for sec_max_mark in self.get_body_arguments('max_marks_%s%s' % (search_key, sec_id)):
@@ -3187,9 +3188,11 @@ class ContentEditTestProperties(BaseHandler):
                             'slug_pos': slug_pos_list,
                             'slug_neg': slug_neg_list
                         }
+                        if mx_que_attempt:
+                            sect_data[temp_section['sec_id']]['mx_que_attempt'] = mx_que_attempt
                         new_sections_list.append(temp_section)
                     else:
-                        user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list]
+                        user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list, mx_que_attempt]
                 search_key_index += 1
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
@@ -3223,6 +3226,18 @@ class ContentEditTestProperties(BaseHandler):
                 if sec_data['sec_id'] in user_aggregated_sec_dataset:
                     sec_data['sec_name'] = user_aggregated_sec_dataset[sec_data['sec_id']][0]
                     sec_data['shuffling'] = user_aggregated_sec_dataset[sec_data['sec_id']][1]
+                    if user_aggregated_sec_dataset[sec_data['sec_id']][5]:
+                        sect_data[sec_data['sec_id']]['mx_que_attempt'] = min(user_aggregated_sec_dataset[sec_data['sec_id']][5],len(sec_data['sec_questions']))
+                        sect_data[sec_data['sec_id']]['max_marks'] = sect_data[sec_data['sec_id']]['slug_pos'][0] * sect_data[sec_data['sec_id']]['mx_que_attempt']
+                        sec_data['mx_que_attempt'] = user_aggregated_sec_dataset[sec_data['sec_id']][5]
+                    else:
+                        sect_data[sec_data['sec_id']].pop('mx_que_attempt', None)
+                        max_questions_count = sec_data.pop('mx_que_attempt', None)
+                        if max_questions_count is not None:
+                            curr_max_marks = 0
+                            for index in range(len((sec_data['sec_questions']))):
+                                curr_max_marks += sec_data['sec_questions'][index]['max_marks']
+                            sect_data[sec_data['sec_id']]['max_marks'] = curr_max_marks
                     if enable_sec_timing:
                         sec_data['sec_time'] = user_aggregated_sec_dataset[sec_data['sec_id']][2]
                     else:
