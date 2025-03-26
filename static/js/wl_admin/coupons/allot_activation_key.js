@@ -89,7 +89,7 @@ function fillCouponDropdownAndShowCard(combined_pack = false) {
         let data = resp.result.data;
         if (data.testseries_coupon.length) {
             $.each(data.testseries_coupon, function(_, dt) {
-                if(!dt[4] || dt[3] == 0) {
+                if((!dt[4] || dt[3] == 0) && !combined_pack ) {
                     // List only the coupon groups that are activation code and not yet exhausted.
                     // Non-activation code coupon group can be those like % discount coupons.
                     return;
