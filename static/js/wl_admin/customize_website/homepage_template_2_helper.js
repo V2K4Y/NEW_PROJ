@@ -201,8 +201,11 @@ function enableAutoAPICallsLoader() {
     };
     if (window.eg_dynamic_page_loader_counter === 0) {
         document.getElementById("ajax_loading_base").style.display = "none";
+        // Remove trailing slash if it exists
+        const href = window.parent.location.href.replace(/\/$/, '');
+        const origin = window.parent.location.origin;
         // Hide Global laoder for customize extra pages case.
-        if(!is_wl_admin_iframe_case && (window.parent.location.href !== window.parent.location.origin)) {
+        if(!is_wl_admin_iframe_case && (href !== origin)) {
             if (!isMobile()) {
                 window.parent.document.getElementById("ajax_loading_base").style.display = "none";
             } else {
