@@ -109,7 +109,7 @@ async def main():
                     db_add_new_video_in_existing_duplicate_courses.extend(temp_data_with_cvm_id)
 
                     # Update the course images (Its being done only when content team changes a substantial number of banners. Otherwise it will end up updating the banners for cases when it has been manually changed by the end-user)
-                    if commit_changes and 1:
+                    if commit_changes and 0:
                         # Copy the course image so that any deletions in the video course is not affecting the original course
                         new_course_logo_desktop = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_desktop'], 'desktop', db_row_duplicated_course['course_logo_desktop']) if db_row_original_course['course_logo_desktop'] else None
                         new_course_logo_mobile = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_mobile'], 'mobile', db_row_duplicated_course['course_logo_mobile'])
@@ -168,7 +168,7 @@ async def main():
                     db_add_new_ebook_in_existing_duplicate_courses.extend(temp_data_with_cem_id)
 
                     # Update the course images (Its being done only when content team changes a substantial number of banners. Otherwise it will end up updating the banners for cases when it has been manually changed by the end-user)
-                    if commit_changes and 1:
+                    if commit_changes and 0:
                         # Copy the course image so that any deletions in the ebook course is not affecting the original course
                         new_course_logo_desktop = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_desktop'], 'desktop', db_row_duplicated_course['course_logo_desktop'], True) if db_row_original_course['course_logo_desktop'] else None
                         new_course_logo_mobile = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_mobile'], 'mobile', db_row_duplicated_course['course_logo_mobile'], True)
