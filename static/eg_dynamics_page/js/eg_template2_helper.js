@@ -1208,6 +1208,9 @@ EG_GR_HELPER = {
                     return false;
                 }
             }
+            if (name) {
+                form_data_object[name] = value;
+            }
         });
         if(selects){
             selects.each(function() {
