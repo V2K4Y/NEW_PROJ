@@ -85,11 +85,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			anchorSmoothScroll.scrollTo(arg);
 		}, 100);
 	}
-	// Ensures the page scrolls to the top when the user refreshes or leaves the page
-	// However, some browsers may not execute this as expected due to restrictions on `beforeunload`
-	$(window).on('beforeunload', function(){
-		$(window).scrollTop(0);
-	});
 	$(window).scroll(function() {
 		let about_exam = $("#about_exam");
 		let about_sidebar = $("#side_bar_about_exam");
