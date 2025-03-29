@@ -52,7 +52,7 @@ MULTIUSE_AUTH_MODES = {
     3: {
         'header_based': 'X-Device-Test-Auth',
         'cookie_based': 'eg_test_session',
-        'lifetime': 0.25                            # 6 hours  (currently functional only for cookie based)
+        'lifetime': 1                            # 1 day  (currently functional only for cookie based)
     },
     # Quiz-Evaluation auth (Used when quiz is submitted for evaluation)
     4: {
