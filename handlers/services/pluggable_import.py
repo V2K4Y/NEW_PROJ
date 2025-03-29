@@ -673,7 +673,7 @@ def import_json_with( data_map, import_id ) :
 		read_json_file_and_submit( 0, 1, base_api_url, import_id, user_cookie )
 
 
-def update_import_status(import_status, import_id, user_cookie):
+def update_import_status(import_status, import_id, user_cookie, import_msg=''):
 	'''
 		if import_status = 0  :  pending state
 		if import_status = 1  :  processing state
@@ -683,7 +683,8 @@ def update_import_status(import_status, import_id, user_cookie):
 	url = '%swl_admin/content/import_from_doc?action=update_import_status' %(base_api_url)
 	data = {
 				"import_status": import_status,
-				"import_id": import_id
+				"import_id": import_id,
+				"import_msg": import_msg
 			}
 	cookies = {
 				"eg_user": user_cookie
@@ -743,7 +744,8 @@ if __name__ == "__main__":
 		error_log = "%s\n\n" % traceback.format_exc()
 		print_log_file("pluggable_import_error.log", error_log)
 		# UPDATE import status in error state when any error will occure due to any reason,   
-		update_import_status(3, session_id, user_cookie)
+		import_msg = "Invalid data in the file."
+		update_import_status(3, session_id, user_cookie, import_msg)
 	finally:
 		pluggable_import_exit(session_id , user_cookie)
 
