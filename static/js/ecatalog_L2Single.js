@@ -372,6 +372,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					// Stop loader after all API calls succeed
 				}, 1000);
 			});
+			// To prevent layout shift, set display to 'block' after the initial view is loaded. 
+			const l2_key_feature = document.getElementById('l2_key_feature');
+			if (l2_key_feature) l2_key_feature.style.display = 'block';
 		} else {
 			// If is_first_view_api_called is false, retry after some time
 			$timeout($scope.loadDataOnViewportReady, 1000);
