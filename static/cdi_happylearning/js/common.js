@@ -1,5 +1,6 @@
 let languages_map = {};
 let exam_menu_json_data = [];
+const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 
 function getCookie(key) {
     var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -78,12 +79,12 @@ $(document).ready(function () {
             }
         })
     });
+
+    showFloatingCartButton();
 });
 
 function showHideLoader(show_loader) {
-    setTimeout(() => {
-        $(`#preloader`).hide();
-    }, 1000);
+    $(`#preloader`).hide();
     if (show_loader) {
         $(`#preloader`).show();
     }
@@ -321,4 +322,259 @@ function getUrlArgument(arg) {
         return decodeURIComponent(vars[arg]);
     }
     return "";
+}
+
+function utf8ToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+}
+
+function base64ToUtf8(str) {
+    return decodeURIComponent(escape(atob(str)));
+}
+
+function encodeDataToString(custom_object) {
+    let json_str = JSON.stringify(custom_object);
+    // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(unescape(encodeURIComponent(json_str)));
+}
+
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
+}
+
+function convertDays(numDays) {
+    let years = Math.floor(numDays / 365);
+    let remainingDays = numDays % 365;
+    let months = Math.floor(remainingDays / 30);
+    let days = remainingDays % 30;
+
+    let result = [];
+    if (years) result.push(`${years} Year(s)`);
+    if (months) result.push(`${months} Month(s)`);
+    if (days) result.push(`${days} Day(s)`);
+
+    return result.join(', ') || "0 day(s)"; // If 0 days, show "0 day(s)"
+}
+
+// Function to add/update cart data in localStorage
+function addToCart(button, category, productId) {
+    // Retrieve existing cart data or initialize an empty object
+    let cart = JSON.parse(localStorage.getItem("cart")) || {};
+
+    // Update the category with the new product ID (replace old ID)
+    cart[category] = productId;
+
+    // Save updated cart data back to localStorage
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    showFloatingCartButton();
+    $(button).html(`Added to Cart`);
+}
+
+function showFloatingCartButton() {
+    $(`#floatingCartButtonWrap`).hide();
+    const total_product = Object.keys(getCart()).length;
+    if (total_product) {
+        $(`#floatingCartButtonWrap #product_count`).html(total_product);
+        $(`#floatingCartButtonWrap`).show();
+    }
+}
+
+// Function to get cart data
+function getCart() {
+    return JSON.parse(localStorage.getItem("cart")) || {};
+}
+
+// Function to get cart data
+function getCartDetails() {
+    const cart = getCart();
+    const total_product = Object.keys(cart).length;
+    if (total_product === 0) {
+        $(`#cart_details_modal`).modal('hide');
+        return;
+    };
+    
+    showHideLoader(true);
+    $.get(`/api/v2/cart/exam_package/0`, getCart(),
+        function (resp) {
+            const data = resp.result.data;
+            const package_ts = data.package_ts;
+            const ebook_course_details = data.ebook_course_details;
+            const video_course_details = data.video_course_details;
+            const live_class_course_details = data.live_class_course_details;
+
+            let html = ``;
+
+            if (package_ts !== undefined) {
+                let price_html = `
+                    <span class="price">
+                        ₹${package_ts[3]}
+                    </span>`;
+                if (package_ts[3] !== package_ts[2]) {
+                    const offer_percentage = parseInt(100 - ((package_ts[2] * 100) / package_ts[3]));
+                    price_html = `
+                        <span class="price">
+                            <span class="text-dark" style="text-decoration: line-through;">₹${package_ts[3]}</span>
+                            <small> ₹${package_ts[2]}</small>
+                            <span class="btn btn-success btn-sm" style="font-weight: 700; font-size: 14px;">
+                                ${offer_percentage}% Off
+                            </span>
+                        </span>`;
+                }
+                html += `
+                    <div class="single-courses-item">
+                        <div class="row align-items-center">
+                            <div class="col-12 col-md-4">
+                                <div class="courses-image">
+                                    <img class="lazy_img_ks" src="/static/images/L2BundlePackage/test_series_pack.png" alt="image">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <div class="courses-content">
+                                    <h3>
+                                        Testseries: ${package_ts[0]}
+                                    </h3>
+                                    <p>
+                                        <span class="fw-bolder">Validity: ${convertDays(package_ts[4])}</span>
+                                    </p>
+                                    ${price_html}
+                                    <p>
+                                        <button class="btn btn-sm btn-danger p-1" onclick="removeFromCart('ts_pack_id');">
+                                            X Remove
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>`;
+            }
+
+            if (video_course_details !== undefined) {
+                const image_url = window.innerWidth >= 600 ? video_course_details[2] ? video_course_details[2] : video_course_details[3] : video_course_details[3]
+                let price_html = `
+                    <span class="price">
+                        ₹${video_course_details[4]}
+                    </span>`;
+                if (video_course_details[5] !== video_course_details[4]) {
+                    const offer_percentage = parseInt(100 - ((video_course_details[4] * 100) / video_course_details[5]));
+                    price_html = `
+                        <span class="price">
+                            <span class="text-dark" style="text-decoration: line-through;">₹${video_course_details[5]}</span>
+                            <small> ₹${video_course_details[4]}</small>
+                            <span class="btn btn-success btn-sm" style="font-weight: 700; font-size: 14px;">
+                                ${offer_percentage}% Off
+                            </span>
+                        </span>`;
+                }
+
+                html += `
+                    <div class="single-courses-item">
+                        <div class="row align-items-center">
+                            <div class="col-12 col-md-4">
+                                <div class="courses-image">
+                                    <img src="${image_url}" alt="image">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <div class="courses-content">
+                                    <h3>
+                                        Video Course: ${video_course_details[1]}
+                                    </h3>
+                                    <ul class="courses-content-footer d-flex justify-content-between align-items-center text-dark">
+                                        <li><i class='flaticon-agenda'></i> ${video_course_details[6].length} Videos</li>
+                                    </ul>
+                                    ${price_html}
+                                    <p>
+                                        <button class="btn btn-sm btn-danger p-1" onclick="removeFromCart('vdco_id');">
+                                            X Remove
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            if (ebook_course_details !== undefined) {
+                const image_url = window.innerWidth >= 600 ? ebook_course_details[2] : ebook_course_details[3];
+                let price_html = `
+                    <span class="price">
+                        ₹${ebook_course_details[4]}
+                    </span>`;
+                if (ebook_course_details[5] !== ebook_course_details[4]) {
+                    const offer_percentage = parseInt(100 - ((ebook_course_details[4] * 100) / ebook_course_details[5]));
+                    price_html = `
+                        <span class="price">
+                            <span class="text-dark" style="text-decoration: line-through;">₹${ebook_course_details[5]}</span>
+                            <small> ₹${ebook_course_details[4]}</small>
+                            <span class="btn btn-success btn-sm" style="font-weight: 700; font-size: 14px;">
+                                ${offer_percentage}% Off
+                            </span>
+                        </span>`;
+                }
+
+                html += `
+                    <div class="single-courses-item">
+                        <div class="row align-items-center">
+                            <div class="col-12 col-md-4">
+                                <div class="courses-image">
+                                    <img src="${image_url}" alt="image">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <div class="courses-content">
+                                    <h3>
+                                        Ebook Course: ${ebook_course_details[1]}
+                                    </h3>
+                                    <ul class="courses-content-footer d-flex justify-content-between align-items-center text-dark">
+                                        <li><i class='flaticon-agenda'></i> ${ebook_course_details[6].length} eBooks</li>
+                                    </ul>
+                                    ${price_html}
+                                    <p>
+                                        <button class="btn btn-sm btn-danger p-1" onclick="removeFromCart('ebco_id');">
+                                            X Remove
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            html = `
+                <div class="row justify-content-center">
+                    ${html}
+                </div>`;
+
+            $(`#cart_details_modal .modal-body`).html(html);
+            $(`#cart_details_modal`).modal('show');
+
+            showHideLoader(false);
+        },
+        "json"
+    );
+}
+
+// Function to get cart data
+function goToPaymentpage() {
+    const cart = getCart();
+    const total_product = Object.keys(cart).length;
+    if (total_product === 0) return;
+
+    let redirect_url = `/cart/exam_package/0?source=exam&id=0`
+    $.each(cart, function (product, product_id) { 
+        redirect_url += `&${product}=${product_id}`;
+    });
+    window.location.href = redirect_url;
+}
+
+// Function to remove a product category from the cart
+function removeFromCart(category) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || {};
+    if (cart[category]) {
+        delete cart[category]; // Remove the category from cart
+        localStorage.setItem("cart", JSON.stringify(cart));
+    }
+    showFloatingCartButton();
+    getCartDetails();
 }
