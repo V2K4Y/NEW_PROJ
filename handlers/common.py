@@ -405,6 +405,8 @@ class ECatalog_L2Single(BaseHandler):
                 self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 self.render('cdi_zaossa/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 4328:
+                self.render('cdi_happylearning/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 # If 'old_mweb_page' argument is present in the url, then render the mWeb URL else render the React code for iOS mWeb
                 if self.get_argument('old_mweb_page', None):
@@ -416,6 +418,8 @@ class ECatalog_L2Single(BaseHandler):
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 self.render('cdi_zaossa/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 4328:
+                self.render('cdi_happylearning/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
