@@ -12,7 +12,6 @@ from os import getenv, makedirs, mkdir, remove
 from os.path import dirname, exists, join, splitext
 from uuid import uuid4
 import base64
-
 import aiohttp
 import asyncpg
 from dateutil import tz
@@ -829,20 +828,19 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
             mail_sent = await notification.main(current_credentials)
             if mail_sent == False:
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
-                    WHERE meta_key = 'json_owner_details' AND client_id = $1;
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                owner_details = await connection.fetchval(q, eg_hosttable_prefix)
-                owner_details = escape.json_decode(owner_details)
-
-                q = '''
-                    SELECT meta_value 
-                    FROM eg_whitelabel_client_meta 
-                    WHERE client_id = $1 AND meta_key = $2;
-                    '''
-                logo_header = await connection.fetchval(q, eg_hosttable_prefix, 'logo_header')
-
+                db_result = await connection.fetch(q, eg_hosttable_prefix, ['json_owner_details', 'logo_header', 'invalid_cr_mail_sent_date'])
+                # Convert the result into a dictionary
+                meta_data = {row['meta_key']: row['meta_value'] for row in db_result}
+                # Extract values
+                owner_details = escape.json_decode(meta_data.get('json_owner_details', '{}'))
+                logo_header = meta_data.get('logo_header', '')
+                invalid_cr_mail_sent_date = meta_data.get('invalid_cr_mail_sent_date')
+                today = datetime.now().strftime('%Y-%m-%d')
+                
                 # Get website URL
                 q = '''
                     SELECT fqdn
@@ -886,18 +884,28 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                 # Sending the mail using EG credentials as a fallback
                 notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
                 await notification.main(default_mail_credentials_ds)
-                # Notifying the owners of their email service failure
-                for email in owner_details['emails']:
-                    ds_userdetails = {
-                        'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
-                        'generic_mail_body': mail_body,
-                        'user_email': email,
-                        'user_name': owner_details['name'],
-                        'company_logo_header_url': 'https://testseries.edugorilla.com/%s' % logo_header
-                    }
+                
+                if invalid_cr_mail_sent_date != today:
+                    # Notifying the owners of their email service failure
+                    for email in owner_details['emails']:
+                        ds_userdetails = {
+                            'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
+                            'generic_mail_body': mail_body,
+                            'user_email': email,
+                            'user_name': owner_details['name'],
+                            'company_logo_header_url': 'https://testseries.edugorilla.com/%s' % logo_header
+                        }
 
-                    notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
-                    await notification.main(default_mail_credentials_ds)
+                        notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
+                        await notification.main(default_mail_credentials_ds)
+
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)  
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT (client_id, meta_key)
+                        DO UPDATE SET meta_value = $3
+                        '''
+                    await connection.execute(q, eg_hosttable_prefix,'invalid_cr_mail_sent_date', today)
             return mail_sent
     if current_credentials:
         return await asyncio.ensure_future(slave())
@@ -1422,7 +1430,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     else:
         # Hashing the password
         password_hash = self.hash_password(password)
-    
+
     coi =[]
     if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix: 
         async with self.settings['pool'].acquire() as connection:
