@@ -4986,6 +4986,8 @@ class TechTeam(BaseHandler):
             return self.render("admin/tech_team/get_git_logs.html")
         elif action == 'execute_select_query':
             return self.render("admin/tech_team/execute_select_query.html")
+        elif action == 'dropbox_analytics':
+            return self.render("admin/tech_team/dropbox_analytics.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -4993,7 +4995,6 @@ class TechTeam(BaseHandler):
     @techTeam
     async def post(self):
         action = self.get_argument('action')
-
         if action == 'assign_shaman_pr_gitlab':
             # Process body arguments
             project_id = int(self.get_body_argument('project_id'))
@@ -5176,7 +5177,66 @@ class TechTeam(BaseHandler):
                 except Exception as e:
                     err_msg = "Error in executing Query: " + str(e)
                     return self.write_api_response("", False, err_msg)
-                    
+
+        # Drop Box Analyticvs data
+        if action == "dropbox_analytics":
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            optional_q, optional_q_args = list(), list()
+            # Default to last 10 days if no date filter is provided
+            async with self.settings['pool'].acquire() as connection:
+                if from_date:
+                    q = "DEA.date_created >= $%s" % str(len(optional_q_args)+1)
+                    from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = "DEA.date_created <= $%s" % str(len(optional_q_args)+1)
+                    to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                    optional_q.append(q); optional_q_args.append(to_date)
+                
+                where_condition = "WHERE DEA.date_created >= NOW() - INTERVAL '7 days'"
+                if from_date or to_date:
+                    where_condition = "WHERE %s" % " AND ".join(optional_q) if optional_q else ""               
+
+                q = '''
+                    SELECT 
+                        x1.date::TEXT , 
+                        x1.total_ebook_file_size::FLOAT, 
+                        COALESCE(x2.total_live_class_file_size::FLOAT, 0) AS total_live_class_file_size, 
+                        COALESCE(x3.total_video_course_file_size::FLOAT, 0) AS total_video_course_file_size
+                    FROM (
+                        SELECT DATE(DEA.date_created) AS date, COALESCE(SUM(ECD.dropbox_file_size), 0) AS total_ebook_file_size
+                        FROM eg_dropbox_ebook_analytics AS DEA
+                        LEFT JOIN eg_ebook_courses_dropbox_ebooks AS ECD ON DEA.ebook_id = ECD.ID
+                        %s
+                        GROUP BY DATE(DEA.date_created)
+                    ) AS x1
+                    LEFT JOIN (
+                        SELECT DATE(DEA.date_created) AS date, COALESCE(SUM(ZSL.dropbox_file_size), 0) AS total_live_class_file_size
+                        FROM eg_zoom_live_class_recorded_video_play_analytics AS DEA
+                        LEFT JOIN eg_zoom_scheduled_live_classes AS ZSL ON DEA.live_class_schedule_id = ZSL.ID
+                        %s
+                        GROUP BY DATE(DEA.date_created)
+                    ) AS x2 ON x1.date = x2.date
+                    LEFT JOIN (
+                        SELECT DATE(DEA.date_created) AS date, COALESCE(SUM(VCD.dropbox_file_size), 0) AS total_video_course_file_size
+                        FROM eg_dropbox_video_play_analytics AS DEA
+                        LEFT JOIN eg_video_courses_dropbox_videos AS VCD ON DEA.video_id = VCD.ID
+                        %s
+                        GROUP BY DATE(DEA.date_created)
+                    ) AS x3 ON x1.date = x3.date
+                    ORDER BY x1.date DESC;
+                    ''' % (where_condition, where_condition, where_condition)
+                
+                if optional_q_args:
+                    analytics_result = await connection.fetch(q, *optional_q_args)
+                else:
+                    analytics_result = await connection.fetch(q)
+                
+                response_data = [[row['date'], row['total_ebook_file_size'], row['total_live_class_file_size'], row['total_video_course_file_size']] for row in analytics_result]
+                return self.write_api_response(response_data)
+
+        
         elif action == 'deploy_react_build_on_stg_server':
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")

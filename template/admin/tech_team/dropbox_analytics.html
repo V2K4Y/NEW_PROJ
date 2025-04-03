@@ -1,0 +1,440 @@
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link rel="stylesheet" type="text/css"
+    href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+
+<style>
+    .btn-brand {
+        border: 0;
+    }
+
+    .callout-info {
+        border-left-color: #63c2de;
+    }
+
+    .callout {
+        position: relative;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-left: 4px solid #c8ced3;
+        border-radius: 0.25rem;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="animated fadeIn">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fa-brands fa-dropbox me-2"></i>
+                            <strong>Dropbox Analytics</strong>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form id="dropbox_analytics_form_filter">
+                            <div class="row">
+                                <div class="col-md-6" style="display: none;">
+                                    <label for="dropbox_client">WL Client Name:</label>
+                                    <select class="form-control" name="dropbox_client" id="dropbox_client"
+                                        ></select>
+                                </div>
+                                <div class="col-md-6" style="display: none;">
+                                    <label for="user_email">User Email:</label>
+                                    <input type="email" class="form-control" name="user_email" id="user_email" >
+                                </div>
+                                <div class="col-md-6 mt-3" style="display: none;">
+                                    <div class="col-md-6 mt-3">
+                                        <label for="dropbox_xda_device">XDA Device:</label>
+                                        <select class="form-control" name="dropbox_xda_device" id="dropbox_xda_device">
+                                            <option value="android">Android</option>
+                                            <option value="ios">iOS</option>
+                                            <option value="sso">SSO</option>
+                                            <option value="unknown_device">Unknown Device</option>
+                                            <option value="web_desktop">Web Desktop</option>
+                                            <option value="web_mobile">Web Mobile</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="callout callout-info">
+                                        <small class="text-muted">Search By Date</small><br>
+                                        <div class="input-group">
+                                            <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                            <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
+                                            <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                                <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 text-center mt-4">
+                                    <button id="dropbox_submit_btn" type="submit"
+                                        class="btn btn-brand btn-primary  btn-sm">Submit</button>
+                                    <button type="button" class="btn btn-brand  btn-danger btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
+
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Drop box Analytics -->
+ <div class="container-fluid">
+     <div class="row">
+        <div class="col-12">
+            <div class="card mt-4">
+                <div class="card-header">
+                    <div style="justify-content: space-around;"></div>
+                    <i class="fa fa-chart-line"></i>
+                    <div class="row">
+                        <div class="col-6"><strong>Dropbox Analytics Graph</strong></div>
+                        <div class="col-6"><strong >Total Size: </strong> <span id="total_size"></span></div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="dropboxAnalyticsChart"></canvas>
+                    <div class="no_data text-center" id="noDataMessage" style="display: none;">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Activity</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+     </div>
+ </div>
+
+<!-- Table Container -->
+<div class="card mt-4">
+    <div id="dataTableContainer"></div>
+    <div id="noDataMessage" class="text-center text-muted mt-3" style="display: none;">
+        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+        <p>No Activity Found</p>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        $('#dropbox_client, #dropbox_courses').select2({ theme: 'bootstrap' });
+        fetchClientData();
+        fetchDropboxAnalytics();
+        initializeDateRangePicker();        // Initialize daterangepicker
+        initializeSelectPicker();           // Initialize selectpicker
+    });
+
+
+    var SEARCH_FIELDS = ['user_info', , 'xda_device', 'client_id'];
+    function initializeSelectPicker() {
+    $('#android_device').select2({
+        'theme': 'bootstrap'
+    });
+}
+    // render client Details 
+    function fetchClientData() {
+        $.get('/admin/get_openfreshdesk_tickets?action=get_client_data', function (response) {
+            if (response.status) {
+                let options = response.result.data.map(node => `<option value="${node[0]}">${node[1]}</option>`);
+                $('#dropbox_client').html(options.join('')).select2({ theme: 'bootstrap' });
+            } else {
+                console.warn("No client data found!");
+            }
+        }).fail(function () {
+            generateAlert(false, "Something went wrong");
+        });
+    }
+
+    // ?Fetching Data Based On Search
+    function fetchDropboxAnalytics() {
+    let url = "/admin/tech_team";
+    
+    // Initialize request parameters
+    let from_date = null, to_date = null;
+
+    // Check if date_filter has a value
+    if ($("#date_filter").val()) {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+
+    // Create request object
+    let request_ds = {
+        'action': 'dropbox_analytics',
+        'from_date': from_date,
+        'to_date': to_date
+    };
+
+    // Send AJAX request
+    $.post(url, request_ds)
+        .done(function (resp) {
+            if (resp.status && resp.result) {
+                try {
+                    const result_data = resp.result.data;
+                    if (result_data && result_data.length > 0) {
+                        $('#noDataMessage').hide();
+                        $('#dropboxAnalyticsChart').show();
+                        renderDropboxChart(result_data);
+                    } else {
+                        $('#dropboxAnalyticsChart').hide();
+                        $('#noDataMessage').show();
+                    }
+                } catch (e) {
+                    generateAlert(false, "Something went wrong");
+                    $('#noDataMessage').show();
+                }
+            } else {
+                generateAlert(false, "Something went wrong");
+                $('#noDataMessage').show();
+            }
+        })
+        .fail(function (jqXHR, textStatus, errorThrown) {
+            generateAlert(false, "Something went wrong");
+            $('#noDataMessage').show();
+        });
+}
+
+
+    // this For Creating Graph 
+    
+    function renderDropboxChart(data, date_format, unit) {
+    $('#dropboxAnalyticsChartContainer').fadeTo(400, 1);
+
+    if (window.dropboxChart) {
+        window.dropboxChart.destroy();
+    }
+
+    if (!data.length) {
+        $('#dropboxAnalyticsChartContainer .canvasAreaWrapper').hide();
+        $('#dropboxAnalyticsChartContainer .no_data').fadeIn();
+        return;
+    }
+
+    $('#dropboxAnalyticsChartContainer .canvasAreaWrapper').fadeIn();
+    $('#dropboxAnalyticsChartContainer .no_data').hide();
+    $('.canvasAreaWrapper canvas').prop('height', 200);
+
+    let dates = [];
+    let ebookSizes = [];
+    let liveClassSizes = [];
+    let videoCourseSizes = [];
+    let total_size = 0;
+    $.each(data, function(_, data) {
+        dates.push(data[0]);
+        ebookSizes.push(data[1]);
+        liveClassSizes.push(data[2]);
+        videoCourseSizes.push(data[3]);
+        total_size += data[1] +data[2] + data[3];
+    });
+    $("#total_size").text(total_size);    
+    
+    var ctx = document.getElementById('dropboxAnalyticsChart').getContext('2d');
+    window.dropboxChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                {
+                    label: 'Ebook File Size (MB)',
+                    data: ebookSizes,
+                    fill: false,
+                    borderColor: 'blue',
+                    yAxisID: 'y-axis-1'
+                },
+                {
+                    label: 'Live Class File Size (MB)',
+                    data: liveClassSizes,
+                    fill: false,
+                    borderColor: 'green',
+                    yAxisID: 'y-axis-1'
+                },
+                {
+                    label: 'Video Course File Size (MB)',
+                    data: videoCourseSizes,
+                    fill: false,
+                    borderColor: 'red',
+                    yAxisID: 'y-axis-1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: 'MMM D',
+                        unit: 'day',
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0
+                    },
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Date',
+                    }
+                }],
+                yAxes: [{
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    id: 'y-axis-1',
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'File Size (MB)',
+                    }
+                }]
+            },
+            tooltips: {
+                mode: 'index',
+                intersect: false,
+                callbacks: {
+                    label: (item, data) => {
+                        return `${data.datasets[item.datasetIndex].label}: ${item.yLabel} MB`;
+                    }
+                }
+            },
+            maintainAspectRatio: false
+        }
+    });
+}
+
+
+    function fetchFilterData() {
+        let url = "/admin/tech_team";
+        // Initialize request parameters
+        let from_date = null, to_date = null;
+
+        // Check if date_filter has a value
+        if ($("#date_filter").val()) {
+            var date_range = $("#date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        let request_ds = {
+            'action': 'dropbox_analytics_filter',
+            'dropbox_client': $('#dropbox_client').val(),
+            'user_email': $('#user_email').val(),
+            'xda_device': $('#dropbox_xda_device').val(),
+            'from_date': from_date,
+            'to_date': to_date
+        };
+
+        $.post(url, request_ds)
+            .done(function (resp) {
+                if (resp.status && resp.result && resp.result.data) {
+                    let result_data = JSON.parse(resp.result.data);
+                    // Ensure the data is an array
+                    let userInfo = result_data.length !== undefined ? result_data : [result_data];
+
+                    if (userInfo.length > 0) {
+                        $('#noDataMessage').hide();
+                        renderDataTable(userInfo);
+                    } else {
+                        $('#dataTableContainer').hide();
+                        $('#noDataMessage').show();
+                    }
+                } else {
+                    generateAlert(false, "No Data Found");
+                    $('#noDataMessage').show();
+                }
+            })
+            .fail(function (jqXHR, textStatus, errorThrown) {
+                console.error("Error fetching data:", textStatus, errorThrown);
+                $('#noDataMessage').show();
+            });
+    }
+
+    $('#dropbox_analytics_form_filter').submit(function (event) {
+        event.preventDefault();
+        fetchFilterData();
+    });
+
+    $('#dropbox_analytics_form_filter').submit(fetchDropboxAnalytics);
+
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',                     // Date range picker will appear left side of the element it is attached to
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        },
+        linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+    });
+}
+
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+
+function applyFilters() {
+    fetchDropboxAnalytics();
+}
+
+function resetFilters() {
+    // Remove query arguments from URL
+    window.history.pushState({}, document.title, window.location.pathname);
+    // Reset form values
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        $(`#${html_id}`).val('');
+    });
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js" async></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+{% end %}
