@@ -107,6 +107,7 @@ body {
 }
 #qrcode_header img {
   width: 112px;
+  height: 112px;
 }
 .download_app_heading {
   color: #282828;
