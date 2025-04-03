@@ -132,7 +132,7 @@
                 <div class="elearniv-responsive-menu">
                     <div class="logo">
                         <a href="/">
-                            <img src="/static/cdi_happylearning/images/logo.png" alt="logo">
+                            <img class="client_logo_img_tag" src="/static/cdi_happylearning/images/logo.png" alt="logo">
                         </a>
                     </div>
                 </div>
@@ -142,7 +142,7 @@
             <div class="container-fluid">
                 <nav class="navbar navbar-expand-md navbar-light">
                     <a class="navbar-brand" href="/">
-                        <img src="/static/cdi_happylearning/images/logo.png" alt="logo">
+                        <img class="client_logo_img_tag" src="/static/cdi_happylearning/images/logo.png" alt="logo">
                     </a>
                     <div class="collapse navbar-collapse mean-menu">
                         <form onsubmit="return;" onclick="showSearchBar()" class="search-box">
@@ -151,7 +151,7 @@
                         </form>
                         <ul class="navbar-nav">
                             <li class="nav-item">
-                                <a href="#" class="nav-link" onclick="getExamMenu()"><i class="bx bxs-dashboard"></i> Exam Menu</a>
+                                <a class="nav-link" onclick="getExamMenu()"><i class="bx bxs-dashboard"></i> Exam Menu</a>
                             </li>
                             <li class="nav-item">
                                 <a href="#" class="nav-link">Testseries <i class='bx bx-chevron-down'></i></a>
@@ -220,6 +220,7 @@
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li class="nav-item"><a href="/my_profile" class="nav-link">My Profile</a></li>
+                                    <li class="nav-item d-none" id="wl_admin_nav_link"><a href="/wl_admin" class="nav-link">Admin Panel</a></li>
                                     <li class="nav-item"><a href="/logout" class="nav-link">Logout</a></li>
                                 </ul>
                             </li>
@@ -278,7 +279,7 @@
     <div class="features-area pt-100 pb-70">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_user.png">
@@ -286,7 +287,7 @@
                         <h3><span id="total_user"></span> Users</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_exam.png">
@@ -294,7 +295,7 @@
                         <h3><span id="total_exam"></span> Exams</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_live_class.png">
@@ -302,7 +303,7 @@
                         <h3><span id="total_live_class"></span> Live Class Course</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_vdo.png">
@@ -310,7 +311,7 @@
                         <h3><span id="total_vdo"></span> Video Courses</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_ebook.png">
@@ -318,7 +319,7 @@
                         <h3><span id="total_ebook"></span> E-Book Courses</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_test.png">
@@ -752,7 +753,7 @@
                     <div class="col-12 text-center">
                         <div class="single-footer-widget">
                             <a href="/" class="logo">
-                                <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_happylearning/images/logo.png" alt="logo">
+                                <img class="lazy_img_ks client_logo_img_tag" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_happylearning/images/logo.png" alt="logo">
                             </a>
                             <p class="m-4">Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Get this innovative learning experience only on {{ r_data['name_brand'] }} Test Series!!</p>
                             <ul class="social-link">

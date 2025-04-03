@@ -50,11 +50,24 @@ function getLanguageMap() {
     );
 }
 
+function getClientMetaAndFeatureForHomepage() {
+    return $.get(`/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage`,
+        function (resp) {
+            const client_meta_and_feature_for_homepage = resp.result.data;
+            const logo_header = client_meta_and_feature_for_homepage.logo_header;
+            $(`.client_logo_img_tag`).attr('src', logo_header);
+            $(`.client_logo_img_tag`).attr('data-src', logo_header);
+        },
+        "json"
+    );
+}
+
 function getUserProfileData() {
     return $.get("/api/v2/mytests/profilecard");
 }
 
 $(document).ready(function () {
+    getClientMetaAndFeatureForHomepage();
     if (getCookie('eg_user') !== null) {
         $(".ks-btn-for-logged-in-user").show();
         $(".ks-btn-for-logged-out-user").remove();
@@ -64,6 +77,12 @@ $(document).ready(function () {
             let profile_img_url = response.result.data.profile_image;
             $('.profile_img_url').attr("src", profile_img_url);
             $('.ks-current_user_name').html(current_user_name);
+
+            if (response.result.user.level !== 9) {
+                $(`#wl_admin_nav_link`).removeClass(`d-none`);
+            } else {
+                $(`#wl_admin_nav_link`).remove();
+            }
         });
     }
     else {
@@ -446,7 +465,8 @@ function getCartDetails() {
                                     </p>
                                 </div>
                             </div>
-                        </div>`;
+                        </div>
+                    </div>`;
             }
 
             if (video_course_details !== undefined) {

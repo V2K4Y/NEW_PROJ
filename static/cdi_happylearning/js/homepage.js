@@ -5,8 +5,9 @@ function getOfferBanner() {
             $.each(resp.result.data, function (_, data) {
                 const image_urls = JSON.parse(data[0]).image_urls;
                 const image_url = window.innerWidth >= 600 ? image_urls[0] : image_urls[1];
+                const target_url = data[2] ? `/cart/exam_package/${data[2]}?source=homepage_banner` : '#';
                 html += `
-                    <a href="/cart/exam_package/${data[2]}?source=homepage_banner">
+                    <a href="${target_url}">
                         <img src="${image_url}" style="min-height:200px;" alt="image">
                     </a>`;
             });
