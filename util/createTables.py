@@ -2840,6 +2840,11 @@ Optional key added in table:
                 <header text color>,
                 <footer text color>
             ]
+    • invalid_cr_mail_sent_date
+        This meta key stores the last date an email was sent to the client regarding invalid email service provider credentials.
+        This key prevents multiple emails from being sent to the client during each portal signup.
+        Value will be a date string with format YYYY-MM-DD
+        
 • homepage_meta_desc:
     This key holds the meta description of homepage.
 • support_time
