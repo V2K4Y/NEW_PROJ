@@ -237,7 +237,7 @@
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <li class="tS_Phone_modal">
                                     <a id="phoneMenu" style="display: flex;align-items: center;" href="tel:{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');">
-                                        <img src="{{ static_url('images/Social_media_icons/phone_call_icon.png') }}" alt="phone-call-icon">
+                                        <img src="{{ static_url('images/Social_media_icons/phone_call_icon.png') }}" width="30" height="30" loading="lazy" alt="phone-call-icon">
                                         <div style="margin-left: 10px;">
                                             <p style="margin-bottom: 0;" class="contact_no header_text"> {{ r_data['contact_no'] }} </p>
                                             <p style="margin-bottom: 0;" class="lang header_text" key="timings">(10 AM to 7 PM)</p>
@@ -247,7 +247,7 @@
                                 {% else %}
                                 <li class="tS_Phone_modal">
                                     <a id="phoneMenu" style="display: flex;align-items: center;" href="tel:{{ r_data['contact_no'] }}">
-                                        <img src="{{ static_url('images/Social_media_icons/phone_call_icon.png') }}" alt="phone-call-icon">
+                                        <img src="{{ static_url('images/Social_media_icons/phone_call_icon.png') }}" width="30" height="30" loading="lazy" alt="phone-call-icon">
                                         <div style="margin-left: 10px;">
                                             <p style="margin-bottom: 0;" class="contact_no header_text"> {{ r_data['contact_no'] }} </p>
                                             <p style="margin-bottom: 0;" class="lang header_text" id="support_time" style="display:none;"></p> 
@@ -450,7 +450,7 @@
                                     </a>
                                      {% if r_data.get('whitelabel_priviledge_client') %}
                                      <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank"  style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
-                                        <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px;padding-left: 9px;border-left: 2px solid grey;">
+                                        <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" width="67" height="48" style="margin-top: -9px;padding-left: 9px;border-left: 2px solid grey;">
                                      </a>
                                      {% end %}
                                 </p>
@@ -468,15 +468,18 @@
                                         <ul class="sub_menu" id="android_app_download" style="display:none;">
                                             <li>
                                                 <a target="_blank" itemprop="url" href="#">
-                                                    <img data-src="{{ static_url('images/google_play.png') }}" style="width: 120px;" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true" />
+                                                    <img data-src="{{ static_url('images/google_play.png') }}" width="120" height="36" loading="lazy" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true" />
                                                 </a>
                                             </li>
                                         </ul>
                                     </div>
                                     <div class="ml-1" style="margin-right: 10px;">
                                         <ul class="sub_menu" id="ios_app_download" style="display:none;">
-                                            <li><a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
-                                                        style="width: 120px;" class="lozad" alt="App Store" data-was-processed="true"></a></li>
+                                            <li>
+                                                <a target="_blank" itemprop="url" href="#">
+                                                    <img data-src="{{ static_url('images/ios_icon_image.png') }}" style="width: 120px;" class="lozad" alt="App Store" data-was-processed="true">
+                                                </a>
+                                            </li>
                                         </ul>
                                     </div>
                                 </div>
