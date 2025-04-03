@@ -878,7 +878,7 @@ function getL4Data(l3_id) {
             const data = resp.result.data;
             generateL4L5Section(l3_id, data);
             $(`#online_testseries_L3_list li.current`).removeClass('current');
-            $(`#online_testseries_L3_list #ts_l4_id_${l3_id}`).addClass('current');
+            $(`#online_testseries_L3_list .ts_l4_id_${l3_id}`).addClass('current');
             showHideLoader(false);
         },
         `json`
