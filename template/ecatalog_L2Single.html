@@ -262,7 +262,7 @@
 						<li ng-if="app_feature_status_data.ft_allow_live_classes && app_feature_status_data.ft_allow_live_classes > 0">
 							<a ng-click="scrollToDivNav('l2_page_live_class')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/live_class.svg') }}" alt="live_class">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/live_class.svg') }}" loading="lazy" alt="live_class">
 									<div class="nav_text_sticky">{{!app_feature_status_data.ft_allow_live_classes > 1 ? 'Live Classes' : 'Live Class'}}</div>
 								</div>
 							</a>
@@ -270,7 +270,7 @@
 						<li ng-if="app_feature_status_data.ft_allow_video_course && app_feature_status_data.ft_allow_video_course > 0">
 							<a ng-click="scrollToDivNav('l2_page_video_course')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/video_courses.svg') }}" alt="video_courses">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/video_courses.svg') }}" loading="lazy" alt="video_courses">
 									<div class="nav_text_sticky">{{!app_feature_status_data.ft_allow_video_course > 1 ? 'Video Courses' : 'Video Course'}}</div>
 								</div>
 							</a>
@@ -278,7 +278,7 @@
 						<li ng-if="app_feature_status_data.ft_allow_e_library && app_feature_status_data.ft_allow_e_library > 0">
 							<a ng-click="scrollToDivNav('l2_page_e_library')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/e-library.svg') }}" alt="video_courses">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/e-library.svg') }}" loading="lazy" alt="video_courses">
 									<div class="nav_text_sticky">E-Library</div>
 								</div>
 							</a>
@@ -286,7 +286,7 @@
 						<li ng-if="app_feature_status_data.ft_show_quizes && app_feature_status_data.ft_show_quizes > 0">
 							<a ng-click="scrollToDivNav('main_quiz_container')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/quizes.svg') }}" alt="quizes">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/quizes.svg') }}" loading="lazy" alt="quizes">
 									<div class="nav_text_sticky">{{!app_feature_status_data.ft_show_quizes > 1 ? 'Quizzes' : 'Quize'}}</div>
 								</div>
 							</a>
@@ -294,7 +294,7 @@
 						<li ng-if="app_feature_status_data.tests_available && app_feature_status_data.tests_available > 0">
 							<a ng-click="scrollToDivNav('testseries_container')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/online_test.svg') }}" alt="online_test">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/online_test.svg') }}" loading="lazy" alt="online_test">
 									<div class="nav_text_sticky">Test Series</div>
 								</div>
 							</a>
@@ -302,7 +302,7 @@
 						<li ng-if="about_exam_data.length > 0">
 							<a ng-click="scrollToDivNav('about')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/exam_info.svg') }}" alt="exam_info">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/exam_info.svg') }}" loading="lazy" alt="exam_info">
 									<div class="nav_text_sticky">{{!content_exam_or_course}} Info</div>
 								</div>
 							</a>
@@ -310,7 +310,7 @@
 						<li ng-if="app_feature_status_data.faqs_feature_status">
 							<a ng-click="scrollToDivNav('exam_faq')">
 								<div class="nav_items_sticky">
-									<img class="nav_icon_sticky" style="width: 20%;" src="{{ static_url('images/l2_page/faqs.svg') }}" alt="exam_info">
+									<img class="nav_icon_sticky" style="width: 20%;" src="{{ static_url('images/l2_page/faqs.svg') }}" loading="lazy" alt="exam_info">
 									<div class="nav_text_sticky">FAQs</div>
 								</div>
 							</a>
@@ -440,7 +440,7 @@
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
 					<button id="close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal" ng-click="triggerVideoPlayerModalClose()">
-						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" loading="lazy" class="img-responsive" alt="close">
 					</button>
 				</div>
 				<div class="modal-body" id="video_container">
@@ -458,7 +458,7 @@
 				</div>
 				<div class="modal-header" style="padding: 5px !important">
 					<button id="top_close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">
-						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" loading="lazy" class="img-responsive" alt="close">
 					</button>
 				</div>
 				<div class="modal-body" id="pdf_container">
@@ -472,7 +472,7 @@
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
 					<button type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">
-						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" loading="lazy" class="img-responsive" alt="close">
 					</button>
 				</div>
 				<div class="modal-body" style="padding: 1px !important">
@@ -499,7 +499,7 @@
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
 					<button ng-if="additional_course_data" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">
-						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" loading="lazy" class="img-responsive" alt="close">
 					</button>
 				</div>
 				<div class="modal-body" style="padding: 1px !important">
@@ -525,7 +525,7 @@
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
 					<button id="close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" ng-click="addScrollerCloseModal()">
-						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" loading="lazy" class="img-responsive" alt="close">
 					</button>
 				</div>
 				<div class="modal-body live_class_modal_body" style="padding-bottom: 0px !important; margin-bottom: 5px;">
@@ -956,7 +956,7 @@
 												<img class="main_image_img" src="{{!(video_courses_deatil[3] !== null ? video_courses_deatil[3] : video_courses_deatil[2])}}" loading="lazy"/>
 											</div>
 											<div class="add_shadow" style="border-radius: 12px;">
-												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" loading="lazy" alt="eye_gif">
 												<div class="video_courses_total_videos">
 													<img width="14" height="22" src="/static/images/l2_page/video_icon_vdo_courses.png" alt="video_icon_vdo_courses" loading="lazy" />
 													<span style="margin:0 5px; font-weight: 600;" ng-bind="video_courses_deatil[4]"></span>{{!video_courses_deatil[4] > 1 ? 'Videos' : 'Video'}}
@@ -1483,7 +1483,7 @@
 														</label>
 													</div>
 													<a class="thumbnail">
-														<img ng-src="{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
+														<img ng-src="{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" loading="lazy" alt="books_pack">
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-text' : ''">
@@ -1574,7 +1574,7 @@
 														</label>
 													</div>
 													<a class="thumbnail">
-														<img ng-src="{{!selectedVideoCoursePack.pack[3]}}" class="img-responsive" style="object-fit:contain;" alt="video_courses_pack">
+														<img ng-src="{{!selectedVideoCoursePack.pack[3]}}" class="img-responsive" loading="lazy" style="object-fit:contain;" alt="video_courses_pack">
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedVideoCoursePack.id === 0 ? 'unselected-text' : ''"><strong>Video Course</strong></h5>
@@ -1614,7 +1614,7 @@
 														</label>
 													</div>
 													<a class="thumbnail">
-														<img ng-src="{{!selectedLiveCoursePack.pack[4]}}" style="object-fit:contain;" alt="Live Class Courses">
+														<img ng-src="{{!selectedLiveCoursePack.pack[4]}}" loading="lazy" style="object-fit:contain;" alt="Live Class Courses">
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedLiveCoursePack.id === 0 ? 'unselected-text' : ''"> <strong>Live Class Courses</strong> </h5>
@@ -1654,7 +1654,7 @@
 														</label>
 													</div>
 													<a class="thumbnail">
-														<img ng-src="{{!selectedebookCoursePack.pack[3]}}" style="object-fit: contain;" alt="eBooks">
+														<img ng-src="{{!selectedebookCoursePack.pack[3]}}" loading="lazy" style="object-fit: contain;" alt="eBooks">
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''">
