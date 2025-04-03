@@ -132,7 +132,7 @@
                 <div class="elearniv-responsive-menu">
                     <div class="logo">
                         <a href="/">
-                            <img src="/static/cdi_happylearning/images/logo.png" alt="logo">
+                            <img class="client_logo_img_tag" src="/static/cdi_happylearning/images/logo.png" alt="logo">
                         </a>
                     </div>
                 </div>
@@ -142,7 +142,7 @@
             <div class="container-fluid">
                 <nav class="navbar navbar-expand-md navbar-light">
                     <a class="navbar-brand" href="/">
-                        <img src="/static/cdi_happylearning/images/logo.png" alt="logo">
+                        <img class="client_logo_img_tag" src="/static/cdi_happylearning/images/logo.png" alt="logo">
                     </a>
                     <div class="collapse navbar-collapse mean-menu">
                         <form onsubmit="return;" onclick="showSearchBar()" class="search-box">
@@ -151,7 +151,7 @@
                         </form>
                         <ul class="navbar-nav">
                             <li class="nav-item">
-                                <a href="#" class="nav-link" onclick="getExamMenu()"><i class="bx bxs-dashboard"></i> Exam Menu</a>
+                                <a class="nav-link" onclick="getExamMenu()"><i class="bx bxs-dashboard"></i> Exam Menu</a>
                             </li>
                             <li class="nav-item">
                                 <a href="#" class="nav-link">Testseries <i class='bx bx-chevron-down'></i></a>
@@ -186,7 +186,7 @@
                                     <li class="nav-item"><a class="nav-link" href="/exams/medical/520">NEET</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/ecatalog/75/upsc">UPSC</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/ecatalog/86/upsc-nda">NDA</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="/exams/banking/521">Banking</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="{{ data['L0_url'] }}/{{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
                                 </ul>
                             </li>
                             <li class="nav-item">
@@ -203,7 +203,7 @@
                                     <li class="nav-item"><a class="nav-link" href="/tests/2586/health-and-fitness">Health and Fitness</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/tests/2584/kids-learning">Kids and Learning</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/tests/2230/yoga">Personality Development</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="/tests/2599/vedic-maths">Vedic Maths</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2{{ data['L1_id'] }}9/vedic-maths">Vedic Maths</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/ecatalog/2587/trading">Trading</a></li>
                                 </ul>
                             </li>
@@ -220,6 +220,7 @@
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li class="nav-item"><a href="/my_profile" class="nav-link">My Profile</a></li>
+                                    <li class="nav-item d-none" id="wl_admin_nav_link"><a href="/wl_admin" class="nav-link">Admin Panel</a></li>
                                     <li class="nav-item"><a href="/logout" class="nav-link">Logout</a></li>
                                 </ul>
                             </li>
@@ -278,7 +279,7 @@
     <div class="features-area pt-100 pb-70">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_user.png">
@@ -286,7 +287,7 @@
                         <h3><span id="total_user"></span> Users</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_exam.png">
@@ -294,7 +295,7 @@
                         <h3><span id="total_exam"></span> Exams</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_live_class.png">
@@ -302,7 +303,7 @@
                         <h3><span id="total_live_class"></span> Live Class Course</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_vdo.png">
@@ -310,7 +311,7 @@
                         <h3><span id="total_vdo"></span> Video Courses</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_ebook.png">
@@ -318,7 +319,7 @@
                         <h3><span id="total_ebook"></span> E-Book Courses</h3>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-md-6">
+                <div class="col-4 col-sm-3 col-md-3 col-lg-2">
                     <div class="single-features-box without-padding text-center">
                         <div class="icon">
                             <img src="/static/eg_dynamics_page/images/total_test.png">
@@ -692,7 +693,7 @@
                             <li><a href="/exams/medical/520">NEET</a></li>
                             <li><a href="/ecatalog/75/upsc">UPSC</a></li>
                             <li><a href="/ecatalog/86/upsc-nda">NDA</a></li>
-                            <li><a href="/exams/banking/521">Banking</a></li>
+                            <li><a href="{{ data['L0_url'] }}/{{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
                         </ul>
                     </div>
                 </div>
@@ -741,7 +742,7 @@
                             <li><a href="/tests/2586/health-and-fitness">Health and Fitness</a></li>
                             <li><a href="/tests/2584/kids-learning">Kids and Learning</a></li>
                             <li><a href="/tests/2230/yoga">Personality Development</a></li>
-                            <li><a href="/tests/2599/vedic-maths">Vedic Maths</a></li>
+                            <li><a href="/tests/2{{ data['L1_id'] }}9/vedic-maths">Vedic Maths</a></li>
                             <li><a href="/ecatalog/2587/trading">Trading</a></li>
                         </ul>
                     </div>
@@ -752,12 +753,12 @@
                     <div class="col-12 text-center">
                         <div class="single-footer-widget">
                             <a href="/" class="logo">
-                                <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_happylearning/images/logo.png" alt="logo">
+                                <img class="lazy_img_ks client_logo_img_tag" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_happylearning/images/logo.png" alt="logo">
                             </a>
                             <p class="m-4">Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Get this innovative learning experience only on {{ r_data['name_brand'] }} Test Series!!</p>
                             <ul class="social-link">
                                 <li>
-                                    <a href="https://www.facebook.com/people/HappyLearning/61559480890865/" class="d-block" - target="_blank">
+                                    <a href="https://www.facebook.com/people/HappyLearning/615{{ data['L1_id'] }}480890865/" class="d-block" - target="_blank">
                                         <i class='bx bxl-facebook'></i>
                                     </a>
                                 </li>
@@ -784,7 +785,7 @@
                             </ul>
                             <ul class="social-link">
                                 <li>
-                                    <a href="https://www.facebook.com/people/HappyLearning/61559480890865/" class="d-block" - target="_blank">
+                                    <a href="https://www.facebook.com/people/HappyLearning/615{{ data['L1_id'] }}480890865/" class="d-block" - target="_blank">
                                         <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_happylearning/images/playstore.png">
                                     </a>
                                 </li>
