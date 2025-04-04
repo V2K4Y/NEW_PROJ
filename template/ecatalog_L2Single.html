@@ -33,20 +33,20 @@
 
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L2Single.css') }}">
 	<!-- Non blocking way to load the css -->
-	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ static_url('node_modules/slick/slick.css') }}"/>
-	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
+	<link rel="preload" as="style" onload="this.onload=null; this.rel='stylesheet'" href="{{ static_url('node_modules/slick/slick.css') }}"/>
+	<link rel="preload" as="style" onload="this.onload=null; this.rel='stylesheet'" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 	<link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" integrity="sha512-5A8nwdMOWrSz20fDsjczgUidUBR8liPYU+WymTZP1lmY9G6Oc7HlZv156XqnsgNUzTyMefFTcsFH/tnJE/+xBg==" crossorigin="anonymous" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" media="print" onload="this.media='all'" integrity="sha512-5A8nwdMOWrSz20fDsjczgUidUBR8liPYU+WymTZP1lmY9G6Oc7HlZv156XqnsgNUzTyMefFTcsFH/tnJE/+xBg==" crossorigin="anonymous" />
 	<link rel="preload" as="image" href="static/images/l2_page/header_background.webp" type="image/webp">
 
-	<link href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css" rel="stylesheet">
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css" rel="stylesheet" media="print" onload="this.media='all'">
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}" />
+	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}" media="print" onload="this.media='all'"/>
 	{% end %}
-	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}" defer></script>
 	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
 	<script src="{{ static_url('js/ecatalog_L2Single.js') }}" defer></script>
 	<script>
@@ -61,11 +61,11 @@
 			return JSON.parse(json_str);
 		}
 	</script>
-	<script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
+	<script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js" defer></script>
 	<script src="{{ static_url('js/wl_admin/video_player.js') }}" defer></script>
 	<script src="{{ static_url('js/pdf_viewer.js') }}" defer></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.js" defer></script>
 {% if r_data.get('id') == 369 %}
 	<style>
 		.test_series_signup_btn {
@@ -1934,9 +1934,9 @@
 		});
 	});
 </script>
-<script src="https://cdn.jsdelivr.net/npm/ip-geolocation-api-jquery-sdk@1.1.0/ipgeolocation.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ip-geolocation-api-jquery-sdk@1.1.0/ipgeolocation.min.js" defer></script>
 {% if r_data.get('whitelabel_priviledge_client') %}
-<script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}"></script>
+<script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}" defer></script>
 {% end %}
 {% if r_data.get('id') == 1 %}
 <script type="application/ld+json">
