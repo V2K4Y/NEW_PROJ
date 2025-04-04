@@ -93,6 +93,28 @@ async def mailNotifyUpcomingPlanExpiry(pool, account_email, date):
         await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
         print(">> Mail for account- %s sent regarding upcoming expiry" % account_email)
 
+async def mailNotifyOutstandingInvoice(pool, account_email):
+    async with pool.acquire() as connection:
+        '''
+        Send a mail notification to below mentioned team members when outstanding invoice is available for a Paid Zoom Account
+        1       - Shashwat Vikram
+        4370791 - Shivam Singh
+        5205768 - Shah Fahad
+        '''
+        q = '''
+            SELECT meta_value 
+            FROM eg_general_configurations_data 
+            WHERE meta_key = 'generic_mail_access_key';
+            '''
+        generic_mail_access_key = await connection.fetchval(q)
+    generic_mail_subject = 'Alert: Outstanding Invoice available for %s' % account_email
+    generic_mail_body = '''
+            <p>You are receiving this email because outstanding invoice is avaialble for your paid Zoom account with the email %s.</p>
+            <br>
+            <p>Please take the necessary actions urgently to prevent service disruptions.</p>
+        ''' % account_email
+    await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
@@ -127,6 +149,13 @@ async def main():
             resp_json = await resp.json()
             if db_row_zoom_account['max_participants'] == 500 and 'plan_large_meeting' not in resp_json:
                 await handleLargeMeetingAddonExpiration(pool, db_row_zoom_account['account_email'])
+            billing_url = "https://api.zoom.us/v2/accounts/me/billing/invoices"
+            billing_resp = await session.get(billing_url, headers=req_headers)
+            # Notify via email if a pending invoice is available in the account. Documentation- https://developers.zoom.us/docs/api/rest/reference/billing/ma/#operation/ListBillingInvoices
+            billing_resp_json = await billing_resp.json()
+            # Send mail and notify when invoice is available
+            if billing_resp_json.get('invoices'):
+                await mailNotifyOutstandingInvoice(pool, db_row_zoom_account['account_email'])
             plans_url = "https://api.zoom.us/v2/accounts/me/plans"
             plans_resp = await session.get(plans_url, headers=req_headers)
             # Notify via email if the plan is going to expire in 7 days. Documentation- https://developers.zoom.us/docs/api/rest/reference/billing/ma/#operation/GetAccountPlanInformation
