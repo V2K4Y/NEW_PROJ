@@ -436,7 +436,7 @@
         const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
     </script>
     {% if not r_data.get('hide_footer') %}
-    <footer>
+    <footer id="school_footer_id" style="visibility: hidden;">
         {% block footer %}
         <div class="school_footer" style="font-family: 'Poppins';">
             <div id="footer_div" style="background-color: #111111;">
@@ -642,6 +642,18 @@
         }(document, 'script', 'facebook-jssdk'));
     </script>
     {% end %}
+    <script>
+        window.addEventListener('load', () => {
+            // Use requestIdleCallback to wait until the browser is idle,
+            // so that this doesn't interfere with critical rendering performance
+            requestIdleCallback(() => {
+                const footer = document.getElementById('school_footer_id');
+                if (footer) {
+                    footer.style.visibility = 'visible';
+                }
+            });
+        });  
+    </script>
     <script>
         jQuery(document).ready(function($) {
             const observer = lozad();
