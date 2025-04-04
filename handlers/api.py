@@ -685,7 +685,7 @@ class EC_L0(BaseHandler):
             q = '''
                 SELECT x1.total_exams, x2.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
-                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x2;
+                    (SELECT COUNT(1) AS total_users FROM eg_%s_users) AS x2;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
             stats = await connection.fetchrow(q)
