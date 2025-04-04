@@ -7,7 +7,7 @@ export const HOSTED_URL = EG_ENVIRON === 'LIVE' ? `${package_json.homepage}/inde
 // Array containing clients domain who don't want homepage webview
 export const DISABLE_HOMEPAGE_WEBVIEW = ["https://competetoday.in"];
 // Array containing clients domain who don't want slider layout
-export const DISABLE_SLIDER_LAYOUT = ["https://bnttrading.in"];
+export const DISABLE_SLIDER_LAYOUT = ["https://bnttrading.in", "https://thrivevibes.in"];
 
 export let apn_data = {
     apn_device_token: null,
