@@ -644,14 +644,20 @@
     {% end %}
     <script>
         window.addEventListener('load', () => {
-            // Use requestIdleCallback to wait until the browser is idle,
-            // so that this doesn't interfere with critical rendering performance
-            requestIdleCallback(() => {
+            const showFooter = () => {
                 const footer = document.getElementById('school_footer_id');
                 if (footer) {
                     footer.style.visibility = 'visible';
                 }
-            });
+            };
+            // Use requestIdleCallback to wait until the browser is idle,
+            // so that this doesn't interfere with critical rendering performance
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(showFooter);
+            } else {
+                // Fallback for iOS and older browsers
+                showFooter();
+            }
         });  
     </script>
     <script>
