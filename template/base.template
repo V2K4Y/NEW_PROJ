@@ -446,11 +446,11 @@
                             <div class="addrss">
                                 <p class="eg_footer_logo" style="display: flex;">
                                     <a target="_self" itemprop="url" href="/" rel="home">
-                                        <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
+                                        <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} loading="lazy" style="width: 160px; height:50px;" {% end %}>
                                     </a>
                                      {% if r_data.get('whitelabel_priviledge_client') %}
                                      <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank"  style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
-                                        <img src="{{ static_url('images/esc_member_badge.webp') }}" loading="lazy" alt="esc_member_seal" id="header_logo_img" width="67" height="48" style="margin-top: -9px;padding-left: 9px;border-left: 2px solid grey;">
+                                        <img src="{{ static_url('images/esc_member_badge.webp') }}" loading="lazy" alt="esc_member_seal" loading="lazy" id="header_logo_img" width="67" height="48" style="margin-top: -9px;padding-left: 9px;border-left: 2px solid grey;">
                                      </a>
                                      {% end %}
                                 </p>
@@ -477,7 +477,7 @@
                                         <ul class="sub_menu" id="ios_app_download" style="display:none;">
                                             <li>
                                                 <a target="_blank" itemprop="url" href="#">
-                                                    <img data-src="{{ static_url('images/ios_icon_image.png') }}" style="width: 120px;" class="lozad" alt="App Store" data-was-processed="true">
+                                                    <img data-src="{{ static_url('images/ios_icon_image.png') }}" loading="lazy" style="width: 120px;" class="lozad" alt="App Store" data-was-processed="true">
                                                 </a>
                                             </li>
                                         </ul>
@@ -559,12 +559,12 @@
                             <div class="eg-footer-social" id="footer_follow_us_section" style="margin-bottom: 17px;">
                                 <b class="footer_heading lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
                                 <ul class="social_link" style="display: flex;">
-                                    <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
-                                    <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                                    <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                                    <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                                    <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                                    <li id="url_telegram" style="display:none;"><a itemprop="sameAs" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
+                                    <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" loading="lazy" alt="facebook"></a></li>
+                                    <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" loading="lazy"  alt="twitter"></a></li>
+                                    <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/youtube.png') }}" loading="lazy"  alt="youtube"></a></li>
+                                    <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/linkdin.png') }}" loading="lazy"  alt="linkdin"></a></li>
+                                    <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" loading="lazy"  alt="instagram"></a></li>
+                                    <li id="url_telegram" style="display:none;"><a itemprop="sameAs" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" loading="lazy"  alt="telegram"></a></li>
                                 </ul>
                             </div>
                         </div>
@@ -610,7 +610,7 @@
                     </div>
                     {% if r_data['show_poweredby'] %}
                     <div class="col-xs-12 col-sm-12 col-md-12">
-                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}"
+                        <a href="#" style="float:right"><img class="tst_powered lozad" loading="lazy" data-src="{{ static_url('images/pbe.png') }}"
                                 alt="Edugorilla" /></a>
                     </div>
                     {% end %}
