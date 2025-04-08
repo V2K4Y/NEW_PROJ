@@ -640,11 +640,11 @@
                 <div class="eg_address_wrap">
                     <p class="eg_footer_logo" style="display: flex; justify-content: center; padding-top: 10px;">
                         <a target="_self" itemprop="url" href="/" rel="home">
-                            <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
+                            <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" loading="lazy" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
                         </a>
                             {% if r_data.get('whitelabel_priviledge_client') %}
                             <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
-                            <img src="{{ static_url('images/esc_member_badge.webp') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey;">
+                                <img src="{{ static_url('images/esc_member_badge.webp') }}" loading="lazy" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey;">
                             </a>
                             {% end %}
                     </p>
@@ -664,35 +664,32 @@
                         <div id="android_app_download" style="display:none;">
                             <a target="_blank" itemprop="url"
                                 href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
-                                    data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad"
+                                    data-src="{{ static_url('images/google_play.png') }}" loading="lazy" class="GoogleApp_Mob_link lozad"
                                     style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
                         </div>
                         <div id="ios_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
-                                    class="lozad" alt="App Store" style="width: 95%; height: 100%;" data-was-processed="true"></a>
+                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}" class="lozad" alt="App Store" loading="lazy" style="width: 95%; height: 100%;" data-was-processed="true"></a>
                         </div>
                     </div>
                     {% else %}
                     <div class="info download_app" style="display: flex; justify-content: center">
                         <div id="android_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}"
-                                    class="GoogleApp_Mob_link lozad" style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
+                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}" loading="lazy" class="GoogleApp_Mob_link lozad" style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
                         </div>
                         <div class="download_app" id="ios_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
-                                    class="lozad" style="width: 95%; height: 100%;" alt="App Store" data-was-processed="true"></a>
+                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}" class="lozad" style="width: 95%; height: 100%;" loading="lazy" alt="App Store" data-was-processed="true"></a>
                         </div>
                     </div>
                     {% end %}
                     <div class="info" id="footer_follow_us_section">
                         <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br>
                         <ul class="eg-footer-social">
-                            <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
-                            <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                            <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                            <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                            <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img  src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
+                            <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" loading="lazy" alt="facebook"></i></a></li>
+                            <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" loading="lazy" alt="twitter"></a></li>
+                            <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/youtube.png') }}" loading="lazy" alt="youtube"></a></li>
+                            <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/linkdin.png') }}" loading="lazy" alt="linkdin"></a></li>
+                            <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/instagram.png') }}" loading="lazy" alt="instagram"></a></li>
+                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img  src="{{ static_url('images/Social_media_icons/telegram.png') }}" loading="lazy" alt="telegram"></a></li>
                         </ul>
                     </div>
                 </div>
@@ -733,7 +730,7 @@
                     {% end %}
                     {% if r_data['show_poweredby'] %}
                     <div class="text-center">
-                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" alt="Edugorilla" /></a>
+                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" loading="lazy" alt="Edugorilla" /></a>
                     </div>
                     {% end %}
                 </div>
