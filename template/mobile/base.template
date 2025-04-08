@@ -46,14 +46,14 @@
         <meta name="googlebot" content="noindex,nofollow"/>
         {% end %}
         <!-- twitter meta end -->
-        <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
-        <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-        <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
-        <script src="{{ static_url('pwa_android/js/pwa_app.js') }}"></script>
+        <script src="{{ static_url('pwa_android/js/pwa_app.js') }}" defer></script>
         <script src="{{ static_url('node_modules/jquery/jquery-3.6.0-min.js') }}"></script>
-        <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
+        <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}" defer></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
         <!-- Mo Engage Start -->
         <script type="text/javascript">
@@ -742,9 +742,9 @@
         {% end %}
     </footer>
     {% end %}
-    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js" defer></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
-    <script defer type="text/javascript" src="{{ static_url('node_modules/lozad/lozad.min.js') }}"></script>
+    <script defer type="text/javascript" src="{{ static_url('node_modules/lozad/lozad.min.js') }}" defer></script>
     <script>
         window.addEventListener('load', () => {
             const showFooter = () => {
