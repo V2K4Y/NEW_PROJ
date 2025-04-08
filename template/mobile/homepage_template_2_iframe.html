@@ -311,11 +311,6 @@
                 });
             });
         }
-        // Ensures the page scrolls to the top when the user refreshes or leaves the page
-        // However, some browsers may not execute this as expected due to restrictions on `beforeunload`
-        $(window).on('beforeunload', function(){
-            $(window).scrollTop(0);
-        });
         window.addEventListener('resize', function() {
             adjustIframeHeight();
         });
