@@ -19,7 +19,10 @@ RDATA_MAPPINGS = {
     # ------------------------------------------------
     'info@examsarathi.in': "{{ r_data['contact_email'] }}",
     'support@happylearning.in': "{{ r_data['contact_email'] }}",
-    'com.app.testseries.examsarathi': "{{ r_data['android_main_app_url'] }}"
+    'com.app.testseries.examsarathi': "{{ r_data['android_main_app_url'] }}",
+    '1719183202280048': "{{ r_data['seo_facebook_pixel_id'] }}",
+    'G-7FC5R4TRB5': "{{ r_data['seo_google_analytics_id'] }}",
+    'GTM-WKSF7GCV': "{{ r_data['seo_gtm_code'] }}",
 }
 
 BASIC_HTML_FILES_PATHS = {
@@ -69,9 +72,12 @@ def createParentDirectoryIfNotAvailable(target_file_path):
 
 
 def transporter(client_page_file_path, keyword_mappings_undo_tornado_render=dict()):
-    # Read customized HTML
-    with open(client_page_file_path, "r", encoding="utf-8") as f:
-        html_data = f.read()
+    try:
+        # Read customized HTML
+        with open(client_page_file_path, "r", encoding="utf-8") as f:
+            html_data = f.read()
+    except:
+        return
 
     # Prepare angular expression mappings present in current file, to the escaped form so that it doesn't create issue in tornado rendering in "shaman"
     keyword_mappings_angular = dict()
