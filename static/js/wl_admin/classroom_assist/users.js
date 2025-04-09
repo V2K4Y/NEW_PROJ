@@ -62,9 +62,9 @@ function updateCard1(page_id = 1, user = null) {
     // Fills the Users table with groups and action
     var html = "";
     var request_ds = {
-        'user': user,
+        'search_text': user,
         'page': page_id,
-        'advance_search': is_advance_search
+        'is_advance_search': is_advance_search
     }
     var url = "/wl_admin/classroom_assist/users?action=get_user_details";
     var current_page = page_id;
@@ -97,6 +97,11 @@ function updateCard1(page_id = 1, user = null) {
             });
             // Update table
             $("#users_table_body").html(html);
+            // Save filter data in DOM to use it for bulk allot user
+            $("#users_table_body").data("filter_users_ds",btoa(JSON.stringify({
+                'search_text': user ? user : "",
+                'is_advance_search': is_advance_search
+            })));
             html = "";
             var no_of_pages = Math.ceil(json_data.user_count / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
@@ -202,6 +207,12 @@ function addGroupToUser(bulk_update) {
         if ($('#select_all_check_box').data('all_over_selection')) {
             formData.set('group_id', $('#group_id').val());
             formData.set('select_all', true);
+            let filter = $("#users_table_body").data("filter_users_ds");
+            if (filter && bulk_update) {
+                filter = JSON.parse(atob(filter));   
+                formData.set('search_text', filter.search_text);
+                formData.set('is_advance_search', filter.is_advance_search);
+            }
         } else {
             formData = new FormData($('#form_1')[0]);
         }

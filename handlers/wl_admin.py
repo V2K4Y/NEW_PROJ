@@ -218,6 +218,64 @@ async def deleteL5(pool, current_user, l5_ids_array, client_id, is_priviledged_c
     return True, None
 
 
+async def getFilteredUsersData(pool, search_text, is_advance_search, client_id, additional_users, only_users_id=None, page_no=None):
+    '''
+    The function provides different types of filtered user data based on the "only_users_id" parameter. When "only_users_id" is set to True, the function returns a list of user IDs. 
+    When set to None, it returns a data structure as described below:
+    DS = {
+        'user_count': None,     # Total filtered user counts
+        'data': OrderedDict(),  # Provide user data with classroom assitance ID
+    }
+    '''
+    DS = {
+        'user_count': None,
+        'data': OrderedDict(),
+    }
+    optional_q = []
+    optional_q_args = []
+    optional_username_sub_q = []
+    if search_text:
+        if search_text.isdigit():
+            q = 'U.user_phone = $%s' % str(len(optional_q) + 2)
+        else:
+            if client_id != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 2)
+                optional_q_args.append('%'+search_text+'%')
+                optional_username_sub_q.append(username_sub_query)
+            username_sub_query = 'U.user_email %s $%s' % ('ILIKE' if is_advance_search == True else '=',  str(len(optional_q) + len(optional_username_sub_q) + 2))
+            optional_username_sub_q.append(username_sub_query)
+            q = '(%s)' % ' OR '.join(optional_username_sub_q)
+        optional_q.append(q); optional_q_args.append('%' + search_text + '%' if is_advance_search == True else search_text)
+    # Merge the cases
+    optional_q = ' AND '.join(optional_q)
+    mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+    ###################################################
+    async with pool.acquire() as connection:
+        if only_users_id:
+            q = "SELECT ARRAY_AGG(ID) FROM eg_%s_users AS U WHERE NOT U.user_email = ANY($1::TEXT[])%s;" % (client_id, mod_optional_q)
+            filter_users_ids = await connection.fetchval(q, additional_users, *optional_q_args)
+            return filter_users_ids
+        
+        offset = (page_no - 1) * 50
+        q_count = "SELECT COUNT(1) FROM eg_%s_users AS U WHERE NOT U.user_email = ANY($1::TEXT[])%s;" % (client_id, mod_optional_q)
+        q_data = '''
+            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, ARRAY_AGG(G.name) AS g_names, ARRAY_AGG(P.user_group_id) AS g_ids
+            FROM eg_%s_users AS U
+            LEFT JOIN eg_%s_group_user_map AS P ON P.user_id = U.id
+            LEFT JOIN eg_%s_user_groups AS G ON G.id = P.user_group_id
+            WHERE NOT U.user_email = ANY($1::TEXT[])%s
+            GROUP BY u_id
+            ORDER BY u_id DESC LIMIT %s OFFSET %s
+            '''% (client_id, client_id, client_id, mod_optional_q, 50, offset)
+        count = await connection.fetchval(q_count, additional_users, *optional_q_args)
+        res = await connection.fetch(q_data, additional_users, *optional_q_args)
+    DS['user_count'] = count
+    for data in res:
+        DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], data['g_names'] if data['g_names'] != [None] else '-', data['g_ids']]
+
+    return DS
+
+
 class ImportFromDoc(BaseHandler):
     '''
     Below code is responsible to:
@@ -5786,54 +5844,11 @@ class ClassroomAssistUsers(BaseHandler):
             self.write_api_response(data)
 
         elif action == 'get_user_details':
-            user = self.get_argument('user', None)
-            advance_search = escape.json_decode(self.get_argument('advance_search', None))
+            search_text = self.get_argument('search_text', None)
+            is_advance_search = escape.json_decode(self.get_argument('is_advance_search', None))
             page_no = int(self.get_argument('page', 1))
             additional_users = await getDefaultUsers(self)
-            # Get general info at page load
-            DS = {
-                'user_count': None,
-                'data': OrderedDict(),
-                'temp': {}
-            }
-            optional_q = []
-            optional_q_args = []
-            # CASE: User
-            optional_username_sub_q = []
-            if user:
-                if user.isdigit():
-                    q = 'U.user_phone = $%s' % str(len(optional_q) + 2)
-                else:
-                    if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
-                        username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 2)
-                        optional_q_args.append('%'+user+'%')
-                        optional_username_sub_q.append(username_sub_query)
-                    username_sub_query = 'U.user_email %s $%s' % ('ILIKE' if advance_search == True else '=',  str(len(optional_q) + len(optional_username_sub_q) + 2))
-                    optional_username_sub_q.append(username_sub_query)
-                    q = '(%s)' % ' OR '.join(optional_username_sub_q)  
-                optional_q.append(q); optional_q_args.append('%' + user + '%' if advance_search == True else user)
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            ###################################################
-
-            async with self.settings['pool'].acquire() as connection:
-                offset = (page_no - 1) * 50
-                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U WHERE NOT U.user_email = ANY($1::TEXT[])%s;" % (self.eg_hosttable_prefix, mod_optional_q)
-                q_data = '''
-                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, ARRAY_AGG(G.name) AS g_names, ARRAY_AGG(P.user_group_id) AS g_ids
-                    FROM eg_%s_users AS U
-                    LEFT JOIN eg_%s_group_user_map AS P ON P.user_id = U.id
-                    LEFT JOIN eg_%s_user_groups AS G ON G.id = P.user_group_id
-                    WHERE NOT U.user_email = ANY($1::TEXT[])%s
-                    GROUP BY u_id
-                    ORDER BY u_id DESC LIMIT %s OFFSET %s
-                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
-                count = await connection.fetchval(q_count, additional_users, *optional_q_args)
-                res = await connection.fetch(q_data, additional_users, *optional_q_args)
-            DS['user_count'] = count
-            for data in res:
-                DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], data['g_names'] if data['g_names'] != [None] else '-', data['g_ids']]
+            DS = await getFilteredUsersData(self.settings['pool'], search_text, is_advance_search, self.eg_hosttable_prefix, additional_users, page_no=page_no)
             self.write_api_response(DS)
 
     @userAccessByRole
@@ -5869,22 +5884,22 @@ class ClassroomAssistUsers(BaseHandler):
                 data = [ (u_id, group_id) for u_id in user_list ]
             # Multiple Group Addition to user
             if select_all:
+                search_text = self.get_body_argument('search_text', None)
+                is_advance_search = escape.json_decode(self.get_argument('is_advance_search', None))
+                additional_users = await getDefaultUsers(self)
                 async def slave():
+                    user_ids = await getFilteredUsersData(self.settings['pool'], search_text, is_advance_search, self.eg_hosttable_prefix, additional_users, only_users_id=True)
                     async with self.settings['pool'].acquire() as connection:
                         q = "SELECT name FROM eg_%s_user_groups WHERE id = $1;" % self.eg_hosttable_prefix
                         classroom_name  = await connection.fetchval(q, group_id)
                         async with connection.transaction():
-                            q = '''
-                                SELECT ID FROM eg_%s_users AS EU WHERE NOT EXISTS
-                                (SELECT ID FROM eg_%s_group_user_map AS EGUM WHERE EGUM.user_group_id = $1 AND EGUM.user_id = EU.ID);
-                                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                            db_result_user_ids = await connection.fetch(q, group_id)
                             batch_size = 200
-                            for start_index in range(0, len(db_result_user_ids), batch_size):
-                                data = [[_['id'], group_id] for _ in db_result_user_ids[start_index: start_index+batch_size]]
+                            for start_index in range(0, len(user_ids), batch_size):
+                                data = [[user_id, group_id] for user_id in user_ids[start_index: start_index+batch_size]]
                                 q = '''
                                     INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
-                                    VALUES ($1, $2);
+                                    VALUES ($1, $2)
+                                    ON CONFLICT DO NOTHING;
                                     ''' %  self.eg_hosttable_prefix
                                 await connection.executemany(q, data)
                         email_body = '''
