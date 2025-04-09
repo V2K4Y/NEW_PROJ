@@ -25,6 +25,8 @@
             #zmu-portal-dropdown--participant-list .zmu-portal-dropdown__menu-list > li:nth-child(6),
             /* Hide request recording button for participants */
             .participants_record_button, a[aria-label="Request the host to record to the cloud Unable to send the request because the host is recording the cloud recording. disabled"], a[aria-label="Request the host to record to the cloud"],
+            /* This CSS hides the "Leave Meeting" button for the host only, as both "Leave Meeting" and "End Meeting for All" perform the same action. */
+            .leave-meeting-options__inner > button:nth-child(2),
             /* This CSS used to Hide the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
             div.participants-section-container__participants-footer-bottom.window-content-bottom > button:nth-child(1){
                 display: none !important;
