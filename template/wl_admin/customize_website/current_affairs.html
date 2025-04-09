@@ -42,6 +42,9 @@
     .current_affair_modal_title_name {
         font-weight: bold;
     }
+    *[dir='rtl'] .close {
+        float: inline-start !important;
+    }
 </style>
 {% end %}
 
@@ -213,4 +216,5 @@
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/current_affairs.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/langs/ar.js"></script>
 {% end %}

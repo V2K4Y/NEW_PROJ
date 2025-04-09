@@ -105,7 +105,7 @@
 }
 
 .add_more_exams_modal_header {
-    border-bottom-left-radius: 28px !important;
+    border-end-start-radius: 28px !important;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
     font-family: poppins;
     font-weight: 600;

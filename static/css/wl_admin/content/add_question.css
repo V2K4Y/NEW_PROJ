@@ -62,13 +62,16 @@
     margin-bottom: -18px;
     text-align: left;
 }
+*[dir="rtl"] .textbox_heading {
+    text-align: unset !important;
+}
 /* Medium devices (desktops, 992px and up) */
 @media (min-width: 992px) {
     .pull-left-md {
-        float: left;
+        float: inline-start;
     }
     .pull-right-md {
-        float: right;
+        float: inline-end;
     }
 }
 

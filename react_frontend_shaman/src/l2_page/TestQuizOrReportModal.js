@@ -84,7 +84,7 @@ export default class TestQuizOrReportModal extends Component {
         return (
             <Modal ref={this.ref_modal} show={this.state.show_modal} fullscreen={true}>
                 {this.state.show_loader ? <Loader /> : null}
-                <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
+                <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew> {this.props.translate('courses.sidebar.my_performance')} </Modal.Header>
                 <Modal.Body style={{ padding: "0", height: "100%" }}>
                     <iframe ref={this.ref_iframe} src={this.props.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                 </Modal.Body>

@@ -42,8 +42,8 @@ export default class LiveClassCourseCardsDashboard extends Component {
                     <div className='mb-3'>
                         <div className='row'>
                             <div className='col-12'>
-                                <div className={styles.course_heading}>LIVE COURSES</div>
-                                <div className={styles.course_sub_heading}>Learn & Clear Doubts with Interactive LIVE classes</div>
+                                <div className={styles.course_heading}>{this.props.translate('courses.live_class.title')}</div>
+                                <div className={styles.course_sub_heading}>{this.props.translate('courses.live_class.sub_title')}</div>
                             </div>
                         </div>
                         <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em', minHeight: '200px' }}>
@@ -57,16 +57,16 @@ export default class LiveClassCourseCardsDashboard extends Component {
                                                 </div>
                                                 <div className={styles.course_name}>{data[1]}</div>
                                                 <div className='w-100 d-flex justify-content-center' style={{ margin: '2px 0 4px 0' }}>
-                                                    <div className={`${styles.total_videos} d-flex align-items-center justify-content-center `} style={{ padding: '3px', marginRight: '3px' }}>
+                                                    <div className={`${styles.total_videos} d-flex align-items-center justify-content-center `} style={{ padding: '3px', marginInlineEnd: '3px' }}>
                                                         <img src={CountIcon} width={12} height={10} loading='lazy' alt="icon" />
                                                         <span className={styles.total_videos_count}>{data[12]}</span>
-                                                        <span className={styles.class_heading}>{data[12] > 1 ? 'Classes' : 'Class'}</span>
+                                                        <span className={styles.class_heading}>{data[12] > 1 ? this.props.translate('courses.live_class.classes') : this.props.translate('courses.live_class.class')}</span>
                                                     </div>
                                                     <div className={`${styles.live_class_language} d-flex align-items-center justify-content-center ml-2`}>
                                                         {this.props.language_json[parseInt(data[3])].lang_code}
                                                     </div>
                                                 </div>
-                                                <div className={styles.view_course_btn}>View Course</div>
+                                                <div className={styles.view_course_btn}>{this.props.translate('courses.common_btn_txt.view_course')}</div>
                                             </Card.Body>
                                         </Card>
                                     </div>
@@ -77,7 +77,7 @@ export default class LiveClassCourseCardsDashboard extends Component {
                     : null
                 }
                 {this.state.live_class_course_data !== null
-                    ? <LiveClassCourseDetails course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} paymentSuccessCallback={this.props.paymentSuccessCallback} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })}/>
+                    ? <LiveClassCourseDetails translate={this.props.translate} app_language={this.props.app_language} course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} paymentSuccessCallback={this.props.paymentSuccessCallback} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })}/>
                     : null
                 }
             </>

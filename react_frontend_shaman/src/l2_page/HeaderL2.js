@@ -2,14 +2,16 @@ import { Component, createRef } from 'react';
 import styles from './HeaderL2.module.css';
 import { RiArrowDownSLine } from 'react-icons/ri';
 import { AiOutlineHome } from "react-icons/ai";
-import { BASE_URL, isIosMwebOpened } from '../Constant';
+import { BASE_URL, getAvailableLangauges, isIosAppOpened, isIosMwebOpened } from '../Constant';
 import Coi from '../course_of_interest/Coi';
 import Sidebar from './l2_sidebar/L2Sidebar'
+import LanguageSelector from './LanguageSelector';
 
 export class HeaderL2 extends Component {
     constructor(props) {
         super(props)
         this.coi_ref = createRef();
+        this.available_languages_length = getAvailableLangauges() !== null ? Object.entries(getAvailableLangauges()).length : 0;
     }
 
     openCoiPage() {
@@ -39,15 +41,16 @@ export class HeaderL2 extends Component {
             <div className="row">
                 <div className="col-12">
                     <div className={`d-flex ${styles.l2_header}`}>
-                        <Sidebar pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} app_features_data={this.props.app_features_data} user_data={this.props.user_data} app_data={this.props.app_data} classroom_assistance_schedule_test_count={this.props.classroom_assistance_schedule_test_count} testAppToggleModal={this.props.testAppToggleModal} is_live_class_enabled={this.props.is_live_class_enabled} updateUserDataState={this.props.updateUserDataState}/>
+                        <Sidebar translate={this.props.translate} app_language={this.props.app_language} pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} app_features_data={this.props.app_features_data} user_data={this.props.user_data} app_data={this.props.app_data} classroom_assistance_schedule_test_count={this.props.classroom_assistance_schedule_test_count} testAppToggleModal={this.props.testAppToggleModal} is_live_class_enabled={this.props.is_live_class_enabled} updateUserDataState={this.props.updateUserDataState} l2_id={this.props.l2_id} l2_name={this.props.l2_name} />
                         <div onClick={() => this.openCoiPage()} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
-                        <div className='d-flex' style={{ marginRight: '10px' }} onClick={() => this.openHomepage()}>
+                        <div className='d-flex' style={{ marginInlineEnd: isIosAppOpened() || this.available_languages_length <= 1 ? '10px' : '0'}} onClick={() => this.openHomepage()}>
                             <div className='m-auto' style={{ width: '1.5em', height: '1.5em' }}>
                                 <AiOutlineHome style={{ fontSize: '1.4em' }} />
                             </div>
                         </div>
+                        {isIosMwebOpened() && this.available_languages_length > 1 ? <LanguageSelector updateTestPageLangauge={this.props.updateTestPageLangauge} /> : null}
                     </div>
-                    <Coi ref={this.coi_ref} toggleL2Modal={this.props.toggleL2Modal} l2_id={this.props.l2_id} user_data={this.props.user_data}></Coi>
+                    <Coi translate={this.props.translate} app_language={this.props.app_language} ref={this.coi_ref} toggleL2Modal={this.props.toggleL2Modal} l2_id={this.props.l2_id} user_data={this.props.user_data}></Coi>
                 </div>
             </div>
         )

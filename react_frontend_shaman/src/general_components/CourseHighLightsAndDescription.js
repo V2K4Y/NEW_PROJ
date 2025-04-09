@@ -74,12 +74,12 @@ export default class CourseHighLightsAndDescription extends Component {
         return (
             <div className="row" style={{ margin: '5px' }}>
                 <div style={{ padding: '0 12px', fontSize: '14px', fontWeight: '400' }}>
-                    {(this.props.course_api_response[this.highlights_index] || this.props.course_api_response[this.description_index]) ? <b>About Course:</b> : null }
+                    {(this.props.course_api_response[this.highlights_index] || this.props.course_api_response[this.description_index]) ? <b>{this.props.translate('courses.highlights_and_description.about_course')}:</b> : null }
                     <div>
                         {(this.highlights_data)
                             ? this.highlights_data.map((item, id) => (
                                 <div className="d-flex align-items-center" key={id}>
-                                    <img className="h-25 me-2" src={start_icon} alt="star icon" />
+                                    <img className="h-25" src={start_icon} alt="star icon" style={{ marginInlineEnd: '0.5em' }} />
                                     <div>{item}</div>
                                 </div>
                             ))
@@ -94,8 +94,8 @@ export default class CourseHighLightsAndDescription extends Component {
                             {this.state.show_expand_collapse_arrow
                                 ? <div className="d-flex justify-content-center" onClick={() => this.toggleDescription()}>
                                     <button type="button" className="btn btn-danger btn-sm mt-2 mb-1 d-flex align-items-center justify-content-between" style={{ padding: '0 8px', boxShadow: 'none', fontSize: '12px', borderRadius: '12px' }} aria-expanded={this.state.is_text_expanded}>
-                                        {this.state.is_text_expanded ? 'Show Less ' : 'Show More '}
-                                        {this.state.is_text_expanded ? <MdOutlineExpandLess style={{ marginLeft: '3px'}}/> : <MdOutlineExpandMore style={{ marginLeft: '3px'}}/>}
+                                        {this.state.is_text_expanded ? this.props.translate('courses.highlights_and_description.show_less') + ' ' : this.props.translate('courses.highlights_and_description.show_more') + ' '}
+                                        {this.state.is_text_expanded ? <MdOutlineExpandLess style={{ marginInlineStart: '3px'}}/> : <MdOutlineExpandMore style={{ marginInlineStart: '3px'}}/>}
                                     </button>
                                 </div>
                                 : null

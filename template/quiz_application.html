@@ -1,4 +1,4 @@
-<html lang="en" ng-app="QuizApplication" ng-controller="QuizCtrl" ng-init="load()">
+<html lang="en" ng-app="QuizApplication" ng-controller="QuizCtrl" ng-init="load()" dir="{{!textDirectionCSS}}">
 <head>
     <base href="/">
 	<meta charset="UTF-8" />
@@ -75,7 +75,7 @@
 						<div class="QuizQ_center" ng-class="currentAnimateClass">
 							<div class="QuizQ-head">
 								<div class="QuizQ-heading">
-									<h4 ng-show="allQuestions.length > 0" ng-bind="'Question '  + (currentQuestionIndex+1) + ' of ' + allQuestions.length"></h4>
+									<h4 ng-show="allQuestions.length > 0" ng-bind="vernacularStaticTextContent['quiz_que_text'][0] + ' '  + (currentQuestionIndex+1) + ' ' + vernacularStaticTextContent['quiz_que_text'][1] + ' ' + allQuestions.length"></h4>
 								</div>
 								<div style="display: none;" class="NwQsExplore_modal" ng-click="showHideReport(true)"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span>Report</span></div>
 								<div class="QuizQ-moreIcon">
@@ -101,17 +101,17 @@
 			</div>
 			<div class="TsQ_bottomBtn">
 				<div class="container">
-					<div class="row">
+					<div class="row" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'} : {}">
 						<div class="col-xs-6 col-sm-6 col-md-6">
 							<btn class="TsQ_btns" ng-click="prevQuestion()" >
-								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"><path d="M2.117 12l7.527 6.235-.644.765-9-7.521 9-7.479.645.764-7.529 6.236h21.884v1h-21.883z"/></svg>
+								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'} : {}"><path d="M2.117 12l7.527 6.235-.644.765-9-7.521 9-7.479.645.764-7.529 6.236h21.884v1h-21.883z"/></svg>
 								<span ng-bind="vernacularStaticTextContent['btn_text'][0]"></span>
 							</btn>
 						</div>
 						<div class="col-xs-6 col-sm-6 col-md-6">
 							<btn  class="TsQ_btns" ng-click="nextQuestion()">
 								<span ng-bind="vernacularStaticTextContent['btn_text'][1]"></span>
-								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"><path d="M21.883 12l-7.527 6.235.644.765 9-7.521-9-7.479-.645.764 7.529 6.236h-21.884v1h21.883z"/></svg>
+								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'} : {}"><path d="M21.883 12l-7.527 6.235.644.765 9-7.521-9-7.479-.645.764 7.529 6.236h-21.884v1h21.883z"/></svg>
 							</btn>
 						</div>
 					</div>

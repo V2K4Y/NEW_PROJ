@@ -88,9 +88,11 @@ function init() {
             const observer = new MutationObserver(() => {
                 try {
                     const helper = iframe.contentWindow?.EG_GR_HELPER;
-                    if (helper && typeof helper.updateAllRelevantShortCodes === 'function') {
+                    if (helper && (typeof helper.updateAllRelevantShortCodes === 'function' || typeof helper.getVernacularTextContent === 'function')) {
                         observer.disconnect(); // Stop observing
                         helper.updateAllRelevantShortCodes();
+                        // Initialize language json
+                        helper.getVernacularTextContent();
                     }
                 } catch (error) {
                     console.error('Error accessing EG_GR_HELPER:', error);
@@ -243,7 +245,7 @@ function restoreDefaultTemplate () {
     $.post(url, function(resp) {
         if (resp.status) {
             homepageTemplate2Utilities(1);
-            generateAlert(true, "Changes saved!");
+            generateAlert(true, "Changes saved!\u200E");
         } else {
             generateAlert(false, "Something went wrong");
         }
@@ -1190,7 +1192,7 @@ function saveHomePageDetails() {
                     showHideSaveButton(false);
                     // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
                     v2_ui_save_icon.disabled = false;
-                    activeTemplate() === '1' ? generateAlert(true, "Changes saved!") : generateAlert(true, "Changes saved! These changes will not be reflected on homepage until 'Template 1' is not activated.", 5000);
+                    activeTemplate() === '1' ? generateAlert(true, "Changes saved!\u200E") : generateAlert(true, "Changes saved! These changes will not be reflected on homepage until 'Template 1' is not activated.\u200E", 5000);
             })
             .fail(() => {
                 generateAlert(false, "Something went wrong");
@@ -1214,7 +1216,7 @@ function saveHomePageDetails() {
                     showHideSaveButton(false);
                     // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
                     v2_ui_save_icon.disabled = false;
-                    activeTemplate() === template ? generateAlert(true, "Changes saved!") : generateAlert(true, `Changes saved! These changes will not be reflected on homepage until 'Template ${template}' is not activated.`, 5000);
+                    activeTemplate() === template ? generateAlert(true, "Changes saved!\u200E") : generateAlert(true, `Changes saved! These changes will not be reflected on homepage until 'Template ${template}' is not activated.\u200E`, 5000);
                 }
                 else {
                     generateAlert(false, "Something went wrong, try again later!");
@@ -1818,6 +1820,20 @@ function initializeGJEditor() {
         }
     });
 
+    if (getCookie('lang') === '15') {
+        const iframe = document.querySelector("#gjs iframe");
+        if (iframe && iframe.contentDocument) {
+            // Get <html> inside iframe
+            const iframe_html = iframe.contentDocument.documentElement;
+            // Set dir="rtl"
+            iframe_html.setAttribute("dir", "rtl");
+        }
+        $('#template_2_customizable_iframe .gjs-cv-canvas-bg').css({'right': '0', 'left': 'unset'});
+        $('.gjs-pn-commands, .gjs-pn-views, .gjs-pn-views-container').css({'right': 'unset', 'left': '0'});
+        $('.gjs-pn-options').css({'left' : 'var(--gjs-left-width', 'right': 'unset'});
+        $('.gjs-pn-buttons').css({'display':'flex', 'flex-direction':'row-reverse'});
+    }
+
     // $('#template_2_non_customizable_iframe').hide();
     hideShowpurchaseButtons();
 }
@@ -2217,12 +2233,12 @@ window.addEventListener('scroll', () => {
         views_container.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
         views_container.style.maxHeight = `${gjs_editor.offsetHeight - document.querySelector('.app-footer').offsetHeight - header_height}px`;
         views_container.style.overflowY = 'auto';
-        views_container.style.marginRight = '15px';
+        views_container.style.marginInlineEnd = '15px';
 
         // Apply sticky styles to pn views
         gjs_pn_views.style.position = 'fixed';
         gjs_pn_views.style.width = `${ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL}px`;
-        gjs_pn_views.style.marginRight = '15px';
+        gjs_pn_views.style.marginInlineEnd = '15px';
         gjs_pn_views.style.top = `${header_height}px`;
     } else {
         // Reset styles when no longer sticky
@@ -2230,12 +2246,12 @@ window.addEventListener('scroll', () => {
         views_container.style.top = '0px';
         views_container.style.width = '';
         views_container.style.maxHeight = '';
-        views_container.style.marginRight = '0px';
+        views_container.style.marginInlineEnd = '0px';
 
         // Reset sticky styles to pn views
         gjs_pn_views.style.position = '';
         gjs_pn_views.style.width = ``;
-        gjs_pn_views.style.marginRight = '';
+        gjs_pn_views.style.marginInlineEnd = '';
         gjs_pn_views.style.top = ``; 
     }
 });

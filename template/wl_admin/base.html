@@ -139,6 +139,146 @@
             background-color: #5ebedf !important;
             color: white !important;
         }
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-toggle {
+            padding: 3px 5px !important;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dropdown-toggle svg {
+            color: black;
+            font-size: 22.4px;
+            margin-inline-end: -8px;
+        }
+        .langauge_dropdown {
+            z-index: 1000;
+            display: none;
+            margin: 0;
+            font-size: 1rem;
+            color: #212529;
+            text-align: left;
+            list-style: none;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid rgba(0, 0, 0, .15);
+            border-radius: .25rem;
+            min-width: 112px !important;
+            position: absolute;
+            inset: -9px 0px auto auto;
+            transform: translate3d(-4.57143px, 38.0952px, 0px);
+            float: unset !important;
+        }
+        *[dir="rtl"] .langauge_dropdown {
+            inset: -9px -121px auto auto !important;
+        }
+        .langauge_dropdown .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 16px
+        }
+        .langauge_dropdown .dropdown-item:hover {
+            background: #f0f0f0;
+        }
+        #selectedLangText {
+            color: black;
+            margin: unset !important;
+        }
+        .dropdown-toggle::after {
+            display: inline-block;
+            vertical-align: .255em;
+            content: "";
+            border-top: .3em solid;
+            border-right: .3em solid transparent;
+            border-bottom: 0;
+            border-left: .3em solid transparent;
+            color: black !important;
+            margin-inline-start: -5px !important;
+        }
+        *[dir="rtl"] .pull-right, 
+        *[dir="rtl"] .pull-right-md, 
+        *[dir="rtl"] .float-sm-right,
+        *[dir="rtl"] .float-md-right {
+            float: inline-start !important;
+        }
+        *[dir="rtl"] .pull-left, 
+        *[dir="rtl"] .pull-left-md,
+        *[dir="rtl"] .float-left {
+            float: inline-end !important;
+        }
+        *[dir="rtl"] .rtl_text_align_style {
+            text-align: right !important;
+        }
+        .cross {
+            margin-left: unset !important;
+            margin-inline-start: -25px !important;
+        }
+        *[dir="rtl"] .iti--allow-dropdown .iti__flag-container {
+            left: unset !important;
+        }
+        *[dir="rtl"] .iti__selected-flag {
+            flex-direction: row-reverse !important;
+        }
+        .ml-3 {
+            margin-inline-start: 1rem;
+        }
+        .ml-1 {
+            margin-left: unset !important;
+            margin-inline-start: 0.25rem !important;
+        }
+        .ml-auto {
+            margin-left: unset !important;
+            margin-inline-start: auto !important;
+        }
+        .mr-5 {
+            margin-right: unset !important;
+            margin-inline-end: 3rem !important;
+        }
+        .ml-2, .mx-2 {
+            margin-left: unset !important;
+            margin-inline-start: 0.5rem !important;
+        }
+        *[dir="rtl"] .modal-header .close {
+            margin: -1rem 0 !important;
+            margin-inline-end: -1rem !important;
+            margin-inline-start: auto !important;
+        }
+        *[dir="rtl"] .page-item:first-child .page-link {
+            margin-right: 0 !important;
+            border-bottom-right-radius: 0.25rem !important;
+            border-top-right-radius: 0.25rem !important;
+            border-top-left-radius: 0rem !important;
+            border-bottom-left-radius: 0rem !important;
+        }
+        *[dir="rtl"] .page-item:last-child .page-link {
+            border-top-right-radius: 0rem !important;
+            border-bottom-right-radius: 0rem !important;
+            border-bottom-left-radius: 0.25rem;
+            border-top-left-radius: 0.25rem;
+        }
+        *[dir="rtl"] .input-group > .form-control:not(:last-child) {
+            border-bottom-left-radius: 0 !important;
+            border-top-left-radius: 0 !important;
+            border-bottom-right-radius: 0.25rem !important;
+            border-top-right-radius: 0.25rem !important;
+        }
+        *[dir="rtl"] .input-group > .input-group-append > .btn {
+            border-bottom-right-radius: 0 !important;
+            border-top-right-radius: 0 !important;
+            border-bottom-left-radius: 0.25rem !important;
+            border-top-left-radius: 0.25rem !important;
+        }
+        *[dir="rtl"] .switch-label .switch-slider::after {
+            right: unset !important;
+        }
+        *[dir="rtl"] #help_video_div {
+            float: inline-start !important;
+        }
     </style>
 </head>
 
@@ -152,8 +292,21 @@
             <img class="navbar-brand-minimized" src="{{ rdata['logo_favicon'] }}" width="30" height="30"
                 alt="CoreUI Logo">
         </a>
-        <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment();" style="display: none;">
-            <img src="/static/images/wl_admin/gift_icon.gif" style="width: 30px; margin-right: 1.5%; cursor: pointer;">
+        <div style="display: flex; margin-inline-end: 12px;">
+            <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment();" style="display: none;">
+                <img src="/static/images/wl_admin/gift_icon.gif" style="width: 30px; margin-right: 1.5%; cursor: pointer;">
+            </div>
+            <div class="dropdown" name="langSwitcher" id="langSwitcher" style="display: none;" value="">
+                <div class="dropdown-toggle" id="selectedLang">
+                    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0V0z"></path><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 015.08 16zm2.95-8H5.08a7.987 7.987 0 014.33-3.56A15.65 15.65 0 008.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"></path></svg>
+                    <span id="selectedLangText">ENG</span>
+                    <span id="selectedLangFullForm" style="display: none;">English</span>
+                </div>
+                <div class="langauge_dropdown" id="languageMenu">
+                    <div class="dropdown-item" data-value="1" data-short="ENG" onclick="changeLang(1)">English</div>
+                    <div class="dropdown-item" data-value="15" data-short="عربي" onclick="changeLang(15)">عربي</div>
+                </div>
+            </div>
         </div>
         <div class="dropdown-menu col-md-5 p-3 alert-success" aria-labelledby="dropdownMenuButton">
             <div class="mx-auto pr-0">
@@ -758,6 +911,84 @@
             document.getElementById('pace_overlay').style.display = 'block';
         }
         Pace.on("done", removeOverlay);
+
+        function setRTLDirection() {
+            $('html').attr('dir', 'rtl');
+            $('[dir="ltr"]').attr('dir', 'rtl');
+        }
+
+        function changeLang(lang_id = null){
+            const set_lang_id = lang_id !== null ? lang_id : getCookie("lang");
+            if ($("#langSwitcher").attr("value") === `${set_lang_id}`) {
+                // If selected langauge is same as before, then hide the dropdown and return
+                $("#languageMenu").hide();
+                return;
+            }
+            if (`${set_lang_id}` === '15') {
+                setRTLDirection();
+            }
+            const selected_lang_item = $(".dropdown-item[data-value='" + set_lang_id + "']");
+            if (selected_lang_item.length) {
+                // Update lang short code to show in header
+                $("#selectedLangText").text(selected_lang_item.attr("data-short"));
+                // Update text so that we can extract selected langauge when required
+                $("#selectedLangFullForm").text(selected_lang_item.text());
+                // Setting value so that we can extract lang_id whenever required
+                $("#langSwitcher").attr("value", set_lang_id);
+                // Remove existing check
+                $(".dropdown-item span").remove();
+                $(".dropdown-item").css({"color": "black", "display": "", "justify-content": ""});
+                // Append check to the selected item
+                selected_lang_item.append('<span> ✔</span>');
+                selected_lang_item.css({'color': '#b40000', 'display': 'flex', 'justify-content': 'space-between'});
+            }
+            document.cookie = `lang=${set_lang_id}; path=/;`;
+            location.reload(true);
+        }
+
+        function updateLanguageOption() {
+            let selected_lang_id = getCookie("lang") || $('#languageMenu .dropdown-item:first').data("value");
+            let selected_lang_item = $(`#languageMenu .dropdown-item[data-value="${selected_lang_id}"]`);
+            if (selected_lang_item.length) {
+                // Update lang short code to show in header
+                $("#selectedLangText").html(selected_lang_item.data("short"));
+                // Update text so that we can extract selected langauge when required
+                $("#selectedLangFullForm").text(selected_lang_item.text());
+                // Setting value so that we can extract lang_id whenever required
+                $("#langSwitcher").attr("value", selected_lang_id);
+                selected_lang_item.append('<span>✔</span>');
+                selected_lang_item.css({'color': '#b40000', 'display': 'flex', 'justify-content': 'space-between'});
+            }
+            if (selected_lang_id === '15') {
+                setRTLDirection();
+            }
+        }
+
+        $(document).ready(function () {
+            // Show the language option
+            $(".dropdown-toggle").click(function () {
+                $("#languageMenu").toggle();
+            });
+            // Close the menu when clicked outside
+            $(document).click(function (e) {
+                if (!$(e.target).closest(".dropdown").length) {
+                    $("#languageMenu").hide();
+                }
+            });
+            // Get client_meta_data and show language switcher option on header
+            const client_meta_data = JSON.parse(localStorage.getItem('client_meta_data'));
+            const parsed_allowed_languages = JSON.parse(client_meta_data.allowed_languages);
+            const is_arabic_lang_allowed = (parsed_allowed_languages.map(data => JSON.parse(data))).filter(data => data[0] === 15);
+            if (is_arabic_lang_allowed.length !== 0) {
+                $('#langSwitcher').show();
+            } else {
+                // Update the lang cookie if earlier it was set to arabic.
+                if (getCookie('lang') == '15') {
+                    document.cookie = `lang=1; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;`
+                }
+            }
+            updateLanguageOption();
+        });
     </script>
     {% block resources_footer %}
     {% end %}

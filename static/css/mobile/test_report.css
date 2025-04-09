@@ -550,6 +550,9 @@ label.star:before {
     width: 49%;
     text-align: right;
 }
+:dir(rtl).mob_pf_ques_chnge_btn_next {
+    text-align: left;
+}
 
 .mob_pf_ques_chnge_btn {
     outline: none !important;
@@ -804,7 +807,10 @@ label.star:before {
     right: 3px;
     top: -10px;
 }
-
+:dir(rtl).ts_reportQModel .close {
+    right: auto;
+    left: 3px
+}
 .ts_reportQModel .modal-content {
     padding: 18px 15px 7px 24px;
 }
@@ -935,7 +941,11 @@ label.star:before {
     text-align: right;
     padding: 0px 6px 0 0;
 }
-
+:dir(rtl).TS_timerWatch {
+    text-align: left;
+    padding: 0px 0px 0px 6px;
+    width: 70%;
+}
 .NwQsExplore_modal .icon_nob_cirle img {
     height: 22px;
     margin-right: 5px;
@@ -945,7 +955,9 @@ label.star:before {
     text-align: right;
     padding: 12px 15px;
 }
-
+:dir(rtl).Ques_attemptTime {
+    text-align: left;
+}
 .CtxtMenu_MenuFrame {
     display: none !important;
 }
@@ -998,7 +1010,10 @@ label.star:before {
     font-size: 23px;
     margin: -4px 0 0 0;
 }
-
+:dir(rtl).ques_rateM .close {
+    right: auto;
+    left: 13px;
+}
 .TsRt_heading {
     text-align: center;
     font-size: 20px;

@@ -100,8 +100,8 @@ function generateL2DescTableHTML(filter_data, current_page) {
                 <tr>
                     <th class="align-middle">#</th>
                     <th class="align-middle">Exam</th>
-                    <th class="align-middle">+ve Marks Per Question</th>
-                    <th class="align-middle">-ve Marks Per Question</th>
+                    <th class="align-middle"><span>&#x200E;</span>+ve Marks Per Question</th>
+                    <th class="align-middle"><span>&#x200E;</span>-ve Marks Per Question</th>
                     <th class="align-middle">Enable Auto Copy CA</th>
                 </tr>
             </thead>
@@ -136,7 +136,7 @@ function updatePaginationFooter(page_id, data_count) {
         }
     });
     html_footer = `
-        <nav aria-label="..." style="float:right; margin-top:10px;">
+        <nav aria-label="..." style="float: inline-end; margin-top:10px;">
             <ul class="pagination flex-wrap">
                 ${html_footer}
             </ul>

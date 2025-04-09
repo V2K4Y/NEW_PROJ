@@ -34,7 +34,7 @@ export class DailyNews extends Component {
             <div className="row">
                 <div className="col-12">
                     <Modal show={this.state.show} fullscreen={true}>
-                        <Modal.Header className={styles.daily_news_modal_header}><MdArrowBackIosNew className={styles.back_arrow_daily_news} onClick={() => this.toggleDailyNewsModal()}></MdArrowBackIosNew> Daily News</Modal.Header>
+                        <Modal.Header className={styles.daily_news_modal_header}><MdArrowBackIosNew className={styles.back_arrow_daily_news} onClick={() => this.toggleDailyNewsModal()}></MdArrowBackIosNew> {this.props.translate('courses.daily_news.title')}</Modal.Header>
                         <Modal.Body className={styles.daily_news_modal_body}>
                             <InfiniteScroll
                                 pageStart={1}

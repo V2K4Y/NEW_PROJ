@@ -43,10 +43,10 @@ export default class ELibraryCoursesScreen extends Component {
             <div className="row">
                 <div className="col-12">
                     <CourseBanners banner_data={this.props.elibrary_courses_data} bannerClickHandler={this.toggleModalELibraryScreen} />
-                    <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature='E-Book' courseClickHandler={this.toggleModalELibraryScreen} />
+                    <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature={this.props.translate('courses.elibrary.ebook')} courseClickHandler={this.toggleModalELibraryScreen} translate={this.props.translate} app_language={this.props.app_language}/>
                 </div>
                 {this.state.show_next_modal
-                    ? <ShowParentOrListScreenModal paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_elib={true} />
+                    ? <ShowParentOrListScreenModal translate={this.props.translate} app_language={this.props.app_language} paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_elib={true} />
                     : null
                 }
             </div>

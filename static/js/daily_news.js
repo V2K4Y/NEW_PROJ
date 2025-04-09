@@ -12,6 +12,7 @@
                 $("html, body").animate({ scrollTop: $("#news-list-container").offset().top - 60 }, 1500);
             }
             $('body').on('language_set', function() {
+                $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
                 getVernacularTextContent(getLanguageCode());
             });
             $scope.API_response = {};
@@ -28,6 +29,7 @@
                     "/api/v1/currentNews?action=get_all_current_news&page=" + `${p}`,
                     p
                 );
+                $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             };
 
             $scope.get_news = function(req_method, req_url, p_num) {
@@ -90,12 +92,12 @@
                 );
                 $scope.click_me = function(event) {
                     $(event.target).prev().toggleClass('line-clamp');
-                    if ($(event.target).text() === 'Read full coverage') {
-                        $(event.target).text("Read Less");
+                    if ($(event.target).text() === $scope.vernacularStaticTextContent['link_text_1']) {
+                        $(event.target).text($scope.vernacularStaticTextContent['link_text_3']);
                     }
 
-                    else if ($(event.target).text() === 'Read Less') {
-                        $(event.target).text("Read full coverage")
+                    else if ($(event.target).text() === $scope.vernacularStaticTextContent['link_text_3']) {
+                        $(event.target).text($scope.vernacularStaticTextContent['link_text_1']);
                     }
                 }
             };

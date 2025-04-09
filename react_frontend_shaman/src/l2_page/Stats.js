@@ -45,7 +45,7 @@ export default class Stats extends Component {
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_live_class.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(156, 42, 97)' }}>{this.convertToNumberSystem(this.props.app_features_data.ft_allow_live_classes)}</div>
-                            <div className={styles.icons_name}>Live Classes</div>
+                            <div className={styles.icons_name}>{this.props.translate('courses.stats.live')}</div>
                         </div>
                     </div>
                     : null
@@ -55,7 +55,7 @@ export default class Stats extends Component {
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_vdo.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(12, 132, 24)' }} >{this.convertToNumberSystem(this.props.app_features_data.video_course_ids.length)}</div>
-                            <div className={styles.icons_name}>Video Courses</div>
+                            <div className={styles.icons_name}>{this.props.translate('courses.stats.video')}</div>
                         </div>
                     </div>
                     : null
@@ -65,7 +65,7 @@ export default class Stats extends Component {
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_ebook.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(3, 141, 133)' }}>{this.convertToNumberSystem(this.props.app_features_data.ft_allow_e_library)}</div>
-                            <div className={styles.icons_name}>E-Library</div>
+                            <div className={styles.icons_name}>{this.props.translate('courses.stats.elib')}</div>
                         </div>
                     </div>
                     : null
@@ -75,7 +75,7 @@ export default class Stats extends Component {
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_exam.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(130, 17, 219)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.quizes.length)}</div>
-                            <div className={styles.icons_name}>Quizzes</div>
+                            <div className={styles.icons_name}>{this.props.translate('courses.stats.quiz')}</div>
                         </div>
                     </div>
                     : null
@@ -85,7 +85,7 @@ export default class Stats extends Component {
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_test.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(153, 129, 0)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.tests_available)}</div>
-                            <div className={styles.icons_name} >{getCourseOrExamKeyword(false, true) === 'Courses' ? 'Courses' : 'Tests'} Available</div>
+                            <div className={styles.icons_name} >{getCourseOrExamKeyword(false, true) === 'Courses' ? this.props.translate('courses.course_or_exam_keyword.Courses') : this.props.translate('courses.stats.tests')} {this.props.translate('courses.stats.available')}</div>
                         </div>
                     </div>
                     : null
@@ -95,7 +95,7 @@ export default class Stats extends Component {
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_user.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
                             <div className={styles.count} style={{ color: 'rgb(207, 37, 0)' }}>{this.convertToNumberSystem(this.props.l2_details_ds.students)}</div>
-                            <div className={styles.icons_name} >Students</div>
+                            <div className={styles.icons_name} >{this.props.translate('courses.stats.student')}</div>
                         </div>
                     </div>
                     : null

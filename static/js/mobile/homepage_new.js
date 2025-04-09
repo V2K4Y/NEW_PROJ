@@ -42,6 +42,7 @@
         $scope.ft_show_news_and_current_affairs = false;
         $scope.currency_symbol = '₹';
         $scope.product_data = [];
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -62,6 +63,7 @@
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
         $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
         $scope.hide_homepage_stats = false;
+        let is_rtl = $scope.textDirectionCSS === 'rtl' ? true : false;
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
         let url_param = {
@@ -79,6 +81,7 @@
         });
 
         $('body').on('language_set', () => {
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             getVernacularTextContent(getLanguageCode());
         });
 
@@ -126,6 +129,7 @@
                         item:1,
                         controls: true,
                         auto:true,
+                        rtl:is_rtl,
                         speed:1000,
                         pauseOnHover:true,
                         onSliderLoad: function (el) {
@@ -148,6 +152,7 @@
                         keyPress:true,
                         item:1,
                         auto:true,
+                        rtl:is_rtl,
                         speed:500,
                         controls: false,
                         pause: 3000,
@@ -159,6 +164,7 @@
                         keyPress:true,
                         item:5,
                         auto:true,
+                        rtl:is_rtl,
                         speed:500
                     });
                     $(".slider").lightSlider({
@@ -166,6 +172,7 @@
                         keyPress: true,
                         item: 4,
                         auto: true,
+                        rtl: is_rtl,
                     });
                 }, 300);
                 removeBaseLoader();
@@ -406,12 +413,12 @@
                             $timeout(function(){
                                 if ($scope.offerData.length > 1) {
                                     $("#NwBanner-Slider-Offer").lightSlider({
-                                        loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager:true
+                                        loop:true, keyPress:true, item:1, controls:true, auto:true,rtl:is_rtl, speed:1500, pause:5000, pauseOnHover: true, pager:true
                                     });
                                 }
                                 else {
                                     $("#NwBanner-Slider-Offer").lightSlider({
-                                        loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager:false
+                                        loop:false, keyPress:false, item:1, controls: false, auto:false,rtl:is_rtl, speed:2000, enableTouch:false, pager:false
                                     });
                                 }
                             });
@@ -564,11 +571,11 @@
                 // Convert count into international number system format
                 if (number > 1000000000) {
                     number = Math.floor(number/1000000000);
-                    number = `${number} Billion+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][0]}`;
                 }
                 else if (number > 1000000) {
                     number = Math.floor(number/1000000);
-                    number = `${number} Million+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][1]}`;
                 }
                 else if (number) {
                     number = number.toLocaleString('en-US');
@@ -577,11 +584,11 @@
                 // Convert count into indian number system format
                 if (number > 10000000) {
                     number = Math.floor(number/10000000);
-                    number = `${number} Crore+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][2]}`;
                 }
                 else if (number > 100000) {
                     number = Math.floor(number/100000);
-                    number = `${number} Lakh+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][3]}`;
                 }
                 else if (number) {
                     number = number.toLocaleString('en-IN');

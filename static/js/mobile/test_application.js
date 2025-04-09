@@ -152,6 +152,7 @@
 		$scope.optional_questions_data = {};    // added to store section with optional questions in it with max allowed questions
 		$scope.maximum_allowed_questions = 0;
 		$scope.available_optional_question_section = false;
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -204,6 +205,13 @@
 		$scope.changeLangINS = function (arg) {
 			$scope.viewLangINS = arg;
 			$scope.setTestDefaultTime($scope.viewLangINS, $scope.test_data['test_time']);
+			if (arg === "AR") {
+				$(".left-MobQs_paddle").show();
+                $(".right-MobQs_paddle").hide();
+			} else {
+				$(".left-MobQs_paddle").hide();
+                $(".right-MobQs_paddle").show();
+			}
 		}
 		
 		$scope.load = function () {
@@ -1433,16 +1441,16 @@
 			}, 1000);
 		}
 		var set_ins_table_arrow_position = function () {
-			$timeout(function () {
-				// var tableClientHeight = $(".MobQsIns_marks_table")[0].clientHeight;
-				// const top_from = 120;
-				// if(tableClientHeight > 0) {
-				// 	$(".table-arrow").css('top', top_from + (tableClientHeight/2))
-				// }
-				if($(".MobQsIns_marks_table")[0].clientWidth < $(".MobQsIns_marks_table")[0].scrollWidth) {
-					$(".right-MobQs_paddle").css('display', 'block');
-				}
-			}, 500);
+			// $timeout(function () {
+			// 	// var tableClientHeight = $(".MobQsIns_marks_table")[0].clientHeight;
+			// 	// const top_from = 120;
+			// 	// if(tableClientHeight > 0) {
+			// 	// 	$(".table-arrow").css('top', top_from + (tableClientHeight/2))
+			// 	// }
+			// 	if($(".MobQsIns_marks_table")[0].clientWidth < $(".MobQsIns_marks_table")[0].scrollWidth) {
+			// 		$(".right-MobQs_paddle").css('display', 'block');
+			// 	}
+			// }, 500);
 		}
 		$scope.toggleReport = function () {
 			$scope.showReport = !$scope.showReport;

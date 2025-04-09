@@ -23,5 +23,5 @@
     text-overflow: ellipsis;
     font-weight: 600;
     font-size: 0.9em;
-    padding-left: 4px !important;
+    padding-inline-start: 4px !important;
 }

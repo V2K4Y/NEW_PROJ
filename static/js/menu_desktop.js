@@ -145,6 +145,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'search_exams': 'Search Exams',
                 'search_courses': 'Search Courses',
                 'advertise' : 'Advertise with us',
+                'refundpolicy': 'Refund Policy',
+                'text_2':'e.g. BITSAT, Bank, MBA'
             },
             '2': {
                 'mail': 'मेल:',
@@ -194,6 +196,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'search_exams': 'परीक्षा खोजें',
                 'search_courses': 'पाठ्यक्रम खोजें',
                 'advertise' : 'हमारे साथ विज्ञापन करें',
+                'refundpolicy': 'भुगतान वापसी की नीति',
+                'text_2':'जैसे कि BITSAT, बैंक, MBA'
                 
             },
             '14' : {
@@ -243,7 +247,60 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'submit': 'Aplicar',
                 'search_exams': 'Buscar Exámenes',
                 'search_courses': 'Buscar Cursos',
-                'advertise' : 'Anuncie con nosotras'
+                'advertise' : 'Anuncie con nosotras',
+                'refundpolicy': 'Política de reembolso',
+                'text_2':'p.ej. BITSAT, Banco, MBA'
+            },
+            '15': {
+                'mail': 'بريد:',
+                'follow': 'تابعنا على',
+                'about': 'عن',
+                'aboutus': 'معلومات عنا',
+                'impact': 'قصص التأثير',
+                'media': 'وسائط',
+                'help': 'يساعد',
+                'contact': 'اتصل بنا',
+                'career': 'مهنة معنا',
+                'examCalendar': 'تقويم الامتحان',
+                'courseCalendar': 'تقويم الدورة',
+                'support': 'يدعم',
+                'student': 'طالب',
+                'listofcoaching': 'قائمة التدريبات',
+                'listofschools': 'قائمة المدارس',
+                'forum': 'المنتدى',
+                'allcareers': 'جميع الوظائف',
+                'blog': 'مدونة',
+                'marketplace': 'مكان السوق',
+                'business': 'عمل',
+                'onlineseries': 'ابدأ أكاديميتك التعليمية عبر الإنترنت',
+                'edugorilla_publication': 'EduGorilla النشر',
+                'download': 'قم بتنزيل تطبيقنا',
+                'changelanguage': 'تغيير اللغة',
+                'disclaimer': 'تنصل',
+                'TndC': 'الشروط والأحكام',
+                'ethics': 'مدونة الأخلاقيات لدينا',
+                'privacypolicy': 'سياسة الخصوصية',
+                'copyright': 'حقوق الطبع والنشر',
+                'returnpolicy': 'سياسة العائدات',
+                'sitemap': 'خريطة الموقع',
+                'signin': 'تسجيل الدخول',
+                'searchexams': 'امتحانات البحث',
+                'bitsat': '"على سبيل المثال بيتسات، بنك، ماجستير في إدارة الأعمال"',
+                'nrfound': 'لم يتم العثور على نتيجة',
+                'login': 'تسجيل الدخول',
+                'signup': 'اشتراك',
+                'myprofile': 'ملفي الشخصي',
+                'admin': 'لوحة الإدارة',
+                'logout': 'تسجيل الخروج',
+                'timings': '(من 10 صباحًا إلى 7 مساءً)',
+                'activation': 'مفتاح التنشيط',
+                'diglogboxdata': 'الرجاء إدخال مفتاح التنشيط المكون من 10 أرقام أدناه',
+                'submit': 'يتقدم',
+                'search_exams': 'امتحانات البحث',
+                'search_courses': 'دورات البحث',
+                'advertise' : 'أعلن معنا',
+                'refundpolicy': 'سياسة استرداد الأموال',
+                'text_2':'على سبيل المثال بيتسات، بنك، ماجستير في إدارة الأعمال'
             }
         };
 
@@ -255,6 +312,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         });
         function setLanguage() {
             $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
+            $(".search_box_2").attr('placeholder', arrLang[lang]['text_2']);
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
             });
@@ -267,11 +325,11 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 $(".lang").each(function (index, element) {
                     let key = $(this).attr("key");
                     if (key === 'examCalendar') {
-                        $(this).text(arrLang[lang]['courseCalendar']);
+                        $(this).text(arrLang[lang]['examCalendar']);
                         return;
                     }
                 });
-                $('#exam_calendar_footer_link a').text('Course Calendar');
+                $('#exam_calendar_footer_link a').text(arrLang[lang]['courseCalendar']);
             }
         }
         updateContentExamToCourse();
@@ -806,12 +864,16 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 '14': {
                     'courses': "Cursos",
                     'exams': "Exámenes"
+                },
+                '15': {
+                    'courses': "الدورات",
+                    'exams': "الامتحانات"
                 }
             }
             let html = `
                 <li class="dropdown menu-large">
                     <a class="dropdown-toggle header_text" data-toggle="dropdown">  ${checkCreatorModeStatus() ? text[lang]['courses'] : text[lang]['exams'] }
-                        <span style="padding-left: 5px;">
+                        <span style="padding-inline-start: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>
                     </a>

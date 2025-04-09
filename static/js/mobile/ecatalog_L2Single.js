@@ -56,7 +56,7 @@ TestSeries.filter('packagePrice', function() {
 	return function(pack_price, duration, currency_symbol) {
 		let pack_price_per_month = parseFloat(pack_price) / Math.round((parseInt(duration)/30));
 		// We use "price.toLocaleString('en-IN')" to add comma in price.
-		let pack_price_string = `${currency_symbol === '₹' ? Math.round(pack_price_per_month).toLocaleString('en-IN') : Math.round(pack_price_per_month).toLocaleString('en-US')}/Month`;
+		let pack_price_string = `${currency_symbol === '₹' ? Math.round(pack_price_per_month).toLocaleString('en-IN') : Math.round(pack_price_per_month).toLocaleString('en-US')}`;
 		return pack_price_string;
 	};
 });
@@ -118,7 +118,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.min_converter = function(sec_) {
 		var min = Math.floor(sec_/60);
 		var sec = Math.floor(sec_ - (min*60));
-		return min + " Min " + ((sec>0) ? sec + " Sec": "");
+		return min + " "+ $scope.vernacularStaticTextContent["time_text"][0] + " " + ((sec>0) ? sec + " " + $scope.vernacularStaticTextContent["time_text"][1] : "");
 	}
 	$scope.categoryPopupStatus = false;
 	$scope.all_packages_combined_name = "";
@@ -166,7 +166,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_unlock_package = false;
 	$scope.show_article_individually = false;
 	$scope.article_mapping_with_nav_bar_ids = null;
-	$scope.language_code = null;
+	$scope.language_code = '1';
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	$scope.active_packages = '';
@@ -174,6 +174,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.host_name = window.location.host;
 	$scope.start_test_button_key = null;
 	$scope.bundle_packages_count = 0;
+	$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 	// Hide feature section as requested by the client : erootclasses.com
 	$scope.hideKeyFeatureSection = ['erootclasses.com','bnttrading.in'].includes(location.host);
 	// Improve CLS score
@@ -237,6 +238,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
 	$('body').on('language_set', function() {
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		getVernacularTextContent(getLanguageCode());
 	});
 	$scope.load = function() {
@@ -260,6 +262,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				if (e.data.if_action === 'iphone_no_packages') {
 					$scope.iPhone_no_packages_case = true;
 					$scope.pk = false;
+				}  else if (e.data.if_action === 'update_language') {
+					changeLang(e.data.if_data);
 				}
 			});
 		}
@@ -279,14 +283,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.convertDayToMonthAndYear = function(days) {
 		let month = days/30;
 		if (days < 30) {
-			let unit = days > 1 ? ' days' : ' day';
+			let unit = days > 1 ? ' ' + $scope.vernacularStaticTextContent['time_text'][5] : ' ' + $scope.vernacularStaticTextContent['time_text'][4];
 			return days + unit;
 		} else if (month < 12) {
-			let unit = month > 1 ? ' months' : ' month';
+			let unit = month > 1 ? ' ' + $scope.vernacularStaticTextContent['time_text'][9] : ' ' + $scope.vernacularStaticTextContent['time_text'][8];
 			return month + unit;
 		} else {
 			let year = days/365;
-			let unit = year > 1 ? ' years' : ' year';
+			let unit = year > 1 ? ' ' + $scope.vernacularStaticTextContent['time_text'][7] : ' ' + $scope.vernacularStaticTextContent['time_text'][6];
 			return year + unit;
 		}
 	}
@@ -343,9 +347,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 					}
 					if ($scope.client_features_configurations.hide_total_users_count) {
-						$scope.key_features_text = "Trusted by Students";
+						$scope.key_features_text = (getLanguageCode() !== '2') ? `${$scope.vernacularStaticTextContent["block_4_rem_text"][0] + $scope.vernacularStaticTextContent["block_4_rem_text"][1]}` : `${$scope.vernacularStaticTextContent["block_4_rem_text"][1] + $scope.vernacularStaticTextContent["block_4_rem_text"][0]}`;
 					} else {
-						$scope.key_features_text = `Trusted by ${convertToIndianNumberSystem($scope.all_test.total_users_count)} Students`;
+						$scope.key_features_text = (getLanguageCode() !== '2' ) ? `${$scope.vernacularStaticTextContent["block_4_rem_text"][0] + convertToIndianNumberSystem($scope.all_test.total_users_count) + $scope.vernacularStaticTextContent["block_4_rem_text"][1]}` : `${convertToIndianNumberSystem($scope.all_test.total_users_count) + $scope.vernacularStaticTextContent["block_4_rem_text"][1] + $scope.vernacularStaticTextContent["block_4_rem_text"][0]}`;
 					}
 					if ($scope.is_priveledged_client) { 
 						$scope.show_article_individually = $scope.all_test.show_article_individually;
@@ -530,17 +534,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.bundlePackage = rawMultiTypeBundlePackage;
 
 					let bundle_package_names = [];
-					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
-					if ($scope.bundlePackage.books.length) bundle_package_names.push('Books');
-					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push('Mock Interview');
-					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook'), refreshDataEBookDescription();
-					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Course');
-					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Course');
+					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push($scope.vernacularStaticTextContent['products'][0]);
+					if ($scope.bundlePackage.books.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][1]);
+					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][2]);
+					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push($scope.vernacularStaticTextContent['nav_singular_text'][2]), refreshDataEBookDescription();
+					if ($scope.bundlePackage.video_course.length) bundle_package_names.push($scope.vernacularStaticTextContent['nav_singular_text'][1]);
+					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push($scope.vernacularStaticTextContent['nav_singular_text'][0]);
 					$scope.bundle_packages_count = $scope.bundlePackage.ts_package_bundle_id != '' ? bundle_package_names.length - 1 : bundle_package_names.length;
-					if ($scope.ft_active_creator_mode) bundle_package_names.push('Courses');
-
+					if ($scope.ft_active_creator_mode) bundle_package_names.push($scope.vernacularStaticTextContent['products'][6]);
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
-
+					let language_code = getLanguageCode()
+					$scope.package_header_text = (language_code !== '2' ) ? `${$scope.vernacularStaticTextContent["bundule_package_header"][0]} <span style="color: #57bd69;">${$scope.all_packages_combined_name}</span> ${$scope.vernacularStaticTextContent["bundule_package_header"][1]} <br/> ${ $scope.vernacularStaticTextContent["bundule_package_header"][2]}` : `${ $scope.vernacularStaticTextContent["bundule_package_header"][1]} <span style="color: #57bd69;">${$scope.all_packages_combined_name}</span> ${ $scope.vernacularStaticTextContent["bundule_package_header"][0]} <br/> ${ $scope.vernacularStaticTextContent["bundule_package_header"][2]}`;
+					$scope.tooltip_title_1 = `${$scope.vernacularStaticTextContent['nav_singular_text'][4]} ${$scope.vernacularStaticTextContent['details']}`;
+					$scope.tooltip_title_2 = `${$scope.vernacularStaticTextContent['book_text']} ${$scope.vernacularStaticTextContent['details']}`;
+					$scope.tooltip_title_3 = `${$scope.vernacularStaticTextContent['products'][2]} ${$scope.vernacularStaticTextContent['details']}`;
+					$scope.tooltip_title_4 = `${$scope.vernacularStaticTextContent['nav_plural_text'][0]} ${$scope.vernacularStaticTextContent['details']}`;
+					$scope.tooltip_title_5 = `${$scope.vernacularStaticTextContent['nav_singular_text'][2]} ${$scope.vernacularStaticTextContent['details']}`;
 					// Selected value of test series pack in bundle package is saved here
 					$scope.selectedTsPack = {
 						id: $scope.tsBundlePackageArray.length !== 0 ? $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3] : 0,
@@ -924,21 +933,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$('.tsP_package').show(100);
 					$('#right-button').click(function() {
 						event.preventDefault();
-						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
+						$('#Nhm_content').animate($scope.textDirectionCSS === 'rtl' ? {scrollLeft: "-=300px"} : {scrollLeft: "+=300px"} , "slow");
 					});
 					$('#left-button').click(function() {
 						event.preventDefault();
-						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
+						$('#Nhm_content').animate($scope.textDirectionCSS === 'rtl' ? {scrollLeft: "+=300px"} : {scrollLeft: "-=300px"} , "slow");
 					});
 					$('#Nhm_content').scroll(function() {
-						if ($('#Nhm_content')[0].scrollLeft > 0) {
+						let scroll_left = $scope.textDirectionCSS === 'rtl' ? Math.abs($('#Nhm_content')[0].scrollLeft) : $('#Nhm_content')[0].scrollLeft;
+						if (scroll_left > 0) {
 							$('#left-button').parent().show();
 						}
 						else {
 							$('#left-button').parent().hide();
 						}
 
-						if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].scrollLeft + $('#Nhm_content')[0].clientWidth) {
+						if ($('#Nhm_content')[0].scrollWidth > scroll_left + $('#Nhm_content')[0].clientWidth) {
 							$('#right-button').parent().show();
 						}
 						else {
@@ -1177,7 +1187,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	let refreshDataEBookDescription = function() {
 		let eb_book_course_id = $scope.selectedebookCoursePack ? $scope.selectedebookCoursePack.id : $scope.bundlePackage.ebook_course[$scope.bundlePackage.ebook_course.length-1][0];
-		let result_html = `<ul style="background: #fff;padding-left: 30px;border-radius: 0 0 2% 2%;" class="tsUn_ExamLevel_first sub_package allBundle_examsTest">`;
+		let result_html = `<ul style="background: #fff;padding-left: 30px;border-radius: 0 0 2% 2%;" class="tsUn_ExamLevel_first sub_package allBundle_examsTest popup_modal">`;
 		for (let ebook_data in $scope.bundlePackage.ebook_course) {
 			if ($scope.bundlePackage.ebook_course[ebook_data][0] == eb_book_course_id) {
 				for (let e_book in $scope.bundlePackage.ebook_course[ebook_data][7]) {
@@ -1685,10 +1695,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	function convertToIndianNumberSystem(number) {
 		if (number >= 10000000) {
-			number = Math.floor(number / 10000000) + ' Crore+'
+			number = Math.floor(number / 10000000) + ' ' + $scope.vernacularStaticTextContent['user_count_text'][0]
 		}
 		else if (number >= 100000) {
-			number = Math.floor(number / 100000) + ' Lakh+'
+			number = Math.floor(number / 100000) + ' ' + $scope.vernacularStaticTextContent['user_count_text'][1]
 		}
 		else if (number) {
 			number = number.toLocaleString('en-IN');

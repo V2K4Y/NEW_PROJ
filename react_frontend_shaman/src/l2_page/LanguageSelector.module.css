@@ -1,0 +1,52 @@
+.language_dropdown button {
+    background-color: #fff !important;
+    color: black !important;
+    border: 0px !important;
+    margin-inline-end: 5px !important;
+    padding: .375rem !important;
+}
+
+.language_dropdown button::after {
+    color: black !important;
+}
+
+.language_dropdown button:focus {
+    box-shadow: unset !important;
+}
+
+.language_dropdown button svg {
+    font-size: 1.4em;
+}
+
+.language_dropdown div a {
+    display: flex;
+    justify-content: space-between;
+}
+
+.language_dropdown div {
+    min-width: 7em !important;
+}
+
+.language_dropdown div .language_list {
+    color: #B40000 !important;
+}
+
+.select_language {
+    padding: 16px;
+    font-family: poppins;
+}
+
+.language_name {
+    background-color: #3a36361f;
+    border-bottom: 1px solid #3a36361f;
+}
+
+.back_arrow {
+    margin-inline-end: 2%;
+}
+
+.style_with_back_arrow {
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    font-weight: 600;
+    display: block !important;
+}

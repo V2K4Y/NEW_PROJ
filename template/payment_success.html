@@ -219,11 +219,11 @@
             <div class="row">
                 <div class="col-xs-12 col-sm-12 col-md-12 tst_series_payment">
                     <div class="TS_payment_success">
-                        <p>Congratulations! Your payment was
-                            <span class="success_text">successful</span>.</p>
+                        <p><span class="payment_text"></span>
+                            <span class="success_text"></span></p>
                         <img src="{{ static_url('images/happy.png') }}" class="img-responsive " alt="successimage">
-                        <div class="TS_pay_success_link"  style="display:none" id="Bought_packages_button_iPhone" onclick="showBoughtPackages()" >Start Preparing</div>
-                        <a href="/my_profile?type=bought" style="display:none" id="Bought_packages_button_web" class="TS_pay_success_link">Show my bought packages</a>
+                        <div class="TS_pay_success_link"  style="display:none" id="Bought_packages_button_iPhone" onclick="showBoughtPackages()"></div>
+                        <a href="/my_profile?type=bought" style="display:none" id="Bought_packages_button_web" class="TS_pay_success_link"><span style="margin-inline-end: 2px;"></span></a>
                     </div>
                 </div>
             </div>
@@ -237,6 +237,8 @@
     }
 	// When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
 	let cookie_for_iPhone = getCookie("pextn");
+    let lang_code = 1;
+    applyDynamicText();
 	if(cookie_for_iPhone !== null) {
 		$('#Bought_packages_button_iPhone').css('display','block')
         function showBoughtPackages() {
@@ -252,7 +254,42 @@
 	} else {
 		$('#Bought_packages_button_web').css('display','block')
 	}
-    
+    function applyDynamicText() {
+        lang_code = getCookie('lang');
+        let text_lang_map = {
+            1: {
+                'successfull_text': 'successful',
+                'congratulations_text': 'Congratulations! Your payment was',
+                'start_preparing_text': 'Start Preparing',
+                'show_my_bought_packages_text': 'Show my bought packages'
+            },
+            2: {
+                'successfull_text': 'सफल रहा',
+                'congratulations_text': 'बधाई हो! आपका भुगतान',
+                'start_preparing_text': 'तैयारी शुरू करें',
+                'show_my_bought_packages_text': 'मेरे खरीदे गए पैकेज दिखाएं'
+            },
+            14: {
+                'successfull_text':'exitosa',
+                'congratulations_text':'¡Felicidades! Su pago',
+                'start_preparing_text':'Comience a prepararse',
+                'show_my_bought_packages_text':'Muestra mis paquetes comprados'
+            },
+            15: {
+                'successfull_text':'ناجح',
+                'congratulations_text':'تهانينا! تم',
+                'start_preparing_text':'ابدأ التحضير',
+                'show_my_bought_packages_text':'أظهرني باقاتي المشتراة'
+            }
+        }
+        if(lang_code === '15') {
+            $('.TS_payment_success').attr('dir', 'rtl');
+        }
+        $('.payment_text').text(text_lang_map[lang_code]['congratulations_text']);
+        $('.success_text').text(text_lang_map[lang_code]['successfull_text']);
+        $('.TS_pay_success_link span').text(text_lang_map[lang_code]['show_my_bought_packages_text']);
+        $('#Bought_packages_button_iPhone').text(text_lang_map[lang_code]['start_preparing_text']);
+    }
 </script>
 
 </html>

@@ -32,16 +32,16 @@
     /* Medium devices (desktops, 768px and up) */
     @media (min-width: 768px) {
         .pull-left-md {
-            float: left;
+            float: inline-start;
         }
         .pull-right-md {
-            float: right;
+            float: inline-end;
         }
         .right-border-md {
             border-right: 1px dashed #333;
         }
         #help_video_div {
-            margin-right: 3% !important; 
+            margin-inline-end: 3% !important; 
         }
     }
     /* Small devices  (767px and low) */
@@ -165,7 +165,7 @@
                         <label class="col-md-3 col-form-label text-left" for="text-input">User Classroom <sup class="optional">optional</sup></label>
                         <div class="col-md-6">
                             <select class="form-control" id="user_batch" name="user_batch" onchange="userBatchSelection()"></select>
-                            <span class="small text-muted">Assaign classroom to the user that you created from "<a href="/wl_admin/classroom_assist/groups">user classroom</a>"</span>
+                            <span class="small text-muted">Assaign classroom to the user that you created from "<a href="/wl_admin/classroom_assist/groups">user classroom</a>"&lrm;</span>
                         </div>
                     </div>
                     {% end %}

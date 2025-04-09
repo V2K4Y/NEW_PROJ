@@ -194,6 +194,9 @@
 .EduG_featSlide_card {
 	text-align: left;
 }
+:dir(rtl).EduG_featSlide_card {
+	text-align: right;
+}
 .EduG_featSlide_cnt .EduG_featSlide_card {
 	background: white;
 	box-shadow: unset;
@@ -423,6 +426,10 @@
 	background-color: #000000;
 	vertical-align: middle;
 }
+:dir(rtl).Explore_subExam > li::before{
+	margin-right: 0;
+	margin-left: .5rem;
+}
 .NwH_ViewMore-link a {
 	color: #c54f4f;
 	display: block;
@@ -491,6 +498,9 @@
 }
 .NwH_Quality {
 	text-align: left;
+}
+:dir(rtl).NwH_Quality{
+	text-align: right;
 }
 .NwH_QuaDiv .NwH_Quality {
 	box-shadow: unset;

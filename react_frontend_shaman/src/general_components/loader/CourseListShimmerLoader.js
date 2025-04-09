@@ -23,7 +23,7 @@ export default class CourseListShimmerLoader extends Component {
                             </div>
                         </div>
                         : <div className="row">
-                            <div className={`col-10 text-start ${this.props.is_coi_screen ? '' : 'order-2'}`}>
+                            <div className={`col-10 d-flex ${this.props.is_coi_screen ? '' : 'order-2'}`}>
                                 <Skeleton height={30} width={150} count={1} />
                             </div>
                             <div className={`col-2 ${this.props.is_coi_screen ? '' : 'order-1'}`}>
@@ -56,7 +56,7 @@ export default class CourseListShimmerLoader extends Component {
                                                 </div>
                                             </div>
                                             : <div className="row">
-                                                <div className="col-10 text-start">
+                                                <div className="col-10 d-flex">
                                                     {this.props.is_test_section
                                                         ? <Skeleton width={230} height={25} count={2} />
                                                         : <Skeleton width={160} height={30} />

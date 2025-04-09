@@ -1,6 +1,6 @@
 import { Component, useContext } from 'react';
 import { Accordion, Card , useAccordionButton, AccordionContext } from 'react-bootstrap';
-import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style, formatTimeWithLocalizedAMPM } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai"
@@ -12,7 +12,7 @@ import live_icon from '../../../live_class_feature/assets/live_icon.gif';
 
 const images = importAllImages(require.context('../../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
-function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey, is_live_class_started }) {
+function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey, is_live_class_started, translate, app_language }) {
     // To customize Accordion button
     const { activeEventKey } = useContext(AccordionContext);
     const decoratedOnClick = useAccordionButton(eventKey);
@@ -28,15 +28,14 @@ function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey, is_
                     <div className='d-flex'>
                         <span className={styles.overflow_text} style={{ fontWeight: '600', textAlign: 'left' }}>{subject_name}</span>
                         {is_live_class_started
-                            ? <span className={styles.live_class_started} style={{ marginBottom: '5px', marginLeft: '5px' }}>
+                            ? <span className={styles.live_class_started} style={{ marginBottom: '5px', marginInlineStart: '5px' }}>
                                 <span className={styles.live_class_text} style={{ marginBottom: '2px'}}></span>
-                                <span> LIVE</span>
+                                <span> {translate('courses.live_class.live')}</span>
                             </span>
                             : null
                         }
                     </div>
-                    <span className={styles.overflow_text} style={{ fontSize: '0.9em', textAlign: 'left' }}>By {teacher_name}</span>
-                    
+                    <span className={styles.overflow_text} style={{ fontSize: '0.9em', textAlign: app_language === 'ar' ? 'right' : 'left' }}>{translate('courses.live_class.by')} {teacher_name}</span>
                 </div>
                 <div className='col-2 d-flex justify-content-end'>
                     {!is_current_event_key
@@ -141,46 +140,55 @@ export default class LiveClassScheduleData extends Component {
                     ? <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem' }} onClick={() => { this.joinLiveClass(this.props.live_class_data[0], this.props.live_class_data[3], this.props.live_class_data[4]) }}>
                         <Card.Body className='d-flex align-items-center' style={{ padding: '1rem 0rem', maxHeight: '7rem' }}>
                             <div className='row w-100 m-0'>
-                                <div className='col-6 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0px 0px 0px 12px' }}>
+                                <div className='col-6 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0', paddingInlineStart: '12px' }}>
                                     {this.is_live_class_started
                                         ? <span className={styles.live_class_started} style={{ marginBottom: '5px' }}>
                                             <span className={styles.live_class_text}></span>
-                                            <span> LIVE</span>
+                                            <span> {this.props.translate('courses.live_class.live')}</span>
                                         </span>
                                         : null
                                     }
                                     {this.props.live_class_data.slice(-1)[0] !== undefined ? <span className={styles.subject_name}>{this.props.live_class_data.slice(-1)[0][0].toUpperCase()}</span> : null}
                                     <span className={styles.lecture_name} style={overflow_multiline_text_style}>{this.props.live_class_data[2]}</span>
-                                    {this.props.live_class_data.slice(-1)[0] !== undefined ? <span className={styles.teacher_name}>By {this.props.live_class_data.slice(-1)[0][1]}</span> : null}
+                                    {this.props.live_class_data.slice(-1)[0] !== undefined ? <span className={styles.teacher_name}>{this.props.translate('courses.live_class.by')} {this.props.live_class_data.slice(-1)[0][1]}</span> : null}
                                     {!this.props.live_class_data[9] && this.props.live_class_data[8] > 0
                                         ? <span>
-                                            <span style={{ fontSize: '0.8rem', marginLeft: '2px', color: 'rgba(122, 125, 142, 0.99)' }}>{this.props.live_class_data[8]} {this.props.live_class_data[8] > 1 ? 'Attendees' : 'Attendee'}</span>
+                                            <span style={{ fontSize: '0.8rem', marginInlineStart: '2px', color: 'rgba(122, 125, 142, 0.99)' }}>{this.props.live_class_data[8]} {this.props.live_class_data[8] > 1 ? this.props.translate('courses.live_class.attendee') + 's' : this.props.translate('courses.live_class.attendee')}</span>
                                         </span>
                                         : null
                                     }
                                 </div>
-                                <div className='col-6 d-flex justify-content-end' style={{ padding: '0px 12px 0px 0px' }}>
+                                <div className='col-6 d-flex justify-content-end' style={{ padding: '0', paddingInlineEnd: '12px' }}>
                                     <div className='d-flex flex-column justify-content-center align-items-center'>
                                         {this.props.live_class_data[9]
                                             ? <>
                                                 <span className={styles.live_class_scheduled_date}>{(new Date(this.props.live_class_data[5]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
-                                                <span style={{ marginTop: '5px' }}>
-                                                    <AiOutlineClockCircle style={{ color: '#9f1d1d' }} /><span style={{ margin: '0px 2px', fontSize: '0.84rem' }}>{new Date(this.props.live_class_data[5]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span>
-                                                    <AiOutlineHourglass style={{ color: '#9f1d1d', marginLeft: '3px' }} /><span style={{ marginLeft: '-3px', fontSize: '0.84rem' }}> {this.props.live_class_data[6]} mins</span>
+                                                <div style={{ marginTop: '5px' }}>
+                                                    <div className="d-inline-block">
+                                                        <AiOutlineClockCircle style={{ color: '#9f1d1d' }} />
+                                                        <span style={{ margin: '0px 2px', fontSize: '0.84rem' }}> {formatTimeWithLocalizedAMPM(this.props.live_class_data[5])}</span>
+                                                    </div>
+                                                    <div className="d-inline-block">
+                                                        <AiOutlineHourglass style={{ color: '#9f1d1d', marginInlineStart: '3px' }} />
+                                                        <span style={{ marginInlineStart: '-3px', fontSize: '0.84rem' }}> {convertTimeIntoHrsMinsOrSecs(this.props.live_class_data[6])}</span>
+                                                    </div>
                                                     {this.is_live_class_started
-                                                        ? <span style={{ fontSize: '0.84rem', textAlign: 'center', marginTop: '5px', display: 'block' }}>Join Class<img style={{ width: '10%', marginLeft: '5px' }} src={live_class_started} alt='live_class_started'></img></span>
+                                                        ? <span style={{ fontSize: '0.84rem', textAlign: 'center', marginTop: '5px', display: 'block' }}>
+                                                            {this.props.translate('courses.live_class.join')} {this.props.translate('courses.live_class.class')}
+                                                            <img style={{ width: '10%', marginInlineStart: '5px', transform: this.props.app_language === 'ar' ? 'rotate(180deg)' : '' }} src={live_class_started} alt='live_class_started'></img>
+                                                        </span>
                                                         : null
                                                     }
-                                                </span>
+                                                </div>
                                             </>
                                             : <>
                                                 <div className='d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '17px' }}>
                                                     <div >
-                                                        <img src={images['calendar.svg']} alt='' style={{ margin: '0 5px 0 0px' }} />
+                                                        <img src={images['calendar.svg']} alt='' style={{ margin: '0', marginInlineEnd: '5px' }} />
                                                         <span style={{ color: '#838383', fontSize: '0.8rem' }}>{(new Date(this.props.live_class_data[5]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
                                                     </div>
                                                     <div>
-                                                        <img src={images['clock.svg']} alt='' style={{ marginLeft: '0px', marginRight: '2px' }} />
+                                                        <img src={images['clock.svg']} alt='' style={{ marginInlineStart: '0px', marginInlineEnd: '2px' }} />
                                                         <span style={{ fontSize: '0.8rem', color: '#838383', marginTop: '0' }}> {convertTimeIntoHrsMinsOrSecs(this.props.live_class_data[6])}</span>
                                                     </div>
                                                 </div>
@@ -193,10 +201,10 @@ export default class LiveClassScheduleData extends Component {
                                                     <img src={images['play_recorded_video.svg']} alt='play_video' onClick={() => this.playOrDownloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6])} />
                                                     {isAppUpdatedToLatestVersion(5.7) && !isIosMwebOpened()
                                                         ? this.state.live_class_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.live_class_data[0]}`)
-                                                            ? <img src={images['download_completed.svg']} alt='download_live_class' style={{ marginLeft: '12px' }} />
+                                                            ? <img src={images['download_completed.svg']} alt='download_live_class' style={{ marginInlineStart: '12px' }} />
                                                             : !(this.state.show_progress_bar && this.state.download_live_class_schedule_id !== null && this.state.download_live_class_schedule_id === this.props.live_class_data[0])
-                                                                ? <img src={images['download.svg']} alt='download_live_class' style={{ marginLeft: '12px' }} onClick={() => this.playOrDownloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6], true)} />
-                                                                : <div className='d-inline-block' style={{ width: '30px', height: '30px', marginLeft: '12px' }}>
+                                                                ? <img src={images['download.svg']} alt='download_live_class' style={{ marginInlineStart: '12px' }} onClick={() => this.playOrDownloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6], true)} />
+                                                                : <div className='d-inline-block' style={{ width: '30px', height: '30px', marginInlineStart: '12px' }}>
                                                                     <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
                                                                         styles={buildStyles({
                                                                             pathColor: '#a31818',
@@ -232,7 +240,7 @@ export default class LiveClassScheduleData extends Component {
                             <Accordion>
                                 <div className={styles.accordion_container} style={{ marginBottom: '0.8rem', borderRadius: '8px', boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)' }}>
                                     <div className={styles.accordion_button_container}>
-                                        <CustomToggleAccordionButton eventKey={`${this.props.live_class_data[0]}`} subject_name={this.props.live_class_data[1][0].toUpperCase()} teacher_name={this.props.live_class_data[1][1]} is_live_class_started={this.checkIsLiveClassStarted()} />
+                                        <CustomToggleAccordionButton translate={this.props.translate} app_language={this.props.app_language} eventKey={`${this.props.live_class_data[0]}`} subject_name={this.props.live_class_data[1][0].toUpperCase()} teacher_name={this.props.live_class_data[1][1]} is_live_class_started={this.checkIsLiveClassStarted()} />
                                     </div>
                                     {this.props.live_class_data[2].map((lecture_data, lecture_idx) => {
                                         return (
@@ -240,21 +248,21 @@ export default class LiveClassScheduleData extends Component {
                                                 <div className='d-flex' style={{ backgroundColor: lecture_idx % 2 === 0 ? "color(srgb 0.92 0.8878 0.8878 / 0.2)" : "white", borderRadius: '0px', boxShadow: '0px 0px 0px 0px', padding: '0.5rem 0.7rem', flex: '1 1 auto' }}>
                                                     <div className={`col-1 ${styles.lecture_no}`}>{`${lecture_idx + 1}.`}</div>
                                                     <div className={`col-11 ${styles.lecture_details}`}>
-                                                        <div className='row d-flex justify-content-between align-items-center' style={{ marginRight: '0px' }}>
-                                                            <div className='col-7 pe-0'>
+                                                        <div className='row d-flex justify-content-between align-items-center' style={{ marginInlineEnd: '0px' }}>
+                                                            <div className='col-7' style={{ paddingInlineEnd: '0' }}>
                                                                 <div className={styles.lecture_name} style={overflow_multiline_text_style}>{lecture_data[2]}
-                                                                    {this.checkIsLiveClassStarted() ? <span><img src={live_icon} alt='live gif' style={{ width: '12px', marginLeft: '2px' }} /></span> : null}
+                                                                    {this.checkIsLiveClassStarted() ? <span><img src={live_icon} alt='live gif' style={{ width: '12px', marginInlineStart: '2px' }} /></span> : null}
                                                                 </div>
                                                                 <div>
-                                                                    <img src={images['calendar.svg']} alt='' style={{ margin: '0 2px 0 0' }} />
-                                                                    <span style={{ fontSize: '0.75em', marginLeft: '2px' }}>{(new Date(lecture_data[5]).getDate()).toString().padStart(2, '0')}/{(new Date(lecture_data[5]).getMonth() + 1).toString().padStart(2, '0')}/{new Date(lecture_data[5]).getFullYear()}
+                                                                    <img src={images['calendar.svg']} alt='' style={{ margin: '0', marginInlineEnd: '2px' }} />
+                                                                    <span style={{ fontSize: '0.75em', marginInlineStart: '2px' }}>{(new Date(lecture_data[5]).getDate()).toString().padStart(2, '0')}/{(new Date(lecture_data[5]).getMonth() + 1).toString().padStart(2, '0')}/{new Date(lecture_data[5]).getFullYear()}
                                                                         <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}> | </span>
                                                                     </span>
-                                                                    <img src={images['clock.svg']} alt='' style={{ marginLeft: '0px', marginRight: '2px' }} /><span style={{ marginLeft: '-3px', fontSize: '0.75em' }}> {lecture_data[6]} mins</span>
+                                                                    <img src={images['clock.svg']} alt='' style={{ marginInlineStart: '0px', marginInlineEnd: '2px' }} /><span style={{ marginInlineStart: '-3px', fontSize: '0.75em' }}> {convertTimeIntoHrsMinsOrSecs(lecture_data[6])}</span>
                                                                 </div>
                                                                 {!lecture_data[9] && lecture_data[8] > 0
                                                                     ? <div>
-                                                                        <span style={{ fontSize: '0.8rem', marginLeft: '2px', color: 'rgba(122, 125, 142, 0.99)' }}>{lecture_data[8]} {lecture_data[8] > 1 ? 'Attendees' : 'Attendee'}</span>
+                                                                        <span style={{ fontSize: '0.8rem', marginInlineStart: '2px', color: 'rgba(122, 125, 142, 0.99)' }}>{lecture_data[8]} {lecture_data[8] > 1 ? 'Attendees' : 'Attendee'}</span>
                                                                     </div>
                                                                     : null
                                                                 }
@@ -265,10 +273,10 @@ export default class LiveClassScheduleData extends Component {
                                                                         <img src={images['play_recorded_video.svg']} style={{ width: '22px' }} alt='play_video' onClick={() => this.playOrDownloadRecordedVideo(lecture_data[0], lecture_data[2],lecture_data[6])} />
                                                                         {isAppUpdatedToLatestVersion(5.7) && !isIosMwebOpened()
                                                                             ? (this.state.live_class_download_completed && this.state.download_live_class_schedule_id !== null && this.state.download_live_class_schedule_id === lecture_data[0])|| Object.keys(this.props.downloaded_videos_data).includes(`${lecture_data[0]}`)
-                                                                                ? <img src={images['download_completed.svg']} style={{ marginLeft: '8px', width: '25px' }} alt='' />
+                                                                                ? <img src={images['download_completed.svg']} style={{ marginInlineStart: '8px', width: '25px' }} alt='' />
                                                                                 : !(this.state.show_progress_bar && this.state.download_live_class_schedule_id !== null && this.state.download_live_class_schedule_id === lecture_data[0])
-                                                                                    ? <img src={images['download.svg']} alt='download_live_class' style={{ marginLeft: '12px', width: '25px' }} onClick={() => this.playOrDownloadRecordedVideo(lecture_data[0], lecture_data[2], lecture_data[6], true)} />
-                                                                                    : <div className='d-inline-block' style={{ width: '22px', height: '22px', marginLeft: '12px' }}>
+                                                                                    ? <img src={images['download.svg']} alt='download_live_class' style={{ marginInlineStart: '12px', width: '25px' }} onClick={() => this.playOrDownloadRecordedVideo(lecture_data[0], lecture_data[2], lecture_data[6], true)} />
+                                                                                    : <div className='d-inline-block' style={{ width: '22px', height: '22px', marginInlineStart: '12px' }}>
                                                                                         <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
                                                                                             styles={buildStyles({
                                                                                                 pathColor: '#a31818',
@@ -294,7 +302,7 @@ export default class LiveClassScheduleData extends Component {
                                                                     : null
                                                                 }
                                                                 {lecture_data[3] !== null && lecture_data[4] !== null && lecture_data[9]
-                                                                    ? <span className={styles.live_class_list_join_btn} onClick={() => { this.joinLiveClass(lecture_data[0], lecture_data[3], lecture_data[4]) }}>Join</span>
+                                                                    ? <span className={styles.live_class_list_join_btn} onClick={() => { this.joinLiveClass(lecture_data[0], lecture_data[3], lecture_data[4]) }}>{this.props.translate('courses.live_class.join')}</span>
                                                                     : null
                                                                 }
                                                             </div>
@@ -311,7 +319,7 @@ export default class LiveClassScheduleData extends Component {
                 }
                 {/* Modal for study material pdfs */}
                 {this.state.study_material_data !== null
-                    ? <ShowStudyMaterialModal course_api_response={this.props.course_data} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={false} />
+                    ? <ShowStudyMaterialModal translate={this.props.translate} app_language={this.props.app_language} course_api_response={this.props.course_data} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={false} />
                     : null
                 }
             </>

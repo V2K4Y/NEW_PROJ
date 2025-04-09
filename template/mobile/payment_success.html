@@ -41,15 +41,55 @@
             <div class="row">
                 <div class="col-xs-12 col-sm-12 col-md-12 tst_series_payment">
                     <div class="TS_payment_success">
-                        <p>Congratulations! Your payment was
-                            <span class="success_text">successful</span>.</p>
+                        <p><span class="payment_text"></span>
+                            <span class="success_text"></span></p>
                         <img src="{{ static_url('images/happy.png') }}" class="img-responsive " alt="successimage">
-                        <a href="/my_profile?type=bought" class="TS_pay_success_link">Show my bought packages</a>
+                        <a href="/my_profile?type=bought" class="TS_pay_success_link"></a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </body>
+<script>
+    function getCookie(key) {
+        var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return keyValue ? keyValue[2] : null;
+    }
+    let lang_code = 1;
+    applyDynamicText();
+	
+    function applyDynamicText() {
+        lang_code = getCookie('lang');
+        let text_lang_map = {
+            1: {
+                'successfull_text': 'successful',
+                'congratulations_text': 'Congratulations! Your payment was',
+                'show_my_bought_packages_text': 'Show my bought packages'
+            },
+            2: {
+                'successfull_text': 'सफल रहा',
+                'congratulations_text': 'बधाई हो! आपका भुगतान',
+                'show_my_bought_packages_text': 'मेरे खरीदे गए पैकेज दिखाएं'
+            },
+            14: {
+                'successfull_text':'exitosa',
+                'congratulations_text':'¡Felicidades! Su pago',
+                'show_my_bought_packages_text':'Muestra mis paquetes comprados'
+            },
+            15: {
+                'successfull_text':'ناجح',
+                'congratulations_text':'تهانينا! تم',
+                'show_my_bought_packages_text':'أظهرني باقاتي المشتراة'
+            }
+        }
+        if(lang_code === '15') {
+            $('.TS_payment_success').attr('dir', 'rtl');
+        }
+        $('.payment_text').text(text_lang_map[lang_code]['congratulations_text']);
+        $('.success_text').text(text_lang_map[lang_code]['successfull_text']);
+        $('.TS_pay_success_link').text(text_lang_map[lang_code]['show_my_bought_packages_text']);
+    }
+</script>
 
 </html>

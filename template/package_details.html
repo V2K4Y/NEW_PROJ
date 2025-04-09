@@ -31,7 +31,7 @@
 
 {% block body %}
 	{% if not r_data.get('payu_exclusive') %}
-	<div class="Tst_payment" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
+	<div class="Tst_payment" ng-controller="paymentCtrl" ng-cloak ng-init="load()" dir="{{!textDirectionCSS}}">
 		<input type="hidden" id="hiddenFieldForLogin" ng-model="hiddenFieldForLogin" />
 		<!-- Modal Start-->
 		<div id="add_phone_no_modal" class="modal fade in" ng-show="invalidPhoneNo" style="background-color:#393838a3;">
@@ -42,7 +42,7 @@
 					</div>
 					<form ng-submit="addPhoneNo(1, new_phone_no)" ng-show="add_new_phone_no_steps == 1">
 						<div class="modal-body">
-							<input id="new_phone_no" type="text" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" class="form-control" ng-model="new_phone_no" name="new_phone_no" placeholder="Phone No" ng-keyup="phoneValidate()" required>
+							<input id="new_phone_no" type="text" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" class="form-control" ng-model="new_phone_no" name="new_phone_no" placeholder="{{!vernacularStaticTextContent['placeholder_text'][0]}}" ng-keyup="phoneValidate()" required>
 							<div ng-if="add_phone_no_error" style="margin-top:1%;">
 								<p class="text-danger" ng-bind="add_phone_no_error"></p>
 							</div>
@@ -57,7 +57,7 @@
 							<div class="input-group">
 								<input type="hidden" class="form-control" ng-model="new_phone_no" name="new_phone_no">
 								<span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
-								<input type="text" class="form-control" ng-model="new_otp" name="new_otp" placeholder="OTP" required>
+								<input type="text" class="form-control" ng-model="new_otp" name="new_otp" placeholder="{{!vernacularStaticTextContent['placeholder_text'][1]}}" required>
 							</div>
 							<div ng-if="add_phone_no_error">
 								<p class="text-danger" ng-bind="add_phone_no_error"></p>
@@ -94,23 +94,25 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.ts_package[0]}}" ng-bind="package.ts_package[0]"></p>
 									{% if r_data['id'] != 72 %}
 										{% if r_data.get('whitelabel_priviledge_client') %}
-										<p class="TS_pkgDesText" ng-bind="package.ts_package[4] | calMonths: false"></p>
+										<p class="TS_pkgDesText"><span ng-bind="package.ts_package[4] | calMonths: false"></span></p>
 										{% else %}
-										<p class="TS_pkgDesText" ng-bind="'Validity ' + package.ts_package[4] + ' days'"></p>
+										<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['order_summary_text'][0] + ' ' + package.ts_package[4] + ' ' + vernacularStaticTextContent['order_summary_text'][1]"></p>
 										{% end %}
 									{% end %}
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
 								{% if r_data.get('whitelabel_priviledge_client') %}
-								<span class="TS_pkgPrice" ng-bind="(currency_symbol) + (package.ts_package[2] | packagePrice: package.ts_package[4])"></span><br>
-								<span ng-if="is_v2_url">Total: {{!currency_symbol}}{{!package.ts_package[2]}}</span>
+								<span style="display:flex; flex-direction: column;">
+									<span class="TS_pkgPrice" ng-bind="(currency_symbol) + (package.ts_package[2] | packagePrice: package.ts_package[4])" style="width: auto;"></span><br>
+									<span ng-if="is_v2_url" ng-bind="vernacularStaticTextContent['order_summary_text'][2] + ' ' + currency_symbol + ' ' + package.ts_package[2]"></span>
+								</span>
 								{% else %}
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.ts_package[2]"></span>
 								{% end %}
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag" ng-click="toggleTsDetails()"><span ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][3]"></span><span style="margin-left: 3px;"><i style="vertical-align: middle;" class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span></span>
+								<span class="TS_desc_Tag" ng-click="toggleTsDetails()"><span ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][3]"></span><span ng-style="textDirectionCSS == 'rtl' ? {'margin-right':'3px'} : {'margin-left':'3px'}"><i style="vertical-align: middle;" class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span></span>
 								<div class="tsPay_profSetOpenNext">
 									<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
 									<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)"></ul>
@@ -122,7 +124,7 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.book_package[1]}}" ng-bind="package.book_package[1]"></p>
-									<p class="TS_pkgDesText">Book</p>
+									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['order_summary_text'][3]"></p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.book_package[2]"></span>
 							</div>
@@ -132,8 +134,8 @@
 							<div class="TS_payPkg_Name">
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
-									<p class="pay_orderHeading TS_pkgDesHeading" title="Mock Interview">Mock Interview</p>
-									<p class="TS_pkgDesText" ng-bind="package.pi_package[1] + ' Sessions'"></p>
+									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!vernacularStaticTextContent['order_summary_text'][4]}}" ng-bind="vernacularStaticTextContent['order_summary_text'][4]"></p>
+									<p class="TS_pkgDesText" ng-bind="package.pi_package[1] + ' ' + vernacularStaticTextContent['order_summary_text'][5]"></p>
 									
 								</span>
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.pi_package[2]"></span>
@@ -145,7 +147,7 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="package.erpsf_package[1]"></p>
-									<p class="TS_pkgDesText">Fees</p>
+									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['order_summary_text'][6]"></p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.erpsf_package[2]"></span>
 							</div>
@@ -156,7 +158,7 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.ebco_package[1]}}" ng-bind="package.ebco_package[1]"></p>
-									<p class="TS_pkgDesText">Total E-Books {{!package.ebco_package[6].length}}</p>
+									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['order_summary_text'][7] + ' ' + package.ebco_package[6].length"></p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.ebco_package[4]"></span>
 							</div>
@@ -167,8 +169,8 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.vdco_package[1]}}" ng-bind="package.vdco_package[1]"></p>
-									<p class="TS_pkgDesText" ng-if="package.vdco_package[8] !== null" ng-bind="'Validity ' + package.vdco_package[8] + (package.vdco_package[8] === 1 ?' Day' : ' Days')"></p>
-									<p class="TS_pkgDesText">Total Videos {{!package.vdco_package[6].length}}</p>
+									<p class="TS_pkgDesText" ng-if="package.vdco_package[8] !== null" ng-bind="vernacularStaticTextContent['order_summary_text'][0] + ' ' + package.vdco_package[8] + ' ' + (package.vdco_package[8] === 1 ? vernacularStaticTextContent['order_summary_text'][10] : vernacularStaticTextContent['order_summary_text'][11])"></p>
+									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['order_summary_text'][8] + ' ' + package.vdco_package[6].length"></p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.vdco_package[4]"></span>
 							</div>
@@ -179,7 +181,7 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.lcco_package[1]}}" ng-bind="package.lcco_package[1]"></p>
-									<p class="TS_pkgDesText">Total Live Classes {{!package.lcco_package[11].length}}</p>
+									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['order_summary_text'][9] + ' ' + package.lcco_package[11].length"></p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.lcco_package[5]"></span>
 							</div>
@@ -221,7 +223,7 @@
 										<td class="TS_Table_Data TS_Table_rgtData">
 											<div ng-if="!is_v2_url">
 												{{!currency_symbol}}
-												<span ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4]: false"></span>
+												<span ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4] : false"></span>
 												<span ng-bind="package.ts_package[4] | calMonths: true"></span>
 											</div>
 											<span ng-if="is_v2_url">{{!currency_symbol}}{{!getTotalPackPrice()}}</span>
@@ -258,11 +260,11 @@
 						<ul class="TS_pay_tabHeading">
 							<li ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][0]"> </span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>
 								<div class="TS_pay_SignUp" ng-class="loggedin?'toggle_cards':''">
-									<ul class="nav nav-tabs Ts_payloginTabs">
+									<ul class="nav nav-tabs Ts_payloginTabs" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'}:{}">
 										<li class="active"><a data-toggle="tab" href="#login" aria-expanded="true" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][1]"></a></li>
 										<li><a data-toggle="tab" href="#signUp" aria-expanded="false" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][2]"></a></li>
 									</ul>
-									<div class="Ts_payform">
+									<div class="Ts_payform" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'}:{}">
 										<div class="Ts_payTabForm Ts_payhalfPart">
 											<div class="Ts_payTabs_Open">
 												<div class="tab-content">
@@ -273,7 +275,7 @@
 														<form class="Ts_paylogin_Form" ng-submit="login(loginUserName,loginPassword)">
 															<div class="form-group">
 																<label ng-bind="vernacularStaticTextContent['Ts_payform'][0]"></label>
-																<input type="text" class="form-control" placeholder="xyz@example.com or 1234567890" ng-model="loginUserName" required>
+																<input type="text" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder_text'][2]}}" ng-model="loginUserName" required>
 															</div>
 															<div class="form-group">
 																<label ng-bind="vernacularStaticTextContent['Ts_payform'][1]"></label>
@@ -383,7 +385,7 @@
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 form-group input-text">
 																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][2]"></label>
-																<span>+91</span><input style="padding-left: 35px;" pattern="[0-9]{10}" maxlength="10" class="form-control" ng-model="shippingDetails.phone" required>
+																<span>+91</span><input ng-style="textDirectionCSS =='rtl' ? {'padding-right':'35px'} : {'padding-left':'35px'}" pattern="[0-9]{10}" maxlength="10" class="form-control" ng-model="shippingDetails.phone" required>
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 form-group">
 																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][3]"></label>
@@ -407,7 +409,7 @@
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 form-group input-text">
 																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][8]"></label>
-																<span>+91</span><input style="padding-left: 35px;" pattern="[0-9]{10}" maxlength="10" class="form-control" id="alternateNumber" ng-model="shippingDetails.alternate_phone" required>
+																<span>+91</span><input ng-style="textDirectionCSS =='rtl' ? {'padding-right':'35px'} : {'padding-left':'35px'}" pattern="[0-9]{10}" maxlength="10" class="form-control" id="alternateNumber" ng-model="shippingDetails.alternate_phone" required>
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 Ts_payButton">
 																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn" ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][10]"></button>
@@ -492,7 +494,7 @@
 												<div class="modal-dialog" style="position: relative;top: 60px;">
 													<div class="modal-content">
 														<div class="modal-header">
-															<h4 class="modal-title" style="color: #000000;"><strong>Pay with PayPal</strong></h4>
+															<h4 class="modal-title" style="color: #000000;"><strong ng-bind="vernacularStaticTextContent['placeholder_text'][3]"></strong></h4>
 															<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: relative;bottom: 23px;opacity: .7;    color: #FF0000;"><span aria-hidden="true">&times;</span>
 															</button>
 														</div>

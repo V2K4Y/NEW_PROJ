@@ -155,7 +155,7 @@ function updateUserReviews(page_id=1) {
                     });
                     pagination_html = `
                         <div class="row justify-content-center">
-                            <nav aria-label="..." style="float:right;">
+                            <nav aria-label="..." style="float: inline-end;">
                                 <ul class="pagination">
                                     ${pagination_html}
                                 </ul>

@@ -17,7 +17,7 @@ export default class ParentFolderScreen extends Component {
             select_folder_ds: null
         };
         this.data_index = this.props.is_video_course ? 6 : 3;
-        this.course_feature_ui_name = this.props.is_video_course ? 'Video' : 'E-Book';
+        this.course_feature_ui_name = this.props.is_video_course ? this.props.translate('courses.video_course.video') : this.props.translate('courses.elibrary.ebook');
         this.course_details_key = this.props.is_video_course ? 'video_course_details' : 'ebook_course_details';
     }
 
@@ -64,7 +64,7 @@ export default class ParentFolderScreen extends Component {
                                                     <div className='col-2 m-auto'>
                                                         <img loading='lazy' src={this.props.is_video_course ? images['video_img.svg'] : images['elib_img.svg']} alt='img' />
                                                     </div>
-                                                    <div className="col-8 d-flex flex-column ps-0" style={{ margin: 'auto 0' }}>
+                                                    <div className="col-8 d-flex flex-column" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
                                                         <span className={`${styles.parent_cards_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{folder_ds[1]}</span>
                                                         <span className={`${styles.parent_cards_section}`} style={{ color: 'rgb(159, 29, 29)', fontWeight: '400', fontSize: '0.85em' }}>
                                                             {this.props.course_api_response[this.course_details_key][6].filter(data =>  data[this.data_index ] === (+folder_ds[0])).length}&nbsp;
@@ -75,7 +75,7 @@ export default class ParentFolderScreen extends Component {
                                                         </span>
                                                     </div>
                                                     <div className="col-2 d-flex justify-content-end">
-                                                        <img style={{ width: '1.8em' }} src={video_arrow} alt='video-arrow' />
+                                                        <img style={{ width: '1.8em', transform: this.props.app_language === 'ar' ? 'rotate(180deg)' : '' }} src={video_arrow} alt='video-arrow' />
                                                     </div>
                                                 </div>
                                             </Card.Body>
@@ -94,8 +94,8 @@ export default class ParentFolderScreen extends Component {
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {this.props.is_video_course
-                                ? <VideosListScreenBase paymentSuccessCallback={this.props.paymentSuccessCallback} video_course_api_response={this.props.course_api_response} folder_id={+this.state.select_folder_ds[0]} />
-                                : <ELibraryListScreenBase paymentSuccessCallback={this.props.paymentSuccessCallback} elibrary_course_api_response={this.props.course_api_response[this.course_details_key]} folder_id={+this.state.select_folder_ds[0]} allow_e_books_download={this.props.course_api_response.allow_e_books_download}/>
+                                ? <VideosListScreenBase translate={this.props.translate} app_language={this.props.app_language} paymentSuccessCallback={this.props.paymentSuccessCallback} video_course_api_response={this.props.course_api_response} folder_id={+this.state.select_folder_ds[0]} />
+                                : <ELibraryListScreenBase translate={this.props.translate} paymentSuccessCallback={this.props.paymentSuccessCallback} elibrary_course_api_response={this.props.course_api_response[this.course_details_key]} folder_id={+this.state.select_folder_ds[0]} allow_e_books_download={this.props.course_api_response.allow_e_books_download}/>
                             }
                         </Modal.Body>
                     </Modal>

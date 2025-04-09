@@ -33,6 +33,39 @@
         width: 4%;
         margin-top: 25%;
     }
+    *[dir="rtl"] .input-group > .form-control:not(:last-child), 
+    *[dir="rtl"] .input-group > .custom-select:not(:last-child) {
+        border-bottom-right-radius: 0.25rem !important;
+        border-bottom-left-radius: 0.25rem !important;
+        border-top-right-radius: 0 !important;
+        border-top-left-radius: 0 !important;
+    }
+    *[dir="rtl"] .input-group-append {
+        right: unset !important;
+        left: 41px;
+    }
+    *[dir="rtl"] .input-group-append i {
+        margin-left: 0.5rem !important;
+    }
+    *[dir="rtl"] .submit_button {
+        border-bottom-right-radius: 0px !important;
+        border-bottom-left-radius: 5px !important;
+        border-top-left-radius: 5px !important;
+        border-top-right-radius: 0px !important;
+    }
+    *[dir="rtl"] .page-item:first-child .page-link {
+        margin-right: 0 !important;
+        border-bottom-right-radius: 0.25rem !important;
+        border-top-right-radius: 0.25rem !important;
+        border-top-left-radius: 0rem !important;
+        border-bottom-left-radius: 0rem !important;
+    }
+    *[dir="rtl"] .page-item:last-child .page-link {
+        border-top-right-radius: 0rem !important;
+        border-bottom-right-radius: 0rem !important;
+        border-bottom-left-radius: 0.25rem;
+        border-top-left-radius: 0.25rem;
+    }
 </style>
 {% end %}
 
@@ -62,7 +95,7 @@
                                     <div class="input-group-append position-absolute" style="right: 41px; top: 0; bottom: 0; display: flex; align-items: center; z-index: 9999;">
                                         <i id="advanced-search-icon" class="fa fa-sliders mr-2" style="font-size: 16px;" data-toggle="tooltip" data-placement="top" data-original-title="'Advanced Search' is applicable only for name and email." onclick="toggleAdvancedSearch(); return false;" aria-hidden="true" data-advanced="false"></i>
                                     </div>
-                                    <button class="btn btn-primary" type="submit" style="border-radius: 0px 5px 5px 0px;">
+                                    <button class="btn btn-primary submit_button" type="submit" style="border-radius: 0px 5px 5px 0px;">
                                         <i class="fa fa-search"></i>
                                     </button>
                                 </div>

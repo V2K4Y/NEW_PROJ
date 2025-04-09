@@ -22,13 +22,13 @@
     }
     @media (min-width: 768px) {
         .pull-left-md {
-            float: left;
+            float: inline-start;
             margin-top: 1em;
         }
     }
     @media (max-width: 767px) {
         .icon_margin_md {
-            margin-right: 10% !important;
+            margin-inline-end: 10% !important;
         }
     }
     .select2-container {
@@ -90,6 +90,19 @@
         transition-property: width;
         transition-duration: 2s;
     }
+    *[dir="rtl"] .icon_margin_md {
+        float: inline-start !important;
+    }
+    .modal-header .close {
+        margin-top: -1rem !important;
+        margin-bottom: -1rem !important;
+        margin-inline-start: auto !important;
+        margin-inline-end: -1rem !important;
+    }
+    *[dir="rtl"] #btnSubmit {
+        margin-right: unset !important;
+        margin-inline-end: 0.25rem;
+    }
 </style>
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
 {% end %}
@@ -107,9 +120,9 @@
                     <div class="card text-center card_001" id="step_create_test" style="display: none;">
                         <div class="card-header">
                             <i class="fa fa-align-justify"></i> Taxonomy
-                            <div class="icon_margin_md" style="float: right; margin-right:3%;">
-                                <span id="help_video_button" title="Create Tests Video Tutorial" style="position: absolute; top:0px; margin-left:2px; cursor:pointer; float: right;" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
-                                    <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-top: 25%; margin-left: 24%;"/>
+                            <div class="icon_margin_md" style="float: inline-end; margin-inline-end:3%;">
+                                <span id="help_video_button" title="Create Tests Video Tutorial" style="position: absolute; top:0px; margin-inline-start:2px; cursor:pointer; float: inline-end;" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                                    <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-top: 25%; margin-inline-start: 24%;"/>
                                 </span>
                             </div>
                         </div>
@@ -128,14 +141,14 @@
                                 <label class="col-md-3 col-form-label">Test Name <sup class="red">*</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
-                                    <div class="text-muted small" style="text-align:left">Name of test displayed to user.</div>
+                                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Name of test displayed to user.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row" id="enable_multi_test_creation" style="display: none;">
                                 <label class="col-md-3 col-form-label" for="enable_multi_test_creation">Enable Multi Test Creation
                                     <sup class="optional">optional</sup>
                                 </label>
-                                <div class="col-md-9" style="text-align:left">
+                                <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                     <input type="checkbox" name="enable_multi_test_creation" value="1" onclick="createMultiTestsFromBlueprint(0)">
                                 </div>
                             </div>
@@ -143,7 +156,7 @@
                                 <label class="col-md-3 col-form-label">Test Duration <sup class="red">*</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in minutes" required>
-                                    <div class="text-muted small" style="text-align:left">Test duration in minutes.</div>
+                                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Test duration in minutes.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -151,56 +164,56 @@
                                 <div class="col-md-9">
                                     <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
                                     </select>
-                                    <div class="text-muted small" style="text-align:left">Questions have to be uploaded in the languages you will select here.</div>
+                                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Questions have to be uploaded in the languages you will select here.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row hide_for_test_by_question_topic">
                                 <label class="col-md-3 col-form-label" for="disable_partial_marking">Disable Partial Marking <sup class="optional">optional</sup></label>
-                                <div class="col-md-9" style="text-align:left">
+                                <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                     <input type="checkbox" id="disable_partial_marking" name="disable_partial_marking" value="1">
-                                    <div class="text-muted small">Disable partial marking for the test. Marks will be rewarded only if the entire answer is correct, with no marks for partially correct answers.</div>
+                                    <div class="text-muted small rtl_text_align_style">Disable partial marking for the test. Marks will be rewarded only if the entire answer is correct, with no marks for partially correct answers.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row" id="enable_sec_timing_div">
                                 <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing <sup class="optional">optional</sup></label>
-                                <div class="col-md-9" style="text-align:left">
+                                <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                     <input type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">
-                                    <div class="text-muted small">Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.</div>
+                                    <div class="text-muted small rtl_text_align_style">Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row"> 
                                 <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section <sup class="optional">optional</sup></label>
-                                <div class="col-md-9" style="text-align:left">
+                                <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                     <input type="checkbox" id="enable_optional_sec" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
-                                    <div class="text-muted small">Enable optional sectional feature for the test. You will be able to mark some of the sections as optional, and student can choose among the optional section(s) they want to attempt. For sections that are not marked "optional" will be compulsory to attempt.</div>
+                                    <div class="text-muted small rtl_text_align_style">Enable optional sectional feature for the test. You will be able to mark some of the sections as optional, and student can choose among the optional section(s) they want to attempt. For sections that are not marked "optional" will be compulsory to attempt.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row" style="display:none;">
                                 <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt <sup class="optional">optional</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="mn_non_comp" name="mn_non_comp" min="1" max="10" step="1">
-                                    <div class="text-muted small" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
+                                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row" id="mncs" style="display:none;">
                                 <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable <sup class="optional">optional</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="mx_non_comp" name="mx_non_comp" min="1" max="10" step="1">
-                                    <div class="text-muted small" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
+                                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label class="col-md-3 col-form-label" for="optional_que_in_sec">Enable Optional Questions In Section <sup class="optional">optional</sup></label>
-                                <div class="col-md-9" style="text-align:left">
+                                <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                     <input type="checkbox" id="optional_que_in_sec" name="optional_que_in_sec" value="1" onclick="toggleOptionalQuestion()">
-                                    <div class="text-muted small">Enable optional questions in section feature for the test. You will be able to add section with optional questions in it, and student can choose among the optional questions(s) they want to attempt in particular section.</div>
+                                    <div class="text-muted small">Enable optional questions in section feature for the test. You will be able to add section with optional questions in it, and student can choose among the optional questions(s) they want to attempt in particular section.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label class="col-md-3 col-form-label" for="all_que_mandatory">All Question Mandatory <sup class="optional">optional</sup></label>
-                                <div class="col-md-9" style="text-align:left">
+                                <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                     <input type="checkbox" id="all_que_mandatory" name="all_que_mandatory" value="1" onclick="toggleQueMandatory()">
-                                    <div class="text-muted small">Prevent User Skipping Question for the test. Student will not be able to skipp questions.</div>
+                                    <div class="text-muted small">Prevent User Skipping Question for the test. Student will not be able to skipp questions.<span>&#x200E;</span></div>
                                 </div>
                             </div>
                         </div>
@@ -268,7 +281,7 @@
         <div class="modal-dialog modal-danger" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">This will create a new test !</h4>
+                    <h4 class="modal-title">This will create a new test !&lrm;</h4>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>

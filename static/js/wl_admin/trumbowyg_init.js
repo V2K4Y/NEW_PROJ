@@ -400,7 +400,8 @@ function createOption(id, custom_option) {
             // hence we are changing semantic of trumbowyg for div tag. Now trumbowyg will not replace <div> by <p> tag, as mentioned here 
             // https://alex-d.github.io/Trumbowyg/documentation/#semantic
             'div': 'div'  // Editor does nothing on div tags now
-        }
+        },
+        lang: getCookie('lang') === '15' ? 'ar' : 'en'
     };
 
     if (custom_option.enable_fullscreen_option === true){
@@ -499,8 +500,7 @@ function createOption(id, custom_option) {
         $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1);
     }
 
-    if (custom_option.hasOwnProperty('lang') && custom_option.lang == '15') {
-        create_option['lang'] = 'ar';
+    if ((custom_option.hasOwnProperty('lang') && custom_option.lang == '15') || create_option['lang'] === 'ar') {
         for (const iterator of $('textarea')) {
             $(iterator).parent().parent().attr('dir', 'rtl').css('text-align', 'start');
         }

@@ -42,6 +42,8 @@ export default class ShowStudyMaterialModal extends Component {
                                 video_pdf={this.props.is_video_pdf ? 'video_course_pdf' : 'live_class_pdf'}
                                 updateLoaderState={(loader_state) => this.setState({ show_loader_pdf_viewer: loader_state })}
                                 errorStateHandler={this.errorStateHandler}
+                                translate={this.props.translate}
+                                app_language={this.props.app_language}
                             />
                         </div>
                     </Modal.Body>

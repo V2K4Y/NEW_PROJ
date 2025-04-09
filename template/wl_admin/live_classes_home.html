@@ -11,7 +11,7 @@
     .currency_box {
         width: 30px;
         text-align: center;
-        margin-right: -4px;
+        margin-inline-end: -4px;
         z-index: 1;
         border-radius: 0.25rem 0 0 0.25rem;
         padding: 7px;
@@ -77,7 +77,7 @@
         border-radius: 20px;
         color: #FFFFFF;
         margin-top: -10px;
-        margin-right: -26px;
+        margin-inline-end: -26px;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -126,12 +126,24 @@
 
     @media (max-width: 767px) {
         #help_video_div {
-            margin-right: 10% !important;
+            margin-inline-end: 10% !important;
         }
     }
     #teaser_modal {
         backdrop-filter: blur(50px);
         z-index: 1060;          /* Used higher z-index then other modals */
+    }
+    *[dir="rtl"] .btn-group > .btn:not(:last-child):not(.dropdown-toggle), .btn-group > .btn-group:not(:last-child) > .btn {
+        border-bottom-left-radius: 0 !important;
+        border-top-left-radius: 0 !important;
+        border-bottom-right-radius: 0.25rem !important;
+        border-top-right-radius: 0.25rem !important;
+    }
+    *[dir="rtl"] .btn-group > .btn:not(:first-child), .btn-group > .btn-group:not(:first-child) > .btn {
+        border-bottom-right-radius: 0 !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-left-radius: 0.25rem !important;
+        border-top-left-radius: 0.25rem !important;
     }
 </style>
 {% end %}
@@ -151,11 +163,11 @@
                 <img src="/static/images/wl_admin/gift_icon.gif">
             </div>
             <div class="col-lg-9 col-12 mx-auto my-auto pr-0">
-                <div class="font-weight-bold font-lg">🎉 New Feature! 🚀 Now you can Annotate while Teaching! ✨</div>
-                <div class="font-sm">Highlight key concepts, draw diagrams, and make notes directly on the shared screen to make your live classes more interactive and engaging.</div>
+                <div class="font-weight-bold font-lg">🎉 New Feature! 🚀 Now you can Annotate while Teaching! ✨&lrm;</div>
+                <div class="font-sm">Highlight key concepts, draw diagrams, and make notes directly on the shared screen to make your live classes more interactive and engaging.&lrm;</div>
             </div>
             <div class="col-lg-2 col-12 text-center my-auto btn-text">
-                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#show_annotation_download_and_install_instruction">Get started!</button>
+                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#show_annotation_download_and_install_instruction">Get started!&lrm;</button>
             </div>
         </div>
     </div>
@@ -406,7 +418,7 @@
             <div class="modal-header text-center">
                 <!-- Adding w-100 allows to center the title of the modal -->
                 <h5 class="modal-title w-100"></h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close close_button" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body"></div>
         </div>
@@ -418,7 +430,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"></h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close close_button" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
                 <div class="container">
@@ -439,7 +451,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"></h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close close_button" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
                 <div class="container">
@@ -530,7 +542,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"></h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close close_button" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;" id="add_and_show_live_classes">
                 <div class="card" id="card_live_classes" style="display: none;">
@@ -541,7 +553,7 @@
                         </div>
                         <div id="checkbox_enable_live_stream" class="btn btn-secondary btn-sm float-sm-right my-1" style="display: none;">
                             <label for="checkbox_live_stream" style="margin-bottom: 0; display: flex;">
-                                <input type="checkbox" id="checkbox_live_stream" style="margin-right: 5px;" onclick="selectLiveStreamMode(this)">
+                                <input type="checkbox" id="checkbox_live_stream" style="margin-inline-end: 5px;" onclick="selectLiveStreamMode(this)">
                                 <span style="font-size: 13px;">YouTube Live Stream</span>
                             </label>
                         </div>
@@ -651,7 +663,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Edit Course Details</h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close close_button" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
                 <form></form>

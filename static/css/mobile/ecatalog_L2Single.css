@@ -322,6 +322,10 @@
   left: 5px;
   border: 1px solid #ffaeae;
 }
+:dir(rtl).TS_free_ribbon {
+  left: auto;
+  right: -10px;
+}
 .TS_free_content::before {
   left: 0px;
   border-width: 8px 0 0 8px;
@@ -329,6 +333,11 @@
   border-style: solid;
   border-color: #f13d3e transparent transparent transparent;
   bottom: -9px;
+}
+:dir(rtl).TS_free_content::before {
+  left: auto;
+  right: 0px;
+  transform: scaleX(-1);
 }
 .TS_free_content::before {
   content: "";
@@ -660,6 +669,10 @@ ul.mobEx_breadcrumb_div li + li::before {
   display:inline-block;
   color:#666;
 }
+:dir(rtl).tsUn_pkgForm_radio [type=radio]:checked+label, :dir(rtl).tsUn_pkgForm_radio [type=radio]:not(:checked)+label{
+  padding-right:55px;
+  padding-left: 0px;
+}
 .tsUn_pkgForm_radio [type="radio"]:checked + label::before, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::before {
 content: '';
 position: absolute;
@@ -670,6 +683,10 @@ height: 18px;
 border: 1px solid #2581cc;
 border-radius: 100%;
 background: #fff;
+}
+:dir(rtl).tsUn_pkgForm_radio [type="radio"]:checked + label::before, :dir(rtl).tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::before { 
+  left: auto;
+  right: 18px;
 }
 .tsUn_pkgForm_radio [type=radio]:not(:checked)+label::before{
   border:1px solid #b5b5b5;
@@ -685,6 +702,10 @@ left: 21px;
 border-radius: 100%;
 -webkit-transition: all .2s ease;
 transition: all .2s ease;
+}
+:dir(rtl).tsUn_pkgForm_radio [type="radio"]:checked + label::after, :dir(rtl).tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::after {
+  left: auto;
+  right: 21px;
 }
 .tsUn_pkgForm_radio [type=radio]:not(:checked)+label:after{
   opacity:0;
@@ -752,6 +773,10 @@ font-size: 11px;
 color: #f1716e;
 padding: 1px 6px;
 }
+:dir(rtl).tsUn_pkgDiscTag {
+  right: auto;
+  left: 14px;
+}
 .tsUn_pkgMegaBlock {
 border: 1px solid #f8d6a9;
 }
@@ -778,7 +803,9 @@ width: 0;
 position: absolute;
 pointer-events: none;
 }
-
+:dir(rtl).close {
+  float: left;
+}
 .tsUn_pkg_popular_box:after {
 border-color: rgba(255, 255, 255, 0);
 border-top-color: #fff;
@@ -900,6 +927,9 @@ float: left;
 list-style: none;
 padding: 0 0 0 0;
 }
+:dir(rtl).popup_modal {
+  padding-right:30px;
+}
 .tsUn_ExamLevel_first li {
 color: #434345;
 font-size: 16px;
@@ -913,6 +943,10 @@ color: #82d97a;
 font-size: 14px;
 margin-right: 8px;
 transform: translateY(-3px);
+}
+:dir(rtl).tsUn_ExamLevel_first li .fa {
+  margin-right: 0;
+  margin-left: 8px;
 }
 .tsUn_ExamLevel_first li span {
 display: block;
@@ -999,6 +1033,10 @@ padding: 0 0 0 27px;
   padding-left: 0px;
   overflow-y: scroll;
   margin-bottom: -2px;
+}
+:dir(rtl).tsUn_pkgExamTabs {
+  padding-left: auto;
+  padding-right: 0px;
 }
 .tsUn_pkgExamTabs li {
   display: inline-block;
@@ -1147,6 +1185,10 @@ padding: 0 0 0 27px;
     background-color: #989494;
     vertical-align: middle;
   }
+  :dir(rtl).Mob_Bundle_Hoverblock .Hover_allExam > li::before {
+    margin-right: 0;
+    margin-left: .5rem;
+  }
   .ts_MobileBundle li .ts_Mob_plus {
     color: #bdbdbd;
     background: #f3f3f3;
@@ -1237,6 +1279,9 @@ padding: 0 0 0 27px;
   display: inline-block;
   text-align: right;
 }
+:dir(rtl).tst_exam_topic_name_right {
+  text-align: left;
+}
 .tst_exam_topic_name_lft h3 {
   display: inline-block !important;
   max-width: 87%;
@@ -1300,6 +1345,8 @@ padding: 0 0 0 27px;
   background: #efebea;
   border: 1px solid #bbbbbb;
   color: #989898;
+  min-width: 63px;
+  text-align: center;
 }
 /*new css start*/
 .exam_course_test_section {
@@ -1783,6 +1830,10 @@ padding: 0 0 0 27px;
   transition: all linear 300ms;
   opacity: 1;
  }
+ :dir(rtl).M_catg_modal {
+  left: auto;
+  right: 0;
+ }
  .M_catg_modal-content {
   background-color: #fefefe;
   margin: 0px auto 0px;
@@ -1803,6 +1854,10 @@ padding: 0 0 0 27px;
   cursor: pointer;
   z-index: 99;
   font-weight: 700;
+ }
+ :dir(rtl).M_catg_close{
+  right: auto;
+  left: 11px;
  }
  .M_catg_modalExam_list {
   height: auto;
@@ -1840,10 +1895,18 @@ padding: 0 0 0 27px;
   display: block;
   margin: 4px 0 0px 0;
  }
+ :dir(rtl).Exam_Sel_radio {
+  margin: 0px 0 4px 0;
+ }
  .Exam_Sel_radio [type="radio"]:checked,
  .Exam_Sel_radio [type="radio"]:not(:checked) {
     position: absolute;
     left: -9999px;
+ }
+ :dir(rtl).Exam_Sel_radio [type="radio"]:checked,
+ :dir(rtl).Exam_Sel_radio [type="radio"]:not(:checked) {
+    left: auto;
+    right: -9999px;
  }
  .Exam_Sel_radio [type="radio"]:checked + label,
  .Exam_Sel_radio [type="radio"]:not(:checked) + label {
@@ -1853,6 +1916,10 @@ padding: 0 0 0 27px;
   line-height: 20px;
   display: inline-block;
   color: #666;
+ }
+ :dir(rtl).Exam_Sel_radio [type="radio"]:checked + label, :dir(rtl).Exam_Sel_radio [type="radio"]:not(:checked) + label {
+  padding-right: 20px;
+  padding-left: 0px;
  }
  .Exam_Sel_radio [type="radio"]:checked + label::before,
  .Exam_Sel_radio [type="radio"]:not(:checked) + label::before {
@@ -1865,6 +1932,10 @@ padding: 0 0 0 27px;
   border: 1px solid #8d8d8d;
   border-radius: 100%;
   background: #fff;
+ }
+ :dir(rtl).Exam_Sel_radio [type="radio"]:checked + label::before, :dir(rtl).Exam_Sel_radio [type="radio"]:not(:checked) + label::before {
+  left: auto;
+  right: 0px;
  }
  .Exam_Sel_radio [type="radio"]:not(:checked) + label::before{
   border: 1px solid #b5b5b5;
@@ -1881,6 +1952,10 @@ padding: 0 0 0 27px;
   border-radius: 100%;
   -webkit-transition: all 0.2s ease;
   transition: all 0.2s ease;
+ }
+ :dir(rtl).Exam_Sel_radio [type="radio"]:checked + label::after,:dir(rtl).Exam_Sel_radio [type="radio"]:not(:checked) + label::after {
+  left: auto;
+  right: 3px;
  }
  .Exam_Sel_radio [type="radio"]:not(:checked) + label:after {
     opacity: 0;
@@ -2000,6 +2075,9 @@ and (max-device-width : 736px) {
   font-weight:700;
   margin: 0 0 10px 0;
   position: relative;
+}
+:dir(rtl).bundle-package-header {
+  transform: scaleX(-1);
 }
 @media (min-width: 430px) and (max-width: 1500px) {
   .bundle-package-header {
@@ -2165,11 +2243,21 @@ and (max-device-width : 736px) {
   top: 17px;
   right: -10px;
 }
+:dir(rtl).tsPkg_rgtArrow {
+  right: auto;
+  left: -10px;
+  transform: scaleX(-1);
+}
 .tsPkg_leftArrow{
   top: 17px;
   left: -10px;
   z-index:2;
   display: none;
+}
+:dir(rtl).tsPkg_leftArrow  {
+  left: auto;
+  right: -10px;
+  transform: scaleX(-1);
 }
 .center-elements{
   display:flex;
@@ -2186,6 +2274,9 @@ and (max-device-width : 736px) {
 .right-category-container{
   width:50%;
   text-align: left;
+}
+:dir(rtl).right-category-container {
+  text-align: right;
 }
 .left-category-container{
   width:50%;
@@ -2490,4 +2581,8 @@ footer {
     width: unset;
     max-width: 100%;
     margin: auto;
+}
+
+:dir(rtl).rtl_style {
+	text-align: unset !important;
 }

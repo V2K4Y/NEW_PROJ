@@ -37,7 +37,9 @@ body{
   height: 124px;
   cursor: pointer;
 }
-
+:dir(rtl).slct_exam_series_exam {
+  float: right;
+}
 .slct_exam_series_exam h4 {
   color: #555555;
   font-size: 18px;

@@ -39,7 +39,7 @@ th, td {
     display: inline-block;
     width: 30px;
     height: 10px;
-    margin-right: 5px;
+    margin-inline-end: 5px;
 }
 
 .chart-legend {
@@ -54,7 +54,7 @@ th, td {
 }
 
 .cross {
-    margin-left: -25px;
+    margin-inline-start: -25px;
     /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
     reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
     z-index: 3;
@@ -101,10 +101,10 @@ th, td {
 /* Medium devices (desktops, 768px and up) */
 @media (min-width: 768px) {
     .pull-left-md {
-        float: left;
+        float: inline-start;
     }
     .pull-right-md {
-        float: right;
+        float: inline-end;
     }
     .right-border-md {
         border-right: 1px dashed #333;

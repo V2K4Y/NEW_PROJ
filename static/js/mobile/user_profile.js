@@ -12,7 +12,7 @@
         $rootScope.min_converter = function (sec_) {
             var min = Math.floor(sec_ / 60);
             var sec = Math.floor(sec_ - (min * 60));
-            return min + " Min " + ((sec > 0) ? sec + " Sec" : "");
+            return min + " " + $rootScope.vernacularStaticTextContent['classAssistant'][3] + " " + ((sec > 0) ? sec + " " + $rootScope.vernacularStaticTextContent['classAssistant'][4] : "");
         }
     }]);
 
@@ -76,7 +76,7 @@
         $scope.ajaxLoading = true;
         $scope.toLoad = true; 
         $scope.disallowReattempt = false;
-        $scope.vernacularStaticTextContent = null;
+        $rootScope.vernacularStaticTextContent = null;
         $scope.other_user_email = '';
         // $scope.upcomingTestsStruct = [[]];
         $scope.msg_for_chnage = "";
@@ -86,14 +86,17 @@
         $scope.currency_symbol = '₹';
         $scope.city_required_msg = false;
         $scope.username_required_msg = false;
+        $scope.expireMsg = [];
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 
+        $('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
+        });
         $('body').on('client_features_status_created', function() {
             $scope.currency_symbol = getCurrencySymbol();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
-            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
-        });
-        $('body').on('language_set', function() {
-            getVernacularTextContent(getLanguageCode());
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? `${$rootScope.vernacularStaticTextContent['exam_text'][5]}` : `${$rootScope.vernacularStaticTextContent['exam_text'][4]}`;
         });
         $scope.load = function(){
             $scope.currency_symbol = getCurrencySymbol();
@@ -101,7 +104,6 @@
             getVernacularTextContent(getLanguageCode())
             $scope.getLangs();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
-            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
             // $scope.ajaxLoading = true;
             $scope.getAttemptedExams(0);
             // $scope.getUserTransactions();
@@ -122,7 +124,7 @@
             } else if (url_get_section === 'refer_and_earn_section') {
                 $scope.hideShowChange();
             }
-
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? `${$rootScope.vernacularStaticTextContent['exam_text'][5]}` : `${$rootScope.vernacularStaticTextContent['exam_text'][4]}`;
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s= 0;
@@ -290,9 +292,13 @@
             };
             $http(req).then(function(response){
                 if(response.status){
-                    $scope.subTestList[test_id] = response.data.result.data[1];
-                    $scope.showSubTest[i] = !$scope.showSubTest[i]; 
-                    // console.log($scope.subTestList);
+                    if(response.data.result.data[0][2][1] != "Expired"){
+                        $scope.subTestList[test_id] = response.data.result.data[1];
+                        $scope.showSubTest[i] = !$scope.showSubTest[i]; 
+                        // console.log($scope.subTestList);
+                    } else {
+                        $scope.expireMsg[i] = `${$rootScope.vernacularStaticTextContent['exam_text'][6]}`;
+                    }
                 }
                 $scope.ajaxLoading = false;
             }, 
@@ -639,7 +645,7 @@
         //update profile data
         $scope.update_data = function (event) {
             if (event.target.form[0].files[0] && event.target.form[0].files[0].size > 512000) {
-                return $scope.profileUPdateResult = 'Selected image size is more than 500KB.';
+                return $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['rem_text'][1];
             }
             // $scope.ajaxLoading = true;
             $scope.profileUPdateResult = "";
@@ -648,7 +654,7 @@
                 coi_ids.push($scope.COI[i][0]);
             } */
             if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
-                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;
                 $scope.username_required_msg = true;
                 $timeout(function () {
@@ -659,7 +665,7 @@
                 return;
             }
             if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
-                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;
                 $scope.city_required_msg = true;
                 $timeout(function () {
@@ -682,11 +688,11 @@
                     $.removeCookie('profile_img_url', { path: '/' });
 					if (data.result.data == 1) {
 						$scope.ajaxLoading = false;
-						$scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][0];
+						$scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][0];
 						$scope.is_success = true;
 					}
 					else {
-						$scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+						$scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][1];
 						$scope.is_success = false;
 					}
 				}
@@ -705,13 +711,13 @@
             if (fileType == 'image/jpeg' || fileType == 'image/png') {
                 if (event.target.files[0].size > 500000) {
                     document.getElementById('file-upload').value='';
-                    alert("File size must be less than 500 kb!");
+                    alert($rootScope.vernacularStaticTextContent['rem_text'][2]);
                     return false;
                 }
             }
             else {
                 document.getElementById('file-upload').value='';
-                alert("Invalid file!");
+                alert($rootScope.vernacularStaticTextContent['form_text'][11]);
                 return false;
             }
             var file = event.target.files[0];
@@ -737,7 +743,7 @@
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/user_profile_'+lang_code+'.json'
 			$http.get(json_file_path).then(function Success(response) {
-				$scope.vernacularStaticTextContent = response.data;
+				$rootScope.vernacularStaticTextContent = response.data;
 			},
 			function Error(response) {
 				if (response.status == 404) {
@@ -772,12 +778,12 @@
             $("#Usr_changePswd").css("display", "block");
             
             if (val == 1) {
-                $scope.msg_for_chnage = "Change Password";
+                $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['form_text'][0];
                 $("#change_password_form").show();
                 $("#verify_otp, #change_number_form").hide();
             }
             else if (val == 2) {
-                $scope.msg_for_chnage = "Change Mobile Number";
+                $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['my_account'][19];
                 $("#change_number_form").show();
                 $("#change_password_form, #verify_otp").hide();
             }
@@ -799,7 +805,7 @@
                 let isnum = /^\d+$/
 
                 if (!isnum.test(new_phone_no)) {
-                    $scope.add_phone_no_error = "Invalid Mobile Number";
+                    $scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][4];
                     return;
                 }
                 if (checkPhoneNoValid(new_phone_no)) {
@@ -815,7 +821,7 @@
                     }).then(function (response) {
                         if (response.data.status) {
                             set_timer(60);
-                            $scope.msg_for_chnage = "Verify OTP";
+                            $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['form_text'][4];
                             $("#change_number_form").hide();
                             $("#verify_otp").show();
                         }
@@ -843,7 +849,7 @@
                     })
                     .then(function(response) {
 						if (response.data.status) {
-							$scope.add_phone_no_error = "Success";
+							$scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['alert_message'][0];
                             location.reload();
                         }
 						else {

@@ -94,7 +94,7 @@ export default class ELibraryListScreenBase extends Component {
                             1. - "ref={(ref) => this.childRef = ref}"" Pass reference to Parent Component
                             2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
                         */}
-                        <CourseHighLightsAndDescription course_api_response= {this.props.elibrary_course_api_response} ref={(ref) => this.childRef = ref} />
+                        <CourseHighLightsAndDescription translate={this.props.translate} course_api_response= {this.props.elibrary_course_api_response} ref={(ref) => this.childRef = ref} />
                         <div style={{ margin: '0.83em 0.7em' }}>
                             <div className='row'>
                                 {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data, index) => {
@@ -110,6 +110,7 @@ export default class ELibraryListScreenBase extends Component {
                                                     downloaded_ebook_data={this.state.downloaded_ebook_data}
                                                     allow_e_books_download={this.props.allow_e_books_download}
                                                     updateDownloadedData={this.updateDownloadedData}
+                                                    translate={this.props.translate}
                                             />
                                         </div>
                                     )
@@ -119,7 +120,7 @@ export default class ELibraryListScreenBase extends Component {
                     </div>
                     : null
                 }
-                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
@@ -340,14 +341,14 @@ export class ELibraryCard extends Component {
                                 <img className='m-auto' style={{ width: '35px' }} loading='lazy' src={pdf} alt='pdf-img'></img>
                             </div>
                         </div>
-                        <div className="col-7 ps-0" style={{ margin: 'auto 0' }}>
+                        <div className="col-7" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
                             <div className="row">
                                 <span className={`col-12 ${styles.ebook_name}`}>{this.props.data[1]}</span>
                             </div>
                         </div>
-                        <div className="col-3 ps-0" style={{ margin: 'auto 0' }}>
+                        <div className="col-3" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
                             {this.props.video_pdf
-                                ? <img style={{ width: '25px', float: 'right' }} src={arrow} alt='arrow'></img>
+                                ? <img className={this.props.app_language === 'ar' ? styles.rtl_arrow : styles.ltr_arrow} style={{ width: '25px' }} src={arrow} alt='arrow'></img>
                                 : this.props.data[2] || this.props.course_api_response[7]
                                     ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
                                         {isAppUpdatedToLatestVersion(5.0)
@@ -374,7 +375,7 @@ export class ELibraryCard extends Component {
                                                     : null
                                             : null
                                         }
-                                        <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>
+                                        <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>{this.props.translate('courses.common_btn_txt.view')}</span>
                                     </div>
                                     : <div>
                                         <img className="d-block m-auto" loading='lazy' src={images['lock.svg']} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}`); }}></img>

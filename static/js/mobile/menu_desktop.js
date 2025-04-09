@@ -170,7 +170,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'exammenu':'Exam Menu',
               'coursemenu':'Course Menu',
               'search_exams': 'Search Exams',
-              'search_courses': 'Search Courses'
+              'search_courses': 'Search Courses',
+              'refundpolicy': 'Refund Policy',
+              'advertise': 'Advertise with us'
             },
             '2': {
                 'mail': 'मेल:',
@@ -223,7 +225,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'exammenu':'परीक्षा मेनू',
                 'coursemenu':'पाठ्यक्रम मेनू',
                 'search_exams': 'परीक्षा खोजें',
-                'search_courses': 'पाठ्यक्रम खोजें'
+                'search_courses': 'पाठ्यक्रम खोजें',
+                'refundpolicy': 'भुगतान वापसी की नीति',
+                'advertise' : 'हमारे साथ विज्ञापन करें'
            },
            '14' : {
                 'mail': 'Correo:',
@@ -276,8 +280,65 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'exammenu':'Menú de examen',
                 'coursemenu':'Menú del curso',
                 'search_exams': 'Buscar Exámenes',
-                'search_courses': 'Buscar Cursos'
-        }
+                'search_courses': 'Buscar Cursos',
+                'refundpolicy': 'Política de reembolso',
+                'advertise' : 'Anúnciate con nosotros'
+            },
+            '15': {
+                'mail': ':بريد',
+                'follow': 'تابعنا على',
+                'about': 'عن',
+                'aboutus': 'معلومات عنا',
+                'impact': 'قصص التأثير',
+                'media': 'وسائط',
+                'help': 'يساعد',
+                'contact': 'اتصل بنا',
+                'career': 'مهنة معنا',
+                'examCalendar': 'تقويم الامتحان',
+                'courseCalendar': 'تقويم الدورة',
+                'support': 'يدعم',
+                'student': 'طالب',
+                'listofcoaching': 'قائمة التدريبات',
+                'listofschools': 'قائمة المدارس',
+                'forum': 'المنتدى',
+                'allcareers': 'جميع الوظائف',
+                'blog': 'مدونة',
+                'marketplace': 'مكان السوق',
+                'business': 'عمل',
+                'onlineseries': 'ابدأ أكاديميتك التعليمية عبر الإنترنت',
+                'edugorilla_publication': 'EduGorilla النشر',
+                'download': 'قم بتنزيل تطبيقنا',
+                'changelanguage': 'تغيير اللغة',
+                'disclaimer': 'تنصل',
+                'TndC': 'الشروط والأحكام',
+                'ethics': 'مدونة الأخلاقيات لدينا',
+                'privacypolicy': 'سياسة الخصوصية',
+                'copyright': 'حقوق الطبع والنشر',
+                'returnpolicy': 'سياسة العائدات',
+                'sitemap': 'خريطة الموقع',
+                'signin': 'تسجيل الدخول',
+                'searchexams': 'امتحانات البحث',
+                'bitsat': '"على سبيل المثال بيتسات، بنك، ماجستير في إدارة الأعمال"',
+                'nrfound': 'لم يتم العثور على نتيجة',
+                'login': 'تسجيل الدخول',
+                'signup': 'اشتراك',
+                'myprofile': 'ملفي الشخصي',
+                'admin': 'لوحة الإدارة',
+                'logout': 'تسجيل الخروج',
+                'timings': '(10 AM to 7 PM)',
+                'activation': 'مفتاح التنشيط',
+                'diglogboxdata': 'الرجاء إدخال مفتاح التنشيط المكون من 10 أرقام أدناه',
+                'submit': 'يتقدم',
+                'search_exams': 'امتحانات البحث',
+                'search_courses': 'دورات البحث',
+                'contactus':'اتصل بنا',
+                'exam_calendar':'تقويم الامتحان',
+                'home':'بيت',
+                'exammenu':'قائمة الامتحان',
+                'coursemenu':'قائمة الدورة',
+                'refundpolicy': 'سياسة استرداد الأموال',
+                'advertise' : 'أعلن معنا'
+            }
           };
         let lang = getCookie('lang') || getDefaultLang();
         $('body').on('language_set', () => {

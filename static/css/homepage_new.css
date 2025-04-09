@@ -60,6 +60,10 @@ body {
   z-index: 3;
   background-color: #dddddd;
 }
+:dir(rtl).Nhm_rightLine::before {
+  right: auto;
+  left: 0px;
+}
 .Nhm_countNob h3 {
     color: #e73f3f;
     font-size: 30px;
@@ -144,6 +148,9 @@ body {
     font-size: 33px;
     text-align: left;
     margin: 40px 0 25px 0;
+}
+:dir(rtl).Nhm_heading-2 {
+  text-align: right;
 }
 .Nhm_tsFeature {
   background: url(../images/new_desktop_homepage/Bgimage.png) no-repeat;
@@ -356,6 +363,10 @@ body {
     margin-right: .5rem;
     background-color: #000000;
     vertical-align: middle;
+}
+:dir(rtl).Explore_subExam > li::before  {
+  margin-right: 0;
+  margin-left: .5rem;
 }
 .Nhm_ExlistSlide {
     position: relative;
@@ -621,8 +632,10 @@ body {
   margin: 0;
 }
 .NwH_tsDetails, .NwH_Quality {
-  display: flex;
   align-items: center;
+}
+:dir(rtl).NwH_Quality{
+  display: flex;
 }
 .Nhm_aboutLeft, .Nhm_aboutRight {
   display: inline-block;
@@ -693,6 +706,9 @@ body {
   text-align: left !important;
 }
 
+:dir(rtl).ts_QualitySlide .lSPager.lSpg{
+  text-align: right !important;
+}
 .ts_QualitySlide .lSSlideOuter .lSPager.lSpg > li a {
   background: #6f6f6f;
   width: 8px;
@@ -704,6 +720,11 @@ body {
 .features-slider-cnt .lSPager.lSpg {
   text-align: left !important;
   padding-left: 15px !important;
+}
+:dir(rtl).features-slider-cnt .lSPager.lSpg {
+  text-align: right !important;
+  padding-right: 15px !important;
+  padding-left: 0px !important;
 }
 
 .features-slider-cnt .lSPager.lSpg > li.active a,
@@ -943,6 +964,9 @@ media(min-width:768px) and (max-width:1024px) {
   height: 150px;
   cursor: pointer;
 }
+:dir(rtl).tst_series_exam {
+  float: right;
+}
 .tst_series_exam:focus {
   text-decoration: none;
 }
@@ -1119,7 +1143,7 @@ h3.tst_banner_text {
 }
 
 .tst_explore_text {
-  width: 60%;
+  width: 80%;
   margin: 0 auto;
   display: flex; 
   justify-content: space-around; 
@@ -1258,6 +1282,9 @@ h3.tst_banner_text {
   display: inline-block;
   vertical-align: middle;
   margin: 0 25px 0 0;
+}
+:dir(rtl).whtlb-icon {
+  margin: 0 0 0 25px;
 }
 .whtlb-icon1 .whtlb-icon {
   margin: 0 0 0 15px;

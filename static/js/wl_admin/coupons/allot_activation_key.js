@@ -1244,7 +1244,7 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null, s
                         }
                     });
                     html_footer = `
-                        <nav aria-label="..." style="float:right;">
+                        <nav aria-label="..." style="float: inline-end;">
                             <ul class="pagination">
                                 ${html_footer}
                             </ul>

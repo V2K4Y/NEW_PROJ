@@ -21,15 +21,15 @@
             margin: 1% 0em !important;
         }
         .set_title_alignment {
-            margin-right: 25%;
+            margin-inline-end: 25%;
         }
         #payment_difference {
             display: block;
             margin-top: 1%;
-            margin-right: 35%;
+            margin-inline-end: 35%;
         }
         #user_difference {
-            margin-right: 12%;
+            margin-inline-end: 12%;
         }
     }
     #pace_overlay {
@@ -56,6 +56,9 @@
         overflow: hidden;
         padding: 10px;
         max-height: 600px;
+    }
+    *[dir="rtl"] .text-right {
+        text-align: left !important;
     }
 </style>
 {% end %}
@@ -383,7 +386,7 @@
                     <li class="nav-item" style="width: 50%; height:100%;">
                         <a id="content_updates_btn" onclick="showCardData(event, 'announcements')" style="height: 100%; align-content: center; text-align: center;" class="nav-link nav_active pr-1 pl-1" href="#" data-total_accnouncements="" style="background-color: #f1f7f9">
                             <i class="fa fa-file-text-o" aria-hidden="true"></i>
-                            <span style="margin-left: 1%;">Content<small></small></span>
+                            <span style="margin-inline-start: 1%;">Content<small></small></span>
                         </a>
                     </li>
                     <li class="nav-item pt-0" style="width: 50%; height:100%;">

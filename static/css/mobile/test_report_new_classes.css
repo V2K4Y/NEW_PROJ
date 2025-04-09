@@ -5312,6 +5312,10 @@ details summary::-webkit-details-marker {
     padding-left: 0;
     margin-bottom: 0;
 }
+:dir(rtl).edith .list-group {
+    padding-left: auto;
+    padding-right: 0;
+}
 
 .edith .list-group-item-action {
     width: 100%;
@@ -7800,7 +7804,10 @@ details summary::-webkit-details-marker {
 .edith .mx-2 {
     margin-right: 0.5rem !important;
 }
-
+:dir(rtl).edith .mr-2 {
+    margin-left: 0.5rem !important;   
+    margin-right: 0 !important;
+}
 .edith .mb-2,
 .edith .my-2 {
     margin-bottom: 0.5rem !important;
@@ -10201,9 +10208,16 @@ details summary::-webkit-details-marker {
 .edith .border-left-primary {
     border-left: 0.25rem solid #4e73df !important;
 }
-
+:dir(rtl).edith .border-left-primary {
+    border-left: 0 solid #4e73df !important;
+    border-right: 0.25rem solid #4e73df !important;
+}
 .edith .border-left-purple {
     border-left: 0.25rem solid #6744A0 !important;
+}
+:dir(rtl).edith .border-left-purple {
+    border-left: 0 solid #6744A0 !important;
+    border-right: 0.25rem solid #6744A0 !important;
 }
 
 .edith .border-bottom-primary {
@@ -10225,6 +10239,10 @@ details summary::-webkit-details-marker {
 .edith .border-left-success {
     border-left: 0.25rem solid #1cc88a !important;
 }
+:dir(rtl).edith .border-left-success  {
+    border-left: 0 solid #1cc88a !important;
+    border-right: 0.25rem solid #1cc88a !important;
+}
 
 .edith .border-bottom-success {
     border-bottom: 0.25rem solid #1cc88a !important;
@@ -10232,6 +10250,10 @@ details summary::-webkit-details-marker {
 
 .edith .border-left-info {
     border-left: 0.25rem solid #36b9cc !important;
+}
+:dir(rtl).edith .border-left-info { 
+    border-left: 0 solid #36b9cc !important;
+    border-right: 0.25rem solid #36b9cc !important;
 }
 
 .edith .border-bottom-info {
@@ -10241,6 +10263,10 @@ details summary::-webkit-details-marker {
 .edith .border-left-warning {
     border-left: 0.25rem solid #f6c23e !important;
 }
+:dir(rtl).edith .border-left-warning {
+    border-left: 0 solid #f6c23e !important;
+    border-right: 0.25rem solid #f6c23e !important;
+}
 
 .edith .border-bottom-warning {
     border-bottom: 0.25rem solid #f6c23e !important;
@@ -10249,7 +10275,10 @@ details summary::-webkit-details-marker {
 .edith .border-left-danger {
     border-left: 0.25rem solid #e74a3b !important;
 }
-
+:dir(rtl).edith .border-left-danger {
+    border-left: 0 solid #e74a3b !important;
+    border-right: 0.25rem solid #e74a3b !important;
+}
 .edith .border-bottom-danger {
     border-bottom: 0.25rem solid #e74a3b !important;
 }
@@ -11519,7 +11548,10 @@ details summary::-webkit-details-marker {
     transition: all .2s ease-in-out;
     */
 }
-
+:dir(rtl).edith .indicator__progress {
+    left: auto;
+    right: 0;
+}
 .edith *,
 .edith ::after,
 .edith ::before {
@@ -11535,7 +11567,10 @@ details summary::-webkit-details-marker {
     bottom: 0;
     width: 5px;
 }
-
+:dir(rtl).edith .indicator__progress:after {
+    right: auto;
+    left: 0;
+}
 .edith .section-table>thead>tr>.progressTr {
     min-width: 150px;
     /* background-color: var(--indigo);

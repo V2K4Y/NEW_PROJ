@@ -63,7 +63,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                 }
             });
             html = `
-                <nav aria-label="..." style="float:right;">
+                <nav aria-label="..." style="float: inline-end;">
                     <ul class="pagination flex-wrap">
                         ${html}
                     </ul>

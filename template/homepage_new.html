@@ -135,7 +135,7 @@
 {% end %}
 
 {% block body %}
-	<div class="New_homePage" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()">
+	<div class="New_homePage" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()" dir="{{!textDirectionCSS}}">
 		<div class="NwBannerSlider" ng-show="offerData.length > 0">
 			<div class="item">
 	            <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
@@ -721,7 +721,7 @@
 						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_6_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<div class="row NwH_ExmExplore NwH_Ts-about">
+						<div class="row NwH_ExmExplore NwH_Ts-about" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'} : {} ">
 							<div class="col-xs-12 col-sm-5 col-md-5">
 								<div class="whIblDiv-left">
 									<img data-src="{{ static_url('images/homepage/layer_112.png') }}" class="img-responsive lozad" alt="Image">

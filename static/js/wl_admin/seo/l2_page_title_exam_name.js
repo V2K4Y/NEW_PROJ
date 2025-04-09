@@ -33,7 +33,7 @@ function getL2Exams(page_id=1) {
                 }
             });
             html_footer = `
-                <nav aria-label="..." style="float:right;">
+                <nav aria-label="..." style="float: inline-end;">
                     <ul class="pagination">
                         ${html_footer}
                     </ul>

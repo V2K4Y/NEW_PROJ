@@ -12,7 +12,7 @@
         $rootScope.min_converter = function (sec_) {
             var min = Math.floor(sec_ / 60);
             var sec = Math.floor(sec_ - (min * 60));
-            return min + " Min " + ((sec > 0) ? sec + " Sec" : "");
+            return min + " " + $rootScope.vernacularStaticTextContent['classAssistant'][3] + " " + ((sec > 0) ? sec + " " + $rootScope.vernacularStaticTextContent['classAssistant'][4] : "");
         }
     }]);
 
@@ -94,7 +94,7 @@
         $scope.selectedTags = [];
         $scope.showFilter = true;
         $scope.disallowReattempt = false;
-        $scope.vernacularStaticTextContent = null;
+        $rootScope.vernacularStaticTextContent = null;
         $scope.hostName = $location.host();
         $scope.lcco_enabled = false,
         $scope.vcco_enabled = false,
@@ -110,14 +110,17 @@
         $scope.username_required_msg = false;
         $scope.other_user_email = '';
         $scope.client_without_testseries = location.host === 'www.prodigytech.in';
+        $scope.language_code = '1';
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         
+        $('body').on('language_set', function() {
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
+            getVernacularTextContent(getLanguageCode());
+        });
         $('body').on('client_features_status_created', function() {
             $scope.updateProfileProperty();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
-            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
-        });
-        $('body').on('language_set', function() {
-            getVernacularTextContent(getLanguageCode());
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? `${$rootScope.vernacularStaticTextContent['exam_text'][5]}` : `${$rootScope.vernacularStaticTextContent['exam_text'][4]}`;
         });
         $scope.updateProfileProperty = function() {
             let features_value = localStorage.getItem('client_features_status');
@@ -150,12 +153,12 @@
             // Rest of the functionality
             $scope.updateProfileProperty();
             showReferAndEarn();
-            getVernacularTextContent(getLanguageCode())
+            getVernacularTextContent(getLanguageCode());
+            $scope.language_code = getLanguageCode();
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
             $scope.getUserTransactions();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
-            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
             let url_get_section = url_all_params.get('type');
             // Execute required angular function as per selected section on page onload
             if (url_get_section === 'live_class_section') {
@@ -516,7 +519,7 @@
                         $scope.showSubTest[i] = !$scope.showSubTest[i]; 
                     }
                     else{
-                        $scope.expireMsg[i] = "Your package has expired!!!";
+                        $scope.expireMsg[i] = `${$rootScope.vernacularStaticTextContent['exam_text'][6]}`;
                     }
                     // console.log($scope.subTestList);
                 }
@@ -538,7 +541,7 @@
             var d = new Date(dateStr);
             var option_date = {hour: 'numeric',minute: 'numeric', year: '2-digit', month: 'short', day: 'numeric', hour12: true};
             var return_str = d.toLocaleTimeString('en-IN', option_date);
-            return return_str.replace(',', ' at');
+            return return_str.replace(',', ` ${$rootScope.vernacularStaticTextContent['exam_text'][11]}`);
         };
 
         $scope.getProfileCard = function(callback=null) {
@@ -587,6 +590,8 @@
                         callback();
                     }
                     removeBaseLoader();
+                    if($scope.textDirectionCSS === 'rtl') changeProfilePageStyleAccordingToLang();
+                    $scope.content_exam_or_course = $scope.ft_active_creator_mode ? `${$rootScope.vernacularStaticTextContent['exam_text'][5]}` : `${$rootScope.vernacularStaticTextContent['exam_text'][4]}`;
                 }
                 // $scope.ajaxLoading = false;
             }, function(error){
@@ -1020,7 +1025,7 @@
         //update profile data
         $scope.update_data = function (event) {
             if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
-                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;
                 $scope.username_required_msg = true;
                 $timeout(function () {
@@ -1031,7 +1036,7 @@
                 return;
             }
             if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
-                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;
                 $scope.city_required_msg = true;
                 $timeout(function () {
@@ -1056,7 +1061,7 @@
                         $.removeCookie('profile_img_url', { path: '/' });
                         if (data.result.data == 1) {
                             $scope.ajaxLoading = false;
-                            $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][0];
+                            $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][0];
                             $scope.is_success = true;
                             if ($scope.cookie_for_iPhone !== null) {
                                 let msg_parent = {
@@ -1067,7 +1072,7 @@
                             $('.TsH_rightMenu_nav .TsH_prof img, #tsN_sidebar .eg_user_section img').attr("src", $scope.updated_image);
                         }
                         else {
-                            $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                            $scope.profileUPdateResult = $rootScope.vernacularStaticTextContent['alert_message'][1];
                             $scope.is_success = false;
                         }
                         // Function to hide the update profile status
@@ -1162,7 +1167,7 @@
                 } 
             } else {
                 document.getElementById('file-upload').value='';
-                alert("Invalid file!");
+                alert($rootScope.vernacularStaticTextContent['form_text'][11]);
                 return false;
             }
             reader.readAsDataURL(input_file_element.files[0]);
@@ -1199,10 +1204,10 @@
         		data = response.data;
 				if (data.status) {
 					if (data.result.data == 1) {
-        				$scope.passUpdateStr = "Success!";
+        				$scope.passUpdateStr = $rootScope.vernacularStaticTextContent['alert_message'][0];
 					}
 					else {
-						$scope.passUpdateStr = "Old password didn't match!";
+						$scope.passUpdateStr = $rootScope.vernacularStaticTextContent['form_text'][10];
 					}
 					$scope.passUpdate = false;
 				}
@@ -1222,13 +1227,13 @@
             $("#Usr_changePswd").css("display", "block");
             $("#change_number_form, #verify_otp, #change_password_form, #verify_email_otp, #change_email_form").hide();
             if (val == 1) {
-                $scope.msg_for_chnage = "Change Password";
+                $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['form_text'][0];
                 $("#change_password_form").show();
             } else if (val == 2) {
-                $scope.msg_for_chnage = $scope.userData.phone ? $scope.vernacularStaticTextContent['my_account'][19] : $scope.vernacularStaticTextContent['my_account'][20];    // Change Number : Add Number depending on user's phone number availability
+                $scope.msg_for_chnage = $scope.userData.phone ? $rootScope.vernacularStaticTextContent['my_account'][19] : $rootScope.vernacularStaticTextContent['my_account'][20];    // Change Number : Add Number depending on user's phone number availability
                 $("#change_number_form").show();
             } else if (val == 3) {
-                $scope.msg_for_chnage = "Change Email";
+                $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['form_text'][6];
                 $("#change_email_form").show();
             }
         }
@@ -1249,7 +1254,7 @@
                 let isnum = /^\d+$/
 
                 if (!isnum.test(new_phone_no)) {
-                    $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][4];
+                    $scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][4];
                     return;
                 }
                 if (checkPhoneNoValid(new_phone_no)) {
@@ -1265,18 +1270,18 @@
                     }).then(function (response) {
                         if (response.data.status) {
                             set_timer(60);
-                            $scope.msg_for_chnage = "Verify OTP";
+                            $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['form_text'][4];
                             $("#change_number_form").hide();
                             $("#verify_otp").show();
                         }
                         if (response.data.msg === 'Phone number already registered!') {
-                            $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][0];
+                            $scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][0];
                         }
                         if (response.data.msg === 'Corrupt data!') {
-                            $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][2];
+                            $scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][2];
                         }
                         if (response.data.msg === 'Invalid OTP!') {
-                            $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][1];
+                            $scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][1];
                         }
                         $scope.rot_v = 0;
                     },
@@ -1301,11 +1306,14 @@
                     })
                     .then(function(response) {
 						if (response.data.status) {
-							$scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][3];
+							$scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][3];
                             location.reload();
                         }
-						else {
-							$scope.add_phone_no_error = response.data.msg;
+						else if(response.data.msg === "Invalid OTP!") {
+							$scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['error_message'][1];
+                        }
+                        else {
+                            $scope.add_phone_no_error = response.data.msg;
                         }
                         $scope.rot_s = 0;
 					},
@@ -1321,7 +1329,7 @@
             $scope.add_email_error = '';
             // Check if email is valid 
             if (!(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(new_email))) {
-                $scope.add_email_error = 'Invalid Format';
+                $scope.add_email_error = $rootScope.vernacularStaticTextContent['form_text'][9];
                 return;
             }
             $scope.rot_v = 1;
@@ -1337,7 +1345,7 @@
                 .then(function(resp) {
                     if(resp.data.status) {
                         set_timer(60);
-                        $scope.msg_for_chnage = "Verify OTP";
+                        $scope.msg_for_chnage = $rootScope.vernacularStaticTextContent['form_text'][4];
                         $("#change_email_form").hide();
                         $("#verify_email_otp").show();
                     } else {
@@ -1365,8 +1373,10 @@
                     })
                     .then(function(resp) {
                         if(resp.data.status) {
-                            $scope.add_email_error = "Success";
+                            $scope.add_email_error = $rootScope.vernacularStaticTextContent['alert_message'][0];
                             location.reload();
+                        } else if(resp.data.msg === "Invalid auth data.") {
+                            $scope.add_email_error = $scope.add_email_error = $rootScope.vernacularStaticTextContent['error_message'][5];
                         } else {
                             $scope.add_email_error = resp.data.msg;
                         }
@@ -1438,18 +1448,18 @@
                 let html_str = `
                 <main class="card">
                     <section class="card__header">
-                    <h3>Live Class Schedule</h3>
+                    <h3>${$rootScope.vernacularStaticTextContent['live_calendar_text'][0]}</h3>
                     <h3>${current_date.toLocaleString('en-us', {month:'long'})} ${current_date.getDate()}, ${current_date.getFullYear()}${$scope.cookie_for_iPhone !== '1' ? `<input id="current_date_live_class" type="date" required="required" onchange="showLiveClassCalendarChange();">` : ""}</h3>
                     </section>
                     <section class="card__body">
                     <ul class="card__body--days">
-                        <li>mon</li>
-                        <li>tue</li>
-                        <li>wed</li>
-                        <li>thu</li>
-                        <li>fri</li>
-                        <li>sat</li>
-                        <li>sun</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][1]}</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][2]}</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][3]}</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][4]}</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][5]}</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][6]}</li>
+                        <li>${$rootScope.vernacularStaticTextContent['live_calendar_text'][7]}</li>
                     </ul>
                     <ul class="card__body--dates">
                     ${days_html_str}
@@ -1512,7 +1522,7 @@
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/user_profile_'+lang_code+'.json'
 			$http.get(json_file_path).then(function Success(response) {
-				$scope.vernacularStaticTextContent = response.data;
+				$rootScope.vernacularStaticTextContent = response.data;
 			},
 			function Error(response) {
 				if (response.status == 404) {
@@ -1530,6 +1540,23 @@
 			return languageCode
 		}
 
+        function changeProfilePageStyleAccordingToLang() {
+            $('.Count_nobRight').css({'padding-left':'0px','padding-right':'5px'});
+            $('.profile_container').css('display','flex');
+            $('.usrTS_Tab_links').css('text-align','right');
+            $('.tabLink_icon').each(function () {
+                $(this).css('margin', '0px 0px 0px 15px');
+            });
+            $('.select2').attr('dir','rtl')
+            $('.select2-container--default[dir="rtl"] .select2-selection--single .select2-selection__arrow').css('left','15px');
+            $('.usrS_MTEdit_link').css('text-align','left');
+            $('.usrMT_MheaderLeft h3').css('margin','6px 0px 0px 6px');
+            $('.overborderheading').css('margin-right','36.9%')
+            $('.test_detail').attr('dir','ltr').css('float','right');
+            $('.UpC_examH1').css({'direction':'ltr','float':'right','display':'flex','flex-direction':'row-reverse'});
+            $('.UpC_examTags').css('margin-right','8px');
+            $('.ts_MT_examTabs').css('display','flex');
+        }
         // Stop the modal from being dismissed by a click outside
         $('#exam_preP_Modal').on('click', (e) => e.stopPropagation());
 

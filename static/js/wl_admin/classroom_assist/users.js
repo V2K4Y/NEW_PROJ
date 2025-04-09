@@ -126,7 +126,7 @@ function updateCard1(page_id = 1, user = null) {
             });
             //Update pagination
             html = `
-            <nav aria-label="..." style="float:right;">
+            <nav aria-label="..." style="float:${getCookie('lang') === '15' ? 'left' : 'right'};">
                 <ul class="pagination">
                     ${html}
                 </ul>

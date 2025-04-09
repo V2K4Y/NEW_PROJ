@@ -39,7 +39,7 @@ function getL2Exams(page_id = 1) {
                     }
                 });
                 html_footer = `
-                    <nav aria-label="..." style="float:right;">
+                    <nav aria-label="..." style="float:${getCookie('lang') === '15' ? 'left' : 'right'};">
                         <ul class="pagination">
                             ${html_footer}
                         </ul>

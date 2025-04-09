@@ -15,12 +15,14 @@
         $scope.autofill = null;
         $scope.country_code = '';
         $scope.is_international = false;
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         $('body').on('client_features_status_created', function() {
             $scope.setCountryCode();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
         $('body').on('language_set', function() {
             getVernacularTextContent(getLanguageCode());
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         });
         $scope.load = function () {
             $scope.loadder();
@@ -110,6 +112,11 @@
                         $scope.checkIntCharInput(phone_no_input.value);
                     }
                 });
+                if ($scope.textDirectionCSS === 'rtl') {
+                    $('.iti--allow-dropdown .iti__flag-container').css({"right": 0, "left": "auto"});
+                    $('.iti__country-list').css("text-align", "right");
+                    $('#phone_no').css({"padding-left": 0, "padding-right": "40px"});
+                }
     
                 $scope.checkIntCharInput = function (username) {
                     const username_is_numeric = !isNaN(username);
@@ -168,13 +175,14 @@
 
         function getBackgroundImage() {
 			let url = '/api/v1/generic_handler?action=get_login_singup_image_url';
+            let decide_margin = $scope.textDirectionCSS === 'rtl' ? "margin-left" : "margin-right";
 			$.get(url, function(response) {
 				if (response.status) {
 					$scope.login_signup_image_style = {
                         "width": "100%",
 						"background": `url('${response.result.data}') no-repeat center`,
 						"background-position": "center center",
-						"background-size": "contain"
+						decide_margin: "contain"
 					}
 				} else {
                     $('#background_img').addClass('ts_lg_leftPart');
@@ -184,6 +192,9 @@
                             'background-position': 'center bottom -120px'
                         });
                     }
+                    if ($scope.textDirectionCSS === 'rtl') {
+						$('#background_img').attr("style", "margin-left: -10px !important; margin-right: 0 !important;");
+					}
                 }
 			}).fail(function () {
                 alert("Server side error");

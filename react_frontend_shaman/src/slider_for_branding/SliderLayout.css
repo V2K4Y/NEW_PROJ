@@ -17,3 +17,6 @@
 
 }
 
+*[dir="rtl"] .carousel-indicators {
+    flex-direction: row-reverse !important;
+}

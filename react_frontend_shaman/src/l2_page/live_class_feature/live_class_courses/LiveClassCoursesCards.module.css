@@ -50,18 +50,27 @@
     font-family: poppins;
     position: absolute;
     top: 12px;
-    right: -34px;
-    transform: rotate(45deg);
     width: 100px;
     border-radius: 0rem;
     background-color: rgba(81, 187, 37, 0.95);
     display: inline-block;
     padding: .35em .65em;
-    font-size: .75em;
     font-weight: 700;
     line-height: 1;
     color: #fff;
     text-align: center;
     white-space: nowrap;
     vertical-align: baseline;
+}
+
+.ltr_demo_tag_position {
+    transform: rotate(45deg);
+    font-size: .75em;
+    right: -34px;
+}
+
+.rtl_demo_tag_position {
+    transform: rotate(-45deg);
+    left: -34px;
+    font-size: 0.6em;
 }

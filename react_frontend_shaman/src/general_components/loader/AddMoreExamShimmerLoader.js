@@ -14,7 +14,10 @@ export default class AddMoreExamShimmerLoader extends Component {
                         <div className="col-2">
                             <Skeleton height={30} count={1} />
                         </div>
-                        <div className="col-10">
+                        <div className="col-8 ps-0">
+                            <Skeleton height={30} count={1} />
+                        </div>
+                        <div className="col-2">
                             <Skeleton height={30} count={1} />
                         </div>
                     </div>

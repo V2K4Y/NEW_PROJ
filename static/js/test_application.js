@@ -152,6 +152,7 @@
 		$scope.optional_question_section_name = "";
 		$scope.available_optional_question_section = false;
 		$scope.show_proctoring_alert = false;
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -185,19 +186,32 @@
 		}
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
-			var index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
+			let index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
 			if (index_id > -1) {
 				$scope.viewLangInt = index_id + 1;
+			}
+			if ($scope.viewLang == "AR") {
+				$scope.textDirectionCSS = 'rtl';
+			} else {
+				$scope.textDirectionCSS = 'ltr';
 			}
 			$scope.setTestDefaultTime($scope.viewLang, $scope.test_data['test_time']);
 			$timeout(() => {
 				renderMathMlText();
 			}, 0);
+			getVernacularTextContent(index_id+1);
 		}
 
 		$scope.changeLangINS = function (arg) {
 			$scope.viewLangINS = arg;
+			let index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
+			if ($scope.viewLangINS == "AR") {
+				$scope.textDirectionCSS = 'rtl';
+			} else {
+				$scope.textDirectionCSS = 'ltr';
+			}
 			$scope.setTestDefaultTime($scope.viewLangINS, $scope.test_data['test_time']);
+			getVernacularTextContent(index_id+1);
 		}
 		
 		$scope.load = function () {

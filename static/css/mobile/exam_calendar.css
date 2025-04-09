@@ -8,17 +8,17 @@
 }
 
 .accordion_arrow_faqs {
-    float: right;
+    float: inline-end;
     font-size: large;
     color: #B4241F !important;
-    margin-right: 2.5%;
+    margin-inline-end: 2.5%;
 }
 
 .accordion_arrow_months {
-    float: right;
+    float: inline-end;
     font-size: large;
     padding-bottom: 10px;
-    margin-right: 2%;
+    margin-inline-end: 2%;
     color: #B4241F !important;
 }
 
@@ -172,8 +172,8 @@ ul {
     font-size: 3.3vw;
     color: #6F6A6A;
     padding-top: 1.5% !important;
-    margin-right: -10%;
-    margin-left: 2%;
+    margin-inline-end: -10%;
+    margin-inline-start: 2%;
     margin-bottom: 5%;
 }
 
@@ -195,7 +195,10 @@ div.col-xs-7.col-sm-7.card_date {
 .card_arrow {
     font-size: 7vw;
     margin-top: 4%;
-    margin-left: 3%;
+    margin-inline-start: 3%;
+}
+:dir(rtl).card_arrow {
+    transform: scaleX(-1);
 }
 
 .card_content_container {

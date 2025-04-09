@@ -62,9 +62,16 @@
     margin: 35px auto 35px;
     width: 20%;
   }
+  :dir(rtl).TS_pay_success_link {
+    padding: 11px 11px 11px 32px;
+  }
   .TS_pay_success_link {
     background: url('../images/arrow.png') no-repeat;
     background-position: right 17px bottom 11px;
+  }
+  :dir(rtl).TS_pay_success_link {
+    background: url('../images/reverted_arrow.png') no-repeat;
+    background-position: left 17px bottom 11px;
   }
   .TS_pay_success_link:hover {
     background-color: #327cb4 !important;

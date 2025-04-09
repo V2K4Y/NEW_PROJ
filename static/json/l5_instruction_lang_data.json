@@ -10,7 +10,8 @@
             "GUJ": "General Instructions:",
             "KAN": "General Instructions:",
             "BIL": "General Instructions:",
-            "ODI": "General Instructions:"
+            "ODI": "General Instructions:",
+            "AR": "التعليمات العامة:"
         },
         "list_1": {
             "ENG": [
@@ -62,6 +63,11 @@
                 "Total duration of the examination is",
                 "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
                 "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
+            ],
+            "AR": [
+                "المدة الإجمالية للامتحان هي",
+                "سيتم ضبط ساعتك على الخادم. سيظهر عداد التنازلي في الزاوية اليمنى العليا من الشاشة الوقت المتبقي المتاح لك لإكمال الامتحان. عندما يصل العداد إلى الصفر، سينتهي الامتحان تلقائياً. لا تحتاج إلى إنهاء الامتحان أو تسليم ورقتك.",
+                "ستظهر لوحة الأسئلة المعروضة على الجانب الأيمن من الشاشة حالة كل سؤال باستخدام أحد الرموز التالية:"
             ]
         },
         "list_2": {
@@ -134,6 +140,13 @@
                 "You have not answered the question but have marked for review.",
                 "You have answered the question but have marked for review.",
                 "You have not visited the question yet."
+            ],
+            "AR": [
+                "لقد أجبت على السؤال.",
+                "لقد قمت بزيارة السؤال ولكن لم تجب عليه بعد.",
+                "لم تجب على السؤال ولكنك قمت بوضع علامة للمراجعة.",
+                "لقد أجبت على السؤال ولكن قمت بوضع علامة للمراجعة.",
+                "لم تقم بزيارة السؤال بعد."
             ]
         },
         "time_unit_min" : {
@@ -146,7 +159,8 @@
             "GUJ": "મિનિટ",
             "KAN": "ಮಿನಟ್",
             "BIL": "Min",
-            "ODI": "मिनट"
+            "ODI": "मिनट",
+            "AR": "دقيقة"
         },
         "time_unit_sec" : {
             "ENG": "Sec",
@@ -158,7 +172,8 @@
             "GUJ": "સેકન્ડ",
             "KAN": "ಸೆಕೆಂಡುಗಳು",
             "BIL": "Sec",
-            "ODI": "ସେକେଣ୍ଡ୍"
+            "ODI": "ସେକେଣ୍ଡ୍",
+            "AR": "ثانية"
         }
     },
     "page_2": {
@@ -172,7 +187,8 @@
             "GUJ": "Read the following instructions carefully.",
             "KAN": "Read the following instructions carefully.",
             "BIL": "Read the following instructions carefully.",
-            "ODI": "Read the following instructions carefully."
+            "ODI": "Read the following instructions carefully.",
+            "AR": "اقرأ التعليمات التالية بعناية."
         },
         "table_head": {
             "ENG": [
@@ -283,6 +299,17 @@
                 "Positive Marks",
                 "Sectional Timing",
                 "Type"
+            ],
+            "AR": [
+                "رقم التسلسل",
+                "اسم الجزء",
+                "اسم القسم",
+                "عدد الأسئلة",
+                "الدرجات القصوى",
+                "الدرجات السلبية",
+                "الدرجات الإيجابية",
+                "الوقت المخصص للقسم",
+                "النوع"
             ]
         },
         "list": {
@@ -335,12 +362,18 @@
                 "Total duration of the examination is",
                 "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
                 "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
+            ],
+            "AR": [
+                "المدة الإجمالية للاختبار هي",
+                "سيتم ضبط ساعتك على الخادم. سيظهر عداد التنازلي في الزاوية اليمنى العليا من الشاشة الوقت المتبقي المتاح لك لإكمال الاختبار. عندما يصل العداد إلى الصفر، سينتهي الاختبار تلقائيًا. ليس عليك إنهاء الاختبار أو تسليم ورقتك.",
+                "ومع ذلك، سيتم إجراء هذا الاختبار بتوقيت قطاعي. يجب عليك إكمال القسم المحدد في الوقت المذكور. لن تتمكن من الانتقال إلى القسم التالي إلا إذا أنهيت القسم الحالي في الإطار الزمني المخصص له."
             ]
         },
         "special_host": {
             "ins": {
                 "ENG": "You are also advised to take note of the rules mentioned below. Not following these rules will lead to the automatic submission of your test.",
-                "HIN": "आपको नीचे उल्लिखित नियमों पर ध्यान देने की भी सलाह दी जाती है। इन नियमों का पालन नहीं करने से आपका टेस्ट अपने आप जमा हो जाएगा।"
+                "HIN": "आपको नीचे उल्लिखित नियमों पर ध्यान देने की भी सलाह दी जाती है। इन नियमों का पालन नहीं करने से आपका टेस्ट अपने आप जमा हो जाएगा।",
+                "AR": "ننصحك أيضًا بالانتباه إلى القواعد المذكورة أدناه. عدم اتباع هذه القواعد سيؤدي إلى إرسال اختبارك تلقائيًا."
             },
             "list": {
                 "ENG": [
@@ -354,12 +387,20 @@
                     "यदि आप इस गलती को दोहराते हैं, तो आपका परीक्षण बिना किसी पूर्व चेतावनी संदेश के स्वचालित रूप से जमा हो जाएगी।",
                     "आपको अपनी परीक्षा पूर्ण स्क्रीन मोड में देने की सलाह दी जाती है। ESC या F11 दबाने से आपका टेस्ट अपने आप जमा हो जाएगा।",
                     "आपको किसी भी डेवलपर टूल विकल्प को नहीं खोलना चाहिए, क्योंकि ऐसा करने से भी आपके टेस्ट का ऑटोमैटिक सबमिशन हो जाएगा।"
+                ],
+                "AR":[
+                    "لا ينبغي لك فتح أي علامة تبويب أو نافذة/متصفح آخر أو تقسيم شاشة سطح المكتب. ستؤدي مثل هذه المحاولة إلى إصدار رسالة تحذير. سيمنحك التحذير 10 ثوانٍ لاستعادة إعداداتك. إذا فشلت في القيام بذلك، فسيتم إرسال اختبارك تلقائيًا.",
+                    "إذا كررت هذا الخطأ، فسيتم إرسال اختبارك تلقائيًا دون أي رسالة تحذير مسبقة.",
+                    "ننصحك بإجراء الاختبار في وضع ملء الشاشة. سيؤدي الضغط على ESC أو F11 إلى إرسال الاختبار تلقائيًا.",
+                    "لا يجب عليك فتح أي خيار من أدوات المطور، لأن هذا سيؤدي أيضًا إلى الإرسال التلقائي للاختبار الخاص بك."
+
                 ]
             }
         },
         "custom_instructions": {
             "ENG": "All those questions that are not attempted will carry zero marks. However, wrong answers for multiple choice type questions (MCQ) will carry NEGATIVE marks, For multiple choice type questions, a wrong answer will lead to deduction of 1/3 marks for a 1-mark question and 2/3 marks for a 2-mark question. There is no negative marking for NAT questions.",
-            "HIN": "उन सभी प्रश्नों का जिनका उत्तर नहीं दिया जाएगा उनपर शून्य अंक मिलेंगे। हालाँकि, बहुविकल्पीय  प्रकार के प्रश्नों के गलत उत्तर के लिए नकारात्मक अंकन है। बहुविकल्पीय प्रकार के प्रश्नों के लिए, एक गलत उत्तर से 1-अंक वाले प्रश्न के लिए 1/3 अंक और 2-अंक वाले प्रश्न के लिए 2/3 अंक की कटौती होगी। NAT प्रश्नों के लिए कोई नकारात्मक अंकन नहीं है।"
+            "HIN": "उन सभी प्रश्नों का जिनका उत्तर नहीं दिया जाएगा उनपर शून्य अंक मिलेंगे। हालाँकि, बहुविकल्पीय  प्रकार के प्रश्नों के गलत उत्तर के लिए नकारात्मक अंकन है। बहुविकल्पीय प्रकार के प्रश्नों के लिए, एक गलत उत्तर से 1-अंक वाले प्रश्न के लिए 1/3 अंक और 2-अंक वाले प्रश्न के लिए 2/3 अंक की कटौती होगी। NAT प्रश्नों के लिए कोई नकारात्मक अंकन नहीं है।",
+            "AR": "جميع الأسئلة التي لم يتم الإجابة عليها ستحمل صفرًا من العلامات. ومع ذلك، فإن الإجابات الخاطئة لأسئلة الاختيار من متعدد (MCQ) ستحمل درجات سلبية. بالنسبة لأسئلة الاختيار من متعدد، ستؤدي الإجابة الخاطئة إلى خصم 1/3 من العلامات لسؤال بعلامة واحدة و2/3 من العلامات لسؤال بعلامتين. لا توجد علامات سلبية لأسئلة NAT."
         }
     },
     "note": {
@@ -373,7 +414,8 @@
             "GUJ": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
             "KAN": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
             "BIL": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
-            "ODI": "Please note all questions will appear in your default language. This language can be changed for a particular question later on."
+            "ODI": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+            "AR": "يرجى ملاحظة أن جميع الأسئلة ستظهر بلغتك الافتراضية. يمكن تغيير هذه اللغة لسؤال معين لاحقًا."
         },
         "note_2": {
             "ENG": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
@@ -385,13 +427,15 @@
             "GUJ": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
             "KAN": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
             "BIL": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
-            "ODI": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations."
+            "ODI": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
+            "AR": "لقد قرأت وفهمت التعليمات. جميع أجهزة الكمبيوتر المخصصة لي تعمل بشكل صحيح. أعلن أنني لست بحوزة / لا أرتدي / لا أحمل أي جهاز محظور مثل الهاتف المحمول، أجهزة البلوتوث، إلخ. / أي مواد محظورة معي في قاعة الامتحان. أوافق على أنه في حالة عدم الالتزام بالتعليمات، سأكون عرضة للإقصاء من هذا الاختبار و/أو لإجراء تأديبي، قد يشمل ذلك الحرمان من الاختبارات/الامتحانات المستقبلية."
         }
     },
     "available_langs": [
         "ENG",
         "HIN",
         "TEL",
-        "BEN"
+        "BEN",
+        "AR"
     ]
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load();">
+<html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load();" dir="{{!textDirectionCSS}}">
 <head>
 	<title ng-bind="test_name + ' - Test Paper &#8211; {{ r_data['name_brand'] }}'"></title>
 	<base href="/">
@@ -607,7 +607,7 @@
 							<p><ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins></p>
 						</div>
 						<div class="NwQs_langS NwQs_langSelectOption">
-							<div class="form-group NwQsSelect_Lang">
+							<div class="form-group NwQsSelect_Lang" ng-style="textDirectionCSS === 'rtl' ? {'text-align': 'left'} : {'text-align': 'right'}">
 							  	<label for="sel1" ng-bind="vernacularStaticTextContent['view_in'][0]"></label>
 							  	<select class="form-control" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
 									<option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
@@ -633,7 +633,7 @@
 							<table class="table table-bordered ts_inst_marks_table">
 								<thead>
 									<tr>
-										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
+										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)" ng-style="textDirectionCSS === 'rtl' ? {'text-align':'right'} : {}"></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -692,7 +692,7 @@
 							</ol>
 						</div>
 						<div class="NwIns_startExam">
-							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span><span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span><span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span><span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span> &nbsp;
+							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span><span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span><span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span><span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span><span ng-if="viewLangINS=='AR'" ng-bind="vernacularStaticTextContent['choose_lang'][4]"></span> &nbsp;
 								<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
 									<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 								</select>
@@ -930,18 +930,24 @@
 	
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script type="text/javascript">
+	let lang_code = $.cookie('lang');
 	function closeNav() {
 		function isUserInsideInstruction() {
 			// This item's visibility is toggled by the AngularJS scope variable "insideInstruction"
 			return $("#sticky_div_visible_when_not_inside_instruction").is(":hidden");
 		}
 		if (document.getElementById("mySidenav").style.width != '0px') {
-			$("#main").animate({'margin-right':'0px'}, {queue: false });
 			document.getElementById("mySidenav").style.width = "0";
-			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow1.png')";
-			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
 			document.getElementsByClassName("quest_profile_ans")[0].style.display="none";
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="none";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow1.png')";
+			if(lang_code !== '15') {
+				$("#main").animate({'margin-right':'0px'}, {queue: false });
+				document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
+			} else {
+				$("#main").animate({'margin-left':'0px'}, {queue: false });
+				document.getElementsByClassName("mobQS_closebtn")[0].style.left = "-14px";
+			}
 			/*
 			Earlier the logic was written to directly change the width of node with class "NwQs_stickyDiv". It was creating a bug because we had
 			multiple containers of "NwQs_stickyDiv", and 2 of them had a conditiotion of toggling visibility in AngularJS. And
@@ -955,16 +961,22 @@
 			}
 		}
 		else {
-			$("#main").animate({'margin-right':'300px'}, {queue: false });
 			document.getElementById("mySidenav").style.width = "300px";
-			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow2.png')";
-			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
 			document.getElementsByClassName("quest_profile_ans")[0].style.display="block";
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="block";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow2.png')";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow2.png')";
 			if(isUserInsideInstruction()) {
 				$("#sticky_div_visible_when_inside_instruction").animate({width:'-=300px'}, {queue: false });
 			} else {
 				$("#sticky_div_visible_when_not_inside_instruction").animate({width:'-=300px'}, {queue: false });
+			}
+			if(lang_code !== '15') {
+				$("#main").animate({'margin-right':'300px'}, {queue: false });
+				document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
+			} else {
+				$("#main").animate({'margin-left':'300px'}, {queue: false });
+				document.getElementsByClassName("mobQS_closebtn")[0].style.left = "285px";
 			}
 		}
 	}
@@ -974,21 +986,22 @@
 		$("#proctoring_alert").show();
 		$(".left-NwQs_paddle").click (function(){
 			let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].offsetWidth;
-			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
+			$(".NwQs_ExamName_scroll").animate(lang_code === '15' ? {scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"} : {scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
 		});
 		$(".right-NwQs_paddle").click (function(){
 			let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].offsetWidth;
-			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
+			$(".NwQs_ExamName_scroll").animate(lang_code === '15' ? {scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"} : {scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
 		});
 		$(".NwQs_ExamName_scroll").scroll(function(){
 			let element = $(".NwQs_ExamName_scroll");
-			if(element.scrollLeft() > 0) {
+			let scroll_left = lang_code === '15' ? Math.abs($('.NwQs_ExamName_scroll')[0].scrollLeft) : $('.NwQs_ExamName_scroll')[0].scrollLeft
+			if(scroll_left > 0) {
 				$(".left-NwQs_paddle").show();
 			}
 			else {
 				$(".left-NwQs_paddle").hide();
 			}
-			if(element[0].offsetWidth + element.scrollLeft() < element[0].scrollWidth ) {
+			if(element[0].offsetWidth + scroll_left < element[0].scrollWidth ) {
 				$(".right-NwQs_paddle").show();
 			}
 			else {

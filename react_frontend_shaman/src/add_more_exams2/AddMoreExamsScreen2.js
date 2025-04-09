@@ -90,7 +90,7 @@ export class AddMoreExamsScreen2 extends Component {
                                 {this.state.l1_ds_array.map((data_l1, idx_l1) => {
                                     return (
                                         <Accordion.Item className={styles.details_pannel} eventKey={`${idx_l1}`} key={`l1_exams${idx_l1}`}>
-                                            <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(idx_l1)} className={styles.l1_cards}  >{data_l1.name}</Accordion.Header>
+                                            <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(idx_l1)} className={`${styles.l1_cards} ${this.props.app_language === 'ar' ? styles.rtl_styles : styles.ltr_styles}`}  >{data_l1.name}</Accordion.Header>
                                             <Accordion.Body className={styles.pannel_body}>
                                                 {this.state.show_accordion_loader && this.state.active_accordion_idx === idx_l1
                                                     ? <img src={accordion_loader} alt='img-loader' style={{ display: 'block', margin: 'auto', width: '30px' }}></img>
@@ -122,7 +122,12 @@ export class AddMoreExamsScreen2 extends Component {
                             </Accordion>
                         </Modal.Body>
                         <div className={`d-flex justify-content-center ${styles.add_more_exams_button_bottom_nav}`}>
-                            <button className={`d-block ${styles.add_more_examsl0_button}`} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : `Select ${getCourseOrExamKeyword(false, false, true)}`}</button>
+                            <button className={`d-block ${styles.add_more_examsl0_button}`} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>
+                                {this.state.selected_l2_id 
+                                    ? `${this.props.translate('courses.add_more_exams.select_button.after_selection')}` + this.state.selected_l2_name 
+                                    : `${this.props.translate('courses.add_more_exams.select_button.select')} ${this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(false, false, true)}`)}`
+                                }
+                            </button>
                         </div>
                     </Modal>
                 </div>

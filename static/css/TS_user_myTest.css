@@ -26,8 +26,17 @@
   border-left: 3px solid #fff;
   margin: 0 0 10px 0;
 }
+:dir(rtl).usrTS_tab button {
+  border-left: none;
+  border-right: 3px solid #fff;
+}
 .usrTS_tab button:hover, .usrTS_tab button.active {
   border-left: 3px solid #e34e48;
+}
+:dir(rtl) .usrTS_tab button:hover, 
+:dir(rtl) .usrTS_tab button.active {
+  border-left: none;
+  border-right: 3px solid #e34e48;
 }
 .usrTS_Tab_links > .tabLink_icon {
   display: inline-block;
@@ -88,6 +97,9 @@
   margin: 0 0 10px 0;
   font-family: 'Poppins-Medium';
 }
+:dir(rtl).ts_MT_textH {
+  margin: 5px 0 10px 0;
+}
 .ts_MT_Ptext {
   color: #888888;
   font-size: 16px;
@@ -133,6 +145,10 @@
   width: 24%;
   padding-left: 10px;
 }
+:dir(rtl).tsMt_examRight_p {
+  padding-right: 10px;
+  padding-left: 0px;
+}
 .tsMt_tags {
   list-style: none;
   padding: 0 0 0 0;
@@ -166,6 +182,10 @@
   padding-top: 2px !important;
   padding-bottom: 2px !important;
   margin-left: 5px;
+}
+:dir(rtl).tsMt_examLeft_p div .btn {
+  margin-left: 0px;
+  margin-right: 5px;
 }
 .tsMt_examLeft_p p {
   color: #888;
@@ -216,6 +236,9 @@
 }
 .tsMt_arrow {
   text-align: right;
+}
+:dir(rtl).tsMt_arrow {
+  text-align: left;
 }
 .tsMt_arrow .fa {
     background-color: #f8f8f8;
@@ -279,6 +302,10 @@
   border-radius: 3px;
   margin-left: 8px;
 }
+:dir(rtl).UpC_examH1 .UpC_examTags {
+  margin-left: 0;
+  margin-right: 8px;
+}
 .UpC_examH1 .UpCtag_two {
   background: #fcebd7;
   color: #f58e17;
@@ -290,6 +317,9 @@
 .tsMt_Timer {
   text-align: right;
   margin: 0 0;
+}
+:dir(rtl).tsMt_Timer {
+  text-align: left;
 }
 .tsMt_TimerBox {
   display: inline-block;
@@ -452,6 +482,10 @@
     font-weight: normal;
     color: #333333;
 }
+:dir(rtl).ExamS_Multiple {
+  padding-left: 0;
+  padding-right: 29px;
+}
 .cnfrm_text_Ts {
   position: absolute;
   top: 0px;
@@ -460,6 +494,10 @@
   width: 21px;
   border-radius: 4px;
   border: 1px solid #dbdbdb;
+}
+:dir(rtl).cnfrm_text_Ts {
+  left: auto;
+  right: 0;
 }
 .ExamS_Multiple input {
     position: absolute;
@@ -615,7 +653,12 @@ color: #000;
 font-size: 27px;
 font-weight: bold;
 cursor: pointer;
+}
+:dir(rtl).usrMT_close {
+  right: auto;
+  left: 15px;
 } 
+
 .usrMT_close:hover, 
 .usrMT_close:focus { 
   color: #343b67; 
@@ -729,6 +772,12 @@ text-decoration: underline;
   display: inline-block;
   vertical-align: middle;
 }
+:dir(rtl).usrMT_selArrow {
+  transform: scaleX(-1);
+}
+:dir(rtl).close {
+  float: left;
+}
 .chk_examsImg {
 width: 18%;
 }
@@ -762,6 +811,11 @@ border-color: #ccc;
 }
 .chk_examsMain .fa {
 margin-right: 10px;
+}
+:dir(rtl).chk_examsMain .fa {
+  margin-right: 0px;
+  margin-left: 10px;
+  transform: scaleX(-1);
 }
 .chk_examsMain {
 cursor: pointer;
@@ -951,6 +1005,10 @@ margin: 0 0 10px 0;
   padding-right: 10px;
   flex: 25%;
 }
+:dir(rtl).flex-item-left {
+  padding-left: 10px;
+  padding-right: 0px;
+}
 .flex-item-left img{
   object-fit: contain;
   object-position: 50% 50%;
@@ -963,6 +1021,10 @@ margin: 0 0 10px 0;
   padding-left: 30px;
   padding-top:10px;
   flex: 75%;
+}
+:dir(rtl).flex-item-right {
+  padding-right: 30px;
+  padding-left: 0px;
 }
 .pkgPrint_btn {
   display: block;
@@ -1515,6 +1577,10 @@ margin: 0 0 10px 0;
   border: 1px solid #066ef3;
   padding: 1px 8px;
  }
+ :dir(rtl).usrS_pwd .pswChange_text {
+  left: 26px;
+  right: auto;
+ }
  .changePswd_Form {
   padding: 30px 30px 50px 30px;
  }
@@ -1719,6 +1785,10 @@ p.tsM_dateT {
   border: 1px solid #c8c8c8;
   font-size: 22px;
  }
+ :dir(rtl) #back-to-top {
+  right: auto;
+  left: 40px;
+ }
  #back-to-top:hover {
     background: #e9ebec;
  }
@@ -1825,6 +1895,10 @@ p.tsM_dateT {
   border: 1px solid #066ef3;
   padding: 1px 8px;
   display: none;
+ }
+ :dir(rtl).phone_change {
+  right: auto;
+  left: 26px;
  }
  .email_change{
   position: absolute;
@@ -2001,7 +2075,18 @@ ul {
   cursor: pointer;
   margin-left: 20px;
 }
-
+:dir(rtl)#current_date_live_class {
+  margin-left: 0px;
+  margin-right: 20px;
+}
 #id_modal_add_more_exams {
   margin-top: 16vh;
+}
+.hourglass_style i {
+  margin-right: 5px;
+  font-size: 13px;
+}
+:dir(rtl).hourglass_style i {
+  margin-right: 0px;
+  margin-left: 5px;
 }
