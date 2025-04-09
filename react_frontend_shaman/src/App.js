@@ -2,8 +2,9 @@ import './App.css';
 import L2Page from './l2_page/L2Page';
 import SliderLayout from './slider_for_branding/SliderLayout';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, isIosAppOpened, isIosAppOrPwaOpened, isPWAApp, setCookie } from './Constant';
+import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, getAvailableLangauges, getCookie, isIosAppOpened, isIosAppOrPwaOpened, isPWAApp, setAvailableLangauges, setCookie } from './Constant';
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 function App() {
     // To open the react app in mobile browser.
@@ -119,7 +120,9 @@ function App() {
     }
 
     const [app_url, updateAppURL] = useState(null);
- 
+    const [is_language_set, setIsLanguageSet] = useState(false);
+    const {i18n} = useTranslation();
+
     useEffect(() => {
         if (isIosAppOpened()) {
             window.getAppLiveStatus = (status) => {
@@ -143,6 +146,74 @@ function App() {
     }, [app_url]);
 
     useEffect(() => {
+        const updateAvailableLanguagesAndChangeLanguage = (client_meta_data_cookie) =>  {
+            const client_meta_data = JSON.parse(client_meta_data_cookie);
+            const available_languages = (JSON.parse(client_meta_data.allowed_languages)).map(item => JSON.parse(item));
+            const languages = available_languages.reduce((acc, [id, name]) => {
+                if (name === "English") {
+                    acc["en"] = { id: String(id), name, symbol: "ENG" };
+                } else if (name === "عربي") {
+                    acc["ar"] = { id: String(id), name, symbol: "عربي" };
+                }
+                return acc;
+            }, {});
+            setAvailableLangauges(languages);
+            if (isIosAppOpened()) setIsLanguageSet(true);
+
+            const changeLanguage = (lang_id) => {
+                if (lang_id === '15') {
+                    i18n.changeLanguage("ar");
+                }
+                setCookie('lang', lang_id, 0, false);
+            }
+
+            const saved_lang_id = getCookie("lang");
+            if (saved_lang_id !== null) {
+                // Set the language based on 'lang' cookie.
+                changeLanguage(saved_lang_id);
+            } else {
+                const get_available_lang_obj = getAvailableLangauges()
+                if (get_available_lang_obj !== null) {
+                    // Set the language that is available
+                    const get_available_languages_array = Object.entries(get_available_lang_obj);
+                    if (isIosAppOpened()) {
+                        window.setAppLanguage = (lang_code) => {
+                            changeLanguage(get_available_lang_obj[lang_code]['id']);
+                        }
+                        let msg_wv = {
+                            'wv_action': 'get_language_code'
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    }
+                    if (get_available_languages_array.length === 1) {
+                        changeLanguage(get_available_languages_array[0][1]['id']);
+                    }
+                }
+            }
+        }
+
+        // Get 'client_meta_data' from local storage if 'client_meta' cookie is present
+        if (getCookie('client_meta') !== null) {
+            const client_meta_data_cookie = localStorage.getItem('client_meta_data');
+            updateAvailableLanguagesAndChangeLanguage(client_meta_data_cookie);
+        } else {
+            // If 'client_meta_data' not present (happen in case when React page opens directly from any URL), then we will call the API to get client meta and save it in  local storage
+            egAPICall("/api/v1/generic_handler?action=get_client_meta", (eg_this, resp) => {
+                if (resp.status) {
+                    const api_response_data = JSON.stringify(resp.result.data.local_storage_data);
+                    localStorage.setItem('client_meta_data', api_response_data);
+                    updateAvailableLanguagesAndChangeLanguage(api_response_data);
+                } else {
+                    if (isIosAppOpened()) setIsLanguageSet(true);
+                }
+            }, this, {}, () =>  {if (isIosAppOpened()) setIsLanguageSet(true)}, false, false);
+        }
+
+        // To set the direction of text i.e. ltr or rtl
+        document.body.dir = i18n.dir();
+    }, [i18n, i18n.language]);
+
+    useEffect(() => {
         if (isPWAApp()) {
             const meta = document.createElement("meta");
             meta.name = "viewport";
@@ -156,7 +227,7 @@ function App() {
     return (
         <Router>
             <Routes>
-                <Route path={HOSTED_URL} element={isIosAppOrPwaOpened() ? <SliderLayout /> : <L2Page />} />
+                <Route path={HOSTED_URL} element={isIosAppOrPwaOpened() ? (is_language_set ? <SliderLayout /> : null) : <L2Page />} />
                 <Route path={`${HOSTED_URL}/l2_page`} element={<L2Page />} />
                 {/* Wild card route defined to handle mWeb python routes */}
                 <Route path='*' element={<L2Page />} />

@@ -190,7 +190,7 @@
                                     {% if not r_data.get('whitelabel_priviledge_client') %}
                                         <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox search_box" placeholder="Search Exams" ng-value="currentSearchTitle" />
                                     {% else %}
-                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
+                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox search_box_2" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
                                     {% end %}
                                     <div class="input-group-btn">
                                         <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
@@ -463,7 +463,7 @@
                                     {% end %}
                                 </p>
                                 {% end %}
-                                <div class="info col-xs-12 col-sm-2 col-md-2" style="display: flex; justify-content: start; padding-left: 0px;">
+                                <div class="app_container col-xs-12 col-sm-2 col-md-2">
                                     <div class="mr-1" style="margin-right: 10px;">
                                         <ul class="sub_menu" id="android_app_download" style="display:none;">
                                             <li>
@@ -491,7 +491,7 @@
                             </div>                
                         </div> 
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-3 lang_dynamic_css">          
                             <p class="footer_heading"><b class="lang" key="about">About Us</b></p>
                             <ul class="sub_menu" class="lang">
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/"  class="lang" key="aboutus">About Us</a></li>
@@ -499,7 +499,7 @@
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/"  class="lang" key="media">Media</a></li>
                             </ul> 
                         </div>
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-3 lang_dynamic_css">          
                             <p class="footer_heading"><b class="lang" key="help">HELP</b></p>
                             <ul class="sub_menu">
                                 <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/" class="lang" key="contact">Contact Us</a></li>
@@ -508,7 +508,7 @@
                                 <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu" class="lang" key="support">Support</a></li>
                             </ul> 
                         </div>
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2 lang_dynamic_css">          
                             <p class="footer_heading"><b class="lang" key="student">STUDENT</b></p>
                             <ul class="sub_menu">
                                 <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/" class="lang" key="listofcoaching">List of Coachings</a></li>
@@ -518,7 +518,7 @@
                                 <li style="display: none;"><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/" class="lang" key="marketplace">Market Place</a></li>
                             </ul> 
                         </div>
-                        <div class="col-xs-12 col-sm-5 col-md-3">         
+                        <div class="col-xs-12 col-sm-5 col-md-3 lang_dynamic_css">         
                             <p class="footer_heading"><b class="lang" key="business">BUSINESS</b></p>
                             <ul class="sub_menu">
                                 <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
@@ -526,27 +526,27 @@
                             </ul>
                         </div>
                         {% else %}
-                        <div class="col-xs-12 col-sm-3 col-md-2" style="display: none;" id="eg_about_us">
+                        <div class="col-xs-12 col-sm-3 col-md-2 lang_dynamic_css" style="display: none;" id="eg_about_us">
                             <p class="footer_heading lang" id="footer_article_heading_about" key="about">ABOUT</p>
                             <ul class="sub_menu">
                                 <li><a target="_blank" id="footer_item_about_us" itemprop="url" href="" class="lang" key="aboutus">About Us</a></li>
                             </ul> 
                         </div>
-                        <div class="col-xs-12 col-sm-3 col-md-2" id="help_section_footer">
+                        <div class="col-xs-12 col-sm-3 col-md-2 lang_dynamic_css" id="help_section_footer">
                             <p class="footer_heading lang" id="footer_article_heading_help" key="help">HELP</p>
                             <ul class="sub_menu">
                                 <li><a target="_blank" itemprop="url" href="" style="display: none;" id="eg_contact_us_url" class="lang" key="contact">Contact Us</a></li>
                                 <li id="exam_calendar_footer_link"><a target="_blank" itemprop="url" href="/exam_calendar" class="lang" key="examCalendar">Exam Calendar</a></li>
                             </ul> 
                         </div>
-                        <div class="col-xs-12 col-sm-3 col-md-2" style="display: none;" id="eg_url_blog">          
+                        <div class="col-xs-12 col-sm-3 col-md-2 lang_dynamic_css" style="display: none;" id="eg_url_blog">          
                             <p class="footer_heading lang" id="footer_article_heading_student" key="student">STUDENT</p>
                             <ul class="sub_menu">
                                 <li><a target="_blank" itemprop="url" href="" id="footer_article_heading_blog" class="lang" key="blog">Blog</a></li>
                             </ul> 
                         </div>
                        
-                        <div class="col-xs-12 col-sm-3 col-md-2" id="footer_business_container" style="display:none;">          
+                        <div class="col-xs-12 col-sm-3 col-md-2 lang_dynamic_css" id="footer_business_container" style="display:none;">          
                             <p class="footer_heading lang" id="footer_article_heading_business" style="display:none;" key="business">BUSINESS</p>
                             <ul class="sub_menu" id="advertise" style="display:none;">
                                 <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise" class="lang" key="advertise">Advertise with us</a></li>
@@ -574,6 +574,7 @@
                                     <option value="1" selected>&nbsp; &nbsp; &nbsp;English</option> 
                                     <option value="2">&nbsp; &nbsp; &nbsp;हिंदी</option>
                                     <option value="14">&nbsp; &nbsp; &nbsp;Español</option>
+                                    <option value="15">&nbsp; &nbsp; &nbsp;عربي</option>
                                 </select>
                             </div>
                         </div>
@@ -584,9 +585,9 @@
                 <div class="row copyright_row">
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                        <p style="color:#ffff;font-size: 1rem;"><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                         {% else %}
-                        <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                        <p style="color:#ffff;font-size: 1rem;"><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                         {% end %}
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link" style="margin-top:25px;">
@@ -600,11 +601,11 @@
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
                             <li><a target="_blank" itemprop="url" href="/sitemap.xml"class="lang" key="sitemap">Sitemap</a></li>
                             {% else %}
-                            <li id="eg_url_disclaimer" style="display: none;"><a id="footer_link_disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
-                            <li id="eg_url_terms_and_conditions" style="display: none;"><a target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
-                            <li id="eg_url_privacy_policy" style="display: none;"><a target="_blank" itemprop="url" href="">Privacy Policy</a></li>
-                            <li id="eg_url_refund_policy" style="display: none;"><a target="_blank" itemprop="url" href="">Refund Policy</a></li>
-                            <li id="eg_url_sitemap" style="display: none;"><a target="_blank" itemprop="url" href="">Sitemap</a></li>
+                            <li id="eg_url_disclaimer" style="display: none;"><a class="lang" key="disclaimer" id="footer_link_disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
+                            <li id="eg_url_terms_and_conditions" style="display: none;"><a class="lang" key="TndC" target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
+                            <li id="eg_url_privacy_policy" style="display: none;"><a class="lang" key="privacypolicy" target="_blank" itemprop="url" href="">Privacy Policy</a></li>
+                            <li id="eg_url_refund_policy" style="display: none;"><a class="lang" key="refundpolicy" target="_blank" itemprop="url" href="">Refund Policy</a></li>
+                            <li id="eg_url_sitemap" style="display: none;"><a class="lang" key="sitemap" target="_blank" itemprop="url" href="">Sitemap</a></li>
                             {% end %}
                         </ul>
                     </div>
@@ -873,6 +874,8 @@
                                         .replaceAll("examen", "curso")
                                         .replaceAll("Examen", "Curso");
                     break;
+                case 15: // Arabic
+                    result_string = text.replaceAll("امتحان", "دورة").replaceAll("الامتحانات", "الدورات");
             }
             return result_string;
         }
@@ -904,6 +907,35 @@
                 }).fail(function() {
                     console.log("Server side error");
                 });
+            }
+        }
+
+        function updateDynamicCssOnlanguageChange() {
+            let langCode = $("#langSwitcher").val();
+            if (langCode == 15) {
+                $('.school_footer, #desktop_navbar_height').attr("dir", "rtl");
+                $('.lang_dynamic_css .sub_menu').css("padding-right", "0");
+                $('.TsH_rightMenu_nav').attr("style", "float: left !important;");
+                $('.TsH_rightMenu_nav .TsH_rgtMenu_link, #footer_div .menu_row').css({"display": "flex"});
+                $('.tS_Phone_modal').css({"margin-left": 0, "padding-right": 0});
+                $('.TsH_text_seprator').removeClass("TsH_text_seprator");
+                $('.TsH_searchView .form-control').css({"border-top-right-radius": "50px", "border-bottom-right-radius": "50px", "border-top-left-radius": "0", "border-bottom-left-radius": "0"});
+                $('.TsH_searchView .input-group-btn > .btn').css({"border-top-left-radius": "50px", "border-bottom-left-radius": "50px", "border-top-right-radius": "0", "border-bottom-right-radius": "0", "margin-left": "0"});
+                $('#lang_container').parent().parent().css("display", "flex");
+                $('#lang_container').parent().css("text-align", "left");
+                $('.tst_powered').parent('a').css("float", "left");
+                $('.copyright_menu').css("float", "left");
+                $('.eg_copyright_text p').css("float", "right");
+                $('.app_container').css({"display": "flex","justify-content":"end","padding-right":"0px"});
+                $('#footer_div .addrss .info b').css({"margin-left": "5px", "margin-right": 0});
+                $('img[alt="phone-call-icon"]').css({'transform':'scaleX(-1)'});
+                $('#phoneMenu div').css({'margin-left':'0','margin-right':'10px'});
+                $('a[href="/my_profile"] span').css({'margin-left':'0','margin-right':'10px'});
+                $('#admin_li span').css({'margin-left':'0','margin-right':'10px'} );
+                $('a[href="/logout"] span').css({'margin-left':'0','margin-right':'10px'});
+                $('img[alt="esc_member_seal"]').css({'padding-right':'9px','border-right':'2px solid grey','padding-left':'0px','border-left':'0px solid grey'});
+            } else {
+                $('.app_container').css({"display": "flex","justify-content":"start","padding-left":"0px"});
             }
         }
 
@@ -947,7 +979,7 @@
         }
 
         function updateLanguageOption (api_response_data) {
-            let vernacular_languages = [1, 2, 14];              // We are showing only vernacular languages here.
+            let vernacular_languages = [1, 2, 14, 15];              // We are showing only vernacular languages here.
             let html = '';
             let languages = JSON.parse(api_response_data['allowed_languages']);
             $.each(languages, function (idx, value) {
@@ -960,6 +992,8 @@
             $("#langSwitcher").val($.cookie("lang") || $('#langSwitcher option:first').val());
             $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
             $('body').trigger('language_set');
+            // Update css according to the language change
+            updateDynamicCssOnlanguageChange();
         }
 
         function getClientMetaCookie() {
@@ -1262,15 +1296,16 @@
     $.each($(".eg_copyright_link li").not(":last"), function(index, elem) {
         let html = '';
         let client_meta_data = JSON.parse(getLocalStorageByName('client_meta_data'));
+        let lang_code = $("#langSwitcher").val();
         if ('header_footer_color_data' in client_meta_data && client_meta_data.header_footer_color_data !== null) {
             let header_footer_color = JSON.parse(client_meta_data.header_footer_color_data);
             if (header_footer_color[3]) {
-                html = `<span class="dividers" style="color: ${header_footer_color[3]} !important;">|</span>`;
+                html = `<span class="dividers" style="color: ${header_footer_color[3]};${lang_code == 15 ? 'float: right;' : ''}">|</span>`;
             } else {
-                html = `<span class="dividers" ${header_footer_color[1] ? `style="color: ${header_footer_color[1]} !important; filter: invert(1);"` : ''}>|</span>`;
+                html = `<span class="dividers" style="${lang_code == 15 ? 'float: right;' : ''}${header_footer_color[1] ? `color: ${header_footer_color[1]} !important; filter: invert(1);` : ''}">|</span>`;
             }
         } else {
-            html = '<span class="dividers">|</span>';
+            html = `<span class="dividers" ${lang_code == 15 ? 'style="float: right;"' : ''}>|</span>`;
         }
         $(elem).append(html);
     });

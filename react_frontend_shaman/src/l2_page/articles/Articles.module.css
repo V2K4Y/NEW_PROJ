@@ -2,7 +2,6 @@
     font-family: poppins;
     font-weight: 600;
     font-size: 0.9em;
-    text-align: left;
 }
 
 .get_articles_detail_button{
@@ -36,7 +35,6 @@
     font-size: 1em;
     margin-bottom: 0.7em;
     margin-top: 0.88em;
-    text-align: left;
     color: #B40000;
 }
 

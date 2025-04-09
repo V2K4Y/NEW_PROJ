@@ -362,15 +362,15 @@ export default class LiveClassCourseDetails extends Component {
                             <div className='col-9 col-md-10 col-sm-10' style={{ lineHeight: '1.2' }}>
                                 <div className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.state.live_class_selected_course_data[1]}</div>
                                 {this.state.live_class_selected_course_data.length !== 0
-                                    ? <span className={styles.langauge_batch_info}><b>Language:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>Batch:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} to {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
+                                    ? <span className={styles.langauge_batch_info}><b>{this.props.translate('courses.live_class.language')}:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>{this.props.translate('courses.live_class.batch')}:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} {this.props.translate('courses.live_class.to')} {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
                                     : null
                                 }
                             </div>
                         </div>
                         {this.state.live_class_selected_course_data.length !== 0
-                            ? <div className='row' style={{ margin: '5px 0 0 5px' }}>
+                            ? <div className='row' style={{ marginTop: '5px', marginInlineStart: '5px' }}>
                                 <div style={{ padding: '0 10px' }}>
-                                    <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>Description: </b>{JSON.parse(this.state.live_class_selected_course_data[2]).about}</div>
+                                    <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>{this.props.translate('courses.live_class.description')}: </b>{JSON.parse(this.state.live_class_selected_course_data[2]).about}</div>
                                     {this.state.show_expand_collapse_arrow
                                         ? <div className='d-flex justify-content-center' onClick={() => { this.expandCollapseDescriptionText() }}>
                                             {this.state.is_text_expanded ? <MdOutlineExpandLess /> : <MdOutlineExpandMore />}
@@ -385,8 +385,8 @@ export default class LiveClassCourseDetails extends Component {
                     <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
-                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_data={this.state.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.updateDownloadedData} />
-                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
+                                ? <LiveClassPurchasedCourseScreen translate={this.props.translate} app_language={this.props.app_language} live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_data={this.state.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.updateDownloadedData} />
+                                : <LiveClassUnpurchasedCourseScreen translate={this.props.translate} app_language={this.props.app_language} live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
                             : null
                         }
                     </Modal.Body>
@@ -396,9 +396,13 @@ export default class LiveClassCourseDetails extends Component {
                                 <div className={`col-6 ${styles.course_price_section}`}>
                                     <div style={{ margin: 'auto' }}>
                                         <div style={{ paddingTop: this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6] ? '6px' : '0px' }}>
-                                            <span className={styles.live_class_discount_price}>{addCommaInPrice(this.props.currency, Math.ceil(this.state.live_class_unpurchased_course_details[5]))}</span>
+                                            <div className={`d-inline-block ${styles.live_class_discount_price}`}>
+                                                {addCommaInPrice(this.props.currency, Math.ceil(this.state.live_class_unpurchased_course_details[5]))}
+                                            </div>
                                             {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
-                                                ? <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% OFF</span>
+                                                ? <div className={`d-inline-block ${styles.live_class_discount}`}>
+                                                    {Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% {this.props.translate('courses.live_class.off')}
+                                                </div>
                                                 : null
                                             }
                                         </div>
@@ -408,7 +412,7 @@ export default class LiveClassCourseDetails extends Component {
                                         }
                                     </div>
                                 </div>
-                                <div className={`col-6 ${styles.buy_now_button_section}`} onClick={this.buyCourse} >BUY NOW</div>
+                                <div className={`col-6 ${styles.buy_now_button_section}`} onClick={this.buyCourse} >{this.props.translate('courses.live_class.buy_now')}</div>
                             </div>
                         </Modal.Footer>
                         : null
@@ -429,7 +433,7 @@ export default class LiveClassCourseDetails extends Component {
                         <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
-                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null

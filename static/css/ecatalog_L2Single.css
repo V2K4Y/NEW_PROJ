@@ -105,6 +105,10 @@ body {
   display: flex;
   align-items: center;
 }
+:dir(rtl).card_download_app {
+  margin-left: 0;
+  margin-right: 20px;
+}
 #qrcode_header img {
   width: 112px;
   height: 112px;
@@ -189,7 +193,7 @@ body {
   margin-left: auto
 }
 .nav_class ul li {
-  padding: 30px 35px;
+  padding: 30px 30px;
   list-style: none;
 }
 .nav_class ul li a {
@@ -214,6 +218,10 @@ body {
   padding-left: 5px;
   font-style: normal;
   font-weight: 500;
+}
+:dir(rtl).nav_text_sticky {
+  padding-left: 0;
+  padding-right: 5px;
 }
 .nav_icon_sticky {
   width: 18%;
@@ -307,6 +315,10 @@ body {
   font-size: 18px;
   font-weight: 600;
 }
+:dir(rtl).quest_topictablinks{
+  text-align: right;
+  padding: 16px 15px 16px 0px;
+}
 .quest_topictablinks:hover {
   color: #0f1225;
   text-decoration: none;
@@ -347,6 +359,9 @@ body {
   width: 20%;
   display: inline-block;
   text-align: right;
+}
+:dir(rtl).tst_exam_topic_name_right {
+  text-align: left;
 }
 .tst_exam_topic_name_lft h3 {
   display: inline-block !important;
@@ -462,6 +477,10 @@ body {
   font-weight: 700;
   border-radius: 5px;
 }
+:dir(rtl).live_class_live_btn {
+  margin-right: 0;
+  margin-left: 8px;
+}
 .free_btn {
   font-weight: 600;
   font-size: 10px;
@@ -534,6 +553,10 @@ body {
   height: 12px;
   margin-right: 2px;
 }
+:dir(rtl).live_class_profile_img{
+  margin-right: 0;
+  margin-left: 2px;
+}
 .btn_join_class {
   font-style: normal;
   font-weight: 500;
@@ -561,6 +584,10 @@ body {
   width: 1px;
   border: 1.19917px solid #FFFFFF;
   margin-right: 15px;
+}
+:dir(rtl).left_line {
+  margin-right: 0;
+  margin-left: 15px;
 }
 .live_class_eye {
   display: none;
@@ -858,12 +885,18 @@ body {
   font-style: normal;
   margin: 1px 0;
 }
+:dir(rtl).live_class_modal_batch {
+  display: flex;
+}
 .video_course_modal_validity {
   font-weight: 400;
   font-size: 0.8vw !important;
   line-height: 21px;
   font-style: normal;
   margin: 5px 0;
+}
+:dir(rtl).video_course_modal_validity {
+  display: flex;
 }
 .live_class_highlight_text_modal {
   border-radius: 4px;
@@ -999,6 +1032,13 @@ body {
   opacity: .8 !important;
   margin-top: -14px !important;
   margin-right: -14px;
+}
+:dir(rtl).modal_close_btn {
+  margin-right: 0;
+  margin-left: -14px;
+}
+:dir(rtl).close {
+  float: left;
 }
 .live_class_description_paxragraph {
   font-style: normal;
@@ -1288,6 +1328,10 @@ body {
 .live_class_lecture_icons {
   padding-right: 3px;
 }
+:dir(rtl).live_class_lecture_icons {
+  padding-right: 0;
+  padding-left: 3px;
+}
 .left_content_modal {
   margin: 0% 6%;
   padding-top: 1.2%;
@@ -1444,6 +1488,12 @@ body {
   bottom: 0;
   left: 0;
 }
+:dir(rtl).add_shadow {
+  padding-left: 0;
+  padding-right: 3%;
+  left: auto;
+  right: 0;
+}
 .video_courses_container_parent:hover .add_shadow {
   background: linear-gradient(360deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.76) 39.58%, rgba(0, 0, 0, 0.15) 80.21%, rgba(0, 0, 0, 0.00) 100%);
 }
@@ -1491,6 +1541,9 @@ body {
   white-space: nowrap;
   max-width: 23em;
 }
+:dir(rtl).video_courses_course_name_small_card {
+  text-align: right;
+}
 .video_courses_container_parent_small_card {
   padding: 2px 0;
   margin: 0px !important;
@@ -1537,7 +1590,7 @@ body {
   margin-left: 10px;
 }
 .video_course_discount_percent_btn_small_card {
-  max-width: 86px;
+  max-width: 150px;
   width: auto;
   margin-left: -10px !important;
   display: flex;
@@ -1556,6 +1609,10 @@ body {
   letter-spacing: 0.63px;
   margin-right: 5px;
   margin-top: 7px;
+}
+:dir(rtl).video_courses_discount_price {
+  margin-right: 0;
+  margin-left: 5px;
 }
 .video_courses_price {
   color: #282828;
@@ -1606,7 +1663,7 @@ body {
 }
 /* video courses accordion */
 .video_courses_free_video_box {
-  max-width: 9em;
+  max-width: 10em;
   text-align: center;
   padding: 3px 8px 3px 5px;
   color: #FFFFFF;
@@ -1618,6 +1675,9 @@ body {
   clip-path: polygon(100% 0, 95% 50%, 100% 100%, 0% 100%, 0% 0%);
   display: flex;
   justify-content: center;
+}
+:dir(rtl).video_courses_free_video_box {
+  clip-path: polygon(0% 0, 5% 50%, 0% 100%, 100% 100%, 100% 0%);
 }
 .video_courses_inner_card_free {
   display: flex;
@@ -1750,6 +1810,9 @@ body {
   display: inline-block;
   text-align: right;
 }
+:dir(rtl).exam_course_test_paper_start {
+  text-align: left;
+}
 .exam_course_test_paper_start>img, .lang_style>img {
   margin-right: 20px;
 }
@@ -1769,6 +1832,9 @@ body {
   border-radius: 100px;
   border: 1px solid #bbbbbb;
   color: #989898;
+  display: inline-block;
+  min-width: 115px;
+  text-align: center;
 }
 .getTs_Heading {
   margin: 0 0 0 0;
@@ -1794,6 +1860,16 @@ body {
 }
 .Ts_About_p, #read_more {
   padding: 0 15px;
+}
+:dir(rtl).Ts_About_p p {
+  direction: rtl;
+}
+:dir(rtl).Ts_About_p div {
+  direction: rtl;
+  text-align: right;
+}
+:dir(rtl).Ts_About_p ul li {
+  direction: rtl;
 }
 .getTs_AbtText,.getTs_infoPoint li {
   color: #818181;
@@ -1829,6 +1905,10 @@ body {
   float: right;
   font-weight: 600;
 }
+:dir(rtl).quiz_time_mark_count p {
+  display: flex;
+  justify-content: space-between;
+}
 .TStopic_sub_links {
   list-style: none;
   background: #ffffff;
@@ -1847,6 +1927,9 @@ body {
   display: flow-root;
   align-items: baseline;
   margin-bottom: 30px;
+}
+:dir(rtl).quiz_name{
+  display: flex;
 }
 .quiz_name h4 {
   font-weight: 500;
@@ -1867,6 +1950,10 @@ body {
   letter-spacing: 1.68px;
   margin-top: 17px;
   margin-left: 12px;
+}
+:dir(rtl).quize_free_icon {
+  margin-left: 0px;
+  margin-right: 12px;
 }
 .quiz_title_body {
   margin-bottom: 30px;
@@ -1925,6 +2012,9 @@ body {
   padding: 5px 0px 0px 15px;
   cursor: pointer;
 }
+:dir(rtl).TStopic_sub_links li{
+  padding: 5px 15px 0px 0px;
+}
 .TStopic_sub_links li.active {
   background-color: lightblue;
 }
@@ -1946,6 +2036,9 @@ body {
   margin: 0 0px 20px 40%;
   font-size: 15px;
   text-align: center;
+}
+:dir(rtl).lang_style {
+  margin: 0 40% 20px 0;
 }
 .lang_style .new_abc {
   background-color: #45c35f;
@@ -2130,6 +2223,10 @@ ul.TS_breadcrumb_div li a:hover {
   padding-left: 15px;
   border-bottom: 1px solid #e4e4e4;
 }
+:dir(rtl).tst_exam_MainExam {
+  padding-right: 15px;
+  padding-left: 0;
+}
 .test_series_bottom_comment {
   background-color: #f6f6f6;
   padding: 6px 0;
@@ -2147,6 +2244,10 @@ box-shadow: 4px 4px 4px rgba(0,0,0,.3);
 left: 27px;
 border: 1px solid #ffaeae;
 }
+:dir(rtl).TS_free_ribbon {
+left: auto;
+right: 27px;
+}
 .TS_free_content::before {
 left: 0;
 border-width: 8px 0 0 8px;
@@ -2159,6 +2260,11 @@ bottom: -9px;
 content: "";
 position: absolute;
 z-index: 1;
+}
+:dir(rtl).TS_free_content::before {
+  left: auto;
+  right: 0;
+  border-width: 8px 8px 0 0;
 }
 @media (min-width: 280px) and (max-width: 767px) {
 .tst_exam_topic_name_lft h3 {
@@ -2443,6 +2549,10 @@ line-height:20px;
 display:inline-block;
 color:#666;
 }
+:dir(rtl).tsUn_pkgForm_radio [type=radio]:checked+label, :dir(rtl).tsUn_pkgForm_radio [type=radio]:not(:checked)+label {
+  padding-left: 0;
+  padding-right: 55px;
+}
 .tsUn_pkgForm_radio [type="radio"]:checked + label::before, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::before {
 content: '';
 position: absolute;
@@ -2453,6 +2563,9 @@ height: 18px;
 border: 1px solid #2581cc;
 border-radius: 100%;
 background: #fff;
+}
+:dir(rtl).tsUn_pkgForm_radio [type="radio"]:checked + label::before, :dir(rtl).tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::before {
+right: 18px;
 }
 .tsUn_pkgForm_radio [type=radio]:not(:checked)+label::before { 
 border:1px solid #b5b5b5;
@@ -2468,6 +2581,10 @@ left: 21px;
 border-radius: 100%;
 -webkit-transition: all .2s ease;
 transition: all .2s ease;
+}
+:dir(rtl).tsUn_pkgForm_radio [type="radio"]:checked + label::after, :dir(rtl).tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::after {
+  left: auto;
+  right: 21px;
 }
 .tsUn_pkgForm_radio [type=radio]:not(:checked)+label:after {
 opacity:0;
@@ -2549,6 +2666,10 @@ padding: 1px 6px;
 position: absolute;
 right: 15px;
 bottom: 13px;
+}
+:dir(rtl).tsUn_pkgPrice img {
+  right: auto;
+  left: 15px;
 }
 .tsUn_pkgMegaBlock {
 border: 1px solid #f8d6a9;
@@ -2671,6 +2792,9 @@ border: 1px solid #d2d2d4;
 border-radius: 5px;
 position: relative;
 }
+:dir(rtl).tsUn_pkg_bundleOpen {
+  margin: -1px -10px 0 0px;
+}
 .pkg_bundleName {
 width: 100%;
 margin: 0 auto;
@@ -2682,9 +2806,17 @@ flex-direction: column;
 width: 100%;
 float: left;
 }
+:dir(rtl).tsUn_ExamList {
+width: 100%;
+float: right;
+}
 .tsUn_ExamLevel_first {
 list-style: none;
 padding: 0 0 0 0;
+}
+:dir(rtl).tsUn_ExamLevel_first  {
+  padding-left: 0px;
+  padding-right: 30px;
 }
 .tsUn_ExamLevel_first li {
 color: #434345;
@@ -2699,6 +2831,10 @@ color: #82d97a;
 font-size: 14px;
 margin-right: 8px;
 transform: translateY(-3px);
+}
+:dir(rtl).tsUn_ExamLevel_first li .fa   {
+  margin-right: 0px;
+  margin-left: 8px;
 }
 .tsUn_ExamLevel_first li span {
 display: block;
@@ -2734,6 +2870,15 @@ padding: 7px 3px;
 width: 30%;		
 float: left;		
 margin: 0 10px 0 0;		
+}
+:dir(rtl).allBundle_examsTest li {		
+width: 30%;		
+float: right;		
+margin: 0 0 0 10px;		
+}
+:dir(rtl)#package_banner_text {
+  display: flex;
+  justify-content: end;
 }
 @media (min-width:260px) and (max-width:767px) {
 .tsUn_pkg_block {
@@ -2865,6 +3010,10 @@ cursor: pointer;
  border-width: 10px;
  margin-left: -10px;
 }
+:dir(rtl).Exam_Hoverblock::after {
+  left: auto;
+  right: 9%;
+}
 .Exam_Hoverblock .Hover_allExam {
  padding: 0 0;
  -moz-column-count: 2;
@@ -2887,6 +3036,10 @@ cursor: pointer;
  margin-right: .5rem;
  background-color: #989494;
  vertical-align: middle;
+}
+:dir(rtl).Hover_allExam > li::before {
+  margin-right: 0rem;
+  margin-left: .5rem;
 }
 @media (min-width:280px) and (max-width:767px) {
  .Exam_Hoverblock {
@@ -3061,8 +3214,18 @@ cursor: pointer;
 .tsPkg_leftArrow {
   left: -55px;
 }
+:dir(rtl).tsPkg_leftArrow {
+  left: auto;
+  right: -55px;
+  transform: rotateY(180deg);
+}
 .tsPkg_rgtArrow {
   right: -55px;
+}
+:dir(rtl).tsPkg_rgtArrow {
+  right: auto;
+  left: -55px;
+  transform: rotateY(180deg);
 }
 
 .lead_scroll.nostyle:link {
@@ -3151,6 +3314,9 @@ cursor: pointer;
   color:#b32726; 
   font-weight: 600;
 }
+:dir(rtl).bundle-package-heading {
+  display: flex;
+}
 .unselect {
   cursor: pointer;
   border: 2px solid #838783 !important;
@@ -3163,6 +3329,9 @@ cursor: pointer;
   font-size:18px;
   padding: 3%; 
   font-weight:700;
+}
+:dir(rtl).bundle-package-header {
+  transform:scaleX(-1);
 }
 @media (min-width: 430px) and (max-width: 768px) {
   .bundle-package-header {
@@ -3200,6 +3369,9 @@ cursor: pointer;
   padding: 2px;
   border-radius: 1.1rem;
 }
+:dir(rtl).menu-display a {
+  margin: 15px 0 15px 20px;
+}
 .menu-display a img {
   height: 112px;
 }
@@ -3210,14 +3382,17 @@ cursor: pointer;
   text-align: left;
   width: 29%;
 }
+:dir(rtl).details-container {
+  text-align: right;
+}
 .more-info-validity {
   font-weight: bold;
   font-size: 11px;
-  position: absolute;
-  top: 34px;
-  left: 312px;
   font-size: 15px;
   color: black;
+}
+:dir(rtl).more-info-validity {
+  margin-right: 5px;
 }
 .price-container {
   display: flex;
@@ -3254,6 +3429,9 @@ cursor: pointer;
   display: flex;
   flex-direction: column;
 }
+:dir(rtl).inner-price-div {
+  text-align: right;
+}
 .sections-content{
   text-align: center;
   justify-content: center;
@@ -3269,6 +3447,9 @@ cursor: pointer;
   text-align: right; 
   align-content:flex-end; 
   justify-content: center;
+}
+:dir(rtl).saving-container {
+  text-align: left;
 }
 .flex-row{
   display:flex;
@@ -3289,6 +3470,12 @@ cursor: pointer;
   justify-content: center;
   padding-right: 15px;
   margin-right: 2%;
+}
+:dir(rtl).radio_check_box {
+  padding-left: 15px;
+  margin-left: 2%;
+  padding-right: 0px;
+  margin-right: 0;
 }
 .regular-checkbox {
 -webkit-appearance: none;
@@ -3397,6 +3584,9 @@ border-radius: 0;
 .faq_dropDown .faq_dropDown_icon {
   float: right;
   color: #be4e4c;
+}
+:dir(rtl).faq_dropDown .faq_dropDown_icon {
+  float: left;
 }
 .faq-questions {
   font-size: 20px;
@@ -3540,6 +3730,18 @@ footer {
     max-width: 100%;
     margin: auto;
 }
+
+.Hover_arabic_allExam > li::before {
+    display: inline-block;
+    content: '';
+    border-radius: .375rem;
+    height: .6rem;
+    width: .6rem;
+    margin-left: .5rem;
+    background-color: #989494;
+    vertical-align: middle;
+}
+
 /* This CSS is added to prevent users from printing the PDFs being. Document reference : https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Printing */
 @media print {
   body {

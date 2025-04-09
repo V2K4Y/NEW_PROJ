@@ -42,8 +42,20 @@
     }
     @media (max-width: 767px) {
         .icon_margin_md {
-            margin-right: 10% !important;
+            margin-inline-end: 10% !important;
         }
+    }
+    *[dir="rtl"] .icon_margin_md,
+    *[dir="rtl"] #help_video_button {
+        float: inline-start !important;
+    }
+    *[dir="rtl"] .progress-tracker--center .progress-marker::after {
+        right: unset !important;
+        left: -50%;
+    }
+    *[dir="rtl"] .progress-marker::after {
+        right: unset !important;
+        left: -12px;
     }
 </style>
 {% end %}
@@ -87,9 +99,9 @@
                 <div class="card">
                     <div class="card-header card_heading_style">
                         <u>STEP 1</u> - NEW TEST DETAILS
-                        <div class="icon_margin_md" style="float: right; margin-right:3%;">
-                            <span id="help_video_button" title="Dynamic Tests Creation Video Tutorial" style="position: absolute; top:0px; margin-left:2px; cursor:pointer; float: right;" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
-                                <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-top: 25%; margin-left: 24%;"/>
+                        <div class="icon_margin_md" style="float: inline-end; margin-inline-end:3%;">
+                            <span id="help_video_button" title="Dynamic Tests Creation Video Tutorial" style="position: absolute; top:0px; margin-inline-start:2px; cursor:pointer; float: inline-end;" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                                <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-top: 25%; margin-inline-start: 24%;"/>
                             </span>
                         </div>
                     </div>
@@ -119,14 +131,14 @@
                         </div>
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing <sup class="optional">optional</sup></label>
-                            <div class="col-md-9" style="text-align:left">
+                            <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                 <input type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">
                                 <div class="text-muted small">Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.</div>
                             </div>
                         </div>
                         <div class="form-group row"> 
                             <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section <sup class="optional">optional</sup></label>
-                            <div class="col-md-9" style="text-align:left">
+                            <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                 <input type="checkbox" id="enable_optional_sec" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
                                 <div class="text-muted small">Enable optional sectional feature for the test. You will be able to mark some of the sections as optional, and student can choose among the optional section(s) they want to attempt. For sections that are not marked "optional" will be compulsory to attempt.</div>
                             </div>
@@ -135,7 +147,7 @@
                             <label class="col-md-3 col-form-label" for="optional_que_in_sec"> Enable Optional Questions In Section
                                 <sup class="optional">optional</sup>
                             </label>
-                            <div class="col-md-9" style="text-align:left">
+                            <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                                 <input type="checkbox" id="optional_que_in_sec" name="optional_que_in_sec" value="1">
                                 <div class="text-muted small">Enable optional questions in section feature for the test. You will be able to add section with optional questions in it, and student can choose among the optional questions(s) they want to attempt in particular section.</div>
                             </div>
@@ -144,14 +156,14 @@
                             <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <input class="form-control" type="number" id="mn_non_comp" name="mn_non_comp" min="1" max="10" step="1">
-                                <div class="text-muted small" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
+                                <div class="text-muted small rtl_text_align_style" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
                             </div>
                         </div>
                         <div class="form-group row mx_non_comp_container" style="display:none;">
                             <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <input class="form-control" type="number" id="mx_non_comp" name="mx_non_comp" min="1" max="10" step="1">
-                                <div class="text-muted small" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
+                                <div class="text-muted small rtl_text_align_style" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
                             </div>
                         </div>
                     </div>

@@ -154,15 +154,15 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         return (
             <div className='h-100 d-flex flex-column'>
                 <div className={`row  ${styles.live_class_header_tab}`}>
-                    <div className={`col text-center ${this.state.active_tab === 0 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(true)}>Upcoming Classes</div>
-                    <div className={`col text-center ${this.state.active_tab === 1 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false)}>Past Classes</div>
+                    <div className={`col text-center ${this.state.active_tab === 0 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(true)}>{this.props.translate('courses.live_class.upcoming_classes')}</div>
+                    <div className={`col text-center ${this.state.active_tab === 1 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false)}>{this.props.translate('courses.live_class.past_classes')}</div>
                 </div>
                 <div>
                     {this.checkLiveClassScheduleAvailability()
                         ? Object.entries(JSON.parse(this.props.live_class_purchased_course_details.course_description).subjects).length > 0 
                             ? <div className="toggle_data_conatainer">
                                 <div className='d-flex justify-content-between' style={{ margin: '10px 0', borderRadius: '8px', padding: '6px 6px', backgroundColor: 'rgba(128, 128, 128, 0.07)' }}>
-                                    <div className='d-flex align-items-center' style={{ fontSize: '16px', fontWeight: '600' }}>Group by Subject</div>
+                                    <div className='d-flex align-items-center' style={{ fontSize: '16px', fontWeight: '600' }}>{this.props.translate('courses.live_class.group_by_subject')}</div>
                                     <Form><Form.Switch checked={this.state.subject_wise_sorting} onChange={this.toggleSubjectAndDateWiseData} /></Form>
                                 </div>
                               </div>
@@ -174,7 +174,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data, index) => {
                                 return (
                                     <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                       <LiveClassScheduleData is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} getZoomSDKCredentials={this.props.getZoomSDKCredentials} /> 
+                                       <LiveClassScheduleData translate={this.props.translate} app_language={this.props.app_language} is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} getZoomSDKCredentials={this.props.getZoomSDKCredentials} /> 
                                     </div>
                                 )
                             })}
@@ -185,7 +185,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data, index) => {
                                 return (
                                     <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                        <LiveClassScheduleData is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_data={this.props.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.props.updateDownloadedData} />
+                                        <LiveClassScheduleData translate={this.props.translate} app_language={this.props.app_language} is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_data={this.props.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.props.updateDownloadedData} />
                                     </div>
                                 )
                             })}
@@ -197,7 +197,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                         <div>
                             <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
                             <div className={styles.live_class_not_available_msg}>
-                                {this.state.active_tab === 0 ? 'No Upcoming Classes!' : 'No Past Classes!'}
+                                {this.state.active_tab === 0 ? this.props.translate('courses.live_class.no_upcoming_class') : this.props.translate('courses.live_class.no_past_class')}!
                             </div>
                         </div>
                     </div>

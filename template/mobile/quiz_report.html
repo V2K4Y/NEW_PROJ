@@ -19,7 +19,7 @@
 {% end %}
 
 {% block body %}
-<div ng-class="cookie_for_iPhone ? 'mob_performance_page_iPhone' : 'mob_performance_page'" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+<div ng-class="cookie_for_iPhone ? 'mob_performance_page_iPhone' : 'mob_performance_page'" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()" dir="{{!textDirectionCSS}}">
     <div ng-if="ajaxLoading" class="update_loading">
         <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
     </div>
@@ -137,7 +137,7 @@
             <div class="edith">
 
                 <div ng-click="toogle_div('open');" style="width: 100%; margin-bottom: 10px;" class="btn btn-sm btn-secondary">
-                    <a ng-click="toogle_div('open');"> <i class="fas fa-caret-left"></i> <span ng-bind="vernacularStaticTextContent['quiz_result']"></span></a>
+                    <a ng-click="toogle_div('open');"> <i class="fas fa-caret-left" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'} : {}"></i> <span ng-bind="vernacularStaticTextContent['quiz_result']"></span></a>
                 </div>
 
                 <ul class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">
@@ -172,7 +172,7 @@
                         <div class="mob_pf_ques_analysis_content">
                             <div class="mob_pf_Ts_ques_solution">
                                 <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
-                                    <div class="row timer_section">
+                                    <div class="row timer_section" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'} : {}">
                                         <div class="small-col-5 col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
                                             <h3><span ng-bind="vernacularStaticTextContent['ts_ques_detail'][1]"></span> <span ng-bind="current_index+1"></span>:</h3>
                                             <!-- report popup start -->
@@ -251,10 +251,10 @@
             <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
                 <div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
                     <button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i
-								class="fa fa-angle-left"></i>&nbsp;<span ng-bind="vernacularStaticTextContent['previous']"></span></button>
+								class="fa fa-angle-left" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'} : {}"></i>&nbsp;<span ng-bind="vernacularStaticTextContent['previous']"></span></button>
                 </div>
                 <div class="mob_pf_ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
-                    <button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)"><span ng-bind="vernacularStaticTextContent['next']"></span>&nbsp;<i class="fa fa-angle-right"></i></button>
+                    <button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)"><span ng-bind="vernacularStaticTextContent['next']"></span>&nbsp;<i class="fa fa-angle-right" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'} : {}"></i></button>
                 </div>
             </div>
         </div>

@@ -14,9 +14,10 @@
     }
     @media only screen and (max-width: 600px) {
      .user_detail tr th  span {
-        margin-left : 0% !important;
+        margin-inline-start : 0% !important;
   }
 }
+
 </style>
 {% end %}
 
@@ -39,7 +40,7 @@
                             <div class="input-group">
                                 <input type="text" class="form-control" name="search_txt" id="search_txt" onkeyup="searchOnEnterKey(event)">
                                 <div class="input-group-append">
-                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="fillSearchTable();"><i class="fa fa-search"></i></button>
+                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-inline-start:-1px;" onclick="fillSearchTable();"><i class="fa fa-search"></i></button>
                                 </div>
                             </div>
                         </div>

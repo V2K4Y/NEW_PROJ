@@ -7,7 +7,9 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { doASCheckOfIPAndUpdateInLocalStorage, HOSTED_URL, isAppOpenedByAppleUserHardCheck, isAppUpdatedToLatestVersion, isIosAppOpened, isPWAApp, removeCookie, setCookie, DISABLE_SLIDER_LAYOUT, BASE_URL } from './../Constant';
+import { doASCheckOfIPAndUpdateInLocalStorage, HOSTED_URL, isAppOpenedByAppleUserHardCheck, isAppUpdatedToLatestVersion, isIosAppOpened, isPWAApp, removeCookie, setCookie, DISABLE_SLIDER_LAYOUT, BASE_URL, getAvailableLangauges } from './../Constant';
+import LanguageSelector from '../l2_page/LanguageSelector';
+import { useTranslation } from "react-i18next";
 
 function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -22,7 +24,28 @@ class SliderLayoutMaster extends Component {
             height: '100vh',
             width: '100vw'
         };
+
+        this.slides = [
+            ...(window.location.hostname === 'testseries.edugorilla.com' ? [{ animation: Slide1 }] : []),
+            { animation: Slide2 },
+            { animation: Slide3 },
+            { animation: Slide4, has_button: true }
+        ];
+
+        this.state = {
+            // Set initial index based on direction
+           index: this.props.is_rtl ? this.slides.length - 1 : 0
+       };
+
+        if (this.props.is_rtl) {
+            // Reverse slide order in RTL mode
+            this.slides.reverse();
+        }
     }
+
+    handleSelect = (selected_index) => {
+        this.setState({ index: selected_index });
+    };
 
     openApplication = () => {
         if (isIosAppOpened()) {
@@ -40,35 +63,38 @@ class SliderLayoutMaster extends Component {
 
     render() {
         return (
-            <Carousel className="slider_indicators" indicators={true} interval={null} controls={true} wrap={false}>
-                {
-                    // As 1st slide has EduGorilla branding we are hiding it for whitelabel client cases
-                    window.location.hostname === 'testseries.edugorilla.com'
-                        ? <Carousel.Item>
-                            <Lottie animationData={Slide1} style={this.lottie_custom_style} />
-                          </Carousel.Item>
-                        : ""
-                }
-                <Carousel.Item>
-                    <Lottie animationData={Slide2} style={this.lottie_custom_style} />
-                </Carousel.Item>
-                <Carousel.Item>
-                    <Lottie animationData={Slide3} style={this.lottie_custom_style} />
-                </Carousel.Item>
-                <Carousel.Item >
-                    <Lottie animationData={Slide4} style={this.lottie_custom_style} />
-                    <Carousel.Caption>
-                        <button className="crousel_button" onClick={() => this.openApplication()} >START LEARNING</button>
-                    </Carousel.Caption>
-                </Carousel.Item>
+            <Carousel
+                className="slider_indicators rtl"
+                indicators={true}
+                interval={null}
+                controls={true}
+                wrap={false}
+                activeIndex={this.state.index}
+                onSelect={this.handleSelect}
+            >
+                {this.slides.map((slide, idx) => (
+                    <Carousel.Item key={idx}>
+                        <Lottie animationData={slide.animation} style={this.lottie_custom_style} />
+                        {slide.has_button
+                            ? <Carousel.Caption>
+                                <button className="crousel_button" onClick={this.openApplication}>
+                                    {this.props.translate('courses.slider.start_learning')}
+                                </button>
+                            </Carousel.Caption>
+                            : null
+                        }
+                    </Carousel.Item>
+                ))}
             </Carousel>
-        )
+        );
     }
 }
 
 function SliderLayout(props) {
-    const [show, setShow] = useState(false);
+    const [showSliders, setShowSliders] = useState(false);
+    const [show_language_selector, setShowLanguageSelector] = useState(false);
     const navigate = useNavigate();
+    const {t, i18n} = useTranslation();
 
     useEffect(() => {
         isAppOpenedByAppleUserHardCheck((is_app_opened_by_apple_user) => {
@@ -96,7 +122,11 @@ function SliderLayout(props) {
                     navigate(`${HOSTED_URL}/l2_page`);
                 }
             } else {
-                setShow(true);
+                if (isAppUpdatedToLatestVersion(6.9) && getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1) {
+                    setShowLanguageSelector(true);
+                } else {
+                    setShowSliders(true);
+                }
                 setTimeout(() => {
                     // When opened for the first time, then sending this event to Swift is necessary otherwise LaunchScreenView will not get hide. 
                     // "setTimeout" has been used to avoid the blank whitescreen which is coming, as slider json is taking some time to get render in UI.
@@ -109,8 +139,17 @@ function SliderLayout(props) {
         });
     }, [navigate]);
 
+    const setLanguageAndShowSliders = () => {
+        setShowLanguageSelector(false);
+        setShowSliders(true);
+    }
+
     return (
-        show ? <SliderLayoutMaster {...props} navigate={navigate} /> : null
+        <>
+            {show_language_selector ? <LanguageSelector setLanguageCallback={(a, b) => setLanguageAndShowSliders()}/> : null}
+            {showSliders ? <SliderLayoutMaster {...props} navigate={navigate} translate={t} is_rtl={i18n.language === "ar"} /> : null}
+        </>
+        
     );
 }
 

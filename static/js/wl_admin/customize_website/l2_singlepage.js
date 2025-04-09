@@ -104,7 +104,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                 edit_faq_btn_html = `<button class="btn btn-sm btn-primary" style="padding: revert;" type="button" onclick="generateFaqAddEditModalContent(${l2_info[3]}, '${encodeDataToString(l2_info[2])}')">Add/Edit FAQ</button>`;
                 article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
                 show_article_in_slide_html = `<td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>`;
-                extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: right; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}', '${current_page}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
+                extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: inline-end; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}', '${current_page}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
             } else {
                 edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
                 show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
@@ -250,7 +250,7 @@ function updatePaginationFooter(page_id, data_count) {
         }
     });
     html_footer = `
-        <nav aria-label="..." style="float:right; margin-top:10px;">
+        <nav aria-label="..." style="float: inline-end; margin-top:10px;">
             <ul class="pagination flex-wrap">
                 ${html_footer}
             </ul>
@@ -817,7 +817,7 @@ function getArticles(l2_id, l2_name) {
             let articles_data = response.result.data.paged_results;
             let html = generateArticlesHtml(articles_data, l2_id, l2_name);
             let html_footer = `
-                    <nav aria-label="..." style="float:left;">
+                    <nav aria-label="..." style="float:inline-start;">
                         <button class="btn btn-sm btn-success submit_article_order" type="button" onclick="submitArticleOrdering();">
                             <i class="fa fa-dot-circle-o"></i>
                             <span style="font-weight: bold;"> Save </span>
@@ -882,7 +882,7 @@ function generateFaqAddEditModalContent(l2_id, l2_name) {
         if(response.status) {
             let all_faq_data = JSON.parse(response.result.data);
             let html_footer = `
-                <nav aria-label="..." style="float:left;">
+                <nav aria-label="..." style="float:inline-start;">
                     <button class="btn btn-sm btn-primary" type="button" onclick="submitFaqData(${l2_id}, '${encodeDataToString(l2_name)}');">
                         <i class="fa fa-dot-circle-o"></i>
                         <span style="font-weight: bold;"> Save </span>

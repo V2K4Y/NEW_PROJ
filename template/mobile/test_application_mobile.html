@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load()">
+<html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load()" dir="{{!textDirectionCSS}}">
 <head>
 	<title ng-bind="test_name + ' - Test Paper &#8211; {{ r_data['name_brand'] }}'"></title>
 	<base href="/">
@@ -145,7 +145,7 @@
 						  	<select class="form-control" id="sel1" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
                                 <option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
 								<option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-                                <option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1 && !cookie_for_iPhone && confAlang(langs.lang_code)"></option>
+                                <option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1 && confAlang(langs.lang_code)"></option>
 						 	 </select>
 						</div>
 					</div>
@@ -173,7 +173,7 @@
 						  	<select class="form-control" id="sel2" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
                                 <option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
                                 <option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-                                <option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1 && !cookie_for_iPhone" ng-show="confAlang(langs.lang_code)"></option>
+                                <option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
 						 	</select>
 						</div>
 					</div>
@@ -183,7 +183,7 @@
                             <table class="table table-bordered MobQsIns_marks_table">
                                 <thead>
                                     <tr>
-                                        <th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
+                                        <th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)" ng-style="textDirectionCSS === 'rtl' ? {'text-align':'right'} : {}"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -267,12 +267,12 @@
 				</div>
 			</div>
 			<div class="MobNQs_stickyDiv MobNIns_stickyDiv">
-                <div class="stickyDiv_CenterButton" ng-show="ins_step == 0">
-                    <button type="button" class="btn NwQs_ResponseBtn" style="display:inline-block;margin-left: 17%;" ng-click="exitTestIphone();" ><i class="fa fa-angle-left" aria-hidden="true"></i><span>Exit</span></button>
-                    <button type="button" class="btn NwQs_ResponseBtn" style="display:inline-block;margin-left: 17%;" ng-click="nis('next')"><span ng-bind="vernacularStaticTextContent['instructions'][1]"></span><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+                <div class="stickyDiv_CenterButton" ng-show="ins_step == 0" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'}:{}">
+                    <button type="button" class="btn NwQs_ResponseBtn" style="display:inline-block;margin-inline-start: 17%;" ng-click="exitTestIphone();" ><i class="fa fa-angle-left" aria-hidden="true" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'}:{}"></i><span ng-bind="vernacularStaticTextContent['exit_text']">Exit</span></button>
+                    <button type="button" class="btn NwQs_ResponseBtn" style="display:inline-block;margin-inline-start: 17%;" ng-click="nis('next')"><span ng-bind="vernacularStaticTextContent['instructions'][1]"></span><i class="fa fa-angle-right" aria-hidden="true" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'}:{}"></i></button>
                 </div>
 				<div class="stickyDiv_start" ng-show="ins_step == 1">
-                    <button ng-click="nis('prev')" type="button" class="btn MobN_reviewBtn"><i class="fa fa-angle-left"></i><span ng-bind="vernacularStaticTextContent['instructions'][3]"></span></button>
+                    <button ng-click="nis('prev')" type="button" class="btn MobN_reviewBtn"><i class="fa fa-angle-left" ng-style="textDirectionCSS === 'rtl' ? {'transform':'scaleX(-1)'}:{}"></i><span ng-bind="vernacularStaticTextContent['instructions'][3]"></span></button>
                     <button ng-if="checkedCount < test_data['mn_non_comp'] || (terms_condition == false || terms_condition == null)" style="float:right;" type="button" class="btn MobN_reviewBtn" ng-click="checkOptionalSectionChecked()" ng-bind="vernacularStaticTextContent['instructions'][2]"></button>
                     <button ng-if="checkedCount >= test_data['mn_non_comp'] && terms_condition == true" style="float:right; opacity: 1;" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? '' : 'MobN_next'" type="button" class="btn MobN_reviewBtn" ng-click="checkProctoringEnabled();"><span ng-bind="vernacularStaticTextContent['instructions'][2]"></span><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 				</div>
@@ -536,7 +536,7 @@
                 </div>
             </div>
 			<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="!insideInstruction">
-				<div class="stickyDiv_CenterButton text-center">
+				<div class="stickyDiv_CenterButton text-center" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'}:{}">
                     <button type="button" class="btn MobN_reviewBtn" style="width:39%; white-space:pre-line;" ng-if="!test_data['all_que_mandatory']" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0].replace(' & Next', '')"></button>
                     <button type="button" class="btn MobN_reviewBtn" style="width:23%; white-space:pre-line;" ng-if="!test_data['all_que_mandatory']" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1].replace(' Response', '')"></button>
 					<button type="button" class="btn MobN_reviewBtn MobN_next" style="width:32%; white-space:pre-line;" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
@@ -944,11 +944,12 @@
             });
         });
         function closeNav(typpe = false) {
+            let lang_code = $.cookie('lang');
             var overlay = $('.overlay'), close = $('.close');
             if($('#sidebar-wrapper').width() == 0 && !typpe) {
                 overlay.show();
                 $('#wrapper').addClass('toggled');
-                close.animate({right: '300px'}, 300, 'linear');
+                close.animate(lang_code === '15' ? {left: '300px'} : {right:'300px'}, 300, 'linear');
                 $('.close img').attr('src', '{{ static_url("images/side_arrow.png") }}');
 
                 function isAppleDeviceChrome() {
@@ -987,7 +988,7 @@
             else {
                 overlay.hide();
                 $('#wrapper').removeClass('toggled');
-                close.animate({right: '0px'}, 300, 'linear');
+                close.animate(lang_code === '15' ? {left: '0px'} : {right: '0px'}, 300, 'linear');
                 $('.close img').attr('src', '{{ static_url("images/side_arrow1.png") }}');
             }
         }

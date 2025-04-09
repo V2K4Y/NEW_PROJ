@@ -55,7 +55,7 @@
 	TestSeries.filter('packagePrice', function() {
 		return function(pack_price, duration) {
 			let pack_price_per_month = parseFloat(pack_price) / Math.round((parseInt(duration)/30));
-			let pack_price_string = `${Math.round(pack_price_per_month)}/Month`;
+			let pack_price_string = `${Math.round(pack_price_per_month)}`;
 			return pack_price_string;
 		};
 	});
@@ -68,12 +68,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.currency_symbol = getCurrencySymbol();
 		$scope.getAppCreatedStatus();
 		$scope.ft_active_creator_mode = checkCreatorModeStatus();
-		$scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
 	});
 	$('body').on('client_meta_created', function() {
 		$scope.getClientCookieMetaData();
 	});
 	$('body').on('language_set', function() {
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		getVernacularTextContent(getLanguageCode());
 	});
 	$scope.goToUnlock = function (arg) {
@@ -100,9 +100,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				// If the about_exam section is near the top and its sidebar height is within range
 				$("#side_bar_about_exam").css('position','fixed');
 				$('#side_bar_about_exam').css('top','70px');
-				$('.exams_description').css('left','285px');
-			} else {
-				// Otherwise, set the sidebar back to relative positioning
+			}else {
 				$("#side_bar_about_exam").css('position','relative');
 				$('#side_bar_about_exam').css('top','0px');
 				$('.exams_description').css('left','0px');
@@ -129,7 +127,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.min_converter = function(sec_) {
 		let min = Math.floor(sec_/60);
 		let sec = Math.floor(sec_ - (min*60));
-		return min + " Min " + ((sec>0) ? sec + " Sec": "");
+		return min + " " + $scope.vernacularStaticTextContent['time_text'][0] + " " + ((sec>0) ? sec + " " + $scope.vernacularStaticTextContent['time_text'][1]: "");
 	}
 	$scope.all_packages_combined_name = "";
 	$scope.allow_clients_to_see_package = false;
@@ -187,7 +185,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.get_test_details_function_load_complete = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	$scope.start_test_button_key = null;
-	$scope.language_code = null;
+	$scope.language_code = '1';
 	$scope.hide_price_container = false;
 	// Hide feature section as requested by the client : erootclasses.com
 	$scope.hideKeyFeatureSection = ['erootclasses.com','bnttrading.in'].includes(location.host);
@@ -234,6 +232,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.additional_course_data = '';
 	$scope.total_ebooks_count = 0;
 	$scope.bundle_packages_count = 0;
+	$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 	
 	let mi_pack_name = "Mock Interviews"
 	let url_all_params = new URLSearchParams(window.location.search);
@@ -272,13 +271,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.load = function() {
 		$scope.getClientCookieMetaData();
 		$scope.currency_symbol = getCurrencySymbol();
-		$scope.ft_active_creator_mode = checkCreatorModeStatus();
-		$scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
 		$scope.getAppCreatedStatus();
 		getVernacularTextContent(getLanguageCode());
 		$scope.language_code = getLanguageCode();
 		$scope.langLoad();
 		$scope.loadDesc();
+		if($scope.textDirectionCSS === 'rtl') changeStyleAccordingToLang();
 		$scope.appFeatureStatusData();
 		if ($scope.is_priveledged_client) {
 			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
@@ -370,7 +368,25 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					// Allow to set position sticky of exam info section side bar.
 					$scope.is_about_us_section_sticky = true;
 					// Stop loader after all API calls succeed
+				if($scope.textDirectionCSS === 'rtl') changeStyleAccordingToLang();
+				$scope.ft_active_creator_mode = checkCreatorModeStatus();
+				$scope.content_exam_or_course = $scope.ft_active_creator_mode ? $scope.vernacularStaticTextContent['course_exam_text'][0] : $scope.vernacularStaticTextContent['course_exam_text'][1];
 				}, 1000);
+				if ($scope.app_feature_status_data.ft_allow_video_course !== 0) {
+					$scope.video_course_heading = $scope.app_feature_status_data.ft_allow_video_course > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][1] : $scope.vernacularStaticTextContent["products_singular_heading"][1]
+					$scope.video_course_tagline = $scope.vernacularStaticTextContent["products_tagline"][1]
+				}
+				if ($scope.app_feature_status_data.ft_allow_e_library !== 0) {
+					$scope.ebook_course_heading = $scope.app_feature_status_data.ft_allow_e_library > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][2] : $scope.vernacularStaticTextContent["products_singular_heading"][2]
+					$scope.ebook_course_tagline = `${$scope.vernacularStaticTextContent["products_tagline"][2]} ${($scope.total_ebooks_count > 1) ? $scope.total_ebooks_count : ''} ${($scope.total_ebooks_count > 1) ?  $scope.vernacularStaticTextContent["books_text"] : $scope.vernacularStaticTextContent["book_text"]}`
+					if (getLanguageCode() == "2") $scope.ebook_course_tagline = `${($scope.total_ebooks_count > 1) ? $scope.total_ebooks_count : ''} ${($scope.total_ebooks_count > 1) ?  $scope.vernacularStaticTextContent["books_text"] : $scope.vernacularStaticTextContent["book_text"]} ${$scope.vernacularStaticTextContent["products_tagline"][2]}`;
+				}
+				$scope.tooltip_title_1 = `${$scope.vernacularStaticTextContent['nav_singular_text'][4]} ${$scope.vernacularStaticTextContent['details']}`;
+				$scope.tooltip_title_2 = `${$scope.vernacularStaticTextContent['book_text']} ${$scope.vernacularStaticTextContent['details']}`;
+				$scope.tooltip_title_3 = `${$scope.vernacularStaticTextContent['nav_singular_text'][1]} ${$scope.vernacularStaticTextContent['details']}`;
+				$scope.tooltip_title_4 = `${$scope.vernacularStaticTextContent['nav_plural_text'][0]} ${$scope.vernacularStaticTextContent['details']}`;
+				$scope.tooltip_title_5 = `${$scope.vernacularStaticTextContent['nav_singular_text'][2]} ${$scope.vernacularStaticTextContent['details']}`;
+				$scope.unlock_text = $scope.hide_price_container === false ? $scope.vernacularStaticTextContent['tooltip_text'][0] : $scope.vernacularStaticTextContent['tooltip_text'][1];
 			});
 			// To prevent layout shift, set display to 'block' after the initial view is loaded. 
 			const l2_key_feature = document.getElementById('l2_key_feature');
@@ -399,14 +415,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.convertDayToMonthAndYear = function(days) {
 		let month = days/30;
 		if (days < 30) {
-			let unit = days > 1 ? ' days' : ' day';
+			let unit = days > 1 ? ' ' + $scope.vernacularStaticTextContent['time_text'][5] : ' ' + $scope.vernacularStaticTextContent['time_text'][4];
 			return days + unit;
 		} else if (month < 12) {
-			let unit = month > 1 ? ' months' : ' month';
+			let unit = month > 1 ? ' ' + $scope.vernacularStaticTextContent['time_text'][9]  : ' ' + $scope.vernacularStaticTextContent['time_text'][8];
 			return month + unit;
 		} else {
 			let year = days/365;
-			let unit = year > 1 ? ' years' : ' year';
+			let unit = year > 1 ? ' ' + $scope.vernacularStaticTextContent['time_text'][7] : ' ' + $scope.vernacularStaticTextContent['time_text'][6];
 			return year + unit;
 		}
 	}
@@ -581,16 +597,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$scope.showLiveClaassCourse(true);
 					$scope.getElementHeight("#l2_page_live_class");
 					is_live_course_api_called = true;
+					$scope.live_class_course_heading = app_fetaure_status.ft_allow_live_classes > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][0] : $scope.vernacularStaticTextContent["products_singular_heading"][0]
+					$scope.live_class_course_tagline = $scope.vernacularStaticTextContent["products_tagline"][0]
 					return;
 				} else if (!is_video_api_called && app_fetaure_status.ft_allow_video_course && app_fetaure_status.ft_allow_video_course > 0) {
 					$scope.getVideoCourseDetails(true);
 					$scope.getElementHeight("#l2_page_video_course");
 					is_video_api_called = true;
+					$scope.video_course_heading = $scope.app_feature_status_data.ft_allow_video_course > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][1] : $scope.vernacularStaticTextContent["products_singular_heading"][1]
+					$scope.video_course_tagline = $scope.vernacularStaticTextContent["products_tagline"][1]
 					return;
 				} else if (!is_elibrary_api_called && app_fetaure_status.ft_allow_e_library && app_fetaure_status.ft_allow_e_library > 0) {
 					$scope.getELibraryCourseDetails(true);
 					$scope.getElementHeight("#l2_page_e_library");
 					is_elibrary_api_called = true;
+					$scope.ebook_course_heading = app_fetaure_status.ft_allow_e_library > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][2] : $scope.vernacularStaticTextContent["products_singular_heading"][2]
+					$scope.ebook_course_tagline = `${$scope.vernacularStaticTextContent["products_tagline"][2]} ${($scope.total_ebooks_count > 1) ? $scope.total_ebooks_count : ''} ${($scope.total_ebooks_count > 1) ?  $scope.vernacularStaticTextContent["books_text"] : $scope.vernacularStaticTextContent["book_text"]}`
+					if (getLanguageCode() == "2") $scope.ebook_course_tagline = `${($scope.total_ebooks_count > 1) ? $scope.total_ebooks_count : ''} ${($scope.total_ebooks_count > 1) ?  $scope.vernacularStaticTextContent["books_text"] : $scope.vernacularStaticTextContent["book_text"]} ${$scope.vernacularStaticTextContent["products_tagline"][2]}`;
 					return;
 				} else if (!is_test_api_called && app_fetaure_status.tests_available && app_fetaure_status.tests_available > 0) {
 					$scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all", true);
@@ -836,19 +859,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.timeConversionToReadableTime = function (given_time) {
 		// Convert time in min and hours
 		if (given_time === 1) {
-			return `${given_time} min`;
+			return `${given_time} ${$scope.vernacularStaticTextContent['time_text'][2]}`;
 		} else {
-			return `${given_time} mins`;
+			return `${given_time} ${$scope.vernacularStaticTextContent['time_text'][10]}`;
 		}
 	}
 
 	$scope.timeConversionInMinsGivenInSeconds = function (given_time_in_seconds) {
 		let given_time = '';
 		if(given_time_in_seconds < 60) {
-			given_time = (given_time_in_seconds === 1) ? '1 second' : Math.floor(given_time_in_seconds) + ' seconds';
+			given_time = (given_time_in_seconds === 1) ? `1 ${$scope.vernacularStaticTextContent['time_text'][11]}` : Math.floor(given_time_in_seconds) + ` ${$scope.vernacularStaticTextContent['time_text'][12]}`;
 		}else {
 			let minutes = Math.floor(given_time_in_seconds / 60);
-			given_time = (minutes === 1) ? '1 minute' : minutes + ' minutes';
+			given_time = (minutes === 1) ? `1 ${$scope.vernacularStaticTextContent['time_text'][13]}` : minutes + ` ${$scope.vernacularStaticTextContent['time_text'][14]}`;
 		}
 		return given_time;
 	}
@@ -898,7 +921,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
 		if (!getCookie('eg_user')) {
-			$scope.showAlertMessage("Please login or sign up to access this recorded class.", "lcco_id=" + $scope.course_id);
+			$scope.showAlertMessage($scope.vernacularStaticTextContent['alert_popup_text'][2], "lcco_id=" + $scope.course_id);
 			return;
 		}
 		// Hide scroller
@@ -940,7 +963,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			},
 			function (error) {
 				$scope.package_loader_animation = false;
-				$scope.showAlertMessage("Something went wrong! Please try again later.");
+				$scope.showAlertMessage($scope.vernacularStaticTextContent['alert_popup_text'][5]);
 				$('#live_class_details_modal').modal('show');
 				console.log("Something went wrong! Please try again later......!");
 			});
@@ -957,7 +980,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
 		if (!getCookie('eg_user')) {
-			$scope.showAlertMessage("Please login or sign up to access this video.", "vdco_id=" + course_id);
+			$scope.showAlertMessage($scope.vernacularStaticTextContent['alert_popup_text'][4], "vdco_id=" + course_id);
 			return;
 		}
 		// Hide scroller
@@ -1000,7 +1023,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			},
 			function (error) {
 				$scope.package_loader_animation = false;
-				$scope.showAlertMessage("Something went wrong! Please try again later.");
+				$scope.showAlertMessage($scope.vernacularStaticTextContent['alert_popup_text'][5]);
 				console.log("Something went wrong! Please try again later......!");
 			});
 		}
@@ -1029,7 +1052,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
 		if (!getCookie('eg_user')) {
-			$scope.showAlertMessage("Please login or sign up to access this PDF.", video_id ? "vdco_id=" + course_id : live_class_id ? "lcco_id=" + course_id : "ebco_id=" + course_id);
+			$scope.showAlertMessage($scope.vernacularStaticTextContent['alert_popup_text'][3], video_id ? "vdco_id=" + course_id : live_class_id ? "lcco_id=" + course_id : "ebco_id=" + course_id);
 			return;
 		}
 		// Hide scroller
@@ -1092,7 +1115,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			},
 			function (error) {
 				$scope.package_loader_animation = false;
-				$scope.showAlertMessage("Something went wrong! Please try again later.");
+				$scope.showAlertMessage($scope.vernacularStaticTextContent['alert_popup_text'][5]);
 			});
 		}
 	}
@@ -1345,9 +1368,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
 					if ($scope.client_features_configurations.hide_total_users_count) {
-						$scope.key_features_text = "Trusted by Students";
+						$scope.key_features_text = (getLanguageCode() !== '2') ? `${$scope.vernacularStaticTextContent["block_4_rem_text"][0] + $scope.vernacularStaticTextContent["block_4_rem_text"][1]}` : `${$scope.vernacularStaticTextContent["block_4_rem_text"][1] + $scope.vernacularStaticTextContent["block_4_rem_text"][0]}`;
 					} else {
-						$scope.key_features_text = `Trusted by ${convertToIndianNumberSystem($scope.all_test.total_users_count)} Students`;
+						$scope.key_features_text = (getLanguageCode() !== '2' ) ? `${$scope.vernacularStaticTextContent["block_4_rem_text"][0] + convertToIndianNumberSystem($scope.all_test.total_users_count) + $scope.vernacularStaticTextContent["block_4_rem_text"][1]}` : `${convertToIndianNumberSystem($scope.all_test.total_users_count) + $scope.vernacularStaticTextContent["block_4_rem_text"][1] + $scope.vernacularStaticTextContent["block_4_rem_text"][0]}`;
 					}
 					if ($scope.is_priveledged_client) { 
 						$scope.exam_faq_data = JSON.parse($scope.all_test.faqs);
@@ -1364,7 +1387,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 								infinite: true,
 								slidesToShow: 4,
 								slidesToScroll: 1,
-								arrows: true
+								arrows: true,
+								rtl: $scope.textDirectionCSS === 'rtl' ? true : false
 							});
 							$('.slick-prev, .slick-next').css('background','#B40000').css('border-radius','50%').css('color','white');
 						}, 500)
@@ -1507,16 +1531,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$scope.bundlePackage = rawMultiTypeBundlePackage;
 					
 					let bundle_package_names = [];
-					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
-					if ($scope.bundlePackage.books.length) bundle_package_names.push('Books');
-					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push('Mock Interview');
-					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('E-Library'), refreshDataEBookDescription();
-					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Courses');
-					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Courses');
+					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push($scope.vernacularStaticTextContent['products'][0]);
+					if ($scope.bundlePackage.books.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][1]);
+					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][2]);
+					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][3]), refreshDataEBookDescription();
+					if ($scope.bundlePackage.video_course.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][4]);
+					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push($scope.vernacularStaticTextContent['products'][5]);
 					$scope.bundle_packages_count = $scope.bundlePackage.ts_package_bundle_id != '' ? bundle_package_names.length - 1 : bundle_package_names.length;
-					if ($scope.ft_active_creator_mode) bundle_package_names.push('Courses');
+					if ($scope.ft_active_creator_mode) bundle_package_names.push($scope.vernacularStaticTextContent['products'][6]);
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
-
+					let language_code = getLanguageCode()
+					$scope.package_header_text = (language_code !== '2' ) ? `${$scope.vernacularStaticTextContent["bundule_package_header"][0]} <span style="color: #57bd69;">${$scope.all_packages_combined_name}</span> ${$scope.vernacularStaticTextContent["bundule_package_header"][1]} <br/> ${ $scope.vernacularStaticTextContent["bundule_package_header"][2]}` : `${ $scope.vernacularStaticTextContent["bundule_package_header"][1]} <span style="color: #57bd69;">${$scope.all_packages_combined_name}</span> ${ $scope.vernacularStaticTextContent["bundule_package_header"][0]} <br/> ${ $scope.vernacularStaticTextContent["bundule_package_header"][2]}`;
 					// Selected value of test series pack in bundle package is saved here
 					$scope.selectedTsPack = {
 						id: $scope.tsBundlePackageArray.length !== 0 ? $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3] : 0,
@@ -1905,21 +1930,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 						$('#right-button').click(function() {
 							event.preventDefault();
-							$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
+							$('#Nhm_content').animate($scope.textDirectionCSS === 'rtl' ? {scrollLeft: "-=300px"} : {scrollLeft: "+=300px"} , "slow");
 						});
 						$('#left-button').click(function() {
 							event.preventDefault();
-							$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
+							$('#Nhm_content').animate($scope.textDirectionCSS === 'rtl' ? {scrollLeft: "+=300px"} : {scrollLeft: "-=300px"} , "slow");
 						});
 						$('#Nhm_content').scroll(function() {
-							if ($('#Nhm_content')[0].scrollLeft > 0) {
+							let scroll_left = $scope.textDirectionCSS === 'rtl' ? Math.abs($('#Nhm_content')[0].scrollLeft) : $('#Nhm_content')[0].scrollLeft;
+							if (scroll_left > 0 ) {
 								$('#left-button').parent().show();
 							}
 							else {
 								$('#left-button').parent().hide();
 							}
 
-							if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].scrollLeft + $('#Nhm_content')[0].clientWidth) {
+							if ($('#Nhm_content')[0].scrollWidth > scroll_left + $('#Nhm_content')[0].clientWidth) {
 								$('#right-button').parent().show();
 							}
 							else {
@@ -2586,6 +2612,29 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			mapping_data[$scope.transformSpace(data.sidebar_title)] = data;
 		});
 		$scope.article_mapping_with_side_bar_ids = mapping_data;
+	}
+
+	function changeStyleAccordingToLang() {
+		// breadcrumb
+		$("#TSeries_Breadcrumb_l2").css('text-align', 'right');
+		$('#about_exam').css('display','flex');
+		$('#side_bar_about_exam').css('margin-left','20px');
+		// package container
+		$('.tsPkg-option .nav').css({'padding-left':'','padding-right':'0px'});
+		$('#package_banner_text').css({'display':'flex','justify-content':'end'});
+		$('.tsUn_ExamLevel_first li .fa').css('margin-left','8px');
+		$('.Hover_allExam').removeClass('Hover_allExam').addClass('Hover_arabic_allExam');
+		$('.close').css('float','left');
+		$('.as_seen_heading').css('text-align','right');
+		$('.Nhm_Media').css('direction','ltr');
+		// FAQ's container
+		$('.faq_answer').each(function(){
+			let elements = $(this).children()
+			$(elements[0]).removeAttr('dir')
+			$($(elements[1]).children().children().children()).each(function(){$(this).removeAttr('dir')});
+		});
+		$('.exams_description').css('right','20px');
+		$('.bundle-package-header').css('transform','scaleX(-1)');
 	}
 
 	function isMobile() {

@@ -16,6 +16,7 @@
 		$scope.element_width = 0;
 		$scope.country_code = '';
 		$scope.is_international = false;
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function () {
@@ -24,6 +25,7 @@
 		});
 		$('body').on('language_set', function() {
             getVernacularTextContent(getLanguageCode());
+			$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         });
 		$scope.load = function() {
 			function delete_cookie(name) {
@@ -115,6 +117,10 @@
 					},
 					utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
 				});
+			}
+			if ($scope.textDirectionCSS === 'rtl') {
+				$('.iti--allow-dropdown .iti__flag-container').css({"right": 0, "left": "auto"});
+				$('#phone_no').css({"padding-right": $('.iti__flag-container').length > 0 ? "40px" : "12px"});
 			}
 
 			$scope.phone_no_input.addEventListener("countrychange", function () {

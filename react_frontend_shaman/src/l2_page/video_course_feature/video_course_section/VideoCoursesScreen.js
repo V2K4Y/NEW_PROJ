@@ -59,12 +59,12 @@ export default class VideoCoursesScreen extends Component {
                 {this.props.video_courses_data !== null && this.props.video_courses_data.length > 0
                     ? <div className="col-12">
                         <CourseBanners banner_data={this.props.video_courses_data} bannerClickHandler={this.toggleNextModal} />
-                        <CoursesScreen courses_data={this.props.video_courses_data} course_feature='Video' courseClickHandler={this.toggleNextModal} />
+                        <CoursesScreen courses_data={this.props.video_courses_data} course_feature={this.props.translate('courses.video_course.video')} courseClickHandler={this.toggleNextModal} translate={this.props.translate} app_language={this.props.app_language} />
                     </div>
                     : null
                 }
                 {this.state.show_next_modal
-                    ? <ShowParentOrListScreenModal paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.video_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_video_course={true} />
+                    ? <ShowParentOrListScreenModal translate={this.props.translate} app_language={this.props.app_language} paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.video_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_video_course={true} />
                     : null
                 }
             </div>

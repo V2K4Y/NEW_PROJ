@@ -44,6 +44,7 @@
         $scope.ft_homepage_exam_vertical_data = false;
         $scope.currency_symbol = '₹';
         $scope.product_data = [];
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -80,6 +81,7 @@
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
         $('body').on('language_set', () => {
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             getVernacularTextContent(getLanguageCode());
         });
         //############################ EXTERNAL FUNCTIONS ############################
@@ -110,10 +112,11 @@
                 angular.element('.Nhm_Media').slideDown(200);
                 angular.element('.Nhm_partners').slideDown(200);
                 angular.element('footer').slideDown(200);
-                $("#NwBanner_offer").lightSlider({loop:true, keyPress:true, item:4, auto:true, speed:500, pauseOnHover:true, pager:false});
-                $(".NwBanner-Slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, pauseOnHover:true, adaptiveHeight:true});
+                let is_rtl = $scope.textDirectionCSS === 'rtl' ? true : false;
+                $("#NwBanner_offer").lightSlider({loop:true, keyPress:true, item:4, auto:true, speed:500, rtl: is_rtl, pauseOnHover:true, pager:false});
+                $(".NwBanner-Slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, rtl: is_rtl, pauseOnHover:true, adaptiveHeight:true});
                 // EduG TS features slider
-                $("#EduG_features_slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, controls:false, pause: 3000, pauseOnHover:true, pager:true});
+                $("#EduG_features_slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, rtl: is_rtl, controls:false, pause: 3000, pauseOnHover:true, pager:true});
                 // exam list Slide
                 $('#right-button').click(function(event) {
                     event.preventDefault();
@@ -128,13 +131,14 @@
                     }, "fast");
                 });
                 //partner slide
-                $(".NwPartnerSlider").lightSlider({loop:true, keyPress:true, item:7, auto:true, speed:500, pauseOnHover:true});
+                $(".NwPartnerSlider").lightSlider({loop:true, keyPress:true, item:7, auto:true, speed:500, rtl:is_rtl, pauseOnHover:true});
                 //comment slide
                 $("#NwH_partner_slider").lightSlider({
                     loop: true,
                     keyPress: true,
                     item: 3,
                     auto: true,
+                    rtl: is_rtl,
                     speed: 500,
                     pauseOnHover: true,
                     responsive: [{ breakpoint: 480, settings: { item: 1, slideMove: 1 } }],
@@ -156,6 +160,7 @@
                     keyPress: true,
                     item: 6,
                     auto: true,
+                    rtl: is_rtl,
                     pauseOnHover: true,
                     responsive: [
                         {
@@ -423,7 +428,7 @@
                             $timeout(function(){
                                 if ($scope.offerData.length > 1) {
                                    let offer_slide = $("#NwBanner-Slider-Offer").lightSlider({
-                                        loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager: true
+                                        loop:true, keyPress:true, item:1, controls:true, auto:true, rtl: true, speed:1500, pause:5000, pauseOnHover: true, pager: true
                                     });
 
                                     window.addEventListener("focus", offer_slide.play);
@@ -431,7 +436,7 @@
                                 }
                                 else {
                                     $("#NwBanner-Slider-Offer").lightSlider({
-                                        loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager: false, enableDrag: false
+                                        loop:false, keyPress:false, item:1, controls: false, auto:false, rtl: true, speed:2000, enableTouch:false, pager: false, enableDrag: false
                                     });
                                 }
                             });
@@ -588,11 +593,11 @@
                 // Convert count into international number system format
                 if (number > 1000000000) {
                     number = Math.floor(number/1000000000);
-                    number = `${number} Billion+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][0]}`;
                 }
                 else if (number > 1000000) {
                     number = Math.floor(number/1000000);
-                    number = `${number} Million+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][1]}`;
                 }
                 else if (number) {
                     number = number.toLocaleString('en-US');
@@ -601,11 +606,11 @@
                 // Convert count into indian number system format
                 if (number > 10000000) {
                     number = Math.floor(number/10000000);
-                    number = `${number} Crore+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][2]}`;
                 }
                 else if (number > 100000) {
                     number = Math.floor(number/100000);
-                    number = `${number} Lakh+`;
+                    number = `${number} ${$scope.vernacularStaticTextContent['count_text'][3]}`;
                 }
                 else if (number) {
                     number = number.toLocaleString('en-IN');

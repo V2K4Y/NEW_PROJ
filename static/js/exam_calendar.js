@@ -16,11 +16,13 @@
     // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
     $scope.cookie_for_iPhone = getCookieValueByName("pextn");
     $('body').on('language_set', function() {
+      $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
       getVernacularTextContent(getLanguageCode());
     });
     $scope.load = function () {
       $scope.getCalendarDetails();
       getVernacularTextContent(getLanguageCode());
+      $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
     }
 
     $scope.getCalendarDetails = function () {
@@ -71,7 +73,8 @@
     }
 
     $scope.generateExamDateRange = function (date1, date2) {
-      return Array.from(new Set([$scope.localDatetimeString(date1), $scope.localDatetimeString(date2)])).join(' - ');
+      const formatted_date = Array.from(new Set([$scope.localDatetimeString(date1), $scope.localDatetimeString(date2)]));
+      return $scope.textDirectionCSS === 'rtl' ? formatted_date.reverse().join(' - ') : formatted_date.join(' - ');
     }
 
     // Get text data for different languages from json file to use on page

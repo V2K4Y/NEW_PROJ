@@ -18,7 +18,7 @@ export default class SearchExams extends Component {
             selected_l2_id: null,
             selected_l2_name: null,
             show_api_call_error_msg: null,
-            modal_body_search_text: `Start searching for your ${getCourseOrExamKeyword()}`
+            modal_body_search_text: `${this.props.translate('courses.search_exam.start_search')} ${this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`)}`
         };
         this.input_element = createRef();
     }
@@ -59,7 +59,7 @@ export default class SearchExams extends Component {
                         this.setState({ searched_exam_data: resp.result.data.filter((data) => data.url.split("/")[1].includes("tests")) }, () => {
                             // If string not matched with any exam, then we will update the text accordingly.
                             if (this.state.searched_exam_data.length === 0) {
-                                this.setState({ modal_body_search_text: `Oops! Wrong ${getCourseOrExamKeyword(true)} name, please try again` });
+                                this.setState({ modal_body_search_text: `${this.props.translate('courses.search_exam.exam_not_found_part1')} ${this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(true)}`)} ${this.props.translate('courses.search_exam.exam_not_found_part2')}` });
                             }
                         })
                     } else {
@@ -68,7 +68,7 @@ export default class SearchExams extends Component {
                     }
                 } else {
                     // Here we are again setting the default text because in case when user entered the string which didn't get matched and after that entered some other text, then message of the body should also gets update.
-                    this.setState({ modal_body_search_text: `Start searching for your ${getCourseOrExamKeyword()}` });
+                    this.setState({ modal_body_search_text: `${this.props.translate('courses.search_exam.start_search')} ${this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`)}` });
                 }
             });
         } else {
@@ -113,9 +113,9 @@ export default class SearchExams extends Component {
         return (
             <>
                 <Modal show={true} fullscreen={true}>
-                    <Modal.Header className={styles.search_header} style={{ justifyContent: 'unset', borderBottomLeftRadius: this.state.searched_exam_data.length !== 0 ? '0px' : '28px' }}>
+                    <Modal.Header className={styles.search_header} style={{ justifyContent: 'unset', borderEndStartRadius: this.state.searched_exam_data.length !== 0 ? '0px' : '28px' }}>
                         <MdArrowBackIosNew onClick={() => this.props.showHideSearchModal(false)} />
-                        <input id="search_exam" ref={this.input_element} type='search' placeholder={`Search ${getCourseOrExamKeyword()} (ex. SSC CGL)`} style={{ width: '100%', outline: 'none', border: 'none', backgroundColor: '#ffffff' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
+                        <input id="search_exam" ref={this.input_element} type='search' placeholder={`${this.props.translate('courses.search_exam.search')} ${this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`)} (ex. SSC CGL)`} style={{ width: '100%', outline: 'none', border: 'none', backgroundColor: '#ffffff' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
                         {this.state.search_text !== '' ? <IoMdClose onClick={() => this.clearInputText()} style={{ width: '25px', height: '25px', opacity: '0.6' }} /> : null}
                     </Modal.Header>
                     <Modal.Body>
@@ -147,7 +147,7 @@ export default class SearchExams extends Component {
                     {this.state.selected_l2_id !== null
                         ? <div className={`d-flex justify-content-center ${styles.select_exams_button_container}`}>
                             <button className={styles.select_exams_button} onClick={() => this.openL2Page()}>
-                                Start preparing for {this.state.selected_l2_name}
+                                {this.props.translate('courses.search_exam.start_preparing')} {this.state.selected_l2_name}
                             </button>
                         </div>
                         : null

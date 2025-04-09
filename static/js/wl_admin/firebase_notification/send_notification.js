@@ -401,7 +401,7 @@ function generatePaginationHTML(no_of_pages, current_page) {
             }
         });
         html_footer = `
-            <nav aria-label="..." style="float:right;">
+            <nav aria-label="..." style="float: inline-end;">
                 <ul class="pagination">
                     ${html_footer}
                 </ul>
@@ -412,6 +412,7 @@ function generatePaginationHTML(no_of_pages, current_page) {
 function initializeTinyMCE(id) {
     tinymce.init({
         selector: `#${id}`,
+        directionality: getCookie('lang') === '15' ? 'rtl' : 'ltr',
         plugins: 'table advlist lists paste charmap imagetools image',
         toolbar: 'bold italic underline strikethrough | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | image',
         menubar: false,

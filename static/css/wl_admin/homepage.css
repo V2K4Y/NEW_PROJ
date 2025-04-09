@@ -11,7 +11,7 @@
     display: inline-block;
     width: 30px;
     height: 10px;
-    margin-right: 5px;
+    margin-inline-end: 5px;
 }
 .chart-legend {
     overflow:auto;
@@ -21,7 +21,7 @@
 /* Make left arrow attractive */
 .arrow_level_1 {
     display:none;
-    float:left;
+    float:inline-start;
     color:black;
     font-weight:bold;
     cursor:pointer;

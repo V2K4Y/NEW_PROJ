@@ -79,8 +79,8 @@ export default class VideoCourseCards extends Component {
                     <div className='mb-3'>
                         <div className='row'>
                             <div className='col-12'>
-                                <div className={styles.course_heading}>VIDEO COURSES</div>
-                                <div className={styles.course_sub_heading}>Learn, Revise & Clear Doubts with Video Lessons</div>
+                                <div className={styles.course_heading}>{this.props.translate('courses.video_course.title')}</div>
+                                <div className={styles.course_sub_heading}>{this.props.translate('courses.video_course.sub_title')}</div>
                             </div>
                         </div>
                         <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em', minHeight: '210px' }}>
@@ -96,16 +96,24 @@ export default class VideoCourseCards extends Component {
                                                 <div className={styles.video_course_name}>{data[1]}</div>
                                                 {(this.props.video_courses_data.length === 1 ? data[8] : data[4]) !== null
                                                     ? (this.props.video_courses_data.length === 1 ? data[7] : data[5]) === true
-                                                        ? <div className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>Valid Till :&nbsp;</span>{this.props.video_courses_data.length === 1 ? formatDate(data[8]).split(',')[0] : formatDate(data[4]).split(',')[0]}</div>
-                                                        : <div className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>Validity :&nbsp;</span>{this.props.video_courses_data.length === 1 ? (data[8] > 1 ? data[8] + ' Days' : data[8] + ' Day') : (data[4] > 1 ? data[4] + ' Days' : data[4] + ' Day')}</div>
-                                                    : <span className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>Validity:&nbsp;</span> Unlimited</span>
+                                                        ? <div className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>{this.props.translate('courses.video_course.valid_till')} :&nbsp;</span>{this.props.video_courses_data.length === 1 ? formatDate(data[8]).split(',')[0] : formatDate(data[4]).split(',')[0]}</div>
+                                                        : <div className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>{this.props.translate('courses.video_course.validity')} :&nbsp;</span>
+                                                        {this.props.video_courses_data.length === 1 
+                                                            ? (data[8] > 1 
+                                                                ? data[8] + ' ' + this.props.translate('courses.video_course.days') 
+                                                                : data[8] + ' ' + this.props.translate('courses.video_course.day')) 
+                                                            : (data[4] > 1 
+                                                                ? data[4] + ' ' + this.props.translate('courses.video_course.days') 
+                                                                : data[4] + ' ' + this.props.translate('courses.video_course.day'))
+                                                        }</div>
+                                                    : <span className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>{this.props.translate('courses.video_course.validity')}:&nbsp;</span> {this.props.translate('courses.video_course.validity_unlimited')}</span>
                                                 }
                                                 <div className={`${styles.total_videos} d-flex align-items-center justify-content-center`}>
                                                     <img src={cameraIcon} width={12} height={12} loading='lazy' alt="icon" />
                                                     <span className={styles.total_videos_count}>{this.props.video_courses_data.length === 1 ? data[6].length : data[3]}</span>
-                                                    <span className={styles.videos_heading}>{this.props.video_courses_data.length === 1 ? (data[6].length > 1 ? 'Videos' : 'Video') : data[3] > 1 ? 'Videos' : 'Video'}</span>
+                                                    <span className={styles.videos_heading}>{this.props.video_courses_data.length === 1 ? (data[6].length > 1 ? this.props.translate('courses.video_course.videos') : this.props.translate('courses.video_course.video')) : data[3] > 1 ? this.props.translate('courses.video_course.videos') : this.props.translate('courses.video_course.video')}</span>
                                                 </div>
-                                                <div className={styles.view_course_btn}>View Course</div>
+                                                <div className={styles.view_course_btn}>{this.props.translate('courses.common_btn_txt.view_course')}</div>
                                             </Card.Body>
                                         </Card>
                                     </div>
@@ -116,7 +124,7 @@ export default class VideoCourseCards extends Component {
                     : null
                 }
                 {this.state.show_next_modal
-                    ? <ShowParentOrListScreenModal paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.video_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_video_course={true} />
+                    ? <ShowParentOrListScreenModal translate={this.props.translate} app_language={this.props.app_language} paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.video_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} is_video_course={true} />
                     : null
                 }
             </>

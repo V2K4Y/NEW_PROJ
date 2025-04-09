@@ -5,9 +5,12 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 	$scope.showData = {};
 	$scope.currentIndex = 0;
 	$scope.whitelabel_priviledge_client = WHITELABEL_PRIVILEDGE_CLIENT;
+	$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
+	$scope.lang_code = getLanguageCode();
 
 	$scope.load = function () {
 		$scope.getData();
+		getHomeText();
 	}
 	$scope.getData = function () {
 		var req = {
@@ -28,6 +31,19 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 		function(error) {
             console.log("Something went wrong! Please try again later!");
         });
+	}
+	// initialize language code
+	function getLanguageCode() {
+		let languageCode = $.cookie("lang") || getDefaultLang();
+		if (!languageCode) {
+			languageCode = "1";
+		}
+		return languageCode;
+	}
+
+	function getHomeText() {
+		let home_text = {"1":"Home","2":"होम","14":"Inicio","15":"الرئيسية"};
+		$('#home_text a').text(home_text[getLanguageCode()]);
 	}
 	$scope.changeData = function (indexId) {
 		$scope.showData = $scope.allData[indexId];

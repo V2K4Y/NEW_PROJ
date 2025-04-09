@@ -22,6 +22,9 @@
   margin-top: 15px;
   margin-bottom: 30px;
 }
+:dir(rtl).Mob_slctExam_list {
+  padding-right: 0px;
+}
 .Mob_slctExam_list li {
   padding: 10px 7px;
   cursor: pointer;

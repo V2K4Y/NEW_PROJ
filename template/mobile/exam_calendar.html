@@ -23,13 +23,13 @@
 
 {% block body %}
 
-<div class="calendar_container"  ng-controller="TestDetailsCtrl" ng-init="load()" ng-style="{'padding-top': cookie_for_iPhone ? '1.5em' : exam_calendor_padding_top}">
+<div class="calendar_container"  ng-controller="TestDetailsCtrl" ng-init="load()" ng-style="{'padding-top': cookie_for_iPhone ? '1.5em' : exam_calendor_padding_top}" dir="{{!textDirectionCSS}}">
     <div ng-show="ajax_loading" class="loading">
         <img src="{{ static_url('images/gif/loading.gif') }}" class="loading-img" alt="loading_bar" />
     </div>
     <div class="content_container">
         <div class="row" style="display: flex; align-items: center;">
-            <div class="col-xs-1 col-sm-1"> <img src="/static/images/calendar_icon.png" alt="calendar" class="calendar_icon" /></div>
+            <div class="col-xs-1 col-sm-1"> <img src="/static/images/calendar_icon.png" alt="calendar" class="calendar_icon" /></div>   
             <div class="col-xs-10 col-sm-10 heading_main" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_1_heading'])"></div>
         </div>
         <p class="content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_1_content'])"><br><br></p>
@@ -48,13 +48,13 @@
             <div id="collapse{{!$index}}" ng-class="current_month === data[0] ? '' : 'panel-collapse collapse' " role="tabpanel" aria-labelledby="heading{{!$index}}">
                 <div class="panel-body" ng-repeat="calendar_data in exam_calendar_data[$index]">
                     <div class="well">
-                        <div class="row">
+                        <div class="row" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex','justify-content':'space-around'} : {}">
                             <div class="col-xs-2 col-sm-2">
                                 <img ng-src="{{!calendar_data[3]}}" class="card_image" alt="img" />
                             </div>
                             <div class="col-xs-8 col-sm-8 card_content_container">
                                  <p class="card_heading" ng-bind="calendar_data[1]"></p>
-                                <div class="row">
+                                <div class="row" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex','justify-content':'space-around'} : {}">
                                     <div class="col-xs-1 col-sm-1">
                                         <img src="/static/images/calendar_icon_mini.png" class="card_calendar_icon" alt="calendar" />
                                     </div>

@@ -18,6 +18,7 @@
 		$scope.element_width = 0;
 		$scope.country_code = '';
 		$scope.is_international = false;
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function() {
@@ -26,6 +27,7 @@
         });
 		$('body').on('language_set', function() {
 			getVernacularTextContent(getLanguageCode());
+			$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		});
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -80,6 +82,11 @@
 					},
 					utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
 				});
+			}
+			if ($scope.textDirectionCSS === 'rtl') {
+				$('.iti--allow-dropdown .iti__flag-container').css({"right": 0, "left": "auto"});
+				$('.iti__country-list').css("text-align", "right");
+				$('#phone_no').css({"padding-right": $('.iti__flag-container').length > 0 ? "40px" : "12px"});
 			}
 
 			$scope.phone_no_input.addEventListener("countrychange", function () {
@@ -197,6 +204,7 @@
 
 		function getBackgroundImage() {
 			let url = '/api/v1/generic_handler?action=get_login_singup_image_url';
+			let decide_margin = $scope.textDirectionCSS === 'rtl' ? "margin-left" : "margin-right";
 			$.get(url, function(response) {
 				if (response.status) {
 					$scope.login_signup_image_style = {
@@ -204,10 +212,13 @@
 						"background": `url('${response.result.data}') no-repeat center`,
 						"background-position": "center center",
 						"background-size": "contain",
-						"margin-right": "-10px"
+						decide_margin: "-10px"
 					}
 				} else {
-                    $('#background_img').addClass('ts_lg_leftPart')
+                    $('#background_img').addClass('ts_lg_leftPart');
+					if ($scope.textDirectionCSS === 'rtl') {
+						$('#background_img').attr("style", "margin-left: -10px !important; margin-right: 0 !important;");
+					}
                 }
 			}).fail(function () {
 				alert("Server side error");

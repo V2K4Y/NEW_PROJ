@@ -65,13 +65,13 @@ export class CurrentAffairs extends Component {
                 <div className="col-12" >
                     {!this.props.hide_ca_mini_list
                         ? <div>
-                            <div className={styles.current_affairs_heading}>CURRENT AFFAIRS</div>
+                            <div className={styles.current_affairs_heading}>{this.props.translate('courses.current_affairs.title')}</div>
                             <div className="row">
                                 <div className="col-9 col-md-10 col-sm-10">
-                                    <div className={styles.current_affairs_content}>Latest events happening in country</div>
+                                    <div className={styles.current_affairs_content}>{this.props.translate('courses.current_affairs.sub_title')}</div>
                                 </div>
                                 <div className="col-3 col-md-2 col-sm-2">
-                                    <div className={styles.view_all_current_affairs} onClick={() => this.toggleCurrentAffairListModal()}> View all</div>
+                                    <div className={styles.view_all_current_affairs} onClick={() => this.toggleCurrentAffairListModal()}> {this.props.translate('courses.common_btn_txt.view_all')}</div>
                                 </div>
                             </div>
                             <div className='row'>
@@ -98,7 +98,7 @@ export class CurrentAffairs extends Component {
                         : null
                     }
                     <Modal show={this.state.show_ca_list} fullscreen={true}>
-                        <Modal.Header className={styles.ca_modal_header}><MdArrowBackIosNew className={styles.back_arrow_ca} onClick={() => this.toggleCurrentAffairListModal()}></MdArrowBackIosNew> Current Affairs</Modal.Header>
+                        <Modal.Header className={styles.ca_modal_header}><MdArrowBackIosNew className={styles.back_arrow_ca} onClick={() => this.toggleCurrentAffairListModal()}></MdArrowBackIosNew> {this.props.translate('courses.current_affairs.title')}</Modal.Header>
                         <Modal.Body style={{ paddingTop: "0" }}>
                             <InfiniteScroll
                                 pageStart={1}

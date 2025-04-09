@@ -151,9 +151,9 @@ function fillCouponAllotDropdown() {
         var html = "";
         var data = resp.result.data;
         let video_tutorial_html = `
-            <div id="help_video_div" style="float: right; margin-right: 10%;">
-                <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: ${'ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true ? '10px' : '7px'}; margin-left:  ${'ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true ? '1%' : '0'}" title="Create New User Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
-                    <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-left: 24%;"/>
+            <div id="help_video_div" style="float: ${getCookie('lang') === '15' ? 'left' : 'right'}; margin-inline-end: 10%;">
+                <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: ${'ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true ? '10px' : '7px'}; margin-inline-start:  ${'ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true ? '1%' : '0'}" title="Create New User Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                    <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-inline-start: 24%;"/>
                 </div>
             </div>`;
         if ('ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true) {

@@ -279,6 +279,9 @@
     list-style: none;
     text-align: right;
   }
+  :dir(rtl) .Ts_QuizSubmit ul {
+    text-align: left;
+  }
   .Ts_QuizSubmit ul li {
     display: inline-block;
     margin: 0 0 0 32px;
@@ -402,7 +405,7 @@
     width: 23px;
     display: inline-block;
     text-align: center;
-    margin-right: 7px;
+    margin-inline-end: 7px;
     border-radius: 50%;
     line-height: 23px;
   }

@@ -135,7 +135,7 @@
 {% end %}
 
 {% block body %}
-	<div class="Nw_mbHome_page" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()">
+	<div class="Nw_mbHome_page" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()" dir="{{!textDirectionCSS}}">
 		<div class="allExam_Head" ng-show="offerData.length > 0">
 			<div class="Nw_mbHome_page">
 				<div class="NwBannerSlider">

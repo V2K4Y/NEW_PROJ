@@ -674,6 +674,9 @@ label.star:before {
     display: inline-block;
     text-align: right;
 }
+:dir(rtl).ts_repo_right_part {
+    text-align: left;
+}
 
 .ts_repo_heading {
     border: 1px solid #dfdfdf;
@@ -776,7 +779,9 @@ label.star:before {
     width: 49%;
     text-align: right;
 }
-
+:dir(rtl).ques_chnge_btn_next {
+    text-align: left;
+}
 .ques_chnge_btn {
     outline: none !important;
     margin: 20px 0 16px 0;
@@ -923,6 +928,9 @@ label.star:before {
 .Ts_solution_list>li .solution_nob {
     width: 5%;
     float: left;
+}
+:dir(rtl).Ts_solution_list>li .solution_nob {
+    float: right;
 }
 
 .Ts_solution_list>li .TsSolution_Ans {
@@ -1125,7 +1133,10 @@ ul.TS_breadcrumb_div li a:hover {
     transform: translate(-95%, -21px);
     right: 0;
 }
-
+:dir(rtl).your_ans_tag {
+    transform: translate(-90%, -21px);    
+    left: 0;
+}
 .TS_timerWatch {
     width: unset;
     display: inline-block;
@@ -1144,7 +1155,9 @@ ul.TS_breadcrumb_div li a:hover {
     text-align: right;
     padding: 12px 15px;
 }
-
+:dir(rtl).Ques_attemptTime {
+    text-align: left;
+}
 span.select2-container.select2-container--default.select2-container--open {
     text-align: left;
 }

@@ -126,8 +126,10 @@
             your_score: 0
         };
         $scope.vernacularStaticTextContent = null;
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         $('body').on('language_set', function() {
             getVernacularTextContent(getLanguageCode());
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         });
         $scope.load = function() {
             getVernacularTextContent(getLanguageCode())
@@ -180,7 +182,7 @@
                     $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
                     $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
                     $scope.total_time_taken = $scope.convertHMS($scope.report_data.overall_performance.total_time);
-                    $scope.greet_msg = $scope.nu_ex((a * 100)/b).toFixed(2) > 50 ? 'Nicely done, ' : 'Good attempt, ';
+                    $scope.greet_msg = $scope.nu_ex((a * 100)/b).toFixed(2) > 50 ? $scope.vernacularStaticTextContent['test_attempt'][0] : $scope.vernacularStaticTextContent['test_attempt'][1];
 
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
     

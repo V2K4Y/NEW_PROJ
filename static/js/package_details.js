@@ -3,20 +3,20 @@
         $locationProvider.html5Mode(true);
 	}]);
 	// Filter to show the package price per month
-	TestSeries.filter('packagePrice', function() {
+	TestSeries.filter('packagePrice',['$rootScope', function($rootScope) {
 		return function(pack_price, duration, month_string=true) {
 			if (!pack_price) return '';
 			let pack_price_with_currency = Math.round(parseFloat(pack_price) / Math.round((parseInt(duration)/30)));
-			return month_string ? `${pack_price_with_currency}/month` : pack_price_with_currency;
+			return month_string ? `${pack_price_with_currency}/${$rootScope.vernacularStaticTextContent['order_summary_text'][12]}` : pack_price_with_currency;
 		};
-	});
-	TestSeries.filter('calMonths', function() {
+	}]);
+	TestSeries.filter('calMonths',['$rootScope', function($rootScope) {
 		return function(days, month_string=true) {
 			if (!days) return '';
 			let months = parseInt(parseInt(days)/30);
-			return month_string ? `x ${months}` : `Validity: ${months} month${months > 1 ? 's' : ''}`;
+			return month_string ? `x ${months}` : `${$rootScope.vernacularStaticTextContent['order_summary_text'][0]}: ${months} ${months > 1 ? $rootScope.vernacularStaticTextContent['order_summary_text'][13] : $rootScope.vernacularStaticTextContent['order_summary_text'][12]}`;
 		};
-	});
+	}]);
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', '$window', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location, $window){
 		// We are using a convention of taking package values as null when they are not available. After fetching the packages, those which are not available will be equated to null.
 		$('body').on('client_features_status_created', function() {
@@ -58,7 +58,7 @@
 		$scope.add_phone_no_error = null;
 		$scope.resend_otp_time = 60;
 		$scope.default_currency_symbol = '₹';
-		$scope.vernacularStaticTextContent = null;
+		$rootScope.vernacularStaticTextContent = null;
 		$scope.paypal_script_loaded = false;
 		$scope.paypal_order_id = null;
 		$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount = 0;
@@ -84,7 +84,7 @@
 			pincode: "",
 			country: null
 		};
-		
+		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		$scope.is_shipping_details_form_required = false;
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
@@ -103,6 +103,7 @@
 			$scope.cookie_for_iPhone = false;
 		}
 		$('body').on('language_set', function() {
+			$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             getVernacularTextContent(getLanguageCode());
         });
 		$scope.load = function () {
@@ -508,7 +509,7 @@
 			}
 		}
 		$scope.login = function(username, password) {
-			$scope.loginMSG = "Please Wait...";
+			$scope.loginMSG = $rootScope.vernacularStaticTextContent['msg_text'][0];
 			$(".login_signup_msg").css('border-color', 'lightgreen');
 			$(".login_signup_msg").css('background-color', 'lightgreen');
 			var f_data = {"username": username,"password": password};
@@ -516,19 +517,19 @@
 			$http(req).then(function(response) {
 				if(response.data.status) {
 					if(response.data.result.data == 1) {
-						$scope.loginMSG = "Login Successfull";
+						$scope.loginMSG = $rootScope.vernacularStaticTextContent['msg_text'][1];
 						$(".loginbtn").hide();
 						$(".signupbtn").hide();
 						$(".myaccountbtn").show();
 						$scope.loggedin = true;
 						location.reload();
 					} else if(response.data.result.data == 3) {
-						$scope.loginMSG = $scope.vernacularStaticTextContent['already_logged_in'];
+						$scope.loginMSG = $rootScope.vernacularStaticTextContent['already_logged_in'];
 						$(".login_signup_msg").css('border-color', 'lightsalmon');
 						$(".login_signup_msg").css('background-color', 'lightsalmon');
 					}
 					else {
-						$scope.loginMSG = "Wrong credentials!";
+						$scope.loginMSG = $rootScope.vernacularStaticTextContent['msg_text'][2];
 						$(".login_signup_msg").css('border-color', 'lightsalmon');
 						$(".login_signup_msg").css('background-color', 'lightsalmon');
 					}
@@ -571,7 +572,7 @@
 					$scope.login(UNI_phone_no, $scope.globalPassword);
 				}
 				else {
-					$scope.verifyMSG = "<p class='text-danger'>Invalid OTP!</p>";
+					$scope.verifyMSG = `<p class='text-danger'>${$rootScope.vernacularStaticTextContent['msg_text'][3]}</p>`;
 				}
 				$timeout(function(){
 					$scope.verifyMSG = "";
@@ -587,10 +588,10 @@
 
 			$http(req).then(function (response){
 				if (response.data.status) {
-					$scope.resendMSG = "<p class='text-success'>Success!</p>";
+					$scope.resendMSG = `<p class='text-success'>${$rootScope.vernacularStaticTextContent['msg_text'][4]}</p>`;
 				}
 				else {
-					$scope.resendMSG = "<p class='text-danger'>Failed!</p>";
+					$scope.resendMSG = `<p class='text-danger'>${$rootScope.vernacularStaticTextContent['msg_text'][5]}</p>`;
 				}
 				$timeout(function(){
 					$scope.resendMSG = "";
@@ -1207,7 +1208,7 @@
 			if (!landmark) empty_details.push('Landmark');
 			// Prevent store empty fields to submit.
 			if (empty_details.length !== 0) {
-				return alert(`Please fill the required field${empty_details.length > 1 ? 's' : ''} ${empty_details.join(', ')}.`);
+				return alert(`${empty_details.length > 1 ? $rootScope.vernacularStaticTextContent['msg_text'][7] : $rootScope.vernacularStaticTextContent['msg_text'][6]} ${empty_details.join(', ')}.`);
 			}
 			$scope.shippingDetails = {
 				name: name,
@@ -1357,7 +1358,7 @@
 				$scope.phone_no_input.value = $scope.phone_no_input.value.trim();
 				if ($scope.phone_no_input.value) {
 					if ($scope.intl_tel_input && !$scope.intl_tel_input.isValidNumber()) {
-						$scope.add_phone_no_error = 'Invalid Phone No.';
+						$scope.add_phone_no_error = $rootScope.vernacularStaticTextContent['msg_text'][8];
 						$scope.disable_phone_submit_button = true;
 					} else if ($scope.intl_tel_input) {
 						$scope.add_phone_no_error = '';
@@ -1471,7 +1472,7 @@
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/package_details_'+lang_code+'.json'
 			$http.get(json_file_path).then(function Success(response) {
-				$scope.vernacularStaticTextContent = response.data;
+				$rootScope.vernacularStaticTextContent = response.data;
 			},
 			function Error(response) {
 				if (response.status == 404) {

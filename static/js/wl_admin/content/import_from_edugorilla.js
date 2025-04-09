@@ -87,10 +87,10 @@ function getBtnElement(level, node) {
 function getSwitchElement() {
     return `
         <div class="row" style="margin-top: 6px;">
-            <div class="col-6 col-sm-6 col-md-6 text-right">
+            <div class="col-6 col-sm-6 col-md-6 ${getCookie('lang') === '15' ? 'text-left' : 'text-right'}">
                 <b>Activate all</b>
             </div>
-            <div class="col-6 col-sm-6 col-md-6 text-left">
+            <div class="col-6 col-sm-6 col-md-6 ${getCookie('lang') === '15' ? 'text-right' : 'text-left'}">
                 <label class="switch switch-label switch-pill switch-primary">
                     <input class="switch-input" type="checkbox" onclick="activateSwitchAction(this);">
                     <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>

@@ -17,7 +17,7 @@
             $rootScope.min_converter = function(sec_) {
                 var min = Math.floor(sec_ / 60);
                 var sec = Math.floor(sec_ - min * 60);
-                return min + " Min " + (sec > 0 ? sec + " Sec" : "");
+                return min + " " + $rootScope.vernacularStaticTextContent['time_text'][0] + " " + (sec > 0 ? sec + " " + $rootScope.vernacularStaticTextContent['time_text'][1] : "");
             };
 
             $rootScope.convertHMS = function(value) {
@@ -40,7 +40,7 @@
                 if (hours   < 10) {hours   = "0"+hours;}
                 if (minutes < 10) {minutes = "0"+minutes;}
                 if (seconds < 10) {seconds = "0"+seconds;}
-                return ((hours > 0 ? hours+" Hours " : "") +minutes+" Minutes "+seconds + " Seconds"); // Return is HH : MM : SS
+                return ((hours > 0 ? hours+" "+$rootScope.vernacularStaticTextContent['time_text'][2]+" " : "") +minutes+" "+$rootScope.vernacularStaticTextContent['time_text'][3]+" "+seconds + " "+$rootScope.vernacularStaticTextContent['time_text'][4]); // Return is HH : MM : SS
             }
         }
     ]);
@@ -115,7 +115,7 @@
             $scope.report_data = {};
             $scope.user = {};
             $scope.secdata = [];
-            $scope.wastedMinutes = $scope.min_converter(0);
+            $scope.wasted_minutes = 0;
             $scope.your_data = [];
             $scope.show_data = [];
             $scope.p_analytics_data = [];
@@ -135,7 +135,7 @@
             $scope.commentBox = "";
             $scope.errorMSG = "";
             $scope.reportOn = false;
-            $scope.vernacularStaticTextContent = null;
+            $rootScope.vernacularStaticTextContent = null;
             $scope.ongoingDownloadPDF = false;
             $scope.postReview = {
                 status: true,
@@ -156,6 +156,7 @@
                 total_score: 0,
                 your_score: 0
             };
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 
             // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
             function getCookie(key) {
@@ -169,6 +170,7 @@
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
             $scope.hide_view_solution_section = location.host === 'skillio.online';
             $('body').on('language_set', function() {
+                $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
                 getVernacularTextContent(getLanguageCode());
             });
             $scope.load = function() {
@@ -651,7 +653,7 @@
                         $q.all(getTimeAnalytics(scorecard)).then(function(_) {
                             $timeout(() => {
                                 let dataArray = getFormattedTimeAnalysis($scope.secdata);
-                                $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
+                                $scope.wasted_minutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
 
                                 // Calculations relating to whether or not to show the time in horizontal bar graph
                                 let zipped_vals = dataArray[1].map((element, index) => [element, dataArray[2][index]]);
@@ -685,7 +687,8 @@
                                                 precision: 0,
                                                 beginAtZero: true,
                                                 fontFamily: "'Nunito', sans-serif",
-                                                fontSize: 11
+                                                fontSize: 11,
+                                                reverse: $scope.textDirectionCSS === 'rtl' ? true : false
                                             },
                                             scaleLabel: {
                                                 display: true
@@ -705,7 +708,8 @@
                                                 fontFamily: "'Nunito', sans-serif",
                                                 fontSize: 11
                                             },
-                                            stacked: true
+                                            stacked: true,
+                                            position: $scope.textDirectionCSS === 'rtl' ? "right" : "left"
                                         }]
                                     },
                                     legend: {
@@ -770,7 +774,7 @@
                         let myPieChart = new Chart(ctx, {
                             type: "doughnut",
                             data: {
-                                labels: ["Correct", "Wrong", "Unattempted", "Not Visited"],
+                                labels: [$rootScope.vernacularStaticTextContent['label_text'][0], $rootScope.vernacularStaticTextContent['label_text'][1], $rootScope.vernacularStaticTextContent['label_text'][2], $rootScope.vernacularStaticTextContent['label_text'][3]],
                                 datasets: [{
                                     data: [
                                         $scope.your_data["Overall"].correct,
@@ -1240,7 +1244,7 @@
             function getVernacularTextContent(lang_code) {
                 let json_file_path= `static/json/final_static_text_json/test_report_${lang_code}.json`;
                 $http.get(json_file_path).then(function Success(response) {
-                    $scope.vernacularStaticTextContent = response.data;
+                    $rootScope.vernacularStaticTextContent = response.data;
                     if ($('#wl_client_id').text() == "1") {
                         $http.get('/api/v2/live_stats?p=user_profile_stats').then(function(response) {
                             let total_exams = 1200,
@@ -1249,8 +1253,8 @@
                                 total_exams = response.data.result.data.total_exams;
                                 total_tests = response.data.result.data.total_tests;
                             }
-                            $scope.vernacularStaticTextContent['footer_section'][0] = $scope.vernacularStaticTextContent['footer_section'][0].replace('#test_count#', parseInt(total_tests).toLocaleString('en-IN'));
-                            $scope.vernacularStaticTextContent['footer_section'][1] = $scope.vernacularStaticTextContent['footer_section'][1].replace('#exam_count#', parseInt(total_exams).toLocaleString('en-IN'));
+                            $rootScope.vernacularStaticTextContent['footer_section'][0] = $rootScope.vernacularStaticTextContent['footer_section'][0].replace('#test_count#', parseInt(total_tests).toLocaleString('en-IN'));
+                            $rootScope.vernacularStaticTextContent['footer_section'][1] = $rootScope.vernacularStaticTextContent['footer_section'][1].replace('#exam_count#', parseInt(total_exams).toLocaleString('en-IN'));
                         });
                     }
                 },

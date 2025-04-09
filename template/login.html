@@ -32,7 +32,7 @@
 
 {% block body %}
 <div class="content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
-	<div class="TestSeriesLoginPage">
+	<div class="TestSeriesLoginPage"  dir="{{!textDirectionCSS}}">
 		<div>
 			<div id="ajaxLoadingSignUp" class="update_loading">
 				<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
@@ -40,7 +40,7 @@
 			<div class="row justify-content-center" style="display: flex; margin-left: 0px; margin-right: 0px;">
 				<div id="background_img" class="col-md-8 col-lg-8"  ng-style="login_signup_image_style">
 					<div class="ts_lgSide_image">
-						<span id="tag_line"></span>
+						<span id="tag_line" dir="{{!textDirectionCSS}}"></span>
 					</div>
 				</div>
 				<div class="ts_lg_rightPart ts_resize_form col-md-4 col-lg-4" ng-style="remove_login_portion_for_client ? padding_bottom : ''">
@@ -62,7 +62,7 @@
 										</div>
 										<div class="form-group ts_lg_seePass">
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder'][3]}}" required  title="{{!vernacularStaticTextContent['tooltip_text']}}">
-											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+											<span ng-click="togglePassword()" ng-style="textDirectionCSS === 'rtl' ? { 'left': '14px', 'right': 'auto' } : { 'right': '14px', 'left': 'auto' }"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
 										<a ng-click="is_international ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
 										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn"><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>

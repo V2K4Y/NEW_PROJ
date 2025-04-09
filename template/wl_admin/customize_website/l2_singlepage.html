@@ -36,7 +36,7 @@
         cursor: default !important;
     }
     .cross {
-        margin-left: -19px;
+        margin-inline-start: -19px;
         /* setting z-index to 3 will make cross icon to show even on search field. Index value upto 2 is 
         reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
         z-index: 3;
@@ -54,7 +54,7 @@
     }
     @media (max-width: 767px) {
         #help_video_div {
-            margin-right: 10% !important;
+            margin-inline-end: 10% !important;
         }
     }
 </style>
@@ -68,9 +68,9 @@
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Create New Customization</strong>
-                <div id="help_video_div" style="float: right; margin-right: 3%;">
-                    <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: 7px; margin-left: 0" title="Customize Exam Page Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
-                        <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-left: 24%;"/>
+                <div id="help_video_div" style="float: inline-end; margin-inline-end: 3%;">
+                    <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: 7px; margin-inline-start: 0" title="Customize Exam Page Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                        <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-inline-start: 24%;"/>
                     </div>
                 </div>
             </div>
@@ -172,9 +172,9 @@
                                 <label class="col-md-3 col-form-label">Article Link <sup class="red">*</sup></label>
                                 <span class="textbox" style="border:1px #888 solid; background-color: #FFF; padding:3px; color: #888;"> 
                                     <span></span>
-                                    <input id="input_url_slug" type="text" name="url_slug" style="border: 0px; background-color: #FFF; width: 650px; margin-left: -4px;" required/>
+                                    <input id="input_url_slug" type="text" name="url_slug" style="border: 0px; background-color: #FFF; width: 650px; margin-inline-start: -4px;" required/>
                                 </span>
-                                <button class="btn btn-primary" type="button" onclick="copySlug()" style="margin-left: 20px;">Copy Url</button>
+                                <button class="btn btn-primary" type="button" onclick="copySlug()" style="margin-inline-start: 20px;">Copy Url</button>
                             </div>
                         </div>
                         <input type="submit" style="display: none;">
@@ -260,7 +260,7 @@
                                         <span class="cross pull-right mt-2 mb-1" onclick="resetFilter(this);" style="display:none">
                                             <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                         </span>
-                                        <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="applyFilter(this)"><i class="fa fa-search"></i></button>
+                                        <button class="btn btn-primary" type="button" name="apply_btn" style="margin-inline-start:-1px;" onclick="applyFilter(this)"><i class="fa fa-search"></i></button>
                                     </div>
                                 </div>
                             </div>
@@ -366,4 +366,5 @@
 <script src="https://rawcdn.githack.com/RickStrahl/jquery-resizable/0.35/dist/jquery-resizable.min.js"></script>
 <script src="https://rawcdn.githack.com/Alex-D/Trumbowyg/v2.27.3/dist/plugins/resizimg/trumbowyg.resizimg.min.js"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/langs/ar.js"></script>
 {% end %}

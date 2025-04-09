@@ -103,11 +103,10 @@
     .v2_banner_title {
         color: #282828;
         font-size: 33px;
-        text-align: left;
         margin: 40px 0 25px 0;
         border: 3px solid #0808085c;
         border-radius: 9px;
-        padding-left: 8px;
+        padding-inline-start: 8px;
     }
     #v2_banner_container .trumbowyg-box {
         margin: 0 !important;
@@ -226,13 +225,13 @@
     .shimmer_text {
         width: 32px;
         height: 13px;
-        margin-left: 4px;
+        margin-inline-start: 4px;
     }
     .footer_social_icon {
         width: 35px;
         height: 35px;
         border-radius: 50%;
-        margin-left: 6px;
+        margin-inline-start: 6px;
     }
     .footer_bottom_options {
         width: 42px;
@@ -244,12 +243,12 @@
         background: #6c757d69;
         width: 1px;
         margin-top: 10px;
-        margin-left: 12px;
-        margin-right: 12px;
+        margin-inline-start: 12px;
+        margin-inline-end: 12px;
     }
     .footer_option {
         width: 60px;
-        margin-left: 60px;
+        margin-inline-start: 60px;
         height: 18px;
     }
     .footer_option_1 {
@@ -306,7 +305,7 @@
         text-overflow: ellipsis;
         -webkit-transform: translate(-50%, 0);
         -ms-transform: translate(-50%, 0);
-        transform: translate(-50%, 0);
+        transform: translate(0, -50%);
         transition: all 0.216s ease;
         z-index: 99;
     }
@@ -368,6 +367,45 @@
         -webkit-transform: translate(-0.5rem, 50%);
         -ms-transform: translate(-0.5rem, 50%);
         transform: translate(-0.5rem, 50%);
+    }
+    *[dir="rtl"] .rtl_position_style_1 {
+        left: unset !important;
+        right: 100%;
+    }
+    *[dir="rtl"] .rtl_position_style_2 {
+        left: unset !important;
+        right: 101%;
+    }
+    *[dir="rtl"] #v2_ui_save_icon {
+        right: unset !important;
+        left: 18px;
+    }
+    *[dir="rtl"] .btn-group > .btn:not(:last-child):not(.dropdown-toggle) {
+        border-bottom-left-radius: 0 !important;
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0.25rem !important;
+        border-bottom-right-radius: 0.25rem !important;
+    }
+    *[dir="rtl"] .btn-group > .btn:not(:first-child) {
+        border-bottom-right-radius: 0 !important;
+        border-top-right-radius: 0 !important;
+        border-top-left-radius: 0.25rem !important;
+        border-bottom-left-radius: 0.25rem !important;
+    }
+    *[dir="rtl"] .carousel-indicators {
+        padding-inline-start: 0 !important
+    }
+    *[dir="rtl"] .shimmer_footer_container {
+        margin-left: unset !important;
+        margin-inline-start: -15px;
+    }
+    *[dir="rtl"] [data-tooltip]:focus::after,
+    *[dir="rtl"] [data-tooltip]:hover::after {
+        transform: translate(3rem, 20%) !important;
+    }
+    *[dir="rtl"] [data-tooltip]::after {
+        transition: unset !important;
+        text-overflow: unset !important;
     }
 </style>
 <style>
@@ -647,9 +685,12 @@
         display: flex;
         flex-direction: column;
         justify-content: end;
-        padding-left: 10px;
+        padding-inline-start: 10px;
         position: relative;
         top: 6px;
+    }
+    *[dir="rtl"] .gjs-toolbar-item::after {
+        right: 230% !important;
     }
 </style>
 {% end %}
@@ -706,7 +747,7 @@
                         <div class="col-12">
                             <div class="bg-white" style="border: 1px solid #a1a1a170; border-radius: 9px 9px 0px 0px; width: 40%; padding: 2px; height:100%;" data-toggle="tooltip" title="Homepage Title">
                                 <!-- Additional padding left of 5px might seem non-intutive but it has been given because when there is no text then the blinking cursor become invisible -->
-                                <div class="homepage_name w-100" contenteditable style="border: 1px solid #08080842; border-radius: 9px; overflow: hidden; white-space: nowrap; padding-left: 5px; background-color: #e4e5e6;">
+                                <div class="homepage_name w-100" contenteditable style="border: 1px solid #08080842; border-radius: 9px; overflow: hidden; white-space: nowrap; padding-inline-start: 5px; background-color: #e4e5e6;">
                                 </div>
                             </div>
                             <button class="btn btn-square btn-block btn-link" data-toggle="modal" data-target="#meta_data_modal" style="display: contents;" type="button">
@@ -734,24 +775,24 @@
                                         <div class="row h-100 justify-content-end">
                                             <div class="col-6 d-flex justify-content-end align-items-center">
                                                 <span class="activation_key" style="border: 1px solid #000000; border-radius: 4px; opacity: 0.5; padding: 2px; font-weight: 500;">Activation Key</span>
-                                                <input type="checkbox" name="activation_key_checkbox" style="width: 15px; height: 15px; margin-left: 3px;" data-toggle="tooltip" onclick="enableDisableActivationKey(this.checked);"/>
+                                                <input type="checkbox" name="activation_key_checkbox" style="width: 15px; height: 15px;margin-inline-start: 3px;" data-toggle="tooltip" onclick="enableDisableActivationKey(this.checked);"/>
                                             </div>
                                             <div class="col-3 p-0 d-flex justify-content-center align-items-center">
                                                 <span class="shimmer" style="height: 20px; width: 20px; border-radius: 50%;"></span>
-                                                <span class="shimmer" style="height: 13px; width: 49px; margin-left: 4px;"></span>
-                                                <i class="fa fa-angle-down" style="font-weight: 900; color: grey;  margin-left: 3px;"></i>
+                                                <span class="shimmer" style="height: 13px; width: 49px;margin-inline-start: 4px;"></span>
+                                                <i class="fa fa-angle-down" style="font-weight: 900; color: grey; margin-inline-start: 3px;"></i>
                                             </div>
-                                            <div class="align-self-center" style="background-color: #6c757d69; height: 33px; width: 1px; margin-left: 4px;"></div>
+                                            <div class="align-self-center" style="background-color: #6c757d69; height: 33px; width: 1px;margin-inline-start: 4px;"></div>
                                         </div>
                                     </div>
                                     <div class="col-3 p-0 d-flex justify-content-center align-items-center">
                                         <span class="shimmer" style="height: 15px; width: 15px; border-radius: 50%;"></span>
-                                        <span class="shimmer" style="height: 10px; width: 65px; margin-left: 1px;"></span>
+                                        <span class="shimmer" style="height: 10px; width: 65px;margin-inline-start: 1px;"></span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="row" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
+                        <div class="row rtl_position_style_1" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
                             <div class="col-12 d-flex align-items-center">
                                 <span style="width: 30px; border: 1px solid #877d7d87;"></span>
                                 <div data-toggle="tooltip" data-original-title="Click to edit header background color">
@@ -765,10 +806,10 @@
                     <div class="col-12 m-auto">
                         <!-- Left-Right Arrows-->
                         <div style="text-align: left;">
-                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: 0 0; float: left;"></div>
+                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: 0 0; float: inline-start;"></div>
                         </div>
                         <div style="text-align: right;">
-                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: -32px 0; float: right;"></div>
+                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: -32px 0; float: inline-end;"></div>
                         </div>
                         <!-- Lower Dots -->
                         <div style="position: absolute; bottom: -110px; left: 50%; transform: translateX(-50%);">
@@ -780,13 +821,13 @@
                 </div>
                 <div id="v2_masthead_container" class="row">
                     <div class="col-12">
-                        <div class="row" style="position: absolute; left: 101%; top: 50%; transform: translate(0, -50%);">
+                        <div class="row rtl_position_style_1" style="position: absolute; left: 101%; top: 50%; transform: translate(0, -50%);">
                             <!-- When we disable the click on masterhead tagline container using id 'v2_masthead_container', it will disable the click on checkbox also. So, 'pointer-events: auto' is set here to enable the click on checkbox.-->
                             <div class="col-12" data-toggle="tooltip" data-placement="left" style="pointer-events: auto;">
                                 <input id="v2_masthead_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="enableDisableMastheadBannerDetailsV2(this);"/>
                             </div>
                         </div>
-                        <div class="row masthed_backgrounnd_color_capture" style="opacity: 0; position: absolute; left: 100%;" >
+                        <div class="row masthed_backgrounnd_color_capture rtl_position_style_1" style="opacity: 0; position: absolute; left: 100%;" >
                             <div class="col-12 d-flex align-items-center p-0">
                                 <span style="width: 30px; border: 1px solid #877d7d87;"></span>
                                 <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="masthead_background_shade1" oninput="previewMastheadColorV2()" data-toggle="tooltip" data-placement="top" data-original-title="Click to edit color gradient from top">
@@ -808,7 +849,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row masthed_backgrounnd_color_capture" style="opacity: 0; position: absolute; left: 100%; bottom: 0%;">
+                        <div class="row masthed_backgrounnd_color_capture rtl_position_style_1" style="opacity: 0; position: absolute; left: 100%; bottom: 0%;">
                             <div class="col-12 d-flex align-items-center p-0">
                                 <span style="width: 30px; border: 1px solid #877d7d87;"></span>
                                 <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="masthead_background_shade2" oninput="previewMastheadColorV2()" data-toggle="tooltip" data-placement="bottom" data-toggle="tooltip" data-original-title="Click to edit color gradient from bottom">
@@ -845,7 +886,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row" style="position: absolute; left: 102%; top: 20%; margin-top: 40px;">
+                    <div class="row rtl_position_style_2" style="position: absolute; left: 102%; top: 20%; margin-top: 40px;">
                         <div class="col-12">
                             <input id="homepage_stats_checkbox" name="homepage_stats_checkbox" data-toggle="tooltip" type="checkbox" style="width: 25px; height: 25px" onclick="showHideHomepageStats();"/>
                         </div>
@@ -884,7 +925,7 @@
                 <div id="popular_exams_container" class="row" >
                     <div class="col-12">
                         <div style="background: #f9f9f95c; padding: 10px 0 20px 0;">
-                            <div style="color: #000000; font-size: 37px; margin-bottom: 12px; padding-left: 8px;">Popular Exams</div>
+                            <div style="color: #000000; font-size: 37px; margin-bottom: 12px; padding-inline-start: 8px;">Popular Exams</div>
                             <div class="row justify-content-between" style="margin-left: 12px; margin-right: 12px;">
                                 <div class="p-0 popular_exam_card shimmer"></div>
                                 <div class="p-0 popular_exam_card shimmer"></div>
@@ -905,7 +946,7 @@
                 <div id="explore_exams_container" class="row">
                     <div class="col-12">
                         <div style="background: #ffffff0f; padding: 15px 0 20px 0;">
-                            <div style="color: #000000; font-size: 37px; margin-top: 3px; padding-left: 13px;">Explore your Exam</div>
+                            <div style="color: #000000; font-size: 37px; margin-top: 3px; padding-inline-start: 13px;">Explore your Exam</div>
                             <div class="row" style="margin-left: 15px; margin-right: 15px; padding: 18px 0px; border-radius: 5px;">
                                 <div class="w-100" style="position: relative; background-color: #fff; border-radius: 9px; height: 52px;">
                                     <!-- Left Arrow -->
@@ -986,7 +1027,7 @@
                     </div>
                 </div>
                 <div id="footer_container" class="row ml-0 mr-0" style="height: 347px;">
-                    <div class="col-12 align-self-center" style="padding-left: 20px;">
+                    <div class="col-12 align-self-center" style="padding-inline-start: 20px;">
                         <div class="row" style="padding: 12px;">
                             <div class="col-3 align-self-center">
                                 <div class="row shimmer" style="width: 180px; height: 63px;"></div>
@@ -1015,7 +1056,7 @@
                             <div class="col-2">
                                 <div class="row shimmer footer_option footer_option_1"></div>
                                 <div class="row shimmer footer_option footer_option_2"></div>
-                                <div class="row shimmer" style="width: 85px; height: 20px; margin-left: 60px; margin-top: 70px; border-radius: 4px;">
+                                <div class="row shimmer" style="width: 85px; height: 20px;margin-inline-start: 60px; margin-top: 70px; border-radius: 4px;">
                                     <i class="fa fa-angle-down" aria-hidden="true" style="text-align: right; width: 100%; margin-right: 5px; margin-top: 3px;"></i>
                                 </div>
                             </div>
@@ -1026,7 +1067,7 @@
                                 <div class="shimmer" style="height: 8px; width: 250px; margin-top: 16px;"></div>
                             </div>
                             <div class="col-6">
-                                <div class="row mr-0 justify-content-end">
+                                <div class="row mr-0 justify-content-end shimmer_footer_container">
                                     <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
                                     <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
                                     <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
@@ -1034,7 +1075,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
+                        <div class="row rtl_position_style_1" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
                             <div class="col-12 d-flex align-items-center">
                                 <span style="width: 30px; border: 1px solid #877d7d87;"></span>
                                 <div data-toggle="tooltip" data-original-title="Click to edit footer background color">
@@ -1126,7 +1167,7 @@
 <!-- Save Button for customization through new UI -->
 <button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; color: #fff; outline: none;" onclick="saveHomePageDetails();">
     <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
-    <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
+    <span style="font-weight: 700;margin-inline-start: 10px; font-size: 1.1em;">Save</span>
 </button>
 
 <!-- Alert -->
@@ -1253,7 +1294,7 @@
                         <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
                     </svg>
                     <br/>
-                    <h3 style="margin-top: 0;">Purchased Successfully ! Closing popup in 2 seconds.</h3>
+                    <h3 style="margin-top: 0;">Purchased Successfully ! Closing popup in 2 seconds.&lrm;</h3>
                 </div>
             </div>
         </div>
@@ -1627,6 +1668,7 @@
                             // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
                             const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
                             const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
+                            EG_GR_HELPER.giveStyleToElement();
                             // Add a click event listener to the selected button
                             explore_all_btn.addEventListener('click', () => {
                                 if (!window.location.href.includes('/wl_admin/')) {
@@ -1822,6 +1864,7 @@
                             // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
                             const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
                             const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
+                            EG_GR_HELPER.giveStyleToElement();
                             // Add a click event listener to the selected button
                             explore_all_btn.addEventListener('click', () => {
                                 if (!window.location.href.includes('/wl_admin/')) {
@@ -2012,6 +2055,7 @@
                             // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
                             const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
                             const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
+                            EG_GR_HELPER.giveStyleToElement();
                             // Add a click event listener to the selected button
                             explore_all_btn.addEventListener('click', () => {
                                 if (!window.location.href.includes('/wl_admin/')) {
@@ -2195,7 +2239,7 @@
                                                         "type": "image",
                                                         "attributes": {
                                                             "id": 'eg_gjs_current_affair_id',
-                                                            "src": "/static/eg_dynamics_page/images/current_affair_banner.webp",
+                                                            "src": "/static/eg_dynamics_page/images/current_affair_banner_1.png",
                                                             "class": "eg_gjs_daily_updates_banner",
                                                             "onclick": "EG_GR_HELPER.redirectToL2Url('/current_affairs')"
                                                         }
@@ -2221,7 +2265,7 @@
                                                         "type": "image",
                                                         "attributes": {
                                                             "id": 'eg_gjs_news_id',
-                                                            "src": "/static/eg_dynamics_page/images/daily_news_banner.webp",
+                                                            "src": "/static/eg_dynamics_page/images/daily_news_banner_1.png",
                                                             "class": "eg_gjs_daily_updates_banner",
                                                             "onclick": "EG_GR_HELPER.redirectToL2Url('/daily_news')"
                                                         }
@@ -2251,6 +2295,11 @@
                         selectable: false,
                         content: "(" + (() => {
                             const doc_script = document.currentScript.previousElementSibling;
+                            const lang_code = EG_GR_HELPER.getSelectedLanguageCode();
+                            if (lang_code) {
+                                doc_script.querySelector('#eg_gjs_current_affair_id').src = `/static/eg_dynamics_page/images/current_affair_banner_${lang_code}.png`;
+                                doc_script.querySelector('#eg_gjs_news_id').src = `/static/eg_dynamics_page/images/daily_news_banner_${lang_code}.png`;
+                            }
                             EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
                                 const ft_show_news_and_current_affairs = api_response_data.ft_show_news_and_current_affairs;
                                 const allowed_redirection = !window.location.href.includes('/wl_admin/') && window.location.href !== 'about:srcdoc';
@@ -2715,7 +2764,7 @@
                                             <div class="row testseries_body" style="padding-bottom: 12px;">
                                                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-4 testseries_body_left_side align-self-center">
                                                     <div style="width: 80px; padding: 4px 8px; background: #DDDDDD; border-radius: 4px;  margin-bottom: 8px;">
-                                                        <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700; text-align: center;">Includes</div>
+                                                        <div id="count_heading" style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700; text-align: center;"></div>
                                                     </div>
                                                     <div class="testseries_body_content"></div>
                                                 </div>
@@ -2760,7 +2809,7 @@
                                         is_mobile ? doc_script.querySelector('.testseries_body').style.flexFlow = "column-reverse" : '';
                                         let testseries_body_left_side_style = doc_script.querySelector('.testseries_body_left_side').style;
                                         is_mobile ? (testseries_body_left_side_style.marginLeft = '7%', testseries_body_left_side_style.marginTop = '22px', testseries_body_left_side_style.width = '93%', explore_all_btn.fontSize = '16px') : '';
-
+                                        doc_script.querySelector('#count_heading').innerHTML = EG_GR_HELPER.vernacularTextContent['ts_text'][0];
                                         function roundedNumber(number) {
                                             return number < 10 ? number.toLocaleString('en-IN') : (Math.round(number / 10) * 10).toLocaleString('en-IN') + '+';
                                         }
@@ -2969,12 +3018,12 @@
                                                 <div class="col-12 explore_all_product_tab_body" style="position: relative;">
                                                     <div class="row">
                                                         <div class="col-12">
-                                                            <ul class="nav nav-tabs row" style="border-bottom: 0px; role="tablist"></ul>
+                                                            <ul class="nav nav-tabs row" style="border-bottom: 0px; padding-inline-start:0px; padding-inline-end:0px;" role="tablist"></ul>
                                                         </div>
                                                     </div>
                                                     <div class="row m-0">
                                                         <div class="col-12" style="margin-top: 32px;">
-                                                            <ul class="nav nav-tabs row lo_scrollbar_style" style="flex-wrap: nowrap; overflow-x: hidden; padding-bottom:20px;"></ul>
+                                                            <ul class="nav nav-tabs row lo_scrollbar_style" style="flex-wrap: nowrap; overflow-x: hidden; padding-bottom:20px; padding-inline-start:0px; padding-inline-end:0px;"></ul>
                                                         </div>
                                                     </div>
                                                     <div class="row" style="min-height: 300px; margin-top: 20px;">
@@ -3011,12 +3060,12 @@
                                                 return;
                                             }
                                             let product_array_ft_key_mapping = [
-                                                ['Live Courses', 'total_live_classes_courses' in products && products.total_live_classes_courses > 0 ? true : null],
-                                                ['Video Courses', 'total_video_courses' in products && products.total_video_courses > 0 ? true : null],
-                                                ['E-Library', 'total_e_book_courses' in products && products.total_e_book_courses > 0 ? true : null]
+                                                [EG_GR_HELPER.vernacularTextContent['explore_product_text'][0], 'total_live_classes_courses' in products && products.total_live_classes_courses > 0 ? true : null],
+                                                [EG_GR_HELPER.vernacularTextContent['explore_product_text'][1], 'total_video_courses' in products && products.total_video_courses > 0 ? true : null],
+                                                [EG_GR_HELPER.vernacularTextContent['explore_product_text'][2], 'total_e_book_courses' in products && products.total_e_book_courses > 0 ? true : null]
                                             ];
                                             if (data.tests_available > 0) {
-                                                product_array_ft_key_mapping.push(['Test Series', 'testseries']);
+                                                product_array_ft_key_mapping.push([EG_GR_HELPER.vernacularTextContent['explore_product_text'][3], 'testseries']);
                                             }
                                             let html_product_tab_string = '';
                                             for (let idx = 0; idx < product_array_ft_key_mapping.length; idx++) {
@@ -3457,4 +3506,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.26.0/plugins/fontsize/trumbowyg.fontsize.min.js"></script>
 <script src="{{ static_url('js/wl_admin/custom_node_modules/trumbowyg.mathml.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/langs/ar.js"></script>
 {% end %}

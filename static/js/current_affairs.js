@@ -1,57 +1,5 @@
 (function() {
 
-    //function to get a casual time diff. between a date and todays date.
-    // casual_time_arr holds the time diff. strings.
-    let toCasualTimeDiff = function(timeval) {
-        let today = Date.now();
-        let thatDay = timeval.getTime();
-        let timeDiff = (Math.abs(today - thatDay) / (1000 * 60 * 60 * 24));
-        let casual_time_diff = 'a little while ago';
-        let casual_time_arr = [
-          "less than a day ago",
-          "less than 2 days ago",
-          "less than 3 days ago",
-          "less than 4 days ago",
-          "less than a week ago",
-          "less than 2 weeks ago",
-          "less than a month ago",
-          "less than a six months ago",
-          "less than a year ago",
-          "more than a year ago"];
-
-        if (timeDiff <= 1.5 && timeDiff > -1) {
-        casual_time_diff = casual_time_arr[0];
-        }
-        else if (timeDiff <= 2.5 && timeDiff > 1.5) {
-          casual_time_diff = casual_time_arr[1];
-        }
-        else if (timeDiff <= 3.5 && timeDiff > 2.5) {
-          casual_time_diff = casual_time_arr[2];
-        }
-        else if (timeDiff <= 4.5 && timeDiff > 3.5) {
-          casual_time_diff = casual_time_arr[3];
-        }
-        else if (timeDiff <= 7.5 && timeDiff > 4.5) {
-          casual_time_diff = casual_time_arr[4];
-        }
-        else if (timeDiff <= 14.5 && timeDiff > 7.5) {
-          casual_time_diff = casual_time_arr[5];
-        }
-        else if (timeDiff <= 31.5 && timeDiff > 14.5) {
-          casual_time_diff = casual_time_arr[6];
-        }
-        else if (timeDiff <= 186.5 && timeDiff > 31.5) {
-          casual_time_diff = casual_time_arr[7];
-        }
-        else if (timeDiff <= 365.5 && timeDiff > 186.5) {
-          casual_time_diff = casual_time_arr[8];
-        }
-        else if (timeDiff > 365.5) {
-          casual_time_diff = casual_time_arr[9];
-        }
-        return casual_time_diff;
-      }
-
     TestSeries.controller("CurrentAffairsCtrl", [
         "$scope",
         "$http",
@@ -62,6 +10,7 @@
                 }
             }
             $('body').on('language_set', function() {
+                $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
                 getVernacularTextContent(getLanguageCode());
             });
             $scope.load_new_page_sc = function(d) {
@@ -82,6 +31,7 @@
                     "/api/v1/currentAffairs?action=get_all_current_affairs&page=" + `${p}`,
                     p
                 );
+                $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             };
 
             $scope.get_ca_list = function(req_method, req_url, p_num) {
@@ -181,6 +131,57 @@
                     languageCode = "1"
                 }
                 return languageCode
+            }
+
+            let toCasualTimeDiff = function(timeval) {
+                let today = Date.now();
+                let thatDay = timeval.getTime();
+                let timeDiff = (Math.abs(today - thatDay) / (1000 * 60 * 60 * 24));
+                let casual_time_diff = $scope.vernacularStaticTextContent['casual_time_text'][0];
+                let casual_time_arr = [
+                    $scope.vernacularStaticTextContent['casual_time_text'][1],
+                    $scope.vernacularStaticTextContent['casual_time_text'][2],
+                    $scope.vernacularStaticTextContent['casual_time_text'][3],
+                    $scope.vernacularStaticTextContent['casual_time_text'][4],
+                    $scope.vernacularStaticTextContent['casual_time_text'][5],
+                    $scope.vernacularStaticTextContent['casual_time_text'][6],
+                    $scope.vernacularStaticTextContent['casual_time_text'][7],
+                    $scope.vernacularStaticTextContent['casual_time_text'][8],
+                    $scope.vernacularStaticTextContent['casual_time_text'][9],
+                    $scope.vernacularStaticTextContent['casual_time_text'][10]
+                ];
+        
+                if (timeDiff <= 1.5 && timeDiff > -1) {
+                casual_time_diff = casual_time_arr[0];
+                }
+                else if (timeDiff <= 2.5 && timeDiff > 1.5) {
+                  casual_time_diff = casual_time_arr[1];
+                }
+                else if (timeDiff <= 3.5 && timeDiff > 2.5) {
+                  casual_time_diff = casual_time_arr[2];
+                }
+                else if (timeDiff <= 4.5 && timeDiff > 3.5) {
+                  casual_time_diff = casual_time_arr[3];
+                }
+                else if (timeDiff <= 7.5 && timeDiff > 4.5) {
+                  casual_time_diff = casual_time_arr[4];
+                }
+                else if (timeDiff <= 14.5 && timeDiff > 7.5) {
+                  casual_time_diff = casual_time_arr[5];
+                }
+                else if (timeDiff <= 31.5 && timeDiff > 14.5) {
+                  casual_time_diff = casual_time_arr[6];
+                }
+                else if (timeDiff <= 186.5 && timeDiff > 31.5) {
+                  casual_time_diff = casual_time_arr[7];
+                }
+                else if (timeDiff <= 365.5 && timeDiff > 186.5) {
+                  casual_time_diff = casual_time_arr[8];
+                }
+                else if (timeDiff > 365.5) {
+                  casual_time_diff = casual_time_arr[9];
+                }
+                return casual_time_diff;
             }
         }
     ]);

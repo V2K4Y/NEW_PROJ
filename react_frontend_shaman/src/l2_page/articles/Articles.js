@@ -77,17 +77,17 @@ export default class Articles extends Component {
                 {(() => {
                     return (
                         <div className="col-12">
-                            <div className={styles.articles_heading}> ABOUT {getCourseOrExamKeyword().toUpperCase()} </div>
+                            <div className={styles.articles_heading}> {this.props.translate('courses.articles.about')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`).toUpperCase()}</div>
                             <div className={`row m-0 ${styles.artciles_section_container}`}>
                                 <div className="col-2 col-md-1 col-sm-1 align-self-center" style={{ padding: "0" }}>
                                     <img className={styles.articles_img} src={ArticleImg} alt="exam_update_img" />
                                 </div>
                                 <div className={`col-7 col-md-9 col-sm-9 align-self-center ${styles.artciles_name}`} style={overflow_multiline_text_style}>{this.props.l2_name}</div>
-                                <div className="col-3 col-md-2 col-sm-2 align-self-center" style={{ textAlign: 'right' }}><button className={styles.get_articles_detail_button} onClick={() => this.toggleModal()}> Details </button></div>
+                                <div className="col-3 col-md-2 col-sm-2 align-self-center" style={{ textAlign: 'right' }}><button className={styles.get_articles_detail_button} onClick={() => this.toggleModal()}> {this.props.translate('courses.articles.details')} </button></div>
                             </div>
                             <Modal ref={this.ref_article_modal} show={this.state.show} fullscreen={true} onHide={() => this.toggleModal} onEntered={() => { this.modalOnEnteredCallback() }}>
                                 {this.state.show_loader ? <Loader /> : null}
-                                <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew>About {getCourseOrExamKeyword()} </Modal.Header>
+                                <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.props.translate('courses.articles.about')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`).toUpperCase()} </Modal.Header>
                                 <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 {this.props.article_url !== null
                                     ? <iframe ref={this.ref_article_iframe} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>

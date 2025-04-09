@@ -25,7 +25,7 @@ function updateImageTable(card_id, page_id = 1) {
                 }
             });
             html = `
-                <nav aria-label="..." style="float:right;">
+                <nav aria-label="..." style="float: ${getCookie('lang') === '15' ? 'left' : 'right'};">
                     <ul class="pagination flex-wrap">
                         ${html}
                     </ul>

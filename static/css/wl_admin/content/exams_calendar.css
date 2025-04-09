@@ -6,7 +6,7 @@ html [type="button"] {
 /* Medium devices (desktops, 768px and up) */
 @media (min-width: 768px) {
     .pull-left-md {
-        float: left;
+        float: inline-start;
     }
 }
 

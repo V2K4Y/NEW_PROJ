@@ -69,7 +69,7 @@ export class AddMoreExamsScreen1 extends Component {
             $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
             $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
             // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
-            $('#select_exam').text(`Select ${getCourseOrExamKeyword(false, false, true)}`).css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
+            $('#select_exam').text(`${this.props.translate('courses.add_more_exams.select_button.select')} ${this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(false, false, true)}`)}`).css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
             // Add decoration on selected tab and remove from unselected
             $('.show_popular_exams_heading').addClass('heading_active');
             $('.show_all_exam_category_heading').removeClass('heading_active');
@@ -95,7 +95,7 @@ export class AddMoreExamsScreen1 extends Component {
         // Update current card
         $(`#card_${card_idx}`).css('transform', 'scale(1.05)');
         $(`#card_tick_${card_idx}`).css('opacity', '1');
-        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).prepend("Start preparing ").css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none", "font-weight": "600" })
+        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).prepend(`${this.props.translate('courses.add_more_exams.select_button.after_selection')} `).css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none", "font-weight": "600" })
         // Update variable state
         this.last_selected_popular_card_index = card_idx;
     };
@@ -140,15 +140,15 @@ export class AddMoreExamsScreen1 extends Component {
                         <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>
                             <div>
                                 {this.props.show_back_arrow ? <MdArrowBackIosNew onClick={() => this.toggleModal()}></MdArrowBackIosNew> : null }
-                                <span>Choose your {getCourseOrExamKeyword(true)}</span>
+                                <span>{this.props.translate('courses.add_more_exams.header')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(true)}`)}</span>
                             </div>
                             <HiSearch style={{ width: '25px', height: '25px' }} onClick={() => this.showHideSearchModal(true)}/>
                         </Modal.Header>
                         <Modal.Body>
                             <div className="text-center">
                                 <div className={`row ${this.state.popular_exams_data.length ?  '' : 'd-none'}`}>
-                                    <div className="col-6 mb-3 p-0 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular {getCourseOrExamKeyword(false, true)}</div>
-                                    <div className="col-6 mb-3 p-0 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All {getCourseOrExamKeyword()} Category</div>
+                                    <div className="col-6 mb-3 p-0 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>{this.props.translate('courses.add_more_exams.course_options.popular')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(false, true)}`)}</div>
+                                    <div className="col-6 mb-3 p-0 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>{this.props.translate('courses.add_more_exams.course_options.all')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`)} {this.props.translate('courses.add_more_exams.course_options.category')}</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>
                                 </div>
                                 <div className="show_popular_exams" style={{ display: "block" }}>
@@ -191,15 +191,15 @@ export class AddMoreExamsScreen1 extends Component {
                             </div>
                         </Modal.Body>
                         <div className="d-flex justify-content-center add_more_exams_button_bottom_nav" >
-                            <button className="add_more_examsl0_button" onClick={() => this.openL2Page()} id="select_exam" style={{ display: "block" }} >Select {getCourseOrExamKeyword(false, false, true)}</button>
+                            <button className="add_more_examsl0_button" onClick={() => this.openL2Page()} id="select_exam" style={{ display: "block" }} >{this.props.translate('courses.add_more_exams.select_button.before_selection')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(false, false, true)}`)}</button>
                         </div>
                         <div className="justify-content-center add_more_exams_button_bottom_nav all_exam_category_button" style={{ display: "none" }}>
-                            <button className="d-block add_more_examsl0_button" >Select {getCourseOrExamKeyword(false, false, true)} Category</button>
+                            <button className="d-block add_more_examsl0_button" >{this.props.translate('courses.add_more_exams.select_button.select')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(false, false, true)}`)} {this.props.translate('courses.add_more_exams.course_options.category')}</button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}></AddMoreExamsScreen2>
+                    <AddMoreExamsScreen2 translate={this.props.translate} app_language={this.props.app_language} ref={this.add_more_exam_page2_ref} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}></AddMoreExamsScreen2>
                     {this.state.show_search_component
-                        ? <SearchExams showHideSearchModal={(is_show_search_component) => this.showHideSearchModal(is_show_search_component)} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}/>
+                        ? <SearchExams translate={this.props.translate} showHideSearchModal={(is_show_search_component) => this.showHideSearchModal(is_show_search_component)} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}/>
                         : null
                     }
                 </div>

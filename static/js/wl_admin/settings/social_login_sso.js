@@ -155,7 +155,7 @@ function websiteFrameworkChange(callback=null) {
     var caution_html = `
         <hr />
         <div class="mt-2">
-            For everything to work properly make sure that for your main site <a target="_self_2_" href="${abs_url_primary_hostname}">${primary_hostname}</a>:
+            For everything to work properly make sure that for your main site <a target="_self_2_" href="${abs_url_primary_hostname}">${primary_hostname}</a>:<span>&#x200E;</span>
             <ul class="mb-0">
                 <li>
                     <span>Cookie domain is set to : </span>

@@ -5,6 +5,7 @@ import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import minus_icon from '../assests/minus_icon.jpg';
 import CardImages from '../general_components/CardImage';
+import AddMoreExamShimmerLoader from '../general_components/loader/AddMoreExamShimmerLoader';
 
 export class Coi extends Component {
     constructor(props) {
@@ -87,7 +88,7 @@ export class Coi extends Component {
             <div className="row">
                 <div className="col-12">
                     <Modal show={this.state.show} fullscreen={true}>
-                        <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>Course of Interest</Modal.Header>
+                        <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>{this.props.translate('courses.coi.header')}</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom}>
                             <div className='row'>
                                 {this.state.myprofile_data.map((data, idx) => {
@@ -99,10 +100,10 @@ export class Coi extends Component {
                                                         <div className={`col-2 m-auto ${styles.coi_data_cards_img_container}`}>
                                                             <CardImages image_src={`${BASE_URL}${data[3]}`} />
                                                         </div>
-                                                        <div className="col-10 d-flex align-items-center pe-0">
+                                                        <div className="col-10 d-flex align-items-center p-0 justify-content-between">
                                                             <span className={styles.coi_data_cards_examname}>{data[1]}</span>
                                                             {data[0] !== this.props.l2_id ?
-                                                                <img style={{ marginLeft: "auto", width: '14.5px', height: '14.5px' }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img'></img>
+                                                                <img style={{ width: '14.5px', height: '14.5px' }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img'></img>
                                                                 : null
                                                             }
                                                         </div>
@@ -115,10 +116,10 @@ export class Coi extends Component {
                             </div>
                         </Modal.Body>
                         <div className={`d-flex justify-content-center ${styles.add_more_exams_button_bottom_nav}`}>
-                            <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more {getCourseOrExamKeyword(true)}</Button>
+                            <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ {this.props.translate('courses.coi.add_more_exam_button')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(true)}`)}</Button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={this.state.myprofile_data.length ? () => { this.toggleModal() } : null } show_back_arrow={true} user_data={this.props.user_data}></AddMoreExamsScreen1>
+                    <AddMoreExamsScreen1 translate={this.props.translate} app_language={this.props.app_language} ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={this.state.myprofile_data.length ? () => { this.toggleModal() } : null } show_back_arrow={true} user_data={this.props.user_data}></AddMoreExamsScreen1>
                 </div>
             </div>
         )

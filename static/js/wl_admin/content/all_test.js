@@ -33,7 +33,7 @@ function init() {
     }
 
     let video_tutorial_html = `
-        <div class="icon_margin_md ${WHITELABEL_PRIVILEDGE_CLIENT ? 'ml-2' : ''}" style="${WHITELABEL_PRIVILEDGE_CLIENT ? '' : 'float: right;'}">
+        <div class="icon_margin_md ${WHITELABEL_PRIVILEDGE_CLIENT ? 'ml-2' : ''}" style="${WHITELABEL_PRIVILEDGE_CLIENT ? '' : `float: ${getCookie('lang') === '15' ? 'left' : 'right'};`}">
             <span id="help_video_button" style="cursor:pointer;" title="Status Update Of Test and Price Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
                 <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px;"/>
             </span>
@@ -123,7 +123,7 @@ function updateTestsTable(page_id=1) {
                     }
                 });
                 html_footer = `
-                    <nav aria-label="..." style="float:right;">
+                    <nav aria-label="..." style="float: inline-end;">
                         <ul class="pagination flex-wrap">
                             ${html_footer}
                         </ul>

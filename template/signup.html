@@ -42,7 +42,7 @@
 {% block body %}
 
 <div class="content" ng-controller="signupCtrl" ng-init="load()" ng-cloak>
-	<div class="TestSeriesLoginPage">
+	<div class="TestSeriesLoginPage" dir="{{!textDirectionCSS}}">
 		<div>
 			<div id="ajaxLoadingSignUp" class="update_loading">
 				<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loading"></center>
@@ -66,26 +66,26 @@
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2" ng-submit="signup()">
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group has-error" ng-show="default_fields['full_name']">
-											<input ng-init="setWidth()" type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="{{!default_fields['full_name'][1]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" oninput="this.setCustomValidity('')">
+											<input ng-init="setWidth()" type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="{{!vernacularStaticTextContent[default_fields['full_name'][0]]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" oninput="this.setCustomValidity('')">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
 										<div class="form-group has-error" id="email_field" ng-show="default_fields['email']">
-											<input type="email" name="email" ng-model="$parent.email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="{{!default_fields['email'][1]}}{{!default_fields['email'][3] ? '*' : ''}}" ng-required="default_fields['email'][3]">
+											<input type="email" name="email" ng-model="$parent.email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="{{!vernacularStaticTextContent[default_fields['email'][0]]}}{{!default_fields['email'][3] ? '*' : ''}}" ng-required="default_fields['email'][3]">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['phone']">
-											<input type="text"  id="phone_no" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="{{!default_fields['phone'][1]}}{{!default_fields['phone'][3] ? '*' : ''}}" ng-required="default_fields['phone'][3]"  ng-keyup="phoneValidate()">
+											<input type="text"  id="phone_no" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="{{!vernacularStaticTextContent[default_fields['phone'][0]]}}{{!default_fields['phone'][3] ? '*' : ''}}" ng-required="default_fields['phone'][3]"  ng-keyup="phoneValidate()">
 											<span id="error-msg" style="color: red; float: right;" ng-bind="invalid_phone_msg"></span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
 										</div>
 										<div class="form-group has-error ts_lg_seePass" ng-show="default_fields['password']">
-											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="{{!default_fields['password'][1]}}{{!default_fields['password'][3] ? '*' : ''}}" ng-required="default_fields['password'][3]">
-											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="{{!vernacularStaticTextContent[default_fields['password'][0]]}}{{!default_fields['password'][3] ? '*' : ''}}" ng-required="default_fields['password'][3]">
+											<span ng-click="togglePassword()" ng-style="textDirectionCSS === 'rtl' ? { 'left': '14px', 'right': 'auto' } : { 'right': '14px', 'left': 'auto' }"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][3]"></div>
 										</div>
 										<div class="form-group has-error ts_lg_seePass" ng-show="default_fields['password']">
-											<input type="{{! toggle_confirm_pass?'text':'password' }}" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password{{!default_fields['password'][3] ? '*' : ''}}" ng-required="default_fields['password'][3]">
-											<span ng-click="toggleConfirmPassword()"><i ng-class="toggle_confirm_pass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+											<input type="{{! toggle_confirm_pass?'text':'password' }}" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="{{!vernacularStaticTextContent['confirm_password']}}{{!default_fields['password'][3] ? '*' : ''}}" ng-required="default_fields['password'][3]">
+											<span ng-click="toggleConfirmPassword()" ng-style="textDirectionCSS === 'rtl' ? { 'left': '14px', 'right': 'auto' } : { 'right': '14px', 'left': 'auto' }"><i ng-class="toggle_confirm_pass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></div>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['country']">
@@ -127,13 +127,13 @@
 										</div>
 										<div class="form-group" ng-if="show_refer_and_earn">
 											<div class="referral_code_btn">
-												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="Referral Code (Optional)"/>
-												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="Apply"/>
+												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="{{!vernacularStaticTextContent['referral_code']}} ({{!vernacularStaticTextContent['optional']}})"/>
+												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="{{!vernacularStaticTextContent['apply']}}"/>
 											</div>
 											<p id="referral_code_message"></p>
 										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
-											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
+											<p style="font-size:12px; text-align: justify;"><span ng-bind="vernacularStaticTextContent['tnc_text'][0]"></span> <a href="https://edugorilla.com/terms-and-conditions/" target="_blank" ng-bind="vernacularStaticTextContent['tnc_text'][1]"></a><span ng-bind="vernacularStaticTextContent['tnc_text'][2]"></span><a href="https://edugorilla.com/privacy-policy-2/" target="_blank" ng-bind="vernacularStaticTextContent['tnc_text'][3]"></a><span ng-bind="vernacularStaticTextContent['tnc_text'][4]"></span></p>
 										</div>
 										<button type="submit" class="btn ts_log_btn" ng-style="signup_button_style" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>

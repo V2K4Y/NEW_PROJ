@@ -65,7 +65,7 @@ export class CartPage extends Component {
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_1') {
                         this.setState({
                             show_loader: true,
-                            loader_text: 'Gathering product details for purchase'
+                            loader_text: this.props.translate('courses.cart_page.loader_texts.gather_product_details')
                         });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_1_error') {
                         this.closeLoader();
@@ -76,7 +76,7 @@ export class CartPage extends Component {
                             }
                         });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_2') {
-                        this.setState({ loader_text: 'Initiating Purchase' });
+                        this.setState({ loader_text: this.props.translate('courses.cart_page.loader_texts.initiate_purchase') });
                         // Send message to iOS to initiate purchase
                         let msg_wv = {
                             'wv_action': 'purchase_gibbon_package',
@@ -126,7 +126,7 @@ export class CartPage extends Component {
                             // Pending logic to be written after more investigation
                         } else if (purchase_status === 1) {
                             // Hiding the cancel button in case if it's visible before payement is captured.
-                            this.setState({ loader_text: 'Payment captured. Validating on server.', show_cancel_button: false }, () => {
+                            this.setState({ loader_text: this.props.translate('courses.cart_page.loader_texts.server_validation'), show_cancel_button: false }, () => {
                                 setTimeout(() => {
                                     // Update testseries server about successfull purchase
                                     let payload = {
@@ -143,7 +143,7 @@ export class CartPage extends Component {
                                     }, null, false).then((resp) => {
                                         if (resp.status) {
                                             this.setState({
-                                                loader_text: 'Successfully validated on server.',
+                                                loader_text: this.props.translate('courses.cart_page.loader_texts.validation_successful'),
                                                 hide_header: true
                                             });
                                             setTimeout(() => {
@@ -171,13 +171,13 @@ export class CartPage extends Component {
                             if (isAppUpdatedToLatestVersion(6.2)) {
                                 // To handle the case when transaction get cancelled on it's own.
                                 this.setState({ 
-                                    loader_text: "Wait for the transaction to finish or else cancel the transaction",
+                                    loader_text: this.props.translate('courses.cart_page.loader_texts.finish_or_cancel_trans'),
                                     show_cancel_button: true
                                 });
                                 return;
                             }
                             // As its a user-cancelled case, we can directly hide the loader
-                            this.setState({ loader_text: "Cancelled" }, () => {
+                            this.setState({ loader_text: this.props.translate('courses.cart_page.loader_texts.cancel_trans') }, () => {
                                 // The importance of number 2400 is that, its 3 times the value of animation duration set inside loader, and gives enough time for the user to read the message.
                                 // We didn't go with 2 times the value, because it seemed quite less in terms of user experience.
                                 setTimeout(() => {
@@ -210,7 +210,7 @@ export class CartPage extends Component {
                             The importance of number 2400 is that, its 3 times the value of animation duration set inside loader, and gives enough time for the user to read the message.
                             We didn't go with 2 times the value, because it seemed quite less in terms of user experience.
                             */
-                            this.setState({ loader_text: 'Finalising' });
+                            this.setState({ loader_text: this.props.translate('courses.cart_page.loader_texts.finalising_trans') });
                             setTimeout(() => {
                                 this.ref_iframe.current.src = `${BASE_URL}/payment/success`;
                             }, 2400);
@@ -307,7 +307,7 @@ export class CartPage extends Component {
                     : <div>
                         <Modal ref={this.ref_modal} show={this.state.show_modal} fullscreen={true} onHide={() => this.cartPageToggleModal}>
                             {this.state.show_loader ? <Loader loader_text={this.state.loader_text} hideLoaderAndCancelButton={this.state.show_cancel_button ? () => this.hideLoaderAndCancelButton() : null}/> : null}
-                            <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
+                            <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>{this.props.translate('courses.cart_page.confirm_purchase')}</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 <iframe ref={this.ref_iframe} src={this.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                             </Modal.Body>
@@ -322,36 +322,36 @@ export class CartPage extends Component {
                             {this.state.show_guest_login_loader ? <Loader/> : null}
                             <Modal.Header className={`d-block ${styles.modal_header}`}>
                                 <MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.setState({ show_modal_user_login_choice: false })} />
-                                Choose an Option to Continue
+                                {this.props.translate('courses.cart_page.continue_option')}
                             </Modal.Header>
                             <Modal.Body style={custom_modal_styles.modal_body}>
                                 <div className="d-flex flex-column align-items-center" style={{ padding: '1.4em' }}>
                                     <p className={styles.confirmation_text_msg}>
-                                        Please confirm whether you want to log in or proceed as a guest to complete your purchase.
+                                        {this.props.translate('courses.cart_page.confirmation_msg')}
                                     </p>
                                     <div className="d-flex flex-column align-items-start" style={{ gap: "1.5em" }}>
                                         {/* Option: Login */}
                                         <div className="d-flex flex-column p-3 border rounded" style={{ backgroundColor: "rgba(213, 245, 230, 0.19)" }}>
                                             <h5 className={styles.purchase_type_heading}>
-                                                Purchase after Login
-                                                <span style={{ fontSize: '0.65em', marginLeft: '0.4em', fontStyle: 'italic' }}>(Recommended)</span>
+                                                {this.props.translate('courses.cart_page.login_purchase')}
+                                                <span style={{ fontSize: '0.65em', marginLeft: '0.4em', fontStyle: 'italic' }}>({this.props.translate('courses.cart_page.recommended')})</span>
                                             </h5>
                                             <ul className={styles.purchase_option_list}>
-                                                <li>Secure your purchases and restore access anytime, even after reinstalling.</li>
-                                                <li>Manage and access your content easily from any device.</li>
-                                                <li>Get robust support for resolving issues like accidental purchases or inaccessible content.</li>
+                                                {this.props.translate("courses.cart_page.login_purchases_info", { returnObjects: true }).map((item, index) => (
+                                                    <li key={index}>{item}</li>
+                                                ))}
                                             </ul>
-                                            <button className="btn btn-success align-self-center" onClick={() => this.handleClickForPurchase()}>Purchase after Login</button>
+                                            <button className="btn btn-success align-self-center" onClick={() => this.handleClickForPurchase()}>{this.props.translate('courses.cart_page.login_purchase')}</button>
                                         </div>
                                         {/* Option: Guest Purchase */}
                                         <div className="d-flex flex-column p-3 border rounded" style={{ backgroundColor: "rgba(199, 221, 252, 0.19)" }}>
-                                            <h5 className={styles.purchase_type_heading}>Purchase as a Guest</h5>
+                                            <h5 className={styles.purchase_type_heading}>{this.props.translate('courses.cart_page.guest_purchase')}</h5>
                                             <ul className={styles.purchase_option_list}>
-                                                <li>Access purchased content on this device only.</li>
-                                                <li>Purchased content will be lost if the app is deleted.</li>
-                                                <li>To extend access to other devices in the future, first register on the same device and link purchase with your account.</li>
+                                                {this.props.translate("courses.cart_page.guest_purchase_info", { returnObjects: true }).map((item, index) => (
+                                                    <li key={index}>{item}</li>
+                                                ))}
                                             </ul>
-                                            <button className="btn btn-primary align-self-center" onClick={() => this.handleClickForPurchase(false)}>Purchase as a Guest</button>
+                                            <button className="btn btn-primary align-self-center" onClick={() => this.handleClickForPurchase(false)}>{this.props.translate('courses.cart_page.guest_purchase')}</button>
                                         </div>
                                     </div>
                                 </div>

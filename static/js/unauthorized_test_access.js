@@ -1,9 +1,10 @@
 (function() {
     TestSeries.controller('unauthorizedTestAccessCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
-
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         $scope.cookie_for_iPhone = getCookieValueByName("pextn");
         $('body').on('language_set', function() {
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             getVernacularTextContent(getLanguageCode());
         });
         $scope.load = function () {

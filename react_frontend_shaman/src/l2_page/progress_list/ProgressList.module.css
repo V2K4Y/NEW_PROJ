@@ -48,6 +48,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     margin-top: 18px;
+    min-height: 38px;
     /***************************************************************/
 }
 
@@ -61,7 +62,6 @@
     font-family: poppins;
     font-weight: 600;
     font-size: 1em;
-    text-align: left;
     color: #B40000;
 }
 
@@ -71,7 +71,6 @@
     font-size: 0.75em;
     color: #000000b0;
     margin-top: 0.3em;
-    text-align: left;
 }
 
 .percent_completed {

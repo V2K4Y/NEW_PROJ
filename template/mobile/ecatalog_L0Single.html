@@ -28,7 +28,7 @@
 {% end %}
 
 {% block body %}
-	<div class="Mob_slctExam" ng-controller="SingleCtrl" ng-init="load()" ng-cloak>
+	<div class="Mob_slctExam" ng-controller="SingleCtrl" ng-init="load()" ng-cloak dir="{{!textDirectionCSS}}">
 		<div ng-if="ajaxLoading" class="update_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" /></center>
 		</div>
@@ -37,7 +37,7 @@
 		        <div class="row">
 		            <div class="col-xs-12 col-sm-12">
 		                <ul class="mobEx_breadcrumb_div">
-			                <li><a target="_self" href="/">Home</a></li>
+			                <li id="home_text"><a target="_self" href="/"></a></li>
 			                <li><a target="_self">{{ data['L0_name'] }}</a></li>
 		                </ul>
 		            </div>
@@ -57,7 +57,9 @@
 					</ul>
 				</div>
 				<div ng-if="whitelabel_priviledge_client && show_post_exam_requirements_button" class="col-xs-12" style="margin-bottom: 17px;">
-					<a href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform" target="_blank"><img class="img-responsive" src="{{ static_url('images/post-exam-requirements-mobile.png') }}" /></a>
+					<a href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform" target="_blank">
+            <img class="img-responsive" ng-if="lang_code === '1' || lang_code === '2' || lang_code === '14' || lang_code === '15'" ng-src="static/images/post_exam_requirements_mobile_{{!lang_code}}.png" />
+          </a>
 				</div>
 			</div>
 		</div>

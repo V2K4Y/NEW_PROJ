@@ -288,7 +288,7 @@ function addSection() {
                     <label class="col-md-3 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible+required_test}</label>
                     <div class="col-md-9">
                         ${elem}
-                        ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
+                        ${text_label ? `<div class="text-muted small rtl_text_align_style" style="text-align:left">${text_label}</div>`: ''}
                     </div>
                 </div>`;
         }
@@ -333,7 +333,7 @@ function addSection() {
                         <select class="form-control question_marks" multiple="true" id="mark_pos_${SEC_COUNT}" name="mark_pos_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : '<span class="multiple_marks_hints">You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.</span>'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : '<span class="multiple_marks_hints">You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.</span>'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
@@ -346,7 +346,7 @@ function addSection() {
                         <select class="form-control question_marks" multiple="true" id="mark_neg_${SEC_COUNT}" name="mark_neg_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : '<span class="multiple_marks_hints">You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.</span>'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small rtl_text_align_style" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : '<span class="multiple_marks_hints">You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.</span>'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
@@ -354,7 +354,7 @@ function addSection() {
             html += `
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Get Questions From All Exams <sup class="optional">optional</sup></label>
-                    <div class="col-md-9" style="text-align:left">
+                    <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                         <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT})'>
                         <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
                     </div>
@@ -369,7 +369,7 @@ function addSection() {
                 </div>
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Total Options</label>
-                    <div class="col-md-9" style="text-align:left">
+                    <div class="col-md-9 rtl_text_align_style" style="text-align:left">
                         <select class="form-control select" id="sec_total_option_${SEC_COUNT}" name="sec_total_option_${SEC_COUNT}" disabled>
                             <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
                             <option value="4">4 Options</option>

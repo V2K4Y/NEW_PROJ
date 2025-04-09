@@ -35,6 +35,9 @@ body{
   height: 124px;
   cursor: pointer;
 }
+:dir(rtl).slct_exam_series_exam {
+  float: right;
+}
 .tst_exam_center {
   /* display: table-cell; */
   /* vertical-align: middle; */

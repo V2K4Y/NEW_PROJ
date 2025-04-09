@@ -153,7 +153,7 @@ function loadTableData(page_id = 1, delete_event = false, is_pagination = false)
                 }
             });
             html_footer = `
-                <nav aria-label="..." style="float:right;">
+                <nav aria-label="..." style="float:${getCookie('lang') === '15' ? 'left' : 'right'};">
                     <ul class="pagination flex-wrap">
                         ${html_footer}
                     </ul>
@@ -495,7 +495,7 @@ function getStudentTestReprtsById(user_id, user_name, page_id=1) {
                       
                   });
                   html_footer = `
-                      <nav aria-label="..." style="float:right;">
+                      <nav aria-label="..." style="float: inline-end;">
                           <ul class="pagination flex-wrap">
                               ${html_footer}
                           </ul>

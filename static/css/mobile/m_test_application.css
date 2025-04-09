@@ -55,11 +55,18 @@ body{
 	font-size: 21px;
 	margin: 0;
 }
+:dir(rtl).MobN_Qs_exam_hedaer p {
+	left: 17px;
+	right: auto;
+}
 .MobN_Qs_QuesPaperName {
 	text-overflow: ellipsis;
 	overflow: hidden;
 	white-space: nowrap;
 	margin-top: 5px;
+}
+:dir(rtl).MobN_Qs_QuesPaperName {
+	text-align: left;
 }
 #mobQS_ReportQuesModal .modal-dialog {
 	position: relative;
@@ -154,7 +161,7 @@ body{
 .MobN_Qs_cnfrm_text {
   display: block;
   position: relative;
-  padding-left: 35px;
+  padding-inline-start: 35px;
   margin-bottom: 12px;
   cursor: pointer;
   font-size: 15px;
@@ -178,6 +185,10 @@ body{
   width: 23px;
   background-color: #83858e;
   border-radius: 4px;
+}
+:dir(rtl).cnfrm_text_checkmark {
+	left: auto;
+	right: 0;
 }
 .MobN_Qs_cnfrm_text:hover input ~ .cnfrm_text_checkmark {
     background-color: #ccc;
@@ -223,6 +234,10 @@ body{
 }
 .stickyDiv_start .MobN_reviewBtn {
 	padding: 5px 8px;
+}
+:dir(rtl).stickyDiv_start {
+	display: flex;
+	justify-content: space-between;
 }
 .MobN_Qs_exam_hedaer .MobN_ExamName,.MobN_Qs_exam_hedaer .MobN_timer{
 	display: inline-block;
@@ -316,7 +331,10 @@ body{
 .navbar-fixed-top {
     left: auto;
 }
-
+:dir(rtl).navbar-fixed-top {
+	left: 0;
+	right: unset;
+}
 .MobN_user_detail {
 	margin: 0;
 	padding: 5px 15px 0;
@@ -367,7 +385,7 @@ body{
 	height: 21px;
 	background: #fff;
 	display: inline-block;
-	margin-right: 6px;
+	margin-inline-end: 6px;
 	border-radius: 2px;
 	text-align: center;
 	vertical-align: middle;
@@ -448,6 +466,11 @@ body{
 	z-index: 999;
 	opacity: 1;
 	display: block;
+}
+:dir(rtl)#sidebar-wrapper .close {
+	right: unset;
+	left: 0;
+	transform: scaleX(-1);
 }
 .MobQsSet_paper {
 	display: block;
@@ -530,6 +553,9 @@ body{
 .MobQsSet_mark .nobs_marks {
 	width: 63%;
 	text-align: right;
+}
+:dir(rtl).MobQsSet_mark .nobs_marks {
+	text-align: left;
 }
 .nobs_detail {
 	margin: 0;
@@ -800,6 +826,9 @@ ul.mobQS_quest_ans_click {
   border-radius: 5px;
   display: block;
   text-align: center;
+}
+:dir(rtl).mBques_review_tabel > tbody > tr > th {
+	text-align: right;
 }
 .mB_review_proceed {
   background: #43c45f;

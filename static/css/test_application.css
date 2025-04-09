@@ -29,10 +29,25 @@ body{
   right:285px;
   background-size:contain
 }
+:dir(rtl).sidenav .mobQS_closebtn{
+  right:auto;
+  left:285px;
+  transform: scaleX(-1);
+  -webkit-transition:left .5s;
+  -moz-transition:left .5s;
+  -ms-transition:left .5s;
+  -o-transition:left .5s;
+  transition:left .5s;
+}
 #main{
   transition:margin-left .5s;
   margin-right:300px;
   display:block
+}
+:dir(rtl)#main{
+  margin-right:0;
+  margin-left:300px;
+  transition:margin-right .5s
 }
 .user_detail{
   margin:0;
@@ -73,7 +88,7 @@ body{
   height: 21px;
   background: #fff;
   display: inline-block;
-  margin-right: 6px;
+  margin-inline-end: 6px;
   border-radius: 2px;
   text-align: center;
   vertical-align: middle;
@@ -121,6 +136,9 @@ body{
 }
 .NwQs_langS,.stickyDiv_right{
   text-align:right
+}
+:dir(rtl).NwQs_langS, :dir(rtl).stickyDiv_right{
+  text-align:left
 }
 .question_nob_list li:active{
   background:#5ec279;
@@ -332,7 +350,7 @@ ul.quest_ans_click li:hover{
   text-align:center;
   border:1px solid #b8b8b8;
   display:inline-block;
-  margin-right:4px
+  margin-inline-end:4px
 }
 .NwQsExplore_modal{
   position:absolute;
@@ -499,6 +517,10 @@ user-select: none;
 font-weight: normal;
 color: #838383;
 }
+:dir(rtl).ts_inst_cnfrm_text {
+  padding-right: 35px;
+  padding-left: 0px;
+}
 .ts_inst_cnfrm_text input {
   position: absolute;
   opacity: 0;
@@ -512,6 +534,10 @@ height: 22px;
 width: 23px;
 background-color: #83858e;
 border-radius: 4px;
+}
+:dir(rtl).cnfrm_text_checkmark{
+  right: 0;
+  left: auto;
 }
 .ts_inst_cnfrm_text:hover input ~ .cnfrm_text_checkmark {
   background-color: #ccc;
@@ -559,6 +585,11 @@ background-color: #6894f7;
 }
 .NwQs_ResponseBtn .fa {
   margin-right: 7px;
+}
+:dir(rtl).NwQs_ResponseBtn .fa{
+  margin-left: 7px;
+  margin-right: 0px;
+  transform: scaleX(-1);
 }
 .NwIns_RightPart .ques_user_image img {
   display: block;
@@ -735,6 +766,9 @@ background-color: #6894f7;
   .test_report_submit {
     margin-right: 3%;
   }
+  :dir(rtl).modal-header .close {
+    float: left;
+  }
   .ts_select_reprt select:required {
     margin-left: 50% !important;
     margin-top: 6% !important;
@@ -847,6 +881,9 @@ padding: 5px 18px;
 font-weight: normal;
 width: 60%;
 }
+:dir(rtl).ques_review_tabel > tbody > tr > th {
+  text-align: right;
+}
 .ques_review_tabel > tbody > tr > td {
 width: 40%;
 }
@@ -941,9 +978,19 @@ svg circle {
   left: 75px;
   display: none;
  }
+ :dir(rtl).left-NwQs_paddle {
+  right: 75px;
+  left: auto;
+  transform: scaleX(-1);
+ }
  .right-NwQs_paddle {
   right: -34px;
   display: none;
+ }
+ :dir(rtl).right-NwQs_paddle {
+  left: -34px;
+  right: auto;
+  transform: scaleX(-1);
  }
  .NwQs_ExamNameTab .NwQs_paddle {
   background: #f7f7f7;
@@ -963,6 +1010,10 @@ svg circle {
 .NwQs_ExamNameTab .NwQs_sectionText{
   float:left;
   margin:4px 40px 0 0
+}
+:dir(rtl).NwQs_ExamNameTab .NwQs_sectionText{
+  float:right;
+  margin:4px 0 0 40px
 }
 .NwQs_ExamNameTab .NwQs_logo_image img {
   max-width: 200px;
@@ -998,6 +1049,10 @@ img.ins_image {
   transition: .5s;
   bottom: 0px;
   width: 300px;
+}
+:dir(rtl).sidenav {
+  right: auto;
+  left: 0;
 }
 .NwQs_stickyDiv{
  position:fixed;

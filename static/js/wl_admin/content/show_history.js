@@ -202,7 +202,7 @@ function renderTable(data, show_fail, page_id) {
             }
         });
         html_footer = `
-            <nav aria-label="..." style="float:right;">
+            <nav aria-label="..." style="float: inline-end;">
                 <ul class="pagination flex-wrap">
                     ${html_footer}
                 </ul>

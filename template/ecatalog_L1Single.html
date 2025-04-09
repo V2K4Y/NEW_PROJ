@@ -28,14 +28,14 @@
 {% end %}
 
 {% block body %}
-	<div class="slct_exam_Page" ng-controller="SingleCtrl" ng-init="load()">
+	<div class="slct_exam_Page" ng-controller="SingleCtrl" ng-init="load()" dir="{{!textDirectionCSS}}">
 		<!-- breadcrumb start -->
 		<div class="TSeries_Breadcrumb">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<ul class="TS_breadcrumb_div">
-						  	<li><a target="_self" href="/">Home</a></li>
+						  	<li id="home_text"><a target="_self" href="/"></a></li>
 						  	<li><a target="_self" href="/exams/{{ data['L0_url'] }}/{{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
 						  	<li>{{ data['L1_name'] }}</li>
 						</ul>
@@ -60,7 +60,9 @@
 					</a>
 				</div>
 				<div ng-if="whitelabel_priviledge_client" class="col-xs-12 col-sm-12 col-md-12 buttom_space">
-					<a href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform" target="_blank"><img class="img-responsive" src="{{ static_url('images/post-exam-requirements.png') }}" /></a>
+					<a href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform" target="_blank">
+            <img class="img-responsive" ng-if="lang_code === '1' || lang_code === '2' || lang_code === '14' || lang_code === '15'" ng-src="static/images/post_exam_requirements_{{!lang_code}}.png" />            
+          </a>
 				</div>
 				<!-- <div class="col-xs-12 col-sm-12 col-md-12">
 					<div class="slct_exam_text_detail">

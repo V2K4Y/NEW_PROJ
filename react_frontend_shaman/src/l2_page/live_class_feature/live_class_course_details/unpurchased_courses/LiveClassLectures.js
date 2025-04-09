@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import styles from './LiveClassLectures.module.css';
 import { AiOutlineCalendar, AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai";
+import { convertTimeIntoHrsMinsOrSecs, formatTimeWithLocalizedAMPM } from '../../../../Constant';
 
 export default class LiveClassLectures extends Component {
 
@@ -12,16 +13,24 @@ export default class LiveClassLectures extends Component {
                     <div className={`col-11 ${styles.lecture_details}`}>
                         <div className={styles.lecture_title}>{this.props.lecture_name}</div>
                         <div>
-                            <AiOutlineCalendar />
-                            <span className={styles.live_class_lecture_icons_text}> {(new Date(this.props.lecture_date).getDate()).toString().padStart(2, '0')}/{(new Date(this.props.lecture_date).getMonth() + 1).toString().padStart(2, '0')}/{new Date(this.props.lecture_date).getFullYear()}
-                                <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}> | </span>
-                            </span>
-                            <AiOutlineClockCircle />
-                            <span className={styles.live_class_lecture_icons_text}> {new Date(this.props.lecture_date).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}
-                                <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}> | </span>
-                            </span>
-                            <AiOutlineHourglass />
-                            <span className={styles.live_class_lecture_icons_text}>{this.props.lecture_duration} mins</span>
+                            <div className="d-inline-block">
+                                <AiOutlineCalendar />
+                                <span className={styles.live_class_lecture_icons_text}>
+                                    &nbsp;{(new Date(this.props.lecture_date).getDate()).toString().padStart(2, '0')}/{(new Date(this.props.lecture_date).getMonth() + 1).toString().padStart(2, '0')}/{new Date(this.props.lecture_date).getFullYear()}
+                                    <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}>&nbsp;|&nbsp;</span>
+                                </span>
+                            </div>
+                            <div className="d-inline-block">
+                                <AiOutlineClockCircle />
+                                <span className={styles.live_class_lecture_icons_text}>
+                                    &nbsp;{formatTimeWithLocalizedAMPM(this.props.lecture_date)}
+                                    <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}>&nbsp;|&nbsp;</span>
+                                </span>
+                            </div>
+                            <div className="d-inline-block">
+                                <AiOutlineHourglass />
+                                <span className={styles.live_class_lecture_icons_text}>{convertTimeIntoHrsMinsOrSecs(this.props.lecture_duration)}</span>
+                            </div>
                         </div>
                     </div>
                 </div>

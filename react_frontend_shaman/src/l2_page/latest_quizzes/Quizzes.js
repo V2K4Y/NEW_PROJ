@@ -44,13 +44,13 @@ export default class Quizzes extends Component {
         return (
             <div className="row">
                 <div className="col-12" style={{ display: this.props.quiz_insight.quizzes.length !== 0 ? 'block' : 'none' }} >
-                    <div className={styles.quizzes_heading}>LATEST QUIZZES</div>
+                    <div className={styles.quizzes_heading}>{this.props.translate('courses.quizzes.title')}</div>
                     <div className="row ">
                         <div className="col-9 col-md-10 col-sm-10">
-                            <div className={styles.quizzes_content}>Quickly assess yourself with a new quiz daily</div>
+                            <div className={styles.quizzes_content}>{this.props.translate('courses.quizzes.sub_title')}</div>
                         </div>
                         <div className="col-3 col-md-2 col-sm-2">
-                            <div className={styles.view_all_quizzes} onClick={() => this.toggleModal()}> View all</div>
+                            <div className={styles.view_all_quizzes} onClick={() => this.toggleModal()}> {this.props.translate('courses.common_btn_txt.view_all')}</div>
                         </div>
                     </div>
                     <div className='row'>
@@ -67,7 +67,7 @@ export default class Quizzes extends Component {
                                         </div>
                                         <div className="col-8 col-md-7 col-sm-7 align-self-center pe-0">
                                             <div className={styles.quiz_name} style={overflow_multiline_text_style}>{quiz.name.split('(')[0].trim()}</div>
-                                            <div className={styles.quiz_details}>{quiz.q_count} Questions | {quiz.marks} Marks | {Math.floor(`${quiz.duration}`) / 60} Mins</div>
+                                            <div className={styles.quiz_details}>{quiz.q_count} {this.props.translate('courses.quizzes.questions')} | {quiz.marks} {this.props.translate('courses.quizzes.marks')} | {Math.floor(`${quiz.duration}`) / 60} {this.props.translate('courses.quizzes.mins')}</div>
                                             <div className="d-flex" >
                                                 {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                                     return (
@@ -78,8 +78,8 @@ export default class Quizzes extends Component {
                                         </div>
                                         <div className="col-2 col-md-3 col-sm-3 d-flex align-items-center justify-content-end">
                                             <div>
-                                                <button style={{ display: quiz.report_id === null || quiz.report_id === undefined ? 'block' : 'none' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>Start</button>
-                                                <button style={{ display: quiz.report_id !== null && quiz.report_id !== undefined ? 'block' : 'none', padding: '6px 9px' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>Results</button>
+                                                <button style={{ display: quiz.report_id === null || quiz.report_id === undefined ? 'block' : 'none' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>{this.props.translate('courses.common_btn_txt.start_btn')}</button>
+                                                <button style={{ display: quiz.report_id !== null && quiz.report_id !== undefined ? 'block' : 'none', padding: '6px 9px' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>{this.props.translate('courses.common_btn_txt.result_btn')}</button>
                                             </div>
                                         </div>
                                     </div>
@@ -88,7 +88,7 @@ export default class Quizzes extends Component {
                         })}
                     </div>
                     <Modal show={this.state.show_quiz_list_modal} fullscreen={true} >
-                        <Modal.Header className={styles.quizzes_modal_header} style={{ display: 'inline' }}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.toggleModal()}></MdArrowBackIosNew> LATEST QUIZZES</Modal.Header>
+                        <Modal.Header className={styles.quizzes_modal_header} style={{ display: 'inline' }}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.toggleModal()}></MdArrowBackIosNew> {this.props.translate('courses.quizzes.title')}</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom} style={{ paddingTop: "0", paddingBottom: '0' }}>
                         <div className="row">
                             {this.props.quiz_insight.quizzes.map((quiz, idx_quiz) => {
@@ -104,7 +104,7 @@ export default class Quizzes extends Component {
                                             </div>
                                             <div className="col-8 col-md-7 col-sm-7 align-self-center pe-0">
                                                 <div className={styles.quiz_name} style={overflow_multiline_text_style}>{quiz.name.split('(')[0].trim()}</div>
-                                                <div className={styles.quiz_details}>{quiz.q_count} Questions | {quiz.marks} Marks | {Math.floor(`${quiz.duration}`) / 60} Mins</div>
+                                                <div className={styles.quiz_details}>{quiz.q_count} {this.props.translate('courses.quizzes.questions')} | {quiz.marks} {this.props.translate('courses.quizzes.marks')} | {Math.floor(`${quiz.duration}`) / 60} {this.props.translate('courses.quizzes.mins')}</div>
                                                 <div className="d-flex">
                                                     {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                                         return (
@@ -115,8 +115,8 @@ export default class Quizzes extends Component {
                                             </div>
                                             <div className="col-2 col-md-3 col-sm-3 d-flex align-items-center justify-content-end">
                                                 <div>
-                                                    <button style={{ display: quiz.report_id === null || quiz.report_id === undefined ? 'block' : 'none' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>Start</button>
-                                                    <button style={{ display: quiz.report_id !== null && quiz.report_id !== undefined ? 'block' : 'none', padding: '6px 9px' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>Results</button>
+                                                    <button style={{ display: quiz.report_id === null || quiz.report_id === undefined ? 'block' : 'none' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>{this.props.translate('courses.common_btn_txt.start_btn')}</button>
+                                                    <button style={{ display: quiz.report_id !== null && quiz.report_id !== undefined ? 'block' : 'none', padding: '6px 9px' }} className={styles.start_results_quiz_button} onClick={() => this.quizStartAndResultsFunctionality(quiz.id, quiz.report_id)}>{this.props.translate('courses.common_btn_txt.result_btn')}</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -127,7 +127,7 @@ export default class Quizzes extends Component {
                         </Modal.Body>
                     </Modal>
                     {this.state.iframe_url_quiz_app !== null
-                        ? <TestQuizOrReportModal iframe_url={this.state.iframe_url_quiz_app} hideTestAppModal={() => this.setState({ iframe_url_quiz_app: null })} refreshQuizzesData={this.props.refreshQuizzesData} />
+                        ? <TestQuizOrReportModal translate={this.props.translate} iframe_url={this.state.iframe_url_quiz_app} hideTestAppModal={() => this.setState({ iframe_url_quiz_app: null })} refreshQuizzesData={this.props.refreshQuizzesData} />
                         : null
                     }
                 </div>

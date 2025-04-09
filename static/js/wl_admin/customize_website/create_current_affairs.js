@@ -2,6 +2,7 @@
 //###################
 var GEN_CURRENT_AFFAIR_LANGS = ["1", "2"];   // Language codes for genenrate current affairs in different languages
 var CURRENT_AFFAIRS_DATA = {};
+const ISARABIC = getCookie('lang') === '15';
 //###################
 
 window.onload = init();
@@ -152,7 +153,7 @@ function updatePaginationFooter(page_id, data_count) {
 
     });
     html_footer = `
-        <nav aria-label="..." style="float:right; margin-top:10px;">
+        <nav aria-label="..." style="float: ${ISARABIC ? 'left' : 'right'}; margin-top:10px;">
             <ul class="pagination flex-wrap">
                 ${html_footer}
             </ul>
@@ -231,7 +232,7 @@ function addSlide(content_data=null) {
         let lang_code = GEN_CURRENT_AFFAIR_LANGS[idx];
         var html = `
             <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                <span class="close" id=delete_slide_${slide_id}_${lang_code} onclick="deleteSlide(this.id);" style="color:red">x</span>
+                <span class="close" id=delete_slide_${slide_id}_${lang_code} onclick="deleteSlide(this.id);" style="color:red; float: ${ISARABIC ? 'left' : 'right'};">x</span>
                 <div class="form-group row mt-2">
                     <label class="col-md-3 col-form-label">Topic Title <sup class="red">*</sup></label>
                     <div class="col-md-9">
@@ -510,6 +511,13 @@ $(window).on('scroll',function(){
         if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
             // initialize textarea with tinymce if it is in viewport and not already initialized
             initializeTinyMCE(exam_id);
+            if (ISARABIC) {
+                setTimeout(() => {
+                    $('iframe').each(function () {
+                        $('.tox-editor-container').css({ 'direction': 'rtl' });
+                    });
+                }, 100);
+            }
         }
     });
 });

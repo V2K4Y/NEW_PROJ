@@ -9,9 +9,9 @@
 }
 
 .accordion_arrow_faqs {
-    float: right;
+    float: inline-end;
     font-size: 2vw;
-    margin-right: 2%;
+    margin-inline-end: 2%;
     margin-top: -2.8%;
     color: #B4241F !important;
 }
@@ -21,9 +21,9 @@
 }
 
 .accordion_arrow_months {
-    float: right;
+    float: inline-end;
     font-size: 2vw;
-    margin-right: 2%;
+    margin-inline-end: 2%;
     margin-top: -1%;
     color: #B4241F !important;
 }
@@ -53,14 +53,14 @@
 }
 
 .calendar_icon {
-    margin-right: 1% !important;
+    margin-inline-end: 1% !important;
     width: 2vw;
     height: auto;
 }
 
 .calendar_icon_mini {
     width: 0.9vw;
-    height: auto;
+    height: 14px;
 }
 
 .calendar_container {
@@ -189,8 +189,8 @@ a:focus, a:hover {
     font-weight: 500;
     font-size: 0.8vw;
     color: #6F6A6A;
-    margin-right: -8%;
-    margin-left: -3%;
+    margin-inline-end: -8%;
+    margin-inline-start: -3%;
 }
 
 .card_badge {
@@ -208,7 +208,10 @@ a:focus, a:hover {
 .card_arrow {
     font-size: 1.7vw;
     margin-top: 3%;
-    margin-left:5%;
+    margin-inline-start:5%;
+}
+:dir(rtl).card_arrow {
+    transform: scaleX(-1);
 }
 
 .card_content_container {

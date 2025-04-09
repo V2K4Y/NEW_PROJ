@@ -46,12 +46,12 @@
 
 {% block body %}
 
-<div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
+<div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()" dir="{{!textDirectionCSS}}">
 	<div ng-show="ajaxLoading" class="update_loading internal_Loader">
 		<img src="{{ static_url('images/gif/loading.gif') }}" />
 	</div>
 	<div class="container usrMT_widthD">
-		<div class="row">
+		<div class="row profile_container">
 			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_leftSide_Bar">
 				<div class="usrTS_sidebarFixed">
 
@@ -78,8 +78,8 @@
 							<span class="tabLink_icon"></span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span>
 						</button>
-						<button id="live_class_section" ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
-							<span class="tabLink_icon_live_class"> </span>
+						<button id="live_class_section" ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" ng-style="textDirectionCSS == 'rtl' ? {'text-align':'right'} : {'text-align':'left'}" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
+							<span class="tabLink_icon_live_class" ng-style="textDirectionCSS == 'rtl' ? {'margin':'0px 0px 0px 15px'} : {'margin':'0px 15px 0px 0px'}"> </span>
 							<span ng-bind="vernacularStaticTextContent['package_info_2'][14]"></span>
 						</button>
 						<button id="refer_and_earn_section" ng-if="show_refer_and_earn" class="usrTS_Tab_links tab_link_refer_earn" onclick="openActivity(event, 'refer_and_earn')" ng-click="showFilter = false; hideShowChange();">
@@ -92,8 +92,8 @@
 						<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
 						<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span
 									ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span>
-									<span class="product_name_color" ng-if="vcco_enabled">Video Courses,</span>
-									<span class="product_name_color" ng-if="ebco_enabled">E-Library,</span>
+									<span class="product_name_color" ng-if="vcco_enabled" ng-bind="vernacularStaticTextContent['product_text'][1]"></span>
+									<span class="product_name_color" ng-if="ebco_enabled" ng-bind="vernacularStaticTextContent['product_text'][2]"></span>
 							{{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
 						<a
 							href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en_IN&gl=US"><img
@@ -106,9 +106,9 @@
 						<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
 						<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span
 									ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span>
-									<span class="product_name_color" ng-if="lcco_enabled">Live Class Courses,</span>
-									<span class="product_name_color" ng-if="vcco_enabled">Video Courses,</span>
-									<span class="product_name_color" ng-if="ebco_enabled">E-Library,</span>
+									<span class="product_name_color" ng-if="lcco_enabled" ng-bind="vernacularStaticTextContent['product_text'][0]"></span>
+									<span class="product_name_color" ng-if="vcco_enabled" ng-bind="vernacularStaticTextContent['product_text'][1]"></span>
+									<span class="product_name_color" ng-if="ebco_enabled" ng-bind="vernacularStaticTextContent['product_text'][2]"></span>
 							{{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
 						<a target="_blank" itemprop="url" id="android_app_download" style="display: none;"  href="#"><img
 								src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive"
@@ -138,7 +138,7 @@
 												<button class="btn btn-default" type="submit"><i
 														class="glyphicon glyphicon-search"></i></button>
 											</div>
-											<input class="form-control" placeholder="Filter {{!content_exam_or_course}}s..." name="srch-term"
+											<input class="form-control" placeholder="Filter {{!content_exam_or_course}}..." name="srch-term"
 												type="text">
 										</div>
 										<div class="MExamS_List">
@@ -185,7 +185,7 @@
 													</ul>
 													<h3 ng-bind="tests[2]"></h3>
 													<p
-														ng-bind="tests[3] + ' Questions&nbsp;|&nbsp; '+tests[4]+' Marks&nbsp;|&nbsp;'+min_converter(tests[5])">
+														ng-bind="tests[3] +' ' + vernacularStaticTextContent['exam_text'][0] + '&nbsp;|&nbsp;'+tests[4]+' '+ vernacularStaticTextContent['exam_text'][1] + '&nbsp;|&nbsp;'+min_converter(tests[5])">
 													</p>
 												</div>
 												<div class="tsMt_examRight_p">
@@ -217,7 +217,7 @@
 													</div>
 													<div class="boughtExam_lg_name">
 														<h3 ng-bind="packs[0]"></h3>
-														<p ng-bind="packs[5] + ' ' + content_exam_or_course + 's'"></p>
+														<p ng-bind="packs[5] + ' ' + content_exam_or_course"></p>
 														<span class="text-danger" ng-bind="expireMsg[$index]"></span>
 													</div>
 												</div>
@@ -231,7 +231,7 @@
 														ng-repeat="list in subTestList[packs[1]]">
 														<div class="tsMt_examLeft_p">
 															<h3 ng-bind="list[0]"></h3>
-															<p ng-bind="list[2] + ' Tests'"></p>
+															<p ng-bind="list[2] +' '+vernacularStaticTextContent['exam_text'][3]"></p>
 														</div>
 														<div class="tsMt_examRight_p">
 															<a ng-href="{{!list[1]}}" target="_self"
@@ -277,7 +277,7 @@
 												<div class="tsMt_examLeft_p">
 													<h3 ng-bind="exams[0]" title="{{!exams[0]}}"></h3>
 													<p
-														ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])">
+														ng-bind="exams[1] +' '+ vernacularStaticTextContent['exam_text'][0] + ' &nbsp;|&nbsp; '+exams[2]+' ' + vernacularStaticTextContent['exam_text'][1] + '&nbsp;|&nbsp;'+min_converter(exams[3])">
 													</p>
 													<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
 												</div>
@@ -303,7 +303,7 @@
 												<div class="tsMt_examLeft_p">
 													<h3 ng-bind="quizes[0]" title="{{!quizes[0]}}"></h3>
 													<p
-														ng-bind="quizes[1] + ' Questions &nbsp;|&nbsp; '+quizes[2]+' Marks&nbsp;|&nbsp;'+min_converter(quizes[3])">
+														ng-bind="quizes[1] +  vernacularStaticTextContent['exam_text'][0] + '&nbsp;|&nbsp; '+quizes[2]+' '+ vernacularStaticTextContent['exam_text'][1] +'&nbsp;|&nbsp;'+min_converter(quizes[3])">
 													</p>
 													<p ng-bind="getStrDate(quizes[6])" class="tsM_dateT"></p>
 												</div>
@@ -421,10 +421,9 @@
 											ng-init="s_index = $index;" ng-show="upcomingTests.length > 0">
 											<div class="tsMt_upcomingTime">
 												<div class="tsMt_UpC_exam">
-													<p class="UpC_examH1">{{!get_Date(tests.sch_start)}} -
-														{{!get_Date(tests.sch_end)}} <span ng-show="!tests.expired"
+													<p class="UpC_examH1"><span>{{!get_Date(tests.sch_start)}}</span>&nbsp;-&nbsp;<span>{{!get_Date(tests.sch_end)}}</span> <span ng-show="!tests.expired"
 															ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'UpC_examTags':'UpC_examTags UpCtag_two'"
-															ng-bind="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'Ongoing':'Upcoming'"></span>
+															ng-bind="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?vernacularStaticTextContent['exam_text'][8]:vernacularStaticTextContent['exam_text'][7]"></span>
 													</p>
 												</div>
 												<div class="tsMt_UpC_Time">
@@ -447,7 +446,7 @@
 														</span>
 													</p>
 													<h3 ng-show="tests.expired" class="text-danger"
-														style="float: right;"
+														ng-style="textDirectionCSS === 'rtl' ? {'float':'left'} : {'float':'right'}"
 														ng-bind="updateStringContentExamToCourse(vernacularStaticTextContent['classAssistant'][5])"></h3>
 												</div>
 												<h3 class="UpC_examH2" ng-bind="tests.sch_name"></h3>
@@ -487,7 +486,7 @@
 							<div ng-if="packages.ts_pack_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.ts.pack_name"></h3>
-									<p class="ts_MT_Pkgnob" ng-if="packages.ts.total_tests" ng-bind="packages.ts.total_tests + ' ' + 'Tests'"></p>
+									<p class="ts_MT_Pkgnob" ng-if="packages.ts.total_tests" ng-bind="packages.ts.total_tests + ' ' + vernacularStaticTextContent['exam_text'][3]"></p>
 								</div>
 								<div class="tsMt_orderPriceRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.ts.price" ng-bind="currency_symbol +packages.ts.price ">
@@ -501,7 +500,7 @@
 									</tr>
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
-										<td ng-bind="packages.ts.validity + ' ' + 'Days'"></td>
+										<td ng-bind="packages.ts.validity + ' ' + vernacularStaticTextContent['exam_text'][9]"></td>
 									</tr>
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][4]"></td>
@@ -510,7 +509,7 @@
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][5]"></td>
 										<td ng-if="packages.ts.remaining_time > 0 "
-											ng-bind="packages.ts.remaining_time + ' ' +'Days'"></td>
+											ng-bind="packages.ts.remaining_time + ' ' + vernacularStaticTextContent['exam_text'][9]"></td>
 										<td ng-if="packages.ts.remaining_time < 0 "
 											ng-bind="vernacularStaticTextContent['package_info_2'][13]"></td>
 									</tr>
@@ -641,7 +640,7 @@
 											</tr>
 											<tr ng-if="packages.vdco.video_course_validity != null">
 												<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
-												<td ng-bind="packages.vdco.video_course_validity + ' ' + 'Days'"></td>
+												<td ng-bind="packages.vdco.video_course_validity + ' ' + vernacularStaticTextContent['exam_text'][9]"></td>
 											</tr>
 											<tr ng-if="packages.vdco.video_course_validity != null">
 												<td ng-bind="vernacularStaticTextContent['package_info'][4]"></td>
@@ -649,7 +648,7 @@
 											</tr>
 											<tr ng-if="packages.vdco.video_course_validity != null">
 												<td ng-bind="vernacularStaticTextContent['package_info'][5]"></td>
-												<td ng-if="packages.vdco.remaining_time > 0 " ng-bind="packages.vdco.remaining_time + ' ' +'Days'"></td>
+												<td ng-if="packages.vdco.remaining_time > 0 " ng-bind="packages.vdco.remaining_time + ' ' + vernacularStaticTextContent['exam_text'][9]"></td>
 												<td ng-if="packages.vdco.remaining_time <= 0 " ng-bind="vernacularStaticTextContent['package_info_2'][13]"></td>
 											</tr>
 										</table>
@@ -775,12 +774,9 @@
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
 												<div class="form-group">
-													<label
-														ng-bind="vernacularStaticTextContent['my_account'][6]"></label>
-													<input type="password" placeholder="***********"
-														class="form-control" readonly><span class="pswChange_text"
-														ng-click="showPopUp(1);" style="width:auto;"
-														ng-bind="vernacularStaticTextContent['my_account'][7]"></span>
+													<label ng-bind="vernacularStaticTextContent['my_account'][6]"></label>
+													<input type="password" placeholder="***********" class="form-control" readonly>
+													<span class="pswChange_text" ng-click="showPopUp(1);" style="width:auto;" ng-bind="vernacularStaticTextContent['my_account'][7]"></span>
 												</div>
 											</div>
 										</div>
@@ -796,7 +792,7 @@
 												<div class="form-group">
 													<label ng-bind="vernacularStaticTextContent['my_account'][9]"></label>
 													<input type="email" ng-model="userData.email" class="form-control" readonly>
-													<span id="email_change_id" class="phone_change" ng-click="showPopUp(3);" style="width:auto; display:unset;">Change</span>
+													<span id="email_change_id" class="phone_change" ng-click="showPopUp(3);" style="width:auto; display:unset;" ng-style="language_code == '14' ? {'top':'72px'}:{'top':'45px'}" ng-bind="vernacularStaticTextContent['my_account'][7]"></span>
 												</div>
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs usrS_MT_select2">
@@ -873,12 +869,12 @@
 											<span id="user_referral_code" ng-bind="referral_code"></span> <i class="fa fa-copy" style="cursor: pointer; font-weight: normal;" onclick="copyReferralCode()"></i>
 										</div>
 										<div id="generate_referral_code" ng-if="!referral_code" style="text-align: center;">
-											<button class="btn btn-success" ng-click="generateReferralCode(this);">Generate Referral Code <i class="fa fa-gift" aria-hidden="true"></i></button>
+											<button class="btn btn-success" ng-click="generateReferralCode(this);" ng-bind="vernacularStaticTextContent['refer_text'][0]"><i class="fa fa-gift" aria-hidden="true"></i></button>
 										</div>
 										<div id="available_coupon_div" ng-if="alloted_coupon_data.length">
 											<b ng-bind="vernacularStaticTextContent['refer_and_earn'][6]" style="font-size: 20px;"></b>
-											<p style="margin-bottom: 0px;">Coupon Code: <span ng-bind="alloted_coupon_data[0]"></span></p>
-											<p>Discount: <span ng-bind="alloted_coupon_data[1]"></span>%</p>
+											<p style="margin-bottom: 0px;"><span ng-bind="vernacularStaticTextContent['refer_text'][1]"></span><span ng-bind="alloted_coupon_data[0]"></span></p>
+											<p ng-bind="vernacularStaticTextContent['refer_text'][2]"><span ng-bind="alloted_coupon_data[1]"></span>%</p>
 										</div>
 										<br>
 										<p style="font-weight:bold;" ng-bind="vernacularStaticTextContent['refer_and_earn'][3]"></p>
@@ -896,7 +892,7 @@
 					<div class="Mtest_DeskTopFilter" ng-if="users_test_report_download">
 						<div class="Mtest_filterSlct">
 							<a target="_self" ng-href="/api/v1/generic_handler?action=download_users_report&show_users_test_report_download_page=1">
-								<h5 style="text-decoration: underline; color: #2a7df3; text-align: center;">Download Users Test Report</h5>
+								<h5 style="text-decoration: underline; color: #2a7df3; text-align: center;" ng-bind="vernacularStaticTextContent['rem_text'][3]"></h5>
 							</a>
 						</div>
 					</div>
@@ -1031,7 +1027,7 @@
 												<span class="chk_examsNameDesp">
 													<p class="chk_examsMain">
 														<span class="tsmt_mExamName">{{!l0[1]}}</span>
-														<span class="selectedTagsClass" ng-if="selectedTags[l0[0]] > 0">{{!selectedTags[l0[0]] + ' ' + content_exam_or_course + 's Selected'}}</span>
+														<span class="selectedTagsClass" ng-if="selectedTags[l0[0]] > 0">{{!selectedTags[l0[0]] + ' ' + content_exam_or_course + ' ' + vernacularStaticTextContent['rem_text'][0]}}</span>
 													</p>
 													<p class="chk_SubExams">{{!l0[2].join(", ")}}</p>
 												</span>
@@ -1087,7 +1083,7 @@
 		<!-- password popup start -->
 		<div id="Usr_changePswd" class="usrMT_modal">
 			<div class="usrMT_modal-content animate">
-				<span onclick="$('#Usr_changePswd').hide();$('body').css('overflow-y', 'auto');" class="usrMT_close" ng-click="loader()" title="Close Modal">×</span>
+				<span onclick="$('#Usr_changePswd').hide();$('body').css('overflow-y', 'auto');" class="usrMT_close" ng-click="loader()" title="{{!vernacularStaticTextContent['tooltip_text']}}">×</span>
 				<div class="usrMT_modal-header">
 					<div class="usrMT_MheaderLeft">
 						<h3 ng-bind="msg_for_chnage"></h3>
@@ -1099,19 +1095,19 @@
 
 						<div class="form-group chngPswd_input">
 							<input type="password" ng-model="old_pass" class="form-control"
-								placeholder="Current Password*">
+							placeholder="{{!vernacularStaticTextContent['form_text'][1]}}">
 						</div>
 						<div class="form-group chngPswd_input">
-							<input type="password" ng-model="new_pass" class="form-control" placeholder="New Password*">
+							<input type="password" ng-model="new_pass" class="form-control" placeholder="{{!vernacularStaticTextContent['form_text'][2]}}">
 						</div>
 						<div class="form-group chngPswd_input">
 							<input type="password" ng-model="new_conf_pass" class="form-control"
-								placeholder="Confirm New Password*">
+								placeholder="{{!vernacularStaticTextContent['form_text'][3]}}">
 						</div>
 						<button class="btn center-block"
 							ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass"
 							type="button" class="btn Edit_save center-block" ng-click="update_pass()"
-							ng-bind="vernacularStaticTextContent['Usr_changePswd'][1]">SAVE</button>
+							ng-bind="vernacularStaticTextContent['Usr_changePswd'][1]"></button>
 						<p ng-bind="passUpdateStr" style="text-align: center; margin-top: 3%;"></p>
 					</form>
 
@@ -1133,16 +1129,16 @@
 
 					<form id="verify_otp" ng-submit="addPhoneNo(1, new_number, otp_input)">
 						<div class="form-group chngPswd_input">
-							<input type="text" ng-model="otp_input" class="form-control" placeholder="Enter OTP"
+							<input type="text" ng-model="otp_input" class="form-control" placeholder="{{!vernacularStaticTextContent['form_text'][8]}}"
 								maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
 						</div>
 
 						<button class="btn center-block" ng-disabled="!otp_input || otp_input.length != 6 ||  rot_s==1"
-							class="btn Edit_save center-block">VERIFY OTP <span ng-show="rot_s==1"><span><i
+							class="btn Edit_save center-block"><span ng-bind="vernacularStaticTextContent['form_text'][4]"></span> <span ng-show="rot_s==1"><span><i
 										class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
 
 						<button ng-disabled="timer_2 !== '(0)'" type="button" class="center-block resend_opt_btn"
-							ng-click="addPhoneNo(0, new_number)"><span>RESEND OTP </span><span
+							ng-click="addPhoneNo(0, new_number)" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'} : {}"><span ng-bind="vernacularStaticTextContent['form_text'][5]"></span><span
 								ng-hide="timer_2 === '(0)'" ng-bind="timer_2"></span></button>
 						<!-- btn center-block  -->
 
@@ -1154,9 +1150,9 @@
 
 					<form id="change_email_form" ng-submit="updateVerifiedEmailID(0, new_email)">
 						<div class="form-group chngPswd_input">
-							<input type="text" ng-model="new_email" class="form-control" placeholder="New Email">
+							<input type="text" ng-model="new_email" class="form-control" placeholder="{{!vernacularStaticTextContent['form_text'][7]}}">
 						</div>
-						<button class="btn Edit_save center-block" ng-disabled="!new_email || rot_v==1" type="submit">Change Email
+						<button class="btn Edit_save center-block" ng-disabled="!new_email || rot_v==1" type="submit"><span ng-bind="vernacularStaticTextContent['form_text'][6]"></span>
 							<span ng-show="rot_v==1">
 								<span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span>
 							</span>
@@ -1168,12 +1164,12 @@
 
 					<form id="verify_email_otp" ng-submit="updateVerifiedEmailID(1, new_email, email_otp_input)">
 						<div class="form-group chngPswd_input">
-							<input type="text" ng-model="email_otp_input" class="form-control" placeholder="Enter OTP" maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+							<input type="text" ng-model="email_otp_input" class="form-control" placeholder="{{!vernacularStaticTextContent['form_text'][8]}}" maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
 						</div>
-						<button class="btn Edit_save center-block" ng-disabled="!email_otp_input || email_otp_input.length != 6 ||  rot_s==1">VERIFY OTP 
+						<button class="btn Edit_save center-block" ng-disabled="!email_otp_input || email_otp_input.length != 6 ||  rot_s==1"><span ng-bind="vernacularStaticTextContent['form_text'][4]"></span>
 							<span ng-show="rot_s==1"><span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
-						<button ng-disabled="timer_2 !== '(0)'" type="button" class="center-block resend_opt_btn" ng-click="updateVerifiedEmailID(0, new_email)">
-							<span>RESEND OTP </span><span ng-hide="timer_2 === '(0)'" ng-bind="timer_2"></span></button>
+						<button ng-disabled="timer_2 !== '(0)'" type="button" class="center-block resend_opt_btn" ng-click="updateVerifiedEmailID(0, new_email)" ng-style="textDirectionCSS === 'rtl' ? {'display':'flex'} : {}">
+							<span ng-bind="vernacularStaticTextContent['form_text'][5]"></span><span ng-hide="timer_2 === '(0)'" ng-bind="timer_2"></span></button>
 						<div ng-if="add_email_error" style="text-align: center; margin-top: 35px;">
 							<p class="text-danger" ng-bind="add_email_error"></p>
 						</div>
@@ -1184,7 +1180,7 @@
 		</div>
 		<!-- password popup end -->
 		<!--scroll top -->
-		<a href="#" id="back-to-top" title="Back to top"><i class="fa fa-angle-up"></i></a>
+		<a href="#" id="back-to-top" title="{{!vernacularStaticTextContent['rem_text'][4]}}"><i class="fa fa-angle-up"></i></a>
 	</div>
 	<!-- The Modal -->
 	<div class="modal fade" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
@@ -1231,6 +1227,7 @@
 		history.pushState({}, '', window.location.pathname + `?type=${evt.currentTarget.id}`);
 	}
 	let url_params = new URLSearchParams(window.location.search);
+	let vernacularStaticTextContent  = null;
 	if (url_params.get('type') && url_params.get('type') === 'bought') {
 		// Open ordeer history after buying a package.
 		$("#package_info_section")[0].click();
@@ -1312,7 +1309,13 @@
 			});
 		}); */
 		let current_date = new Date();
-		showClass(current_date.getFullYear(), current_date.getMonth() + 1, current_date.getDate());
+		setTimeout(function () {
+			let element = angular.element(document.querySelector('.Mytest_View'));
+			let $scope = element.scope();
+			let $rootScope = $scope.$root;
+			vernacularStaticTextContent = $rootScope.vernacularStaticTextContent
+			showClass(current_date.getFullYear(), current_date.getMonth() + 1, current_date.getDate());
+		}, 1200);
 	});
 	//mob filterlist
 	$('.Mb_filterOpen').click(function () {
@@ -1338,27 +1341,27 @@
 					let live_animation_btn = '';
 
 					if (data[10]) {
-						live_animation_btn = `<button type="button" class="btn btn-light btn-sm"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 14px;"></span>Live</button>`;
-						status_html_str = `<p class="ng-binding" color="red"><i class="fa fa-hourglass-half" style="margin-right: 5px; font-size: 13px;" aria-hidden="true"></i> ${data[4] ? data[4] : 0} Mins</p>`;
+						live_animation_btn = `<button type="button" class="btn btn-light btn-sm"><img src="/static/images/l2_page/live_icon.gif" style="height: 14px;"><span>${vernacularStaticTextContent['live_class_text'][0]}</span></button>`;
+						status_html_str = `<p class="ng-binding hourglass_style" color="red"><i class="fa fa-hourglass-half" aria-hidden="true"></i> <span >${data[4] ? data[4] : 0} ${vernacularStaticTextContent['classAssistant'][3]}</span></p>`;
 						join_class_btn_html = `
 							<div class="tsMt_examRight_p">
-								<button target="_self" class="btn btn-success btn-sm ng-binding" onclick="joinLiveStream('${data[10]}')">Join Live Stream</button>
+								<button target="_self" class="btn btn-success btn-sm ng-binding" onclick="joinLiveStream('${data[10]}')">${vernacularStaticTextContent['live_class_text'][1]}</button>
 							</div>`;
 					} else if (!is_class_scheduled) {
-						status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Started at</span> &nbsp;${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
-						attendee_count_html = `Attendee ${data[8]} | `;
+						status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">${vernacularStaticTextContent['live_class_text'][2]}</span> &nbsp;<span>${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</span></p>`;
+						attendee_count_html = `${vernacularStaticTextContent['live_class_text'][3]} ${data[8]} | `;
 					} else if (data[1] && data[2] && is_class_scheduled) {
-						live_animation_btn = `<button type="button" class="btn btn-light btn-sm"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 14px;"></span>Live</button>`;
-						status_html_str = `<p class="ng-binding" color="red"><i class="fa fa-hourglass-half" style="margin-right: 5px; font-size: 13px;" aria-hidden="true"></i> ${data[4] ? data[4] : 0} Mins</p>`;
+						live_animation_btn = `<button type="button" class="btn btn-light btn-sm"><img src="/static/images/l2_page/live_icon.gif" style="height: 14px;"><span>${vernacularStaticTextContent['live_class_text'][0]}</span></button>`;
+						status_html_str = `<p class="ng-binding hourglass_style" color="red"><i class="fa fa-hourglass-half" aria-hidden="true"></i> &nbsp;<span>${data[4] ? data[4] : 0} ${vernacularStaticTextContent['classAssistant'][3]}</span></p>`;
 						join_class_btn_html = `
 							<div class="tsMt_examRight_p">
-								<button target="_self" class="btn btn-success btn-sm ng-binding" onclick="joinClass(${data[5]})">Join Now</button>
+								<button target="_self" class="btn btn-success btn-sm ng-binding" onclick="joinClass(${data[5]})">${vernacularStaticTextContent['live_class_text'][4]}</button>
 							</div>`;
 					} else if (is_class_scheduled && !(data[1] || data[2])) {
 						if (class_schedule_date.getDate() == selected_date) {
-							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46; margin-right: 5px;">Starts at </span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46">${vernacularStaticTextContent['live_class_text'][5]} </span>&nbsp;<span>${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</span></p>`;
 						} else {
-							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Starts on</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">${vernacularStaticTextContent['live_class_text'][6]}</span>&nbsp;<span>${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</span></p>`;
 						}
 					}
 
@@ -1370,7 +1373,7 @@
 						${live_animation_btn}
 					</div>
 					${status_html_str}
-					<p class="tsM_dateT ng-binding" style="margin:0px">${attendee_count_html} By ${data[7]}</p>
+					<p class="tsM_dateT ng-binding" style="margin:0px">${attendee_count_html} ${vernacularStaticTextContent['exam_text'][10]} ${data[7]}</p>
 					</div>
 					${join_class_btn_html}
 					</div>
@@ -1379,7 +1382,7 @@
 				if (card_html == '') {
 					card_html += `
 					<div class="tsMt_exam_details" style="text-align: center;">
-					<h3 class="ng-binding">We will notify you for any upcoming classes</h3>
+					<h3 class="ng-binding">${vernacularStaticTextContent['live_class_text'][7]}</h3>
 					</div>
 					`;
 				}

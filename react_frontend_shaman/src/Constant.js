@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import package_json from '../package.json'
+import i18n from "./i18n";
 
 const EG_ENVIRON = 'LIVE';
 export const BASE_URL = EG_ENVIRON === 'LIVE' ? window.location.origin : `${window.location.origin.replace('3000', '8001')}`;
@@ -29,6 +30,8 @@ export let LIVE_APP = {
 export let IS_HOMEPAGE_LOADED = {
     'status': false
 }
+
+let available_languages = null;
 
 export function updateLoaderCounterState(global_loader_state, shimmer_key = 0) {
     // Send message to update global loader counter
@@ -259,11 +262,14 @@ export const error_dialog_button = {
     color: 'black'
 }
 
-export function setCookie(cookie_name, cookie_data, cookie_expire_year_count = 1) {
+export function setCookie(cookie_name, cookie_data, cookie_expire_year_count = 1, set_domain_explicitly = true) {
     // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year by default, because without expiry, the cookie becomes a session cookie.
     let date = new Date();
     date.setTime(date.getTime() + (1000 * 60 * 60 * 24 * 365 * cookie_expire_year_count));
-    let cookie = `${cookie_name}=${cookie_data}; path=/; domain=${window.location.hostname}`;
+    let cookie = `${cookie_name}=${cookie_data}; path=/`;
+    if (set_domain_explicitly) {
+        cookie += `; domain=${window.location.hostname}`;
+    }
     if (cookie_expire_year_count !== 0) {
         cookie += `; expires=${date.toGMTString()}`;
     }
@@ -660,7 +666,7 @@ export function convertTimeIntoHrsMinsOrSecs(time, is_time_in_secs = false) {
     if (is_time_in_secs) {
         if (time < 60) {
             const seconds = Math.floor(time);
-            return `${seconds} ${seconds === 1 ? 'sec' : 'secs'}`;
+            return `${seconds} ${seconds === 1 ? i18n.t('courses.time.sec') : i18n.t('courses.time.secs')}`;
         }
         time = time / 60;
     }  
@@ -668,13 +674,22 @@ export function convertTimeIntoHrsMinsOrSecs(time, is_time_in_secs = false) {
     const minutes = Math.floor(time % 60);
     let result = '';
     if (hours > 0) {
-        result += `${hours} ${hours === 1 ? 'hr' : 'hrs'} `;
+        result += `${hours} ${hours === 1 ? i18n.t('courses.time.hr') : i18n.t('courses.time.hrs')} `;
     }
     if (minutes > 0) {
-        result += `${minutes} ${minutes === 1 ? 'min' : 'mins'}`;
+        result += `${minutes} ${minutes === 1 ? i18n.t('courses.time.min') : i18n.t('courses.time.mins')}`;
     }
     return result;
 }
+
+export function formatTimeWithLocalizedAMPM(date) {
+    // Replace AM/PM with localized versions from i18n
+    const formattedTime = new Date(date).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    return formattedTime
+        .replace("AM", i18n.t("courses.time.am"))
+        .replace("PM", i18n.t("courses.time.pm"));
+};
 
 export function isSafariBrowser() {
     /*
@@ -801,4 +816,12 @@ export function isAppOpenedByAppleUserLooseCheck() {
 
 export function isAppleUserLoggedInAsGuest() {
     return localStorage.getItem('is_guest_login_for_apple') !== null;
+}
+
+export function setAvailableLangauges(data) {
+    available_languages = data;
+}
+
+export function getAvailableLangauges() {
+    return available_languages;
 }

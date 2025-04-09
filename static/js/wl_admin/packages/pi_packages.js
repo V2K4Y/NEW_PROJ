@@ -196,7 +196,7 @@ function updatePaginationFooter(page_id, no_of_pages) {
         }
     });
     html_footer = `
-        <nav aria-label="..." style="float:right;">
+        <nav aria-label="..." style="float: inline-end;">
             <ul class="pagination flex-wrap">
                 ${html_footer}
             </ul>

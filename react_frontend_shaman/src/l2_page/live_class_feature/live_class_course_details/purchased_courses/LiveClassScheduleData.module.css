@@ -73,15 +73,16 @@
 }
 
 .lecture_no {
-    padding-right: 0 !important;
-    padding-left: 5px !important;
+    padding-inline-end: 0 !important;
+    padding-inline-start: 5px !important;
     display: inline-block;
     text-align: center;
+    font-size: 14px;
 }
 
 .lecture_details {
-    padding-right: 0 !important;
-    padding-left: 2px !important;
+    padding-inline-end: 0 !important;
+    padding-inline-start: 2px !important;
 }
 
 .lecture_title {
@@ -89,7 +90,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding-right: 0.5rem;
+    padding-inline-end: 0.5rem;
 }
 
 .live_class_lecture_icons_text {
@@ -99,7 +100,7 @@
 }
 
 .live_class_list_join_btn {
-    padding: 0px 5px 2px;;
+    padding: 0px 5px 2px;
     border-radius: 3.853px;
     border: 0.963px solid #07C269;
     background: #07C269;

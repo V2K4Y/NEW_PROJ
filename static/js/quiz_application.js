@@ -34,6 +34,7 @@
         $scope.onGoingReport = false;
         $scope.reportOn = false;
         $scope.vernacularStaticTextContent = null;
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 
         // Internal variables
         var fadeInLeft = 'slide-fadein-left',
@@ -66,6 +67,7 @@
             let quizId = $location.url().split('/')[2];
             getVernacularTextContent(getLanguageCode());
             loadLanguages().then(e => loadTest(quizId));
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         };
 
         // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly

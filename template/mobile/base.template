@@ -56,7 +56,7 @@
 
         <script src="{{ static_url('pwa_android/js/pwa_app.js') }}" defer></script>
         <script src="{{ static_url('node_modules/jquery/jquery-3.6.0-min.js') }}"></script>
-        <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}" defer></script>
+        <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
         <!-- Mo Engage Start -->
         <script type="text/javascript">
@@ -237,7 +237,7 @@
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
                                     <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Log In</a> 
                                     <span id="signup_button">
-                                        |<a target="_self" style="margin-left: 5px;" onclick="sendGoogleAnalyticsEvent();" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Sign Up</span></a>
+                                        <div style="display: inline; font-weight: bold;">|</div><a target="_self" style="margin-left: 5px;" onclick="sendGoogleAnalyticsEvent();" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Sign Up</span></a>
                                     </span>
                                     {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
@@ -294,13 +294,28 @@
                 <div class="tsN_head-one" id="Tst_Fixed_navbar">
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
-                            <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
-                            <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url">
-                                <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive" style="width: 100%; height: 100%; object-fit: contain;">
-                             </a>
-                            <span class="H_container">
-                                <div class="TS_search header_text" ng-click="showSearch = true"></div>
-                            </span>
+                            <div style="text-align: unset; display: flex; align-items: center;">
+                                <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
+                                <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url" style="width: unset; margin-inline-start: 10px">
+                                    <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive" style="width: 100%; height: 100%; object-fit: contain; max-height: 30px;">
+                                </a>
+                            </div>
+                            <div class="search_lang_block">
+                                <span class="H_container" style="margin-right: unset">
+                                    <div class="TS_search header_text" ng-click="showSearch = true"></div>
+                                </span>
+                                <div style="color: white;">
+                                    <div class="dropdown" name="langSwitcher" id="langSwitcher" style="display:none;" value="">
+                                        <div class="dropdown-toggle" id="selectedLang">
+                                            <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0V0z"></path><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 015.08 16zm2.95-8H5.08a7.987 7.987 0 014.33-3.56A15.65 15.65 0 008.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"></path></svg>
+                                            <span id="selectedLangText"></span>
+                                            <span id="selectedLangFullForm" style="display: none;"></span>
+                                        </div>
+                                        <div class="dropdown-menu" id="languageMenu">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="srch_open" id="Slide_Div" ng-show="showSearch">
                                 <form class="mbH_exam_search">
                                     <div class="input-group add-on">
@@ -636,11 +651,11 @@
                 <div class="eg_footer_meu_wrap"  style="display: none;" id="eg_url_advertise_with_us">          
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business"><b class="lang" key="business">BUSINESS</b></span> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_advertise_herf"><span id="footer_article_heading_advertise">Advertise with us</span></a></li>
+                        <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_advertise_herf"><span id="footer_article_heading_advertise" key="advertise">Advertise with us</span></a></li>
                     </ul>
                 </div>
                 {% end %}
-                <div class="eg_address_wrap">
+                <div class="eg_address_wrap" dir="ltr">
                     <p class="eg_footer_logo" style="display: flex; justify-content: center; padding-top: 10px;">
                         <a target="_self" itemprop="url" href="/" rel="home">
                             <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" loading="lazy" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
@@ -684,8 +699,8 @@
                         </div>
                     </div>
                     {% end %}
-                    <div class="info" id="footer_follow_us_section">
-                        <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br>
+                    <div id="footer_follow_us_section">
+                        <b style="font-size:1.5rem;color: #ffffff" class="lang" key="follow">Follow Us On</b><br>
                         <ul class="eg-footer-social">
                             <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" loading="lazy" alt="facebook"></i></a></li>
                             <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" loading="lazy" alt="twitter"></a></li>
@@ -694,15 +709,6 @@
                             <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/instagram.png') }}" loading="lazy" alt="instagram"></a></li>
                             <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img  src="{{ static_url('images/Social_media_icons/telegram.png') }}" loading="lazy" alt="telegram"></a></li>
                         </ul>
-                    </div>
-                </div>
-                <div style="text-align: center; margin-top: 30px">
-                    <div style="color: white;">
-                        <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="display:none;">
-                            <option ng-click='uiLanguageMoengageEvent($event);' value="1" selected>&nbsp; &nbsp; &nbsp;English</option>
-                            <option ng-click='uiLanguageMoengageEvent($event);' value="2">&nbsp; &nbsp; &nbsp;हिंदी</option>
-                            <option ng-click='uiLanguageMoengageEvent($event);' value="14" selected>&nbsp; &nbsp; &nbsp;Español</option>
-                        </select>
                     </div>
                 </div>
                 <div class="line_footer"></div>
@@ -718,18 +724,18 @@
                     <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
                     <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap">Sitemap</a></li>
                     {% else %}
-                    <li id="eg_url_disclaimer" style="display: none;"><a id="footer_link_disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
-                    <li id="eg_url_terms_and_conditions" style="display: none;"><a target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
-                    <li id="eg_url_privacy_policy" style="display: none;"><a target="_blank" itemprop="url" href="">Privacy Policy</a></li>
-                    <li id="eg_url_refund_policy" style="display: none;"><a target="_blank" itemprop="url" href="">Refund Policy</a></li>
-                    <li id="eg_url_sitemap" style="display: none;"><a target="_blank" itemprop="url" href="">Sitemap</a></li>
+                    <li id="eg_url_disclaimer" style="display: none;"><a id="footer_link_disclaimer" class="lang" key="disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
+                    <li id="eg_url_terms_and_conditions" style="display: none;"><a class="lang" key="TndC" target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
+                    <li id="eg_url_privacy_policy" style="display: none;"><a class="lang" key="privacypolicy" target="_blank" itemprop="url" href="">Privacy Policy</a></li>
+                    <li id="eg_url_refund_policy" style="display: none;"><a class="lang" key="refundpolicy" target="_blank" itemprop="url" href="">Refund Policy</a></li>
+                    <li id="eg_url_sitemap" style="display: none;"><a class="lang" key="sitemap" target="_blank" itemprop="url" href="">Sitemap</a></li>
                     {% end %}
                 </ul>
                 <div class="eg_copyright_text">
                     {% if r_data.get('whitelabel_priviledge_client') %}
-                    <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                    <p><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                     {% else %}
-                    <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                    <p><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     {% end %}
                     {% if r_data['show_poweredby'] %}
                     <div class="text-center">
@@ -804,6 +810,17 @@
                     $('.testS_examSearch_list').hide();
                 }
             });
+
+            // Show the language option
+            $(".dropdown-toggle").click(function () {
+                $("#languageMenu").toggle();
+            });
+            // Close the menu when clicked outside
+            $(document).click(function (e) {
+                if (!$(e.target).closest(".dropdown").length) {
+                    $("#languageMenu").hide();
+                }
+            });
         });
     </script>
 
@@ -844,17 +861,41 @@
     
     </script>
     <script>
-        function changeLang(){
-            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
-            $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
+        function changeLang(lang_id = null){
+            const set_lang_id = lang_id !== null ? lang_id : $.cookie("lang")
+            if ($("#langSwitcher").attr("value") === `${set_lang_id}`) {
+                // If selected langauge is same as before, then hide the dropdown and return
+                $("#languageMenu").hide();
+                return;
+            }
+            const selected_lang_item = $(".dropdown-item[data-value='" + set_lang_id + "']");
+            if (selected_lang_item.length) {
+                // Update lang short code to show in header
+                $("#selectedLangText").text(selected_lang_item.attr("data-short"));
+                // Update text so that we can extract selected langauge when required
+                $("#selectedLangFullForm").text(selected_lang_item.text());
+                // Setting value so that we can extract lang_id whenever required
+                $("#langSwitcher").attr("value", set_lang_id);
+                // Remove existing check
+                $(".dropdown-item span").remove();
+                $(".dropdown-item").css({"color": "black", "display": "", "justify-content": ""});
+                // Append check to the selected item
+                selected_lang_item.append('<span> ✔</span>');
+                selected_lang_item.css({'color': '#b40000', 'display': 'flex', 'justify-content': 'space-between'});
+            }
+            $.cookie("lang", set_lang_id, { path: "/" });
             location.reload(true);
             CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
         jQuery(document).ready(function($) {
-            $("#langSwitcher").show();
+            let q_args = new URLSearchParams(window.location.search);
+            if (!q_args.get('app_homepage')) {
+                // Show langauge dropdown only when opened in mweb
+                $("#langSwitcher").show();
+            }
         });
         function getDefaultLang() {
-            return $("#langSwitcher option:first").val();
+            return $('#languageMenu .dropdown-item:first').data("value");
         }
     </script>
     <script>
@@ -993,6 +1034,8 @@
                                         .replaceAll("examen", "curso")
                                         .replaceAll("Examen", "Curso");
                     break;
+                case 15: // Arabic
+                    result_string = text.replaceAll("امتحان", "دورة").replaceAll("الامتحانات", "الدورات");
             }
             return result_string;
         }
@@ -1029,6 +1072,22 @@
                 }).fail(function() {
                     console.log("Server side error");
                 });
+            }
+        }
+
+        function updateDynamicCssOnlanguageChange() {
+            let langCode = $("#langSwitcher").attr("value");
+            if (langCode == 15) {
+                $('.tsN_IconNav').attr("dir", "rtl");
+                $('.tsN_sidenav').css({'right': '0', 'left': 'unset'});
+                $('#langSwitcher .dropdown-menu').css({'inset': '-9px -45px auto auto'});
+                $('#langSwitcher .dropdown-menu').css({'text-align': 'right'});
+                $('.Ts_Back').css({'transform': 'rotate(180deg)'});
+                $('.school_footer').attr("dir", "rtl");
+                $('.school_footer .fa-angle-down').css({'left': '14px','right':'auto'});
+                $('#signup_button div').css("padding-left", "8px");
+                $('.school_footer .eg_address_wrap .info').css({"display": "flex", "flex-direction": "row-reverse", "justify-content": "center"});
+                $('.school_footer .eg_address_wrap .info b').css({"margin-left": "5px", "margin-right": 0});
             }
         }
 
@@ -1211,20 +1270,45 @@
             }
         }
 
-        function updateLanguageOption (api_response_data) {
-            let vernacular_languages = [1, 2, 14];              // We are showing only vernacular languages here.
+        function updateLanguageOption(api_response_data) {
+            let vernacular_languages = [1, 2, 14, 15]; // We are showing only vernacular languages here.
+            // Short codes of languages to show in header
+            let language_short_codes = {
+                1: "ENG",
+                2: "हिन्दी",
+                14: "ESP",
+                15: "عربي"
+            };
             let html = '';
-            let languages = JSON.parse(api_response_data['allowed_languages']);
+            let languages = JSON.parse(api_response_data['allowed_languages']).map(lang => {
+                let parsed_lang = JSON.parse(lang);
+                let lang_id = parsed_lang[0];
+                let lang_name = parsed_lang[1];
+                let lang_short_code = language_short_codes[lang_id]
+                // It will return object like: [[1, "English", "ENG"], [2, "हिन्दी", "हिन्दी"]
+                return [lang_id, lang_name, lang_short_code];
+            });
             $.each(languages, function (idx, value) {
-                value = JSON.parse(value);
-                if (vernacular_languages.includes(value[0])){
-                    html += `<option ng-click='uiLanguageMoengageEvent($event);' value="${value[0]}">&nbsp; &nbsp; &nbsp;${value[1]}</option>`;
+                if (vernacular_languages.includes(value[0])) {
+                    html += `<div ng-click='uiLanguageMoengageEvent($event);' class="dropdown-item" data-value="${value[0]}" data-short="${value[2]}" onclick="changeLang(${value[0]})">${value[1]}</div>`;
                 }
             });
-            $('#langSwitcher').html(html);
-            $("#langSwitcher").val(getCookieValueByName("lang") || $('#langSwitcher option:first').val());
-            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
-            $('body').trigger('language_set')
+            $('#languageMenu').html(html);
+            let selected_lang_id = getCookieValueByName("lang") || $('#languageMenu .dropdown-item:first').data("value");
+            let selected_lang_item = $(`#languageMenu .dropdown-item[data-value="${selected_lang_id}"]`);
+            if (selected_lang_item.length) {
+                // Update lang short code to show in header
+                $("#selectedLangText").html(selected_lang_item.data("short"));
+                // Update text so that we can extract selected langauge when required
+                $("#selectedLangFullForm").text(selected_lang_item.text());
+                // Setting value so that we can extract lang_id whenever required
+                $("#langSwitcher").attr("value", selected_lang_id);
+                selected_lang_item.append('<span>✔</span>');
+                selected_lang_item.css({'color': '#b40000', 'display': 'flex', 'justify-content': 'space-between'});
+            }
+            $('body').trigger('language_set');
+            // Update css according to the language change
+            updateDynamicCssOnlanguageChange();
         }
 
         function removeEmptyFooterSection() {
@@ -1299,7 +1383,7 @@
                         'custom_platform': isMobile() ? "mweb" : "web",
                         'utm_source': url_all_params.get('utm_source'),
                         'error_msg': `Error HTTP Status: ${error.status}`,
-                        'selected_language': $("#langSwitcher option:selected").text(),
+                        'selected_language': $("#selectedLangFullForm").text(),
                         'campaign_name': url_all_params.get('campaign_name'),
                         'login_source': source
                     });
@@ -1321,7 +1405,7 @@
                     'custom_platform': isMobile() ? "mweb" : "web",
                     'utm_source': url_all_params.get('utm_source'),
                     'error_msg': error_msg,
-                    'selected_language': $("#langSwitcher option:selected").text(),
+                    'selected_language': $("#selectedLangFullForm").text(),
                     'campaign_name': url_all_params.get('campaign_name'),
                     'login_source': source
                 });
@@ -1418,15 +1502,16 @@
         // Check if client_meta_data is not null or undefined
         if (client_meta_data_raw) {
             let client_meta_data = JSON.parse(client_meta_data_raw);
+            let lang_code = $("#langSwitcher").attr("value");
             if ('header_footer_color_data' in client_meta_data  && client_meta_data.header_footer_color_data !== null) {
                 let header_footer_color = JSON.parse(client_meta_data.header_footer_color_data);
                 if (header_footer_color[3]) {
-                    html = `<span class="dividersMobo" style="color: ${header_footer_color[3]} !important;">|</span>`;
+                    html = `<span class="dividersMobo" style="color: ${header_footer_color[3]} !important;${lang_code == 15 ? 'padding-right: 8px;' : ''}">|</span>`;
                 } else {
-                    html = `<span class="dividersMobo" ${header_footer_color[1] ? `style="color: ${header_footer_color[1]} !important; filter: invert(1);"` : ''}>|</span>`;
+                    html = `<span class="dividersMobo" style="${lang_code == 15 ? 'padding-right: 8px;' : ''}${header_footer_color[1] ? `color: ${header_footer_color[1]} !important; filter: invert(1);` : ''}">|</span>`;
                 }
             } else {
-                html = '<span class="dividersMobo">|</span>';
+                html = `<span class="dividersMobo" ${lang_code == 15 ? 'style="padding-right: 8px;"' : ''}>|</span>`;
             }
         } else {
             console.log("Unable to fetch client meta data.");

@@ -17,7 +17,7 @@
             $rootScope.min_converter = function(sec_) {
                 var min = Math.floor(sec_ / 60);
                 var sec = Math.floor(sec_ - min * 60);
-                return min + " Min " + (sec > 0 ? sec + " Sec" : "");
+                return min + " " + $rootScope.vernacularStaticTextContent['time_text'][0] + " " + (sec > 0 ? sec + " " + $rootScope.vernacularStaticTextContent['time_text'][1] : "");
             };
 
             $rootScope.convertHMS = function(value) {
@@ -40,7 +40,7 @@
                 if (hours   < 10) {hours   = "0"+hours;}
                 if (minutes < 10) {minutes = "0"+minutes;}
                 if (seconds < 10) {seconds = "0"+seconds;}
-                return ((hours > 0 ? hours+" Hours " : "") +minutes+" Minutes "+seconds + " Seconds"); // Return is HH : MM : SS
+                return ((hours > 0 ? hours+" "+$rootScope.vernacularStaticTextContent['time_text'][2]+" " : "") +minutes+" "+$rootScope.vernacularStaticTextContent['time_text'][3]+" "+seconds + " "+$rootScope.vernacularStaticTextContent['time_text'][4]); // Return is HH : MM : SS
             }
         }
     ]);
@@ -115,7 +115,7 @@
             $scope.report_data = {};
             $scope.user = {};
             $scope.secdata = [];
-            $scope.wastedMinutes = $scope.min_converter(0);
+            $scope.wastedMinutes = 0;
             $scope.your_data = [];
             $scope.show_data = [];
             $scope.p_analytics_data = [];
@@ -135,7 +135,7 @@
             $scope.commentBox = "";
             $scope.errorMSG = "";
             $scope.reportOn = false;
-            $scope.vernacularStaticTextContent = null;
+            $rootScope.vernacularStaticTextContent = null;
             $scope.postReview = {
                 status: true,
                 msg: null
@@ -175,11 +175,13 @@
                 total_score: 0,
                 your_score: 0
             };
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
             $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
             $scope.hide_view_solution_section = location.host === 'skillio.online';
             $('body').on('language_set', function() {
+                $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
                 getVernacularTextContent(getLanguageCode());
             });
             $scope.load = function() {
@@ -220,21 +222,22 @@
                     }
                     $('.right-NwQs_paddle').click(function(event) {
                         event.preventDefault();
-                        $('.NwQs_ExamName_scroll').animate({scrollLeft: `+=${slideAmount}px`}, "slow");
+                        $('.NwQs_ExamName_scroll').animate($scope.textDirectionCSS === 'rtl' ? {scrollLeft: `-=${slideAmount}px`} : {scrollLeft: `+=${slideAmount}px`}, "slow");
                     });
                     $('.left-NwQs_paddle').click(function(event) {
                         event.preventDefault();
-                        $('.NwQs_ExamName_scroll').animate({scrollLeft: `-=${slideAmount}px`}, "slow");
+                        $('.NwQs_ExamName_scroll').animate($scope.textDirectionCSS === 'rtl' ? {scrollLeft: `+=${slideAmount}px`} : {scrollLeft: `-=${slideAmount}px`}, "slow");
                     });
                     $('.NwQs_ExamName_scroll').scroll(function() {
-                        if ($('.NwQs_ExamName_scroll')[0].scrollLeft > 0) {
+                        let scroll_left = $scope.textDirectionCSS === 'rtl' ? Math.abs($('.NwQs_ExamName_scroll')[0].scrollLeft) : $('.NwQs_ExamName_scroll')[0].scrollLeft
+                        if (scroll_left > 0) {
                             $('.left-NwQs_paddle').css('display', 'block');
                         }
                         else {
                             $('.left-NwQs_paddle').css('display', 'none');
                         }
 
-                        if ($('.NwQs_ExamName_scroll')[0].scrollWidth > $('.NwQs_ExamName_scroll')[0].scrollLeft + $('.NwQs_ExamName_scroll')[0].clientWidth) {
+                        if ($('.NwQs_ExamName_scroll')[0].scrollWidth > scroll_left + $('.NwQs_ExamName_scroll')[0].clientWidth) {
                             $('.right-NwQs_paddle').css('display', 'block');
                         }
                         else {
@@ -248,9 +251,9 @@
                 let html = `
                     <div class="${q_class}">
                         <div class="Ts_ques_solution">
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;${$scope.textDirectionCSS === 'rtl' ? 'display:flex' : '' }">
                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
-                                    <h3 class="mt-3">Question ${index + 1}:</h3>
+                                    <h3 class="mt-3"><span>${$scope.vernacularStaticTextContent['no_show'][3]}</span><span> ${index + 1}:</span></h3>
                                 </div>`;
 
                 if (single_question[11]) {
@@ -267,24 +270,24 @@
                     html += `
                         <div>
                             <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
-                                <p>Your browser does not support iframes.</p>
+                                <p>${$scope.vernacularStaticTextContent['show_single_data'][0]}</p>
                             </iframe>
                         </div>`;
                 }
 
                 if (single_question[14]) {
                     html += `
-                        <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                        <div dir="${$scope.textDirectionCSS}">
                             <p>${passage}</p>
                         </div>`;
                 }
 
                 html += `
-                    <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                    <div dir="${$scope.textDirectionCSS}">
                         <span class="question_class">${single_question[2]}</span>
                     </div>`;
                 
-                html += `<ul class="Ts_solution_list" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">`;
+                html += `<ul class="Ts_solution_list" dir="${$scope.textDirectionCSS}">`;
                 if (single_question[10] == 1 || single_question[10] == 3) {
                     single_question[3].forEach(function(ans, ans_index) {
                         let ans_class = '';
@@ -298,16 +301,16 @@
                         <li class="${ans_class}">
                             <span class="solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="TsSolution_Ans">${ans}</span>`;
                         if (ans_index == single_question[4][0]) {
-                            html += `<span class="solution_right_ans">Correct Answer</span>`;
+                            html += `<span class="solution_right_ans">${$scope.vernacularStaticTextContent['show_single_data'][1]}</span>`;
                         }
                         else if (single_question[1]==0 && single_question[5][0]) {
                             if (ans_index.toString()==single_question[5][0]) {
-                                html += `<span class="solution_wrong_ans">Wrong Answer</span>`;
+                                html += `<span class="solution_wrong_ans">${$scope.vernacularStaticTextContent['show_single_data'][2]}</span>`;
                             }
                         }
                         if (single_question[5]) {
                             if (ans_index == single_question[5][0]) {
-                                html += `<span class="your_ans_tag">Your Answer</span>`;
+                                html += `<span class="your_ans_tag">${$scope.vernacularStaticTextContent['show_single_data'][3]}</span>`;
                             }
                         }
                         html += '</li>';
@@ -317,14 +320,14 @@
                         html += `<li class="${$scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])}">`;
                         html += `<span class="solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="TsSolution_Ans">${ans}</span>`;
                         if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='ts_right_ans') {
-                            html += `<span class="solution_right_ans">Correct Answer</span>`;
+                            html += `<span class="solution_right_ans">${$scope.vernacularStaticTextContent['show_single_data'][1]}</span>`;
                         }
                         else if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='ts_wrong_ans') {
-                            html += `<span class="solution_wrong_ans">Wrong Answer</span>`;
+                            html += `<span class="solution_wrong_ans">${$scope.vernacularStaticTextContent['show_single_data'][2]}</span>`;
                         }
                         if (single_question[5]) {
                             if (single_question[5].indexOf(ans_index.toString()) > -1) {
-                                html += `</span><span class="your_ans_tag" ng-if=""><b>Your Answer</b></span>`;
+                                html += `</span><span class="your_ans_tag" ng-if=""><b>${$scope.vernacularStaticTextContent['show_single_data'][3]}</b></span>`;
                             }
                         }
                         html += `</li>`;
@@ -343,27 +346,27 @@
                                 <span>${single_question[5][0]}</span>
                         `;
                         if (single_question[1] == 1) {
-                            html += `<span class="solution_right_ans">Correct Answer</span>`; 
+                            html += `<span class="solution_right_ans">${$scope.vernacularStaticTextContent['show_single_data'][1]}</span>`; 
                         }
                         else if (single_question[1] == 1) {
-                            html += `<span class="solution_wrong_ans">Wrong Answer</span>`; 
+                            html += `<span class="solution_wrong_ans">${$scope.vernacularStaticTextContent['show_single_data'][2]}</span>`; 
                         }
                         html += `
-                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                                <span class="your_ans_tag"><b>${$scope.vernacularStaticTextContent['show_single_data'][3]}</b></span>
                             </li>
                         `;
                     }
                     else if (single_question[1] == 0 || !single_question[1]) {
                         html += `<li class="ts_right_ans">`;
                         if (single_question[4][0] != single_question[4][1]) {
-                            html += `<span>The answer is in between ${single_question[4][0]} and ${single_question[4][1]}</span>`;
+                            html += `<span>${$scope.vernacularStaticTextContent['show_single_data'][4]} ${single_question[4][0]} ${$scope.vernacularStaticTextContent['show_single_data'][5]} ${single_question[4][1]}</span>`;
                         }
                         else if (single_question[4][0] == single_question[4][1]) {
                             html += `<span>${single_question[4][0]}</span>`;
                         }
-                        html += `<span class="solution_right_ans">Correct Answer</span>`;
+                        html += `<span class="solution_right_ans">${$scope.vernacularStaticTextContent['show_single_data'][1]}</span>`;
                         if (single_question[4] == single_question[5]) {
-                            html += `<span class="your_ans_tag"><b>Your Answer</b></span>`;
+                            html += `<span class="your_ans_tag"><b>${$scope.vernacularStaticTextContent['show_single_data'][3]}</b></span>`;
                         }
                         html += `</li>`;
                     }
@@ -381,13 +384,13 @@
                                 <span>${single_question[5][0]}</span>
                         `;
                         if (single_question[1] == 1) {
-                            html += `<span class="solution_right_ans">Correct Answer</span>`; 
+                            html += `<span class="solution_right_ans">${$scope.vernacularStaticTextContent['show_single_data'][1]}</span>`; 
                         }
                         else if (single_question[1] == 1) {
-                            html += `<span class="solution_wrong_ans">Wrong Answer</span>`; 
+                            html += `<span class="solution_wrong_ans">${$scope.vernacularStaticTextContent['show_single_data'][2]}</span>`; 
                         }
                         html += `
-                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                                <span class="your_ans_tag"><b>${$scope.vernacularStaticTextContent['show_single_data'][3]}</b></span>
                             </li>
                         `;
                     }
@@ -395,10 +398,10 @@
                         html += `
                             <li class="ts_right_ans">
                                 <span>${single_question[4][0]}</span>
-                                <span class="solution_right_ans">Correct Answer</span>
+                                <span class="solution_right_ans">${$scope.vernacularStaticTextContent['show_single_data'][2]}</span>
                         `;
                         if (single_question[4] == single_question[5]) {
-                            html += `<span class="your_ans_tag"><b>Your Answer</b></span>`;
+                            html += `<span class="your_ans_tag"><b>${$scope.vernacularStaticTextContent['show_single_data'][3]}</b></span>`;
                         }
                         html += `</li>`;
                     }
@@ -407,8 +410,8 @@
                 
                 if (single_question[6]) {
                     html += `
-                        <div class="Ts_ques_explanation" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
-                            <h3 class="mt-3">Explanation:</h3>
+                        <div class="Ts_ques_explanation" dir="${single_question[13]}">
+                            <h3 class="mt-3">${$scope.vernacularStaticTextContent['show_single_data'][6]}</h3>
                             <p> <span class="question_exp">${single_question[6]}</span></p>
                         </div>`;
                 }
@@ -460,8 +463,8 @@
                 <div id="Physics" class="exm_reporttabcontent" >
                     <div class="full_screen_btn">
                         <div>
-                            <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">Exit Reading Mode</button>
-                            ${(api_response_data['ft_allow_test_report_pdf']) ? '<button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>' : ''}
+                            <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">${$scope.vernacularStaticTextContent['exit_mode_text'][0]}</button>
+                            ${(api_response_data['ft_allow_test_report_pdf']) ? `<button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">${$scope.vernacularStaticTextContent['exit_mode_text'][1]}</button>` : ''}
                         </div>
                     </div>
                     <div class="full_screen_title">
@@ -840,7 +843,8 @@
                                             precision: 0,
                                             beginAtZero: true,
                                             fontFamily: "'Nunito', sans-serif",
-                                            fontSize: 11
+                                            fontSize: 11,
+                                            reverse: $scope.textDirectionCSS === 'rtl' ? true : false
                                         },
                                         scaleLabel: {
                                             display: true
@@ -860,7 +864,8 @@
                                             fontFamily: "'Nunito', sans-serif",
                                             fontSize: 11
                                         },
-                                        stacked: true
+                                        stacked: true,
+                                        position: $scope.textDirectionCSS === 'rtl' ? "right" : "left"
                                     }]
                                 },
                                 legend: {
@@ -928,7 +933,7 @@
                         let myPieChart = new Chart(ctx, {
                             type: "doughnut",
                             data: {
-                                labels: ["Correct", "Wrong", "Unattempted", "Not Visited"],
+                                labels: [$rootScope.vernacularStaticTextContent['label_text'][0], $rootScope.vernacularStaticTextContent['label_text'][1], $rootScope.vernacularStaticTextContent['label_text'][2], $rootScope.vernacularStaticTextContent['label_text'][3]],
                                 datasets: [{
                                     data: [
                                         $scope.your_data["Overall"].correct,
@@ -2266,7 +2271,7 @@
             function getVernacularTextContent(lang_code) {
                 let json_file_path= `static/json/final_static_text_json/test_report_${lang_code}.json`;
                 $http.get(json_file_path).then(function Success(response) {
-                    $scope.vernacularStaticTextContent = response.data;
+                    $rootScope.vernacularStaticTextContent = response.data;
                     if ($('#wl_client_id').text() == "1") {
                         $http.get('/api/v2/live_stats?p=user_profile_stats').then(function(response) {
                             let total_exams = 1200,
@@ -2275,8 +2280,8 @@
                                 total_exams = response.data.result.data.total_exams;
                                 total_tests = response.data.result.data.total_tests;
                             }
-                            $scope.vernacularStaticTextContent['footer_section'][0] = $scope.vernacularStaticTextContent['footer_section'][0].replace('#test_count#', parseInt(total_tests).toLocaleString('en-IN'));
-                            $scope.vernacularStaticTextContent['footer_section'][1] = $scope.vernacularStaticTextContent['footer_section'][1].replace('#exam_count#', parseInt(total_exams).toLocaleString('en-IN'));
+                            $rootScope.vernacularStaticTextContent['footer_section'][0] = $rootScope.vernacularStaticTextContent['footer_section'][0].replace('#test_count#', parseInt(total_tests).toLocaleString('en-IN'));
+                            $rootScope.vernacularStaticTextContent['footer_section'][1] = $rootScope.vernacularStaticTextContent['footer_section'][1].replace('#exam_count#', parseInt(total_exams).toLocaleString('en-IN'));
                         });
                     }
                 },

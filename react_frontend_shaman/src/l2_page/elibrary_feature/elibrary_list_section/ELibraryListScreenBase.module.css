@@ -26,3 +26,12 @@
     font-size: 0.9rem;
     color: #a31818;
 }
+
+.rtl_arrow {
+    float: left;
+    transform: rotate(180deg);
+}
+
+.ltr_arrow {
+    float: right;
+}

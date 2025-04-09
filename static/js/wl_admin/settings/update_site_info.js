@@ -207,7 +207,7 @@ function updateSupportedLanguageList() {
     $.getJSON(url, function(json_data) {
         let html = "";
         $.each(json_data, function(key, value) {
-            if (['1', '2', '14'].includes(key)) {
+            if (['1', '2', '14', '15'].includes(key)) {
                 html += `<option value='[${key}, "${value['fullname']}"]'>${value['fullname']}</option>`;
             }
         });
@@ -899,6 +899,21 @@ function updatePortalSettings(btn) {
         success: function () {
             if (localStorage.client_meta_data) {
                 document.cookie = `client_meta=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;domain=.${window.location.hostname};`
+                // API call to update local storage client_meta_data
+                let url = "/api/v1/generic_handler?action=get_client_meta";
+                $.get(url, function(resp) {
+                    if(resp.status) {
+                        let api_response_data = resp.result.data;
+                        localStorage.setItem('client_meta_data', JSON.stringify(api_response_data.local_storage_data));
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        console.log(resp.msg);
+                    }
+                }).fail(function() {
+                    console.log("Server side error");
+                });
             }
             generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
             $(btn).prop('disabled', false);

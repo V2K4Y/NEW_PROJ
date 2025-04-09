@@ -126,7 +126,7 @@
             total_score: 0,
             your_score: 0
         };
-        $scope.vernacularStaticTextContent = null;
+        $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 
         // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
         function getCookie(key) {
@@ -137,6 +137,7 @@
 
         $scope.load = function() {
             getVernacularTextContent(getLanguageCode());
+            $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
             if ($location.search().user) {
                 $scope.user_name = decodeURI($location.search().user)+"'s";
             }
@@ -185,7 +186,7 @@
                     $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
                     $scope.total_time_taken = $scope.convertHMS($scope.report_data.overall_performance.total_time);
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
-                    $scope.greet_msg = $scope.nu_ex((a * 100)/b).toFixed(2) > 50 ? 'Nicely done, ' : 'Good attempt, ';
+                    $scope.greet_msg = $scope.nu_ex((a * 100)/b).toFixed(2) > 50 ? $scope.vernacularStaticTextContent['test_attempt'][0] : $scope.vernacularStaticTextContent['test_attempt'][1];
     
                     if ($scope.report_data.quiz_details.rating) {
                         $scope.reviewed = false;

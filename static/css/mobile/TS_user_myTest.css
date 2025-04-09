@@ -646,6 +646,10 @@ font-size: 27px;
 font-weight: bold;
 cursor: pointer;
 } 
+:dir(rtl).usrMT_close {
+  right: auto;
+  left: 15px;
+}
 .usrMT_close:hover, 
 .usrMT_close:focus { 
   color: #343b67; 
@@ -1199,6 +1203,9 @@ margin: 0 0 10px 0;
   .tsMt_examLeft_p {
     width: 65%;
   }
+  :dir(rtl).tsMt_examLeft_p {
+    text-align: right;
+  }
   .tsMt_examRight_p, .tsMt_orderPriceRight_p {
     width: 27%;
     padding-left: 4px;
@@ -1517,6 +1524,10 @@ margin: 0 0 10px 0;
   border: 1px solid #066ef3;
   padding: 1px 8px;
  }
+ :dir(rtl).pswChange_text {
+  right: auto;
+  left: 26px;
+}
  .changePswd_Form {
   padding: 30px 30px 50px 30px;
  }
@@ -1568,6 +1579,10 @@ margin: 0 0 10px 0;
     right: 22px;
     top: 38px;
     font-size: 11px;
+  }
+  :dir(rtl).pswChange_text {
+    right: auto;
+    left: 22px;
   }
   #Usr_changePswd .usrMT_modal-content {
     width: 88%;
@@ -1906,6 +1921,11 @@ background-position: 0px -157px;
   border: 1px solid #066ef3;
   padding: 1px 8px;
   display: none;
+ }
+ :dir(rtl).phone_change {
+  right: auto;
+  left: 22px;
+
  }
  .email_change{
   position: absolute;

@@ -125,6 +125,7 @@
     </div>
     <script src="{{ static_url('js/homepage_template_2_iframe.js') }}" defer></script>
     <script>
+        let textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         let promise1 = getJsonData().then(function (_) { return _; });
         let promise2 = loadTemplate2Preview().then(function (_) { return _; });
         Promise.all([promise1, promise2]).then(function (result) {
@@ -242,7 +243,7 @@
                                 <div id="ajax_loading_base">
                                     <img src="/static/images/gif/loading.gif" alt="loader_img" />
                                 </div>
-                                <div id="main"></div>
+                                <div id="main" dir="${textDirectionCSS}"></div>
                                 <sc`+`ript src="/static/js/wl_admin/customize_website/homepage_template_2_helper.js" defer></s`+`cript>
                                 <s`+`cript>
                                     const checkContentInterval = setInterval(() => {
@@ -258,6 +259,7 @@
                                     }, 100);
                                     // Load and update all relevant short codes when the DOM content is fully loaded.
                                     document.addEventListener('DOMContentLoaded', () => {
+                                        EG_GR_HELPER.getVernacularTextContent();
                                         EG_GR_HELPER.updateAllRelevantShortCodes();
                                         // Create a MutationObserver to monitor changes in the DOM
                                         const target_node = document.body;
@@ -278,6 +280,7 @@
                                             childList: true,
                                             subtree: true,
                                         });
+                                        setTimeout(() => EG_GR_HELPER.giveStyleToElement(), 1000);
                                     });
                                 </s`+`cript>
                             </body>
@@ -314,6 +317,14 @@
         window.addEventListener('resize', function() {
             adjustIframeHeight();
         });
+        // initialize language code
+        function getLanguageCode() {
+            let language_code = $.cookie("lang");
+            if (!language_code) {
+                language_code = "1"
+            }
+            return language_code
+        }
         window.addEventListener('scroll', function() {
             adjustIframeHeight();
         });

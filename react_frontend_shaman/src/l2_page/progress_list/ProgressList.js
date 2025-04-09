@@ -65,8 +65,8 @@ export class ProgressList extends Component {
         return (
             <div className="row">
                 <div className="col-12">
-                    <div className={styles.test_series_heading}>TEST SERIES</div>
-                    <div className={styles.test_series_sub_content}>Complete prepration as per the latest {getCourseOrExamKeyword(true)} pattern</div>
+                    <div className={styles.test_series_heading}>{this.props.translate('courses.testseries.title')}</div>
+                    <div className={styles.test_series_sub_content}>{this.props.translate('courses.testseries.sub_title_part_1')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(true)}`)} {this.props.translate('courses.testseries.sub_title_part_2')}</div>
                     <div className="row">
                         <div className={`text-center d-flex flex-row flex-nowrap overflow-auto ${styles.progress_card_container}`} ref={this.ref_progress_card_container}>
                             {this.props.l3_insight.map((data, idx) => {
@@ -80,18 +80,18 @@ export class ProgressList extends Component {
                                             <div className={`${styles.total_tests} d-flex align-items-center justify-content-center`}>
                                                     <img src={totalIcons} width={12} height={14} alt="icon" />
                                                     <span className={styles.total_test_count}>{data[2]}</span>
-                                                    <span style={{ marginTop: '1px' }}>Tests</span>
+                                                    <span style={{ marginTop: '1px' }}>{this.props.translate('courses.testseries.tests')}</span>
                                                 </div>
                                             <div className={styles.percent_completed}>
-                                                <div style={{ margin: '3px 0px' }}><b>{Math.ceil(data[1] * 100 / data[2])}%</b> Completed</div>
+                                                <div style={{ margin: '3px 0px' }}><b>{Math.ceil(data[1] * 100 / data[2])}%</b> {this.props.translate('courses.testseries.completed')}</div>
                                                 <div>
                                                     <div style={{ backgroundColor: '#efc9c1' }}>
                                                         <div style={{ width: `${data[1] * 100 / data[2]}%`, height: '2px', backgroundColor: 'rgb(189, 18, 45)' }}></div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <button onClick={() => this.openTestTab(data[3])} style={{ display: data[1] === 0 ? 'block' : 'none' }} className={styles.start_button}> Start </button>
-                                            <button onClick={() => this.openTestTab(data[3])} style={{ display: data[1] !== 0 ? 'block' : 'none' }} className={styles.start_button}> Resume </button>
+                                            <button onClick={() => this.openTestTab(data[3])} style={{ display: data[1] === 0 ? 'block' : 'none' }} className={styles.start_button}> {this.props.translate('courses.testseries.start_btn_txt')} </button>
+                                            <button onClick={() => this.openTestTab(data[3])} style={{ display: data[1] !== 0 ? 'block' : 'none' }} className={styles.start_button}> {this.props.translate('courses.testseries.start_resume_txt')} </button>
                                         </Card>
                                     </div>
                                 );

@@ -11,13 +11,14 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, IS_HOMEPAGE_LOADED } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, IS_HOMEPAGE_LOADED, isIosAppOpened, getAvailableLangauges } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { AiOutlineSchedule } from "react-icons/ai";
 import { TbDeviceDesktopAnalytics } from "react-icons/tb";
+import LanguageSelector from '../LanguageSelector';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -59,6 +60,7 @@ export default class L2Sidebar extends Component {
             app_url: null,
             // This array is of 2 index: [app_notifiation_permission_status, ns_user_default_key_notification_status]
             apn_notification_status: [false, false],
+            show_language_selector: false
         }
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_sidebar_modal = createRef();
@@ -68,6 +70,8 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
         this.ref_modal_wl_admin = createRef();
         this.ref_iframe_wl_admin = createRef();
+        this.is_langauge_changed = false;
+        this.show_available_languages = getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1;
     }
 
     alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true, custom_modal_css = false) {
@@ -182,10 +186,11 @@ export default class L2Sidebar extends Component {
         } else if (heading_name === "Share App") {
             // If 'Share App' is  clicked then, send message to Swift to show the share sheet of apps from where user can share the app link.
             let custom_message;
+            const app_name = this.props.app_data.app_name;
             if (this.props.app_data.app_name === "EduGorilla") {
-                custom_message = `Ready to start your educational journey? Install the ${this.props.app_data.app_name} app now and unlock a diverse range of learning resources, with seamless access to ${this.props.app_data.app_name} Test Series, Previous Year Papers, Video Courses, e-Books, Mock Interviews, Daily Quizzes, and Daily Current Affairs, making learning enjoyable and effective.`
+                custom_message = this.props.translate('courses.sidebar.share_app_msg_privilege_client', { app_name });
             } else {
-                custom_message = `Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the ${this.props.app_data.app_name} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.`
+                custom_message = this.props.translate('courses.sidebar.share_app_msg_whitelabel_client', { app_name });
             }
             let msg_wv = {
                 'wv_action': 'share_app',
@@ -200,19 +205,19 @@ export default class L2Sidebar extends Component {
             this.alertDialogHandler(
                 true,
                 <div style={{ fontFamily: "Poppins" }}>
-                    <div style={{ padding: '0.8em '}}>Contact Us</div>
+                    <div style={{ padding: '0.8em '}}>{this.props.translate('courses.sidebar.contact_us')}</div>
                     <div className='row' style={{ boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.2)', padding: '0.6em' }}>
                         <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.callSupportTeam()}>
                             <FaPhoneAlt style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
-                            <span style={{ fontSize: '0.9em' }}>Call Us</span>
+                            <span style={{ fontSize: '0.9em' }}>{this.props.translate('courses.sidebar.call')}</span>
                         </div>
                         <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.messageSupportTeam()}>
                             <MdMessage style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
-                            <span style={{ fontSize: '0.9em' }}>Message Us</span>
+                            <span style={{ fontSize: '0.9em' }}>{this.props.translate('courses.sidebar.message')}</span>
                         </div>
                         <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.emailSupportTeam()}>
                             <MdEmail style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
-                            <span style={{ fontSize: '0.9em' }}>Email Us</span>
+                            <span style={{ fontSize: '0.9em' }}>{this.props.translate('courses.sidebar.email')}</span>
                         </div>
                     </div>
                 </div>,
@@ -681,9 +686,23 @@ export default class L2Sidebar extends Component {
     }
 
     hideSettingsModal() {
+        if (this.is_langauge_changed) {
+            // If language is changed from settings, then refresh the L2 page so that it will get update accordingly.
+            this.setState({ show_sidebar_menu: false });
+            this.props.toggleL2Modal(this.props.l2_id, this.props.l2_name, true);
+            // Reset the language changed value
+            this.is_langauge_changed = false;
+        }
         this.setState({ show_modal_settings: false });
         // Reset the function to null else once initialized, it will get called everytime when app came to foreground and open the settings modal
         window.appNotificationSettingsSwiftCallback = null;
+    }
+
+    updateLanguage(lang_code, prev_lang_code) {
+        if (prev_lang_code !== lang_code) {
+            this.is_langauge_changed = true;
+        }
+        this.setState({ show_language_selector: false });
     }
 
     render() {
@@ -694,7 +713,7 @@ export default class L2Sidebar extends Component {
                     ? <div className="class_schedule_indicator p-0"></div>
                     : null
                 }
-                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12" customCrossIcon={false} isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
+                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12" customCrossIcon={false} isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})} right={this.props.app_language === "ar" ? true : false}>
                     <div className="sidebar_pannel_container sidebar_top_container ">
                         <div className="ratio-1x1 ratio" style={{width: "25%"}}>
                             <img src={`${BASE_URL}/${this.props.user_data.profile_image !== null ? this.props.user_data.profile_image : 'static/images/user_profile.png'}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
@@ -703,7 +722,7 @@ export default class L2Sidebar extends Component {
                         {/* We will logout if apple user is logged in as guest and opted for login */}
                         {this.props.user_data.email !== null
                             ? <div className="sidebar_top_text">{this.props.user_data.name}</div>
-                            : <div className="sidebar_top_text" onClick={() => isAppleUserLoggedInAsGuest() ? this.logoutFunctionality() : this.showLoginModalAndHideL2Modal()}> Log In | Sign Up </div>
+                            : <div className="sidebar_top_text" onClick={() => isAppleUserLoggedInAsGuest() ? this.logoutFunctionality() : this.showLoginModalAndHideL2Modal()}> {this.props.translate('courses.sidebar.login')} | {this.props.translate('courses.sidebar.signup')} </div>
                         }
                     </div>
                     <div className="sidebar_hr_line">.</div>
@@ -711,28 +730,28 @@ export default class L2Sidebar extends Component {
                         {this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Account")}>
                                 <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
-                                <div className="sidebar_text"> My Account </div>
+                                <div className="sidebar_text"> {this.props.translate('courses.sidebar.my_account')} </div>
                             </div>
                             : null
                         }
                         {isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10) && !isIosMwebOpened() && this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
                                 <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
-                                <div className="sidebar_text"> Live Class Admin </div>
+                                <div className="sidebar_text"> {this.props.translate('courses.sidebar.live_class_admin')} </div>
                             </div>
                             : null
                         }
                         {this.props.user_data.level !== 9 && isIosMwebOpened() && this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Admin Panel")}>
                                 <div className="sidebar_icons"><CgNotes></CgNotes></div>
-                                <div className="sidebar_text"> Admin Panel </div>
+                                <div className="sidebar_text"> {this.props.translate('courses.sidebar.admin_panel')} </div>
                             </div>
                             : null
                         }
                         {isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened() && this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Downloads")}>
                                 <div className="sidebar_icons"><IoMdDownload></IoMdDownload></div>
-                                <div className="sidebar_text"> My Downloads </div>
+                                <div className="sidebar_text"> {this.props.translate('courses.sidebar.my_downloads')} </div>
                             </div>
                             : null
                         }
@@ -740,13 +759,13 @@ export default class L2Sidebar extends Component {
                             ? <>
                                 <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
                                     <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
-                                    <div className="sidebar_text"> Attempted Tests And Quizzes </div>
+                                    <div className="sidebar_text"> {this.props.translate('courses.sidebar.attempted_tests_and_quizzes')} </div>
                                 </div>
                                 {this.props.app_features_data.active_classroom_assistant && this.props.user_data.email !== null && this.props.classroom_assistance_schedule_test_count
                                     ? <div className="sidebar_pannel_container" style={{ justifyContent: 'space-between' }} onClick={() => this.generateSidebarUrlAndOpenModal("Scheduled Tests")}>
                                         <div className='d-flex w-100'>
                                             <div className="sidebar_icons"><AiOutlineSchedule></AiOutlineSchedule></div>
-                                            <div className="sidebar_text"> Scheduled Tests </div>
+                                            <div className="sidebar_text"> {this.props.translate('courses.sidebar.scheduled_tests')} </div>
                                         </div>
                                         <div className="classroom_assistance_schedule_test_count"><span>{this.props.classroom_assistance_schedule_test_count}</span></div>
                                     </div>
@@ -755,26 +774,26 @@ export default class L2Sidebar extends Component {
                                 {this.props.app_features_data.ft_exam_calendar
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal(`${getCourseOrExamKeyword()} Calendar`)}>
                                         <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
-                                        <div className="sidebar_text"> {getCourseOrExamKeyword()} Calendar </div>
+                                        <div className="sidebar_text"> {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`)} {this.props.translate('courses.sidebar.calendar')} </div>
                                     </div>
                                     : null
                                 }
                                 <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
                                     <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
-                                    <div className="sidebar_text"> My Packages </div>
+                                    <div className="sidebar_text"> {this.props.translate('courses.sidebar.my_packages')} </div>
                                 </div>
                                 {/* Show only when app is not live and apple user is genuinely logged in */}
                                 {isAppOpenedByAppleUserLooseCheck() && this.props.user_data.email !== null
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Link Purchase")}>
                                         <div className="sidebar_icons"><MdRestorePage /></div>
-                                        <div className="sidebar_text"> Link Purchase </div>
+                                        <div className="sidebar_text"> {this.props.translate('courses.sidebar.link_purchase')} </div>
                                     </div>
                                     : null
                                 }
                                 {this.props.is_live_class_enabled && !isPWAApp()
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class")}>
                                         <div className="sidebar_icons"><TbDeviceDesktopAnalytics /></div>
-                                        <div className="sidebar_text">Live Class</div>
+                                        <div className="sidebar_text">{this.props.translate('courses.sidebar.live_class')}</div>
                                     </div>
                                     : null
                                 }
@@ -788,33 +807,33 @@ export default class L2Sidebar extends Component {
                                     ? <>
                                         <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
                                             <div className="sidebar_icons"><HiShare></HiShare></div>
-                                            <div className="sidebar_text"> Share App </div>
+                                            <div className="sidebar_text"> {this.props.translate('courses.sidebar.share_app')} </div>
                                         </div>
                                         <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
                                             <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
-                                            <div className="sidebar_text"> Rate us on App Store </div>
+                                            <div className="sidebar_text"> {this.props.translate('courses.sidebar.rate_us')} </div>
                                         </div>
                                     </>
                                     : null
                                 }
                                 <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
                                     <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
-                                    <div className="sidebar_text"> Contact Us </div>
+                                    <div className="sidebar_text"> {this.props.translate('courses.sidebar.contact_us')} </div>
                                 </div>
                             </>
                             : null
                         }
-                        {apn_data.apn_device_token !== null && apn_data.apn_key_id !== null
+                        {(apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) || (isIosAppOpened() && isAppUpdatedToLatestVersion(6.9) && this.show_available_languages)
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Settings")}>
                                 <div className="sidebar_icons"><IoIosSettings /></div>
-                                <div className="sidebar_text"> Settings </div>
+                                <div className="sidebar_text"> {this.props.translate('courses.sidebar.settings')} </div>
                             </div>
                             : null
                         }
                         {this.props.user_data.email !== null
                             ? <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
                                 <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
-                                <div className="sidebar_text"> Logout </div>
+                                <div className="sidebar_text"> {this.props.translate('courses.sidebar.logout')} </div>
                             </div>
                             : null
                         }
@@ -833,7 +852,7 @@ export default class L2Sidebar extends Component {
                     <Modal ref={this.ref_result_modal} show={this.state.show_modal_result} fullscreen={true}>
                         {this.state.show_loader_result_modal ? <Loader /> : null}
                         {!this.state.hide_report_modal_header
-                            ? <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>My Performance</Modal.Header>
+                            ? <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>{this.props.translate('courses.sidebar.my_performance')}</Modal.Header>
                             : null
                         }
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
@@ -844,10 +863,12 @@ export default class L2Sidebar extends Component {
                         {this.state.show_loader_sidebar_modal ? <Loader /> : null}
                         <Modal.Header className="sidebar_modal_header">
                             <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>
-                            <span>{this.state.sidebar_header_heading}</span>
+                            {/* Here we set the json key name as per the sidebar heading which follws this rule - all alphabets should be small and joined by '_' */}
+                            <span>{this.props.translate(`courses.sidebar.${this.state.sidebar_header_heading.toLowerCase().split(" ").join("_")}`)}
+                            </span>
                             {this.state.hide_profile_header_info
                                 ? null
-                                : <BsInfoLg style={{ 'float': 'right' }} onClick={() => { this.setState({ show_profile_header_info_modal: true }) }} />
+                                : <BsInfoLg style={{ float: this.props.app_language === "ar" ? 'left' : 'right' }} onClick={() => { this.setState({ show_profile_header_info_modal: true }) }} />
                             }
                         </Modal.Header>
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
@@ -857,7 +878,7 @@ export default class L2Sidebar extends Component {
                     <Modal show={this.state.show_profile_header_info_modal} onHide={() => { this.setState({ show_profile_header_info_modal: false }) }}>
                         <Modal.Body>
                             <ListGroup>
-                                <ListGroup.Item variant="danger" onClick={() => { this.accountDeletionHandler() }}>Delete Account</ListGroup.Item>
+                                <ListGroup.Item variant="danger" onClick={() => { this.accountDeletionHandler() }}>{this.props.translate('courses.sidebar.delete_account')}</ListGroup.Item>
                             </ListGroup>
                         </Modal.Body>
                     </Modal>
@@ -894,7 +915,7 @@ export default class L2Sidebar extends Component {
                     {this.state.show_loader_live_class ? <Loader loader_text={this.state.loader_text} /> : null}
                     <Modal.Header className="sidebar_modal_header">
                         <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.setState({ show_modal_wl_admin: false })}></MdArrowBackIosNew>
-                        <span>Live Class Admin</span>
+                        <span>{this.props.translate('courses.sidebar.live_class_admin')}</span>
                     </Modal.Header>
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
                         {/* Query parameter 'x_device_webview_identifier=web_view_android' is hiding the sidebar of WL Admin. */}
@@ -905,18 +926,34 @@ export default class L2Sidebar extends Component {
                 <Modal show={this.state.show_modal_settings} fullscreen={true}>
                     <Modal.Header className="sidebar_modal_header">
                         <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.hideSettingsModal()}></MdArrowBackIosNew>
-                        <span>Settings</span>
+                        <span>{this.props.translate('courses.sidebar.settings')}</span>
                     </Modal.Header>
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
                         <div className='settings_modal'>
-                            <div className='d-flex justify-content-between' style={{ margin: '20px', borderRadius: '8px', padding: '12px', backgroundColor: 'rgba(128, 128, 128, 0.07)' }}>
-                                <div className='d-flex align-items-center' style={{ color: 'rgba(0, 0, 0, 0.59)', fontSize: '18px' }}>Allow Notifications</div>
-                                <Form><Form.Switch checked={this.state.apn_notification_status[0] && this.state.apn_notification_status[1]} onChange={() => this.notificationToggled()}/></Form>
-                            </div>
-                            <div></div>
+                            {isAppUpdatedToLatestVersion(6.9) && this.show_available_languages
+                                ? <div className='d-flex justify-content-between align-items-center' style={{ margin: '20px', borderRadius: '8px', padding: '12px', backgroundColor: 'rgba(128, 128, 128, 0.07)' }} onClick={() => this.setState({ show_language_selector: true })}>
+                                    <div className='d-flex flex-column align-items-start' style={{ color: 'rgba(0, 0, 0, 0.59)', fontSize: '18px' }}>
+                                        <div>{this.props.translate('courses.sidebar.language')}</div>
+                                        <div style={{ fontSize: '13px' }}>{this.props.translate('courses.sidebar.current_lang')}: {(getAvailableLangauges())[this.props.app_language]?.['name']}</div>
+                                    </div>
+                                    <div style={{ color: 'rgba(0, 0, 0, 0.59)', fontSize: '1.85em' }}>&#8250;</div>
+                                </div>
+                                : null
+                            }
+                            {apn_data.apn_device_token !== null && apn_data.apn_key_id !== null
+                                ? <div className='d-flex justify-content-between' style={{ margin: '20px', borderRadius: '8px', padding: '12px', backgroundColor: 'rgba(128, 128, 128, 0.07)' }}>
+                                    <div className='d-flex align-items-center' style={{ color: 'rgba(0, 0, 0, 0.59)', fontSize: '18px' }}>{this.props.translate('courses.sidebar.allow_notifications')}</div>
+                                    <Form><Form.Switch checked={this.state.apn_notification_status[0] && this.state.apn_notification_status[1]} onChange={() => this.notificationToggled()} /></Form>
+                                </div>
+                                : null
+                            }
                         </div>
                     </Modal.Body>
                 </Modal>
+                {this.state.show_language_selector
+                    ? <LanguageSelector setLanguageCallback={(lang_code, prev_lang_code) => this.updateLanguage(lang_code, prev_lang_code)} show_back_arrow={true}/>
+                    : null
+                }
             </div>
         )
     }

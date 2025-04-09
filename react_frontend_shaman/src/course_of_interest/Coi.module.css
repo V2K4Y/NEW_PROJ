@@ -19,13 +19,18 @@
     font-family: poppins;
     font-weight: 400;
     font-size: 13px;
+    padding: 0 0.7em;
 }
 
 .coi_modal_header {
-    border-bottom-left-radius: 28px !important;
+    border-end-start-radius: 28px !important;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
     font-family: poppins;
     font-weight: 600;
+}
+
+.coi_modal_header button {
+    margin: -0.5em 0 !important;
 }
 
 .modal_margin_bottom {

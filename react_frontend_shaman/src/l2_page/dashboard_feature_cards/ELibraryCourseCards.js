@@ -54,8 +54,8 @@ export default class ELibraryCourseCards extends Component {
                     ? <div className='mb-3'>
                         <div className='row'>
                             <div className='col-12'>
-                                <div className={styles.course_heading}>E-LIBRARY</div>
-                                <div className={styles.course_sub_heading}>Digital Books for Digital Eduation on the go</div>
+                                <div className={styles.course_heading}>{this.props.translate('courses.elibrary.title')}</div>
+                                <div className={styles.course_sub_heading}>{this.props.translate('courses.elibrary.sub_title')}</div>
                             </div>
                         </div>
                         <div className={`row ${styles.ebook_cards_container}`} style={{ minHeight: '170px'}}>
@@ -72,9 +72,9 @@ export default class ELibraryCourseCards extends Component {
                                                     <div className={`${styles.total_pdfs} d-flex align-items-center justify-content-center`}>
                                                         <img className={styles.pdf_icon} src={pdfIcon} width={10} height={12} loading='lazy' alt="icon" />
                                                         <span className={styles.total_pdf_count}>{data[3]}</span>
-                                                        <span className={styles.pdf_heading}>{data[3] > 1 ? 'PDFs' : 'PDF'}</span>
+                                                        <span className={styles.pdf_heading}>{data[3] > 1 ? this.props.translate('courses.elibrary.pdfs') : this.props.translate('courses.elibrary.pdf')}</span>
                                                     </div>
-                                                    <div className={styles.view_course_btn}>View Course</div>
+                                                    <div className={styles.view_course_btn}>{this.props.translate('courses.common_btn_txt.view_course')}</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -86,7 +86,7 @@ export default class ELibraryCourseCards extends Component {
                     : null
                 }
                 {this.state.show_next_modal
-                    ? <ShowParentOrListScreenModal l2_id={this.props.l2_id} paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} />
+                    ? <ShowParentOrListScreenModal translate={this.props.translate} app_language={this.props.app_language} l2_id={this.props.l2_id} paymentSuccessCallback={this.props.paymentSuccessCallback} course_api_response={this.props.elibrary_course_api_response} hideModal={() => this.setState({ show_next_modal: false })} />
                     : null
                 }
             </>
