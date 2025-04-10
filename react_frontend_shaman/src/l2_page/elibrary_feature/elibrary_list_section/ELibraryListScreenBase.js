@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -300,8 +300,11 @@ export class ELibraryCard extends Component {
 
         // Get the e-book url and send message to Swift to download it.
         await this.getEbookData(download_item_id, (ebook_data) => {
+            // It will return the array containing [l2_name, course_name, download_item_name]
+            // If app is updated, then it will return the encoded values to prevent any invalid string character error
+            const download_data_name_list = getL2CourseAndItemNameForDownload(`${ebook_data.l2_name}`, `${course_name}`, `${download_item_name}`);
             // Message send to Swift to start the download and execute post download function.
-            downloadData(ebook_data.l2_id, ebook_data.l2_name, course_id, course_name, download_item_id, download_item_name, ebook_data.dropbox_temp_link, 'elib_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
+            downloadData(ebook_data.l2_id, download_data_name_list[0], course_id, download_data_name_list[1], download_item_id, download_data_name_list[2], ebook_data.dropbox_temp_link, 'elib_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
                 this.setState({ ebook_download_completed: true }, () => {
                     // Update state with downloaded data
                     this.props.updateDownloadedData();

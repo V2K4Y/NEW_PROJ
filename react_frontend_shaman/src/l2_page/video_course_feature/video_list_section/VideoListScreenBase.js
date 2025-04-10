@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion, convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, getL2CourseAndItemNameForDownload } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -474,9 +474,11 @@ class VideoListCard extends Component {
                     download_video_url = download_video_api_response.multi_temp_links_ds[0][1];
                 }
             }
-
+            // It will return the array containing [l2_name, course_name, download_item_name]
+            // If app is updated, then it will return the encoded values to prevent any invalid string character error
+            const download_data_name_list = getL2CourseAndItemNameForDownload(`${download_video_api_response.l2_name}`, `${course_name}`, `${download_item_name}`);
             // Message send to Swift to start the download and execute post download function.
-            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, course_id, course_name, download_item_id, download_item_name, download_video_url, 'video_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
+            downloadData(download_video_api_response.l2_id, download_data_name_list[0], course_id, download_data_name_list[1], download_item_id, download_data_name_list[2], download_video_url, 'video_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
                 this.setState({ video_download_completed: true }, () => {
                     // Update state with downloaded data
                     this.props.updateDownloadedData();

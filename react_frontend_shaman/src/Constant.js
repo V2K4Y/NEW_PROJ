@@ -376,6 +376,16 @@ export function formatDate(date_string) {
     return formatted_date;
 }
 
+export function getL2CourseAndItemNameForDownload(l2_name, course_name, download_item_name) {
+    // It will return the array containing [l2_name, course_name, download_item_name]
+    // If app is updated, then it will return the encoded values to prevent any invalid string character error
+    if (isAppUpdatedToLatestVersion(6.9)) {
+        return [`ENC:${btoa(encodeURIComponent(l2_name))}`, `ENC:${btoa(encodeURIComponent(course_name))}`, `ENC:${btoa(encodeURIComponent(download_item_name))}`];
+    }
+
+    return [l2_name, course_name, download_item_name];
+}
+
 export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateProgressBarState, errorCallback, downloadCompletedCallback, updateDownloadPercent, updateLoaderStateCallback = null, updateLoaderTextCallback = null) {
     if (isIosMwebOpened()) {
         // Special function dedicated to mWeb flow but is totally generic.
