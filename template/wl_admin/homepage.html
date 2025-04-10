@@ -179,7 +179,7 @@
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="canvasWrapper">
+                        <div class="canvasWrapper" style="min-height: 350px;">
                             <div class="canvasAreaWrapper" style="display: none;">
                                 <canvas class="chartjs-render-monitor" style="height: 350px; width:100%"></canvas>
                             </div>
@@ -245,15 +245,17 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-body text-center">
-                        <div style="display:none;" class="no_data"></div>
-                        <div class="chart_level_0" style="position: relative;" >
-                            <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
-                            <div class="chart-legend text-center"></div>
-                        </div>
-                        <div class="chart_level_1" style="position: relative; display: none;" >
-                            <canvas class="chartjs-render-monitor" onclick="redirectToAnalyticsPage(event, this);"></canvas>
-                            <div class="chart-legend text-center"> </div>
+                    <div class="canvasWrapper">
+                        <div class="card-body text-center">
+                            <div style="display:none;" class="no_data"></div>
+                            <div class="chart_level_0" style="position: relative;" >
+                                <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
+                                <div class="chart-legend text-center"></div>
+                            </div>
+                            <div class="chart_level_1" style="position: relative; display: none;" >
+                                <canvas class="chartjs-render-monitor" onclick="redirectToAnalyticsPage(event, this);"></canvas>
+                                <div class="chart-legend text-center"> </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -279,16 +281,18 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-body text-center">
-                        <div style="display:none;" class="no_data"></div>
-                        <div class="chart_level_0" style="position: relative;" >
-                            <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
-                            <div class="chart-legend text-center">
+                    <div class="canvasWrapper">
+                        <div class="card-body text-center">
+                            <div style="display:none;" class="no_data"></div>
+                            <div class="chart_level_0" style="position: relative;" >
+                                <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
+                                <div class="chart-legend text-center">
+                                </div>
                             </div>
-                        </div>
-                        <div class="chart_level_1" style="position: relative; display: none;" >
-                            <canvas class="chartjs-render-monitor" onclick="redirectToAnalyticsPage(event, this);"></canvas>
-                            <div class="chart-legend text-center">
+                            <div class="chart_level_1" style="position: relative; display: none;" >
+                                <canvas class="chartjs-render-monitor" onclick="redirectToAnalyticsPage(event, this);"></canvas>
+                                <div class="chart-legend text-center">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -314,17 +318,19 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-body text-center">
-                        <div style="display:none;" class="no_data"></div>
-                        <div class="chart_level_0" style="position: relative;" >
-                            <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
-                            <div class="chart-legend text-center">
+                    <div class="canvasWrapper">
+                        <div class="card-body text-center">
+                            <div style="display:none;" class="no_data"></div>
+                            <div class="chart_level_0" style="position: relative;" >
+                                <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
+                                <div class="chart-legend text-center">
+                                </div>
                             </div>
-                        </div>
-                        <div class="chart_level_1" style="position: relative; display: none;" >
-                            <canvas class="chartjs-render-monitor" onclick="redirectToAnalyticsPage(event, this, false);">
-                            </canvas>
-                            <div class="chart-legend text-center">
+                            <div class="chart_level_1" style="position: relative; display: none;" >
+                                <canvas class="chartjs-render-monitor" onclick="redirectToAnalyticsPage(event, this, false);">
+                                </canvas>
+                                <div class="chart-legend text-center">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -338,11 +344,13 @@
                     <div class="card-header text-center" style="padding: 1.8em 0;">
                         <strong> Exam Distribution </strong>
                     </div>
-                    <div class="card-body text-center">
-                        <div style="display:none;" class="no_data"></div>
-                        <div class="chart_level_0" style="position: relative;">
-                            <canvas class="chartjs-render-monitor"></canvas>
-                            <div class="chart-legend text-center"></div>
+                    <div class="canvasWrapper">
+                        <div class="card-body text-center">
+                            <div style="display:none;" class="no_data"></div>
+                            <div class="chart_level_0" style="position: relative;">
+                                <canvas class="chartjs-render-monitor"></canvas>
+                                <div class="chart-legend text-center"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
