@@ -314,13 +314,13 @@
 			if ('country' in $scope.default_fields) {
 				custom_fields_data['country'] = $scope.country.text;
 			}
-			if ('state' in $scope.default_fields) {
+			if ('state' in $scope.default_fields && $scope.state) {
 				custom_fields_data['state'] = $scope.state.name;
 			}
-			if ('city' in $scope.default_fields) {
+			if ('city' in $scope.default_fields && $scope.city) {
 				custom_fields_data['city'] = $scope.city.name;
 			}
-			if ('district' in $scope.default_fields) {
+			if ('district' in $scope.default_fields && $scope.district) {
 				custom_fields_data['district'] = $scope.district;
 			}
 			if ($scope.show_refer_and_earn) {
