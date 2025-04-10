@@ -584,7 +584,6 @@ class L2Page extends Component {
                         } else if (mweb_url === '/my_profile') {
                             // If route is of my_profile, then we will open 'My Account' modal directly and return control from there as we don't have L2 data in this case
                             this.setState({ mweb_page: 'my_profile' });
-                            removeAllQueryParameterFromURL();
                             return;
                         } else if (mweb_url.match(/^\/cart\/exam_package\/\d+$/)) {
                             // Matched url pattern like - "/cart/exam_package/374" and open the cart page

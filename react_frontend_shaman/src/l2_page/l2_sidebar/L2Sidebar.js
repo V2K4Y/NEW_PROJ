@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, IS_HOMEPAGE_LOADED, isIosAppOpened, getAvailableLangauges } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, IS_HOMEPAGE_LOADED, isIosAppOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -19,6 +19,7 @@ import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { AiOutlineSchedule } from "react-icons/ai";
 import { TbDeviceDesktopAnalytics } from "react-icons/tb";
 import LanguageSelector from '../LanguageSelector';
+import { GoPackage } from "react-icons/go";
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -109,9 +110,15 @@ export default class L2Sidebar extends Component {
             }
         }, this, {}, null, true, !isIosMwebOpened() && !isAppOpenedByAppleUserLooseCheck());
 
-        // Open 'My Account' screen if control came from mweb's homepage
         if (this.props.mweb_page === 'my_profile') {
-            this.generateSidebarUrlAndOpenModal("My Account");
+            if (getParamValueOrPathNameFromMwebURL('is_refer_and_earn')) {
+                // Open 'Refer And Get Rewarded' screen
+                this.generateSidebarUrlAndOpenModal("Refer And Get Rewarded");
+            } else {
+                // Open 'My Account' screen
+                this.generateSidebarUrlAndOpenModal("My Account");
+            }
+            removeAllQueryParameterFromURL();
         }
     }
 
@@ -451,6 +458,8 @@ export default class L2Sidebar extends Component {
                 url += '/my_profile?bottom_tab_class_identifier=TSfbLink_upExam&open_activity_argument=Upcoming_exam&bottom_nav_ng_click_handler=getSchedule&old_mweb_page=1'
             } else if (heading_name === "Live Class") {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_live_class&open_activity_argument=live_class_card&old_mweb_page=1`;
+            } else if (heading_name === "Refer And Get Rewarded") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_refer_earn&open_activity_argument=refer_and_earn&old_mweb_page=1`;
             }
             // Update the state "iframe_url_sidebar"
             this.setState({
@@ -503,7 +512,7 @@ export default class L2Sidebar extends Component {
     }
 
     sidebarToggleModal() {
-        if (this.state.show_modal_sidebar && this.props.mweb_page === 'my_profile') {
+        if (this.state.show_modal_sidebar && this.props.mweb_page !== null) {
             // If the sidebar modal is already and it is the case of homepage, navigate the user back to the homepage.
             if (!isIosMwebOpened()) {
                 window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
@@ -779,7 +788,7 @@ export default class L2Sidebar extends Component {
                                     : null
                                 }
                                 <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
-                                    <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
+                                    <div className="sidebar_icons"><GoPackage /></div>
                                     <div className="sidebar_text"> {this.props.translate('courses.sidebar.my_packages')} </div>
                                 </div>
                                 {/* Show only when app is not live and apple user is genuinely logged in */}
@@ -794,6 +803,13 @@ export default class L2Sidebar extends Component {
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class")}>
                                         <div className="sidebar_icons"><TbDeviceDesktopAnalytics /></div>
                                         <div className="sidebar_text">{this.props.translate('courses.sidebar.live_class')}</div>
+                                    </div>
+                                    : null
+                                }
+                                {this.props.user_data.email !== null && isIosMwebOpened()
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Refer And Get Rewarded")}>
+                                        <div className="sidebar_icons"><BsGiftFill /></div>
+                                        <div className="sidebar_text">{this.props.translate('courses.sidebar.refer_and_get_rewarded')}</div>
                                     </div>
                                     : null
                                 }
