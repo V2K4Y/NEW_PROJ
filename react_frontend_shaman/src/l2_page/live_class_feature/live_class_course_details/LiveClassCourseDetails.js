@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie, getL2CourseAndItemNameForDownload } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -325,8 +325,11 @@ export default class LiveClassCourseDetails extends Component {
                     download_video_url = download_video_api_response.multi_temp_links_ds[0][1];
                 }
             }
+            // It will return the array containing [l2_name, course_name, download_item_name]
+            // If app is updated, then it will return the encoded values to prevent any invalid string character error
+            const download_data_name_list = getL2CourseAndItemNameForDownload(`${download_video_api_response.l2_name}`, `${this.course_data[1]}`, `${live_class_schedule_name}`);
             // Message send to Swift to start the download and execute post download function.
-            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, this.course_data[0], this.course_data[1], live_class_schedule_id, live_class_schedule_name, download_video_url, 'live_class_recording_ds', updateProgressBarState, this.errorStateHandler, download_completed_callback, updateDownloadPercent);
+            downloadData(download_video_api_response.l2_id, download_data_name_list[0], this.course_data[0], download_data_name_list[1], live_class_schedule_id, download_data_name_list[2], download_video_url, 'live_class_recording_ds', updateProgressBarState, this.errorStateHandler, download_completed_callback, updateDownloadPercent);
         } else {
             this.errorStateHandler(resp.msg);
             updateProgressBarState(false);
