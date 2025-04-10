@@ -48,6 +48,7 @@ function init() {
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
+    $(window).scrollTop(0);
 }
 
 function getCookies() {
@@ -57,25 +58,24 @@ function getCookies() {
 function updateHomepageData(currency_symbol, days, resp_data = null) {
     // Update card stats
     if (resp_data) {
-        localStorage.setItem("homepage_overall_data", JSON.stringify({
+        localStorage.setItem("homepage_initial_data", JSON.stringify({
             "date_created": new Date(),
             "lifetime": 180,     // Set life span as 3 hours in minutes.
             "value": resp_data
         }));
     } else {
-        resp_data = JSON.parse(localStorage.getItem("homepage_overall_data")).value;
+        resp_data = JSON.parse(localStorage.getItem("homepage_initial_data")).value;
+        let signup_payment_data = JSON.parse(localStorage.getItem("homepage_signup_and_payment_distribution_data")).value;
+        if (signup_payment_data) {
+            dataForPieChart(signup_payment_data, days, 'signup_and_payment_distribution');
+        }
+        let device_exam_data = JSON.parse(localStorage.getItem("homepage_product_and_exam_distribution_data")).value;
+        if (device_exam_data) {
+            dataForPieChart(device_exam_data, days, 'all_products_device_distribution');
+        }
     }
     let features_cookie_value =  getCookies();
-    // Prepare dataset for bar-chart, line-chart & pie-charts
-    QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
-    updateGlobalPieChartDataset(resp_data, days);
-    // Update all homepage elements
-    directDrawPieChart('exam_distribution');                                          // Pie-Chart
-    directDrawPieChart('signup_distribution');                                        // Pie-Chart
-    directDrawPieChart('payment_distribution');                                       // Pie-Chart
-    directDrawPieChart('all_products_device_distribution');                          // Pie-Chart
-    consumedCouponProgressBarData();                                                  // Progress Bar
-    loadGraphCharts(resp_data);                                                                // graph-Chart
+    loadGraphCharts(resp_data);                                                       // graph-Chart
     updateNotificationCard(resp_data)
     $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
     $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
@@ -164,14 +164,102 @@ function updateHomepageElements(days) {
         ${ft_allow_erp ? '<option value="7">ERP</option>' : ""}
         `;
     $('#payment_graph_product_category').html(payment_product_option_html);
-    if (!getLocalStorageKeyExpireStatus('homepage_overall_data')) {
+    // Here we are checking if the local storage key is expired or not. If it is expired then we are calling the API to get the data.
+    // If it is not expired then we are getting the data from the local storage.
+    if (!getLocalStorageKeyExpireStatus('homepage_initial_data') && !getLocalStorageKeyExpireStatus('homepage_signup_and_payment_distribution_data') && !getLocalStorageKeyExpireStatus('homepage_product_and_exam_distribution_data')) {
         updateHomepageData(currency_symbol, days);
     } else {
-        let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}${getLocalStorageKeyExpireStatus('content_announcement_list') ? '&announcement=content' : ''}`;
-        $.get(url, function (resp) {
-            updateHomepageData(currency_symbol, days, resp.result.data);
-        });
+        getFirstLoadData(days);
     }
+}
+
+function getFirstLoadData(days) {
+    let currency_symbol = '₹';
+    let features_cookie_value =  getCookies();
+    if (features_cookie_value && 'currency_symbol' in features_cookie_value) {
+        currency_symbol  = features_cookie_value['currency_symbol'];
+    }
+    let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}))(features_cookie_value );
+    let url = `/wl_admin?action=get_first_load_data&days=${days}&allowed_courses=${JSON.stringify(courses_cookie_value)}${getLocalStorageKeyExpireStatus('content_announcement_list') ? '&announcement=content' : ''}&sub_action=get_product_wise_graph_data`;
+    $.get(url, function (resp) {
+        updateHomepageData(currency_symbol, days, resp.result.data);
+        getScrollData(days);
+    });
+}
+
+function getScrollData(days) {
+    // Function to check if the card is in the viewport (even partially)
+    const isInViewport = (element) => {
+        const rect = element.getBoundingClientRect();
+        // This condition checks if any part of the card is inside the viewport
+        return rect.top < (window.innerHeight || document.documentElement.clientHeight) && rect.bottom > 0 && rect.left < (window.innerWidth || document.documentElement.clientWidth) && rect.right > 0;
+    };
+    let signup_and_payment_distribution_api_called = false;
+    let product_exam_distribution_api_called = false;
+    // Function to check all cards on scroll
+    const checkCardsInViewport = () => {
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            if (isInViewport(card)) {
+                if (card.id === 'signup_distribution' && !signup_and_payment_distribution_api_called) {
+                    let payment_graph_type = $('select[name="payment_graph_type"]').val();
+                    let url =  `/wl_admin?action=signup_and_payment_distribution&days=${days}&payment_graph_type=${payment_graph_type}`;
+                    let card_list = ['signup_distribution','payment_distribution'];
+                    signup_and_payment_distribution_api_called = true;
+                    fetchAndRenderPieChart(url, days, 'signup_and_payment_distribution', 'homepage_signup_and_payment_distribution_data', card_list, signup_and_payment_distribution_api_called);
+                } else if (card.id === 'all_products_device_distribution' && !product_exam_distribution_api_called) {
+                    let url =  `/wl_admin?action=product_exam_distribution&days=${days}`;
+                    let card_list = ['all_products_device_distribution','exam_distribution'];
+                    product_exam_distribution_api_called = true;
+                    fetchAndRenderPieChart(url, days, 'all_products_device_distribution', 'homepage_product_and_exam_distribution_data', card_list, product_exam_distribution_api_called);
+                }
+            }
+        });
+    };
+    window.addEventListener('scroll',checkCardsInViewport);
+}
+
+function fetchAndRenderPieChart(url, days, chart_id, local_storage_key, card_list, flag_var) {
+    Pace.ignore(function () {
+        card_list.forEach((card)=>{
+            toggleLoadAnimation($(`#${card} .canvasWrapper`), 'on');
+        });
+        $.get(url, function (resp) {
+            let resp_data = resp.result.data;
+            if (resp_data) {
+                dataForPieChart(resp_data, days, chart_id);
+                localStorage.setItem(local_storage_key, JSON.stringify({
+                    "date_created": new Date(),
+                    "lifetime": 180, // 3 hours in minutes
+                    "value": resp_data
+                }));
+                card_list.forEach((card) => {
+                    toggleLoadAnimation($(`#${card} .canvasWrapper`), 'off');
+                });
+            }
+        }).fail(function () {
+            flag_var = false;
+            console.error("API call failed");
+        });
+    });
+}
+
+function dataForPieChart(resp_data, days, type=null) {
+    // Prepare dataset for bar-chart, line-chart & pie-charts
+    QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
+    updateGlobalPieChartDataset(resp_data, days);
+    // Update all homepage elements
+    if (type === 'signup_and_payment_distribution') {
+        directDrawPieChart('signup_distribution');                                        // Pie-Chart
+        directDrawPieChart('payment_distribution');                                       // Pie-Chart
+    }
+    if (type === 'all_products_device_distribution') {
+        directDrawPieChart('exam_distribution');                                          // Pie-Chart
+        directDrawPieChart('all_products_device_distribution');                           // Pie-Chart
+    };
+    Pace.ignore(function() {
+        consumedCouponProgressBarData();
+    });
 }
 
 function getDateFromInterval(interval) {
@@ -409,10 +497,15 @@ function setPaymentChart(graph_id) {
     toggleLoadAnimation($(`#${graph_id} .canvasWrapper`), 'on');
     let interval = $('#payment_graph_time_interval').val();
     interval =  interval ? interval : '7';
-    var url = `/wl_admin?action=get_product_wise_graph_data&days=${interval}`;
+    var url = `/wl_admin?action=get_first_load_data&sub_action=get_product_wise_graph_data&days=${interval}`;
     $.get(url, function(response) {
         var response_data = response.result.data;
-        updateGraphCharts(interval, graph_id, response_data.product_wise_sales_data.data);
+        let product_wise_sales_data = response_data.product_wise_sales_data
+        if (Object.keys(product_wise_sales_data.data).length !== 0) {
+            updateGraphCharts(interval, graph_id, product_wise_sales_data.data);
+        } else {
+            toggleLoadAnimation($(`#${graph_id} .canvasWrapper`), 'off');
+        }
     });
 }
 

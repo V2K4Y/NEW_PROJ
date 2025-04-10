@@ -7481,131 +7481,128 @@ class HomePage(BaseHandler):
     @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
+        response_scrolled_data = {}
         if action is None or action == 'initial_call':
             return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
 
-        days = int(self.get_argument('days'))
-        announcement = self.get_argument('announcement', None)
-        allowed_courses = self.get_argument('allowed_courses', None)
-        if allowed_courses:
-            allowed_courses = escape.json_decode(allowed_courses)
-        response_ds = {
-            'user_count': 0,
-            'exam_count': 0,
-            'total_earnings': 0,
-            'video_courses_count': 0,
-            'live_class_courses_count': 0,
-            'ebook_courses_count': 0,
-            'total_books_count' : 0,
-            'total_pi_count' : 0,
-            'exam_distribution': None,
-            'signup_distribution': None,
-            'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
-            'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
-            'free_tests_attempted_distribution': None,
-            'user_passed_qc': None
-        }
-        # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
-        datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
-        if days == 1:                                 # CASE: Yesterday
-            datetime_end = datetime_start               # Today 12 am at local timezone
-            datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
-        else:
-            datetime_end = getCurrentTime()             # Now at UTC timezone
-            datetime_start -= timedelta(days=days)      # Any previous date at 12 am
-        if announcement:
-            # Fetching content announcements data:
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
-                    FROM eg_1_question_quality_check_tracking AS QIA
-                    INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    WHERE L4.origin_wl_id = 1 AND QIA.qc_review_date BETWEEN $1 AND $2 AND QIA.status = true AND QIA.auto IS NULL
-                    GROUP BY L2.exam_name, LL2.exam_name, date;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+        if action == 'get_first_load_data':
+            days = int(self.get_argument('days'))
+            announcement = self.get_argument('announcement', None)
+            allowed_courses = self.get_argument('allowed_courses', None)
+            sub_action = self.get_argument('sub_action', None)
+            if allowed_courses:
+                allowed_courses = escape.json_decode(allowed_courses)
+            response_ds = {
+                'user_count': 0,
+                'exam_count': 0,
+                'total_earnings': 0,
+                'video_courses_count': 0,
+                'live_class_courses_count': 0,
+                'ebook_courses_count': 0,
+                'total_books_count' : 0,
+                'total_pi_count' : 0,
+            }
+
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            if days == 1:                                 # CASE: Yesterday
+                datetime_end = datetime_start               # Today 12 am at local timezone
+                datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
+            else:
+                datetime_end = getCurrentTime()             # Now at UTC timezone
+                datetime_start -= timedelta(days=days)      # Any previous date at 12 am
+            if announcement:
+                # Fetching content announcements data:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
+                        FROM eg_1_question_quality_check_tracking AS QIA
+                        INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE L4.origin_wl_id = 1 AND QIA.qc_review_date BETWEEN $1 AND $2 AND QIA.status = true AND QIA.auto IS NULL
+                        GROUP BY L2.exam_name, LL2.exam_name, date;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+                    
+                    q = '''
+                        SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
+                        FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
+                        INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE ETTVAPU.activity_type = 1 AND ETTVAPU.date_created BETWEEN $1 AND $2
+                        GROUP BY L2.exam_name, LL2.exam_name, date;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_fetch_test_visibility_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+
+                    q = '''
+                        SELECT L0.exam_name AS l2_parent, ARRAY_AGG(curr_name) AS exams_name, DATE(ETEAU.date_created)::TEXT AS date
+                        FROM eg_tracking_exams_add_update AS ETEAU
+                        INNER JOIN eg_exams AS L2 ON L2.ID = ETEAU.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        WHERE ETEAU.date_created BETWEEN $1 AND $2
+                        GROUP BY L0.exam_name, date;
+                        '''
+                    db_result_fetch_new_l2_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
+                # preparation of content data
+                questions_data_list = []
+                if db_result_fetch_questions_data:
+                    questions_data_list = [
+                        [
+                            "%s Question%s updated in exam '%s'." % (_['total_count'], 's are' if _['total_count'] > 1 else ' is', _['exam_name']), _['date']
+                        ] for _ in db_result_fetch_questions_data
+                    ]
+
+                test_visibility_data_list = []
+                if db_result_fetch_test_visibility_data:
+                    test_visibility_data_list = [
+                        [
+                            "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
+                            _['date']
+                        ] for _ in db_result_fetch_test_visibility_data
+                    ]
                 
-                q = '''
-                    SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
-                    FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
-                    INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    WHERE ETTVAPU.activity_type = 1 AND ETTVAPU.date_created BETWEEN $1 AND $2
-                    GROUP BY L2.exam_name, LL2.exam_name, date;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_fetch_test_visibility_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
-
-                q = '''
-                    SELECT L0.exam_name AS l2_parent, ARRAY_AGG(curr_name) AS exams_name, DATE(ETEAU.date_created)::TEXT AS date
-                    FROM eg_tracking_exams_add_update AS ETEAU
-                    INNER JOIN eg_exams AS L2 ON L2.ID = ETEAU.exam_id
-                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE ETEAU.date_created BETWEEN $1 AND $2
-                    GROUP BY L0.exam_name, date;
-                    '''
-                db_result_fetch_new_l2_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
-            # preparation of content data
-            questions_data_list = []
-            if db_result_fetch_questions_data:
-                questions_data_list = [
-                    [
-                        "%s Question%s updated in exam '%s'." % (_['total_count'], 's are' if _['total_count'] > 1 else ' is', _['exam_name']), _['date']
-                    ] for _ in db_result_fetch_questions_data
-                ]
-
-            test_visibility_data_list = []
-            if db_result_fetch_test_visibility_data:
-                test_visibility_data_list = [
-                    [
-                        "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
-                        _['date']
-                    ] for _ in db_result_fetch_test_visibility_data
-                ]
+                new_l2_data_list = []
+                if db_result_fetch_new_l2_data:
+                    new_l2_data_list = [
+                        [
+                            "%s %s introduced in category '%s'" % (', '.join(_['exams_name']), 'are' if len(_['exams_name']) > 1 else 'is', _['l2_parent']),
+                            _['date']
+                        ] for _ in db_result_fetch_new_l2_data
+                    ]
             
-            new_l2_data_list = []
-            if db_result_fetch_new_l2_data:
-                new_l2_data_list = [
-                    [
-                        "%s %s introduced in category '%s'" % (', '.join(_['exams_name']), 'are' if len(_['exams_name']) > 1 else 'is', _['l2_parent']),
-                        _['date']
-                    ] for _ in db_result_fetch_new_l2_data
-                ]
-        
-            content_data_list = [*questions_data_list, *test_visibility_data_list, *new_l2_data_list]
-            # Sorting the combined list based on the date at the 2nd index
-            if content_data_list:
-                response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)[0:100]
+                content_data_list = [*questions_data_list, *test_visibility_data_list, *new_l2_data_list]
+                # Sorting the combined list based on the date at the 2nd index
+                if content_data_list:
+                    response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)[0:100]
 
-        ###################### Fetch git Commit History: ######################
+            ###################### Fetch git Commit History: ######################
 
-        # Format the date in a way that Git understands
-        date_30_days_ago_str = ((datetime_end - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d')
+            # Format the date in a way that Git understands
+            date_30_days_ago_str = ((datetime_end - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d')
 
-        # Define the command to get commit titles and dates since yesterday
-        # Here, %cd is used for the commit date, and %s for the commit title.
-        # You can customize the date format directly in the command using the --date option.
-        cmd = ['git', 'log', '--since={}'.format(date_30_days_ago_str), '--date=format:%Y-%m-%d', '--pretty=format:%cd / %an / %s']
+            # Define the command to get commit titles and dates since yesterday
+            # Here, %cd is used for the commit date, and %s for the commit title.
+            # You can customize the date format directly in the command using the --date option.
+            cmd = ['git', 'log', '--since={}'.format(date_30_days_ago_str), '--date=format:%Y-%m-%d', '--pretty=format:%cd / %an / %s']
 
-        # Run the command
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+            # Run the command
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
 
-        # Check if the command was executed successfully
-        if result.returncode == 0:
-            # Split the output by newline to get each commit's date and title
-            commits = result.stdout.strip().split('\n')
-            # Print or process the commits
-            if commits:
-                response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+            # Check if the command was executed successfully
+            if result.returncode == 0:
+                # Split the output by newline to get each commit's date and title
+                commits = result.stdout.strip().split('\n')
+                # Print or process the commits
+                if commits:
+                    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
 
-        if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'total_tests' AND origin_wl_id = $1;"
@@ -7614,19 +7611,6 @@ class HomePage(BaseHandler):
                     exam_count = sum(escape.json_decode(total_tests).values())
                 q = "SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
-                q = '''
-                    SELECT L0.exam_name, COUNT(1) AS total
-                    FROM eg_tests AS L5
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
-                    INNER JOIN eg_exams AS L2 ON L4.exam_id=L2.ID
-                    INNER JOIN eg_exams AS L1 ON L2.parent_id=L1.ID
-                    INNER JOIN eg_exams AS L0 ON L1.parent_id=L0.ID
-                    INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID=ESS.ID
-                    WHERE ETM.origin_wl_id = ANY($1::int[])
-                    GROUP BY L0.ID;
-                    ''' % self.eg_hosttable_prefix
-                resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
@@ -7665,41 +7649,14 @@ class HomePage(BaseHandler):
             additional_users =  await getDefaultUsers(self)
             response_ds['user_count'] = user_count - len(additional_users)
             response_ds['exam_count'] = exam_count
-            response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
+            if sub_action == 'get_product_wise_graph_data':
+                datetime_end = datetime_end.replace(hour=23, minute=59, second=59)
+                datetime_start -= timedelta(days=days-1)
+                datetime_start = datetime_start.replace(hour=00, minute=00, second=00)
+                mod_optional_q = "WHERE PT.date_created >= $1 AND PT.date_created <= $2 AND PT.origin_wl_id = $3"
+                optional_q_args = [datetime_start, datetime_end, self.eg_hosttable_prefix]
+                response_ds['product_wise_sales_data'] = await getProductWiseSalesData(self, mod_optional_q, optional_q_args, date_unit = 'days')
 
-        if action in ['signup_distribution', 'all']:
-            async with self.settings['pool'].acquire() as connection:
-                # extract data for signup_distribution
-                q = '''
-                    SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(EU.user_name)
-                    FROM eg_%s_users AS EU
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
-                    LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
-                    WHERE EU.date_created BETWEEN $1 AND $2
-                    GROUP BY XDA.ID, APP.ID, L2.ID;
-                    ''' % (self.eg_hosttable_prefix)
-                resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
-
-        if (action in ['user_passed_qc', 'all']) and (self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 2]):
-            async with self.settings['pool'].acquire() as connection:
-                # extract data for QC
-                q = '''
-                    SELECT SUM(ETM.qc_completed) AS total_completed_qc, COUNT(1) AS qc_count, L2.exam_name AS l2_name, L1.exam_name AS l1_name
-                    FROM eg_test_meta AS ETM
-                    INNER JOIN eg_tests AS ET ON ET.ID = ETM.ID
-                    INNER JOIN eg_sections AS ES ON ES.ID = ET.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = ES.exam_id
-                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    GROUP BY L2.ID, L1.ID;
-                    '''
-                resp = await connection.fetch(q)
-            response_ds['user_passed_qc'] = [(_['l1_name'], _['l2_name'], int(_['total_completed_qc']), _['qc_count']*100) for _ in resp]
-
-        if action in ['payment_distribution', 'all']:
-            payment_graph_type = self.get_argument('payment_graph_type', None)
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COALESCE(SUM(amount), 0)::FLOAT FROM eg_%s_payment_transactions;" % self.eg_hosttable_prefix
                 total_earnings = await connection.fetchval(q)
@@ -7737,8 +7694,86 @@ class HomePage(BaseHandler):
                 response_ds['ebook_courses_count'] = courses_count.get('total_ebook_courses')
                 response_ds['live_class_courses_count'] = courses_count.get('total_live_class_courses')
                 response_ds['video_courses_count'] = courses_count.get('total_video_courses')
-                # extract data for payment_distribution
-                if payment_graph_type == 'transaction' or action in ['all']:
+                response_ds['total_earnings'] = total_earnings
+            return self.write_api_response(response_ds)
+
+        if action == 'exam_distribution' or action == 'product_exam_distribution':
+            response_scrolled_data['exam_distribution'] = None
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name, COUNT(1) AS total
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
+                    INNER JOIN eg_exams AS L2 ON L4.exam_id=L2.ID
+                    INNER JOIN eg_exams AS L1 ON L2.parent_id=L1.ID
+                    INNER JOIN eg_exams AS L0 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID=ESS.ID
+                    WHERE ETM.origin_wl_id = ANY($1::int[])
+                    GROUP BY L0.ID;
+                    ''' % self.eg_hosttable_prefix
+                resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+            response_scrolled_data['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
+        
+        if action in ['signup_distribution', 'signup_and_payment_distribution']:
+            days = int(self.get_argument('days'))
+
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            if days == 1:                                 # CASE: Yesterday
+                datetime_end = datetime_start               # Today 12 am at local timezone
+                datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
+            else:
+                datetime_end = getCurrentTime()             # Now at UTC timezone
+                datetime_start -= timedelta(days=days)      # Any previous date at 12 am
+
+            response_scrolled_data['signup_distribution'] = None
+            async with self.settings['pool'].acquire() as connection:
+                # extract data for signup_distribution
+                q = '''
+                    SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(EU.user_name)
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
+                    WHERE EU.date_created BETWEEN $1 AND $2
+                    GROUP BY XDA.ID, APP.ID, L2.ID;
+                    ''' % (self.eg_hosttable_prefix)
+                resp = await connection.fetch(q, datetime_start, datetime_end)
+            response_scrolled_data['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
+        
+        if (action in ['user_passed_qc', 'product_exam_distribution']) and (self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 2]):
+            response_scrolled_data['user_passed_qc'] = None
+            async with self.settings['pool'].acquire() as connection:
+                # extract data for QC
+                q = '''
+                    SELECT SUM(ETM.qc_completed) AS total_completed_qc, COUNT(1) AS qc_count, L2.exam_name AS l2_name, L1.exam_name AS l1_name
+                    FROM eg_test_meta AS ETM
+                    INNER JOIN eg_tests AS ET ON ET.ID = ETM.ID
+                    INNER JOIN eg_sections AS ES ON ES.ID = ET.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = ES.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    GROUP BY L2.ID, L1.ID;
+                    '''
+                resp = await connection.fetch(q)
+            response_scrolled_data['user_passed_qc'] = [(_['l1_name'], _['l2_name'], int(_['total_completed_qc']), _['qc_count']*100) for _ in resp]
+        
+        if action in ['payment_distribution', 'signup_and_payment_distribution']:
+            response_scrolled_data['payment_distribution'] = None
+            days = int(self.get_argument('days'))
+            payment_graph_type = self.get_argument('payment_graph_type', None)
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            if days == 1:                                 # CASE: Yesterday
+                datetime_end = datetime_start               # Today 12 am at local timezone
+                datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
+            else:
+                datetime_end = getCurrentTime()             # Now at UTC timezone
+                datetime_start -= timedelta(days=days)      # Any previous date at 12 am
+            async with self.settings['pool'].acquire() as connection:
+               
+                if payment_graph_type == 'transaction' or action in ['signup_and_payment_distribution']:
                     q = '''
                         SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(PT.user_id)
                         FROM eg_%s_payment_transactions AS PT
@@ -7750,7 +7785,7 @@ class HomePage(BaseHandler):
                         GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
+                    response_scrolled_data['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
 
                 if payment_graph_type == 'amount':
                     q = '''
@@ -7764,17 +7799,16 @@ class HomePage(BaseHandler):
                         GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)  
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount'], _['user_count']) for _ in resp]
-            response_ds['total_earnings'] = total_earnings
-
-        if action in ['free_tests_attempted_distribution', 'free_ebook_reading_distribution', 'free_video_play_distribution', 'free_live_class_attend_distribution', 'all']:
+                    response_scrolled_data['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount'], _['user_count']) for _ in resp]        
+        if action in ['free_tests_attempted_distribution', 'free_ebook_reading_distribution', 'free_video_play_distribution', 'free_live_class_attend_distribution', 'product_exam_distribution']:
+            days = int(self.get_argument('days'))
             key_mapping = {
                 'free_tests_attempted_distribution' : 'analytics_free_test_attempted_%s_days' % days,
                 'free_ebook_reading_distribution' : 'analytics_free_ebook_reading_%s_days' % days,
                 'free_video_play_distribution' : 'analytics_free_video_play_%s_days' % days,
                 'free_live_class_attend_distribution' : 'analytics_free_attended_live_class_%s_days' % days
             }
-            if action != 'all':
+            if action != 'product_exam_distribution':
                 action_key_list = [action]
             else:
                 # action key list used to maintain the order of product keys
@@ -7788,21 +7822,12 @@ class HomePage(BaseHandler):
                     if res:
                         decoded_data = escape.json_decode(res['key_value'])
                         if decoded_data:
-                            response_ds[action_key] = {
+                            response_scrolled_data[action_key] = {
                                 'data': decoded_data,
                                 'last_update_date': res['last_update_date']
                             }
                             break
-
-        if action in ['get_product_wise_graph_data', 'all']:
-            datetime_end = datetime_end.replace(hour=23, minute=59, second=59)
-            datetime_start -= timedelta(days=days-1)
-            datetime_start = datetime_start.replace(hour=00, minute=00, second=00)
-            mod_optional_q = "WHERE PT.date_created >= $1 AND PT.date_created <= $2 AND PT.origin_wl_id = $3"
-            optional_q_args = [datetime_start, datetime_end, self.eg_hosttable_prefix]
-            response_ds['product_wise_sales_data'] = await getProductWiseSalesData(self, mod_optional_q, optional_q_args, date_unit = 'days')
-          
-        self.write_api_response(response_ds)
+        return self.write_api_response(response_scrolled_data)
 
 
 async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
