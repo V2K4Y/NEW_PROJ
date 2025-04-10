@@ -649,7 +649,7 @@ ul.mobEx_breadcrumb_div li + li::before {
 .lang_style .new_abc {
   background-color: #45c35f;
   border: 1px solid;
-  margin-left: 5px;
+  margin-inline-start: 5px;
   border-color: #45c35f;
   border-radius: 50%;
   padding: 5px 9px;
@@ -1429,7 +1429,7 @@ padding: 0 0 0 27px;
 .lang_style .new_abc {
   background-color: #45c35f;
   border: 1px solid;
-  margin-left: 5px;
+  margin-inline-start: 5px;
   border-color: #45c35f;
   border-radius: 50%;
   cursor: default;
