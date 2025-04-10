@@ -172,7 +172,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'search_exams': 'Search Exams',
               'search_courses': 'Search Courses',
               'refundpolicy': 'Refund Policy',
-              'advertise': 'Advertise with us'
+              'advertise': 'Advertise with us',
+              'referandearn': 'Refer And Get Rewarded'
             },
             '2': {
                 'mail': 'मेल:',
@@ -227,7 +228,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'search_exams': 'परीक्षा खोजें',
                 'search_courses': 'पाठ्यक्रम खोजें',
                 'refundpolicy': 'भुगतान वापसी की नीति',
-                'advertise' : 'हमारे साथ विज्ञापन करें'
+                'advertise' : 'हमारे साथ विज्ञापन करें',
+                'referandearn': 'रेफर करें और इनाम पाएं'
            },
            '14' : {
                 'mail': 'Correo:',
@@ -282,7 +284,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'search_exams': 'Buscar Exámenes',
                 'search_courses': 'Buscar Cursos',
                 'refundpolicy': 'Política de reembolso',
-                'advertise' : 'Anúnciate con nosotros'
+                'advertise' : 'Anúnciate con nosotros',
+                'referandearn' : 'Referir y ser recompensado'
             },
             '15': {
                 'mail': ':بريد',
@@ -337,7 +340,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'exammenu':'قائمة الامتحان',
                 'coursemenu':'قائمة الدورة',
                 'refundpolicy': 'سياسة استرداد الأموال',
-                'advertise' : 'أعلن معنا'
+                'advertise' : 'أعلن معنا',
+                'referandearn' : 'أحيل واحصل على المكافأة'
             }
           };
         let lang = getCookie('lang') || getDefaultLang();

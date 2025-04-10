@@ -177,7 +177,8 @@ i18n
                             share_app_msg_privilege_client: "Ready to start your educational journey? Install the {{app_name}} app now and unlock a diverse range of learning resources, with seamless access to {{app_name}} Test Series, Previous Year Papers, Video Courses, e-Books, Mock Interviews, Daily Quizzes, and Daily Current Affairs, making learning enjoyable and effective.",
                             share_app_msg_whitelabel_client: "Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the {{app_name}} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.",
                             language: "Language",
-                            current_lang: "Current language is"
+                            current_lang: "Current language is",
+                            refer_and_get_rewarded: "Refer And Get Rewarded"
                         },
                         highlights_and_description: {
                             about_course: "About Course",
@@ -404,7 +405,8 @@ i18n
                             share_app_msg_privilege_client: "هل أنت مستعد لبدء رحلتك التعليمية؟ قم بتثبيت تطبيق {{app_name}} الآن وافتح مجموعة متنوعة من موارد التعلم، مع إمكانية الوصول السلس إلى سلسلة اختبارات {{app_name}}، وأوراق السنوات السابقة، ودورات الفيديو، والكتب الإلكترونية، والمقابلات التجريبية، والاختبارات اليومية، والشؤون الجارية اليومية، مما يجعل التعلم ممتعًا وفعالًا",
                             share_app_msg_whitelabel_client: "هل أنت مستعد للانغماس في عالم التعلم؟ اغتنم الفرصة وقم بتثبيت تطبيق {{app_name}} اليوم، لتتمكن من الوصول إلى مجموعة متنوعة من موارد التعلم بسهولة تامة، مما يضمن أن رحلة التعلم الخاصة بك ليست ممتعة فحسب، بل فعالة للغاية أيضًا.",
                             language: "لغة",
-                            current_lang: "اللغة الحالية هي"
+                            current_lang: "اللغة الحالية هي",
+                            refer_and_get_rewarded: "أحيل واحصل على المكافأة"
                         },
                         highlights_and_description: {
                             about_course: "حول الدورة",
