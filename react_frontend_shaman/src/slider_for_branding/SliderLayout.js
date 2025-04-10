@@ -122,7 +122,7 @@ function SliderLayout(props) {
                     navigate(`${HOSTED_URL}/l2_page`);
                 }
             } else {
-                if (isAppUpdatedToLatestVersion(6.9) && getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1) {
+                if (isIosAppOpened() && isAppUpdatedToLatestVersion(6.9) && getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1) {
                     setShowLanguageSelector(true);
                 } else {
                     setShowSliders(true);

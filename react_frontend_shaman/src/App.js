@@ -227,7 +227,15 @@ function App() {
     return (
         <Router>
             <Routes>
-                <Route path={HOSTED_URL} element={isIosAppOrPwaOpened() ? (is_language_set ? <SliderLayout /> : null) : <L2Page />} />
+                <Route path={HOSTED_URL} element={
+                    isIosAppOrPwaOpened() 
+                        ? (is_language_set 
+                            ? <SliderLayout /> 
+                            : isPWAApp() ? <SliderLayout /> : null
+                        )
+                        : <L2Page />
+                    }
+                />
                 <Route path={`${HOSTED_URL}/l2_page`} element={<L2Page />} />
                 {/* Wild card route defined to handle mWeb python routes */}
                 <Route path='*' element={<L2Page />} />
