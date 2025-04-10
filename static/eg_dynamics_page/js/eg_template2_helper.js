@@ -762,7 +762,7 @@ EG_GR_HELPER = {
                         <div style="font-family: 'Poppins'; font-style: normal; font-weight: 600; ${is_mobile ? 'font-size: 16px' : 'font-size: 24px'}; margin: 5px 0px; ${conditional_ellipsis_css}" title="${is_mobile ? live_course_data.course_name : ''}">${live_course_data.course_name}</div>
                         <div class="d-flex ${is_mobile ? 'justify-content-center' : ''}">
                             <div style="background: #FFC224; border-radius: 3.20px; padding:2px 8px; border: 1px #FFC224 solid; color: #282828;${is_mobile ? 'font-size: 13px' : 'font-size: 16px'}; font-family: Poppins; font-weight: 500;">
-                                <img style="width:14px;" src="/static/eg_dynamics_page/images/classes_icon.png" alt="icon"/>
+                                <img src="/static/eg_dynamics_page/images/classes_icon.png" width="14" height="14" alt="icon"/>
                                 <span style="margin:0 3px; font-weight: 600;">${live_course_data.class_count}</span>${live_course_data.class_count > 1 ? EG_GR_HELPER.vernacularTextContent['product_text'][1] : EG_GR_HELPER.vernacularTextContent['product_text'][0]}
                             </div>
                             <div class="align-self-center" style="padding: 2px 8px; margin-inline-start: 5px; font-family: 'Poppins'; font-style: normal; font-weight: 500; line-height: normal; ${is_mobile ? 'font-size: 12px' : 'font-size: 16px'}; border-radius: 4px; background: #07C269; color: white;">` + lang_code_symbol +`</div>
@@ -787,8 +787,8 @@ EG_GR_HELPER = {
                     <div onclick="EG_GR_HELPER.redirectToL2Url('${live_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
                         <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                         <div class="img_container">
-                            <img class="main_image_img" src="${image_url}" loading="lazy">
-                            <img class="bleed_blur_img" src="${image_url}" loading="lazy">
+                            <img class="main_image_img" width="100%" height="100%" src="${image_url}" loading="lazy">
+                            <img class="bleed_blur_img" width="100%" height="100%" src="${image_url}" loading="lazy">
                         </div>    
                         <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12 card_content">
@@ -856,8 +856,8 @@ EG_GR_HELPER = {
                     <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
                         <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                             <div class="img_container">
-                                <img class="main_image_img" src="${image_url}" loading="lazy">
-                                <img class="bleed_blur_img" src="${image_url}" loading="lazy">
+                                <img class="main_image_img" width="100%" height="100%" src="${image_url}" loading="lazy">
+                                <img class="bleed_blur_img" width="100%" height="100%" src="${image_url}" loading="lazy">
                             </div>   
                             <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12 card_content">
@@ -877,10 +877,10 @@ EG_GR_HELPER = {
                         <div style="font-family: 'Poppins'; font-style: normal; font-weight: 600; ${is_mobile ? 'font-size: 16px' : 'font-size: 24px'}; margin: 5px 0px; " title="${video_course_data.course_name}">${video_course_data.course_name}</div>
                         <div class="d-flex">
                             <div style="background: #FFC224; border-radius: 3.20px; ${is_mobile ? 'margin: auto' : '' }; padding: 2px 8px; display:flex; align-items: center; border: 1px #FFC224 solid; color: #282828; ${is_mobile ? ('font-size: 13px') : 'font-size: 16px'}; font-family: Poppins; font-weight: 500;">
-                            <img src="/static/eg_dynamics_page/images/total_vdo_icon.png" alt="icon"/>
+                            <img src="/static/eg_dynamics_page/images/total_vdo_icon.png" width="19" height="18" alt="icon"/>
                                 <span style="margin:0 3px; font-weight: 600;">${video_course_data.video_count }</span>${video_course_data.video_count  > 1 ? EG_GR_HELPER.vernacularTextContent['product_text'][3] : EG_GR_HELPER.vernacularTextContent['product_text'][2]}
                                 <div style="height: 15px; border: 1px solid #282828; margin:0 5px;"></div>
-                                <img style="width: 15px;" src="/static/eg_dynamics_page/images/duration.png" alt="icon"/>
+                                <img src="/static/eg_dynamics_page/images/duration.png" width="15" height="15" alt="icon"/>
                                 <span style="margin:0 3px; font-weight: 600;">${EG_GR_HELPER.formatDuration(video_course_data.duration)}</span>
                             </div>
                         </div>
@@ -945,7 +945,7 @@ EG_GR_HELPER = {
                         <div style="font-family: 'Poppins'; font-style: normal; font-weight: 600; word-wrap: break-word; ${is_mobile ? 'font-size: 16px' : 'font-size: 24px'}; margin: 5px 0px; ${conditional_ellipsis_css}" title="${is_mobile ? e_library_course_data.course_name : ''}">${e_library_course_data.course_name}</div>
                         <div class="d-flex ${is_mobile ? 'justify-content-center' : ''}">
                             <div style="background: #FFC224; border-radius: 3.20px; display: flex; align-items: center; padding:2px 8px; border: 1px #FFC224 solid; color: #282828; ${is_mobile ? 'font-size: 13px' : 'font-size: 16px'}; font-family: 'Poppins'; font-weight: 500;">
-                                <img src="/static/eg_dynamics_page/images/pdf_icon.png" alt="icon"/>
+                                <img src="/static/eg_dynamics_page/images/pdf_icon.png" width="12" height="14" alt="icon"/>
                                 <div style="margin-top: 1.5px;"><span style="margin:0 3px; font-weight: 600;">${e_library_course_data.ebook_count}</span>${e_library_course_data.ebook_count > 1 ? EG_GR_HELPER.vernacularTextContent['product_text'][5] : EG_GR_HELPER.vernacularTextContent['product_text'][4]}</div>
                             </div>
                         </div>
@@ -956,8 +956,8 @@ EG_GR_HELPER = {
                     <div onclick="EG_GR_HELPER.redirectToL2Url('${e_library_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
                         <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                         <div class="img_container">
-                            <img class="main_image_img" src="${image_url}" loading="lazy">
-                            <img class="bleed_blur_img" src="${image_url}" loading="lazy">
+                            <img class="main_image_img" width="100%" height="100%" src="${image_url}" loading="lazy">
+                            <img class="bleed_blur_img" width="100%" height="100%" src="${image_url}" loading="lazy">
                         </div>
                         <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12 card_content">
@@ -983,7 +983,7 @@ EG_GR_HELPER = {
             <div class="eg_gjs_card_hover_effect" style="height: 100%; margin-top: 4px; margin-bottom: 4px; border: 1px solid #f4433617; background: linear-gradient(180deg, #FEEBE7 0%, #FFF 100%); box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.15); border-radius: 8px; padding-top: 16px; padding-bottom: 8px">
                 <div>
                     <div style="width: 56px; height: 56px; margin: auto; border: 1px solid #E3E3E3; background: #fff; border-radius: 4px; display: flex; justify-content: center; align-items: center;">
-                        <img class="m-auto" style="width: 80%" src="`+ testseries_course_data.image_url +`" alt="l2_logo"/>
+                        <img class="m-auto" width="43.5" height="43.5" src="`+ testseries_course_data.image_url +`" alt="l2_logo"/>
                     </div>
                 </div>
                 <div style="margin-top: 12px; padding: 0 15px;">
@@ -993,7 +993,7 @@ EG_GR_HELPER = {
                     <div class="col-12 w-auto m-auto">
                         <div class="d-flex" style="margin-bottom: 16px; margin-top: 12px;">
                             <div style="background: #FFC224; border-radius: 3.20px; margin: auto; padding: 2px 8px; display:flex; align-items: center; border: 1px #FFC224 solid; color: #282828; font-size: 13px; font-family: Poppins; font-weight: 500;">
-                                <img src="/static/eg_dynamics_page/images/total_test_count.png" alt="icon">
+                                <img src="/static/eg_dynamics_page/images/total_test_count.png" width="12" height="14" alt="icon">
                                 <span style="margin:0 3px; font-weight: 600;">${testseries_course_data.total_tests_count}</span>${testseries_course_data.total_tests_count > 1 ? EG_GR_HELPER.vernacularTextContent['test_text'][1] : EG_GR_HELPER.vernacularTextContent['test_text'][0]}
                             </div>
                         </div>
@@ -1160,7 +1160,7 @@ EG_GR_HELPER = {
                     <li class="nav-item col-4 col-lg-3 col-xl-2 ${is_mobile ? 'mx-1' : 'mx-2'} p-0" onclick="EG_GR_HELPER.exploreAllProductL0ClickHandler(${idx_tab}, this, '${btoa(unescape(encodeURIComponent(JSON.stringify(l0_ds[3]))))}')">
                         <a class="nav-link eg_gjs_lo_tab_hover_style" style="${is_mobile ? 'min-width: 115px; height: 120px;' : 'width: 100%; height: 152px; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15);'}; background: white; border-radius: 8px;">
                             <div style="width: 100%; height:100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                                <img style="${is_mobile ? 'width:  20px' : 'width:  49px' };" src="${l0_ds[2]}" laoding="lazy">
+                                <img width="${is_mobile ? 20 : 49}" height="${is_mobile ? 20 : 49}" src="${l0_ds[2]}" laoding="lazy">
                                 <div style="text-align: center; color: #262626; ${is_mobile ? 'font-size: 12px' :'font-size: 14px'}; font-family: 'Poppins'; font-weight: 600; word-wrap: break-word; margin: 4px; overflow: hidden; text-overflow: ellipsis; max-width: 14em;">${l0_ds[1]}</div>
                             </div>
                         </a>

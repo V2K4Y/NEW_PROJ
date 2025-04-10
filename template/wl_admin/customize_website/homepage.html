@@ -1336,7 +1336,9 @@
                             type: "image",
                             classes: [{"name": "eg_gjs_card_img"}, {"name": "Mw-100"}],
                             attributes: {
-                                src: data.imgSrc
+                                src: data.imgSrc,
+                                width: "98",
+                                height: "98"
                             }
                         },
                         {
@@ -2241,7 +2243,8 @@
                                                             "id": 'eg_gjs_current_affair_id',
                                                             "src": "/static/eg_dynamics_page/images/current_affair_banner_1.png",
                                                             "class": "eg_gjs_daily_updates_banner",
-                                                            "onclick": "EG_GR_HELPER.redirectToL2Url('/current_affairs')"
+                                                            "onclick": "EG_GR_HELPER.redirectToL2Url('/current_affairs')",
+                                                            "width": "90"
                                                         }
                                                     },
                                                     {
@@ -2267,7 +2270,8 @@
                                                             "id": 'eg_gjs_news_id',
                                                             "src": "/static/eg_dynamics_page/images/daily_news_banner_1.png",
                                                             "class": "eg_gjs_daily_updates_banner",
-                                                            "onclick": "EG_GR_HELPER.redirectToL2Url('/daily_news')"
+                                                            "onclick": "EG_GR_HELPER.redirectToL2Url('/daily_news')",
+                                                            "width": "90%"
                                                         }
                                                     },
                                                     {
@@ -2519,8 +2523,8 @@
                                                             <div class="carousel-item ${i === 0 ? 'active' : ''}">
                                                                 <a class="offer_link eg_gjs_parent_item w-100" ` + target_link + ` onclick="EG_GR_HELPER.redirectToL2Url('${href_url}')">
                                                                     <div class="img_container_banner" style="max-width: auto; width: 100%;">
-                                                                        <img  src="` + image_url + `" class="main_image_img" alt="Offer Img" />
-                                                                        <img  src="` + image_url + `" class="bleed_blur_img" alt="Offer Img" />
+                                                                        <img  src="` + image_url + `" class="main_image_img" width="100%" height="100%" alt="Offer Img" />
+                                                                        <img  src="` + image_url + `" class="bleed_blur_img" width="100%" height="100%" alt="Offer Img" />
                                                                     </div>
                                                                 </a>
                                                             </div>`;
@@ -2770,7 +2774,7 @@
                                                 </div>
                                                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-8">
                                                     <div class="img_background_loader">
-                                                        <img class="w-100" src="/static/eg_dynamics_page/images/testseries_banner.webp" alt="testseries_banner"/>
+                                                        <img class="w-100" src="/static/eg_dynamics_page/images/testseries_banner.webp" width="100%" height="100%" alt="testseries_banner"/>
                                                     </div>
                                                 </div>
                                             </div>
@@ -2830,7 +2834,7 @@
                                                 function generateHTMLForTestSeriesData(key, value) {
                                                     let html_string = `
                                                         <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                            <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
+                                                            <img class="mx-2" width="13" height="9" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
                                                             <span style="font-weight: 600;">${roundedNumber(value)}</span>
                                                             <span style="font-weight: 400;"> ${key + 's'}</span>
                                                         </div>`
@@ -2940,7 +2944,7 @@
                                                         html_trending_exam_card_string += `
                                                             <div onclick="EG_GR_HELPER.redirectToL2Url('${data[idx].url}')" onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="card_body_content" style="height: 139.82px; background: white; border-radius: 8px; margin: 8px; padding: 10px; filter: drop-shadow(0px 0px 5.377777576446533px rgba(0, 0, 0, 0.15)); cursor: pointer;">
                                                                 <div style="width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                                                                    <img style="width: 49px; height: 49px" src="${data[idx].image}" />
+                                                                    <img width="49" height="49" src="${data[idx].image}" />
                                                                     <div style="text-align: center; color: #262626; font-size: 14px; font-family: 'Inter'; font-weight: 400; word-wrap: break-word; margin: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 14em;" title="${data[idx].name}">${data[idx].name}</div>
                                                                 </div>
                                                             </div>
@@ -3035,7 +3039,7 @@
                                                         </div>
                                                     </div>
                                                     <div style="position: absolute; left: 50%; top: 50%; z-index: 2000; background: #25343cea; width: 100%; height: 100%; transform: translate(-50%, -50%); display: none; justify-content: center; align-items: center;">
-                                                        <img src="/static/images/gif/loading.gif" alt="loader_img" style="width: 5%;" />
+                                                        <img src="/static/images/gif/loading.gif" width="5%" height="5%" alt="loader_img" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -3184,7 +3188,9 @@
                                                         "type": "image",
                                                         "attributes": {
                                                             "src": "/static/images/Image4_wl.webp",
-                                                            "class": "w-100"
+                                                            "class": "w-100",
+                                                            "width": "100%",
+                                                            "height": "100%"
                                                         }
                                                     },
                                                 ]
