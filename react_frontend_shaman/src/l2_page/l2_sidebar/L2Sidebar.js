@@ -806,7 +806,7 @@ export default class L2Sidebar extends Component {
                                     </div>
                                     : null
                                 }
-                                {this.props.user_data.email !== null && isIosMwebOpened()
+                                {this.props.user_data.email !== null && this.props.app_features_data.ft_refer_and_earn && isIosMwebOpened()
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Refer And Get Rewarded")}>
                                         <div className="sidebar_icons"><BsGiftFill /></div>
                                         <div className="sidebar_text">{this.props.translate('courses.sidebar.refer_and_get_rewarded')}</div>
