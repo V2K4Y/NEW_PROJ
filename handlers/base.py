@@ -63,6 +63,16 @@ MULTIUSE_AUTH_MODES = {
 
 }
 
+USER_LEVEL_11 = {
+    'handlers.wl_admin': OrderedDict([
+        ('SignupsAnalytics', {'get', 'post'}),
+        ('AllotActivationKey', {'get'}),
+        ('ajaxAllotActivationKey', {'get', 'post'}),
+        ('CouponsStatus', {'get', 'post'}),
+        ('DiscountCoupons', {'get', 'post'}),
+    ]),
+}
+
 USER_LEVEL_10 = {
     'handlers.wl_admin': OrderedDict([
         ('LiveClasses', {'get', 'post'})
@@ -201,6 +211,8 @@ USER_ROLES = {
     # we designated a band for it where they wouldn't have any access but still exist.
 
     # Level 10 - Live Classes
+    # Level 11 - Assistant
+    11 : {'allowed_modules': USER_LEVEL_11},
     10 : {'allowed_modules': USER_LEVEL_10},
     8 : {'allowed_modules': USER_LEVEL_8},
     7 : {'allowed_modules': USER_LEVEL_7},
