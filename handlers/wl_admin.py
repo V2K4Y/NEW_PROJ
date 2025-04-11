@@ -927,7 +927,7 @@ class ClassroomAssistEditUser(BaseHandler):
                             return self.write_api_response("", False, "Phone no is already used for another user!")
 
                     else:
-                        if access_level and int(access_level) not in [4, 7, 9, 10]:
+                        if access_level and int(access_level) not in [4, 7, 9, 10, 11]:
                             return self.write_api_response("", False, "Access level is not valid")
                         if not access_level:
                             access_level = details['access_level']
@@ -10444,7 +10444,7 @@ class SignupsAnalytics(BaseHandler):
     @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
-        if action is None:
+        if action is None  or action == 'auto_redirect':
             return self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
 
         elif action == "get_student_test_details":
