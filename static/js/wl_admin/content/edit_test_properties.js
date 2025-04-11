@@ -160,7 +160,7 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">${text_visible} <sup class="red">*</sup></label>
                 <div class="col-md-9">
-                    <input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" value="${value}" required>
+                    <input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" value="${scapeSequence(value)}" required>
                 </div>
             </div>`;
     }
