@@ -1358,7 +1358,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>
-                        <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
+                        <input class="form-control" type="text" name="course_name" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                     </td>
                     <td>
                         <input class="form-control" type="number" name="orig_price" min="${VDCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
@@ -1939,7 +1939,7 @@ function showVideosInFolder(folder_id) {
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
                         <td>
-                            <input class="form-control" type="text" name="video_title" value="${row[1]}" title="${row[1]}" required disabled>
+                            <input class="form-control" type="text" name="video_title" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                             <input name="course_video_hidden_id" type="text" value="${row[0]}" hidden>
                         </td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
@@ -1965,13 +1965,13 @@ function showVideosInFolder(folder_id) {
                         <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${FOLDERS.course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                            <button class="btn btn-sm btn-primary mb-1" name="video_analytics" type="button" onclick="showVideoAnalytics(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Video Analytics">
+                            <button class="btn btn-sm btn-primary mb-1" name="video_analytics" type="button" onclick="showVideoAnalytics(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="Video Analytics">
                                 <i class="fa fa-bar-chart"></i>
                             </button>
                             <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]}, ${dropbox_file_id ? '\'' + dropbox_file_id + '\'' : null})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
                                 <i class="fa fa-pencil"></i>
                             </button>
-                            <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
+                            <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
                                 <i class="fa fa-save"></i>
                             </button>
                             <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
@@ -2125,7 +2125,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
                         </div>
                         <div class="row justify-content-center edit-folder-name-input">
-                            <input class="text-center w-75 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
+                            <input class="text-center w-75 ellipsis-text" value="${scapeSequence(folder_details['folder_name'])}" required disabled>
                         </div>
                         <div class="row justify-content-center py-2">
                             <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
@@ -2218,7 +2218,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
                         <td>
-                            <input class="form-control" type="text" name="video_title" value="${row[1]}" title="${row[1]}" required disabled>
+                            <input class="form-control" type="text" name="video_title" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                             <input name="course_video_hidden_id" type="text" value="${row[0]}" hidden>
                         </td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
@@ -2244,13 +2244,13 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                            <button class="btn btn-sm btn-primary mb-1" name="video_analytics" type="button" onclick="showVideoAnalytics(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Video Analytics">
+                            <button class="btn btn-sm btn-primary mb-1" name="video_analytics" type="button" onclick="showVideoAnalytics(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="Video Analytics">
                                 <i class="fa fa-bar-chart"></i>
                             </button>
                             <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]}, ${dropbox_file_id ? '\'' + dropbox_file_id + '\'' : null})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
                                 <i class="fa fa-pencil"></i>
                             </button>
-                            <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
+                            <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
                                 <i class="fa fa-save"></i>
                             </button>
                             <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
@@ -2783,7 +2783,7 @@ function saveSelectedVideoNewDetails(element, video_id, previous_title){
                     $(`#que_tags_${video_id}`).attr('disabled', true);
                 }
             } else {
-                video_details_node.find(':input[type=text]').val(previous_title)
+                video_details_node.find(':input[type=text]').val(decodeStringToObject(previous_title))
                 alert(resp.msg);
             }
             $(`img[name=new_thumbnail_img_${video_id}`).hide();
@@ -3406,7 +3406,7 @@ function showVideoAnalytics(element, video_id, video_title) {
             }
 
             $('#modal_video_analytics .modal-body .container').html(html);
-            $('#modal_video_analytics .modal-title').html(`Video Title: ${video_title}`);
+            $('#modal_video_analytics .modal-title').html(`Video Title: ${decodeStringToObject(video_title)}`);
             $('#modal_video_analytics').modal();
             $('#modal_existing_video_in_selected_course').modal('hide');
         } else {
@@ -3569,10 +3569,6 @@ function hideBaseLoader() {
     $('#add_loader').hide();
 }
 
-// Escapes double quotes (") and single quotes (') to their HTML entities (&quot; and &#39;).
-function scapeSequence(str) {
-    return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
 // Attach event listener to get existing videos when modal is getting opened/closed

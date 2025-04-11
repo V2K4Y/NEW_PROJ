@@ -259,6 +259,11 @@ function checkInternationalLanguages(lang_code) {
     return international_lang.includes(lang_code);
 }
 
+// Escapes double quotes (") and single quotes (') to their HTML entities (&quot; and &#39;).
+function scapeSequence(str) {
+    return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 /* ---------------------------------------------------------------------------------------------- */
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.

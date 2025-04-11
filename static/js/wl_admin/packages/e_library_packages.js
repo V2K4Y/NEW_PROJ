@@ -942,7 +942,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>
-                        <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
+                        <input class="form-control" type="text" name="course_name" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                     </td>
                     <td>
                         <input class="form-control" type="number" name="orig_price" min="${EBCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
@@ -1055,7 +1055,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
     <div class="row form-group justify-content-center">
             <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
             <div class="col-md-6">
-                <input class="form-control" type="text" name="course_name" minlength="4" value="${course_name}" title="${course_name}" required>
+                <input class="form-control" type="text" name="course_name" minlength="4" value="${scapeSequence(course_name)}" title="${scapeSequence(course_name)}" required>
             </div>
         </div>
         <div class="row form-group justify-content-center">
@@ -1434,7 +1434,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                             <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
                         </div>
                         <div class="row justify-content-center edit-folder-name-input">
-                            <input class="text-center w-75 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
+                            <input class="text-center w-75 ellipsis-text" value="${scapeSequence(folder_details['folder_name'])}" required disabled>
                         </div>
                         <div class="row justify-content-center py-2">
                             <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
@@ -1622,7 +1622,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                 <tr class="existing_ebook_row_in_ebook_modal">
                     <td>${idx + 1}</td>
                     <td>
-                        <input class="form-control" type="text" name="ebook_title" value="${row[1]}" title="${row[1]}" required disabled>
+                        <input class="form-control" type="text" name="ebook_title" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                         <input name="course_ebook_hidden_id" type="text" value="${row[0]}" hidden>
                     </td>
                     <td><input type="checkbox" value="1" ${row[3] ? "checked" : ""} onclick="changeEbookStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
@@ -1634,7 +1634,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                         <button class="btn btn-sm btn-warning mb-1" name="edit_ebook_details_${row[0]}" type="button" onclick="editSelectedEbookDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit ebook details">
                             <i class="fa fa-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-success mb-1" name="save_ebook_details_${row[0]}" type="button" onclick="saveSelectedEbookNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save ebook details" style="display:none;">
+                        <button class="btn btn-sm btn-success mb-1" name="save_ebook_details_${row[0]}" type="button" onclick="saveSelectedEbookNewDetails(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="Save ebook details" style="display:none;">
                             <i class="fa fa-save"></i>
                         </button>
                         <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrEbookOrFolder(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete ebook">
@@ -1908,7 +1908,7 @@ function saveSelectedEbookNewDetails(element, ebook_id, previous_title){
         if (resp.status) {
             alert("Successfully updated details!");
         } else {
-            ebook_details_node.find(':input[type=text]').val(previous_title)
+            ebook_details_node.find(':input[type=text]').val(decodeStringToObject(previous_title))
             alert(resp.msg);
         }
         $(`img[name=new_thumbnail_img_${ebook_id}`).hide();
@@ -2280,21 +2280,22 @@ function enableCustomHighlights() {
     }
 }
 
+function getHighlightsHtml(highlights) {
+    return `<div class="d-flex flex-row justify-content-center mb-2 edit_course_highlight">
+               <input class="form-control" type="text" name="edit_custom_highlights" value="${scapeSequence(highlights)}" required="required" disabled>
+               <button class="btn btn-sm btn-danger ml-2 my-auto edit_delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%; display: none;" onclick="removeCustomHighlight(this, true)">
+                   <i class="fa fa-trash" aria-hidden="true"></i>
+               </button>
+           </div>`;
+}
+
 function editEnableCustomHighlights(c_highlights) {
     c_highlights =  decodeStringToObject(c_highlights);
-    let defalut_highlight_html = `
-        <div class="d-flex flex-row justify-content-center mb-2 edit_course_highlight">
-            <input class="form-control" type="text" name="edit_custom_highlights" value="" required="required" disabled>
-            <button class="btn btn-sm btn-danger ml-2 my-auto edit_delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%; display: none;" onclick="removeCustomHighlight(this, true)">
-                <i class="fa fa-trash" aria-hidden="true"></i>
-            </button>
-        </div>`;
-
     if (c_highlights.length > 0) {
         if ($('input[name="edit_enable_custom_highlights"]').prop('checked')) {
             let html = ""
             c_highlights.forEach(highlight => {
-                html += defalut_highlight_html.replace('value=""', 'value="' + highlight + '"');
+                html += getHighlightsHtml(highlight);
             });
             $('#custom_highlights').html(html);
             $('#edit_add_custom_highlights, .edit_delete_custom_highlights').show();
@@ -2305,7 +2306,7 @@ function editEnableCustomHighlights(c_highlights) {
             $('input[name="edit_custom_highlights"]').prop({'required': false, 'disabled': true});
             $('input[name="edit_custom_highlights"]').parent().remove();
             EBOOK_DEFAULT_HIGHLIGHTS.forEach(highlight => {
-                default_html += defalut_highlight_html.replace('value=""', 'value="' + highlight + '"');
+                default_html += getHighlightsHtml(highlight);
             });
             $('#custom_highlights').html(default_html);
         }
@@ -2319,7 +2320,7 @@ function editEnableCustomHighlights(c_highlights) {
             $('input[name="edit_custom_highlights"]').parent().remove();
             let default_html = "";
             EBOOK_DEFAULT_HIGHLIGHTS.forEach(hightlight => {
-                default_html += defalut_highlight_html.replace('value=""', 'value="' + hightlight + '"');
+                default_html += getHighlightsHtml(hightlight);
             });
             $('#custom_highlights').html(default_html);
         }
@@ -2352,6 +2353,7 @@ function addCustomHighlights(editing = false) {
         </div>`
     );
 }
+
 
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
