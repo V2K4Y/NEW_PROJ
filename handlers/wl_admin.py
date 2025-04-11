@@ -19,7 +19,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
                       getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights, getProductWiseSalesData,
-                      get_fcm_oauth_access_token, toggleFeature)
+                      get_fcm_oauth_access_token, toggleFeature, insertNewUserInDB)
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
                   fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess, getExamsCalendarEventTypeDefinition)
@@ -6028,11 +6028,6 @@ class ajaxClassroomCreateUser(BaseHandler):
             # As I don't know what side-effect it will have for non-ERP cases, I am conditionally ensuring only for ERP cases.
             is_req_erp = bool(int(self.get_body_argument('is_req_erp', 0)))
 
-            optional_q = []; optional_q_args = []
-            for idx, (key, value) in enumerate(user_meta_key_value_pair.items()):
-                optional_q.append("({0}, '%s', $%s)" % (key, idx+1))
-                optional_q_args.append(value)
-
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                 international_client = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix)
@@ -6055,40 +6050,16 @@ class ajaxClassroomCreateUser(BaseHandler):
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                     # Insert into eg_users
                     if is_erp_teacher:
-                        if country_code:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id, phone_country_code) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 7, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
-                        else:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 7, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, country_code=country_code, user_batch=user_batch, access_level=7)
                     else:
-                        if country_code:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_country_code) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
-                        else:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-
-                    optional_q = ', '.join(optional_q).format(uid)
-                    # Insert into eg_usermeta
-                    q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
-                    await connection.execute(q, *optional_q_args)
-                    # Update user_batch if it was choosen for the user
-                    if user_batch is not None:
-                        user_batch = int(user_batch)
-                        q = "INSERT INTO eg_%s_group_user_map(user_id, user_group_id) VALUES($1, $2);" % self.eg_hosttable_prefix
-                        await connection.execute(q, uid, user_batch)
-
-            # Send email to user, updating about the above login credentials
-            ds_userdetails = {'user_id': uid, 'user_password': user_pass}
-            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_USERCREATION", "USER", ds_userdetails)
+                        new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, country_code=country_code, user_batch=user_batch)
 
             # Allot activation key if it was choosen for the the user. This should happen outside above block, the current
             # user won't be visible to the new connection, if the current connection changes are not committed
             if coupongroup_id is not None:
                 post_data = {
                     'coupongroup_id': coupongroup_id,
-                    'user_id': uid,
+                    'user_id': new_user_data['id'],
                     'pack_id': pack_id
                 }
                 coupon_activation_url = "%s/api/v1/wl_admin/ajax_allot_activation_key" % self.eg_hosttable_meta['fqdn']
@@ -6242,7 +6213,12 @@ class ajaxClassroomCreateUser(BaseHandler):
                 return self.write_api_response("", False, escape.json_encode(custom_error_msg))
 
             # Statically defining these user_meta due to dependency
-            city, state, coi, profile_pic = '___', '___', '[]', ''
+            user_meta_key_value_pair = {
+                'city': '___',
+                'state': '___',
+                'coi': '[]',
+                'profile_pic': ''
+            }
             data_for_package_activation = []
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -6256,50 +6232,17 @@ class ajaxClassroomCreateUser(BaseHandler):
                             country_code = single_user[index + 1]
                         user_phone = single_user[index + 2]
                         user_pass = single_user[index + 3]
-                        hpassword = self.hash_password(user_pass)
-                        coaching_name = single_user[index + 4]
-                        school_college_name = single_user[index + 5]
-                        course_enrolled_for = single_user[index + 6]
-                        qualification = single_user[index + 7]
+                        user_meta_key_value_pair['coaching_name'] = single_user[index + 4]
+                        user_meta_key_value_pair['school_college_name'] = single_user[index + 5]
+                        user_meta_key_value_pair['course_enrolled_for'] = single_user[index + 6]
+                        user_meta_key_value_pair['qualification'] = single_user[index + 7]
                         coupon_group_id = coupon_group_code_and_id_map.get(single_user[index + 8], None)
                         package_id = single_user[index + 9]
                         
                         # Insert into eg_users
-                        if country_code:
-                            q = '''
-                                INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_country_code)
-                                VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;
-                                ''' % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, hpassword, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
-                        else:
-                            q = '''
-                                INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id)
-                                VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;
-                                ''' % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, hpassword, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                        # Insert into eg_usermeta
-                        q = '''
-                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                            VALUES 
-                                ($1, 'city', $2),
-                                ($1, 'state', $3),
-                                ($1, 'coi', $4),
-                                ($1, 'profile_pic', $5),
-                                ($1, 'coaching_name', $6),
-                                ($1, 'school_college_name', $7),
-                                ($1, 'course_enrolled_for', $8),
-                                ($1, 'qualification', $9);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, uid, city, state, coi, profile_pic, coaching_name, school_college_name, course_enrolled_for, qualification)
-                        # Assigning classroom to students on providing group_id
-                        if group_id is not None:
-                            q = '''
-                                INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
-                                VALUES ($1, $2);
-                                '''  %  self.eg_hosttable_prefix
-                            await connection.execute(q, uid, int(group_id))
+                        new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, country_code=country_code, user_batch=group_id, send_mail=False)
                         if coupon_group_id and package_id:
-                            data_for_package_activation.append([uid, coupon_group_id, package_id])
+                            data_for_package_activation.append([new_user_data['id'], coupon_group_id, package_id])
             
             # Allot package for all users one by one
             for single_data in data_for_package_activation:
