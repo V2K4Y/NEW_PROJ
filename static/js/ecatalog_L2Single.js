@@ -323,7 +323,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					is_test_api_called = true;
 				}
 			}
-			if (!is_show_pk_called) {
+			if (!is_show_pk_called && !$scope.is_unlock_pkg_data_called) {
 				promises.push($scope.show_pk());
 				is_show_pk_called = true;
 			}
