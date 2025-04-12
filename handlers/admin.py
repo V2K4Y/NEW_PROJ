@@ -3767,7 +3767,7 @@ class UpdateUserAccessLevel(BaseHandler):
         origin_wl_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
         access_level = int(self.get_body_argument('access_level'))
-        if access_level < 0 or access_level > 10:
+        if access_level < 0 or access_level > 11:
             return self.write_api_response('', False, "Invalid access level!")
 
         async with self.settings['pool'].acquire() as connection:
