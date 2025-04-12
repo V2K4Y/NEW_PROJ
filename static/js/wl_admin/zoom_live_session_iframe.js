@@ -490,7 +490,7 @@ function startRecording() {
         /* For www.edu-diet.com, the client requests participant voice in recording; therefore, local recording is unnecessary as we'll retrieve it from Zoom Cloud for the client 
         and for those clients using paid pools and enabled multi-res feature or having IOS app, we are migrating to the server side recordings instead of client side recording. 
         This is the first step towards that migration. */
-        if (!(['www.edu-diet.com'].includes(window.location.hostname) || ZOOM_URL_DS.allow_only_cloud_recording)) {
+        if (!(['www.edu-diet.com', 'student.thebschooler.com'].includes(window.location.hostname) || ZOOM_URL_DS.allow_only_cloud_recording)) {
             let msg_parent = {
                 'if_action': 'start_recording_meeting'
             };
