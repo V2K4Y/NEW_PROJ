@@ -1434,13 +1434,13 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     coi =[]
     if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix: 
         async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT AAP.l2_id 
-                    FROM eg_android_app_packages AS AAP
-                    INNER JOIN eg_android_app_package_versions AS AAPV ON AAP.ID = AAPV.app_package_id
-                    WHERE AAPV.ID=$1;
-                    '''
-                l2_id = await connection.fetchval(q, xda_device_ids_ds['android_app_package_version_id']) 
+            q = '''
+                SELECT AAP.l2_id 
+                FROM eg_android_app_packages AS AAP
+                INNER JOIN eg_android_app_package_versions AS AAPV ON AAP.ID = AAPV.app_package_id
+                WHERE AAPV.ID=$1;
+                '''
+            l2_id = await connection.fetchval(q, xda_device_ids_ds['android_app_package_version_id']) 
         if l2_id:
             coi.append(l2_id)    
     coi = json.dumps(coi)   
@@ -1552,7 +1552,7 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
 
 
 async def getSupportedCustomFieldsInUserSignUp(self): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code', 'coi']
     async with self.settings['pool'].acquire() as connection:
         q = '''
             SELECT meta_value FROM eg_whitelabel_client_features
