@@ -1943,9 +1943,14 @@ class GenericHandler(BaseHandler):
                             'Authorization': 'Bearer ' + get_fcm_oauth_access_token(fcm_server_key_json, scopes),
                             'Content-Type': 'application/json'
                         }
+                        # Explicitly defining title and body to ensure proper notification handling on Android
                         body = {
                             "message": {
                                 "token": db_result_fcm_server_key_and_token['user_fcm_token'],
+                                "notification": {
+                                    "title": "Screen Recording Enabled",
+                                    "body": "Permission granted for 30 minutes",
+                                },
                                 "data": {
                                     # This parameter decides a new set of event completely independent of any old architecture and its baggage.
                                     "eg_notif_type": "eg_x",
