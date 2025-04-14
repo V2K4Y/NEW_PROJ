@@ -78,20 +78,21 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
     let features_cookie_value = getCookie(features_cookie_name);
     if(features_cookie_value != null) {
         let website_features_status = JSON.parse(features_cookie_value);
+        updateVisibilility(website_features_status);
         if (localStorage.getItem('allowed_urls')) {
             showHideSidebarTabs(localStorage.getItem('allowed_urls'));
         }
-        updateVisibilility(website_features_status);
+        
     } else {
         let url = "/api/v1/generic_handler?action=get_website_features_status&sub_action=get_admin_features";
         $.get(url, function(resp) {
             if(resp.status) {
                 website_features_status = resp.result.data;
+                updateVisibilility(website_features_status);
                 let allowed_urls = website_features_status.allowed_urls;
                 allowed_urls.push('/logout');
                 localStorage.setItem('allowed_urls', allowed_urls);
                 delete website_features_status['allowed_urls'];
-                updateVisibilility(website_features_status);
                 setCookie(features_cookie_name, JSON.stringify(website_features_status), features_cookie_validity);
             } else {
                 alert(resp.msg);
