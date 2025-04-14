@@ -3144,7 +3144,7 @@ class MyTestsProfileCard(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user)
                 meta = {x['meta_key']: x['meta_value'] for x in res}
-                coi = escape.json_decode(meta.get('coi', []))
+                coi = escape.json_decode(meta.get('coi', '[]'))
                 # Getting exam name as we had only ids stored
                 if coi:
                     q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID = ANY($1::int[]);"
@@ -3397,6 +3397,7 @@ class UserProfileHandler(BaseHandler):
             # For reverse compatibility, when no page number is passed, take page as 1
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 10
+            free_tests = []     # Pre Assign variable to prevent the error : UnboundLocalError: local variable 'free_tests' referenced before assignment
             
             # argument to fetch data for:
             # 'attempted test' if section == 'test'
@@ -3666,7 +3667,7 @@ class UserProfileHandler(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 user_meta = await connection.fetch(q, self.current_user)
                 meta_dictionary = {um['meta_key']: um['meta_value'] for um in user_meta}
-                coi_raw, coi_exam_name_enriched = escape.json_decode(meta_dictionary['coi']), []
+                coi_raw, coi_exam_name_enriched = escape.json_decode(meta_dictionary.get('coi', '[]')), []
 
                 # Getting exam name as we had only ids stored
                 if coi_raw:
@@ -3724,7 +3725,7 @@ class UserProfileHandler(BaseHandler):
                 'qualification' : meta_dictionary.get('qualification'),
                 'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta_dictionary['state'] if meta_dictionary['state'] else 'Uttar Pradesh'),
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
-                "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
+                "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary.get('profile_pic') else "/static/images/user_profile.png",
                 'email'         : '' if '@random.com' in user_meta[0]['user_email'] else user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
                 'phone_verified': user_meta[0]['phone_verified'],
