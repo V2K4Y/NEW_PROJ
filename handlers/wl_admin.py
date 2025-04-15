@@ -11182,7 +11182,8 @@ class Notification(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 db_result_total_user = await connection.fetchval(q)
             async def slave():
-                await sendNotificationToClassroom(self.settings['pool'], self.eg_hosttable_prefix, notification_title, notification_body, "3")
+                # eg_activity_code "4" corresponds to the generic notification activity in the Android app
+                await sendNotificationToClassroom(self.settings['pool'], self.eg_hosttable_prefix, notification_title, notification_body, "4")
             asyncio.ensure_future(slave())
             return self.write_api_response(db_result_total_user)
 
