@@ -2241,7 +2241,7 @@
                                                         "type": "image",
                                                         "attributes": {
                                                             "id": 'eg_gjs_current_affair_id',
-                                                            "src": "/static/eg_dynamics_page/images/current_affair_banner_1.png",
+                                                            "src": "/static/eg_dynamics_page/images/current_affair_banner.webp",
                                                             "class": "eg_gjs_daily_updates_banner",
                                                             "onclick": "EG_GR_HELPER.redirectToL2Url('/current_affairs')",
                                                             "width": "90"
@@ -2268,7 +2268,7 @@
                                                         "type": "image",
                                                         "attributes": {
                                                             "id": 'eg_gjs_news_id',
-                                                            "src": "/static/eg_dynamics_page/images/daily_news_banner_1.png",
+                                                            "src": "/static/eg_dynamics_page/images/daily_news_banner.webp",
                                                             "class": "eg_gjs_daily_updates_banner",
                                                             "onclick": "EG_GR_HELPER.redirectToL2Url('/daily_news')",
                                                             "width": "90%"
@@ -2299,11 +2299,6 @@
                         selectable: false,
                         content: "(" + (() => {
                             const doc_script = document.currentScript.previousElementSibling;
-                            const lang_code = EG_GR_HELPER.getSelectedLanguageCode();
-                            if (lang_code) {
-                                doc_script.querySelector('#eg_gjs_current_affair_id').src = `/static/eg_dynamics_page/images/current_affair_banner_${lang_code}.png`;
-                                doc_script.querySelector('#eg_gjs_news_id').src = `/static/eg_dynamics_page/images/daily_news_banner_${lang_code}.png`;
-                            }
                             EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
                                 const ft_show_news_and_current_affairs = api_response_data.ft_show_news_and_current_affairs;
                                 const allowed_redirection = !window.location.href.includes('/wl_admin/') && window.location.href !== 'about:srcdoc';
