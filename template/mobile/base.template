@@ -47,7 +47,7 @@
         {% end %}
         <!-- twitter meta end -->
         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
         <!-- Prelaod the assets, to reduce the lcp issue -->
@@ -590,7 +590,7 @@
         }
     </script>
     {% if not r_data.get('hide_footer') %}
-    <footer id="school_footer_id_mweb" style="visibility: hidden;">
+    <footer>
         {% block footer %}
         <div class="school_footer" style="background-color:#111111;">
             <h3 style="display: none;" itemprop="name">Footer</h3>
@@ -749,27 +749,9 @@
         {% end %}
     </footer>
     {% end %}
-    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js" defer></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js" defer></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
-    <script defer type="text/javascript" src="{{ static_url('node_modules/lozad/lozad.min.js') }}" defer></script>
-    <script>
-        window.addEventListener('load', () => {
-            const showFooter = () => {
-                const footer = document.getElementById('school_footer_id_mweb');
-                if (footer) {
-                    footer.style.visibility = 'visible';
-                }
-            };
-            // Use requestIdleCallback to wait until the browser is idle,
-            // so that this doesn't interfere with critical rendering performance
-            if ('requestIdleCallback' in window) {
-                requestIdleCallback(showFooter);
-            } else {
-                // Fallback for iOS and older browsers
-                showFooter();
-            }
-        });
-    </script>
+    <script type="text/javascript" src="{{ static_url('node_modules/lozad/lozad.min.js') }}" defer></script>
     {% if r_data.get('social_login_fb_app_id') %}
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>
