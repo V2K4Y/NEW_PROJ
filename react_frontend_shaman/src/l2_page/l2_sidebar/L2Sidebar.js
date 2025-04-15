@@ -512,7 +512,7 @@ export default class L2Sidebar extends Component {
     }
 
     sidebarToggleModal() {
-        if (this.state.show_modal_sidebar && this.props.mweb_page !== null) {
+        if (this.state.show_modal_sidebar && this.props.mweb_page === 'my_profile') {
             // If the sidebar modal is already and it is the case of homepage, navigate the user back to the homepage.
             if (!isIosMwebOpened()) {
                 window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
