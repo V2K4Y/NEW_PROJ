@@ -591,164 +591,192 @@
     </script>
     {% if not r_data.get('hide_footer') %}
     <footer>
-        {% block footer %}
-        <div class="school_footer" style="background-color:#111111;">
-            <h3 style="display: none;" itemprop="name">Footer</h3>
-            <div class="eg_menu_row">
-                {% if r_data.get('whitelabel_priviledge_client') %}
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="about">ABOUT</b> <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/" class="lang" key="aboutus">About Us</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/" class="lang" key="media">Media</a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="help">HELP</b><i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/" class="lang" key="contactus">Contact Us</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"class="lang" key="examCalendar">Exam Calendar</a></li>
-                        <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home"class="lang" key="support">Support</a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="student">STUDENT</b><i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/ " class="lang" key="listofcoaching">List of Coachings</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/ " class="lang" key="listofschools">List of Schools</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/" class="lang" key="allcareers">All Careers</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog"  class="lang" key="blog">Blog</a></li>
-                        <li style="display: none;"><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/" class="lang" key="marketplace">Market Place</a></li>
-                    </ul> 
-                     <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="business">BUSINESS</b><i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
-                    </ul>
-                </div>
-                {% else %}
-                <div class="eg_footer_meu_wrap" style="display: none;" id="eg_about_us">
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" id="footer_article_heading_about" key="about"></b><i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="" target="_blank" class="lang" id="footer_item_about_us" key="aboutus"></a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap" id="help_section_footer">
-                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_help"><b class="lang" key="help"></b></span><i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="" target="_blank" class="lang" key="contactus" style="display: none;" id="eg_contact_us_url"></a></li>
-                        <li id="exam_calendar_footer_link"><a itemprop="url" href="/exam_calendar" target="_blank" class="lang" key="exam_calendar"></a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap" style="display: none;" id="eg_url_blog">          
-                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_student"><b class="lang" key="student"></b></span> <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_blog_href"><span id="footer_article_heading_blog" class="lang" key="blog">Blog</span></a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap"  style="display: none;" id="eg_url_advertise_with_us">          
-                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business"><b class="lang" key="business">BUSINESS</b></span> <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_advertise_herf"><span id="footer_article_heading_advertise" key="advertise">Advertise with us</span></a></li>
-                    </ul>
+        <div style="position: relative;">
+            <!-- We initailly hide the footer to optimzied the page performance, after window load, load the footer data -->
+            <div id="school_footer_id_mweb" style="display: none;">
+                {% block footer %}
+                <div class="school_footer" style="background-color:#111111;">
+                    <h3 style="display: none;" itemprop="name">Footer</h3>
+                    <div class="eg_menu_row">
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <div class="eg_footer_meu_wrap">          
+                            <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="about">ABOUT</b> <i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/" class="lang" key="aboutus">About Us</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/" class="lang" key="media">Media</a></li>
+                            </ul> 
+                        </div>
+                        <div class="eg_footer_meu_wrap">          
+                            <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="help">HELP</b><i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/" class="lang" key="contactus">Contact Us</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"class="lang" key="examCalendar">Exam Calendar</a></li>
+                                <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home"class="lang" key="support">Support</a></li>
+                            </ul> 
+                        </div>
+                        <div class="eg_footer_meu_wrap">          
+                            <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="student">STUDENT</b><i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/ " class="lang" key="listofcoaching">List of Coachings</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/ " class="lang" key="listofschools">List of Schools</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/" class="lang" key="allcareers">All Careers</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog"  class="lang" key="blog">Blog</a></li>
+                                <li style="display: none;"><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/" class="lang" key="marketplace">Market Place</a></li>
+                            </ul> 
+                            <div class="eg_footer_meu_wrap">          
+                            <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="business">BUSINESS</b><i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
+                            </ul>
+                        </div>
+                        {% else %}
+                        <div class="eg_footer_meu_wrap" style="display: none;" id="eg_about_us">
+                            <p class="eg_footer_menu_heading footer_heading"><b class="lang" id="footer_article_heading_about" key="about"></b><i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="" target="_blank" class="lang" id="footer_item_about_us" key="aboutus"></a></li>
+                            </ul> 
+                        </div>
+                        <div class="eg_footer_meu_wrap" id="help_section_footer">
+                            <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_help"><b class="lang" key="help"></b></span><i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="" target="_blank" class="lang" key="contactus" style="display: none;" id="eg_contact_us_url"></a></li>
+                                <li id="exam_calendar_footer_link"><a itemprop="url" href="/exam_calendar" target="_blank" class="lang" key="exam_calendar"></a></li>
+                            </ul> 
+                        </div>
+                        <div class="eg_footer_meu_wrap" style="display: none;" id="eg_url_blog">          
+                            <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_student"><b class="lang" key="student"></b></span> <i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_blog_href"><span id="footer_article_heading_blog" class="lang" key="blog">Blog</span></a></li>
+                            </ul> 
+                        </div>
+                        <div class="eg_footer_meu_wrap"  style="display: none;" id="eg_url_advertise_with_us">          
+                            <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business"><b class="lang" key="business">BUSINESS</b></span> <i class="fa fa-angle-down"></i></p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_advertise_herf"><span id="footer_article_heading_advertise" key="advertise">Advertise with us</span></a></li>
+                            </ul>
+                        </div>
+                        {% end %}
+                        <div class="eg_address_wrap" dir="ltr">
+                            <p class="eg_footer_logo" style="display: flex; justify-content: center; padding-top: 10px;">
+                                <a target="_self" itemprop="url" href="/" rel="home">
+                                    <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" loading="lazy" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
+                                </a>
+                                    {% if r_data.get('whitelabel_priviledge_client') %}
+                                    <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
+                                        <img src="{{ static_url('images/esc_member_badge.webp') }}" loading="lazy" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey;">
+                                    </a>
+                                    {% end %}
+                            </p>
+                            {% if r_data['contact_email'] != "" %}
+                            <div class="info"><b class="lang" key="mail">Mail:</b>
+                                {% if r_data.get('whitelabel_priviledge_client') %}
+                                <a class="footer_email" href="mailto:{{ r_data['contact_email'] }}"
+                                    onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{
+                                    r_data['contact_email'] }}</a>
+                                {% else %}
+                                <a class="footer_email" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                                {% end %}
+                            </div>
+                            {% end %}
+                            {% if r_data.get('whitelabel_priviledge_client') %}
+                            <div class="info download_app" style="display: flex; justify-content: center">
+                                <div id="android_app_download" style="display:none;">
+                                    <a target="_blank" itemprop="url"
+                                        href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
+                                            data-src="{{ static_url('images/google_play.png') }}" loading="lazy" class="GoogleApp_Mob_link lozad"
+                                            style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
+                                </div>
+                                <div id="ios_app_download" style="display:none;">
+                                    <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}" class="lozad" alt="App Store" loading="lazy" style="width: 95%; height: 100%;" data-was-processed="true"></a>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="info download_app" style="display: flex; justify-content: center">
+                                <div id="android_app_download" style="display:none;">
+                                    <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}" loading="lazy" class="GoogleApp_Mob_link lozad" style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
+                                </div>
+                                <div class="download_app" id="ios_app_download" style="display:none;">
+                                    <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}" class="lozad" style="width: 95%; height: 100%;" loading="lazy" alt="App Store" data-was-processed="true"></a>
+                                </div>
+                            </div>
+                            {% end %}
+                            <div id="footer_follow_us_section">
+                                <b style="font-size:1.5rem;color: #ffffff" class="lang" key="follow">Follow Us On</b><br>
+                                <ul class="eg-footer-social">
+                                    <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" loading="lazy" alt="facebook"></i></a></li>
+                                    <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" loading="lazy" alt="twitter"></a></li>
+                                    <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/youtube.png') }}" loading="lazy" alt="youtube"></a></li>
+                                    <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/linkdin.png') }}" loading="lazy" alt="linkdin"></a></li>
+                                    <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/instagram.png') }}" loading="lazy" alt="instagram"></a></li>
+                                    <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img  src="{{ static_url('images/Social_media_icons/telegram.png') }}" loading="lazy" alt="telegram"></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="line_footer"></div>
+                    </div>
+                    <div class="eg_copyright_section">
+                        <ul class="eg_copyright_menu">
+                            {% if r_data.get('whitelabel_priviledge_client') %}
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/" class="lang" key="disclaimer">Disclaimer</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/" class="lang" key="TndC">Terms and Conditions</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/" class="lang" key="ethics">Our Code of ethics</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/" class="lang" key="privacypolicy">Privacy Policy</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/" class="lang" key="copyright">Copyright</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
+                            <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap">Sitemap</a></li>
+                            {% else %}
+                            <li id="eg_url_disclaimer" style="display: none;"><a id="footer_link_disclaimer" class="lang" key="disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
+                            <li id="eg_url_terms_and_conditions" style="display: none;"><a class="lang" key="TndC" target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
+                            <li id="eg_url_privacy_policy" style="display: none;"><a class="lang" key="privacypolicy" target="_blank" itemprop="url" href="">Privacy Policy</a></li>
+                            <li id="eg_url_refund_policy" style="display: none;"><a class="lang" key="refundpolicy" target="_blank" itemprop="url" href="">Refund Policy</a></li>
+                            <li id="eg_url_sitemap" style="display: none;"><a class="lang" key="sitemap" target="_blank" itemprop="url" href="">Sitemap</a></li>
+                            {% end %}
+                        </ul>
+                        <div class="eg_copyright_text">
+                            {% if r_data.get('whitelabel_priviledge_client') %}
+                            <p><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                            {% else %}
+                            <p><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                            {% end %}
+                            {% if r_data['show_poweredby'] %}
+                            <div class="text-center">
+                                <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" loading="lazy" alt="Edugorilla" /></a>
+                            </div>
+                            {% end %}
+                        </div>
+                    </div>
                 </div>
                 {% end %}
-                <div class="eg_address_wrap" dir="ltr">
-                    <p class="eg_footer_logo" style="display: flex; justify-content: center; padding-top: 10px;">
-                        <a target="_self" itemprop="url" href="/" rel="home">
-                            <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" loading="lazy" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
-                        </a>
-                            {% if r_data.get('whitelabel_priviledge_client') %}
-                            <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
-                                <img src="{{ static_url('images/esc_member_badge.webp') }}" loading="lazy" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey;">
-                            </a>
-                            {% end %}
-                    </p>
-                    {% if r_data['contact_email'] != "" %}
-                    <div class="info"><b class="lang" key="mail">Mail:</b>
-                        {% if r_data.get('whitelabel_priviledge_client') %}
-                        <a class="footer_email" href="mailto:{{ r_data['contact_email'] }}"
-                            onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{
-                            r_data['contact_email'] }}</a>
-                        {% else %}
-                        <a class="footer_email" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
-                        {% end %}
-                    </div>
-                    {% end %}
-                    {% if r_data.get('whitelabel_priviledge_client') %}
-                    <div class="info download_app" style="display: flex; justify-content: center">
-                        <div id="android_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url"
-                                href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
-                                    data-src="{{ static_url('images/google_play.png') }}" loading="lazy" class="GoogleApp_Mob_link lozad"
-                                    style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
-                        </div>
-                        <div id="ios_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}" class="lozad" alt="App Store" loading="lazy" style="width: 95%; height: 100%;" data-was-processed="true"></a>
-                        </div>
-                    </div>
-                    {% else %}
-                    <div class="info download_app" style="display: flex; justify-content: center">
-                        <div id="android_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}" loading="lazy" class="GoogleApp_Mob_link lozad" style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
-                        </div>
-                        <div class="download_app" id="ios_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}" class="lozad" style="width: 95%; height: 100%;" loading="lazy" alt="App Store" data-was-processed="true"></a>
-                        </div>
-                    </div>
-                    {% end %}
-                    <div id="footer_follow_us_section">
-                        <b style="font-size:1.5rem;color: #ffffff" class="lang" key="follow">Follow Us On</b><br>
-                        <ul class="eg-footer-social">
-                            <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" loading="lazy" alt="facebook"></i></a></li>
-                            <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" loading="lazy" alt="twitter"></a></li>
-                            <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/youtube.png') }}" loading="lazy" alt="youtube"></a></li>
-                            <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/linkdin.png') }}" loading="lazy" alt="linkdin"></a></li>
-                            <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/instagram.png') }}" loading="lazy" alt="instagram"></a></li>
-                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img  src="{{ static_url('images/Social_media_icons/telegram.png') }}" loading="lazy" alt="telegram"></a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="line_footer"></div>
             </div>
-            <div class="eg_copyright_section">
-                <ul class="eg_copyright_menu">
-                    {% if r_data.get('whitelabel_priviledge_client') %}
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/" class="lang" key="disclaimer">Disclaimer</a></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/" class="lang" key="TndC">Terms and Conditions</a></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/" class="lang" key="ethics">Our Code of ethics</a></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/" class="lang" key="privacypolicy">Privacy Policy</a></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/" class="lang" key="copyright">Copyright</a></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
-                    <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap">Sitemap</a></li>
-                    {% else %}
-                    <li id="eg_url_disclaimer" style="display: none;"><a id="footer_link_disclaimer" class="lang" key="disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
-                    <li id="eg_url_terms_and_conditions" style="display: none;"><a class="lang" key="TndC" target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
-                    <li id="eg_url_privacy_policy" style="display: none;"><a class="lang" key="privacypolicy" target="_blank" itemprop="url" href="">Privacy Policy</a></li>
-                    <li id="eg_url_refund_policy" style="display: none;"><a class="lang" key="refundpolicy" target="_blank" itemprop="url" href="">Refund Policy</a></li>
-                    <li id="eg_url_sitemap" style="display: none;"><a class="lang" key="sitemap" target="_blank" itemprop="url" href="">Sitemap</a></li>
-                    {% end %}
-                </ul>
-                <div class="eg_copyright_text">
-                    {% if r_data.get('whitelabel_priviledge_client') %}
-                    <p><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
-                    {% else %}
-                    <p><span class="lang" key="copyright">Copyright</span> © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
-                    {% end %}
-                    {% if r_data['show_poweredby'] %}
-                    <div class="text-center">
-                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" loading="lazy" alt="Edugorilla" /></a>
-                    </div>
-                    {% end %}
-                </div>
+            <!-- Displaying an internal loader for the footer. This appears after the window load event to handle cases where the footer takes time to load, especially on slower networks. -->
+            <div id="footer_internal_loader" style="position: absolute; left: 50%; top: 50%; z-index: 200; background: #4a4e50ea; backdrop-filter: blur(80px); width: 100%; height: 100%; transform: translate(-50%, -50%); display: flex; justify-content: center; align-items: center;">
+                <img src="/static/images/gif/loading.gif" alt="loader_img" style="width: 45px; height: 45px;" />
             </div>
         </div>
-        {% end %}
     </footer>
     {% end %}
+    <script>
+        window.addEventListener('load', () => {
+            const showFooter = () => {
+                const footer = document.getElementById('school_footer_id_mweb');
+                if (footer) {
+                    footer.style.display = 'block';
+                    // Hide footer loader
+                    document.getElementById('footer_internal_loader').style.display = 'none';
+                }
+            };
+            // Use requestIdleCallback to wait until the browser is idle, so that this doesn't interfere with critical rendering performance
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(showFooter);
+            } else {
+                // Fallback for iOS and older browsers
+                showFooter();
+            }
+        });
+    </script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js" defer></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
     <script type="text/javascript" src="{{ static_url('node_modules/lozad/lozad.min.js') }}" defer></script>
