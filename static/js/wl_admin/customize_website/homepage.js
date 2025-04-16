@@ -255,9 +255,17 @@ function restoreDefaultTemplate () {
 }
 
 function previewTemplate2Html () {
+    let textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
     let template = getActiveHomepageTemplateTab();
     let iframe = document.getElementById('iframe_template2_preview');
     iframe.style.height = '100vh';
+    function getLanguageCode() {
+        let language_code = getCookie("lang");
+        if (!language_code) {
+            language_code = "1"
+        }
+        return language_code
+    }
     $('#template_2_non_customizable_iframe').css('display', window.innerWidth < 992 ? 'none' : '')
     // template2 html 
     let html_preview_template2_preview_string = `<!DOCTYPE html>
@@ -285,13 +293,15 @@ function previewTemplate2Html () {
                 <div id="ajax_loading_base">
                     <img src="/static/images/gif/loading.gif" alt="loader_img" />
                 </div>
-                <div id="main"></div>
+                <div id="main" dir="${textDirectionCSS}"></div>
                 <script src="/static/js/wl_admin/customize_website/homepage_template_2_helper.js"></script>
                 <script>
                 template2HelperJsInit(${null},${template});
                 // Load and update all relevant short codes when the DOM content is fully loaded.
                 document.addEventListener('DOMContentLoaded', () => {
+                    EG_GR_HELPER.getVernacularTextContent();
                     EG_GR_HELPER.updateAllRelevantShortCodes();
+                    setTimeout(() => EG_GR_HELPER.giveStyleToElement(), 1000);
                 });
                 </script>
             </body>

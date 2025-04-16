@@ -1036,14 +1036,16 @@ EG_GR_HELPER = {
         const checkContentInterval = setInterval(() => {
             const loader_id = EG_GR_HELPER.isMobile() ? 'ajax_loading_base_mobile' : 'ajax_loading_base';
             let loader = window.parent.document.getElementById(loader_id);
-            let loader_style = window.getComputedStyle(loader);
-            let display_value = loader_style.getPropertyValue("display");
-            if (display_value === 'none') {
-                let msg_parent = {
-                    'if_action': 'set_iframe_height'
-                };
-                parent.postMessage(msg_parent, '*');
-                clearInterval(checkContentInterval);
+            if(loader) {
+                let loader_style = window.getComputedStyle(loader);
+                let display_value = loader_style.getPropertyValue("display");
+                if (display_value === 'none') {
+                    let msg_parent = {
+                        'if_action': 'set_iframe_height'
+                    };
+                    parent.postMessage(msg_parent, '*');
+                    clearInterval(checkContentInterval);
+                }
             }
         }, 100);
     },
