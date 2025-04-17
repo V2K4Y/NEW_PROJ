@@ -437,7 +437,7 @@
     </script>
     {% if not r_data.get('hide_footer') %}
     <footer>
-        <div style="position: relative;">
+        <div style="position: relative; min-height: 300px;">
             <!-- We initailly hide the footer to optimzied the page performance, after window load, load the footer -->
             <div id="school_footer_id" style="display: none;">
                 {% block footer %}
@@ -625,7 +625,7 @@
             </div>
             <!-- Displaying an internal loader for the footer. This appears after the window load event to handle cases where the footer takes time to load, especially on slower networks. -->
             <div id="footer_internal_loader" style="position: absolute; left: 50%; top: 50%; z-index: 200; background: #4a4e50ea; backdrop-filter: blur(80px); width: 100%; height: 100%; transform: translate(-50%, -50%); display: flex; justify-content: center; align-items: center;">
-                <img src="/static/images/gif/loading.gif" alt="loader_img" style="width: 45px; height: 45px;" />
+                <img src="/static/images/gif/loading.gif" width="45" height="45" alt="loader_img" />
             </div>
         </div>
     </footer>
