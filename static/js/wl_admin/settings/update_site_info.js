@@ -394,7 +394,12 @@ function sendPaymentInfo () {
             return;
         }
         let formData = new FormData($('#form_3')[0]);
-        if (validatePattern($('#bank_ifsc').val())) {
+        let is_international_client = false;
+        if(localStorage.client_features_status !== undefined) {
+            let client_features_status = JSON.parse(localStorage.client_features_status);            
+            is_international_client = 'currency_symbol' in client_features_status;
+        }        
+        if (is_international_client || validatePattern($('#bank_ifsc').val())) {
             let url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
             $.ajax({
                 type: 'POST',

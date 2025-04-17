@@ -1,10 +1,10 @@
+function setCookie(cookie_name, cookie_data, validity_seconds) {
+    let date = new Date();
+    date.setTime(date.getTime()+(validity_seconds*1000));
+    // A cookie value cannot contain semicolons, commas, or spaces. For this reason, we are using "encodeURIComponent" before saving.
+    document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
+}
 function updateFeaturesVisibilityInMenuBasedOnStatus() {
-    function setCookie(cookie_name, cookie_data, validity_seconds) {
-        let date = new Date();
-        date.setTime(date.getTime()+(validity_seconds*1000));
-        // A cookie value cannot contain semicolons, commas, or spaces. For this reason, we are using "encodeURIComponent" before saving.
-        document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
-    }
 
     function updateVisibilility(api_response_data) {
         if(api_response_data['ft_allow_live_classes']) {

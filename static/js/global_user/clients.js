@@ -263,6 +263,12 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         let json_data = resp.result.data;
         let currency_symbol = json_data.payment_method.currency ? json_data.payment_method.currency : '₹';
         let payment_method_label = json_data.payment_method['stripe'] || currency_symbol !== '₹' ? 'Stripe Account ID' : 'Razorpay Client ID';
+        // Update DOM to add is_international_client key to check IFSC code update.
+        if (json_data.payment_method.currency) {
+            $('#bank_account_details').data("is_international_client", true);
+        } else {
+            $('#bank_account_details').removeData("is_international_client");
+        }
         // show enable _t+2_button only when bank details are field 
         if(json_data['bank_ac_holder_name'] && json_data['bank_ac_no'] && json_data['bank_ifsc'] && json_data['bank_name'] && !ft_allow_runtime_revenue_sharing) {
             let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2(\`${client_name}\`, '${client_id}','${payment_method_label}','${currency_symbol}');" style="margin-left: 20px;">Enable T+2</button>`;
@@ -1102,7 +1108,8 @@ function submitBankAccountDetails() {
             data[node.name] = node.value;
         }
         else {
-            if(validatePattern(node.value)) {
+            // Skip IFSC validation for international client.
+            if($('#bank_account_details').data("is_international_client") || validatePattern(node.value)) {
                 data[node.name] = node.value;
             } else {
                 is_valid = false;
