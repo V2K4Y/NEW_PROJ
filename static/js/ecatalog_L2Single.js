@@ -1316,6 +1316,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	}
 
 	$scope.scrollToDivNav = function(id) {
+		// If exam info section then show exam info section
+		if (id === 'about') {
+			const exam_info_container  = document.getElementById(id);
+			if (exam_info_container ) {
+				exam_info_container .style.display = 'block';
+			}
+		}
 		// L2 page nav bar click to scroll related to this id
 		let offset_height_header = 0;
 		let sticky_navbar_height = 0;
