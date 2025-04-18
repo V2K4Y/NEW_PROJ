@@ -1280,7 +1280,7 @@ EG_GR_HELPER = {
                     return false;
                 }
             }
-            if (name) {
+            if (name && name !== 'email_field' && name !== 'phone_field') {
                 form_data_object[name] = value;
             }
         });

@@ -1433,6 +1433,7 @@ function initializeGJEditor() {
                     title: `<div style="font-size: 18px; font-weight: 600; margin-left: 12px; text-align: center;">Lead Form</div>`,
                     content: `<div style="overflow-y: auto; max-height: 500px;">
                                 <div class="all_form_fields">
+                                    <p class="msg_info">Note: This form will be displayed only to logged-out users.</p>
                                     <div class="row justify-content-center ml-0 mr-0" style="margin-top: 16px; border: 1px white solid;">
                                         <form class="col-12" id="lead_form">
                                             <div class="mb-2 mt-3">
@@ -1449,32 +1450,38 @@ function initializeGJEditor() {
                                             <div class="mb-2 mt-3" id="email_field">
                                                 <div class="row justify-content-center">
                                                     <div class="col-11 pr-0">
-                                                        <label class="form_label">Email<span class="eg_gjs_text_red">*</span></label>
-                                                        <input placeholder="Enter email" name="email" type="email" class="form-control eg_email_input" required style="cursor: not-allowed;" disabled/>
+                                                        <div class="row col-4 mb-2 align-items-center justify-content-between enable_field">
+                                                            <label class="form_label">Email<span class="eg_gjs_text_red">*</span></label>
+                                                            <div class="d-flex">
+                                                                <label class="switch-sm switch-label switch-pill switch-primary mb-0 ml-5 email_switch">
+                                                                    <input class="switch-input" type="checkbox" name="email_field" onchange="showHideEmailField()">
+                                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                                </label>
+                                                                <div class="small ml-2 email_switch">Show/Hide</div>
+                                                            </div>
+                                                        </div>
+                                                        <input placeholder="Enter email" name="email" type="email" class="form-control eg_email_input" required style="cursor: not-allowed; display: none;" disabled/>
                                                         <small class="eg_email_error" style="color: red; display: none;">Invalid email format</small>
                                                     </div>
-                                                    <div class="col-1 trash_container">
-                                                        <label class="switch-sm switch-label switch-pill switch-primary mb-0">
-                                                            <input class="switch-input" type="checkbox" name="email_field">
-                                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                                                        </label>
-                                                        <div class="small text-muted">Show/Hide</div>
-                                                    </div>
+                                                    <div class="col-1 trash_container"></div>
                                                 </div>
                                             </div>
                                             <div class="mb-2 mt-3" id="phone_field">
                                                 <div class="row justify-content-center">
                                                     <div class="col-11 pr-0">
-                                                        <label class="form_label">Phone<span class="eg_gjs_text_red">*</span></label>
-                                                        <input placeholder="Enter phone" name="phone" type="tel" required class="form-control" pattern="[0-9]{10}" style="cursor: not-allowed;" disabled/>
+                                                        <div class="row col-4 mb-2 align-items-center justify-content-between enable_field">
+                                                            <label class="form_label">Phone<span class="eg_gjs_text_red">*</span></label>
+                                                            <div class="d-flex"> 
+                                                                <label class="switch-sm switch-label switch-pill switch-primary mb-0 ml-5 phone_switch">
+                                                                    <input class="switch-input" type="checkbox" name="phone_field" onchange="showHidePhoneField()">
+                                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                                </label>
+                                                                <div class="small ml-2 phone_switch">Show/Hide</div>
+                                                            </div>
+                                                        </div>
+                                                        <input placeholder="Enter phone" name="phone" type="tel" required class="form-control" pattern="[0-9]{10}" style="cursor: not-allowed; display: none;" disabled/>
                                                     </div>
-                                                    <div class="col-1 trash_container">
-                                                        <label class="switch-sm switch-label switch-pill switch-primary mb-0">
-                                                            <input class="switch-input field_required" name="phone_field" type="checkbox">
-                                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                                                        </label>
-                                                        <div class="small text-muted">Show/Hide</div>
-                                                    </div>
+                                                    <div class="col-1 trash_container"></div>
                                                 </div>
                                             </div>
                                             <br />
@@ -1499,6 +1506,16 @@ function initializeGJEditor() {
                     $('#lead_form').parent().css('border', 'none');
                     $('#lead_form button').parent().show();
                     $('.trash_icon').hide();
+                    $('.email_switch').css('display','none');
+                    $('.phone_switch').css('display','none');
+                    $('.msg_info').css('display','none');
+                    if(!($('input[name="email_field"]').first().is(":checked"))) {
+                        $('#email_field').remove();
+                    }
+                    if(!($('input[name="phone_field"]').first().is(":checked"))) {
+                        $('#phone_field').remove();
+                    }
+                    $('.enable_field').removeClass('mb-2');
                     // Find and update the GrapesJS component
                     let form_component = gJeditor.getWrapper().find('#eg_gjs_form_content_container')[0];
                     if (form_component) {
@@ -1848,18 +1865,48 @@ function initializeGJEditor() {
     hideShowpurchaseButtons();
 }
 
+function showHideEmailField() {
+    if(($('input[name="email_field"]').first().is(":checked"))) {
+        $('input[name="email"]').show();
+    } else {
+        $('input[name="email"]').hide();
+    }
+}
+
+function showHidePhoneField() {
+    if($('input[name="phone_field"]').first().is(":checked")) {
+        $('input[name="phone"]').show();
+    } else {
+        $('input[name="phone"]').hide();
+    }
+}
+
 function addForm() {
-    if(!($('input[name="email_field"]').is(":checked"))) {
+    if ($('.field_name').length > 0) {
+        if ($('.field_name').val().trim() !== '') {
+            if($('.field_type_dropdown option:selected').val() == 'dropdown' && $('.dropdown_value_field select').val().length == 0){
+                alert('Please select a value for the dropdown field');
+                return;
+            }
+            if(!confirm("You have 1 unsaved field, proceed without saving.")) {
+                console.log('Form added');
+                return;
+            };
+        }
+    }
+    $('.email_switch').css('display','none');
+    $('.phone_switch').css('display','none');
+    $('.msg_info').css('display','none');
+    if(!($('input[name="email_field"]').first().is(":checked"))) {
         $('#email_field').remove();
     }
-    if(!($('input[name="phone_field"]').is(":checked"))) {
+    if(!($('input[name="phone_field"]').first().is(":checked"))) {
         $('#phone_field').remove();
     }
     $('#lead_form input').prop('disabled', false).css('cursor', 'text');
     $('#lead_form select').prop('disabled', false).css('cursor', 'pointer');
     $('#form_custom_fields').html('');
     gJeditor.Modal.close();
-    alert("This form will be displayed only to unauthenticated users");
 }
 
 function addMoreFields(btn) {
@@ -1870,7 +1917,7 @@ function addMoreFields(btn) {
                         <label class="col-md-2 col-form-label" for="text-input">Field Name</label>
                         <div class="col-md-7">
                             <input type="text" class="form-control field_name" required>
-                            <div class="small field_name_help_text text-muted mt-1">It will be reflected as placeholder in leads form.</div>
+                            <div class="small field_name_help_text mt-1">It will be reflected as placeholder in leads form.</div>
                         </div>
                         <div class="col-md-2 text-center field_col">
                             <div class="field_label">
@@ -1880,7 +1927,7 @@ function addMoreFields(btn) {
                                 </label>
                             </div>
                             <input type="text" id="field_required" hidden>
-                            <div class="small text-muted">Required</div>
+                            <div class="small">Required</div>
                         </div> 
                     </div>
                     <div class="form-group row mt-3" id="field_type">
@@ -1919,7 +1966,7 @@ function addCustomField(parent_element) {
     if (selected_field_type === 'dropdown') {
         let options_list = $('.dropdown_value_field select').val();
         custom_field_html = `
-                            <div class="mb-2 customized_field">
+                            <div class="mb-2 mt-3 customized_field">
                                 <div class="row align-items-center justify-content-center">
                                     <div class="col-11 pr-0">
                                         <label class="form_label">${input_label.charAt(0).toUpperCase() + input_label.slice(1).toLowerCase()} <span class="eg_gjs_text_red">${input_field_required ? '*' : ''}</span></label>
@@ -1928,7 +1975,7 @@ function addCustomField(parent_element) {
                                         </select>
                                     </div>
                                     <div class="col-1 trash_container" style="padding-top: 18px">
-                                        <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%;" onclick="removeAddedCustomField($(this).parent().parent())">
+                                        <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%; width:70%;" onclick="removeAddedCustomField($(this).parent().parent())">
                                             <i class="fa fa-trash" aria-hidden="true"></i>
                                         </button>
                                     </div>
@@ -1942,7 +1989,7 @@ function addCustomField(parent_element) {
         $('.dropdown_value_field select').html('');
     } else if(selected_field_type==='text') {
         custom_field_html = `
-                            <div class="mb-2 customized_field">
+                            <div class="mb-2 mt-3 customized_field">
                                 <div class="row align-items-center justify-content-center">
                                     <div class="col-11 pr-0">
                                         <div>
@@ -1951,7 +1998,7 @@ function addCustomField(parent_element) {
                                         </div>
                                     </div>
                                      <div class="col-1 trash_container" style="padding-top: 18px">
-                                        <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%;" onclick="removeAddedCustomField($(this).parent().parent())">
+                                        <button class="btn btn-sm btn-danger my-auto trash_icon" title="Delete Added Field" type="button" style="border-radius: 50%; width: 70%;" onclick="removeAddedCustomField($(this).parent().parent())">
                                             <i class="fa fa-trash" aria-hidden="true"></i>
                                         </button>
                                     </div>
