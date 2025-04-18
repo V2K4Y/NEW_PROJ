@@ -9,6 +9,12 @@ body {
     padding-top: 25px;
 }
 
+.no-copy {
+    user-select: none;          /* Standard */
+    -webkit-user-select: none;  /* Safari */
+    -moz-user-select: none;     /* Firefox */
+    -ms-user-select: none;      /* Internet Explorer/Edge */
+  }
 
 @media (min-width: 576px) {
     .narrow-container {
