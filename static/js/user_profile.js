@@ -1110,6 +1110,34 @@
             }
         }
 
+        $scope.confirmDeleteAccount = function () {
+            $('#confirm_modal').modal('show');
+        }
+
+        $scope.deleteAccount = function () {
+            $scope.ajaxLoading = true;
+            $('#confirm_modal').modal('hide');
+            let req = {
+                method: 'POST',
+                url: 'api/v1/generic_handler?action=delete_user',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function (response) {
+                if (response.data.status == true) {
+                    window.location.href = '/login';
+                } else {
+                    if (response.data.msg) {
+                        alert(response.data.msg);    
+                    } else {
+                        alert("Account deletion failed !");
+                    }
+                    $scope.ajaxLoading = false;
+                }
+            })
+        }
+
         // Function to compress the image
         $scope.compressImage = function (image_file, callback = null) {
             let reader = new FileReader();
@@ -1549,7 +1577,6 @@
             });
             $('.select2').attr('dir','rtl')
             $('.select2-container--default[dir="rtl"] .select2-selection--single .select2-selection__arrow').css('left','15px');
-            $('.usrS_MTEdit_link').css('text-align','left');
             $('.usrMT_MheaderLeft h3').css('margin','6px 0px 0px 6px');
             $('.overborderheading').css('margin-right','36.9%')
             $('.test_detail').attr('dir','ltr').css('float','right');

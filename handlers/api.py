@@ -11722,7 +11722,7 @@ class GenericHandler(BaseHandler):
 
                 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                     q = "SELECT COUNT(1) FROM eg_%s_question_input_analytics WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    question_analtyics = await connection.fetchrow(q, target_user_id)
+                    question_analtyics = await connection.fetchval(q, target_user_id)
                     if question_analtyics:
                         return self.write_api_response("", False, "This user can't be deleted because question input anaytics table holds the data associated with this user.")
 

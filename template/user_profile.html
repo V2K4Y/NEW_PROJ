@@ -835,14 +835,14 @@
 													</ul>
 												</div>
 											</div>
-											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MTEdit_link">
-												<!-- <button type="button" class="btn usrS_MT_formBtn usrS_MT_Discard">Discard Changes</button> -->
-												<span
+											<div class="col-xs-12 col-sm-12 col-md-12 ">
+													<span
 													ng-class="is_success ? 'text-success' : 'text-danger'"
 													ng-bind="profileUPdateResult"></span>
-												<button type="button" class="btn usrS_MT_formBtn usrS_MT_Update"
+													<button type="button" class="btn usrS_MT_formBtn usrS_MT_Update"
 													ng-click="update_data($event)"
 													ng-bind="vernacularStaticTextContent['my_account'][14]"></button>
+													<button type="button" class="btn btn-danger usrS_MT_formBtn" ng-click="confirmDeleteAccount()" ng-bind="vernacularStaticTextContent['my_account'][21]"></button>
 											</div>
 										</div>
 									</form>
@@ -1194,6 +1194,25 @@
 					<div style="margin:20px 0px">
 						<a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);" id="stay_in_this_account"><button class="btn btn-light" style="color: rgb(255, 255, 255); background-color: #212121; padding: 10px 12px; margin:10px">Stay in this account</button></a>
 						<button class="btn btn-success" onclick="loginWithAnotherAccount()" style="padding: 10px 12px; margin:10px;">Continue with my account</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="confirm_modal" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content border-0 shadow">
+				<div class="modal-header text-white" style="background-color: whitesmoke">
+					<button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h5 class="modal-title" ng-bind="vernacularStaticTextContent['my_account'][21]"></h5>
+				</div>
+				<div class="modal-body text-center">
+					<h5 class="mb-5" ng-bind="vernacularStaticTextContent['delete_account_text'][0]"></h5>
+					<div class="d-flex justify-content-center" style="padding: 10px;">
+						<button class="btn btn-danger" style="margin-inline-end: 5px;" type="button" ng-click="deleteAccount()" ng-bind="vernacularStaticTextContent['delete_account_text'][1]"></button>
+						<button class="btn btn-secondary" type="button" data-dismiss="modal" ng-bind="vernacularStaticTextContent['delete_account_text'][2]"></button>
 					</div>
 				</div>
 			</div>
