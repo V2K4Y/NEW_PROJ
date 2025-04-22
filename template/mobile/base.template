@@ -45,6 +45,15 @@
         <meta name="robots" content="noindex,nofollow"/>
         <meta name="googlebot" content="noindex,nofollow"/>
         {% end %}
+        <!-- Preconnect to required origins -->
+        <link rel="preconnect" href="https://moengage.com">
+        <link rel="preconnect" href="https://cdn.moengage.com">
+        <link rel="preconnect" href="https://use.fontawesome.com">
+        <link rel="preconnect" href="https://www.googletagmanager.com">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://maxcdn.bootstrapcdn.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
         <!-- twitter meta end -->
         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
@@ -575,7 +584,7 @@
             </div>
         {% block body %}{% end %}
     </content>
-    <script src="{{ static_url('js/mobile/multislider.min.js') }}"></script>
+    <script src="{{ static_url('js/mobile/multislider.min.js') }}" defer></script>
     <script>
         // This constant variable is used to check that current client is priviledged client or not.
         const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
