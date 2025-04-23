@@ -284,7 +284,7 @@ function pagination(current, last) {
 function submitAllowInternationalCurrency(checkbox_object) {
     if (checkbox_object.checked) {
         if(!confirm('If non INR currency is selected, All existing payment gateways except stripe/paypal will be disabled.')) {
-            $(obj).prop("checked", !$(obj).prop("checked"));
+            checkbox_object.checked = false;
             return;
         }
         let currency_code = prompt('Please Select Currency to enable for this client?\n1 : INR\n2 : USD\n3 : EUR\n4 : AED\n5 : GBP');
