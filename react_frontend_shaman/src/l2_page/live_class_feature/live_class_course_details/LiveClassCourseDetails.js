@@ -370,8 +370,10 @@ export default class LiveClassCourseDetails extends Component {
                                 }
                             </div>
                         </div>
+                    </Modal.Header>
+                    <Modal.Body>
                         {this.state.live_class_selected_course_data.length !== 0
-                            ? <div className='row' style={{ marginTop: '5px', marginInlineStart: '5px' }}>
+                            ? <div className='row' style={{ marginTop: '5px', marginBottom: '0.8em' }}>
                                 <div style={{ padding: '0 10px' }}>
                                     <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>{this.props.translate('courses.live_class.description')}: </b>{JSON.parse(this.state.live_class_selected_course_data[2]).about}</div>
                                     {this.state.show_expand_collapse_arrow
@@ -384,8 +386,6 @@ export default class LiveClassCourseDetails extends Component {
                             </div>
                             : null
                         }
-                    </Modal.Header>
-                    <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
                                 ? <LiveClassPurchasedCourseScreen translate={this.props.translate} app_language={this.props.app_language} live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_data={this.state.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.updateDownloadedData} />
