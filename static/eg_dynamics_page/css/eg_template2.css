@@ -181,6 +181,10 @@
     z-index: 7;
 	opacity: 0.7;
 }
+/* Resolved image update issue in the image container of the Yoga template */
+.yoga-category-image-wrapper {
+    pointer-events: all !important;
+}
 .main_image_img {
     position: absolute;
     width: 100%;
