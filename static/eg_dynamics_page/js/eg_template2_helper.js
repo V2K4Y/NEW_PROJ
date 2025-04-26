@@ -59,28 +59,29 @@ EG_GR_HELPER = {
             // Use the cached response
             callback(EG_GR_HELPER.api_get_count_for_t2_cache[cache_api_key]);
             return;
-        }
-        // Make an API request if data is not cached
-        const xhr = new XMLHttpRequest();
-        xhr.open('GET', cache_api_key);
-        xhr.onload = function () {
-            if (xhr.status === 200) {
-                const resp = JSON.parse(xhr.responseText);
-                if (resp.status) {
-                    // Store response in cache
-                    EG_GR_HELPER.api_get_count_for_t2_cache[cache_api_key] = resp.result.data;
-                    callback(resp.result.data);
+        } else {
+            // Make an API request if data is not cached
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', cache_api_key);
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    const resp = JSON.parse(xhr.responseText);
+                    if (resp.status) {
+                        // Store response in cache
+                        EG_GR_HELPER.api_get_count_for_t2_cache[cache_api_key] = resp.result.data;
+                        callback(resp.result.data);
+                    } else {
+                        console.error(resp.msg);
+                    }
                 } else {
-                    console.error(resp.msg);
+                    console.error('Something went wrong');
                 }
-            } else {
-                console.error('Something went wrong');
-            }
-        };
-        xhr.onerror = function () {
-            console.error('Request error');
-        };
-        xhr.send();
+            };
+            xhr.onerror = function () {
+                console.error('Request error');
+            };
+            xhr.send();
+        }
     },
     getClientMetaFeatureForHomepage: (callback) => {
         const cache_api_key = "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage";
@@ -569,22 +570,23 @@ EG_GR_HELPER = {
         if (EG_GR_HELPER.api_languages_map_cache[cache_api_key]) {
             callback(EG_GR_HELPER.api_languages_map_cache[cache_api_key]); // Use the cached response
             return;
+        } else {
+            // Make an API request if data is not cached.
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', cache_api_key);
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    EG_GR_HELPER.api_languages_map_cache[cache_api_key] = JSON.parse(xhr.responseText);
+                    callback(JSON.parse(xhr.responseText));
+                } else {
+                    console.error('something went wrong');
+                }
+            };
+            xhr.onerror = function () {
+                console.error('Request error');
+            };
+            xhr.send();
         }
-        // Make an API request if data is not cached.
-        const xhr = new XMLHttpRequest();
-        xhr.open('GET', cache_api_key);
-        xhr.onload = function () {
-            if (xhr.status === 200) {
-                EG_GR_HELPER.api_languages_map_cache[cache_api_key] = JSON.parse(xhr.responseText);
-                callback(JSON.parse(xhr.responseText));
-            } else {
-                console.error('something went wrong');
-            }
-        };
-        xhr.onerror = function () {
-            console.error('Request error');
-        };
-        xhr.send();
     },
     redirectToL2Url: (redirect_url) => {
         if (!window.location.href.includes('/wl_admin/') && window.location.href !== 'about:srcdoc') {
