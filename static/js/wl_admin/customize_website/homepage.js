@@ -299,9 +299,17 @@ function previewTemplate2Html () {
                 template2HelperJsInit(${null},${template});
                 // Load and update all relevant short codes when the DOM content is fully loaded.
                 document.addEventListener('DOMContentLoaded', () => {
-                    EG_GR_HELPER.getVernacularTextContent();
-                    EG_GR_HELPER.updateAllRelevantShortCodes();
-                    setTimeout(() => EG_GR_HELPER.giveStyleToElement(), 1000);
+                    // Observe the #main element and, when it becomes visible in the viewport, apply styles, fetch vernacular text, update shortcodes, and stop observing.
+                    const target_element = document.querySelector('#main');
+                    const observer = new IntersectionObserver((entries, observer) => {
+                        if (entries[0].isIntersecting) {
+                            EG_GR_HELPER.giveStyleToElement();
+                            EG_GR_HELPER.getVernacularTextContent();
+                            EG_GR_HELPER.updateAllRelevantShortCodes();
+                            observer.disconnect();
+                        }
+                    });
+                    observer.observe(target_element);
                 });
                 </script>
             </body>
