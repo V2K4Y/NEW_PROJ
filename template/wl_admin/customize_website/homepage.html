@@ -2609,7 +2609,9 @@
                                                     const count = EG_GR_HELPER.convertToNumberSystem(data.products[key], ft_allow_international_currency);
                                                     product_data.push([color, count]);
                                                 } else {
-                                                    eg_gjs_product_card[index].parentElement.remove();
+                                                    if (eg_gjs_product_card[index].parentElement) { 
+                                                        eg_gjs_product_card[index].parentElement.remove();
+                                                    }
                                                 }
                                             }
 
@@ -2617,7 +2619,10 @@
                                                 let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
                                                 product_data.push(['#998100', tests_count]);
                                             } else {
-                                                eg_gjs_product_card[5].parentElement.remove();      // Index value of test series in productData is 5.
+                                                if (eg_gjs_product_card[5].parentElement) { 
+                                                    // Index value of test series in productData is 5.
+                                                    eg_gjs_product_card[5].parentElement.remove();
+                                                }
                                             }
 
                                             let product_card_container_html = '';
@@ -2636,7 +2641,9 @@
                                             }
                                             // Removing exams tab if count is 1
                                             if (data.exams_covered <= 1) {
-                                                eg_gjs_product_card[1].parentElement.remove();
+                                                if(eg_gjs_product_card[1].parentElement) {
+                                                    eg_gjs_product_card[1].parentElement.remove();
+                                                }
                                             }
                                         });
                                     }
