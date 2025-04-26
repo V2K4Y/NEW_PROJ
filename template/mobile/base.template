@@ -922,7 +922,7 @@
                     }
                 }
             }).fail(function () {
-                alert("Server side error");
+                console.log("Server side error");
             });
         });
         function getDefaultLang() {
