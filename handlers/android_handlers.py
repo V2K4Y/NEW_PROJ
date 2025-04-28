@@ -512,10 +512,11 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     WHERE L2.ID = $1;
                     ''' % self.eg_hosttable_prefix
                 l2_details = await connection.fetchrow(q, app_active_l2_id)
-                if also_send_l2_name:
-                    response_ds['l2_name'] = l2_details['l2_name']
-                if get_features_count:
-                    response_ds['l2_image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
+                if l2_details:
+                    if also_send_l2_name:
+                        response_ds['l2_name'] = l2_details['l2_name']
+                    if get_features_count:
+                        response_ds['l2_image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
 
         self.write_api_response(response_ds)
 
