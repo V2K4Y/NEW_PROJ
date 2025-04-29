@@ -9,6 +9,7 @@ from bs4 import Tag
 from io import BytesIO
 import shutil, os
 import traceback
+from datetime import datetime, timezone
 # from eg_settings import *
 
 L0=""
@@ -529,8 +530,9 @@ def get_level_id_under( level, parent_id, level_name ):
 	if access_code != "" :
 		api_link += "&access_code="+access_code
 	r=requests.get( api_link, cookies=cookies )
+	r.raise_for_status()
+	json_response = r.json()
 	r.connection.close()
-	json_response=json.loads( r.text )
 	for current_sub_level in json_response:
 		if level_name.strip() == current_sub_level[1].strip():
 			return current_sub_level[ 0 ]
@@ -739,9 +741,10 @@ if __name__ == "__main__":
 		import_json_with(data_map, session_id)
 		# Update import status based on the response
 		update_import_status(2, session_id, user_cookie)
-	except Exception:
+	except Exception as e:
+		print("Exception error pluggable import : %s" % e)
 		# log the exception e and the traceback in error_log file
-		error_log = "%s\n\n" % traceback.format_exc()
+		error_log = "%s%s\n\n" % (traceback.format_exc(), datetime.now(timezone.utc))
 		print_log_file("pluggable_import_error.log", error_log)
 		# UPDATE import status in error state when any error will occure due to any reason,   
 		import_msg = "Invalid data in the file."
