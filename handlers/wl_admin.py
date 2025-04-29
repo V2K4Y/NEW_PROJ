@@ -12400,34 +12400,42 @@ class LiveClasses(BaseHandler):
 
         async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, max_participants_allowed=100):
             '''
-            • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
-              While assigning a zoom account it does below checks:
-                1. Check if live class feature is enabled
-                2. Check if the quota is available to schedule a new meeting
+            Assigns a Zoom account to an existing schedule or creates a new schedule, returning meeting details in a fixed format.
 
-            • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "lecture_name" and "recording_enabled".
-              In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
+            The function performs the following:
+            - Checks if the live class feature is enabled for the client.
+            - Verifies if the quota for scheduling new meetings is available.
+            - If schedule_id is None, creates a new schedule in eg_zoom_scheduled_live_classes using lecture_name and recording_enabled.
+            - If schedule_id is provided and a Zoom account is already assigned, returns existing meeting details.
+            - Allocates a Zoom account from the pool, creates a meeting via Zoom API, and updates the database.
 
-            • In some case, when "schedule_id" is not None, and zoom account has already been assaigned then we directly return meeting details.
+            Args:
+                schedule_id (int | None): ID of the schedule to assign a Zoom account to. If None, a new schedule is created.
+                course_id (int): ID of the course associated with the schedule.
+                lecture_name (str | None): Name of the lecture (required if schedule_id is None).
+                recording_enabled (bool | None): Whether recording is enabled for the meeting.
+                max_participants_allowed (int): Maximum participants allowed for the Zoom meeting (default: 100).
 
-            • Function's return is a tuple of following form: (status, error_msg, meeting_details)
-              Their datatypes are mentined below:
-                • status: Boolean,
-                • error_msg: String
-                • meeting_details: {
-                    'schedule_id': Integer,                         # We are considering to add this for cases when originally it was "None" and a new schedule got created in this function
-                    'meeting_id': String,
-                    'password': String,
-                    'start_url': String,
-                    'recording_enabled': True / None,
-                    'lecture_name': String,
-                    'zoom_account_email': String,
-                    'zoom_account_password': String,
-                    'zoom_sdk_client_id': String,
-                    'zoom_sdk_client_secret': String
-                 }
-              When "status" is false, then "meeting_details" becomes "None", and an accurate meesage is present in "error_msg" describing the issue.
-              And when "status" is true, then "error_msg" is None.
+            Returns:
+                tuple: (status, error_msg, meeting_details)
+                    - status (bool): True if successful, False otherwise.
+                    - error_msg (str | None): Error message if status is False, None if status is True.
+                    - meeting_details (dict | None): Dictionary containing meeting details if status is True, None if status is False.
+                        {
+                            'schedule_id': int,                        # ID of the schedule (new or existing)
+                            'meeting_id': str,                         # Zoom meeting ID
+                            'password': str,                           # Meeting password
+                            'start_url': str,                          # Meeting start URL
+                            'recording_enabled': bool | None,          # Whether recording is enabled
+                            'lecture_name': str,                       # Lecture name
+                            'zoom_account_email': str,                 # Zoom account email
+                            'zoom_account_password': str,              # Zoom account password
+                            'zoom_sdk_client_id': str,                 # Zoom SDK client ID
+                            'zoom_sdk_client_secret': str,             # Zoom SDK client secret
+                            'recording_enabled_at_website_level': bool,# Recording feature status at website level
+                            'allow_only_cloud_recording': bool,        # Cloud recording requirement
+                            'is_account_paid': bool                    # Whether the Zoom account is paid
+                        }
             '''
             async with self.settings['pool'].acquire() as connection:
                 # Return immediately if zoom account is already assaigned to the schedule.
