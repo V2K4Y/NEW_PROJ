@@ -196,7 +196,7 @@ function egHostPingService(action) {
     }).fail(function () {
         // We are showing an alert only after 3 consecutive host ping failures.
         if (NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert >= 2) {
-            generateAlert(false, "A network error occurred. Please check your internet connection.");
+            generateAlert(false, "A network error occurred. Please check your internet connection and refresh the page to rejoin.");
             NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert = 0
         }
         else {
