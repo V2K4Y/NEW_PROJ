@@ -225,6 +225,10 @@
                                 <sc`+`ript src="/static/eg_dynamics_page/js/eg_template2_helper.js"></s`+`cript>
                                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
                                 <link rel="stylesheet" href="/static/eg_dynamics_page/css/eg_template2.css">
+                                <s`+`cript>
+                                    // Load vernacular (localized language) text content instantly.
+                                    EG_GR_HELPER.getVernacularTextContent();
+                                </s`+`cript>
                             </head>
                             <body style="overflow: hidden;">
                                 <div id="ajax_loading_base">
@@ -244,7 +248,7 @@
                                             clearInterval(checkContentInterval);
                                         }
                                     }, 100);
-                                     EG_GR_HELPER.getVernacularTextContent();
+                                     
                                     // Load and update all relevant short codes when the DOM content is fully loaded.
                                     document.addEventListener('DOMContentLoaded', () => {
                                         EG_GR_HELPER.updateAllRelevantShortCodes();

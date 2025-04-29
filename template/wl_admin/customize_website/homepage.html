@@ -2655,13 +2655,14 @@
                                         // If the data function has not been called yet, keep checking periodically
                                         if (!EG_GR_HELPER.is_product_card_data_func_called) {
                                             // Check again after 1 second
-                                            setTimeout(waitForProductCardData, 1000);
+                                            setTimeout(waitForProductCardData, 200);
                                         }
                                     }
                                     waitForProductCardData();
+                                    EG_GR_HELPER.getVernacularTextContent();
                                     const target_element = document.querySelector(".eg_gjs_card_container_row");
                                     if (target_element) {
-                                        EG_GR_HELPER.observeElement(target_element, productCardData);
+                                        EG_GR_HELPER.observeElement(target_element, setTimeout(productCardData, 200));
                                     }
                                 }).toString() + ")()"
                             }
