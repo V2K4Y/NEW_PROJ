@@ -42,12 +42,12 @@ async def main():
                 '''
                 Send a mail notification to below mentioned team members when the multi-quality server is off'.
                 1           - Shashwat Vikram
-                4370791     - Shivam Singh
+                5994451     - Rajesh Kewat
                 5205768     - Shah Fahad
                 5995945     - Ashutosh Verma
                 '''
                 server_name = 'Multi Quality'
-                to_user_ids = [4370791]
+                to_user_ids = [5994451]
                 cc_user_ids = [1, 5205768, 5995945]
             elif 'last_ping_project_everest_server' in meta_key:
                 '''
