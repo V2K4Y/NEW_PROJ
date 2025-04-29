@@ -60,6 +60,8 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         }
         if('ft_allow_certificate_generation' in api_response_data) {
             $('#generate_cetificate_tab').show();
+        } else {
+            $('#generate_cetificate_tab').remove();
         }
         $(document).ready(function () {
             $('body').trigger('website_feature_loaded');
@@ -106,21 +108,14 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
 }
 
 function showHideSidebarTabs(urls_list) {
-    let client_array = ['stgtestseries.edugorilla.com', 'nationaldemo.edugorilla.org', 'demo-site-dd42e8.edugorilla.com', 'rakshamyogshala.com', 'kayakaonline.in'] // client array to enable certificate generation feature
     $('.tab-option').hide();
     $('.tab-option a').each(function() {
        let element_url = $(this).attr('href').split('?')[0];
        if(urls_list.split(',').includes(element_url)) {
-            if (element_url === '/wl_admin/certificate') { 
-                if (client_array.includes(location.host)) { 
-                    $('#generate_cetificate_tab').show();
-                }
-            } else {
-                let parent_element = $(this).parent();
-                parent_element.parent().parent().parent().parent().show();
-                parent_element.parent().parent().show();
-                parent_element.show();
-            }
+            let parent_element = $(this).parent();
+            parent_element.parent().parent().parent().parent().show();
+            parent_element.parent().parent().show();
+            parent_element.show();
        }
     });
 }
