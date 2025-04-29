@@ -1,14 +1,21 @@
 window.onload = init;
+
+// Decoded Zoom session parameters from the URL query string.
 const ZOOM_URL_DS = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+
+// Stores dynamic settings for network monitoring and whiteboard UI.
 let NETWORK_AND_WHITEBOARD_SETTINGS = {
     previous_network_speed_in_megabites: null,
     auto_update_whiteboard_height: null,
     ping_failure_count_before_alert: 0
 }
-// Currently we are saving the connection speed when there is a fluctuation of more than 5%.
+
+//  Threshold in percentage for detecting network speed fluctuations. Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
+// Flag to track if the annotation app is installed.
 let APP_INSTALLED = false;
 
+// Checks the browser version and returns a warning if outdated.
 function checkBrowserVersion() {
     let user_agent = navigator.userAgent;
     let version, is_old_version;
@@ -33,6 +40,7 @@ function checkBrowserVersion() {
     }
 }
 
+// Verifies system requirements and displays an alert if requirements are not met.
 function checkSystemRequirements(support_features) {
     // Inform user, if browser version is older than the second latest version.
     let browser_version_message = checkBrowserVersion();
@@ -56,10 +64,12 @@ function checkSystemRequirements(support_features) {
     if (alert_message !== '') generateAlert(true, alert_message);
 }
 
+// Called when the window is loaded to initialize Zoom.
 function init() {
     zoomInitialize();
 }
 
+// Initializes the Zoom Meeting SDK and configures join behavior.
 function zoomInitialize() {
     ZoomMtg.preLoadWasm();
     /* 
@@ -89,6 +99,7 @@ function zoomInitialize() {
     });
 }
 
+// Joins the Zoom meeting and configures session-specific features.
 function zoomJoinMeet() {
     ZoomMtg.join({
         signature: ZOOM_URL_DS.signature,
@@ -143,12 +154,12 @@ function zoomJoinMeet() {
     })
 }
 
+/* 
+   We connot not start recording untill zoom connects with the audio device.
+   After the conncetion, window.eg_audio_stream gets populated. Hence we are checking for its value.
+   If its set then we start the recording.
+ */
 function autoRecording() {
-   /* 
-      We connot not start recording untill zoom connects with the audio device.
-      After the conncetion, window.eg_audio_stream gets populated. Hence we are checking for its value.
-      If its set then we start the recording.
-    */
    if (!window.eg_audio_stream) {
         setTimeout(() => {
             autoRecording();
@@ -158,6 +169,10 @@ function autoRecording() {
    }
 }
 
+/**
+ * Sends periodic updates from the host to the server, including network status if available.
+ * Triggers a meeting reload if the meeting ID has changed.
+ */
 function egHostPingService(action) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
