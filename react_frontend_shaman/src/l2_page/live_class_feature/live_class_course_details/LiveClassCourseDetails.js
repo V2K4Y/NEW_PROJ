@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie, getL2CourseAndItemNameForDownload } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting, addCommaInPrice, getL2IdAndNameFromCOICookie, getL2CourseAndItemNameForDownload, formatDate } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -365,7 +365,7 @@ export default class LiveClassCourseDetails extends Component {
                             <div className='col-9 col-md-10 col-sm-10' style={{ lineHeight: '1.2' }}>
                                 <div className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.state.live_class_selected_course_data[1]}</div>
                                 {this.state.live_class_selected_course_data.length !== 0
-                                    ? <span className={styles.langauge_batch_info}><b>{this.props.translate('courses.live_class.language')}:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>{this.props.translate('courses.live_class.batch')}:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} {this.props.translate('courses.live_class.to')} {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
+                                    ? <span className={styles.langauge_batch_info}><b>{this.props.translate('courses.live_class.language')}:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>{this.props.translate('courses.live_class.batch')}:</b> {formatDate(this.state.live_class_selected_course_data[8])} {this.props.translate('courses.live_class.to')} {formatDate(this.state.live_class_selected_course_data[9])}</span>
                                     : null
                                 }
                             </div>

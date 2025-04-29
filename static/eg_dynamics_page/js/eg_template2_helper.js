@@ -709,6 +709,10 @@ EG_GR_HELPER = {
     },
     getLiveCoursesHtml : function(live_course_data, is_mobile, lang_code_symbol, explore_all_product_case=false) {
         function dateConversion(input_date_data) {
+            if (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
+                // To support date on old iOS versions
+                input_date_data = input_date_data.replace(' ', 'T');
+            }
             // For conversion date into like June 9 2024
             const input_date = new Date(input_date_data).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
             const date_parts = input_date.split(' ');

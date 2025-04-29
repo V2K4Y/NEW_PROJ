@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import styles from './LiveClassLectures.module.css';
 import { AiOutlineCalendar, AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai";
-import { convertTimeIntoHrsMinsOrSecs, formatTimeWithLocalizedAMPM } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, formatDate, formatTimeWithLocalizedAMPM } from '../../../../Constant';
 
 export default class LiveClassLectures extends Component {
 
@@ -16,7 +16,7 @@ export default class LiveClassLectures extends Component {
                             <div className="d-inline-block">
                                 <AiOutlineCalendar />
                                 <span className={styles.live_class_lecture_icons_text}>
-                                    &nbsp;{(new Date(this.props.lecture_date).getDate()).toString().padStart(2, '0')}/{(new Date(this.props.lecture_date).getMonth() + 1).toString().padStart(2, '0')}/{new Date(this.props.lecture_date).getFullYear()}
+                                    &nbsp;{formatDate(this.props.lecture_date, false)}
                                     <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}>&nbsp;|&nbsp;</span>
                                 </span>
                             </div>

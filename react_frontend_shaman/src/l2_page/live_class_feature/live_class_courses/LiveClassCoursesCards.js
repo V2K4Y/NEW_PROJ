@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { BASE_URL, getParamValueOrPathNameFromMwebURL, overflow_multiline_text_style, removeAllQueryParameterFromURL, addCommaInPrice } from '../../../Constant';
+import { BASE_URL, getParamValueOrPathNameFromMwebURL, overflow_multiline_text_style, removeAllQueryParameterFromURL, addCommaInPrice, formatDate } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './LiveClassCoursesCards.module.css';
 import LiveClassCourseDetails from '../live_class_course_details/LiveClassCourseDetails';
@@ -42,7 +42,7 @@ export default class LiveClassCoursesCards extends Component {
                             <div className="col-9 d-flex flex-column justify-content-center" style={{ height: '100%', fontFamily: 'poppins', padding: '0 0.6rem' }}>
                                 <span className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.props.data[1]}</span>
                                 <span className={styles.live_class_course_cards_section}>{this.props.translate('courses.live_class.available_in')}: {this.props.language_json[parseInt(this.props.data[3])].fullname}</span>
-                                <span className={styles.live_class_course_cards_section}>{this.props.translate('courses.live_class.batch')}: {new Date(this.props.data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })} {this.props.translate('courses.live_class.to')} {new Date(this.props.data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                                <span className={styles.live_class_course_cards_section}>{this.props.translate('courses.live_class.batch')}: {formatDate(this.props.data[8])} {this.props.translate('courses.live_class.to')} {formatDate(this.props.data[9])}</span>
                                 {!this.props.data[10]
                                     ? <div style={{ fontSize: '0.9em' }}>
                                         {this.props.data[7] !== this.props.data[6] ? <span className={`d-inline-block ${styles.live_class_original_price}`}><del>{addCommaInPrice(this.props.currency, Math.ceil(this.props.data[7]))}</del></span> : null}
