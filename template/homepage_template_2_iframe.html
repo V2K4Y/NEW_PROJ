@@ -244,9 +244,9 @@
                                             clearInterval(checkContentInterval);
                                         }
                                     }, 100);
+                                     EG_GR_HELPER.getVernacularTextContent();
                                     // Load and update all relevant short codes when the DOM content is fully loaded.
                                     document.addEventListener('DOMContentLoaded', () => {
-                                        EG_GR_HELPER.getVernacularTextContent();
                                         EG_GR_HELPER.updateAllRelevantShortCodes();
                                         EG_GR_HELPER.giveStyleToElement()
                                         // Create a MutationObserver to monitor changes in the DOM
