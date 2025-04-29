@@ -1483,7 +1483,7 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                     Send a mail notification to below mentioned team members when domain migrated.
                     1           - Shashwat Vikram           ("CC" for all categories)
-                    4370791     - Shivam                    ("CC" for all categories)
+                    5994451     - Rajesh Kewat                    ("CC" for all categories)
                     5205768     - Fahad                     ("CC" if ERP exists)
                     4239327     - Ritik Dwivedi             ("CC" if Android app exists)
                     4853785     - Shalini Singh             ("CC" if iOS app exists)
@@ -1491,7 +1491,7 @@ class Clients(GlobalUser_BaseHandler):
                     5988442     - Rohit Kumar Yadav         ("CC" if ERP exists)
                     '''
                     to_mail_recipient_members = 4853998
-                    cc_mail_recipient_members = [1, 4370791]
+                    cc_mail_recipient_members = [1, 5994451]
                     q = '''
                         SELECT meta_key
                         FROM eg_whitelabel_client_features

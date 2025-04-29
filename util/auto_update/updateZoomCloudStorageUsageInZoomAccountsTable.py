@@ -26,7 +26,7 @@ async def moveExpiredAccountToFreePool(pool, account_email):
         '''
         Send a mail notification to below mentioned team members when subcription expires for a Paid Zoom Account
         1       - Shashwat Vikram
-        4370791 - Shivam Singh
+        5994451 - Rajesh Kewat
         5205768 - Shah Fahad
         '''
         q = '''
@@ -41,7 +41,7 @@ async def moveExpiredAccountToFreePool(pool, account_email):
                 <br>
                 <p>Please take the necessary actions.</p>
             ''' % account_email
-        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [5994451], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
         print(">> Account %s moved to free pool due to plan expiry and mail has been sent to stakeholders" % account_email)
 
 async def handleLargeMeetingAddonExpiration(pool, account_email):
@@ -52,7 +52,7 @@ async def handleLargeMeetingAddonExpiration(pool, account_email):
         '''
         Send a mail notification to below mentioned team members when large meeting add-on expires for a Paid Zoom Account
         1       - Shashwat Vikram
-        4370791 - Shivam Singh
+        5994451 - Rajesh Kewat
         5205768 - Shah Fahad
         '''
         q = '''
@@ -67,14 +67,14 @@ async def handleLargeMeetingAddonExpiration(pool, account_email):
                 <br>
                 <p>Please take the necessary actions.</p>
             ''' % account_email
-        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [5994451], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
         print(">> Account %s moved to 100 max participants pool due to plan expiry and mail has been sent to stakeholders" % account_email)
 
 async def mailNotifyUpcomingPlanExpiry(pool, account_email, date):
     '''
     Send a mail notification to below mentioned team members when subcription expires for a Paid Zoom Account
     1       - Shashwat Vikram
-    4370791 - Shivam Singh
+    5994451 - Rajesh Kewat
     5205768 - Shah Fahad
     '''
     async with pool.acquire() as connection:
@@ -90,7 +90,7 @@ async def mailNotifyUpcomingPlanExpiry(pool, account_email, date):
                 <br>
                 <p>Please take the necessary actions.</p>
             ''' % (account_email, date)
-        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [5994451], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
         print(">> Mail for account- %s sent regarding upcoming expiry" % account_email)
 
 async def mailNotifyOutstandingInvoice(pool, account_email):
@@ -98,7 +98,7 @@ async def mailNotifyOutstandingInvoice(pool, account_email):
         '''
         Send a mail notification to below mentioned team members when outstanding invoice is available for a Paid Zoom Account
         1       - Shashwat Vikram
-        4370791 - Shivam Singh
+        5994451 - Rajesh Kewat
         5205768 - Shah Fahad
         '''
         q = '''
@@ -113,7 +113,7 @@ async def mailNotifyOutstandingInvoice(pool, account_email):
             <br>
             <p>Please take the necessary actions urgently to prevent service disruptions.</p>
         ''' % account_email
-    await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+    await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [5994451], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -181,7 +181,7 @@ async def main():
         '''
         Send a mail notification to below mentioned team members when paid pool usage reaches "max_zoom_cloud_storage_usage_percentage_limit_for_notification".
         1       - Shashwat Vikram
-        4370791 - Shivam Singh
+        5994451 - Rajesh Kewat
         5205768 - Shah Fahad
         '''
         if zoom_cloud_storage_usage_percentage >= max_zoom_cloud_storage_usage_percentage_limit_for_notification:
@@ -198,7 +198,7 @@ async def main():
                     <br>
                     <p>Please take the necessary actions.</p>
                 ''' % (db_row_zoom_account['account_email'], max_zoom_cloud_storage_usage_percentage_limit_for_notification, zoom_cloud_storage_usage_percentage)
-            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
+            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [5994451], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 5205768])
 
     async with pool.acquire() as connection:
         async with connection.transaction():
