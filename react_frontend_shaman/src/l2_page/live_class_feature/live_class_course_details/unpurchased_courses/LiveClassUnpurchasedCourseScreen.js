@@ -1,5 +1,5 @@
 import { Component, useContext } from 'react';
-import { convertTimeIntoHrsMinsOrSecs, formatTimeWithLocalizedAMPM, importAllImages, overflow_multiline_text_style } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, formatDate, formatTimeWithLocalizedAMPM, importAllImages, overflow_multiline_text_style } from '../../../../Constant';
 import { Card, Accordion, useAccordionButton, AccordionContext } from 'react-bootstrap';
 import styles from './LiveClassUnpurchasedCourseScreen.module.css';
 import video_arrow from '../../../../assests/video_arrow.svg';
@@ -190,12 +190,12 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                                                 <span> {this.props.translate('courses.live_class.live')}</span>
                                                             </span>
                                                             : <div style={{ fontSize: '0.8rem' }}>
-                                                                {(new Date() < new Date(lecture_data[1])) 
+                                                                {(new Date() < new Date(lecture_data[1].replace(' ', 'T'))) 
                                                                     ? this.props.translate('courses.live_class.starts_on') + ' ' 
                                                                     : this.props.translate('courses.live_class.started_at') + ' '}
                                                                     <div className={`d-inline-block ${styles.free_live_class_date_time}`}>
                                                                         <div className="d-inline-block" style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>
-                                                                            {(new Date(lecture_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} 
+                                                                            {formatDate(lecture_data[1])} 
                                                                         </div>
                                                                         <div className="d-inline-block" style={{ padding: '0px 4px' }}>
                                                                             {formatTimeWithLocalizedAMPM(lecture_data[1])}

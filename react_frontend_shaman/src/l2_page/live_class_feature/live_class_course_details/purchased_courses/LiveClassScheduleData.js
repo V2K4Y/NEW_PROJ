@@ -1,6 +1,6 @@
 import { Component, useContext } from 'react';
 import { Accordion, Card , useAccordionButton, AccordionContext } from 'react-bootstrap';
-import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style, formatTimeWithLocalizedAMPM } from '../../../../Constant';
+import { convertTimeIntoHrsMinsOrSecs, isIosMwebOpened, importAllImages, isAppUpdatedToLatestVersion, overflow_multiline_text_style, formatTimeWithLocalizedAMPM, formatDate } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { AiOutlineClockCircle, AiOutlineHourglass } from "react-icons/ai"
@@ -162,7 +162,7 @@ export default class LiveClassScheduleData extends Component {
                                     <div className='d-flex flex-column justify-content-center align-items-center'>
                                         {this.props.live_class_data[9]
                                             ? <>
-                                                <span className={styles.live_class_scheduled_date}>{(new Date(this.props.live_class_data[5]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
+                                                <span className={styles.live_class_scheduled_date}>{formatDate(this.props.live_class_data[5])}</span>
                                                 <div style={{ marginTop: '5px' }}>
                                                     <div className="d-inline-block">
                                                         <AiOutlineClockCircle style={{ color: '#9f1d1d' }} />
@@ -185,7 +185,7 @@ export default class LiveClassScheduleData extends Component {
                                                 <div className='d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '17px' }}>
                                                     <div >
                                                         <img src={images['calendar.svg']} alt='' style={{ margin: '0', marginInlineEnd: '5px' }} />
-                                                        <span style={{ color: '#838383', fontSize: '0.8rem' }}>{(new Date(this.props.live_class_data[5]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
+                                                        <span style={{ color: '#838383', fontSize: '0.8rem' }}>{formatDate(this.props.live_class_data[5])}</span>
                                                     </div>
                                                     <div>
                                                         <img src={images['clock.svg']} alt='' style={{ marginInlineStart: '0px', marginInlineEnd: '2px' }} />
@@ -255,7 +255,7 @@ export default class LiveClassScheduleData extends Component {
                                                                 </div>
                                                                 <div>
                                                                     <img src={images['calendar.svg']} alt='' style={{ margin: '0', marginInlineEnd: '2px' }} />
-                                                                    <span style={{ fontSize: '0.75em', marginInlineStart: '2px' }}>{(new Date(lecture_data[5]).getDate()).toString().padStart(2, '0')}/{(new Date(lecture_data[5]).getMonth() + 1).toString().padStart(2, '0')}/{new Date(lecture_data[5]).getFullYear()}
+                                                                    <span style={{ fontSize: '0.75em', marginInlineStart: '2px' }}>{formatDate(lecture_data[5], false)}
                                                                         <span style={{ fontSize: '1rem', color: 'rgb(33, 37, 41)' }}> | </span>
                                                                     </span>
                                                                     <img src={images['clock.svg']} alt='' style={{ marginInlineStart: '0px', marginInlineEnd: '2px' }} /><span style={{ marginInlineStart: '-3px', fontSize: '0.75em' }}> {convertTimeIntoHrsMinsOrSecs(lecture_data[6])}</span>

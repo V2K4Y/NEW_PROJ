@@ -366,13 +366,36 @@ export function fetchVideoData(video_player_url, error_callback, start_time = 0,
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 }
 
-export function formatDate(date_string) {
-    // Function to format the date as 'DD MON, YYYY'.
-    const formatted_date = new Date(date_string)
-        .toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
-        .split(',')
-        .map((data, index) => (index === 0 ? data.split(' ').reverse().join(' ') : data))
-        .join(',');
+function isAppleDevice() {
+    return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
+}
+
+export function formatDate(date_string, is_default_format = true) {
+    /* 
+        It will return the date into 2 formats:
+            1. DD MON, YYYY (default format)
+            2. DD/MM/YYYY
+    */
+    if (isAppleDevice()) {
+        date_string = date_string.replace(' ', 'T');
+    }
+    // Fix the format: replace space with 'T' and fix timezone otherwise date will not support in old iOS versions
+    const date = new Date(date_string);
+
+    let formatted_date; 
+    if (is_default_format) {
+        formatted_date = date
+                    .toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
+                    .split(',')
+                    .map((data, index) => (index === 0 ? data.split(' ').reverse().join(' ') : data))
+                    .join(',');
+    } else {
+        const day = date.getDate().toString().padStart(2, '0');
+        const monthIndex = date.getMonth();
+        const year = date.getFullYear();
+        const month = (monthIndex + 1).toString().padStart(2, '0');
+        formatted_date = `${day}/${month}/${year}`;
+    }
     return formatted_date;
 }
 
@@ -693,6 +716,9 @@ export function convertTimeIntoHrsMinsOrSecs(time, is_time_in_secs = false) {
 }
 
 export function formatTimeWithLocalizedAMPM(date) {
+    if (isAppleDevice()) {
+        date = date.replace(' ', 'T');
+    }
     // Replace AM/PM with localized versions from i18n
     const formattedTime = new Date(date).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true });
 
