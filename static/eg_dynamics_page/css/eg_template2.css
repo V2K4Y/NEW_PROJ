@@ -55,6 +55,7 @@
     font-family: 'Poppins';
     text-align: center;
     word-wrap: break-word;
+    height: 26px;
 }
 .eg_gjs_card_product_name {
     width: 100%;
