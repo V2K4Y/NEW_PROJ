@@ -1,7 +1,22 @@
 "use strict";
 
+// Overview:
+// The host_live_class.js script facilitates hosting and recording of live classes in web.
+// It manages media streams (camera, screen, audio), records sessions, uploads recordings to Dropbox, and handles UI interactions like feedback submission and meeting termination.
+// Integrates with a Zoom iframe and supports desktop/mobile environments with browser compatibility handling (e.g., Firefox, Safari).
+
+// Key Features:
+// - Media Stream Management: Handles camera, screen, and audio streams using WebRTC and Web Audio APIs.
+// - Recording: Records live classes in WebM format using VP9 codec, supporting simultaneous camera and screen recording with audio.
+// - Dropbox Integration: Uploads recorded videos to Dropbox, supporting small (<20MB) and large files via chunked uploads.
+// - UI Interactions: Manages progress bars, feedback modals, and success messages.
+// - Browser Compatibility: Includes workarounds for browser-specific limitations (e.g., wake lock).
+// - Event Handling: Listens for messages from the Zoom iframe to control recording and session states.
+
 window.onload = init;
 
+// Global Variables:
+// EG_MEDIA_STREAMS: Stores media stream data (media_stream, audio_stream, media_recorder, current_timestamp, recording_duration).
 let EG_MEDIA_STREAMS = {
     media_stream: null,
     audio_stream: null,
@@ -9,15 +24,19 @@ let EG_MEDIA_STREAMS = {
     current_timestamp: null,
     recording_duration: 0
 }
+// DROPBOX_VARS: Stores Dropbox configuration (access_token, upload_directory).
 let DROPBOX_VARS = {
     'access_token': null,
     'upload_directory': null
 }
+// SCREEN_AWAKE: Holds wake lock object to prevent screen sleep (not supported in Firefox/Safari).
 let SCREEN_AWAKE = null;
+// AUDIO_CONTEXT, SYSTEM_AUDIO_NODE, MIC_AUDIO_NODE, AUDIO_DESTINATION_NODE: Web Audio API nodes for audio stream management.
 let AUDIO_CONTEXT = null;
 let SYSTEM_AUDIO_NODE = null;
 let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
+// CHUNKS: Array storing recorded video chunks.
 let CHUNKS = [];
 
 let STREAM_RECORDING_STATUS = { // Used to get the current recording statuses of the streams. True indicating that the recording is going on while False shows that it has been stopped.
@@ -25,6 +44,7 @@ let STREAM_RECORDING_STATUS = { // Used to get the current recording statuses of
     camera: false,
     screen: false
 };
+// USER_NAME: Stores user's name for display on canvas during audio-only recordings.
 let USER_NAME = null;
 let CANVAS_VIDEO_TRACKS = null; // Used for holding canvas video tracks placed in DOM for audio only recording
 let ALLOW_ONLY_CLOUD_RECORDING = null;          // Used to check recording is enabled for the class and recording will be auto pull.
@@ -141,6 +161,7 @@ async function init() {
                     EG_MEDIA_STREAMS.media_recorder.resetVideoStreams([EG_MEDIA_STREAMS.media_stream]); // Reset video stream to the frame
                 }
             } else if (e.data.if_action == 'stop_recording_screen' || e.data.if_action == 'pause_recording_screen') {
+                // Stop screen recording and update stream.
                 STREAM_RECORDING_STATUS.screen = false;
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
                     if (EG_MEDIA_STREAMS.current_timestamp !== null && !(STREAM_RECORDING_STATUS.camera || STREAM_RECORDING_STATUS.screen)) {
@@ -164,10 +185,12 @@ async function init() {
                     EG_MEDIA_STREAMS.media_recorder.resetVideoStreams([EG_MEDIA_STREAMS.media_stream]); // Reset video stream to the frame
                 }
             } else if (e.data.if_action == 'mute_audio') {
+                // Disconnect mic audio.
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
                     MIC_AUDIO_NODE.disconnect();
                 }
             } else if (e.data.if_action == 'unmute_audio') {
+                // Reconnect mic audio.
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
                     MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
                 }
@@ -266,6 +289,7 @@ async function init() {
                 EG_MEDIA_STREAMS.current_timestamp = Date.now();
             }
         } else if (e.data.if_action == 'pause_recording_meeting') {
+            // Pause meeting recording.
             STREAM_RECORDING_STATUS.meeting = false;
             if (EG_MEDIA_STREAMS.media_stream !== null && EG_MEDIA_STREAMS.current_timestamp !== null) {
                 EG_MEDIA_STREAMS.media_recorder.pause();
@@ -278,6 +302,7 @@ async function init() {
     }, false);
 }
 
+// Sends POST request to end a live class for the host.
 function classExplicitlyEndedByUser(live_class_schedule_id){
     let url = "/wl_admin/live_classes";
     let request_ds = {
@@ -287,6 +312,7 @@ function classExplicitlyEndedByUser(live_class_schedule_id){
     return $.post(url, request_ds)
 }
 
+// Fetches Dropbox configuration (access token, upload directory).
 function updateDropboxConfig(callback) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
@@ -305,11 +331,14 @@ function updateDropboxConfig(callback) {
     });
 }
 
+// Updates HTML <title> with lecture name from URL parameters.
 function updatePageTitle() {
     $("title").html(JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['lecture_name']);
 }
 
+// Starts recording the live class.
 async function egRecordingStart() {
+    // Create hidden canvas for audio-only recordings with user's name.
     const canvas2d = document.createElement('canvas');
     canvas2d.setAttribute('id', 'user_canvas_to_go_with_audio');
     canvas2d.style.display = 'none';
@@ -422,6 +451,7 @@ function egRecordingStop() {
     });
 }
 
+// Vertically centers an element on the screen.
 function verticalCenterElement(element_id) {
     let element_node = $("#" + element_id);
     let screen_height = window.innerHeight;
@@ -575,12 +605,13 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
     return false;
 }
 
+// getIframeURLFromOriginal(url): Modifies URL for Zoom iframe.
 function getIframeURLFromOriginal(url) {
     return url.replace("sub_action=host_live_class&", "sub_action=zoom_live_session_iframe&");
 }
 
+// This function is added to download the recording locally.
 function downloadVideoLocally(blob,video_duration_seconds) {
-    // This function is added to download the recording locally.
     let a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `${Date.now()} - ${video_duration_seconds}.webm`;
@@ -589,6 +620,7 @@ function downloadVideoLocally(blob,video_duration_seconds) {
     a.remove();
 } 
 
+// removeEventListenerOnBeforeUnload(): Removes onbeforeunload event listener.
 function removeEventListenerOnBeforeUnload() {
     if (window.onbeforeunload != null) {
         window.onbeforeunload = null;
@@ -615,6 +647,7 @@ window.onbeforeunload = (event) => {
     }
 };
 
+// submitLiveClassFeedbackForm(btn_node): Submits user feedback for the live class.
 function submitLiveClassFeedbackForm(btn_node) {
     let rating = $("input[name='star']:checked").val();
     if (!rating) {
