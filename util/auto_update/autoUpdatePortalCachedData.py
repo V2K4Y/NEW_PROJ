@@ -212,11 +212,12 @@ async def main():
                             INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                             INNER JOIN eg_xda_devices AS XDA ON XDA.ID = EU.xda_device_id
                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                             WHERE UR.date_submitted BETWEEN $1 AND $2 AND ETM.test_free=true
                             GROUP BY(L2.ID, XDA.ID);
-                            ''' % (wlc['id'], wlc['id'])
+                            ''' % (wlc['id'], wlc['id'], wlc['id'])
 
                         resp = await connection.fetch(q, datetime_start, datetime_end)
                         free_test_attempted_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in resp]
@@ -240,11 +241,12 @@ async def main():
                                 INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
                                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                                 INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                                 INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                                 WHERE UR.date_submitted BETWEEN $1 AND $2
                                 GROUP BY L1.ID, L2.ID, truncated_date
                                 ORDER BY truncated_date;
-                                ''' % (date_unit, wlc['id'])
+                                ''' % (date_unit, wlc['id'], wlc['id'])
 
                             resp = await connection.fetch(q, res['from_date'], res['to_date'])
                             user_test_attempted_graph_data['data'] = [(_['l1_name'], _['l2_name'], _['truncated_date'], _['count']) for _ in resp]
@@ -256,12 +258,13 @@ async def main():
                             SELECT L2.ID, L2.exam_name, XDA.device_name, Count(L2.ID) As count
                             FROM eg_ebook_courses AS EBC
                             INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
+                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                             INNER JOIN eg_ebook_course_and_ebook_mapping AS EBCM ON EBCM.course_id = EBC.ID
                             INNER JOIN eg_dropbox_ebook_analytics AS EBDA ON EBDA.ebook_id = EBCM.ebook_id
                             INNER JOIN eg_xda_devices AS XDA ON XDA.ID = EBDA.xda_device_id
                             WHERE EBDA.origin_wl_id = $1 AND EBDA.date_created BETWEEN $2 AND $3 AND EBCM.is_free = $4
                             GROUP BY(L2.ID, XDA.ID);
-                            '''
+                            ''' % wlc['id']
                         db_result_free_ebook_reading_data = await connection.fetch(q, wlc['id'], datetime_start, datetime_end, True)
                         free_ebook_reading_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in db_result_free_ebook_reading_data]
                         if (days == 7):
@@ -275,11 +278,12 @@ async def main():
                             INNER JOIN eg_video_course_and_video_mapping AS EVCVM ON EVCVM.video_id = EVPA.video_id
                             INNER JOIN eg_video_courses AS EVC ON EVC.ID = EVCVM.course_id 
                             INNER JOIN eg_exams AS L2 ON L2.ID = EVC.l2_id
+                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                             INNER JOIN eg_%s_users AS EU ON EU.ID = EVPA.user_id
                             INNER JOIN eg_xda_devices AS XDA ON XDA.ID = EU.xda_device_id
                             WHERE EVPA.origin_wl_id = $1 AND EVPA.date_created BETWEEN $2 AND $3 AND EVCVM.is_free = $4
                             GROUP BY(L2.ID, XDA.ID);
-                            ''' % wlc['id']
+                            ''' % (wlc['id'], wlc['id'])
                         db_result_free_video_play_data = await connection.fetch(q, wlc['id'], datetime_start, datetime_end, True)
                         free_video_play_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in db_result_free_video_play_data]
                         if (days == 7):
@@ -292,11 +296,12 @@ async def main():
                             INNER JOIN eg_zoom_scheduled_live_classes AS EZSLC ON EZSLC.ID = EZSCAD.zoom_schedule_id
                             INNER JOIN eg_live_class_courses AS ELCC ON ELCC.ID = EZSLC.course_id
                             INNER JOIN eg_exams AS L2 ON L2.ID = ELCC.l2_id
+                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                             INNER JOIN eg_%s_users AS EU ON EU.ID = EZSCAD.attendee_user_id
                             INNER JOIN eg_xda_devices AS XDA ON XDA.ID = EU.xda_device_id
                             WHERE ELCC.origin_wl_id = $1 AND EZSCAD.date_created BETWEEN $2 AND $3 AND EZSLC.is_free = $4
                             GROUP BY(L2.ID, XDA.ID);
-                            ''' % wlc['id']
+                            ''' % (wlc['id'], wlc['id'])
                         db_result_free_attended_live_class_data = await connection.fetch(q, wlc['id'], datetime_start, datetime_end, True)
                         free_attended_live_class_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in db_result_free_attended_live_class_data]
                         if (days == 7):
@@ -363,11 +368,13 @@ async def main():
                                                     FROM (
                                                         SELECT ARRAY_AGG(video_id) 
                                                         FROM eg_video_courses AS VC
+                                                        INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
+                                                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                                                         LEFT JOIN eg_video_course_and_video_mapping AS VCM ON VCM.course_id = VC.ID
                                                         WHERE VC.origin_wl_id = $1 AND VC.active = TRUE AND VCM.course_id IS NOT NULL
                                                         GROUP BY course_id
                                                     ) AS subquery
-                                                    ) AS x3''')
+                                                    ) AS x3''' % wlc['id'])
                     
                         
                     if 'ft_allow_live_classes' in enabled_features:
@@ -376,11 +383,13 @@ async def main():
                                                     FROM (
                                                         SELECT ARRAY_AGG(ZLM.ID) 
                                                         FROM eg_live_class_courses AS LCC
+                                                        INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
+                                                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                                                         LEFT JOIN eg_zoom_scheduled_live_classes AS ZLM ON ZLM.course_id = LCC.ID
                                                         WHERE LCC.origin_wl_id = $1 AND LCC.active = TRUE AND ZLM.course_id IS NOT NULL
                                                         GROUP BY course_id
                                                     ) AS subquery
-                                                    ) AS x2''')
+                                                    ) AS x2''' % wlc['id'])
 
                             
                     if 'ft_allow_e_library' in enabled_features:
@@ -389,11 +398,13 @@ async def main():
                                                     FROM (
                                                         SELECT ARRAY_AGG(ECM.ebook_id) 
                                                         FROM eg_ebook_courses AS EBC
+                                                        INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
+                                                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                                                         LEFT JOIN eg_ebook_course_and_ebook_mapping AS ECM ON ECM.course_id = EBC.ID
                                                         WHERE EBC.origin_wl_id = $1 AND EBC.active = TRUE AND ECM.course_id IS NOT NULL
                                                         GROUP BY course_id
                                                     ) AS subquery
-                                                    ) AS x1''')
+                                                    ) AS x1''' % wlc['id'])
 
                     if 'ft_allow_video_course' in enabled_features or 'ft_allow_live_classes' in enabled_features or 'ft_allow_e_library' in enabled_features:
                         optional_fields = ','.join(optional_fields)
