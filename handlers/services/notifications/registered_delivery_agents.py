@@ -27,6 +27,7 @@ import boto3                                                    # AWS SDK
 import re
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formataddr
 
 def removeHTMLTags(html_string):
         return re.sub('<.*?>', '', html_string)
@@ -164,7 +165,7 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
     if 'cc' in mail_data:
         destination['CcAddresses'] = mail_data['cc']['cc_user_emails']
     # From data should be in 'name <email>' fomat
-    source = '%s <%s>' % (mail_data['from']['name'], mail_data['from']['email'])
+    source = formataddr((mail_data['from']['name'], mail_data['from']['email']))
     # Email body, you have to add email content and message in this format
     body_html = {
         'Body': {
