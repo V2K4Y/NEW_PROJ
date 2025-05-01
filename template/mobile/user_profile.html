@@ -121,6 +121,12 @@
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][5]"></span>
 						</span>
 					</li>
+					<li id="activation_key" class="Ts_bottomTab TSfbLink_activation_key" onclick="openActivity(event, 'activation_key')" ng-click="getActivationKeyDetails()">
+						<span class="TSfb_icon"></span>
+						<span class="TSfb_text">
+							<span> Activation Key</span>
+						</span>
+					</li>
 				</ul>
 			</div>
 			<div class="col-xs-12 col-sm-6 col-md-6 usrMT_centerDiv">
@@ -882,6 +888,75 @@
 					<div id="live_class_card" class="usrTS_tab_open">
 						<div id="live_class_calendar" style="margin-top: 20px"></div>
 						<div id="live_class_status"></div>
+					</div>
+					<div id="TS_coupon_modal" class="TSMoB_PromoMmodal usrTS_tab_open" style="background-color: #f5faff; padding-top: 10px; padding-bottom: 20px; z-index: 9990;" ng-show="rmodel" ng-click="checkCouponClick($event)">
+						<div class="TSMoB_PromoMmodal_content" style="background-color: #f3f3f3;">
+							<div class="TSMoB_PromoMmodal_header" style="display: none;">
+								<span class="TSMoB_coupon_close" ng-click="close_rmodel_sub()">&times;</span>
+							</div>
+							<div class="TSMoB_PromoMmodal_body">
+								<div class="TSMoB_promoCode_part_1" ng-show="rmodel_sub==1">
+									<b class="TSMoB_promo_heading"><span class ="lang" key="diglogboxdata">Please enter your 10 digit Activation Key below</span></b>
+									<form class="TSMoB_code_enter_form">
+										<div class="form-group">
+											<input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="header_coupon_code">
+										</div>
+										<button  ng-disabled="!header_coupon_code" class="btn btn-primary center-block TSMoB_code_submit" ng-click="fetchRedeemPacks()"><span class ="lang" key="submit">Apply</span></button>
+									</form>
+									<h4 ng-if="error_msg" class="text-danger" ng-bind="error_msg"></h4>
+								</div>
+								<div class="TSMoB_promoCode_part_2" ng-show="rmodel_sub==2">
+									<b class="TSMoB_promo_heading">Select your test package and unlock it</b>
+									<ul class="TSMoB_unlock_test_list style_scroll">
+										<li class="ts_unlock_test_open" ng-repeat="x in coupon_response">
+											<input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
+											<label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
+												<h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
+										   </label>
+										</li>
+									</ul>
+									<div class="TSMoB_unlock_subtest style_scroll" ng-hide="btn_status">
+										<div class="unlock_subtestName" ng-repeat="y in show_coupon_data">
+											<h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
+											<p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
+										</div>
+									</div>
+									<button ng-hide="btn_status" ng-disabled="btn_status" class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
+								</div>
+			
+								<div class="TSMoB_promoCode_part_3" ng-show="rmodel_sub==3">
+									<p class="TSMoB_attentionText">You will not be able to change the package after this!</p>
+									<p class="TSMoB_attentionText">Are you sure you want to unlock <span ng-bind="selected_pack[0]"></span></p>
+			
+									<form ng-if="!isLoggedIn()" method="GET" action="/payment">
+										<input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="success_coupon">
+										<input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="package_id">
+			
+										<div class="TSMoB_warningBtn">
+											<div class="TSMoB_warningBtn_left">
+												<button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am sure.</button>
+											</div>
+											<div class="TSMoB_warningBtn_right">
+												<button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
+											</div>
+										</div>
+									</form>
+									<form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
+											<input type="hidden" id="coupon_code_header" ng-value="success_coupon">
+											<input type="hidden" id="pack_id_header" ng-value="package_id">
+											<div class="TSMoB_warningBtn">
+												<div class="TSMoB_warningBtn_left">
+													<button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am sure.</button>
+												</div>
+												<div class="TSMoB_warningBtn_right">
+													<button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button" ng-click="thinkAgain()">Think again!</button>
+												</div>
+											</div>
+										</form>
+										<div id="activation_code_form_div"></div>
+								</div>
+							</div>
+						</div>
 					</div>
 					<div ng-if="show_refer_and_earn" id="refer_and_earn" class="usrTS_tab_open">
 						<div class="ts_MT_blog">

@@ -178,7 +178,8 @@ i18n
                             share_app_msg_whitelabel_client: "Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the {{app_name}} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.",
                             language: "Language",
                             current_lang: "Current language is",
-                            refer_and_get_rewarded: "Refer And Get Rewarded"
+                            refer_and_get_rewarded: "Refer And Get Rewarded",
+                            activation_key: "Activation Key"
                         },
                         highlights_and_description: {
                             about_course: "About Course",
@@ -406,7 +407,8 @@ i18n
                             share_app_msg_whitelabel_client: "هل أنت مستعد للانغماس في عالم التعلم؟ اغتنم الفرصة وقم بتثبيت تطبيق {{app_name}} اليوم، لتتمكن من الوصول إلى مجموعة متنوعة من موارد التعلم بسهولة تامة، مما يضمن أن رحلة التعلم الخاصة بك ليست ممتعة فحسب، بل فعالة للغاية أيضًا.",
                             language: "لغة",
                             current_lang: "اللغة الحالية هي",
-                            refer_and_get_rewarded: "أحيل واحصل على المكافأة"
+                            refer_and_get_rewarded: "أحيل واحصل على المكافأة",
+                            activation_key: "مفتاح التنشيط"
                         },
                         highlights_and_description: {
                             about_course: "حول الدورة",

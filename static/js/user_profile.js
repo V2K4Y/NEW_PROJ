@@ -82,6 +82,15 @@
         $scope.allL0 = [];
         $scope.allL1 = [];
         $scope.allL2 = [];
+        $scope.coupon_response = [];
+        $scope.rmodel = false;
+        $scope.rmodel_sub = 1;
+        $scope.error_msg = "";
+        $scope.package_id = "";
+        $scope.success_coupon = "";
+        $scope.btn_status = true;
+        $scope.selected_pack = [];
+        $scope.show_coupon_data = [];
         $scope.allL2id = [];
         $scope.coiID = {coi:[]};
         $scope.addRemCOI = [];
@@ -172,7 +181,9 @@
                 $scope.hideShowChange();
             } else if (url_get_section === 'refer_and_earn_section') {
                 $scope.hideShowChange();
-            }
+            } else if (url_get_section === 'activation_key') {
+                $scope.getActivationKeyDetails();
+            } 
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s = 0;
@@ -181,6 +192,167 @@
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
+        }
+        // Function to handle fetching activation key details
+        $scope.getActivationKeyDetails = function() {
+            // Open the redeem promo popup/modal
+            $scope.open_redeem_promo();
+        }
+        // Function to handle click events for checking coupon modal clicks
+        $scope.checkCouponClick = function (event) {
+            // Check if the clicked target has the class name 'TSMoB_PromoMmodal'
+            if (event.target.className == 'TSMoB_PromoMmodal') {
+                // If true, close the coupon modal popup
+                $scope.close_rmodel_sub();
+            }
+        }
+        $scope.open_redeem_promo = function () {
+            $scope.rmodel = true;
+            $scope.rmodel_sub = 1;
+        }
+        $scope.close_rmodel_sub = function () {
+            // Reset the variables to their initial values on close modal.
+            $scope.rmodel = false;
+            $scope.rmodel_sub = 1;
+            $scope.header_coupon_code = null;
+            $scope.coupon_response = [];
+            $scope.error_msg = "";
+            $scope.package_id = "";
+            $scope.success_coupon = "";
+            $scope.btn_status = true;
+            $scope.selected_pack = [];
+            $scope.show_coupon_data = [];
+        }
+        $scope.fetchRedeemPacks = function () {
+            // Function to fetch redeemable packs using the entered coupon code
+            const couponCode = $scope.header_coupon_code;
+            const req = {method:'POST',url:'/api/v1/packageActivationCodeAjax',data:{'coupon':couponCode.toLowerCase()},headers:{'Content-Type':'application/json'}};
+                $http(req).then(function(response){
+                    const data = response.data;
+                    if (data.status) {
+                        const req = {
+                            method: 'GET',
+                            url: data.result.data,
+                            headers: {
+                                'Cache-Control': 'no-cache',
+                                'Content-Type': 'application/json'
+                            }
+                        };
+                        $http(req).then(function(response){
+                            const data_j = response.data;
+                            $scope.coupon_response = data_j;
+                            $scope.rmodel_sub = 2;
+                            $scope.success_coupon = couponCode;
+                            Moengage.track_event('successfully_added_activation_key', {
+                                'coupon_code': couponCode
+                            });
+                        },
+                        function(error) {
+                            console.log("Something went wrong! Please try again later!");
+                            Moengage.track_event('failed_activation_key', {
+                                'coupon_code': couponCode
+                            });
+                        });
+                    }
+                    else {
+                        $scope.error_msg = response.data.msg;
+                        Moengage.track_event('failed_activation_key', {
+                            'coupon_code': couponCode
+                        });
+                    }
+                },
+                function(error) {
+                    console.log("Something went wrong! Please try again later!");
+                    Moengage.track_event('failed_activation_key', {
+                        'coupon_code': couponCode
+                    });
+                });
+                Moengage.track_event('activation_key', {
+                    'coupon_code': couponCode
+                });
+        }
+        $scope.getPackCid = function(coupon_radio) {
+            // Function to get and set the selected package ID and display its related coupon data
+            if (!coupon_radio) {
+                return;
+            }
+            $scope.package_id = coupon_radio;
+            if ($scope.package_id) {
+                $scope.btn_status = false;
+                // Find the index of the selected package in the coupon_response array
+                const index_id = $scope.coupon_response.findIndex(a_key => a_key[1] === $scope.package_id);
+                if (index_id > -1) {
+                    $scope.show_coupon_data = $scope.coupon_response[index_id][2];
+                }
+                else {
+                    // If not found, reset the display data
+                    $scope.show_coupon_data = [];
+                }
+            }
+            // Call function to perform additional selection actions for the selected package
+            $scope.selectPack(coupon_radio);
+        }
+        $scope.unlockCouponCode = function () {
+            // Function to unlock the coupon code and track the event
+            // Set the modal/subscription state to 3 (likely representing the unlocked state)
+            $scope.rmodel_sub = 3;
+            Moengage.track_event('unlock', {
+                'coupon_code': $scope.header_coupon_code
+            });
+        }
+        $scope.sanL2 = function (L2Data) {
+            // Function to convert an array (L2Data) into a comma-separated string
+            return L2Data.join(', ');
+        }
+        $scope.thinkAgain = function () {
+            // Set the modal/subscription state to 2 (likely representing the 'Think Again' or previous step state)
+            $scope.rmodel_sub=2;
+        }
+        $scope.selectPack = function (data) {
+            const hId = 'radioH'+data;
+            $scope.selected_pack[0] = document.getElementById(hId).innerText;
+        }
+
+        $scope.sendCouponConf = function() {
+            // Function to send the coupon confirmation and initiate payment
+            // Get the coupon code from the input field
+            const coupon_code = document.getElementById('coupon_code_header').value;
+            // Get the selected package ID from the input field
+            const pack_id = document.getElementById('pack_id_header').value;
+            const req = {
+                method: 'POST',
+                url: '/payment',
+                data: {
+                    'coupon_code': coupon_code,
+                    'pack_id': pack_id,
+                    'gateway_type': 'razor'
+                },
+                headers :{
+                    'Content-Type': 'application/json'
+                }
+            }
+            $http(req).then(function(response){
+                if(response.data.status) {
+                    const payment_response_data = response.data.result.data;
+                    // Build the payment form HTML with hidden fields
+                    const payment_html_code = `
+                        <form method="POST" action="${payment_response_data.surl}" name="activation_code_success_form">
+                            <input type="hidden" name="txnid" value="${payment_response_data.txnid}">
+                            <input type="hidden" name="status" value="success">
+                            <input type="hidden" name="amount" value="${payment_response_data.amount}">
+                        </form>
+                    `;
+                    $("#activation_code_form_div").html(payment_html_code);
+                    document.activation_code_success_form.submit();
+                }
+            },
+            function(){
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
+        $scope.isLoggedIn = function () {
+            return getCookie('eg_user') ? true : false;
         }
 
         // Function used to update content Exam to Course for selected string
