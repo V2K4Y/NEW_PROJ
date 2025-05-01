@@ -20,6 +20,7 @@ import { AiOutlineSchedule } from "react-icons/ai";
 import { TbDeviceDesktopAnalytics } from "react-icons/tb";
 import LanguageSelector from '../LanguageSelector';
 import { GoPackage } from "react-icons/go";
+import { RiShieldKeyholeLine } from "react-icons/ri";
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -111,9 +112,19 @@ export default class L2Sidebar extends Component {
         }, this, {}, null, true, !isIosMwebOpened() && !isAppOpenedByAppleUserLooseCheck());
 
         if (this.props.mweb_page === 'my_profile') {
-            if (getParamValueOrPathNameFromMwebURL('is_refer_and_earn')) {
-                // Open 'Refer And Get Rewarded' screen
-                this.generateSidebarUrlAndOpenModal("Refer And Get Rewarded");
+            const activity_map = {
+                refer_and_earn: "Refer And Get Rewarded",
+                package_info: "My Packages",
+                TS_AttemptTests: "Attempted Tests And Quizzes",
+                live_class_card: "Live Class",
+                Upcoming_exam: "Scheduled Tests",
+                exam_calendar: `${getCourseOrExamKeyword()} Calendar`,
+                activation_key: "Activation Key"
+            };
+            const param_value = getParamValueOrPathNameFromMwebURL('open_activity_argument');
+            if (param_value) {
+                // Open the screen related to the activity.
+                this.generateSidebarUrlAndOpenModal(activity_map[param_value]);
             } else {
                 // Open 'My Account' screen
                 this.generateSidebarUrlAndOpenModal("My Account");
@@ -208,6 +219,12 @@ export default class L2Sidebar extends Component {
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else if (heading_name === "Contact Us") {
+            if (isIosMwebOpened() || isPWAApp()) {
+                const { contact_no, contact_email } = this.props.app_features_data;
+                let contact_data = contact_no ? `tel:${contact_no}` : `mailto:${contact_email}`;
+                window.location.href = contact_data;
+                return;
+            }
             // Open the contact modal
             this.alertDialogHandler(
                 true,
@@ -460,6 +477,8 @@ export default class L2Sidebar extends Component {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_live_class&open_activity_argument=live_class_card&old_mweb_page=1`;
             } else if (heading_name === "Refer And Get Rewarded") {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_refer_earn&open_activity_argument=refer_and_earn&old_mweb_page=1`;
+            } else if (heading_name === "Activation Key") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_activation_key&open_activity_argument=activation_key&old_mweb_page=1`;
             }
             // Update the state "iframe_url_sidebar"
             this.setState({
@@ -766,7 +785,7 @@ export default class L2Sidebar extends Component {
                         }
                         {this.props.user_data.email !== null
                             ? <>
-                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
+                                 <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
                                     <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                                     <div className="sidebar_text"> {this.props.translate('courses.sidebar.attempted_tests_and_quizzes')} </div>
                                 </div>
@@ -813,6 +832,13 @@ export default class L2Sidebar extends Component {
                                     </div>
                                     : null
                                 }
+                                {this.props.user_data.email !== null && (isPWAApp() || isIosMwebOpened())
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Activation Key")}>
+                                        <div className="sidebar_icons"><RiShieldKeyholeLine /></div>
+                                        <div className="sidebar_text">{this.props.translate('courses.sidebar.activation_key')}</div>
+                                    </div>
+                                    : null
+                                }
                             </>
                             : null
                         }
@@ -832,10 +858,13 @@ export default class L2Sidebar extends Component {
                                     </>
                                     : null
                                 }
-                                <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
-                                    <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
-                                    <div className="sidebar_text"> {this.props.translate('courses.sidebar.contact_us')} </div>
-                                </div>
+                                {(this.props.app_features_data.contact_no || this.props.app_features_data.contact_email)
+                                    ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
+                                        <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
+                                        <div className="sidebar_text"> {this.props.translate('courses.sidebar.contact_us')} </div>
+                                    </div>
+                                    : null
+                                }
                             </>
                             : null
                         }
