@@ -220,7 +220,7 @@ def importDoc(session_id , user_cookie , testData):
 						return
 
 					question = extract_question_option[0].strip()
-					question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />' ] )
+					question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />', '<strong>', '</strong>' ] )
 					if question == '':
 						import_msg = "Empty or icorrectly placed image of question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
@@ -240,7 +240,7 @@ def importDoc(session_id , user_cookie , testData):
 						extract_options = option_raw.split("("+chr(next_ascii)+")")
 						next_ascii += 1
 						option = extract_options[0]
-						option = chopSubStringFromString( option, [ '<br />', '</ol>', '</li>' ] )
+						option = chopSubStringFromString( option, [ '<br />', '</ol>', '</li>', '<strong>', '</strong>' ] )
 						option = "<p>%s</p>" % (option)
 						options_arr.append(option)
 						answer_arr.append("0")
@@ -253,7 +253,7 @@ def importDoc(session_id , user_cookie , testData):
 
 					extract_answer_sol = answer_sol.split('[SOL]')
 					answer = extract_answer_sol[0].encode('ascii', 'ignore').decode()
-					answer = chopSubStringFromString(answer , [ "<br />" ])
+					answer = chopSubStringFromString(answer , [ "<br />", "<strong>", "</strong>" ])
 					answer = answer.strip()[0:1]
 					if answer == '':
 						import_msg = "Answer not available in question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
@@ -275,7 +275,7 @@ def importDoc(session_id , user_cookie , testData):
 					solution = ''
 					if len(extract_answer_sol) > 1:
 						solution = "<p>%s</p>" % (extract_answer_sol[1].strip())
-					solution = chopSubStringFromString(solution, [ '<br />' ])
+					solution = chopSubStringFromString(solution, [ '<br />', '<strong>', '</strong>' ])
 
 					temp_arr = dict()
 					temp_arr['question'] = "<p>%s</p>" % (question)
