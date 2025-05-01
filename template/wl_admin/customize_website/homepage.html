@@ -2648,21 +2648,23 @@
                                         });
                                     }
                                     function waitForProductCardData() {
-                                        // If the first view API has already been called, fetch the course data
+                                        // If the product card container is not in the initial view, load the product card data after the first-view elements have loaded.
                                         if (EG_GR_HELPER.is_first_view_api_called) {
-                                            productCardData();
+                                            EG_GR_HELPER.getVernacularTextContent(productCardData);
                                         }
-                                        // If the data function has not been called yet, keep checking periodically
+                                        // If the product card data has not been called yet, keep checking periodically.
                                         if (!EG_GR_HELPER.is_product_card_data_func_called) {
-                                            // Check again after 1 second
-                                            setTimeout(waitForProductCardData, 200);
+                                            // Check again after 1000 second
+                                            setTimeout(waitForProductCardData, 1000);
                                         }
                                     }
                                     waitForProductCardData();
-                                    EG_GR_HELPER.getVernacularTextContent();
+                                   // If the product card container is present in the first view in the dom then load the product card data on page load.
                                     const target_element = document.querySelector(".eg_gjs_card_container_row");
                                     if (target_element) {
-                                        EG_GR_HELPER.observeElement(target_element, setTimeout(productCardData, 200));
+                                        // Callbacks are used to first load the vernacular text content using getVernacularTextContent.
+                                        // Once the localized text is ready, we then load the product card data to ensure proper rendering.
+                                        EG_GR_HELPER.observeElement(target_element, EG_GR_HELPER.getVernacularTextContent(productCardData));
                                     }
                                 }).toString() + ")()"
                             }

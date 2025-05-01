@@ -122,7 +122,12 @@ EG_GR_HELPER = {
         return language_code
     },
     // get vernacular text content
-    getVernacularTextContent: () => {
+    getVernacularTextContent: (callback = null) => {
+        if (Object.keys(EG_GR_HELPER.vernacularTextContent).length > 0) {
+            // If vernacular text content has already been retrieved, return early.
+            if (callback) callback();
+            return;
+        }
         let lang_code = EG_GR_HELPER.getSelectedLanguageCode();
         let json_file_path = '/static/json/final_static_text_json/homepage_template_2_iframe_' + lang_code + '.json';
         let vernacular_text_data = {};
@@ -137,6 +142,7 @@ EG_GR_HELPER = {
                 vernacular_text_data = response.json();
                 vernacular_text_data.then((data)=> {
                     EG_GR_HELPER.vernacularTextContent = data;
+                    if (callback) callback();
                 })
             })
             .catch(error => console.error("Error fetching JSON:", error));
