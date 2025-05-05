@@ -2592,11 +2592,16 @@
                                                 'questions_attempted': EG_GR_HELPER.convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
                                                 'users': EG_GR_HELPER.convertToNumberSystem(data.users_month, ft_allow_international_currency)
                                             };
-                                            let product_data = [];
-                                            product_data.push(
-                                                ['#CF2500', analytics_data.users],
-                                                ['#8211DB', analytics_data.exams]
-                                            )
+                                            const default_name = ['User', 'Exam', 'Live Class Course', 'Video Course', 'E-Book Course', 'Test', 'Category'];
+                                            let product_data_map = {
+                                                'User': ['#CF2500', analytics_data.users],
+                                                'Exam': ['#8211DB', analytics_data.exams],
+                                                'Live Class Course': null,
+                                                'Video Course': null,
+                                                'E-Book Course': null,
+                                                'Test': null,
+                                                'Category': null
+                                            };
                                             let eg_gjs_product_card = doc_script.querySelectorAll('.eg_gjs_product_card');
                                             const productTypes = [
                                                 { key: 'total_live_classes_courses', index: 2, color: '#9C2A61' },
@@ -2605,38 +2610,49 @@
                                             ];
 
                                             for (const { key, index, color } of productTypes) {
+                                                let product_name = default_name[index];
                                                 if (key in data.products && data.products[key] > 0) {
                                                     const count = EG_GR_HELPER.convertToNumberSystem(data.products[key], ft_allow_international_currency);
-                                                    product_data.push([color, count]);
+                                                    product_data_map[product_name] = [color, count];
                                                 } else {
                                                     if (eg_gjs_product_card[index].parentElement) { 
-                                                        eg_gjs_product_card[index].parentElement.remove();
+                                                        eg_gjs_product_card[index].parentElement.style.display = "none";
                                                     }
                                                 }
                                             }
 
                                             if (data.tests_available > 0) {
                                                 let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
-                                                product_data.push(['#998100', tests_count]);
+                                                product_data_map['Test'] = ['#998100', tests_count];
                                             } else {
                                                 if (eg_gjs_product_card[5].parentElement) { 
                                                     // Index value of test series in productData is 5.
-                                                    eg_gjs_product_card[5].parentElement.remove();
+                                                    eg_gjs_product_card[5].parentElement.style.display = "none";
                                                 }
                                             }
 
                                             let product_card_container_html = '';
                                             let eg_gjs_card_count = doc_script.querySelectorAll('.eg_gjs_card_count');
-                                            for (let i = 0; i < Math.min(eg_gjs_card_count.length, product_data.length); i++) {
-                                                eg_gjs_card_count[i].style.color = product_data[i][0];
-                                                eg_gjs_card_count[i].innerHTML = product_data[i][1];
+                                             // ✅ Apply counts and colors safely (without index shifting)
+                                            for (let i = 0; i < eg_gjs_card_count.length; i++) {
+                                                let name = default_name[i];
+                                                let data_pair = product_data_map[name];
+                                                if (data_pair) {
+                                                    eg_gjs_card_count[i].style.color = data_pair[0];
+                                                    eg_gjs_card_count[i].innerHTML = data_pair[1];
+                                                } else {
+                                                    // blank if hidden
+                                                    eg_gjs_card_count[i].innerHTML = '';
+                                                }
                                             }
                                             let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
-                                            let default_name = ['User', 'Exam', 'Live Class Course', 'Video Course', 'E-Book Course', 'Test', 'Category'];
-                                            for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
+                                            // ✅ Pluralize product names
+                                            for (let i = 0; i < eg_gjs_product_name.length; i++) {
                                                 let current_name = eg_gjs_product_name[i].innerHTML;
-                                                if (default_name.includes(current_name) && product_data[i][1] !== "1") {
-                                                    eg_gjs_product_name[i].innerHTML = eg_gjs_product_name[i].innerHTML === "Category" ? "Categories" : `${current_name}s`;
+                                                let name = default_name[i];
+                                                let data_pair = product_data_map[name];
+                                                if (default_name.includes(current_name) && data_pair && data_pair[1] !== "1") {
+                                                    eg_gjs_product_name[i].innerHTML = current_name === "Category" ? "Categories" : `${current_name}s`;
                                                 }
                                             }
                                             // Removing exams tab if count is 1
