@@ -717,7 +717,7 @@ function createTemplatePreviewUI(json_data="") {
                 </select>
             </div>
         </div>` : ''}
-        ${!customization_data || (customization_data && customization_data[0].length !== 3) ? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
+        ${!customization_data || (customization_data && customization_data[0].length == 3 && customization_data[2]==true )? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
             <label class="col-md-3 text-center">
                 <b class="d-block">Enable Live Editor</b>
             </label>
@@ -757,7 +757,7 @@ function createTemplatePreviewUI(json_data="") {
             </div>
         </div>` : ''}
         ${options_html ? `<div style="text-align: center; display:none;">
-            <button class="btn btn-sm btn-primary" type="button" onclick="enableHomePagePreviewUI();" id="btn_enable_homepage_ui_preview">
+            <button class="btn btn-sm btn-primary" type="button" onclick="enableHomePagePreviewUI(this);" id="btn_enable_homepage_ui_preview">
                 <i class="fa fa-dot-circle-o"></i> Submit
             </button>
         </div>
@@ -1719,7 +1719,8 @@ function enableCertificateGeneration() {
     }
 }
 
-function enableHomePagePreviewUI() {
+function enableHomePagePreviewUI(btn) {
+    $(btn).prop("disabled", true)
     // Case when live editor is checked and template is not purchased then check full form 
     if ($('#live_editor_with_template').prop('checked') && !$('#templates').val() && !$('#preview_purchase_table').length) {
         if (!$('#home_page_customozation_form')[0].checkValidity()) {
@@ -1739,20 +1740,20 @@ function enableHomePagePreviewUI() {
             return false
         }
     }
-    
+
     let url = `/api/v1/global_user/ajax_clients?action=enable_new_ui_preview`;
     let request_ds = {
         'client_id': getCurrentClientId(),
-        'template' : $('[name="templates"]').val(),
-        'homepage_template_amount' : $('[name="homepage_template_amount"]').val(),
-        'template_payment_date' : $('[name="template_payment_date"]').val()
+        'template': $('[name="templates"]').val(),
+        'homepage_template_amount': $('[name="homepage_template_amount"]').val(),
+        'template_payment_date': $('[name="template_payment_date"]').val()
     }
 
     if ($('#live_editor_with_template').prop('checked')) {
         request_ds['enable_live_editor'] = true;
     }
-    $.post(url, JSON.stringify(request_ds), function(resp) {
-        if(resp.status) {
+    $.post(url, JSON.stringify(request_ds), function (resp) {
+        if (resp.status) {
             createTemplatePreviewUI(resp.result.data)
             $('.ui_preview_date_field, .ui_preview_amount_field').hide();
             generateAlert(true, "Updated Successfully !");
@@ -1762,11 +1763,13 @@ function enableHomePagePreviewUI() {
         } else {
             generateAlert(false, resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         generateAlert(false, "Something went wrong");
+    }).always(()=>{
+        $(btn).prop("disabled", false)
+
     });
 }
-
 function enableYouTubeLiveStream() {
     if (!$('#youtube_live_stream_form')[0].checkValidity()) {
         $('#youtube_live_stream_form').find(':submit').click();
