@@ -17,8 +17,8 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     template = int(input("Please provide the template: "))
-    if template not in [2, 3]:
-        print(">>> Please provide a valid template number i.e. 2 or 3")
+    if template not in [2, 3, 4, 5, 6]:
+        print(">>> Please provide a valid template number i.e. 2, 3, 4, 5 or 6")
         return
     meta_key = 'default_homepage_template_%s_json' % template
     with open('default_homepage_template_%s_json.json' % template, 'r', encoding='utf-8') as f:
