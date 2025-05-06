@@ -3229,10 +3229,9 @@
                                         if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_all_about_us_data_func_called) return;
                                         EG_GR_HELPER.is_all_about_us_data_func_called = true;
                                         let default_string = "Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Unlock this innovative learning experience exclusively through our comprehensive platform!";
-                                        let default_img = "/static/images/Image4_wl.png"
+                                        let default_img = "/static/images/Image4_wl.webp";
                                         // Below should be run only if the text and image equals the default data.
                                         if (default_string === doc_script.querySelector(".eg_gjs_about_us_description").innerHTML && default_img === doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').getAttribute('src')) {
-                                            const xhr = new XMLHttpRequest();
                                             const commonScriptExecutionFunction = (card_parent_node) => {
                                                 Array.from(card_parent_node.querySelectorAll("script")).forEach( script_tag_old => {
                                                     const script_tag_new = document.createElement("script");
