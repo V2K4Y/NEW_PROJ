@@ -12147,7 +12147,7 @@ class AssetLinksHandlerAndroid(BaseHandler):
     @userAccessByRole
     async def post(self):
         request_body = escape.json_decode(self.request.body.decode('utf-8'))
-        assetlink_file_path = getWhitelabelClientMediaLocation('assetlinks', self.eg_hosttable_prefix) + '.json'
+        assetlink_file_path = getWhitelabelClientMediaLocation('assetlinks', request_body['client_id']) + '.json'
         with open(assetlink_file_path, 'w', encoding="utf-8") as file:
             file.write(escape.json_encode(request_body['asset_json']))
         return self.write_api_response(1)
