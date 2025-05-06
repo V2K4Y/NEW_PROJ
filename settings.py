@@ -76,7 +76,11 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'global_question_tag_article_pdf': 'global_question_tag_article_pdf',
     'certificates' : 'certificates',
     'ios_asset_link_file': 'ios_asset_file_json',
-    'assetlinks' : 'assetlinks'
+    'assetlinks' : 'assetlinks',
+    'homepage_template_2_images': 'homepage_2_images',
+    'homepage_template_3_images': 'homepage_3_images',
+    'homepage_template_4_images': 'homepage_4_images',
+    'homepage_template_5_images': 'homepage_5_images'
 }
 
 async def getDropboxAppsBasePaths(pool):

@@ -15426,6 +15426,17 @@ class CustomizeWebPages(BaseHandler):
         elif action == 'customize_homepage_template_2':
             if sub_action == 'submit_template_json':
                 template = self.get_argument('template')
+                data = escape.json_decode(self.request.body.decode('utf-8'))
+                # getting location to save the images
+                image_dir = getWhitelabelClientMediaLocation('homepage_template_%s_images' % template, self.eg_hosttable_prefix)
+                # We are removing any extra images from the folder that are not part of the selected homepage template.
+                def remove_extra_images_saved(image_dir):
+                    all_images = os.listdir(image_dir)
+                    for image in all_images:
+                        if image not in data['images']:
+                            os.remove(image_dir + "/" + image)
+                await IOLoop.current().run_in_executor(None, remove_extra_images_saved, image_dir)
+
                 async with self.settings['pool'].acquire() as connection:
                     # Update data in DB
                     async with connection.transaction():
@@ -15435,7 +15446,7 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) 
                             DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_%s_json' % template, self.request.body.decode())
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_%s_json' % template, escape.json_encode(data['comps_data']))
                 return self.write_api_response(1)
             
             elif sub_action == 'restore_default_template':
@@ -15686,6 +15697,12 @@ class CustomizeWebPages(BaseHandler):
                                 '''
                             await connection.execute(q, escape.json_encode(signup_form_fields_json), self.eg_hosttable_prefix, 'signup_form_fields')
                 return self.write_api_response("", True, "Signup form field deleted successfully")
+        
+        elif action == 'image_upload':
+            template = self.get_argument('template')
+            saved_images_path = saveImageFileUsingFileHandle('homepage_template_%s_images' % template, self.eg_hosttable_prefix, self.request.files['binary_image_file'][0])
+            return self.write_api_response(saved_images_path)
+
 
 class VideoCoursePackages(BaseHandler):
     @userAccessByRole

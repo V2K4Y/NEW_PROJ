@@ -1220,9 +1220,23 @@ function saveHomePageDetails() {
         // Disabling "SAVE" button during API call.
         v2_ui_save_icon.disabled = true;
 
+        // const gJeditor = grapesjs.editors[0]; // Or your editor instance
+        const iframe = gJeditor.Canvas.getFrameEl();
+        let images_to_be_saved = [];
+        if (iframe && iframe.contentDocument) {
+            const images = iframe.contentDocument.querySelectorAll('img');
+            images.forEach(img => {
+                if (!images_to_be_saved.includes(img.src.split('/').pop())) {
+                    images_to_be_saved.push(img.src.split('/').pop());
+                }
+            });
+        } else {
+            console.log('Canvas iframe not yet available.');
+        }
         let data = {
-            comps: gJeditor.getComponents(),
-            style: gJeditor.getCss()
+            images: images_to_be_saved,
+            comps_data: { comps: gJeditor.getComponents(),
+                          style: gJeditor.getCss() }
         }
 
         Pace.track(function () {
@@ -1639,6 +1653,9 @@ function initializeGJEditor() {
         handleDragAutoScroll();
     });
 
+    // Remove a previously registered event listener for the 'component:update' event.
+    gJeditor.off('component:update');
+
     // Event listener for showing save button on updating components.
     gJeditor.on('component:update', (model) => {
         // This ensures that unnecessary updates are avoided when the video URL is embedded
@@ -1647,7 +1664,6 @@ function initializeGJEditor() {
         let get_selected_component = gJeditor.getSelected();
         if (get_selected_component) {
             $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
-
             // Update image style to ensure horizontal centering by setting display property to 'block'
             if (get_selected_component.attributes.type === 'image') {
                 // Ensure the component's style object exists
@@ -1656,6 +1672,33 @@ function initializeGJEditor() {
                 style.display = 'block';
                 // Apply the updated style back to the component
                 get_selected_component.setStyle(style);
+                if (get_selected_component.attributes.src.startsWith("data:image/png;base64")) {
+                    // getting current time to make image name unique
+                    const now = new Date();
+                    const timestamp = now.getFullYear().toString() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0');
+                    const formData = new FormData();
+                    formData.append("binary_image_file", base64ToBlob(get_selected_component.attributes.src), `homepage_image_${timestamp}.png`);
+                    // here we getting the template id from the active tab so that we can save the image in the correct template folder.
+                    let template = getActiveHomepageTemplateTab();
+                    if(template !== '1') {
+                        let url = `/wl_admin/customize_website/customize_web_pages?action=image_upload&template=${template}`
+                        fetch(url, {
+                            method: "POST",
+                            body: formData
+                        })
+                        .then(resp => resp.json())
+                        .then(resp => {
+                            if (resp.status) {
+                                let image_url = resp.result.data;
+                                // Replace the base64 src with a new image URL
+                                gJeditor.AssetManager.add(image_url)
+                            } else {
+                                console.error('Image upload failed');
+                            }
+                        });
+                    }
+                }
+                
             }
 
             if (get_selected_component.attributes.type !== 'video' && get_selected_component.attributes.type !== 'map' && get_selected_component.attributes.type !== 'link') {
@@ -2079,6 +2122,32 @@ function convertWidthInPercentage(selected_element) {
         }
     }
 }
+
+function base64ToBlob(base64Data, content_type = '') {
+    // Strip off the data URL prefix if present
+    const matches = base64Data.match(/^data:(.*?);base64,(.*)$/);
+    let actual_data = base64Data;
+    if (matches) {
+      content_type = matches[1];
+      actual_data = matches[2];
+    }
+  
+    const byte_characters = atob(actual_data);
+    const byte_arrays = [];
+    const sliceSize = 512;
+  
+    for (let offset = 0; offset < byte_characters.length; offset += sliceSize) {
+      const slice = byte_characters.slice(offset, offset + sliceSize);
+      const byte_numbers = new Array(slice.length);
+      for (let i = 0; i < slice.length; i++) {
+        byte_numbers[i] = slice.charCodeAt(i);
+      }
+      byte_arrays.push(new Uint8Array(byte_numbers));
+    }
+  
+    return new Blob(byte_arrays, { type: content_type });
+}
+
 
 function iframeHeightAdjusterInterval() {
     const editor_iframe_node = document.querySelector("#gjs iframe");
