@@ -944,7 +944,7 @@
             });
         });
         function closeNav(typpe = false) {
-            let lang_code = $.cookie('lang');
+            let lang_code = $.cookie('lang') || 1;
             var overlay = $('.overlay'), close = $('.close');
             if($('#sidebar-wrapper').width() == 0 && !typpe) {
                 overlay.show();
