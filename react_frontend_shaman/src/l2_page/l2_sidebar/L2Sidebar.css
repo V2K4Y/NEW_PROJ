@@ -75,7 +75,7 @@
 .sidebar_icons {
     color: #ffff;
     font-size: 1em;
-    padding: 3% 0 3% 0;
+    padding: 6px 0;
     font-weight: bolder !important;
     margin-inline-end: 2%;
     margin-inline-start: 6%;
@@ -84,7 +84,7 @@
 .sidebar_text {
     color: #ffff;
     font-size: 0.7em;
-    margin-top: 5%;
+    margin-top: 12px;
     font-weight: normal !important;
 }
 
@@ -148,7 +148,7 @@
 
 .classroom_assistance_schedule_test_count {
     align-self: center;
-    font-size: 12px;
+    font-size: 11px;
     color: white;
     width: 18px;
     height: 16px;
