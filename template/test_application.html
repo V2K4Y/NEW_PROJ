@@ -930,7 +930,7 @@
 	
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script type="text/javascript">
-	let lang_code = $.cookie('lang');
+	let lang_code = $.cookie('lang') || 1;
 	function closeNav() {
 		function isUserInsideInstruction() {
 			// This item's visibility is toggled by the AngularJS scope variable "insideInstruction"
