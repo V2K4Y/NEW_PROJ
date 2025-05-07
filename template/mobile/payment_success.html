@@ -60,7 +60,7 @@
     applyDynamicText();
 	
     function applyDynamicText() {
-        lang_code = getCookie('lang');
+        lang_code = getCookie('lang') || 1;
         let text_lang_map = {
             1: {
                 'successfull_text': 'successful',
