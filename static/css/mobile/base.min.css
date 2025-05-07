@@ -69,11 +69,12 @@
     background-color: #a71212;
     border-radius: 50%;
     color: #fff;
-    font-size: 12px;
+    font-size: 11px;
     height: 16px;
     justify-content: center;
     margin-inline-end: 9px;
     width: 18px;
+	padding-top: 2px;
 }
 #ex_exams, #ex_courses {
 	display: none;
@@ -4044,7 +4045,7 @@ a.MobTs_Promo_code {
 .tsN_Slide_Menu li>a>span {
 	color: #fff;
 	font-size: 12.88px;
-	font-weight: 410 !important;
+	font-weight: 400 !important;
 	margin-top: -5px;
 }
 .tsN_Slide_Menu li>.eg_user_section {
