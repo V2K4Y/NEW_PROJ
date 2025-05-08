@@ -173,7 +173,11 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'search_courses': 'Search Courses',
               'refundpolicy': 'Refund Policy',
               'advertise': 'Advertise with us',
-              'referandearn': 'Refer And Get Rewarded'
+              'referandearn': 'Refer And Get Rewarded',
+              'liveclass': 'Live Class',
+              'mypackages': 'My Packages',
+              'scheduledtests': 'Scheduled Tests',
+              'attemptedtestsandquizes': 'Attempted Tests And Quizzes'
             },
             '2': {
                 'mail': 'मेल:',
@@ -229,7 +233,11 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'search_courses': 'पाठ्यक्रम खोजें',
                 'refundpolicy': 'भुगतान वापसी की नीति',
                 'advertise' : 'हमारे साथ विज्ञापन करें',
-                'referandearn': 'रेफर करें और इनाम पाएं'
+                'referandearn': 'रेफर करें और इनाम पाएं',
+                'liveclass': 'लाइव क्लास',
+                'mypackages': 'मेरे पैकेज',
+                'scheduledtests': 'निर्धारित परीक्षण',
+                'attemptedtestsandquizes': 'प्रयास किए गए परीक्षण और प्रश्नोत्तरी'
            },
            '14' : {
                 'mail': 'Correo:',
@@ -285,7 +293,11 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'search_courses': 'Buscar Cursos',
                 'refundpolicy': 'Política de reembolso',
                 'advertise' : 'Anúnciate con nosotros',
-                'referandearn' : 'Referir y ser recompensado'
+                'referandearn' : 'Referir y ser recompensado',
+                'liveclass': 'Clase en vivo',
+                'mypackages': 'Mis paquetes',
+                'scheduledtests': 'Pruebas programadas',
+                'attemptedtestsandquizes': 'Pruebas y cuestionarios intentados'
             },
             '15': {
                 'mail': ':بريد',
@@ -341,7 +353,11 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'coursemenu':'قائمة الدورة',
                 'refundpolicy': 'سياسة استرداد الأموال',
                 'advertise' : 'أعلن معنا',
-                'referandearn' : 'أحيل واحصل على المكافأة'
+                'referandearn' : 'أحيل واحصل على المكافأة',
+                'liveclass': 'درس مباشر',
+                'mypackages': 'الباقات الخاصة بي',
+                'scheduledtests': 'الاختبارات المجدولة',
+                'attemptedtestsandquizes': 'الاختبارات والمسابقات التي تمت المحاولة فيها'
             }
           };
         let lang = getCookie('lang') || getDefaultLang();
