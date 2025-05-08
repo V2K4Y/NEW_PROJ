@@ -1672,7 +1672,8 @@ function initializeGJEditor() {
                 style.display = 'block';
                 // Apply the updated style back to the component
                 get_selected_component.setStyle(style);
-                if (get_selected_component.attributes.src.startsWith("data:image/png;base64")) {
+                let img_src = get_selected_component.attributes.src
+                if (img_src.startsWith("data:image/") && img_src.includes("base64,")) {
                     // getting current time to make image name unique
                     const now = new Date();
                     const timestamp = now.getFullYear().toString() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0');
