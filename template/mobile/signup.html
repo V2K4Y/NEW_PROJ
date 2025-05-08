@@ -207,7 +207,7 @@
 								<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 									<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
-									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_email_text']"></span>
+									<span class="ts_lg_text" ><span ng-bind="vernacularStaticTextContent['verify_email_text']"></span><span style="margin-left: 3px;" ng-bind="email"></span></span>
 								</div>
 								<div class="form-group" ng-style="cookie_for_iPhone && {'width': '85vw', 'margin-top': '10%'}">
 									<input type="text" inputmode="numeric" name="email_verification_code" pattern="[0-9]{6}" class="form-control email_verification_code" placeholder="Enter OTP sent to your email*" required>
