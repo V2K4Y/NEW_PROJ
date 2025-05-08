@@ -186,6 +186,9 @@
 .yoga-category-image-wrapper {
     pointer-events: all !important;
 }
+.yoga-categories-scroll-wrapper {
+    overflow-x: auto !important;
+}
 .main_image_img {
     position: absolute;
     width: 100%;
