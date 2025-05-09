@@ -80,7 +80,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'homepage_template_2_images': 'homepage_2_images',
     'homepage_template_3_images': 'homepage_3_images',
     'homepage_template_4_images': 'homepage_4_images',
-    'homepage_template_5_images': 'homepage_5_images'
+    'homepage_template_5_images': 'homepage_5_images',
+    'homepage_template_6_images': 'homepage_6_images'
 }
 
 async def getDropboxAppsBasePaths(pool):
