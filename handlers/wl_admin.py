@@ -15431,10 +15431,11 @@ class CustomizeWebPages(BaseHandler):
                 image_dir = getWhitelabelClientMediaLocation('homepage_template_%s_images' % template, self.eg_hosttable_prefix)
                 # We are removing any extra images from the folder that are not part of the selected homepage template.
                 def remove_extra_images_saved(image_dir):
-                    all_images = os.listdir(image_dir)
-                    for image in all_images:
-                        if image not in data['images']:
-                            os.remove(image_dir + "/" + image)
+                    if os.path.exists(image_dir):
+                        all_images = os.listdir(image_dir)
+                        for image in all_images:
+                            if image not in data['images']:
+                                os.remove("%s/%s" % (image_dir, image))
                 await IOLoop.current().run_in_executor(None, remove_extra_images_saved, image_dir)
 
                 async with self.settings['pool'].acquire() as connection:
