@@ -496,7 +496,9 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
                 1.1: JS error when calling 'downloadSuccess' function i.e. download success function call.
                 1.2: JS error when calling 'downloadProgress' function i.e. download progress function call.
                 2: Error in downloading video/ebook or in moving dwonloaded video/ebook to the location.
-                3: Invalid video/ebook or may be due to network.
+                3: Invalid video/ebook.
+                4: Bad network connection.
+                5: No space left on device
         */
         errorCallback(`The file download failed (Error: ${error_code}). Please try again after a while.`);
         updateProgressBarState(false);
