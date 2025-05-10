@@ -1091,10 +1091,14 @@
 				let data = response.data;
 				if (response.data.status) {
 					data = data.result.data;
-					$scope.reviewSecData();
-					$scope.testSubmitted = true;
-					$scope.rid = data.rid;
-					localStorage.removeItem(localstorage_key);
+					if (data.href) {
+						window.location.href = data.href;
+					} else {
+						$scope.reviewSecData();
+						$scope.testSubmitted = true;
+						$scope.rid = data.rid;
+						localStorage.removeItem(localstorage_key);
+					}
 				}
 				else {
 					$scope.test_submit_error = data.msg;

@@ -2578,3 +2578,247 @@ async def toggleFeature(self, action, wc_id):
 
         # Return response
         self.write_api_response(1)
+
+async def evaluateSubmittedTest(connection, test_id, user_id, eg_hosttable_prefix, submitted_data):
+    # 1. test evaluation : db call to get qdata & answers
+    q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
+    res = await connection.fetchrow(q, test_id)
+    ##########################
+    # 2. test evaluation: date reshaping for quick evaluation
+    default_language = str(submitted_data['default_language'])
+    qdata_decoded = escape.json_decode(res['qdata'])
+    org_answers = escape.json_decode(res['answer'])
+    sec_meta_data = escape.json_decode(res['sect_data'])
+    # Check if pertial marking is disabled or not
+    disable_partial_marking = qdata_decoded.get('disable_partial_marking')
+    # This will be later used to retrieve the order of the section
+    sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(qdata_decoded['sec_details'])}
+    # This will make the test evaluation easy
+    qdata_reformed = {
+        x['sec_id']: {
+            'sec_name': x['sec_name'][default_language],
+            'sec_questions': { y['qid']: [ y['max_marks'], y['neg_marks'], y['qtmpl'] ] for y in x['sec_questions'] }
+        } for x in qdata_decoded['sec_details']
+    }
+    submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
+    ##########################
+    # 3. test evaluation: started
+    insight, marks_scored_total, visited_questions_count = dict(), 0, 0
+    for sec_id in org_answers.keys():
+        if sec_id not in submitted_data_reformed:
+            continue
+        total_questions_in_sec = sec_meta_data[sec_id].get('mx_que_attempt') or sec_meta_data[sec_id].get('q_count')
+
+        # Sectional Loop
+        insight[sec_id] = {
+            'sec_name': qdata_reformed[sec_id]['sec_name'],
+            'not_visited': 0,
+            'not_answered': 0,
+            'solve_later': 0,
+            'correct': 0,
+            'wrong': 0,
+            'marks_scored': 0,
+            'total_marks': sec_meta_data[sec_id]['max_marks'],
+            'total_questions': total_questions_in_sec,
+            'user_input': dict(),                       # {'qid_1': [0, [1], [2], 1, 56], 'qid_2': [1, [3], [3], 2, 56]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, ques_timer]
+            'sec_idx': sec_id_order_idx_map[sec_id],    # This key will be later to sort the sections in correct order for rendering
+            'time_taken': 0
+        }
+        # Question Loop
+        for qid, orig_ans_arr in org_answers[sec_id].items():
+            user_input = submitted_data_reformed.get(sec_id, dict()).get(qid)
+            if user_input is not None:
+                lang_code = str(user_input['lang_code'])
+                '''
+                1, 2, 3 : 4 options, multi-tick, true/false
+                4       : Subjective numeric
+                5       : subjective non numeric
+                '''
+                qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
+
+                if 'ans_arr' in user_input:
+                    '''
+                    Some design choices to be aware of regarding 'ans_arr':
+                        1. For consistency, always array is expected from: user_input['ans_arr']
+                            This is saved as in the same form in report insight.
+                            So across all API calls (test evaluation, receiving submitted data later, ...) same idea has to be carried.
+                    '''
+
+                    all_correct = True
+                    orig_ans_arr_mod = []
+                    if qtmpl in [1, 3]:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        if len(orig_ans_arr_mod) != len(user_input['ans_arr']):
+                            all_correct = False
+                        else:
+                            for idx in user_input['ans_arr']:
+                                if int(idx) not in orig_ans_arr_mod:
+                                    all_correct = False
+                                    break
+                    if qtmpl == 2:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        correct_count = 0
+                        for idx in user_input['ans_arr']:
+                            if int(idx) in orig_ans_arr_mod:
+                                correct_count += 1
+                        # If Any wrong answer is marked
+                        if len(user_input['ans_arr'])-correct_count > 0:
+                            all_correct = False
+                        else:
+                            if disable_partial_marking:
+                                if correct_count != len(orig_ans_arr_mod):
+                                    # Only if partial marking is disabled & all the right answers are not marked
+                                    all_correct = False
+                            else:
+                                if 0 < correct_count < len(orig_ans_arr_mod):
+                                    # Only if partial marking is not disabled & no wrong answer is marked and its not exactly same as the original answer
+                                    # In short: Partially correct with no combination of wrong
+                                    max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
+                                    qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)          
+                    elif qtmpl == 4:
+                        orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                        # Temporary check to ensure compliance
+                        if not isinstance(user_input['ans_arr'], list):
+                            return {'status': False, 'message': "qtmpl 4 should be array"}
+                        
+                        user_input_ans = float(user_input['ans_arr'][0])
+                        if not(float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1])):
+                            all_correct = False
+                    elif qtmpl == 5:
+                        orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                        # Temporary check to ensure compliance
+                        if not isinstance(user_input['ans_arr'], list):
+                            return {'status': False, 'message': "qtmpl 5 should be array"}
+                        
+                        user_input_ans = str(user_input['ans_arr'][0])
+                        if user_input_ans != orig_ans_arr_mod[0]:
+                            all_correct = False
+                    if all_correct:
+                        insight[sec_id]['correct'] += 1
+                        insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
+                        insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer'], user_input['q_state']]
+                    else:
+                        insight[sec_id]['wrong'] += 1
+                        insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
+                        insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer'], user_input['q_state']]
+
+                else:
+                    # Getting the original answer or answers of a question according to question template
+                    orig_ans_arr_mod = []
+                    if qtmpl in [1, 3]:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                    elif qtmpl == 2:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                    elif qtmpl == 4:
+                        orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                    elif qtmpl == 5:
+                        orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+
+                    if user_input['q_state'] == 1:
+                        insight[sec_id]['solve_later'] += 1
+                    elif user_input['q_state'] == 0:
+                        insight[sec_id]['not_answered'] += 1
+
+                    insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer'], user_input['q_state']]
+
+                insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
+
+        total_visited_que_in_sec = insight[sec_id]['not_answered'] + insight[sec_id]['solve_later'] + insight[sec_id]['correct'] + insight[sec_id]['wrong']
+        '''
+        Here we checking the below condition because when any user submits the test that is supported the "optional question in section" feature,
+        In that case total_visited_que_in_sec could be greater than total_questions_in_sec.
+        But always for normal tests, total_questions_in_sec will be greater than total_visited_que_in_sec.
+        '''
+        if total_questions_in_sec >= total_visited_que_in_sec:
+            insight[sec_id]['not_visited'] = total_questions_in_sec - total_visited_que_in_sec
+
+        marks_scored_total += insight[sec_id]['marks_scored']
+        visited_questions_count += total_visited_que_in_sec
+    ##########################
+
+    ##########################
+    '''
+    Tasks:
+        1. Delete active test token from eg_test_token
+        2. Update the test submitted count in eg_test_meta
+        3. Submit report in eg_user_report
+        4. If test is not free to attempt, increment the column "l5_nonfree_tests_attempted" count in table "eg_user_id_package_map"
+            This will allow to keep the quota of user up-to-date, for feature: "ft_allow_package_l5_test_limit"
+    '''
+    insight = escape.json_encode(insight)
+    async with connection.transaction():
+        q = "DELETE FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % eg_hosttable_prefix
+        await connection.execute(q, user_id, test_id)
+        q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
+        await connection.execute(q, test_id)
+        q = '''
+            INSERT INTO eg_%s_user_report
+                (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted, visited_questions_count)
+            VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC', $7)
+            RETURNING ID, date_submitted;
+            ''' % eg_hosttable_prefix
+        res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language, visited_questions_count)
+        # The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
+        report_id, date_submitted = res['id'], res['date_submitted']
+        #######################################################################
+        # TASK 4
+        test_free = await connection.fetchval("SELECT test_free FROM eg_test_meta WHERE ID=$1;", test_id)
+        if not test_free:
+            q = '''
+                UPDATE eg_%s_user_id_package_map SET l5_nonfree_tests_attempted = l5_nonfree_tests_attempted + 1
+                WHERE ID IN (
+                    SELECT UIPM.ID
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
+                    INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    WHERE UIPM.user_id=$1 AND L5.ID = $2
+                    ORDER BY PT.date_created DESC
+                    LIMIT 1
+                );
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+            await connection.execute(q, user_id, test_id)
+        #######################################################################
+
+
+    ##########################
+    '''
+    >> Updating eg_ranker to later help in rank calculation.
+    Here we have 2 options to consider the score of a test for a user:
+        1. Best score
+        2. Latest score
+    We are going by the 2nd because a user wants to evaluate himself on the current given version of a test.
+    Also this will make the AIR more dynamic, because even a 1 time topper if scores badly for that test will reduce his rank.
+    '''
+    # Update the eg_ranker if the current test is best than the previous best of same test
+    
+    async with connection.transaction():
+        # First check if it requires update
+        q = "SELECT marks_scored FROM eg_%s_ranker WHERE user_id=$1 AND test_id=$2;" % eg_hosttable_prefix
+        res = await connection.fetchval(q, user_id, test_id)
+        if res is None:
+            # This means it is the first time this user has given the test
+            q = "INSERT INTO eg_%s_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES($1, $2, $3, $4, $5, $6);" % eg_hosttable_prefix
+            await connection.execute(q, user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'], date_submitted)
+        else:
+            q = "UPDATE eg_%s_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE user_id=$5 AND test_id=$6;" % eg_hosttable_prefix
+            await connection.execute(q, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, user_id, test_id)
+        
+        q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
+        test_owner = await connection.fetchval(q, test_id)
+
+        if test_owner == getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+            q = "SELECT user_name FROM eg_%s_users WHERE ID = $1;" % eg_hosttable_prefix
+            user_name = await connection.fetchval(q, user_id)
+            
+            q = '''
+                INSERT INTO eg_whitelabel_client_user_global_ranking
+                (user_id, test_id, user_name, report_id, marks_scored, time_taken, date_submitted, origin_wl_id)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                ON CONFLICT (user_id, test_id, origin_wl_id)
+                DO UPDATE  SET user_name = $3, report_id = $4, marks_scored = $5, time_taken = $6, date_submitted = $7;
+                '''
+            await connection.execute(q, user_id, test_id, user_name, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, eg_hosttable_prefix)
+    ##########################
+    return {'status': True, 'report_id': report_id}
