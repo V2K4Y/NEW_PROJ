@@ -5677,6 +5677,31 @@ eg_whitelabel_add_on_payment_temp_session = '''
         FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
     );
 '''
+
+'''
+Table eg_test_evaluation_queue stores data related to test evaluations request. The presence of a row in this table indicates that the corresponding test is yet to be evaluated.
+• user_id           : Stored the id of user
+• client_id         : whitelabel client id to which the above test_id belongs
+• test_id           : Stored the id of test for which the evaluation is to be done
+• test_json         : Stored the json data of test
+• remarks           : Stored the remarks of test evaluation if any
+• is_evaluating     : Stored the status of test evaluation (True: Test is being evaluated by the worker, NULL: Test is not being evaluated)
+'''
+eg_test_evaluation_queue = '''
+CREATE TABLE eg_test_evaluation_queue (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    client_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    test_json TEXT NOT NULL,
+    remarks TEXT,
+    is_evaluating BOOLEAN,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -5830,6 +5855,7 @@ async def addMainTables(pool):
             await connection.execute(eg_client_post_sales_transactions)
             await connection.execute(eg_apple_ios_app_live)
             await connection.execute(eg_zoom_live_class_recorded_video_play_analytics)
+            await connection.execute(eg_test_evaluation_queue)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
