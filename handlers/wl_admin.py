@@ -848,16 +848,15 @@ class ClassroomAssistEditUser(BaseHandler):
                 if not db_result_user_list:
                     response_ds['user_details'] = []
                     return self.write_api_response(response_ds)
-
+                # since access level 9 represents the normal user and 0 represents the super admin role (used by the tech team), they are excluded from the sub_admin_count.
                 if client_features.get('ft_allow_sub_admin_access'):
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_users
-                        WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                        WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
-                    # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
-                    response_ds['sub_admin_access_role_remaining_count'] = int(client_features['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+                    response_ds['sub_admin_access_role_remaining_count'] = int(client_features['ft_allow_sub_admin_access']) - sub_admin_count
 
                 if client_features.get('signup_form_fields'):
                     response_ds['signup_form_fields'] = client_features['signup_form_fields']
@@ -951,14 +950,14 @@ class ClassroomAssistEditUser(BaseHandler):
                             '''
                         sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
                         additional_users = await getDefaultUsers(self)
+                        # since access level 9 represents the normal user and 0 represents the super admin role (used by the tech team), they are excluded from the sub_admin_count.
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_users
-                            WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                            WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                             ''' % self.eg_hosttable_prefix
                         sub_admin_count = await connection.fetchval(q, additional_users)
-                        # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
-                        if sub_admin_access_role_count and int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
+                        if sub_admin_access_role_count and int(sub_admin_access_role_count) - sub_admin_count <= 0:
                             access_level = details['access_level']
 
                 query_ars = [user_email, user_phone, access_level, user_id, user_name]
@@ -7584,14 +7583,15 @@ class HomePage(BaseHandler):
                         '''
                     additional_users_data = await connection.fetchval(q, 'additional_users')
                     additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+                    # since access level 9 represents the normal user and 0 represents the super admin role (used by the tech team), they are excluded from the sub_admin_count.
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_users
-                        WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                        WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
                     response_ds['sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access'])
-                    response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+                    response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) - sub_admin_count
                 
                 if feature_data.get('ft_allow_affiliated_dashboard'):
                     q = '''
@@ -10688,14 +10688,14 @@ class SignupsAnalytics(BaseHandler):
                     default_signup_form_fields = await connection.fetchval(q, 'default_signup_form_fields')
 
                 if client_features.get('ft_allow_sub_admin_access'):
+                    # since access level 9 represents the normal user and 0 represents the super admin role (used by the tech team), they are excluded from the sub_admin_count.
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_users
-                        WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                        WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
-                    # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
-                    remaining_sub_admin_count = int(client_features['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+                    remaining_sub_admin_count = int(client_features['ft_allow_sub_admin_access']) - sub_admin_count
 
                 country_code_field = 'U.phone_country_code, ' if client_features.get('ft_allow_international_currency') else ''
                 # Below query is written to first extract the users in current page of pagination,
