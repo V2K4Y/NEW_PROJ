@@ -856,7 +856,7 @@ class ClassroomAssistEditUser(BaseHandler):
                         WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
-                    response_ds['sub_admin_access_role_remaining_count'] = int(client_features['ft_allow_sub_admin_access']) - sub_admin_count
+                    response_ds['sub_admin_access_role_remaining_count'] = max(int(client_features['ft_allow_sub_admin_access']) - sub_admin_count, 0)
 
                 if client_features.get('signup_form_fields'):
                     response_ds['signup_form_fields'] = client_features['signup_form_fields']
@@ -957,7 +957,7 @@ class ClassroomAssistEditUser(BaseHandler):
                             WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                             ''' % self.eg_hosttable_prefix
                         sub_admin_count = await connection.fetchval(q, additional_users)
-                        if sub_admin_access_role_count and int(sub_admin_access_role_count) - sub_admin_count <= 0:
+                        if sub_admin_access_role_count and (int(sub_admin_access_role_count) - sub_admin_count) <= 0:
                             access_level = details['access_level']
 
                 query_ars = [user_email, user_phone, access_level, user_id, user_name]
@@ -7591,7 +7591,7 @@ class HomePage(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
                     response_ds['sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access'])
-                    response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) - sub_admin_count
+                    response_ds['remaining_sub_admin_count'] = max(int(feature_data['ft_allow_sub_admin_access']) - sub_admin_count, 0)
                 
                 if feature_data.get('ft_allow_affiliated_dashboard'):
                     q = '''
@@ -10695,7 +10695,7 @@ class SignupsAnalytics(BaseHandler):
                         WHERE access_level NOT IN (0, 9) AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
-                    remaining_sub_admin_count = int(client_features['ft_allow_sub_admin_access']) - sub_admin_count
+                    remaining_sub_admin_count = max(int(client_features['ft_allow_sub_admin_access']) - sub_admin_count, 0)
 
                 country_code_field = 'U.phone_country_code, ' if client_features.get('ft_allow_international_currency') else ''
                 # Below query is written to first extract the users in current page of pagination,
