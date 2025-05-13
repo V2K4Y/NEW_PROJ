@@ -2066,7 +2066,7 @@ class GenericHandler(BaseHandler):
 
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count, SLC.live_stream_id, SLC.study_material,
-                        (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active
+                        (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active, SLC.recording_enabled
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
@@ -2084,7 +2084,7 @@ class GenericHandler(BaseHandler):
                 else:
                     live_stream_url = None
                     is_schedule_active = course_scheduled_class['is_schedule_active']
-                scheduled_classes_in_course.append([course_scheduled_class["id"], course_scheduled_class["subject_id"], course_scheduled_class["lecture_name"], course_scheduled_class["zoom_meeting_id"], course_scheduled_class["zoom_meeting_password"], course_scheduled_class["meeting_scheduled_date"], course_scheduled_class["duration_minutes"], course_scheduled_class['dropbox_video_available'], course_scheduled_class['attendee_count'], is_schedule_active, live_stream_url, [[data[0], data[1]] for data in escape.json_decode(course_scheduled_class['study_material'])] if course_scheduled_class['study_material'] else None])
+                scheduled_classes_in_course.append([course_scheduled_class["id"], course_scheduled_class["subject_id"], course_scheduled_class["lecture_name"], course_scheduled_class["zoom_meeting_id"], course_scheduled_class["zoom_meeting_password"], course_scheduled_class["meeting_scheduled_date"], course_scheduled_class["duration_minutes"], course_scheduled_class['dropbox_video_available'], course_scheduled_class['attendee_count'], is_schedule_active, live_stream_url, [[data[0], data[1]] for data in escape.json_decode(course_scheduled_class['study_material'])] if course_scheduled_class['study_material'] else None, course_scheduled_class['recording_enabled']])
             response_ds = {
                 'course_description': course_description,
                 'scheduled_classes_in_course': scheduled_classes_in_course
