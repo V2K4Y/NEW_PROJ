@@ -118,9 +118,36 @@ async def getDropboxTempLink(access_token, dropbox_file_path):
     data = {
         "path": dropbox_file_path
     }
+    try_proxy_dropbox_server = False
     async with aiohttp.ClientSession() as session:
         async with session.post(url, json=data, headers=req_headers) as resp:
-            return False if resp.status != 200 else (await resp.json())['link']
+            resp_json = await resp.json()
+            '''
+            When the dropbox 4TB bandwidth is exhausted we get below JSON in response:
+            {
+                'error_summary': 'not_allowed/', 
+                'error': {
+                    '.tag': 'not_allowed'
+                }
+            }
+            '''
+            if resp.status == 409 and (resp_json.get('error') and resp_json['error'].get('.tag') and resp_json['error']['.tag'] == 'not_allowed'):
+                try_proxy_dropbox_server = True
+            else:
+                return False if resp.status != 200 else resp_json['link']
+
+        if try_proxy_dropbox_server:
+            try:
+                url = "https://dbsproxystream.edugorilla.com/download"
+                payload = {
+                    'token': access_token, 
+                    'path': dropbox_file_path
+                }
+                async with session.post(url, data=payload) as resp:
+                    return False if resp.status != 200 else (await resp.json())['url']
+            except:
+                return False
+
 ################################################################################################################################
 
 
