@@ -425,6 +425,13 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         }
     }
 
+    if (window.downloadProgress) {
+        // Currently, we allow only one download at a time. If `downloadProgress` is already defined, it indicates an ongoing download,
+        errorCallback("Please wait until the current download finishes.");
+        updateProgressBarState(false);
+        return;
+    }
+
     window.downloadSuccess = (ns_user_default, core_data, document_file_path) => {
         // Function to be called post successful download.
         function updateNSDefaultData(ns_user_default, core_data, document_file_path, ns_user_default_key_name){
@@ -475,6 +482,8 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         updateNSDefaultData(JSON.parse(atob(ns_user_default)), JSON.parse(atob(core_data)), document_file_path, ns_user_default_key_name);
         downloadCompletedCallback();
         updateProgressBarState(false);
+        // After the download is completed, we `downloadProgress` to null so that future downloads can proceed.
+        window.downloadProgress = null;
     };
 
     window.downloadProgress = (progress_percent) => {
