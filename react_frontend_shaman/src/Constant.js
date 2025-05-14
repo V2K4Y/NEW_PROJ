@@ -251,7 +251,8 @@ export const overflow_multiline_text_style = {
     WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical',
     overflow: 'hidden',
-    textOverflow: 'ellipsis'
+    textOverflow: 'ellipsis',
+    whiteSpace: 'normal'
 }
 
 export const error_dialog_button = {

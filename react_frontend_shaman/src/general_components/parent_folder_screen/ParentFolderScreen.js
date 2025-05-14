@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { custom_modal_styles, getParamValueOrPathNameFromMwebURL, importAllImages } from '../../Constant';
+import { custom_modal_styles, getParamValueOrPathNameFromMwebURL, importAllImages, overflow_multiline_text_style } from '../../Constant';
 import { Card, Modal } from 'react-bootstrap';
 import styles from './ParentFolderScreen.module.css';
 import video_arrow from '../../assests/video_arrow.svg';
@@ -65,7 +65,7 @@ export default class ParentFolderScreen extends Component {
                                                         <img loading='lazy' src={this.props.is_video_course ? images['video_img.svg'] : images['elib_img.svg']} alt='img' />
                                                     </div>
                                                     <div className="col-8 d-flex flex-column" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
-                                                        <span className={`${styles.parent_cards_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{folder_ds[1]}</span>
+                                                        <span className={`${styles.parent_cards_section}`} style={{ fontWeight: '500', fontSize: '0.9em', ...overflow_multiline_text_style }}>{folder_ds[1]}</span>
                                                         <span className={`${styles.parent_cards_section}`} style={{ color: 'rgb(159, 29, 29)', fontWeight: '400', fontSize: '0.85em' }}>
                                                             {this.props.course_api_response[this.course_details_key][6].filter(data =>  data[this.data_index ] === (+folder_ds[0])).length}&nbsp;
                                                             {this.props.course_api_response[this.course_details_key][6].filter(data => data[this.data_index] === (+folder_ds[0])).length > 1
