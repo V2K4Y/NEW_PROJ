@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload, overflow_multiline_text_style } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -346,7 +346,7 @@ export class ELibraryCard extends Component {
                         </div>
                         <div className="col-7" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
                             <div className="row">
-                                <span className={`col-12 ${styles.ebook_name}`}>{this.props.data[1]}</span>
+                                <span className={`col-12 ${styles.ebook_name}`} style={{...overflow_multiline_text_style}}>{this.props.data[1]}</span>
                             </div>
                         </div>
                         <div className="col-3" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>

@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { BASE_URL, formatDate } from '../Constant';
+import { BASE_URL, formatDate, overflow_multiline_text_style } from '../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './CoursesScreen.module.css';
 import arrow from '../assests/video_arrow.svg';
@@ -22,7 +22,7 @@ export default class CoursesScreen extends Component {
                                             </div>
                                             <div className="col-7" style={{ margin: 'auto 0' }}>
                                                 <div className="row">
-                                                    <span className={`col-12 ${styles.course_section}`}>{data[1]}</span>
+                                                    <span className={`col-12 ${styles.course_section}`} style={{...overflow_multiline_text_style}}>{data[1]}</span>
                                                 </div>
                                                 <div className="row">
                                                     <span className={`col-12 ${styles.course_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.75em' }}>
