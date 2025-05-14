@@ -482,7 +482,7 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         updateNSDefaultData(JSON.parse(atob(ns_user_default)), JSON.parse(atob(core_data)), document_file_path, ns_user_default_key_name);
         downloadCompletedCallback();
         updateProgressBarState(false);
-        // After the download is completed, we `downloadProgress` to null so that future downloads can proceed.
+        // After the download is completed, we set `downloadProgress` to null so that future downloads can proceed.
         window.downloadProgress = null;
     };
 
@@ -512,6 +512,8 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         */
         errorCallback(`The file download failed (Error: ${error_code}). Please try again after a while.`);
         updateProgressBarState(false);
+        // Is there is any error during download, we set `downloadProgress` to null so that future downloads can proceed.
+        window.downloadProgress = null;
     }
 
     /*
