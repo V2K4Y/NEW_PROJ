@@ -717,7 +717,7 @@ function createTemplatePreviewUI(json_data="") {
                 </select>
             </div>
         </div>` : ''}
-        ${!customization_data || (customization_data && customization_data[0].length === 3 && customization_data[0][2] == true )? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
+        ${!customization_data || (customization_data[0].length < 3 ||  customization_data[0][2] == false)? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
             <label class="col-md-3 text-center">
                 <b class="d-block">Enable Live Editor</b>
             </label>
