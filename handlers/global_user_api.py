@@ -1367,14 +1367,26 @@ class Clients(GlobalUser_BaseHandler):
                 default_users_list = await getDefaultUsers(self)
                 if user_email in default_users_list:
                     return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
-            
+
             if only_configure_ssl:
+                https_url = ""
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT fqdn, domain FROM eg_whitelabel_clients WHERE ID = $1;"
                     db_result_domain_data = await connection.fetchrow(q, client_id)
                     if not db_result_domain_data['fqdn'].startswith('https'):
                         return self.write_api_response("", False, "We are unable to proceed because domain saved in DB does not start with https.")
                     name_domain = db_result_domain_data['domain']
+                    # As HTTPs in URL has been checked above, that is why its being names as "https_url"
+                    https_url = db_result_domain_data['fqdn']
+                # Check whether HTTPs is already working for this website
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        # We are using 10 seconds total timeout to precevent waiting extra un-necessarily
+                        resp = await session.get(https_url, verify_ssl=True, timeout=10)
+                        if resp.status == 200:
+                            return self.write_api_response("", False, "SSL is already configured for the portal")
+                except:
+                    pass
             else:
                 name_domain = self.get_body_argument('name_domain').strip().lower()
             
