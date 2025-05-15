@@ -648,17 +648,33 @@ function sendSMSServiceProviderAndTemplateInfo(){
     let sms_access_key = null;
     let sms_sender_id = null;
     let sms_template_ids = {};
+    let form_validation_failed = false;
     
     $(`#${html_id_selected_serivce} .msg_template`).each(function(idx, element){
-        sms_template_ids[$(element).find('input[name=temp_msg_id]').val()] = $(element).find('input[name=verified_temp_id]').val();
-        sms_access_key = $(element).parent().parent().find('input[name=sms_access_key]').val();
-        sms_sender_id = $(element).parent().parent().find('input[name=sms_sender_id]').val();
+        const temp_msg_id = $(element).find('input[name=temp_msg_id]').val().trim();
+        sms_access_key = $(element).parent().parent().find('input[name=sms_access_key]').val().trim();
+        sms_sender_id = $(element).parent().parent().find('input[name=sms_sender_id]').val().trim();
+        // Check validation after removing extra spaces
+        if ([temp_msg_id, sms_access_key, sms_sender_id].includes('')) {
+            form_validation_failed = true;
+            return;
+        }
+        sms_template_ids[temp_msg_id] = $(element).find('input[name=verified_temp_id]').val().trim();
     });
 
     let send_form_ds = {"gateway_credentials": {'agent_code': Number(agent_code), 'access_key': sms_access_key, 'sender_id': sms_sender_id}, "sms_template_ids" : sms_template_ids};
     if ($('#unregistered_client').is(":checked")) {
-        send_form_ds['registered_name'] = $('#dynamic_name').val();
+        if ($('#dynamic_name').val().trim() === '') {
+            form_validation_failed = true;
+            return;
+        }
+        send_form_ds['registered_name'] = $('#dynamic_name').val().trim();
         send_form_ds['is_unregistered'] = 1;
+    }
+    // Prevent form sumission with empty data excluding extra spaces (using trim).
+    if (form_validation_failed === true) {
+        generateAlert(false, "The fields cannot be empty.");
+        return;
     }
     formdata.append("sms_cred_and_templates", JSON.stringify(send_form_ds));
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?send_sms_service";
@@ -705,7 +721,7 @@ function resetSmsServiceProviderAndTemplateInfo() {
                                 <textarea class="temp_msg form-control" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
                             </div>
                             <div class="col-md-5">
-                                <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here">
+                                <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here" onkeypress="return event.charCode !== 32;">
                                 ${caption_html}
                             </div>
                         </div>`;    
