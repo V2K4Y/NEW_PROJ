@@ -858,7 +858,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
-            if not mail_sent:
+            if mail_sent == False:
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
@@ -872,14 +872,6 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                 logo_header = meta_data.get('logo_header', '')
                 invalid_cr_mail_sent_date = meta_data.get('invalid_cr_mail_sent_date')
                 today = datetime.now().strftime('%Y-%m-%d')
-                
-                # Get website URL
-                q = '''
-                    SELECT fqdn
-                    FROM eg_whitelabel_clients
-                    WHERE ID = $1;
-                    '''
-                fqdn = await connection.fetchval(q, eg_hosttable_prefix)
 
                 mail_body = '''
                     <p>Dear %s,</p><br/>
@@ -930,14 +922,14 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
 
                         notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
                         await notification.main(default_mail_credentials_ds)
-
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)  
-                        VALUES ($1, $2, $3)
-                        ON CONFLICT (client_id, meta_key)
-                        DO UPDATE SET meta_value = $3
-                        '''
-                    await connection.execute(q, eg_hosttable_prefix,'invalid_cr_mail_sent_date', today)
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)  
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT (client_id, meta_key)
+                            DO UPDATE SET meta_value = $3
+                            '''
+                        await connection.execute(q, eg_hosttable_prefix,'invalid_cr_mail_sent_date', today)
             return mail_sent
     if current_credentials:
         return await asyncio.ensure_future(slave())
