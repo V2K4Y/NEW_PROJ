@@ -2598,7 +2598,7 @@ async def toggleFeature(self, action, wc_id):
         # Return response
         self.write_api_response(1)
 
-async def evaluateSubmittedTest(connection, test_id, user_id, eg_hosttable_prefix, submitted_data):
+async def evaluateSubmittedTest(connection, test_id, user_id, eg_hosttable_prefix, submitted_data, date_created):
     # 1. test evaluation : db call to get qdata & answers
     q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
     res = await connection.fetchrow(q, test_id)
@@ -2773,10 +2773,10 @@ async def evaluateSubmittedTest(connection, test_id, user_id, eg_hosttable_prefi
         q = '''
             INSERT INTO eg_%s_user_report
                 (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted, visited_questions_count)
-            VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC', $7)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING ID, date_submitted;
             ''' % eg_hosttable_prefix
-        res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language, visited_questions_count)
+        res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language, date_created, visited_questions_count)
         # The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
         report_id, date_submitted = res['id'], res['date_submitted']
         #######################################################################

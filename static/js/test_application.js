@@ -1081,7 +1081,7 @@
 			};
 			let req = {
 				method: 'POST',
-				url: '/api/v1/testapp/testsubmit',
+				url: '/api/v2/testapp/testsubmit',
 				data: angular.toJson(data),
 				headers: {
 					'Content-Type': 'application/json'
@@ -1091,14 +1091,9 @@
 				let data = response.data;
 				if (response.data.status) {
 					data = data.result.data;
-					if (data.href) {
-						window.location.href = data.href;
-					} else {
-						$scope.reviewSecData();
-						$scope.testSubmitted = true;
-						$scope.rid = data.rid;
-						localStorage.removeItem(localstorage_key);
-					}
+					$scope.reviewSecData();
+					$scope.testSubmitted = true;
+					localStorage.removeItem(localstorage_key);
 				}
 				else {
 					$scope.test_submit_error = data.msg;
@@ -1117,9 +1112,9 @@
 			});	
 		}
 		$scope.proceedToMyTest = function () {
-			var test_mode_switch = 'render=test_mode';
+			var test_mode_switch = '&render=test_mode';
 			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
-			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
+			$window.location.href = `static/test_evaluation_progress.html?test=${$scope.test_data['test_id']}${location.href.includes(test_mode_switch) ? test_mode_switch : ''}`;
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {

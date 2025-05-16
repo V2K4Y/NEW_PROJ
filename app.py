@@ -74,7 +74,7 @@ class Application(tornado.web.Application):
             # API: Testapp
             (r"/api/v(\d)/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
-            (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
+            (r"/api/v(\d)/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/questionerrorreport", handlers.api.QuestionErrorReport),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
             (r"/api/v1/testapp/testreport/question_quality_check", handlers.api.SubmitQuestionQualityCheckData),
