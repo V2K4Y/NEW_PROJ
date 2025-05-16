@@ -2827,7 +2827,7 @@ async def evaluateSubmittedTest(connection, test_id, user_id, eg_hosttable_prefi
         q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
         test_owner = await connection.fetchval(q, test_id)
 
-        if test_owner == getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+        if test_owner == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
             q = "SELECT user_name FROM eg_%s_users WHERE ID = $1;" % eg_hosttable_prefix
             user_name = await connection.fetchval(q, user_id)
             
