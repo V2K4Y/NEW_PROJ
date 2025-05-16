@@ -2518,7 +2518,7 @@ async def toggleFeature(self, action, wc_id):
                                             pack_type_to_be_added_object[pack_type] = dict() 
                                             if pack_type in ['PT_1', 'PT_2', 'PT_3', 'PT_6']:
                                                 for validity in base_price_sharing_prices_modal['model_breakdown'][pack_type].keys():
-                                                    pack_type_to_be_added[pack_type][validity] = round((base_price_sharing_prices_modal['model_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
+                                                    pack_type_to_be_added_object[pack_type][validity] = round((base_price_sharing_prices_modal['model_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
                                             elif pack_type in ['PT_4']:
                                                 for validity in base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type].keys():
                                                     pack_type_to_be_added_object[pack_type][validity] = round((base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
