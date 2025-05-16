@@ -16,15 +16,27 @@ MAX_PLUGGABLE_IMPORT_PROCESSES = 100 # If this value will be upadated then 'que_
 import subprocess
 import logging, os, asyncio
 from datetime import datetime, timedelta
+from handlers.common import evaluateSubmittedTest
 
+import asyncpg
 import aiohttp
 from dotenv import load_dotenv
 import tornado.ioloop
-from tornado.web import RequestHandler
+from tornado.web import RequestHandler, escape
 from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '.env')
 load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
 
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
                     datefmt='%H:%M:%S',
@@ -90,14 +102,97 @@ class ImportDocxProcess(RequestHandler):
         subprocess.Popen(cmd)
 
 
+class TestEvaluationWorkerHandler(RequestHandler):
+    async def post(self):
+        
+        async def workerExecutor(self):
+            '''
+            This worker executor is triggered by the TestEvaluationWorkerHandler. It follows these steps:
+                1. Check Active Processes: It begins by checking the number of active evaluation processes in the queue.
+                2. Start Evaluation (If Under Limit): If there are less than 5 active processes, it initiates a new evaluation worker.
+                3. Fetch Submission: The evaluation worker checks the queue for pending test submissions.
+                4. Evaluate Submission:
+                        If the queue is not empty, it retrieves the first test submission and begins evaluation.
+                        If the evaluation succeeds, the submission is removed from the queue.
+                        If the evaluation fails, the submission is updated with the error message and is_evaluating is set to False.
+                5. Exit: If the queue is empty, the worker exits.
+            '''
+            pool = self.settings['db_pool']
+            
+            async def evaluationWorker(self):
+                async with pool.acquire() as connection:
+                    while True:
+                        async with connection.transaction():
+                            '''
+                            Below query is used to fetch the first test submission from the queue.
+                            The 'FOR UPDATE SKIP LOCKED' clause ensures that the row is locked for during the transaction,
+                            preventing other transactions from accessing it until the current transaction is complete.
+                            '''
+                            q = '''
+                                UPDATE eg_test_evaluation_queue AS TEQ
+                                SET is_evaluating = TRUE
+                                FROM (
+                                    SELECT ID
+                                    FROM eg_test_evaluation_queue
+                                    WHERE is_evaluating IS NULL
+                                    FOR UPDATE SKIP LOCKED
+                                    LIMIT 1
+                                ) AS sub
+                                WHERE TEQ.ID = sub.ID
+                                RETURNING TEQ.ID, TEQ.test_id, TEQ.user_id, TEQ.client_id, TEQ.test_json, TEQ.date_created;
+                                ''' 
+                            test_data = await connection.fetchrow(q)
+                            if test_data is None:
+                                break
+                        evaluation_result = await evaluateSubmittedTest(connection, test_data['test_id'], test_data['user_id'], test_data['client_id'], escape.json_decode(test_data['test_json']), test_data['date_created'])
+                        if evaluation_result['status']:
+                            async with connection.transaction():
+                                q = "DELETE FROM eg_test_evaluation_queue WHERE ID = $1;"
+                                await connection.execute(q, test_data['id'])
+                        else:
+                            async with connection.transaction():
+                                q = '''
+                                    UPDATE eg_test_evaluation_queue 
+                                    SET is_evaluating = False, remarks = $1 
+                                    WHERE ID = $2;
+                                    '''
+                                await connection.execute(q, evaluation_result['message'], test_data['id'])
+                            
+                        
+            # getting the number of active processes
+            async with pool.acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_test_evaluation_queue WHERE is_evaluating = TRUE;"
+                active_processes_count =  await connection.fetchval(q)
+        
+            # If the number of processes is less than or equal to 5, run the evaluation worker
+            if active_processes_count < 5:
+                await evaluationWorker(self)
+
+
+        loop = asyncio.get_event_loop()
+        loop.create_task(workerExecutor(self))
+        self.write("1")
+
+
+async def init():
+    '''
+    Initialize the database connection pool.
+    '''
+    db_pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    return db_pool
+
 class Application(tornado.web.Application):
-    def __init__(self, port):
+    def __init__(self, port, db_pool):
         routes = [
             (r"/broadcast_update", BroadcaseUpdateToAppServers),
             (r"/process_queues/pluggable_import", PluggableImportProcess),
-            (r"/import_docx_process", ImportDocxProcess)
+            (r"/import_docx_process", ImportDocxProcess),
+            (r"/evaluate_test", TestEvaluationWorkerHandler)
         ]
-        tornado.web.Application.__init__(self, handlers=routes)
+        settings = {
+            "db_pool": db_pool
+        }
+        tornado.web.Application.__init__(self, handlers=routes, **settings)
         logger.info('Listening on port: %s' % port)
         # For the world to exist peacefully, this application should always listen on localhost.
         self.listen(port, address='127.0.0.1')
@@ -167,6 +262,7 @@ async def cronService():
 
 
 if __name__ == '__main__':
-    application = Application(os.getenv('BROADCAST_AGENT_PORT'))
+    config = tornado.ioloop.IOLoop.current().run_sync(init)
+    application = Application(os.getenv('BROADCAST_AGENT_PORT'), config)
     tornado.ioloop.IOLoop.current().add_callback(cronService)
     tornado.ioloop.IOLoop.current().start()

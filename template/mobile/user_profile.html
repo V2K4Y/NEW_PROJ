@@ -307,13 +307,13 @@
 													<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self"
 														class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt && !cookie_for_iPhone"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
-													<a target="_self"
+													<a target="_self" ng-if="exams[4] !== null"
 														class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt && cookie_for_iPhone"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]" ng-click="iphoneReattemptTest(location.host+'/testapp/'+exams[5])"></a>
-													<a ng-href="{{!exams[4]}}" ng-if="!cookie_for_iPhone" target="_self" class="tsMt_startLink"
-														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
-													<div ng-if="cookie_for_iPhone" ng-click="showResultsIphoneAttemptedTest(exams[4])" class="tsMt_startLink"
-														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></div>	
+													<a ng-href="{{!exams[4]}}" ng-if="!cookie_for_iPhone" target="_self" class="tsMt_startLink" ng-style="exams[4] === null ? {'pointer-events': 'none'} : {'pointer-events': 'auto'}"
+														ng-bind="exams[4] == null ? vernacularStaticTextContent['TS_AttemptTests'][7] : vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+													<div ng-if="cookie_for_iPhone" ng-click="showResultsIphoneAttemptedTest(exams[4])" class="tsMt_startLink" ng-style="exams[4] === null ? {'pointer-events': 'none'} : {'pointer-events': 'auto'}"
+														ng-bind="exams[4] == null ? vernacularStaticTextContent['TS_AttemptTests'][7] : vernacularStaticTextContent['TS_AttemptTests'][3]"></div>	
 												</div>
 											</div>
 											<div id="load_more_test" ng-show="toLoad.test"><a href="#"

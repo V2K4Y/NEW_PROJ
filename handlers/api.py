@@ -24,7 +24,7 @@ from urllib.parse import urlparse
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
                       checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, 
-                      getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights, evaluateSubmittedTest)
+                      getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights, evaluateSubmittedTest, externalServices)
 
 from .base import BaseHandler, USER_ROLES, userAccessByRole
 from oauth2client.service_account import ServiceAccountCredentials
@@ -1231,6 +1231,30 @@ class TestStart(BaseHandler):
 
 
 class TestEvaluation(BaseHandler):
+    async def get(self, version):
+        test_id = int(self.get_argument('test_id'))
+        report_id = None
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_test_evaluation_queue 
+                WHERE test_id = $1 AND user_id = $2;
+                '''
+            test_evaluation_in_progress = await connection.fetchval(q, test_id, self.current_user)
+            if not test_evaluation_in_progress:
+                q = '''
+                    SELECT ID
+                    FROM eg_%s_user_report
+                    WHERE test_id = $1 AND user_id = $2
+                    ORDER BY date_submitted DESC LIMIT 1;
+                    ''' % (self.eg_hosttable_prefix)
+                report_id = await connection.fetchval(q, test_id, self.current_user)
+
+        if report_id:
+            return self.write_api_response({'rid': report_id})
+        else:
+            return self.write_api_response("", False, "Test evaluation in progress")
+
     '''
     This function doesn't checks for authentication because it might happen that the login cookie got
     expired due to the long test duration. Instread it verifies by the eg_test_session cookie and its
@@ -1240,7 +1264,8 @@ class TestEvaluation(BaseHandler):
     This is exploited by the fact that if test application already had the test mode, switch, it gets carried over to the reports page.
     This makes sure that no shuffling happens in those cases making tallying questions easier for content team while the questions are getting inserted
     '''
-    async def post(self):
+
+    async def post(self, version):
         ##########################
         submitted_data = self.request.body
         ###########################
@@ -1280,7 +1305,17 @@ class TestEvaluation(BaseHandler):
             ##########################
        
         ##########################
-        if self.eg_hosttable_prefix == 4389 and not self.isMobile() and not self.x_device_auth_mech == 'header_based':
+        if version == '1':
+            async with self.settings['pool'].acquire() as connection:
+                evaluation_result = await evaluateSubmittedTest(connection, test_id, user_id, self.eg_hosttable_prefix, escape.json_decode(submitted_data), datetime.now(timezone.utc))
+            
+            self.auth_data_delete(mode=3)
+            self.settings['log'].info(" >> Test session cookie clear header set.")
+            if evaluation_result['status'] == True:
+                return self.write_api_response({'rid' : evaluation_result['report_id']})
+            else:
+                return self.write_api_response("", False, evaluation_result['message'])
+        else:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = ''' 
@@ -1288,21 +1323,12 @@ class TestEvaluation(BaseHandler):
                         VALUES ($1, $2, $3, $4);
                         '''
                     await connection.execute(q, user_id, self.eg_hosttable_prefix, test_id, submitted_data.decode('utf-8'))
-                
+            
+            agent_url = 'http://localhost:%s/evaluate_test' % os.getenv('BROADCAST_AGENT_PORT')
+            await externalServices(self.settings['log'], agent_url, {})
             self.auth_data_delete(mode=3)
             self.settings['log'].info(" >> Test session cookie clear header set.")
-            return self.write_api_response({'href' : 'static/test_evaluation_progress.html'})
-        
-        else:
-            async with self.settings['pool'].acquire() as connection:
-                evaluation_result = await evaluateSubmittedTest(connection, test_id, user_id, self.eg_hosttable_prefix, escape.json_decode(submitted_data))
-        
-            self.auth_data_delete(mode=3)
-            self.settings['log'].info(" >> Test session cookie clear header set.")
-            if evaluation_result['status'] == True:
-                return self.write_api_response({'rid' : evaluation_result['report_id']})
-            else:
-                return self.write_api_response("", False, evaluation_result['message'])
+            return self.write_api_response(1)
 
 
 class TestReport(BaseHandler):
@@ -3141,13 +3167,24 @@ class UserProfileHandler(BaseHandler):
         async def attempted_test(offset: int):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L5.ID AS test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, UR.ID AS report_id, UR.date_submitted
-                    FROM eg_tests AS L5
-                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
-                    WHERE UR.user_id = $1
-                    ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    (
+                        SELECT L5.ID AS test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, UR.ID AS report_id, UR.date_submitted
+                        FROM eg_tests AS L5
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
+                        WHERE UR.user_id = $1
+                    )
+                    UNION
+                    (
+                        SELECT L5.ID AS test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, NULL AS report_id, EQ.date_created AS date_submitted
+                        FROM eg_tests AS L5
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        INNER JOIN eg_test_evaluation_queue AS EQ ON EQ.test_id = L5.ID
+                        WHERE EQ.user_id = $1
+                    )
+                    ORDER BY date_submitted DESC
+                    LIMIT 10 OFFSET $2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 result = await connection.fetch(q,self.current_user,offset)
                 return result
         
@@ -3269,7 +3306,7 @@ class UserProfileHandler(BaseHandler):
                     for val in sect_data.values():
                         questions += val.get('mx_que_attempt') or val['q_count']
                         marks += val['max_marks']
-                    response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+                    response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']) if test['report_id'] else None, test['test_id'], str(test['date_submitted'])])
 
                 # Form Quizes attempted DS: [quiz_name, total_questions, quiz_duration, quiz_report_page_link, quiz_submitted_date]
                 user_attempted_quizes = await attempted_quiz(offset)
@@ -3319,7 +3356,7 @@ class UserProfileHandler(BaseHandler):
                     for val in sect_data.values():
                         questions += val.get('mx_que_attempt') or val['q_count']
                         marks += val['max_marks']
-                    response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+                    response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']) if test['report_id'] else None, test['test_id'], str(test['date_submitted'])])
 
                 self.write_api_response(response_ds_attemped)    
             
@@ -3336,7 +3373,7 @@ class UserProfileHandler(BaseHandler):
                         for val in sect_data.values():
                             questions += val.get('mx_que_attempt') or val['q_count']
                             marks += val['max_marks']
-                        response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+                        response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']) if test['report_id'] else None, test['test_id'], str(test['date_submitted'])])
                     self.write_api_response([response_ds_attemped, section])
                 
                 # Pagination specific DS response for attempted quiz
