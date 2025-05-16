@@ -17,7 +17,7 @@ import subprocess
 import logging, os, asyncio
 from datetime import datetime, timedelta
 from handlers.common import evaluateSubmittedTest
-
+import traceback
 import asyncpg
 import aiohttp
 from dotenv import load_dotenv
@@ -144,20 +144,28 @@ class TestEvaluationWorkerHandler(RequestHandler):
                             test_data = await connection.fetchrow(q)
                             if test_data is None:
                                 break
-                        evaluation_result = await evaluateSubmittedTest(connection, test_data['test_id'], test_data['user_id'], test_data['client_id'], escape.json_decode(test_data['test_json']), test_data['date_created'])
-                        if evaluation_result['status']:
-                            async with connection.transaction():
-                                q = "DELETE FROM eg_test_evaluation_queue WHERE ID = $1;"
-                                await connection.execute(q, test_data['id'])
-                        else:
+                        try:
+                            evaluation_result = await evaluateSubmittedTest(connection, test_data['test_id'], test_data['user_id'], test_data['client_id'], escape.json_decode(test_data['test_json']), test_data['date_created'])
+                            if evaluation_result['status']:
+                                async with connection.transaction():
+                                    q = "DELETE FROM eg_test_evaluation_queue WHERE ID = $1;"
+                                    await connection.execute(q, test_data['id'])
+                            else:
+                                async with connection.transaction():
+                                    q = '''
+                                        UPDATE eg_test_evaluation_queue 
+                                        SET is_evaluating = False, remarks = $1 
+                                        WHERE ID = $2;
+                                        '''
+                                    await connection.execute(q, evaluation_result['message'], test_data['id'])
+                        except Exception as e:
                             async with connection.transaction():
                                 q = '''
                                     UPDATE eg_test_evaluation_queue 
                                     SET is_evaluating = False, remarks = $1 
                                     WHERE ID = $2;
                                     '''
-                                await connection.execute(q, evaluation_result['message'], test_data['id'])
-                            
+                                await connection.execute(q, traceback.format_exc(), test_data['id'])                            
                         
             # getting the number of active processes
             async with pool.acquire() as connection:
