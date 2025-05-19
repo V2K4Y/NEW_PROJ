@@ -78,6 +78,23 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="callout callout-info">
+                                        <small class="text-muted">Search By Course</small><br>
+                                        <div class="input-group">
+                                            <label for="course_filter"></label>
+                                            <select class="form-control" name="course_filter" onchange="fetchDropboxAnalytics()">
+                                                <option value="video_course" selected>Video Course</option>
+                                                <option value="live_class_course">Live Class Course</option>
+                                                <option value="e_book_course">E-Book Course</option>
+                                                <option value="all" >All</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+
                                 <div class="col-12 text-center mt-4">
                                     <button id="dropbox_submit_btn" type="submit"
                                         class="btn btn-brand btn-primary  btn-sm">Submit</button>
@@ -104,11 +121,11 @@
                     <i class="fa fa-chart-line"></i>
                     <div class="row">
                         <div class="col-6"><strong>Dropbox Analytics Graph</strong></div>
-                        <div class="col-6"><strong >Total Size: </strong> <span id="total_size"></span></div>
+                        <div class="col-6"><strong >Total Size: </strong> <span id="total_size"></span> GB</div>
                     </div>
                 </div>
                 <div class="card-body">
-                    <canvas id="dropboxAnalyticsChart"></canvas>
+                    <canvas id="dropboxAnalyticsChart" height="400px"></canvas>
                     <div class="no_data text-center" id="noDataMessage" style="display: none;">
                         <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                         <div class="text-muted">No Activity</div>
@@ -118,6 +135,44 @@
         </div>
      </div>
  </div>
+
+<!-- show table for client consumed maximum data -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mt-4">
+                <div class="card-header">
+                    <div style="justify-content: space-around;"></div>
+                    <i class="fa fa-table"></i>
+                    <strong>Client Consumed Maximum Data</strong>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead>
+                          <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Client Id</th>
+                            <th scope="col">Course Wise Data</th>
+                            <th scope="col">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody id="data_table_container">
+                        </tbody>
+                        <tbody id="no_data_message" class="text-center text-muted mt-3" style="display: none;">
+                            <tr>
+                                <td colspan="4">
+                                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                                    <p>No Activity Found</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
 
 <!-- Table Container -->
 <div class="card mt-4">
@@ -140,6 +195,10 @@
 
 
     var SEARCH_FIELDS = ['user_info', , 'xda_device', 'client_id'];
+    let EBOOK_SIZES = [];
+    let LIVE_CLASS_SIZES = [];
+    let VIDEO_COURSE_SIZES = [];
+    let TOTAL_SIZES = [];
     function initializeSelectPicker() {
     $('#android_device').select2({
         'theme': 'bootstrap'
@@ -176,8 +235,10 @@
     // Create request object
     let request_ds = {
         'action': 'dropbox_analytics',
+        'sub_action':'get_data_according_maximum_consumption',
         'from_date': from_date,
-        'to_date': to_date
+        'to_date': to_date,
+        'selected_filter': $('[name="course_filter"]').val()
     };
 
     // Send AJAX request
@@ -185,136 +246,143 @@
         .done(function (resp) {
             if (resp.status && resp.result) {
                 try {
-                    const result_data = resp.result.data;
+                    const result_data = resp.result.data.data;
                     if (result_data && result_data.length > 0) {
-                        $('#noDataMessage').hide();
+                        $('#noDataMessage, #no_data_message').hide();
                         $('#dropboxAnalyticsChart').show();
                         renderDropboxChart(result_data);
+                        showClientProductDataTable(resp.result.data.coursewise_consumed_data);
                     } else {
                         $('#dropboxAnalyticsChart').hide();
-                        $('#noDataMessage').show();
+                        $('#noDataMessage, #no_data_message').show();
+                        $('#total_size').text('0');
                     }
                 } catch (e) {
                     generateAlert(false, "Something went wrong");
-                    $('#noDataMessage').show();
+                    $('#noDataMessage, #no_data_message').show();
                 }
             } else {
                 generateAlert(false, "Something went wrong");
-                $('#noDataMessage').show();
+                $('#noDataMessage, #no_data_message').show();
             }
         })
         .fail(function (jqXHR, textStatus, errorThrown) {
             generateAlert(false, "Something went wrong");
-            $('#noDataMessage').show();
+            $('#noDataMessage, #no_data_message').show();
         });
 }
 
 
-    // this For Creating Graph 
-    
+    // Creating Graph 
     function renderDropboxChart(data, date_format, unit) {
-    $('#dropboxAnalyticsChartContainer').fadeTo(400, 1);
-
-    if (window.dropboxChart) {
-        window.dropboxChart.destroy();
-    }
-
-    if (!data.length) {
-        $('#dropboxAnalyticsChartContainer .canvasAreaWrapper').hide();
-        $('#dropboxAnalyticsChartContainer .no_data').fadeIn();
-        return;
-    }
-
-    $('#dropboxAnalyticsChartContainer .canvasAreaWrapper').fadeIn();
-    $('#dropboxAnalyticsChartContainer .no_data').hide();
-    $('.canvasAreaWrapper canvas').prop('height', 200);
-
-    let dates = [];
-    let ebookSizes = [];
-    let liveClassSizes = [];
-    let videoCourseSizes = [];
-    let total_size = 0;
-    $.each(data, function(_, data) {
-        dates.push(data[0]);
-        ebookSizes.push(data[1]);
-        liveClassSizes.push(data[2]);
-        videoCourseSizes.push(data[3]);
-        total_size += data[1] +data[2] + data[3];
-    });
-    $("#total_size").text(total_size);    
-    
-    var ctx = document.getElementById('dropboxAnalyticsChart').getContext('2d');
-    window.dropboxChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: dates,
-            datasets: [
-                {
-                    label: 'Ebook File Size (MB)',
-                    data: ebookSizes,
-                    fill: false,
-                    borderColor: 'blue',
-                    yAxisID: 'y-axis-1'
-                },
-                {
-                    label: 'Live Class File Size (MB)',
-                    data: liveClassSizes,
-                    fill: false,
-                    borderColor: 'green',
-                    yAxisID: 'y-axis-1'
-                },
-                {
-                    label: 'Video Course File Size (MB)',
-                    data: videoCourseSizes,
-                    fill: false,
-                    borderColor: 'red',
-                    yAxisID: 'y-axis-1'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                xAxes: [{
-                    type: 'time',
-                    distribution: 'series',
-                    time: {
-                        tooltipFormat: 'MMM D',
-                        unit: 'day',
-                    },
-                    ticks: {
-                        autoSkip: true,
-                        autoSkipPadding: 90,
-                        maxRotation: 0
-                    },
-                    scaleLabel: {
-                        display: true,
-                        labelString: 'Date',
-                    }
-                }],
-                yAxes: [{
-                    type: 'linear',
-                    display: true,
-                    position: 'left',
-                    id: 'y-axis-1',
-                    scaleLabel: {
-                        display: true,
-                        labelString: 'File Size (MB)',
-                    }
-                }]
-            },
-            tooltips: {
-                mode: 'index',
-                intersect: false,
-                callbacks: {
-                    label: (item, data) => {
-                        return `${data.datasets[item.datasetIndex].label}: ${item.yLabel} MB`;
-                    }
-                }
-            },
-            maintainAspectRatio: false
+        $('#dropboxAnalyticsChartContainer').fadeTo(400, 1);
+        if (window.dropboxChart) {
+            window.dropboxChart.destroy();
         }
-    });
+        if (!data.length) {
+            $('#dropboxAnalyticsChartContainer .canvasAreaWrapper').hide();
+            $('#dropboxAnalyticsChartContainer .no_data').fadeIn();
+            return;
+        }
+        $('#dropboxAnalyticsChartContainer .canvasAreaWrapper').fadeIn();
+        $('#dropboxAnalyticsChartContainer .no_data').hide();
+        $('.canvasAreaWrapper canvas').prop('height', 200);
+        let dates = [];
+        let total_size = 0;
+        $.each(data, function(_, data) {
+            let live_class_GB = Number((data[2] / 1024).toFixed(2));
+            let video_course_GB = Number((data[3] / 1024).toFixed(2));
+            let ebook_GB = Number((data[1] / 1024).toFixed(2));
+            let total_GB = live_class_GB + video_course_GB + ebook_GB;
+            dates.push(data[0]);
+            EBOOK_SIZES.push(ebook_GB);
+            LIVE_CLASS_SIZES.push(live_class_GB);
+            VIDEO_COURSE_SIZES.push(video_course_GB);
+            TOTAL_SIZES.push(total_GB);
+            // Calculate total size
+            total_size += total_GB;
+        });
+        $("#total_size").text(Number(total_size.toFixed(2)));
+        var ctx = document.getElementById('dropboxAnalyticsChart').getContext('2d');
+        window.dropboxChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Ebook File Size (GB)',
+                        data: EBOOK_SIZES,
+                        fill: false,
+                        borderColor: 'blue',
+                        yAxisID: 'y-axis-1'
+                    },
+                    {
+                        label: 'Live Class File Size (GB)',
+                        data: LIVE_CLASS_SIZES,
+                        fill: false,
+                        borderColor: 'green',
+                        yAxisID: 'y-axis-1'
+                    },
+                    {
+                        label: 'Video Course File Size (GB)',
+                        data: VIDEO_COURSE_SIZES,
+                        fill: false,
+                        borderColor: 'red',
+                        yAxisID: 'y-axis-1'
+                    },
+                    {
+                        label: 'Total File Size (GB)',
+                        data: TOTAL_SIZES,
+                        fill: false,
+                        borderColor: 'white',
+                        yAxisID: 'y-axis-1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    xAxes: [{
+                        type: 'time',
+                        distribution: 'series',
+                        time: {
+                            tooltipFormat: 'MMM D',
+                            unit: 'day',
+                        },
+                        ticks: {
+                            autoSkip: true,
+                            autoSkipPadding: 90,
+                            maxRotation: 0
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Date',
+                        }
+                    }],
+                    yAxes: [{
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'File Size (GB)',
+                        }
+                    }]
+                },
+                tooltips: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: (item, data) => {
+                            return `${data.datasets[item.datasetIndex].label}: ${item.yLabel} GB`;
+                        }
+                    }
+                },
+                maintainAspectRatio: false
+            }
+        });
+        fetchFilterDataByProduct();
 }
 
 
@@ -394,10 +462,91 @@ function initializeDateRangePicker() {
     });
 }
 
+function fetchFilterDataByProduct() {
+    const selected_filter = $('[name="course_filter"]').val();
+    const chart = window.dropboxChart;
+    // Map your dataset indexes clearly for better readability
+    const data_set = {
+        ebook: 0,
+        live_class: 1,
+        video: 2,
+        total: 3
+    };
+    if(chart && chart.data && chart.data.datasets) {
+        // First show all datasets
+        const datasets_to_show = [data_set.ebook, data_set.live_class, data_set.video, data_set.total];
+        datasets_to_show.forEach(dataset => {
+            chart.getDatasetMeta(dataset).hidden = false;
+        });
+        // Then apply filters based on selection
+        const filters = {
+            video_course: {
+                hide: [data_set.ebook, data_set.live_class, data_set.total],
+                size: calculateTotalSize([VIDEO_COURSE_SIZES])
+            },
+            live_class_course: {
+                hide: [data_set.ebook, data_set.video, data_set.total],
+                size: calculateTotalSize([LIVE_CLASS_SIZES])
+            },
+            e_book_course: {
+                hide: [data_set.live_class, data_set.video, data_set.total],
+                size: calculateTotalSize([EBOOK_SIZES])
+            }
+        };
+        if (filters[selected_filter]) {
+            filters[selected_filter].hide.forEach(dataset => {
+                chart.getDatasetMeta(dataset).hidden = true;
+            });
+            $('#total_size').text(Number((filters[selected_filter].size).toFixed(2)));
+        }
+        chart.update(); // IMPORTANT: update the chart to apply changes
+    }
+    // Reset the sizes for the next filter
+    EBOOK_SIZES = [];
+    LIVE_CLASS_SIZES = [];
+    VIDEO_COURSE_SIZES = [];
+    TOTAL_SIZES = [];
+}
 
 function clearDateFilter() {
     $('#date_filter').val('');
     applyFilters();
+}
+
+function showClientProductDataTable(data) {
+    let table_html = '';
+    let count = 1;
+    let total_consumed_size = 0;
+    let client_course_storage_mapping = {};
+    for (const [key, records] of Object.entries(data)) {
+        for (const [client_id, value] of records) {
+            if (!client_course_storage_mapping[client_id]) {
+                client_course_storage_mapping[client_id] = {};
+            }
+            if (!client_course_storage_mapping[client_id][key]) {
+                client_course_storage_mapping[client_id][key] = [];
+            }
+            client_course_storage_mapping[client_id][key].push(value);
+        }
+    }
+    let key_course_name_map = {
+        'video_course_data_consumption': 'Video Course',
+        'ebook_data_consumption': 'E-Book Course',
+        'live_class_data_consumption': 'Live Class Course'
+    }
+    for (const [client_id, course_storage] of Object.entries(client_course_storage_mapping)) {
+        table_html += `<tr>
+            <td>${count++}</td>
+            <td>${client_id}</td>
+            <td>`;
+        for (const [course_name, size] of Object.entries(course_storage)) {
+            table_html += `<div>${key_course_name_map[course_name]}: ${Number((calculateTotalSize([size]) / 1024).toFixed(2))} GB</div>`;
+        }
+        table_html += `</td>
+            <td>${Number((calculateTotalSize(Object.values(course_storage)) / 1024).toFixed(2))} GB</td>
+        </tr>`;
+    }
+    $('#data_table_container').html(table_html);
 }
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
@@ -416,6 +565,16 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+}
+
+function calculateTotalSize(data) {
+    let total_size = 0;
+    data.forEach(item => {
+        item.forEach(item => {
+            total_size += item;
+        })
+    });
+    return total_size;
 }
 
 function generateAlert(status, msg) {
