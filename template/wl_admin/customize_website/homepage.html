@@ -420,7 +420,7 @@
         display: none;
     }
     .gjs-pn-panels .gjs-devices-c {
-        display: none;
+        padding: 2px 3px 0px 3px;
     }
     .gjs-block-label {
         margin-top: auto;
@@ -3406,8 +3406,21 @@
             ]
         }
     });
-
-    gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
+    // On page load, device panel is initially inactive because we forcibly activate the basic blocks.
+    // Due to this, the device panel ('.gjs-devices-c') is not immediately added to the DOM, so we use a MutationObserver to wait for it before setting the blocks panel active.
+    gJeditor.on('load', () => {
+        const observer = new MutationObserver((mutations, obs) => {
+            const devices_panel = document.querySelector('.gjs-devices-c');
+            if (devices_panel) {
+                obs.disconnect();
+                gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
+            }
+        });
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+        });
+    });
     gJeditor.Panels.addButton('options', {
         id: 'delete_button',
         className: 'fa fa-trash',
