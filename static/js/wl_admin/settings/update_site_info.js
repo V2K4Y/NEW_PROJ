@@ -534,7 +534,7 @@ function testAndSaveEmailServiceProviderInfo(form_data) {
             cache: false,
             success: function (response) {
                 $("#otp_form").prop("disabled", false);
-                if (response.result.data === false || response.result.data === null) {
+                if (response.result.data === false) {
                     generateAlert(false, 'Wrong credentials entered! Kindly recheck and submit again.');
                     resolve(false);
                 } else if (response.status) {

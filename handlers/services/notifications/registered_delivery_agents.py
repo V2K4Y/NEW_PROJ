@@ -78,15 +78,27 @@ async def delivery_GMAIL(mail_data, delivery_agent_info):
 async def delivery_EMAIL_SMTP_SSL(mail_data, delivery_agent_info):
     port = 465
     def blockingCall():
-        generalBlockingCall(mail_data, delivery_agent_info, port)
-    await IOLoop.current().run_in_executor(None, blockingCall)
+        status = True
+        try:
+            generalBlockingCall(mail_data, delivery_agent_info, port)
+        except Exception as e:
+            status = False
+        finally:
+            return status
+    return await IOLoop.current().run_in_executor(None, blockingCall)
 
 
 async def delivery_EMAIL_SMTP(mail_data, delivery_agent_info):
     port = 587
     def blockingCall():
-        generalBlockingCall(mail_data, delivery_agent_info, port)
-    await IOLoop.current().run_in_executor(None, blockingCall)
+        status = True
+        try:
+            generalBlockingCall(mail_data, delivery_agent_info, port)
+        except Exception as e:
+            status = False
+        finally:
+            return status
+    return await IOLoop.current().run_in_executor(None, blockingCall)
 
 
 
