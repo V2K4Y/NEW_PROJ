@@ -5187,60 +5187,119 @@ class TechTeam(BaseHandler):
         if action == "dropbox_analytics":
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
+            sub_action = self.get_argument('sub_action', None)
+            selected_filter = self.get_argument('selected_filter', None)
             optional_q, optional_q_args = list(), list()
             # Default to last 10 days if no date filter is provided
+            if from_date:
+                q = "DEA.date_created >= $%s" % str(len(optional_q_args)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = "DEA.date_created <= $%s" % str(len(optional_q_args)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            
+            where_condition = "WHERE DEA.date_created >= NOW()::date - INTERVAL '7 days'"
+            if from_date or to_date:
+                where_condition = "WHERE %s" % " AND ".join(optional_q) if optional_q else ""      
+            
+            response_data = {
+                'data': [],
+                'coursewise_consumed_data': {
+                    'ebook_data_consumption': [],
+                    'video_course_data_consumption': [],
+                    'live_class_data_consumption': []
+                }
+            }
+
             async with self.settings['pool'].acquire() as connection:
-                if from_date:
-                    q = "DEA.date_created >= $%s" % str(len(optional_q_args)+1)
-                    from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                    optional_q.append(q); optional_q_args.append(from_date)
-                if to_date:
-                    q = "DEA.date_created <= $%s" % str(len(optional_q_args)+1)
-                    to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                    optional_q.append(q); optional_q_args.append(to_date)
-                
-                where_condition = "WHERE DEA.date_created >= NOW() - INTERVAL '7 days'"
-                if from_date or to_date:
-                    where_condition = "WHERE %s" % " AND ".join(optional_q) if optional_q else ""               
 
                 q = '''
-                    SELECT 
-                        x1.date::TEXT , 
-                        x1.total_ebook_file_size::FLOAT, 
-                        COALESCE(x2.total_live_class_file_size::FLOAT, 0) AS total_live_class_file_size, 
-                        COALESCE(x3.total_video_course_file_size::FLOAT, 0) AS total_video_course_file_size
-                    FROM (
-                        SELECT DATE(DEA.date_created) AS date, COALESCE(SUM(ECD.dropbox_file_size), 0) AS total_ebook_file_size
-                        FROM eg_dropbox_ebook_analytics AS DEA
-                        LEFT JOIN eg_ebook_courses_dropbox_ebooks AS ECD ON DEA.ebook_id = ECD.ID
-                        %s
-                        GROUP BY DATE(DEA.date_created)
-                    ) AS x1
-                    LEFT JOIN (
-                        SELECT DATE(DEA.date_created) AS date, COALESCE(SUM(ZSL.dropbox_file_size), 0) AS total_live_class_file_size
-                        FROM eg_zoom_live_class_recorded_video_play_analytics AS DEA
-                        LEFT JOIN eg_zoom_scheduled_live_classes AS ZSL ON DEA.live_class_schedule_id = ZSL.ID
-                        %s
-                        GROUP BY DATE(DEA.date_created)
-                    ) AS x2 ON x1.date = x2.date
-                    LEFT JOIN (
-                        SELECT DATE(DEA.date_created) AS date, COALESCE(SUM(VCD.dropbox_file_size), 0) AS total_video_course_file_size
-                        FROM eg_dropbox_video_play_analytics AS DEA
-                        LEFT JOIN eg_video_courses_dropbox_videos AS VCD ON DEA.video_id = VCD.ID
-                        %s
-                        GROUP BY DATE(DEA.date_created)
-                    ) AS x3 ON x1.date = x3.date
-                    ORDER BY x1.date DESC;
+                    SELECT
+                        COALESCE(x1.date::TEXT, x2.date::TEXT, x3.date::TEXT) AS date,
+                        COALESCE(x1.total_ebook_file_size, 0)::FLOAT AS total_ebook_file_size,
+                        COALESCE(x2.total_live_class_file_size, 0)::FLOAT AS total_live_class_file_size,
+                        COALESCE(x3.total_video_course_file_size, 0)::FLOAT AS total_video_course_file_size
+                    FROM
+                        (
+                            SELECT DATE(DEA.date_created) AS date, SUM(ECD.dropbox_file_size) AS total_ebook_file_size
+                            FROM eg_dropbox_ebook_analytics AS DEA
+                            INNER JOIN eg_ebook_courses_dropbox_ebooks AS ECD ON DEA.ebook_id = ECD.ID
+                            %s
+                            GROUP BY DATE(DEA.date_created)
+                        ) AS x1
+                    FULL OUTER JOIN
+                        (
+                            SELECT DATE(DEA.date_created) AS date, SUM(ZSL.dropbox_file_size) AS total_live_class_file_size
+                            FROM eg_zoom_live_class_recorded_video_play_analytics AS DEA
+                            INNER JOIN eg_zoom_scheduled_live_classes AS ZSL ON DEA.live_class_schedule_id = ZSL.ID
+                            %s
+                            GROUP BY DATE(DEA.date_created)
+                        ) AS x2 ON x1.date = x2.date
+                    FULL OUTER JOIN
+                        (
+                            SELECT DATE(DEA.date_created) AS date, SUM(VCD.dropbox_file_size) AS total_video_course_file_size
+                            FROM eg_dropbox_video_play_analytics AS DEA
+                            INNER JOIN eg_video_courses_dropbox_videos AS VCD ON DEA.video_id = VCD.ID
+                            %s
+                            GROUP BY DATE(DEA.date_created)
+                        ) AS x3 ON COALESCE(x1.date, x2.date) = x3.date
+                    ORDER BY date DESC;
                     ''' % (where_condition, where_condition, where_condition)
                 
                 if optional_q_args:
                     analytics_result = await connection.fetch(q, *optional_q_args)
                 else:
                     analytics_result = await connection.fetch(q)
-                
-                response_data = [[row['date'], row['total_ebook_file_size'], row['total_live_class_file_size'], row['total_video_course_file_size']] for row in analytics_result]
-                return self.write_api_response(response_data)
+                response_data['data'] = [[row['date'], row['total_ebook_file_size'], row['total_live_class_file_size'], row['total_video_course_file_size']] for row in analytics_result]
+            if sub_action == 'get_data_according_maximum_consumption':
 
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ECD.origin_wl_id, SUM(ECD.dropbox_file_size)::FLOAT AS total_ebook_file_size
+                        FROM eg_dropbox_ebook_analytics AS DEA
+                        LEFT JOIN eg_ebook_courses_dropbox_ebooks AS ECD ON DEA.ebook_id = ECD.ID
+                        %s
+                        GROUP BY (ECD.origin_wl_id)
+                        ORDER BY total_ebook_file_size DESC LIMIT 10;
+                        ''' % where_condition
+                    if optional_q_args:
+                        analytics_ebook_result = await connection.fetch(q, *optional_q_args)
+                    else:
+                        analytics_ebook_result = await connection.fetch(q)
+                    q = '''
+                        SELECT VCD.origin_wl_id, SUM(VCD.dropbox_file_size)::FLOAT AS total_video_file_size
+                        FROM eg_dropbox_video_play_analytics AS DEA
+                        LEFT JOIN eg_video_courses_dropbox_videos AS VCD ON DEA.video_id = VCD.ID
+                        %s
+                        GROUP BY (VCD.origin_wl_id)
+                        ORDER BY total_video_file_size DESC LIMIT 10;
+                        ''' % where_condition
+                    if optional_q_args:
+                        analytics_video_result = await connection.fetch(q, *optional_q_args)
+                    else:
+                        analytics_video_result = await connection.fetch(q)
+                    q = '''
+                        SELECT DEA.origin_wl_id, SUM(SLC.dropbox_file_size)::FLOAT AS total_live_class_file_size
+                        FROM eg_zoom_live_class_recorded_video_play_analytics AS DEA
+                        LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON DEA.live_class_schedule_id = SLC.ID
+                        %s
+                        GROUP BY (DEA.origin_wl_id)
+                        ORDER BY total_live_class_file_size DESC LIMIT 10;
+                        ''' % where_condition
+                    if optional_q_args:
+                        analytics_live_class_result = await connection.fetch(q, *optional_q_args)
+                    else:
+                        analytics_live_class_result = await connection.fetch(q)
+                    if selected_filter in ['e_book_course', 'all']:
+                        response_data['coursewise_consumed_data']['ebook_data_consumption'] = [[row['origin_wl_id'], row['total_ebook_file_size']] for row in analytics_ebook_result]
+                    if selected_filter in ['video_course', 'all']:
+                        response_data['coursewise_consumed_data']['video_course_data_consumption'] = [[row['origin_wl_id'], row['total_video_file_size']] for row in analytics_video_result]
+                    if selected_filter in ['live_class_course', 'all']:
+                        response_data['coursewise_consumed_data']['live_class_data_consumption'] = [[row['origin_wl_id'], row['total_live_class_file_size']] for row in analytics_live_class_result]
+            return self.write_api_response(response_data)
+            
         
         elif action == 'deploy_react_build_on_stg_server':
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
