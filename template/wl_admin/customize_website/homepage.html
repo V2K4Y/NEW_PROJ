@@ -1776,8 +1776,8 @@
                                             console.error('Request error');
                                         });
                                     } else {
-                                        // Remove parent div of live course when ft_allow_live_classes is false.
-                                        doc_script.parentElement.remove();
+                                        // Hide parent if wl_admin case, else remove it from DOM. In case of wl_Admin, we hide parent div instead of removing, so GrapesJS knows the component is gone and dragging works correctly. 
+                                        EG_GR_HELPER.is_wl_admin_case ? doc_script.parentElement.style.display = 'none' : doc_script.parentElement.remove();
                                     }
                                 });
                             }
@@ -1967,8 +1967,8 @@
                                             console.error('Request error');
                                         });
                                     } else {
-                                        // Remove parent div of video course when ft_allow_video_course is false.
-                                        doc_script.parentElement.remove();
+                                        // Hide parent div if wl_admin case, else remove it from DOM. In case of wl_Admin, we hide parent div instead of removing, so GrapesJS knows the component is gone and dragging works correctly. 
+                                        EG_GR_HELPER.is_wl_admin_case ? doc_script.parentElement.style.display = 'none' : doc_script.parentElement.remove();
                                     }
                                 })
                             }
@@ -2154,8 +2154,8 @@
                                             console.error('Request error');
                                         });
                                     } else {
-                                        // Remove parent div of ebook course
-                                        doc_script.parentElement.remove();
+                                        // Hide parent if wl_admin case, else remove it from DOM. In case of wl_Admin, we hide parent div instead of removing, so GrapesJS knows the component is gone and dragging works correctly. 
+                                        EG_GR_HELPER.is_wl_admin_case ? doc_script.parentElement.style.display = 'none' : doc_script.parentElement.remove();
                                     }
                                 });
                             }
@@ -2316,7 +2316,8 @@
                                         }
                                     });
                                 } else {
-                                    doc_script.parentElement.remove();
+                                    // Hide parent if wl_admin case, else remove it from DOM. In case of wl_Admin, we hide parent div instead of removing, so GrapesJS knows the component is gone and dragging works correctly. 
+                                    EG_GR_HELPER.is_wl_admin_case ? doc_script.parentElement.style.display = 'none' : doc_script.parentElement.remove();
                                 }
                             });
                         }).toString() + ")()"
@@ -2979,7 +2980,8 @@
                                                         is_mobile ? card_body_content[idx].classList.add("col-4") : card_body_content[idx].classList.add("col-2");
                                                     }
                                                 } else {
-                                                    doc_script.parentElement.remove();
+                                                    // Hide parent if wl_admin case, else remove it from DOM. In case of wl_Admin, we hide parent div instead of removing, so GrapesJS knows the component is gone and dragging works correctly. 
+                                                    EG_GR_HELPER.is_wl_admin_case ? doc_script.parentElement.style.display = 'none' : doc_script.parentElement.remove();
                                                     console.error(resp.msg);
                                                 }
                                             } else {
