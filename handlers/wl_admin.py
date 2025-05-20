@@ -13468,7 +13468,7 @@ class LiveClasses(BaseHandler):
                 video_duration_seconds = float(file_name_properties.group(1))
                 video_container_format = file_name_properties.group(2)
                 # Get temporary share link for the video
-                dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
+                dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
                 if not dropbox_temp_link:
                     return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
@@ -13500,7 +13500,7 @@ class LiveClasses(BaseHandler):
                             # 540p video will be the source for the player when 480p is selected by the user
                             if video_data[0] == 540:
                                 video_data[0] = 480
-                            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                            dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not dropbox_temp_link:
                                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                             response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
@@ -14425,7 +14425,7 @@ class LiveClasses(BaseHandler):
 
             demo_video_file_data = escape.json_decode(db_row_dropbox_data['demo_video_file_ds'])
             # Get temporary share link for the video
-            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
+            dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
@@ -14518,7 +14518,7 @@ class LiveClasses(BaseHandler):
                     break
 
             # Get temporary share link for the video
-            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
+            dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(dropbox_temp_link)
@@ -15971,7 +15971,7 @@ class VideoCoursePackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid video id")
 
             # Get temporary share link for the video
-            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
+            dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
 
@@ -16001,7 +16001,7 @@ class VideoCoursePackages(BaseHandler):
                         # 540p video will be the source for the player when 480p is selected by the user
                         if video_data[0] == 540:
                             video_data[0] = 480
-                        dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                        dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not dropbox_temp_link:
                             return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
                         response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
@@ -16923,7 +16923,7 @@ class VideoCoursePackages(BaseHandler):
                     break
 
             # Get temporary share link for the video
-            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
+            dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(dropbox_temp_link)
@@ -18108,7 +18108,7 @@ class ELibraryPackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid ebook id")
 
             # Get temporary share link for the video
-            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
+            dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
             return self.write_api_response(dropbox_temp_link)
