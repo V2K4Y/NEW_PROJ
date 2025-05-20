@@ -56,7 +56,7 @@ async def getL5IdsUningL3IdAccordingToLangSupport(pool, origin_wl_id, L2_id, lan
     return l3_l5_id_data
 
 
-async def generateQuizzesForWlClients(pool, origin_wl_id):
+async def generateQuizzesForWlClients(pool, origin_wl_id, l2_wise_time_per_question):
     async with pool.acquire() as connection:
         # Get all L2_ids and L2_names
         q = '''
@@ -201,7 +201,8 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
                 quiz_visibility = 9     # This decides the visibility of the current quiz.
                 # Formatting quiz data for inserting into database
                 quiz_name_date_suffix = calculateLocalDate()
-                time_per_question = 30                                                          # 30 Sec for every question
+                # time_per_question varies according to the L2 stored in a l2_wise_time_per_question. Default quiz time will be still 30 seconds for each question
+                time_per_question = 30 if node_l2['id'] not in l2_wise_time_per_question else l2_wise_time_per_question[node_l2['id']]
                 positive_marks_per_question, negative_marks_per_question = 1, 0.25
                 total_marks = len(questions) * positive_marks_per_question
                 quiz_duration = len(questions) * time_per_question
@@ -289,6 +290,10 @@ async def main():
     
     # Hardcoded privileged client ID here
     privileged_client_id = 1
+    # Gnenerate quiz with variable time with L2 wise using the variable l2_wise_time_per_question
+    l2_wise_time_per_question = {
+        290 : 150                       # L2 - JEE Main Advanced per question count is 2.5 minutes (150 seconds)
+    }
     async with pool.acquire() as connection:
         # This query selects the clients which have meta key 'show_client_owned_content_quiz' present and privileged clients since we have to generate quizes for those clients.
         q = '''
@@ -300,7 +305,7 @@ async def main():
         db_result_wl_clients = await connection.fetch(q, privileged_client_id)
     for wlc in db_result_wl_clients:
         print('>> Generating quizzes for Client Id: %s' % wlc['id'])
-        await generateQuizzesForWlClients(pool, wlc['id'])
+        await generateQuizzesForWlClients(pool, wlc['id'], l2_wise_time_per_question)
 
     # Update the cron last run date
     async with pool.acquire() as connection:
