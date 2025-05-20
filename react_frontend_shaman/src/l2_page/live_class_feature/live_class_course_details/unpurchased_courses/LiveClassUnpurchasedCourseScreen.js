@@ -47,6 +47,26 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         };
     }
 
+    /*
+        DS of 'free live class course_data'-
+            0 - subject_id
+            1 - [subject_name, teacher_name]
+            2 - list of free live class data
+                0 - live class course name
+                1 - meeting_scheduled_date
+                2 - subject_id
+                3 - duration_minutes
+                4 - id
+                5 - zoom meeting id
+                6 - zoom meeeting password
+                7 - dropbox_recorded_video_id 
+                8 - is_free
+                9 - host_explicitly_ended_meeting 
+                10 - live_stream_id
+                11 - study_material
+                12 - recording_enabled
+    */
+
     prepareUnpurchasedCourseData() {
         let free_live_class_data = [];
         const updateSubjectsFreeLiveClassData = (data_array, sub_id = null, sub_name_teacher = null) => {
@@ -222,7 +242,14 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                                                 ? <div className='col-3 d-flex justify-content-end'>
                                                                     <AiFillPlayCircle style={{ color: 'rgb(182, 34, 34)', fontSize: '2.2rem' }} />
                                                                 </div>
-                                                                : null
+                                                                : lecture_data[12]  && !lecture_data[7] && !lecture_data[9] 
+                                                                    ? (<div className='col-3 d-flex justify-content-end'>
+                                                                            <div className="d-flex flex-column">
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="20" height="20" style={{ margin: 'auto' }}> <circle cx="25" cy="25" r="20" fill="none" stroke="#D1D5DB" stroke-width="8"></circle> <circle cx="25" cy="25" r="20" fill="none" stroke="#EF4444" stroke-width="8" stroke-dasharray="125.6" stroke-dashoffset="62.8"> <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite" /> </circle> </svg>
+                                                                                <span style={{ fontSize: '8.5px', fontWeight: '600' }}>{this.props.translate('courses.live_class.video_is_processing_text')}</span>
+                                                                            </div>
+                                                                        </div>)
+                                                                    : null
                                                             }
                                                         </div>
                                                     </div>

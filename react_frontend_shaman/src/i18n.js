@@ -80,7 +80,8 @@ i18n
                             sub: "Subjects",
                             lecture: "Lectures",
                             starts_on: "Starts on",
-                            started_at: "Started at"
+                            started_at: "Started at",
+                            video_is_processing_text: "Video is Processing..."
                         },
                         video_course: {
                             title: 'VIDEO COURSES',
@@ -309,7 +310,8 @@ i18n
                             sub: "المواد",
                             lecture: "محاضرات",
                             starts_on: "يبدأ يوم",
-                            started_at: "بدأت في"
+                            started_at: "بدأت في",
+                            video_is_processing_text: "جاري معالجة الفيديو..."
                         },
                         video_course: {
                             title: 'دورات مسجلة ',
