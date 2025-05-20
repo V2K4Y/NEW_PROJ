@@ -110,7 +110,7 @@ def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
     else:
         return None
 
-async def getDropboxTempLink(access_token, dropbox_file_path):
+async def getDropboxTempLink(eg_hosttable_prefix, access_token, dropbox_file_path):
     url = "https://api.dropboxapi.com/2/files/get_temporary_link"
     req_headers = {
         'Authorization': 'Bearer %s' % access_token
