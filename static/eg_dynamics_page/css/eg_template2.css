@@ -189,6 +189,9 @@
 .yoga-categories-scroll-wrapper {
     overflow-x: auto !important;
 }
+.specialisation-types-container {
+    height: auto !important;
+}
 .main_image_img {
     position: absolute;
     width: 100%;
