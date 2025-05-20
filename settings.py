@@ -120,21 +120,25 @@ async def getDropboxTempLink(eg_hosttable_prefix, access_token, dropbox_file_pat
     }
     try_proxy_dropbox_server = False
     async with aiohttp.ClientSession() as session:
-        async with session.post(url, json=data, headers=req_headers) as resp:
-            resp_json = await resp.json()
-            '''
-            When the dropbox 4TB bandwidth is exhausted we get below JSON in response:
-            {
-                'error_summary': 'not_allowed/', 
-                'error': {
-                    '.tag': 'not_allowed'
+        # The client "lawwithtwins.com" consumes an extreme amount of bandwidth. Hence we want to route all traffic of this client to Cloudfront to save Dropbox.
+        if eg_hosttable_prefix == 4625:
+            try_proxy_dropbox_server = True
+        else:
+            async with session.post(url, json=data, headers=req_headers) as resp:
+                resp_json = await resp.json()
+                '''
+                When the dropbox 4TB bandwidth is exhausted we get below JSON in response:
+                {
+                    'error_summary': 'not_allowed/', 
+                    'error': {
+                        '.tag': 'not_allowed'
+                    }
                 }
-            }
-            '''
-            if resp.status == 409 and (resp_json.get('error') and resp_json['error'].get('.tag') and resp_json['error']['.tag'] == 'not_allowed'):
-                try_proxy_dropbox_server = True
-            else:
-                return False if resp.status != 200 else resp_json['link']
+                '''
+                if resp.status == 409 and (resp_json.get('error') and resp_json['error'].get('.tag') and resp_json['error']['.tag'] == 'not_allowed'):
+                    try_proxy_dropbox_server = True
+                else:
+                    return False if resp.status != 200 else resp_json['link']
 
         if try_proxy_dropbox_server:
             try:
