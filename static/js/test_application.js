@@ -1112,10 +1112,26 @@
 			});	
 		}
 		$scope.proceedToMyTest = function () {
-			var test_mode_switch = '&render=test_mode';
+			let path_parts = window.location.pathname.split('/');
+			let testId = path_parts[path_parts.length - 1]
+			var test_mode_switch = 'render=test_mode';
 			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
-			$window.location.href = `static/test_evaluation_progress.html?test=${$scope.test_data['test_id']}${location.href.includes(test_mode_switch) ? test_mode_switch : ''}`;
-		}
+			fetch(`/api/v2/testapp/testsubmit?test_id=${encodeURIComponent(testId)}`, {
+				headers: { 'Content-Type': 'application/json' }
+		})
+		.then(response => { return response.json(); })
+		.then(response => {
+			if (response.result && response.result.data.rid) {
+			// Check if the user is on a mobile device
+				$window.location.href = `/my_report/0/${response.result.data.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
+			} else {
+				$window.location.href = `static/test_evaluation_progress.html?test=${$scope.test_data['test_id']}${location.href.includes(test_mode_switch) ? '&' + test_mode_switch : ''}`;
+			}
+		})
+		.catch(error => {
+			console.error('Error:', error);
+		});
+	    }
 		$scope.nis = function(tt) {
 			if(tt == 'next') {
 				$scope.ins_step = 1;
