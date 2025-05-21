@@ -6,7 +6,7 @@ const EG_ENVIRON = 'LIVE';
 export const BASE_URL = EG_ENVIRON === 'LIVE' ? window.location.origin : `${window.location.origin.replace('3000', '8001')}`;
 export const HOSTED_URL = EG_ENVIRON === 'LIVE' ? `${package_json.homepage}/index.html` : '';
 // Array containing clients domain who don't want homepage webview
-export const DISABLE_HOMEPAGE_WEBVIEW = ["https://competetoday.in"];
+export const DISABLE_HOMEPAGE_WEBVIEW = ["https://competetoday.in", "https://persistclasses.com"];
 // Array containing clients domain who don't want slider layout
 export const DISABLE_SLIDER_LAYOUT = ["https://bnttrading.in", "https://thrivevibes.in"];
 
