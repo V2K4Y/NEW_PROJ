@@ -519,7 +519,7 @@ function showClientProductDataTable(data) {
     let total_consumed_size = 0;
     let client_course_storage_mapping = {};
     for (const [key, records] of Object.entries(data)) {
-        for (const [client_id, value] of records) {
+        for (const [client_id, domain, value] of records) {
             if (!client_course_storage_mapping[client_id]) {
                 client_course_storage_mapping[client_id] = {};
             }
@@ -527,6 +527,7 @@ function showClientProductDataTable(data) {
                 client_course_storage_mapping[client_id][key] = [];
             }
             client_course_storage_mapping[client_id][key].push(value);
+            client_course_storage_mapping[client_id]['domain'] = domain;
         }
     }
     let key_course_name_map = {
@@ -534,18 +535,27 @@ function showClientProductDataTable(data) {
         'ebook_data_consumption': 'E-Book Course',
         'live_class_data_consumption': 'Live Class Course'
     }
+    let table_rows = [];
     for (const [client_id, course_storage] of Object.entries(client_course_storage_mapping)) {
-        table_html += `<tr>
-            <td>${count++}</td>
-            <td>${client_id}</td>
-            <td>`;
+        let client_domain = course_storage.domain;
+        delete course_storage.domain;
+        const total_size_gb = Number((calculateTotalSize(Object.values(course_storage)) / 1024).toFixed(2));
+        let course_details_html = '';
         for (const [course_name, size] of Object.entries(course_storage)) {
-            table_html += `<div>${key_course_name_map[course_name]}: ${Number((calculateTotalSize([size]) / 1024).toFixed(2))} GB</div>`;
+            course_details_html += `<div>${key_course_name_map[course_name]}: ${Number((calculateTotalSize([size]) / 1024).toFixed(2))} GB</div>`;
         }
-        table_html += `</td>
-            <td>${Number((calculateTotalSize(Object.values(course_storage)) / 1024).toFixed(2))} GB</td>
+        const row_html = `<tr>
+            <td>${count++}</td>
+            <td>${client_id} (${client_domain})</td>
+            <td>${course_details_html}</td>
+            <td>${total_size_gb} GB</td>
         </tr>`;
+        table_rows.push({ html: row_html, total_size: total_size_gb });
     }
+    // Sort the rows in descending order of total size (you can change to ascending if needed)
+    table_rows.sort((a, b) => b.total_size - a.total_size);
+    // We want only top 10 clients data and generate the final HTML by joining sorted row HTML
+    table_html = table_rows.slice(0, 10).map(row => row.html).join('');
     $('#data_table_container').html(table_html);
 }
 

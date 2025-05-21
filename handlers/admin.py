@@ -5257,11 +5257,12 @@ class TechTeam(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ECD.origin_wl_id, SUM(ECD.dropbox_file_size)::FLOAT AS total_ebook_file_size
+                        SELECT ECD.origin_wl_id, WC.domain, SUM(ECD.dropbox_file_size)::FLOAT AS total_ebook_file_size
                         FROM eg_dropbox_ebook_analytics AS DEA
                         LEFT JOIN eg_ebook_courses_dropbox_ebooks AS ECD ON DEA.ebook_id = ECD.ID
+                        INNER JOIN eg_whitelabel_clients AS WC ON ECD.origin_wl_id = WC.ID
                         %s
-                        GROUP BY (ECD.origin_wl_id)
+                        GROUP BY (ECD.origin_wl_id, WC.domain)
                         ORDER BY total_ebook_file_size DESC LIMIT 10;
                         ''' % where_condition
                     if optional_q_args:
@@ -5269,11 +5270,12 @@ class TechTeam(BaseHandler):
                     else:
                         analytics_ebook_result = await connection.fetch(q)
                     q = '''
-                        SELECT VCD.origin_wl_id, SUM(VCD.dropbox_file_size)::FLOAT AS total_video_file_size
+                        SELECT VCD.origin_wl_id, WC.domain, SUM(VCD.dropbox_file_size)::FLOAT AS total_video_file_size
                         FROM eg_dropbox_video_play_analytics AS DEA
                         LEFT JOIN eg_video_courses_dropbox_videos AS VCD ON DEA.video_id = VCD.ID
+                        INNER JOIN eg_whitelabel_clients AS WC ON VCD.origin_wl_id = WC.ID
                         %s
-                        GROUP BY (VCD.origin_wl_id)
+                        GROUP BY (VCD.origin_wl_id, WC.domain)
                         ORDER BY total_video_file_size DESC LIMIT 10;
                         ''' % where_condition
                     if optional_q_args:
@@ -5281,11 +5283,12 @@ class TechTeam(BaseHandler):
                     else:
                         analytics_video_result = await connection.fetch(q)
                     q = '''
-                        SELECT DEA.origin_wl_id, SUM(SLC.dropbox_file_size)::FLOAT AS total_live_class_file_size
+                        SELECT DEA.origin_wl_id, WC.domain, SUM(SLC.dropbox_file_size)::FLOAT AS total_live_class_file_size
                         FROM eg_zoom_live_class_recorded_video_play_analytics AS DEA
                         LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON DEA.live_class_schedule_id = SLC.ID
+                        INNER JOIN eg_whitelabel_clients AS WC ON DEA.origin_wl_id = WC.ID
                         %s
-                        GROUP BY (DEA.origin_wl_id)
+                        GROUP BY (DEA.origin_wl_id, WC.domain)
                         ORDER BY total_live_class_file_size DESC LIMIT 10;
                         ''' % where_condition
                     if optional_q_args:
@@ -5293,11 +5296,11 @@ class TechTeam(BaseHandler):
                     else:
                         analytics_live_class_result = await connection.fetch(q)
                     if selected_filter in ['e_book_course', 'all']:
-                        response_data['coursewise_consumed_data']['ebook_data_consumption'] = [[row['origin_wl_id'], row['total_ebook_file_size']] for row in analytics_ebook_result]
+                        response_data['coursewise_consumed_data']['ebook_data_consumption'] = [[row['origin_wl_id'], row['domain'], row['total_ebook_file_size']] for row in analytics_ebook_result]
                     if selected_filter in ['video_course', 'all']:
-                        response_data['coursewise_consumed_data']['video_course_data_consumption'] = [[row['origin_wl_id'], row['total_video_file_size']] for row in analytics_video_result]
+                        response_data['coursewise_consumed_data']['video_course_data_consumption'] = [[row['origin_wl_id'], row['domain'], row['total_video_file_size']] for row in analytics_video_result]
                     if selected_filter in ['live_class_course', 'all']:
-                        response_data['coursewise_consumed_data']['live_class_data_consumption'] = [[row['origin_wl_id'], row['total_live_class_file_size']] for row in analytics_live_class_result]
+                        response_data['coursewise_consumed_data']['live_class_data_consumption'] = [[row['origin_wl_id'], row['domain'], row['total_live_class_file_size']] for row in analytics_live_class_result]
             return self.write_api_response(response_data)
             
         
