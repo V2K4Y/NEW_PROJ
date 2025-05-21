@@ -640,6 +640,7 @@
                                             })
                                             $scope.secdata.push([sec_id_and_sec_name_mapping[sec_ids[i]], goodtime, badtime]);
                                         }
+                                        prepareGraphData();
                                     }
                                 },
                                 function(error) {
@@ -650,8 +651,8 @@
 
                         //data - scorecard
                         let scorecard = response.data.result.data.scorecard;
-                        $q.all(getTimeAnalytics(scorecard)).then(function(_) {
-                            $timeout(() => {
+                        getTimeAnalytics(scorecard);
+                        function prepareGraphData(){
                                 let dataArray = getFormattedTimeAnalysis($scope.secdata);
                                 $scope.wasted_minutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
 
@@ -761,9 +762,7 @@
                                 };
                                 let myChart = new Chart(ctx, chart_options_object);
                                 removeBaseLoader();
-                            }, 500);
-                        });
-
+                        };
                         // CHARTS
                         (Chart.defaults.global.defaultFontFamily = "Nunito"),
                         '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';

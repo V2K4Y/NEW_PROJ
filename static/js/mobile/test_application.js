@@ -1144,17 +1144,32 @@
 			});	
 		}
 		$scope.proceedToMyTest = function () {
-			if ($scope.cookie_for_iPhone !== null) {
-				let msg_parent = {
-					'if_action': 'test_submitted_proceed_to_report'
-				}
-				parent.postMessage(msg_parent, "*");
-			} else if (typeof Android !== "undefined" && typeof Android.navigateToResultPage  === "function") {
-				Android.navigateToResultPage($scope.rid);
-			}
+			let path_parts = window.location.pathname.split('/');
+			let testId = path_parts[path_parts.length - 1]
 			var test_mode_switch = 'render=test_mode';
-			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
-			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
+			fetch(`/api/v2/testapp/testsubmit?test_id=${encodeURIComponent(testId)}`, {
+				headers: { 'Content-Type': 'application/json' }
+			})
+			.then(response => { return response.json(); })
+			.then(response => {
+				if (response.result && response.result.data.rid) {
+					// Check if the user is on a mobile device
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'test_submitted_proceed_to_report'
+						}
+						parent.postMessage(msg_parent, "*");
+					} else if (typeof Android !== "undefined" && typeof Android.navigateToResultPage === "function") {
+						Android.navigateToResultPage(response.result.data.rid);
+					}
+					$window.location.href = `/my_report/0/${response.result.data.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
+				} else {
+					$window.location.href = `static/test_evaluation_progress.html?test=${$scope.test_data['test_id']}&${location.href.includes(test_mode_switch) ? test_mode_switch : ''}`;
+				}
+				})
+				.catch(error => {
+				  console.error('Error:', error);
+				});
 		}
 		// Created exit button for test Application and Unhiding header and footer for iframe in iPhone using postMessages
 		if($scope.cookie_for_iPhone !== null){
