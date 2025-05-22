@@ -6049,9 +6049,9 @@ class ajaxClassroomCreateUser(BaseHandler):
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
             # Insert into eg_users
             if is_erp_teacher:
-                new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, country_code=country_code, user_batch=user_batch, access_level=7)
+                new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, send_password_via_mail_after_social_signup=True, country_code=country_code, user_batch=user_batch, access_level=7)
             else:
-                new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, country_code=country_code, user_batch=user_batch)
+                new_user_data = await insertNewUserInDB(self, user_name, user_email, user_pass, user_phone, xda_device_ids_ds, custom_fields_data=user_meta_key_value_pair, send_password_via_mail_after_social_signup=True, country_code=country_code, user_batch=user_batch)
 
             # Allot activation key if it was choosen for the the user. This should happen outside above block, the current
             # user won't be visible to the new connection, if the current connection changes are not committed
