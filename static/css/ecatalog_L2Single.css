@@ -3748,3 +3748,25 @@ footer {
       display: none !important;
   }
 }
+.buffering-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+  pointer-events: none;
+}
+.spinner {
+  width: 40px; height: 40px;
+  border: 4px solid #ccc;
+  border-top: 4px solid #00b3ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
