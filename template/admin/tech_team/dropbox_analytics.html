@@ -544,19 +544,21 @@ function showClientProductDataTable(data) {
         for (const [course_name, size] of Object.entries(course_storage)) {
             course_details_html += `<div>${key_course_name_map[course_name]}: ${Number((calculateTotalSize([size]) / 1024).toFixed(2))} GB</div>`;
         }
-        const row_html = `<tr>
-            <td>${count++}</td>
+        table_rows.push([client_id, client_domain, course_details_html, total_size_gb]);
+    }
+    // Sort the rows in descending order of total size and limit to top 10 clients only
+    table_rows.sort((a, b) => b[3] - a[3]).slice(0, 10);
+    let row_html = ''
+    table_rows.forEach((row, index) => {
+        const [client_id, client_domain, course_details_html, total_size_gb] = row;
+        row_html += `<tr>
+            <td>${index + 1}</td>
             <td>${client_id} (${client_domain})</td>
             <td>${course_details_html}</td>
             <td>${total_size_gb} GB</td>
         </tr>`;
-        table_rows.push({ html: row_html, total_size: total_size_gb });
-    }
-    // Sort the rows in descending order of total size (you can change to ascending if needed)
-    table_rows.sort((a, b) => b.total_size - a.total_size);
-    // We want only top 10 clients data and generate the final HTML by joining sorted row HTML
-    table_html = table_rows.slice(0, 10).map(row => row.html).join('');
-    $('#data_table_container').html(table_html);
+    });
+    $('#data_table_container').html(row_html);
 }
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
