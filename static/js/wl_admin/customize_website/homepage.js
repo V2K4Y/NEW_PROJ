@@ -2347,8 +2347,8 @@ $(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e)
 });
 
 let ORIGINAL_EDITOR_WIDTH_TO_ASSIST_STICKY_SCROLL = null;
-const views_container = document.querySelector('.gjs-pn-views-container');
 window.addEventListener('scroll', () => {
+    const views_container = document.querySelector('.gjs-pn-views-container');
     // Canvas sidebar sticky functionality.
     const gjs_editor = document.getElementById('gjs');
     let gjs_pn_views = document.querySelector('.gjs-pn-views');
