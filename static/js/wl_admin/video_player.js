@@ -37,7 +37,9 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // We are opening the video directly in iphone native video player (and not showing the JS player), so it will autoplay the video.
             html = `<video autoplay>${src_html}</video>`;
         } else {
-            html = `<video>${src_html}</video>`;
+            const poster = "static/eg_dynamics_page/images/video_thumnail.jpeg";
+            // Set default poster to avoid stretched or dull thumbnail when video plays on mobile.
+            html = `<video poster="${poster}">${src_html}</video>`;
         }
         setTimeout(function () {
             //using higher index z-index:10 to place the img on the top of plyr and video.
