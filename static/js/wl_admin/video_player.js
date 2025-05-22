@@ -35,55 +35,10 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
                 return;
             }
             // We are opening the video directly in iphone native video player (and not showing the JS player), so it will autoplay the video.
-    
-            html = `
-                <div id="issuemsg"></div>
-                <div class="video-wrapper" style="position: relative;">
-                    <video autoplay>${src_html}</video>
-                    <div id="custom-buffering-loader" class="buffering-overlay">
-                        <div class="spinner"></div>
-                    </div>
-                </div>
-                `;
-            
+            html = `<video autoplay>${src_html}</video>`;
         } else {
-            html = `
-            <div id="issuemsg"></div>
-            <div class="video-wrapper" style="position: relative;">
-                <video>${src_html}</video>
-                <div id="custom-buffering-loader" class="buffering-overlay">
-                    <div class="spinner"></div>
-                </div>
-            </div>`;
+            html = `<video>${src_html}</video>`;
         }
-        const style = document.createElement('style');
-        style.textContent = `
-        .buffering-overlay {
-            position: absolute;top: 0; left: 0;width:100%;
-            height: 100%;background: rgba(0, 0, 0, 0.4);
-            display: none;justify-content: center;align-items: center;
-            z-index: 5;pointer-events: none;
-        }
-        .spinner {
-            width: 40px;height: 40px;
-            border: 4px solid #ccc;
-            border-top: 4px solid #00b3ff;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        #issuemsg{
-            margin-bottom:0px;
-            padding:2px;
-            position:fixed;
-            z-index:2;
-            font-size:0.7em;
-            width:100vw;
-        }
-        `;
-        document.head.appendChild(style);
         setTimeout(function () {
             //using higher index z-index:10 to place the img on the top of plyr and video.
             let html_div = document.createElement("div");
@@ -162,70 +117,6 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             document.getElementById('backward_button').style.display = "none";
             document.getElementById('forward_button').style.display = "none";
         });
-        
-        let last_currentTime = 0; // Save the video's position during buffering
-        let networkHandled = false; // Tracks whether offline has been handled
-        //Save the last position when the video starts buffering
-        player.on('waiting', () => {
-            last_currentTime = player.currentTime;
-            console.log("Saved playback time:", last_currentTime);
-        });
-        function showBufferingLoader() {
-            document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'flex');
-        }
-        function hideBufferingLoader() {
-            document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'none');
-        }
-
-        // Attach for player
-        player?.on?.('waiting', showBufferingLoader);
-        player?.on?.('canplay', hideBufferingLoader);
-        player?.on?.('playing', hideBufferingLoader);
-        const playButton = document.querySelector('.plyr__control--overlaid');
-        // When the user goes offline
-        window.addEventListener('offline', () => {
-            playButton.style.display = 'none';
-            if (networkHandled) return; // Avoid showing the message multiple times
-            networkHandled = true;
-            // Show red warning message
-            const issueMsg = document.getElementById("issuemsg");
-            issueMsg.innerHTML = "You're offline. Please check your internet connection.";
-            // Remove 'alert-success' class
-            issueMsg.classList.remove("alert-success");
-            // Add 'alert', 'alert-danger', and 'text-center' classes
-            issueMsg.classList.add("alert", "alert-danger", "text-center");
-            issueMsg.style.display = "block";
-            
-        });
-        // When the user comes back online
-        window.addEventListener('online', () => {
-            document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'none');
-            
-            if (!networkHandled) return; // Only resume if the user had gone offline before
-            networkHandled = false;
-            const issueMsg = document.getElementById("issuemsg");
-            issueMsg.innerHTML = "✅ You're back online — syncing resumed.";
-            issueMsg.classList.remove("alert-danger");
-            issueMsg.classList.add("alert", "alert-success", "text-center");
-            //  Get the video element from player instance or fallback
-            const videoElem = player?.elements?.video || document.querySelector('video');
-            if (videoElem) {
-            // Reload the video and go back to where it left off
-                playButton.style.display = 'block';
-                videoElem.load();
-                videoElem.currentTime = last_currentTime || 0;
-            // Play the video when it's ready
-                videoElem.oncanplay = () => {
-                videoElem.play().catch(err => {
-                console.error("Video play failed:", err);
-            });
-            videoElem.oncanplay = null; // Clean up the event listener
-        };
-        }
-            setTimeout(() => {
-                issueMsg.style.display = "none";
-            }, 3000);
-        });
         if (cookie_for_iPhone !== null) {
             player.on('playing', event => {
                 // If the video player is ready then msg sent to disable the loader
@@ -258,13 +149,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         });
     } else {    
         let lecture_name = decodeStringToObject(encoded_video_or_lecture_name);
-        let html = `
-                <div class="video-wrapper" style="position: relative;">
-                 <video>${src_html}</video>
-                <div id="custom-buffering-loader" class="buffering-overlay">
-                 <div class="spinner"></div>
-                </div>
-                </div>`;
+        let html = `<video>${src_html}</video>`;
         if (showBackdropOnEgVideoPlayer()) {
             setTimeout(() => {
                 let video_player_logo_img = $('.navbar-brand-full').prop("src");
@@ -310,7 +195,6 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // Adding a 60% width to modal allows proper sizing of the modal. It was arrived after experimenting with Plyr JS as well.
             $("#video_player_modal .modal-dialog").css("max-width", "60%");
         }
-         $("#video_container").append(`<div id="issuemsg" ></div>`);
         VIDEO_PLAYER_INSTANCE.on('ready', event => {
             $('.plyr__video-wrapper').css('height', '60vh');    // Limiting height of the player to gracefully handle vertical videos with black bars on either sides
         });
@@ -325,61 +209,9 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // To allow download live class recording for wl admin
             VIDEO_PLAYER_INSTANCE.download = api_response_data.temp_link;
         }
-        function showBufferingLoader() {
-            document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'flex');
-        }
-        function hideBufferingLoader() {
-            document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'none');
-        }
-        let last_currentTime = 0; // Save the video's position during buffering
-        let networkHandled = false; // Tracks whether offline has been handled
-        //Save the last position when the video starts buffering
-        VIDEO_PLAYER_INSTANCE.on('waiting', () => {
-        last_currentTime = VIDEO_PLAYER_INSTANCE.currentTime;
-        });
-        VIDEO_PLAYER_INSTANCE?.on?.('waiting', showBufferingLoader);
-        VIDEO_PLAYER_INSTANCE?.on?.('canplay', hideBufferingLoader);
-        VIDEO_PLAYER_INSTANCE?.on?.('playing', hideBufferingLoader);
-        // When the user goes offline
-        const playButton = document.querySelector('.plyr__control--overlaid');
-        window.addEventListener('offline', () => {
-            if (networkHandled) return; // Avoid showing the message multiple times
-            networkHandled = true;
-            playButton.style.display = 'none';
-        // Show red warning message
-            $("#issuemsg").html(`You're offline. Please check your internet connection.`).removeClass("alert-success").addClass("alert alert-danger text-center").css({ "margin-bottom": "0px", "padding": "2px" })
-            .show();    
-        });
-        // ✅ When the user comes back online
-        window.addEventListener('online', () => {
-            playButton.style.display = 'none';
-            if (!networkHandled) return; // Only resume if the user had gone offline before
-            networkHandled = false;
-            $("#issuemsg").html(`✅ You're back online — syncing resumed.`).removeClass("alert-danger")
-            .addClass("alert alert-success text-center")
-            .css({ "margin-bottom": "0px", "padding": "2px" })
-            .show();
-         //Get the video element from player instance or fallback
-            const videoElem = VIDEO_PLAYER_INSTANCE?.elements?.video || document.querySelector('video');
-            if (videoElem) {
-            // Reload the video and go back to where it left off
-                videoElem.load();
-                videoElem.currentTime = last_currentTime || 0;
-            // Play the video when it's ready
-                videoElem.oncanplay = () => {
-                videoElem.play().catch(err => {
-                console.error("Video play failed:", err);
-                });
-                videoElem.oncanplay = null; // Clean up the event listener
-                };
-            }
-
-            setTimeout(() => {
-            $("#issuemsg").fadeOut(); //Hide the message after 3 seconds
-            }, 3000);
-    });
     }
 }
+
 function closeEgVideoPlayer() {
     // This function is called only for Android and iPhone. Hence when its not iPhone we assume that it will be for Android only.
     if (cookie_for_iPhone !== null) {
