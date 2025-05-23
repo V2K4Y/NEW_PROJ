@@ -16,7 +16,7 @@ export default class CoursesScreen extends Component {
                             <div className='col-12 col-md-6 col-sm-6' key={data[0]}>
                                 <Card className={styles.course_cards} onClick={() => { this.props.courseClickHandler(data[0]) }}>
                                     <Card.Body style={{ padding: '0.4rem' }}>
-                                        <div className="row">
+                                        <div className="row" style={{minHeight: '3.85em', alignItems: 'center'}}>
                                             <div className={`col-3 ${styles.course_cards_img_container}`}>
                                                 <CardImages image_src={`${BASE_URL}${data[2]}`} />
                                             </div>
