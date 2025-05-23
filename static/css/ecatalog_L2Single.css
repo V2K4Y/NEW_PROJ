@@ -2143,6 +2143,18 @@ body {
   #sidebar,.sidebar_about_exam {
     width: 235px;
   }
+  .exam_course_test_paper_name {
+    width: 63%;
+  }
+  .exam_course_test_paper_start {
+    width: 35%;
+  }
+  .lang_style {
+    margin: 6px auto 20px;
+  }
+  .hidden-content .exam_course_test_paper {
+    padding: 8px 15px 7px 14px;
+  }
   .quest_topictablinks { 
     font-size: 16px;
   }
