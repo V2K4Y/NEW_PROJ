@@ -5,7 +5,7 @@ import asyncio
 import aiohttp
 from dotenv import load_dotenv
 import asyncpg
-
+from datetime import datetime
 
 
 DOWNLOAD_DIR = 'zoom_backup'
@@ -43,8 +43,8 @@ async def getUpdatedAccessToken(account_id, client_id, client_secret):
             return resp_json['access_token']
 
 # Get list of cloud recordings
-def getCloudRecordings(headers):
-    url = 'https://api.zoom.us/v2/users/%s/recordings?from=2023-01-01&to=2025-05-14' % USER_ID
+def getCloudRecordings(headers, date):
+    url = 'https://api.zoom.us/v2/users/%s/recordings?from=2023-01-01&to=%s-%s-%s' % (USER_ID, datetime.now().year, datetime.now().month, date)
     response = requests.get(url, headers=headers)
     recordings = response.json()
     return recordings.get('meetings', [])
@@ -71,6 +71,7 @@ def deleteRecordings(meeting_id, headers):
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    date = input("Enter date to delete recordings from: ")
     async with pool.acquire() as connection:
         q = '''
             SELECT zoom_s2s_oauth_account_id, zoom_s2s_oauth_client_id, zoom_s2s_oauth_client_secret, account_email
@@ -88,7 +89,7 @@ async def main():
 
         print('Fetching Recording for', paid_zoom_account['account_email'])
 
-        recordings = getCloudRecordings(headers)
+        recordings = getCloudRecordings(headers, date)
         # print(recordings)
         print('\t|__ Total Recording Found', len(recordings))
         if 0:
