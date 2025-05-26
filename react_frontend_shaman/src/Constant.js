@@ -818,12 +818,6 @@ export async function doASCheckOfIPAndUpdateInLocalStorage(callback = null) {
                     let resp = await egAPICall(url, null, null, {}, null, true, false);
                     if (resp.status) {
                         is_app_opened_by_apple_user = resp.result.data;
-                        // Will remove this later
-                        let msg_wv = {
-                            'wv_action': 'print_ip_address_resp_data',
-                            'wv_data': JSON.stringify(resp.result.data)
-                        };
-                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                     } else {
                         console.log(resp.msg);
                     }
