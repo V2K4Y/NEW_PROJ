@@ -1055,6 +1055,7 @@ Columns details:
                                             "dropbox_path"
                                         ],
                                     ]
+    • dropbox_file_size :   This column stores the size of the video file uploaded in dropbox in MB. 
     • max_participants_allowed
         This column stores the maximum number of participants allowed in a scheduled live class. Currently, two pool sizes are allowed: 100 and 500 and this column holds
         'NULL' for 100 and same value for other than 100.
@@ -1090,6 +1091,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     client_feedback TEXT,
     study_material TEXT,
     xda_device_id INTEGER,
+    dropbox_file_size NUMERIC(8, 2),
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID),
@@ -1882,6 +1884,7 @@ Column details:
                                             "dropbox_path"
                                         ],
                                     ]
+    • dropbox_file_size       : This column is used to store the size of the video file uploaded on dropbox. It is stored in MB.
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1905,6 +1908,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     study_material TEXT,
     multi_quality_data TEXT,
+    dropbox_file_size NUMERIC(8, 2),
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
@@ -2045,6 +2049,7 @@ Column details:
                                 retrieved from the server. All client devices are created such that they ask for ebook opening URL only when its getting opened.
                                 Also this count is not increased when ebooks are opened from wl_admin. Its only increased when ebooks are opened on client devices.
     • active                  : Stores the boolean value to show or hide the ebook from course. By default it is active.
+    • dropbox_file_size       : This column is used to store the size of the ebook file uploaded on dropbox. It is stored in MB.
 '''
 eg_ebook_courses_dropbox_ebooks = '''
 CREATE TABLE eg_ebook_courses_dropbox_ebooks (
@@ -2060,6 +2065,7 @@ CREATE TABLE eg_ebook_courses_dropbox_ebooks (
     total_views INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     active BOOLEAN DEFAULT TRUE,
+    dropbox_file_size NUMERIC(8, 2),
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (question_topic_tag_id) REFERENCES eg_global_question_tags(ID)
