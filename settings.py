@@ -916,16 +916,17 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                 if invalid_cr_mail_sent_date != today:
                     # Notifying the owners of their email service failure
                     for email in owner_details['emails']:
-                        ds_userdetails = {
-                            'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
-                            'generic_mail_body': mail_body,
-                            'user_email': email,
-                            'user_name': owner_details['name'],
-                            'company_logo_header_url': 'https://testseries.edugorilla.com/%s' % logo_header
-                        }
+                        if not email:
+                            ds_userdetails = {
+                                'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
+                                'generic_mail_body': mail_body,
+                                'user_email': email,
+                                'user_name': owner_details['name'],
+                                'company_logo_header_url': 'https://testseries.edugorilla.com/%s' % logo_header
+                            }
 
-                        notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
-                        await notification.main(default_mail_credentials_ds)
+                            notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
+                            await notification.main(default_mail_credentials_ds)
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)  
