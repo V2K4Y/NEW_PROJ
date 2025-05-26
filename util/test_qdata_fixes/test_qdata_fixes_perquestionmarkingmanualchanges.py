@@ -42,12 +42,8 @@ It has to be run after test_qdata_fixes_perquestionmarking.py has been run.
 '''
 
 from dotenv import load_dotenv
-from os import getenv, system
-from os.path import dirname, join, exists
-import requests
-from collections import OrderedDict
-from bs4 import BeautifulSoup, Comment
-from uuid import uuid4
+from os import getenv
+from os.path import dirname, join
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -87,7 +83,7 @@ async def main(db_commit):
                 return L5s
             ################
 
-            async def updateL5ByMarkingScheme(L2_id, L3_name, MARKING_SCHEME, match_count=None):
+            async def updateL5ByMarkingScheme(L2_id, L3_name, MARKING_SCHEME, SECTION_NAME_LANG_CODE, match_count=None):
                 total_section_matches_needed = len(MARKING_SCHEME.keys())
                 if match_count is not None:
                     total_section_matches_needed = match_count
@@ -95,11 +91,17 @@ async def main(db_commit):
                 for L5 in L5s:
                     sec_name_match_count = 0
                     qdata = json.loads(L5['qdata'])
+                    sect_data = json.loads(L5['sect_data'])
                     for idx_sec, sec in enumerate(qdata['sec_details']):
-                        sec_name = sec['sec_name']
+                        sec_name = sec['sec_name'][SECTION_NAME_LANG_CODE]
                         if MARKING_SCHEME.get(sec_name, None) is None:
                             continue
                         sec_name_match_count += 1
+                        sect_data[sec['sec_id']]['slug_pos'] = [MARKING_SCHEME[sec_name][0]]
+                        sect_data[sec['sec_id']]['slug_neg'] = [MARKING_SCHEME[sec_name][1]]
+                        sect_data[sec['sec_id']]['dist_pos'][0][2] = MARKING_SCHEME[sec_name][0]
+                        sect_data[sec['sec_id']]['dist_neg'][0][2] = MARKING_SCHEME[sec_name][1]
+                        sect_data[sec['sec_id']]['max_marks'] = MARKING_SCHEME[sec_name][0] * sect_data[sec['sec_id']]['q_count']
                         for idx_que, que_db in enumerate(sec['sec_questions']):
                             que_db['max_marks'] = MARKING_SCHEME[sec_name][0]
                             que_db['neg_marks'] = MARKING_SCHEME[sec_name][1]
@@ -110,30 +112,33 @@ async def main(db_commit):
                         sys.exit()
                     if db_commit:
                         qdata = json.dumps(qdata)
-                        q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
-                        await connection.execute(q, qdata, L5['id'])
+                        sect_data = json.dumps(sect_data)
+                        q = "UPDATE eg_tests SET qdata=$1, sect_data=$2 WHERE ID=$3;"
+                        await connection.execute(q, qdata, sect_data, L5['id'])
 
-            if 1:
+            if False:
                 '''
-                # TASK 1
-                /tests/61/clerical-exams
-                    IBPS Mains:
-                        1. Quantitative Aptitude            +ve 1   &   -ve 0.25
-                        2. Reasoning                        +ve 1.2 &   -ve 0.3
-                        3. English Language                 +ve 1   &   -ve 0.25
-                        4. General and Financial Awareness  +ve 1   &   -ve 0.25
+                Task 1
+                /tests/318/nimcet-nit
+                    NIMCET (NIT):
+                        1. Mathematics                                       +ve 12  &   -ve 3
+                        2. Analytical Ability and Logical Reasoning          +ve 6   &   -ve 1.5
+                        3. Computer Awareness                                +ve 6   &   -ve 1.5
+                        4. General English                                   +ve 4   &   -ve 1
                 '''
                 MARKING_SCHEME = {
-                    'Quantitative Aptitude': [1, 0.25],
-                    'Reasoning': [1.2, 0.3],
-                    'English Language': [1, 0.25],
-                    'General and Financial Awareness': [1, 0.25]
+                    'Mathematics' : [12, 3],
+                    'Analytical Ability and Logical Reasoning' : [6, 1.5],
+                    'Computer Awareness' : [6, 1.5],
+                    'General English' : [4, 1]
                 }
-                name = 'IBPS (Mains)'
+                name = 'Mock Tests'
+                # SECTION_NAME_LANG_CODE used to define the above section name language code
+                SECTION_NAME_LANG_CODE = '1'
                 print('## TASK 1:', name)
-                await updateL5ByMarkingScheme(61, name, MARKING_SCHEME)
+                await updateL5ByMarkingScheme(318, name, MARKING_SCHEME, SECTION_NAME_LANG_CODE)
 
-            if 1:
+            if False:
                 ################
                 '''
                 # TASK 2
@@ -149,11 +154,13 @@ async def main(db_commit):
                     'Computer Knowledge': [0.5, 0.125]
                 }
                 name = 'IBPS - RRB Office...'
+                # SECTION_NAME_LANG_CODE used to define the above section name language code
+                SECTION_NAME_LANG_CODE = '1'
                 print('## TASK 2:', name)
-                await updateL5ByMarkingScheme(60, name, MARKING_SCHEME)
+                await updateL5ByMarkingScheme(60, name, MARKING_SCHEME, SECTION_NAME_LANG_CODE)
                 ################
 
-            if 1:
+            if False:
                 ################
                 '''
                 # TASK 3
@@ -176,13 +183,15 @@ async def main(db_commit):
                 }
                 name1 = 'IBPS (Mains)'
                 name2 = 'SBI (Mains)'
+                # SECTION_NAME_LANG_CODE used to define the above section name language code
+                SECTION_NAME_LANG_CODE = '1'
                 print('## TASK 3:', name1, '|', name2)
                 # Not going by exact key count, as some names are same differing in '&', 'and'
-                await updateL5ByMarkingScheme(63, name1, MARKING_SCHEME, 4)
-                await updateL5ByMarkingScheme(63, name2, MARKING_SCHEME, 4)
+                await updateL5ByMarkingScheme(63, name1, MARKING_SCHEME, SECTION_NAME_LANG_CODE, 4)
+                await updateL5ByMarkingScheme(63, name2, MARKING_SCHEME, SECTION_NAME_LANG_CODE, 4)
                 ################
 
-            if 1:
+            if False:
                 ################
                 '''
                 # TASK 4
@@ -193,12 +202,14 @@ async def main(db_commit):
                     'English Language': [0.50, 0.125]
                 }
                 name = 'Mock Prelims (Agr...'
+                # SECTION_NAME_LANG_CODE used to define the above section name language code
+                SECTION_NAME_LANG_CODE = '1'
                 print('## TASK 4:', name)
                 L5s = await getL5ByL3Name(name, 64)
-                await updateL5ByMarkingScheme(64, name, MARKING_SCHEME)
+                await updateL5ByMarkingScheme(64, name, MARKING_SCHEME, SECTION_NAME_LANG_CODE)
                 ################
 
-            if 1:
+            if False:
                 ################
                 '''
                 # TASK 5
