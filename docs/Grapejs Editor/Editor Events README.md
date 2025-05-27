@@ -7,25 +7,25 @@ GrapesJS provides a robust event system that allows you to listen to and act upo
 
 <!-- Grapejs provide multiple events, some of them as fallow - -->
 
-## load - Triggered when the editor is loaded.
+- **load** - Triggered when the editor is loaded.
 
-## component:update - When any property of a component changes.
+- **component:update** - When any property of a component changes.
 
-## component:selected - When a component is selected.
+- **component:selected** - When a component is selected.
 
-## component:drag:start - Component drag started.
+- **component:drag:start** - Component drag started.
 
-## component:drag:end - Component drag ended.
+- **component:drag:end** - Component drag ended.
 
-## block:drag:start - When block drag starts.
+- **block:drag:start** - When block drag starts.
 
-## block:drag:stop - When block drag ends.
+- **block:drag:stop** - When block drag ends.
 
-Examples -
-editor.on('component:add', (model) => {
-  console.log('Component added:', model);
-});
+- **Examples** -
+  editor.on('component:add', (model) => {
+    console.log('Component added:', model);
+  });
 
-editor.on('component:selected', component => {
-  console.log('component selected', component);
-});
+  editor.on('component:selected', component => {
+    console.log('component selected', component);
+  });

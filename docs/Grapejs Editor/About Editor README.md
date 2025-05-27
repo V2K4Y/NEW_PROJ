@@ -1,55 +1,59 @@
-# About Editor Basic Rules
+## About Editor Basic Rules
 
-GrapesJS is a free and open-source web builder framework used for building HTML templates.
+GrapesJS is a free and open-source web builder framework used to build HTML templates through a visual interface. It enables users to drag and drop components, configure styles, and manage layouts visually without writing code directly — making it ideal for building responsive designs and CMS-driven layouts.
 
+## Overview of Key Editor Concepts
+
+1. **Initialization -**
+The editor is initialized using grapesjs.init().
+
+You define the target container, dimensions, and other configurations.
+
+Canvas includes external styles and scripts that affect the preview environment inside the editor.
+
+2. **Plugins -**
+GrapesJS supports a variety of plugins.
+
+Example plugins used:
+    - **gjs-blocks-basic**: Basic content blocks like text, image, video. <br/>
+    - **grapesjs-custom-code**: Allows adding custom HTML/JS/CSS.
+
+3. **Block Manager -** <br />
+    Blocks are draggable components in the left panel. You can group blocks using the category property.Blocks can be simple HTML structures or complex components with scripts.
+
+4. **Style Manager -**
+    - The style manager allows users to visually apply CSS styles to components.
+    - Custom sectors group related CSS properties.
+
+5. **Custom Components -**
+
+    - Components can include HTML + inline scripts (using IIFE pattern).
+    - Dynamic rendering and functionality can be embedded directly within the component block definition.
+
+## Initialization
+
+```js
+// How To initialize editor
 const gJeditor = grapesjs.init({
-    <!-- Indicate where to init the editor. You can also pass an HTMLElement -->
-    container: '#gjs',
-    <!--Get the content for the canvas directly from the element -->
-    <!-- As an alternative we could use: `components: '<h1>Hello World Component!</h1>'` -->,
-    fromElement: true,
-    <!-- Size of the editor -->
-    height: '100vh',
-    width: 'auto',
-    <!-- Disable the storage manager to avoid auto save changes in editor  -->
-    storageManager: false,
-    canvas: {
-        styles: [
-            'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css',
-            'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
-            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-            '/static/eg_dynamics_page/css/eg_template2.css'
-        ],
-        scripts: [
-            'https://code.jquery.com/jquery-3.6.0.min.js',
-            'https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js',
-            'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js',
-            '/static/eg_dynamics_page/js/eg_template2_helper.js'
-        ],
-    },
-    // Custom CSS styles for protected elements in GrpaJS. Define visual appearance for protected content.
-    // Use "protectedCss: ''" to avoid repeating body style properties.
-    protectedCss: '',
-    fromElement: 1,
-    <!-- External and custom CSS files to be injected into the canvas in grapejs editor. -->
-    canvas: {
-        styles: [
-            'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css',
-            'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
-            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-            '/static/eg_dynamics_page/css/eg_template2.css'
-        ],
-        scripts: [
-            'https://code.jquery.com/jquery-3.6.0.min.js',
-            'https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js',
-            'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js',
-            '/static/eg_dynamics_page/js/eg_template2_helper.js'
-        ],
-    },
-
-    <!-- Plugins , Grapejs provide multiple plugins we can use plugins as per our needs -->
+  container: '#gjs',
+  fromElement: true,
+  height: '100vh',
+  width: 'auto',
+  storageManager: false,
+  canvas: {
+    styles: [
+      'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css',
+      'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
+      'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+      '/static/eg.dynamics_page/css/eg_template2.css',
+    ],
+    scripts: [
+      'https://code.jquery.com/jquery-3.6.0.min.js',
+      'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js',
+      '/static/eg.dynamics_page/js/eg_template2_helper.js',
+    ]
+  }
+   <!-- Plugins , Grapejs provide multiple plugins we can use plugins as per our needs -->
     plugins: [
         "gjs-blocks-basic",   // Core set of basic blocks (text, image, video, etc.)
         "grapesjs-custom-code" // Plugin to add custom HTML/JS code blocks
@@ -149,5 +153,6 @@ const gJeditor = grapesjs.init({
             }
         ]
     }
-})
-
+});
+```
+![GrapesJS Editor Screenshot](./Images/editor_style_manager.webp)
