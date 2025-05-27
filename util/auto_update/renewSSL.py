@@ -1,4 +1,4 @@
-import asyncio, glob, os, re, traceback, math, asyncpg
+import asyncio, glob, os, re, traceback, math, asyncpg, sys
 from subprocess import Popen, PIPE
 from datetime import datetime, timezone
 from dateutil import tz
@@ -157,7 +157,16 @@ async def main():
             # Renew SSL
             print()
             for expired_cert_info in curr_batch_expired_certificates:
-                renewSSL(expired_cert_info[0])
+                try:
+                    renewSSL(expired_cert_info[0])
+                except:
+                    exc_info = sys.exc_info() 
+                    traceback_lines = ''.join(traceback.format_exception(*exc_info))
+                    error_msg = "%s%s\n%s\n\n" % (traceback_lines, os.path.basename(expired_cert_info[0]), datetime.now())
+                    # Error logging for tracking and debugging purposes
+                    with open("renew_ssl_for_domain_error.log", "a", encoding="utf-8") as f:
+                        f.write(error_msg)
+                    traceback.print_exc()            
             # Move temp location SSL files to nginx
             print()
             for expired_cert_info in curr_batch_expired_certificates:
