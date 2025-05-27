@@ -2143,6 +2143,13 @@ body {
   #sidebar,.sidebar_about_exam {
     width: 235px;
   }
+  .card_parent_container {
+    display: flex;
+    flex-direction: column;
+  }
+  .video_course_parent_small_card {
+    margin-bottom: 60px;
+  }
   .exam_course_test_paper_name {
     width: 63%;
   }
