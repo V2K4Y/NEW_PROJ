@@ -946,9 +946,8 @@
 							</div>
 						</div>
 					</div>
-
-					<!-- Video course card ui for more than three video courses -->
-					<div class="row" ng-if="app_feature_status_data.ft_allow_video_course > 1">
+					<!-- Video course card ui for more than two video courses -->
+					<div class="row card_parent_container" ng-if="app_feature_status_data.ft_allow_video_course > 1">
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 video_course_parent_small_card" ng-repeat = "video_courses_deatil in video_courses_card_data_deatils" ng-style="textDirectionCSS === 'rtl' ? {'float':'right'}:{'float':'left'}">
 							<div class="row video_courses_container_parent_small_card" ng-click="togglePopupVideoCourses(video_courses_deatil[0])" data-toggle="modal" data-target="#live_class_details_modal">
 								<div class="xs-12 sm-12 md-12 lg-12">
@@ -1068,7 +1067,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="row" ng-if="app_feature_status_data.ft_allow_e_library > 1">
+						<div class="row card_parent_container" ng-if="app_feature_status_data.ft_allow_e_library > 1">
 							<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 video_course_parent_small_card" ng-repeat="e_library_course_detail in e_library_course_details" ng-style="textDirectionCSS === 'rtl' ? {'float':'right'}:{'float':'left'}">
 								<div class="row video_courses_container_parent_small_card" ng-click="getDetailsELibraryData(e_library_course_detail[0], true)" data-toggle="modal" data-target="#live_class_details_modal" data-toggle="modal" data-target="#live_class_details_modal">
 									<div class="xs-12 sm-12 md-12 lg-12">
