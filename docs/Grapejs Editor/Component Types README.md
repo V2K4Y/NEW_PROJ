@@ -1,14 +1,39 @@
-## Component Types in Editor-
+## Component Types in Editor
 
-There are three types of components are used in our editor as -
--- Basic Component
--- Homepage Component
--- Custom Code Component
+There are three types of components used in our editor:
 
-## Basic Component - There are some basic component inside basic components blocks. User can create responsive ui by using basic compoennts.
-Example - 1 col, 2 col, text, link, image, video, map etc.
+1. **Basic Component**
+2. **Homepage Component**
+3. **Custom Code Component(Extra)**
 
-## Homepage Component - These are custom components specifically designed for use on the homepage. Users can edit or update static content such as text, images, and more within these components.
-Example - Banner component, Musthead tagline component, Product Card component, Live Class Component, Video Course Component, E-Libarry Component, Testseries Component etc.
+---
 
-## Custom Code Component - User can add cutom code blocks (Only html and css) in editor.
+### 🧱 Basic Component -
+
+These are the standard components available in the "Basic Blocks" section. Users can create responsive UI layouts using these blocks.
+
+**Examples:**  
+1 column, 2 column, text, link, image, video, map, etc.
+
+---
+
+### 🏠 Homepage Component -
+
+Custom components designed specifically for use on the homepage. Users can easily update static content such as text, images, and more.
+
+**Examples:**  
+Banner Component, Musthead Tagline Component, Product Card Component, Live Class Component, Video Course Component, E-Library Component, Test Series Component, etc.
+
+Notes - See more details in the [Homepage Component Architecture](../Grapejs%20Editor/Editor%20Component/Homepage%20Component%20Architecture%20README.md).
+
+---
+
+### 🛠️ Custom Code Component(Extra) -
+
+Users can add custom HTML and CSS blocks directly into the editor using this plugin.
+
+---
+
+### 📸 Component Types Snapshot
+
+![GrapesJS Editor Screenshot](./Images/eg_components_types.webp)

@@ -6,10 +6,10 @@ To optimize homepage performance and improve the user experience, we adopt a Fir
 ## Loading Strategy of homepage component
 
 ## First View Components -
-1. - Only these components are fetched via API immediately on page load.
-2. - First view data laod based on visibilty of component inside first view port.
-3. - These APIs must resolve successfully before anything else loads.
-4. - A main loader is shown until this first view content finishes loading.
+1. Only these components are fetched via API immediately on page load.
+2. First view data laod based on visibilty of component inside first view port.
+3. These APIs must resolve successfully before anything else loads.
+4. A main loader is shown until this first view content finishes loading.
    Examples: Banner, Musthead Tagline, Product card, Live Course component are the come inside the first view if not update the orders of components.
 
 ## Background Component Loading -
@@ -19,8 +19,9 @@ To optimize homepage performance and improve the user experience, we adopt a Fir
 -- They can also use scroll or observer-based triggers (EG_GR_HELPER.observeElement()).
 
 ## example -
+```js
 function componentData () {
-    <!-- Prevents re-fetching the component data if it's already loaded, unless the user is a WL admin. This allows WL admins to re-fetch data when re-adding the component after deletion. -->
+    // Prevents re-fetching the component data if it's already loaded, unless the user is a WL admin. This allows WL admins to re-fetch data when re-adding the component after deletion.
     if (!EG_GR_HELPER.is_wl_admin_case && EG_GR_HELPER.is_testseries_data_func_called) return;
     EG_GR_HELPER.is_function_data_func_called = true;
     let form_data = new FormData();
@@ -55,9 +56,11 @@ function waitForComponentData() {
     }
 }
 waitForComponentData();
-<!-- If the component container is present in the first view(View Port) in the dom then load the component data on page load. -->
+// If the component container is present in the first view(View Port) in the dom then load the component data on page load.
 const target_element = document.querySelector("#component_body");
 if (target_element) {
-    <!-- Observe the elements if comes inside first view component, called the 'componentData()' function. -->
+    //Observe the elements if comes inside first view component, called the 'componentData()' function.
     EG_GR_HELPER.observeElement(target_element, componentData);
 }
+
+```
