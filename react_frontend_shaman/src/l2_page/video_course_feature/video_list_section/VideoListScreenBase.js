@@ -278,6 +278,8 @@ class VideoListCard extends Component {
             download_percent: 0
         };
         this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
+        this.show_download_icon = (isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4]) && !isIosMwebOpened());
+        this.is_three_column_layout = this.show_download_icon || this.props.data[5];
     }
 
     async handleVideoClick(video_id, is_video_free, video_duration) {
@@ -508,7 +510,8 @@ class VideoListCard extends Component {
                         <div className={`col-3 p-0 ${styles.video_list_card_img_container}`} onClick={() => this.handleVideoClick(this.props.data[0], this.props.data[4], this.props.data[2])}>
                             <VideoListImages video_thumbnail={this.props.data[3]} vc_cookie_value={this.props.getLatestVideoPlayDataFromCookies()[this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], this.props.data[0])]} show_play_button={this.props.video_course_api_response.video_course_details[7] || this.props.data[4]} />
                         </div>
-                        <div className="col-6" style={{ margin: 'auto 0' }}>
+                        {/* If is_three_column_layout variable true, this div will have className col-6 else col-9 */}
+                        <div className={`${this.is_three_column_layout ? "col-6" : "col-9"}`} style={{ margin: 'auto 0' }}>
                             <div className="row">
                                 <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '0.9em',  ...overflow_multiline_text_style }}>{this.props.data[1]}</span>
                             </div>
@@ -541,30 +544,34 @@ class VideoListCard extends Component {
                                 </div>
                                 : null}
                         </div>
-                        <div className='col-3'>
-                            <div className='d-flex h-100 justify-content-center align-items-center'>
-                                {this.props.data[5] !== null
-                                    ? <img loading='lazy' src={study_material} alt='study_material' style={{ width: '32px', height: '32px' }} onClick={() => this.props.showStudyMaterialModal([ this.props.data[5][0][0], this.props.data[5][0][1], this.props.data[0], this.props.data[1] ])}></img>
-                                    : null
-                                }
-                                {(isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4]) && !isIosMwebOpened())
-                                    ? this.state.video_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.data[0]}`)
-                                        ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '32px', marginLeft: '6px' }} ></img>
-                                        : !this.state.show_progress_bar
-                                            ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>
-                                            : <div style={{ width: '30px', height: '30px', marginLeft: '6px' }}>
-                                                <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
-                                                    styles={buildStyles({
-                                                        pathColor: '#a31818',
-                                                        textColor: '#a31818',
-                                                        textSize: '26px',
-                                                    })}
-                                                />
-                                            </div>
-                                    : null
-                                }
-                            </div>
-                        </div>
+                        {/* If is_three_column_layout variable true, this div will render else it will not render */}
+                        { this.is_three_column_layout 
+                            ?   <div className='col-3'>
+                                    <div className='d-flex h-100 justify-content-center align-items-center'>
+                                        {this.props.data[5] !== null
+                                            ? <img loading='lazy' src={study_material} alt='study_material' style={{ width: '32px', height: '32px' }} onClick={() => this.props.showStudyMaterialModal([ this.props.data[5][0][0], this.props.data[5][0][1], this.props.data[0], this.props.data[1] ])}></img>
+                                            : null
+                                        }
+                                        {this.show_download_icon
+                                            ? this.state.video_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.data[0]}`)
+                                                ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '32px', marginLeft: '6px' }} ></img>
+                                                : !this.state.show_progress_bar
+                                                    ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>
+                                                    : <div style={{ width: '30px', height: '30px', marginLeft: '6px' }}>
+                                                        <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
+                                                            styles={buildStyles({
+                                                                pathColor: '#a31818',
+                                                                textColor: '#a31818',
+                                                                textSize: '26px',
+                                                            })}
+                                                        />
+                                                    </div>
+                                            : null
+                                        }
+                                    </div>
+                                </div>
+                            : null
+                        }
                     </div>
                 </Card.Body>
             </Card>
