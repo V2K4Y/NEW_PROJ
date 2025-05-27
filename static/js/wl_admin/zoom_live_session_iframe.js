@@ -375,9 +375,11 @@ function addOptionsInDropDown() {
         // Add custom record button if Zoom account is not paid (This will be the case for Free Pools).
         if (ZOOM_URL_DS.is_account_paid === false && !$('a[aria-label="Record"]').length && !$('button[aria-label="Record"]').length) {
             let record_dropdown_html =`
-                <a tabindex="-1" aria-label="Record" aria-selected="false" data-rr-ui-dropdown-item="" class="dropdown-item dropdown_recording_button" role="button" href="#">Record</a>
+                <a tabindex="-1" aria-label="Record" aria-selected="false" data-rr-ui-dropdown-item="" class="dropdown-item dropdown_recording_button" role="button" href="#" onclick="startRecording()">Record</a>
                 <div class="common-ui-component__dropdown-divider2 whiteboard-in-dropdown"></div>`;
             $("#moreButton div.more-button__pop-menu").prepend(record_dropdown_html);   // For mobile view attach the buttons
+        } else {
+            $('a[aria-label="Record"]').attr('onClick', 'clickedOnstartRecordingBtn()');
         }
     }, 10);
 }
@@ -561,7 +563,7 @@ function addStartRecordingButton() {
         let html = `
             <div feature-type="record" style="position: relative; display: none;">
                 <div class="footer-record-button">
-                    <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Record">
+                    <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Record" onclick=startRecording()>
                         <div class="footer-button-base__img-layer">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path fill-rule="evenodd" clip-rule="evenodd" d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Zm1.5 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Zm-10 7a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z" fill="#fff" fill-opacity="0.62"></path>
@@ -591,11 +593,23 @@ function addStartRecordingButton() {
             $('div[feature-type="chat"]').after(html);
             $('div[feature-type="record"]').show();
         }
+    } else {
+        setTimeout(() => {
+            $('button[aria-label="Record"]').attr('onClick', 'clickedOnstartRecordingBtn()');
+        }, 500);
     }
-    setTimeout(() => {  // Attach onClick event listener functions for recording and pausing
-        // For Desktop view, Mobile view
-        $('button[aria-label="Record"], a[aria-label="Record"]').attr('onClick', 'startRecording()');
-    }, 500);
+}
+
+function clickedOnstartRecordingBtn() {
+    const interval_id = setInterval(() => {
+        const record_to_cloud_btn = $('a[aria-label="Record to the Cloud"]');
+        if (record_to_cloud_btn.length) {
+            record_to_cloud_btn.attr('onClick', 'startRecording()');
+            const native_btn = record_to_cloud_btn[0];
+            native_btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+            clearInterval(interval_id);
+        }
+    }, 100); // check every 100ms
 }
 
 function generateAlert(status, msg) {
