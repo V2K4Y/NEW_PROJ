@@ -198,6 +198,7 @@ export class ELibraryCard extends Component {
             download_percent: 0,
             open_pdf_url_pwa: null
         };
+        this.is_three_column_layout = (this.props.data[2] || this.props.course_api_response[7]) || this.props.video_pdf;
     }
 
     async getEbookData(ebook_file_id, callback, is_download = false, is_video_pdf = false) {
@@ -344,47 +345,52 @@ export class ELibraryCard extends Component {
                                 <img className='m-auto' style={{ width: '35px' }} loading='lazy' src={pdf} alt='pdf-img'></img>
                             </div>
                         </div>
-                        <div className="col-7" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
+                        {/* If is_three_column_layout variable true, this div will have className col-7 else col-10 */}
+                        <div className={`${this.is_three_column_layout ? "col-7" : "col-10"}`} style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
                             <div className="row">
                                 <span className={`col-12 ${styles.ebook_name}`} style={{...overflow_multiline_text_style}}>{this.props.data[1]}</span>
                             </div>
                         </div>
-                        <div className="col-3" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
-                            {this.props.video_pdf
-                                ? <img className={this.props.app_language === 'ar' ? styles.rtl_arrow : styles.ltr_arrow} style={{ width: '25px' }} src={arrow} alt='arrow'></img>
-                                : this.props.data[2] || this.props.course_api_response[7]
-                                    ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
-                                        {isAppUpdatedToLatestVersion(5.0)
-                                            ? this.state.ebook_download_completed || Object.keys(this.props.downloaded_ebook_data).includes(this.props.data[0])
-                                                ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
-                                                /* Show the download icon under these conditions:
-                                                    1. Opened in the iOS app
-                                                    2. On mWeb: When download is aloowed by admin.
-                                                    3. Hide the download icon in Safari browser because PDFs opened only instead of downloading.
-                                                */
-                                                : !isIosMwebOpened() || (this.props.allow_e_books_download && !isSafariBrowser())
-                                                    ? ( !this.state.show_progress_bar
-                                                        ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
-                                                        : <div style={{ width: '30px', height: '30px' }}>
-                                                            <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
-                                                                styles={buildStyles({
-                                                                    pathColor: '#a31818',
-                                                                    textColor: '#a31818',
-                                                                    textSize: '26px',
-                                                                })}
-                                                            />
-                                                        </div>
-                                                    )
-                                                    : null
-                                            : null
-                                        }
-                                        <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>{this.props.translate('courses.common_btn_txt.view')}</span>
-                                    </div>
-                                    : <div>
-                                        <img className="d-block m-auto" loading='lazy' src={images['lock.svg']} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}`); }}></img>
-                                    </div>
-                            }
-                        </div>
+                        {/* this div will render only if course is purchased, e-book is free, or if it is study material */}
+                        { this.is_three_column_layout
+                            ? <div className="col-3" style={{ margin: 'auto 0', paddingInlineStart: '0' }}>
+                                {this.props.video_pdf
+                                    ? <img className={this.props.app_language === 'ar' ? styles.rtl_arrow : styles.ltr_arrow} style={{ width: '25px' }} src={arrow} alt='arrow'></img>
+                                    : this.props.data[2] || this.props.course_api_response[7]
+                                        ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
+                                            {isAppUpdatedToLatestVersion(5.0)
+                                                ? this.state.ebook_download_completed || Object.keys(this.props.downloaded_ebook_data).includes(this.props.data[0])
+                                                    ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
+                                                    /* Show the download icon under these conditions:
+                                                        1. Opened in the iOS app
+                                                        2. On mWeb: When download is aloowed by admin.
+                                                        3. Hide the download icon in Safari browser because PDFs opened only instead of downloading.
+                                                    */
+                                                    : !isIosMwebOpened() || (this.props.allow_e_books_download && !isSafariBrowser())
+                                                        ? ( !this.state.show_progress_bar
+                                                            ? <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                                            : <div style={{ width: '30px', height: '30px' }}>
+                                                                <CircularProgressbar value={this.state.download_percent} text={`${Math.round(this.state.download_percent)}%`}
+                                                                    styles={buildStyles({
+                                                                        pathColor: '#a31818',
+                                                                        textColor: '#a31818',
+                                                                        textSize: '26px',
+                                                                    })}
+                                                                />
+                                                            </div>
+                                                        )
+                                                        : null
+                                                : null
+                                            }
+                                            <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>{this.props.translate('courses.common_btn_txt.view')}</span>
+                                        </div>
+                                        : <div>
+                                            <img className="d-block m-auto" loading='lazy' src={images['lock.svg']} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}`); }}></img>
+                                        </div>
+                                }
+                                </div>
+                            : null    
+                        }       
                     </div>
                 </Card.Body>
                 {this.state.open_pdf_url_pwa
