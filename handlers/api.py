@@ -7888,6 +7888,11 @@ class PaymentWebhook(BaseHandler):
             if razorpay_gen_hash == razorpay_get_hash:
                 data = escape.json_decode(raw_data)
 
+                # The code is for testing purpose, it will be removed after testing
+                # Dump razor pay webhook to identify the format.
+                with open('webhook_data.log', 'a') as f:
+                    f.write(raw_data)
+
                 paid_via_payment_link_or_smart_collect = data['event'] in ['payment_link.paid', 'virtual_account.credited', 'qr_code.credited']
                 if data['event'] == 'payment_link.paid':
                     status = data['payload']['payment_link']['entity']['status'] == 'paid'
