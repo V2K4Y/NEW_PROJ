@@ -267,13 +267,13 @@
                         <div class="col-md-6">
                             <div class="row">
                                 <div class="col-md-5">
-                                    <input class="form-control iphone_date_time_css" type="date" name="start_date" onchange="calculateDurationOfCourse();" required>
+                                    <input class="form-control iphone_date_time_css" type="date" name="start_date" onchange="calculateDurationOfCourse();" onclick="this.showPicker && this.showPicker();" required>
                                 </div>
                                 <div class="col-md-2">
                                     <div style="text-align:center; padding-top:4px;">To</div>
                                 </div> 
                                 <div class="col-md-5">
-                                    <input class="form-control iphone_date_time_css" type="date" name="end_date" onchange="calculateDurationOfCourse();" required>
+                                    <input class="form-control iphone_date_time_css" type="date" name="end_date" onchange="calculateDurationOfCourse();" onclick="this.showPicker && this.showPicker();" required>
                                 </div>
                             </div>
                             <span class="font-weight-bold small text-muted" id="total_duration">0 days</span>

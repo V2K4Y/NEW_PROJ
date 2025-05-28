@@ -411,11 +411,11 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Schedule Date <sup class="red">*</sup></label>
-                        <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" id="schedule_date" min="${formatted_current_date}" required>
+                        <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" id="schedule_date" min="${formatted_current_date}" onclick="this.showPicker && this.showPicker();" required>
                     </div>   
                     <div class="row mb-1" style="display: none;">
                         <label class="col-form-label">End Date <sup class="red">*</sup></label>
-                        <input class="form-control iphone_date_time_css" type="datetime-local" name="end_date" id="end_date" min="${formatted_current_date}">
+                        <input class="form-control iphone_date_time_css" type="datetime-local" name="end_date" id="end_date" min="${formatted_current_date}" onclick="this.showPicker && this.showPicker();">
                     </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Duration (Minutes) <sup class="red">*</sup></label>
@@ -2455,9 +2455,9 @@ function editSelectedLiveClassDetails(live_class_id, course_start_date, course_e
     tr_live_class.find(".edit_live_class_details").hide();
     tr_live_class.find(".save_live_class_details").show();
     if (is_date_editable) {
-        tr_live_class.find('.live_class_scheduled_date').replaceWith(`<input class="form-control" type="datetime-local" name="schedule_date" required value=${live_class_start_date} min=${course_start_date + "T00:00"} max=${course_end_date + "T23:59"}>`);
+        tr_live_class.find('.live_class_scheduled_date').replaceWith(`<input class="form-control" type="datetime-local" name="schedule_date" required value=${live_class_start_date} min=${course_start_date + "T00:00"} max=${course_end_date + "T23:59"} onclick="this.showPicker && this.showPicker();">`);
     } else {
-        tr_live_class.find('.live_class_scheduled_date').replaceWith(`<span tabindex="0" data-toggle="tooltip" data-original-title="The Start Date can only be modified up to one hour before the original scheduled time"><input class="form-control" type="datetime-local" name="schedule_date" required disabled style="pointer-events: none;" value=${live_class_start_date} min=${course_start_date + "T00:00"} max=${course_end_date + "T23:59"}></span>`);
+        tr_live_class.find('.live_class_scheduled_date').replaceWith(`<span tabindex="0" data-toggle="tooltip" data-original-title="The Start Date can only be modified up to one hour before the original scheduled time"><input class="form-control" type="datetime-local" name="schedule_date" required disabled style="pointer-events: none;" value=${live_class_start_date} min=${course_start_date + "T00:00"} max=${course_end_date + "T23:59"} onclick="this.showPicker && this.showPicker();"></span>`);
         $('[data-toggle="tooltip"]').tooltip({trigger: "hover"});
     }
     if (subject_id !== 'null') {
@@ -2498,7 +2498,7 @@ function editLiveClassByCalendarView(course_start_date, course_end_date, live_cl
     if (is_date_editable) {
         form_live_class.find('.live_class_scheduled_date').replaceWith(`<input class="form-control" type="datetime-local" name="schedule_date" required value="${getComparableDate(live_class_start_date, true)}" min=${getComparableDate(course_start_date) + "T00:00"} max=${getComparableDate(course_end_date) + "T23:59"}>`);
     } else {
-        form_live_class.find('.live_class_scheduled_date').replaceWith(`<span tabindex="0" data-toggle="tooltip" data-original-title="The Start Date can only be modified up to one hour before the original scheduled time"><input class="form-control" type="datetime-local" name="schedule_date" required disabled style="pointer-events: none;" value="${getComparableDate(live_class_start_date, true)}" min=${getComparableDate(course_start_date) + "T00:00"} max=${getComparableDate(course_end_date) + "T23:59"}></span>`);
+        form_live_class.find('.live_class_scheduled_date').replaceWith(`<span tabindex="0" data-toggle="tooltip" data-original-title="The Start Date can only be modified up to one hour before the original scheduled time"><input class="form-control" type="datetime-local" name="schedule_date" required disabled style="pointer-events: none;" value="${getComparableDate(live_class_start_date, true)}" min=${getComparableDate(course_start_date) + "T00:00"} max=${getComparableDate(course_end_date) + "T23:59"} onclick="this.showPicker && this.showPicker();"></span>`);
         $('[data-toggle="tooltip"]').tooltip({trigger: "hover"});
     }
     if (subject_id !== 'null') {
@@ -2899,13 +2899,13 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
             <div class="col-md-6">
                 <div class="row">
                     <div class="col-md-5">
-                        <input class="form-control" type="date" name="live_class_course_start_date" value="${course_start_date}" min="${course_start_date}" onchange="setMinEndDate()" required>
+                        <input class="form-control" type="date" name="live_class_course_start_date" value="${course_start_date}" min="${course_start_date}" onchange="setMinEndDate()" onclick="this.showPicker && this.showPicker();" required>
                     </div>
                     <div class="col-md-2">
                         <div style="text-align:center; padding-top:4px;">To</div>
                     </div> 
                     <div class="col-md-5">
-                        <input class="form-control" type="date" name="live_class_course_end_date" onchange="calculateDurationOfCourse();" value="${course_end_date}" min="${getComparableDate(new Date())}" required>
+                        <input class="form-control" type="date" name="live_class_course_end_date" onchange="calculateDurationOfCourse();" value="${course_end_date}" min="${getComparableDate(new Date())}" onclick="this.showPicker && this.showPicker();" required>
                     </div>
                 </div>
             </div>
@@ -3343,13 +3343,13 @@ function appendLiveClassScheduleHTML() {
             <div class="row form-group justify-content-center schedule_later_items live_class_schedule_date">
                 <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" min="${course_start_date}" max="${course_end_date ? course_end_date : ''}" required>
+                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" min="${course_start_date}" max="${course_end_date ? course_end_date : ''}" onclick="this.showPicker && this.showPicker();" required>
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items" style="display:none;">
                 <label class="col-md-3 col-form-label">End Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control iphone_date_time_css end_date" type="datetime-local" name="end_date"  min="${course_start_date}" max="${course_end_date ? course_end_date : ''}">
+                    <input class="form-control iphone_date_time_css end_date" type="datetime-local" name="end_date"  min="${course_start_date}" max="${course_end_date ? course_end_date : ''} onclick="this.showPicker && this.showPicker();"">
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items">
