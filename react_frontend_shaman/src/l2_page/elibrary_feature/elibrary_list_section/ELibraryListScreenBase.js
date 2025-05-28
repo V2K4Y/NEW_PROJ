@@ -201,7 +201,7 @@ export class ELibraryCard extends Component {
         this.is_three_column_layout = (this.props.data[2] || this.props.course_api_response[7]) || this.props.video_pdf;
     }
 
-    async getEbookData(ebook_file_id, callback, is_download = false, is_video_pdf = false) {
+    async getEbookData(ebook_file_id, successCallback, errorCallback, is_download = false, is_video_pdf = false) {
         // To get the url of e-book/video pdf.
         let opt_req_parameters = {};
         if (is_video_pdf) {
@@ -244,11 +244,10 @@ export class ELibraryCard extends Component {
         let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
             // Callback to be executed either to download ebook or open it directly.
-            callback(resp.result.data);
+            successCallback(resp.result.data);
         } else {
             this.props.errorStateHandler(resp.msg);
-            this.props.updateLoaderState(false);
-            this.updateProgressBarState(false);
+            errorCallback();
         }
     }
 
@@ -273,19 +272,25 @@ export class ELibraryCard extends Component {
         }
 
         this.props.updateLoaderState(true);
-        await this.getEbookData(dropbox_ebook_file_id, (ebook_data) => {
-            if (isPWAApp()) {
-                const url = `${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data))}`;
-                this.setState({open_pdf_url_pwa: url});
-                return;
-            }
-            // Sending msg to Swift to open pdf
-            let msg_wv = {
-                'wv_action': 'open_ebook_pdf',
-                'wv_data': is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-        }, false, is_video_pdf);
+        await this.getEbookData(
+            dropbox_ebook_file_id,
+            (ebook_data) => {
+                if (isPWAApp()) {
+                    const url = `${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data))}`;
+                    this.setState({open_pdf_url_pwa: url});
+                    return;
+                }
+                // Sending msg to Swift to open pdf
+                let msg_wv = {
+                    'wv_action': 'open_ebook_pdf',
+                    'wv_data': is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            },
+            () => this.props.updateLoaderState(false),
+            false, 
+            is_video_pdf
+        );
 
         if (getParamValueOrPathNameFromMwebURL('ebook_id')) {
             removeAllQueryParameterFromURL();
@@ -297,23 +302,31 @@ export class ELibraryCard extends Component {
     }
 
     async downloadEbook(course_id, course_name, download_item_id, download_item_name) {
-        isIosMwebOpened() ? this.props.updateLoaderState(true) : this.updateProgressBarState(true);
+        const updateLoaderOrProgressBarState = (state_value) => {
+            isIosMwebOpened() ? this.props.updateLoaderState(state_value) : this.updateProgressBarState(state_value);
+        }
+        updateLoaderOrProgressBarState(true);
 
         // Get the e-book url and send message to Swift to download it.
-        await this.getEbookData(download_item_id, (ebook_data) => {
-            // It will return the array containing [l2_name, course_name, download_item_name]
-            // If app is updated, then it will return the encoded values to prevent any invalid string character error
-            const download_data_name_list = getL2CourseAndItemNameForDownload(`${ebook_data.l2_name}`, `${course_name}`, `${download_item_name}`);
-            // Message send to Swift to start the download and execute post download function.
-            downloadData(ebook_data.l2_id, download_data_name_list[0], course_id, download_data_name_list[1], download_item_id, download_data_name_list[2], ebook_data.dropbox_temp_link, 'elib_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
-                this.setState({ ebook_download_completed: true }, () => {
-                    // Update state with downloaded data
-                    this.props.updateDownloadedData();
-                });
-            }, (percent) => {
-                this.setState({ download_percent: percent });
-            }, this.props.updateLoaderState, this.props.updateLoaderText)
-        }, true);
+        await this.getEbookData(
+            download_item_id,
+            (ebook_data) => {
+                // It will return the array containing [l2_name, course_name, download_item_name]
+                // If app is updated, then it will return the encoded values to prevent any invalid string character error
+                const download_data_name_list = getL2CourseAndItemNameForDownload(`${ebook_data.l2_name}`, `${course_name}`, `${download_item_name}`);
+                // Message send to Swift to start the download and execute post download function.
+                downloadData(ebook_data.l2_id, download_data_name_list[0], course_id, download_data_name_list[1], download_item_id, download_data_name_list[2], ebook_data.dropbox_temp_link, 'elib_ds', this.updateProgressBarState, this.props.errorStateHandler, () => {
+                    this.setState({ ebook_download_completed: true }, () => {
+                        // Update state with downloaded data
+                        this.props.updateDownloadedData();
+                    });
+                }, (percent) => {
+                    this.setState({ download_percent: percent });
+                }, this.props.updateLoaderState, this.props.updateLoaderText)
+            },
+            () => updateLoaderOrProgressBarState(false),
+            true
+        );
     }
 
     hidePWAOpenPDFModalAndLoader = () => {
