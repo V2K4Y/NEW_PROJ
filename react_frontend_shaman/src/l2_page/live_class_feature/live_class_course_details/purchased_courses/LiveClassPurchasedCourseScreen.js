@@ -3,6 +3,7 @@ import { importAllImages } from '../../../../Constant';
 import styles from './LiveClassPurchasedCourseScreen.module.css';
 import LiveClassScheduleData from './LiveClassScheduleData';
 import { Form } from 'react-bootstrap';
+import LiveClassGroupBySubjectAccordion from './LiveClassGroupBySubjectAccordion';
 
 const images = importAllImages(require.context('../../assets', false, /\.(gif|jpe?g|svg)$/));
 
@@ -150,6 +151,33 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         this.preparePurchasedCourseSubjectsData();
     }
 
+    getCommonProps(data, for_active_class = false) {
+        // It returns the props that need to send to the component
+        const { translate, app_language, playVideo, downloadRecordedVideo, downloaded_videos_data, course_data, updateDownloadedData, getZoomSDKCredentials } = this.props;
+
+        const common = {
+            translate,
+            app_language,
+            live_class_data: data,
+        };
+
+        if (for_active_class) {
+            return {
+                ...common,
+                getZoomSDKCredentials
+            };
+        }
+
+        return {
+            ...common,
+            playVideo,
+            downloadRecordedVideo,
+            downloaded_videos_data,
+            course_data,
+            updateDownloadedData
+        };
+    }
+
     render() {
         return (
             <div className='h-100 d-flex flex-column'>
@@ -174,7 +202,10 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data, index) => {
                                 return (
                                     <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                       <LiveClassScheduleData translate={this.props.translate} app_language={this.props.app_language} is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} getZoomSDKCredentials={this.props.getZoomSDKCredentials} /> 
+                                        {this.state.subject_wise_sorting
+                                            ? <LiveClassGroupBySubjectAccordion {...this.getCommonProps(data, true)} />
+                                            : <LiveClassScheduleData {...this.getCommonProps(data, true)} /> 
+                                        }
                                     </div>
                                 )
                             })}
@@ -185,7 +216,10 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data, index) => {
                                 return (
                                     <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
-                                        <LiveClassScheduleData translate={this.props.translate} app_language={this.props.app_language} is_sorting_by_subject={this.state.subject_wise_sorting} live_class_data={data} playVideo={this.props.playVideo} downloadRecordedVideo={this.props.downloadRecordedVideo} downloaded_videos_data={this.props.downloaded_videos_data} course_data={this.props.course_data} updateDownloadedData={this.props.updateDownloadedData} />
+                                        {this.state.subject_wise_sorting
+                                            ? <LiveClassGroupBySubjectAccordion {...this.getCommonProps(data)} />
+                                            : <LiveClassScheduleData {...this.getCommonProps(data)} />
+                                        }
                                     </div>
                                 )
                             })}

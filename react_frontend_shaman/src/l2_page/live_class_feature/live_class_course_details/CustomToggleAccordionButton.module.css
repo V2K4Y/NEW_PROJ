@@ -1,0 +1,25 @@
+.overflow_text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live_class_started {
+    height: 16px;
+    background-color: rgb(184, 30, 30);
+    color: white;
+    font-weight: 700;
+    font-size: 0.7rem;
+    border-radius: 3px;
+    padding: 0px 5px;
+}
+
+.live_class_text {
+    width: 6px;
+    height: 6px;
+    border: 1px solid white;
+    border-radius: 100%;
+    background: white;
+    display: inline-block;
+    vertical-align: middle;
+}
