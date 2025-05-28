@@ -1,0 +1,69 @@
+# Internal libraries
+import os, json, base64
+import asyncio
+
+# External libraries
+from dotenv import load_dotenv
+import asyncpg, aiohttp
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+
+    meta_keys_for_access_token_and_refresh_token_config_mapping = {
+        'dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config' : 'dropbox_move_data_from_temp_to_live_video_folder_access_token', 
+        'dropbox_live_class_video_upload_refresh_token_config' : 'dropbox_live_class_video_upload_access_token',
+        'dropbox_temp_data_upload_refresh_token_config' : 'dropbox_temp_data_upload_access_token'
+    }
+
+    async with pool.acquire() as connection:
+        q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
+        db_result_refresh_configs = await connection.fetch(q, meta_keys_for_access_token_and_refresh_token_config_mapping.keys())
+
+    # Make API call using "refresh_config" to get "access_token"
+    for db_result_row in db_result_refresh_configs:
+        refresh_config = json.loads(db_result_row['meta_value'])
+        auth_headers = base64.b64encode(("%s:%s" % (refresh_config['app_key'], refresh_config['app_secret'])).encode("utf-8")).decode("utf-8")
+        req_headers = {
+            'Authorization': 'Basic %s' % auth_headers,
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+        data = {
+            "refresh_token": refresh_config['refresh_token'],
+            "grant_type": "refresh_token"
+        }
+        url = "https://api.dropbox.com/oauth2/token"
+        async with aiohttp.ClientSession() as session:
+            resp = await session.post(url, data = data, headers = req_headers)
+            if resp.status == 200:
+                access_token = (await resp.json())['access_token']
+            else:
+                error_msg = await resp.text()
+                raise Exception(error_msg)
+            
+        # Update "access_token" in DB and update the cron run date
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_general_configurations_data SET meta_value = $1 WHERE meta_key = $2;"
+                await connection.execute(q, access_token, meta_keys_for_access_token_and_refresh_token_config_mapping[db_result_row['meta_key']])
+
+        print("Dropbox access token updated ==> %s" % meta_keys_for_access_token_and_refresh_token_config_mapping[db_result_row['meta_key']])
+        
+    
+    print("Dropbox access token updated successfully.")   
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
