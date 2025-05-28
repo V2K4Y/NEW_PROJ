@@ -6,6 +6,11 @@
     font-family: poppins;
 }
 
+.live_class_accordion_card {
+    border: 0px !important;
+    font-family: poppins;
+}
+
 .live_class_scheduled_date, .live_class_started {
     height: 16px;
     background-color: rgb(184, 30, 30);
@@ -70,44 +75,4 @@
 
 .accordion_button_container button {
     padding: 0.6rem 1.25rem !important;
-}
-
-.lecture_no {
-    padding-inline-end: 0 !important;
-    padding-inline-start: 5px !important;
-    display: inline-block;
-    text-align: center;
-    font-size: 14px;
-}
-
-.lecture_details {
-    padding-inline-end: 0 !important;
-    padding-inline-start: 2px !important;
-}
-
-.lecture_title {
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-inline-end: 0.5rem;
-}
-
-.live_class_lecture_icons_text {
-    font-size: 0.85rem;
-    vertical-align: middle;
-    color: #515A79;
-}
-
-.live_class_list_join_btn {
-    padding: 0px 5px 2px;
-    border-radius: 3.853px;
-    border: 0.963px solid #07C269;
-    background: #07C269;
-    box-shadow: 0px 1.9264050722122192px 3.8528101444244385px 0px rgba(0, 0, 0, 0.15);
-    color: #FFF;
-    font-size: 13px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
 }

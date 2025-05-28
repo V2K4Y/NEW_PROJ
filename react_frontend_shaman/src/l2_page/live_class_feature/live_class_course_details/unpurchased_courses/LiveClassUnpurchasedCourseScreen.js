@@ -1,40 +1,12 @@
-import { Component, useContext } from 'react';
-import { convertTimeIntoHrsMinsOrSecs, formatDate, formatTimeWithLocalizedAMPM, importAllImages, overflow_multiline_text_style } from '../../../../Constant';
-import { Card, Accordion, useAccordionButton, AccordionContext } from 'react-bootstrap';
+import { Component } from 'react';
+import { convertTimeIntoHrsMinsOrSecs, formatDate, formatTimeWithLocalizedAMPM, overflow_multiline_text_style } from '../../../../Constant';
+import { Card, Accordion } from 'react-bootstrap';
 import styles from './LiveClassUnpurchasedCourseScreen.module.css';
 import video_arrow from '../../../../assests/video_arrow.svg';
 import { AiOutlineHourglass, AiFillPlayCircle } from "react-icons/ai";
 import image_loader from "../../../../general_components/loader/iPhone_loading.gif";
 import LiveClassLectures from './LiveClassLectures';
-
-const images = importAllImages(require.context('../../../live_class_feature/assets', false, /\.(gif|jpe?g|svg)$/));
-
-function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey, translate, app_language }) {
-    // To customize Accordion button
-    const { activeEventKey } = useContext(AccordionContext);
-    const decoratedOnClick = useAccordionButton(eventKey);
-    // 'activeEventKey' stores index of accordion in an array which are active/expanded.
-    // And when there is only one subject then 'activeEventKey' stores index '0' as a string(due to 'defaultActiveKey' prop on Accordion) and when we collapse it, it becomes null.
-    // So here we are checking both the condition to expand and collapse accordion.
-    const is_current_event_key = typeof (activeEventKey) === 'object' && activeEventKey !== null ? activeEventKey.includes(eventKey) : activeEventKey === eventKey;
-
-    return (
-        <button type="button" style={{ width: '100%', border: '0' }} onClick={decoratedOnClick}>
-            <div className='row' style={{ lineHeight: '1.4' }}>
-                <div className='col-10 d-flex flex-column' style={{ paddingInlineEnd: '0' }}>
-                    <span className={styles.overflow_text} style={{ fontWeight: '600', textAlign: app_language === 'ar' ? 'right' : 'left' }}>{subject_name}</span>
-                    <span className={styles.overflow_text} style={{ fontSize: '0.9em', textAlign: app_language === 'ar' ? 'right' : 'left' }}>{translate('courses.live_class.by')} {teacher_name}</span>
-                </div>
-                <div className='col-2 d-flex justify-content-end'>
-                    {!is_current_event_key
-                        ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' style={{ width: '1.38em' }} />
-                        : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' style={{ width: '1.38em' }} />
-                    }
-                </div>
-            </div>
-        </button>
-    );
-}
+import CustomToggleAccordionButton from '../CustomToggleAccordionButton';
 
 export default class LiveClassUnpurchasedCourseScreen extends Component {
     constructor(props) {
