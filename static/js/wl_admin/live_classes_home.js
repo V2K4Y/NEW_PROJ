@@ -1012,10 +1012,12 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             $(btn_node).prop("disabled", false);
-            // Empty the pre-filled fields
-            form_node.html('');
             showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
             appendLiveClassScheduleHTML();
+            // Empty the pre-filled fields
+            form_node.html('');
+            // Smoothly scrolls to the element with ID 'card_scheduled_classes' on form successfully submit
+            document.getElementById('card_scheduled_classes').scrollIntoView({ behavior: 'smooth' });
             // When pagination will not be available below line will become NaN
             let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
             if (isNaN(current_pagination_page_number)) {
