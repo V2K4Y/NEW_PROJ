@@ -7886,13 +7886,13 @@ class PaymentWebhook(BaseHandler):
             razorpay_gen_hash= sha.hexdigest()
             razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
             if razorpay_gen_hash == razorpay_get_hash:
-                data = escape.json_decode(raw_data)
-
                 # The code is for testing purpose, it will be removed after testing
                 # Dump razor pay webhook to identify the format.
-                new_decoded_data = escape.json_encode(data)
+                dump_data = '%s\nClient ID - %s\n%s\n\n' % (str(raw_data), self.eg_hosttable_prefix, datetime.now())
                 with open('webhook_data.log', 'a', encoding="utf-8") as f:
-                    f.write(new_decoded_data)
+                    f.write(dump_data)
+                
+                data = escape.json_decode(raw_data)
 
                 paid_via_payment_link_or_smart_collect = data['event'] in ['payment_link.paid', 'virtual_account.credited', 'qr_code.credited']
                 if data['event'] == 'payment_link.paid':
