@@ -911,7 +911,7 @@ export default class L2Sidebar extends Component {
                             {/* Here we set the json key name as per the sidebar heading which follws this rule - all alphabets should be small and joined by '_' */}
                             <span>{this.props.translate(`courses.sidebar.${this.state.sidebar_header_heading.toLowerCase().split(" ").join("_")}`)}
                             </span>
-                            {this.state.hide_profile_header_info
+                            {this.state.hide_profile_header_info || isIosMwebOpened()
                                 ? null
                                 : <BsInfoLg style={{ float: this.props.app_language === "ar" ? 'left' : 'right' }} onClick={() => { this.setState({ show_profile_header_info_modal: true }) }} />
                             }
