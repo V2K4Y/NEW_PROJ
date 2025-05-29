@@ -2394,7 +2394,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 <tr id="tr_live_class_id_${row[0]}">
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
                     <td style="padding-top:25px;">
-                        <input class="form-control mb-2 scheduled_live_class_name" type="text" name="live_class_name" value="${scapeSequence(row[1])}" required disabled>
+                        <input class="form-control mb-2 scheduled_live_class_name" style="width: auto; max-width:200px;" type="text" name="live_class_name" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                         <span>(${row[8]})</span><div class="mx-1" style="display:inline-block;">${html_btn_recording_and_delete}</div>
                     </td>
                     <td><span class="live_class_subjects">${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</span></td>
