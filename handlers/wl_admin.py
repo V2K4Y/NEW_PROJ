@@ -12939,7 +12939,11 @@ class LiveClasses(BaseHandler):
                     FROM eg_live_class_courses
                     WHERE ID = $1;
                     '''
-                course_description = escape.json_decode(await connection.fetchval(q, course_id))
+                description_result = await connection.fetchval(q, course_id)
+                if description_result:
+                    course_description = escape.json_decode(description_result)
+                else:
+                    course_description = {}
 
             # Converting DS from list of objects to list of list
             scheduled_live_classes_data_list, scheduled_week_days = [], set()
@@ -13124,6 +13128,8 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT description, course_start_date::TEXT, course_end_date::TEXT FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 db_result_course_data = await connection.fetchrow(q, course_id, self.eg_hosttable_prefix)
+                if db_result_course_data is None:
+                    return self.write_api_response("", False, "Course not found.")
 
                 # Get scheduled classes data. If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
@@ -13430,8 +13436,11 @@ class LiveClasses(BaseHandler):
                 course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "Video uploading is not allowed as this course is not owned by you.")
-                # As we are getting size in bytes, so convert it to MBs
-                dropbox_video_file_size = resp_json['metadata']['size'] / 1024 / 1024
+                if 'metadata' in resp_json and 'size' in resp_json['metadata']:
+                    # As we are getting size in bytes, so convert it to MBs
+                    dropbox_video_file_size = resp_json['metadata']['size'] / 1024 / 1024
+                else:
+                    dropbox_video_file_size = 0
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
