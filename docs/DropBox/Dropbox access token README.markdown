@@ -30,7 +30,7 @@ We use the following access tokens in our system:
 
 - **Refresh Script**:
 
-    A dedicated script, `refreshDropboxAccessToken.py`, is used to automatically update this token periodically using the refresh token flow.
+    A dedicated script, `shaman-mirror/util/auto_update/refreshDropboxAccessToken.py`, is used to automatically update this token periodically using the refresh token flow.
 
 - **Automation**: This script is scheduled (e.g., via a cron job) to run before token expiry to ensure continuity in data movement operations.
 #### Local Development Server
@@ -44,6 +44,6 @@ We use the following access tokens in our system:
 
 - **Refresh Script**:
 
-   A dedicated script `refreshDropboxAccessTokenForLocalServer.py` is provided to refresh all three tokens at once.
+   A dedicated script `shaman-mirror/util/general/refreshDropboxTokenForLocalServer.py` is provided to refresh all three tokens at once.
 
 - **Developer Responsibility**: It is mandatory to run this script every 4 hours or before token expiration during active development sessions.
