@@ -1,3 +1,8 @@
+body {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+}
 .scrollbar_style::-webkit-scrollbar {
     width: 6px;
     background: #7A7A7A;
