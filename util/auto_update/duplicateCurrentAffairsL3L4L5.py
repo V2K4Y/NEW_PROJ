@@ -222,7 +222,7 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=1, min_size=1)
     # L3 Source id to duplicate current affairs data(this will be unchaged) 
-    source_l3_ids = [44526]
+    source_l3_ids = [49990, 75211]
     # L0(Banking) on which optional L3 is to be duplicated.
     optional_L0 = 521
     async with pool.acquire() as connection:
