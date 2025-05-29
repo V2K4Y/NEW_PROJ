@@ -5261,7 +5261,7 @@ class TechTeam(BaseHandler):
                         FROM eg_dropbox_ebook_analytics AS DEA
                         LEFT JOIN eg_ebook_courses_dropbox_ebooks AS ECD ON DEA.ebook_id = ECD.ID
                         INNER JOIN eg_whitelabel_clients AS WC ON ECD.origin_wl_id = WC.ID
-                        %s
+                        %s AND ECD.dropbox_file_size IS NOT NULL
                         GROUP BY (ECD.origin_wl_id, WC.domain)
                         ORDER BY total_ebook_file_size DESC LIMIT 10;
                         ''' % where_condition
@@ -5274,7 +5274,7 @@ class TechTeam(BaseHandler):
                         FROM eg_dropbox_video_play_analytics AS DEA
                         LEFT JOIN eg_video_courses_dropbox_videos AS VCD ON DEA.video_id = VCD.ID
                         INNER JOIN eg_whitelabel_clients AS WC ON VCD.origin_wl_id = WC.ID
-                        %s
+                        %s AND VCD.dropbox_file_size IS NOT NULL
                         GROUP BY (VCD.origin_wl_id, WC.domain)
                         ORDER BY total_video_file_size DESC LIMIT 10;
                         ''' % where_condition
@@ -5287,7 +5287,7 @@ class TechTeam(BaseHandler):
                         FROM eg_zoom_live_class_recorded_video_play_analytics AS DEA
                         LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON DEA.live_class_schedule_id = SLC.ID
                         INNER JOIN eg_whitelabel_clients AS WC ON DEA.origin_wl_id = WC.ID
-                        %s
+                        %s AND SLC.dropbox_file_size IS NOT NULL
                         GROUP BY (DEA.origin_wl_id, WC.domain)
                         ORDER BY total_live_class_file_size DESC LIMIT 10;
                         ''' % where_condition
