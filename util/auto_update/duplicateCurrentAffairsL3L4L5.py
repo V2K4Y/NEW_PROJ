@@ -62,7 +62,7 @@ async def getL2DataDs(connection, l2_ids, source_l3_id=None):
 
     # Get L2 all associated data(l3, l4 and l5)
     q = '''
-        SELECT L2.ID AS l2_id, L3.ID AS l3_id, L3.section_name AS l3_name, L3.user_id AS l3_user_id, L4.ID AS l4_id, L4.section_name AS l4_name, L4.user_id AS l4_user_id, L5.test_name AS l5_name, L5.ID AS l5_id, ELTNM.l3_tag_id, ELTNM.question_tags 
+        SELECT L2.ID AS l2_id, L3.ID AS l3_id, L3.section_name AS l3_name, L3.user_id AS l3_user_id, L4.ID AS l4_id, L4.section_name AS l4_name, L4.popularity AS l4_popularity, L4.user_id AS l4_user_id, L5.test_name AS l5_name, L5.ID AS l5_id, ELTNM.l3_tag_id, ELTNM.question_tags 
         FROM eg_exams AS L2
         INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
         INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
@@ -87,7 +87,7 @@ async def getL2DataDs(connection, l2_ids, source_l3_id=None):
 
         if data['l4_name'] not in l2s_assoc_data_ds[data['l2_id']][data['l3_name']]:
             l2s_assoc_data_ds[data['l2_id']][data['l3_name']][data['l4_name']] = dict()
-            l2s_assoc_data_ds[data['l2_id']][data['l3_name']][data['l4_name']]['%s_l4_id' % L3_ID_KEY_PREFIX] = [data['l4_id'], data['l4_user_id']]
+            l2s_assoc_data_ds[data['l2_id']][data['l3_name']][data['l4_name']]['%s_l4_id' % L3_ID_KEY_PREFIX] = [data['l4_id'], data['l4_user_id'], data['l4_popularity']]
 
         if data['l5_name'] not in l2s_assoc_data_ds[data['l2_id']][data['l3_name']][data['l4_name']]:
             l2s_assoc_data_ds[data['l2_id']][data['l3_name']][data['l4_name']][data['l5_name']] = data['l5_id']
@@ -147,6 +147,14 @@ async def duplicateL5(connection, source_l5, l4_id, l5_marking_data):
 
     return await callApi(url, data, level="L5")
 
+async def updateL4Popularity(connection, L4_id, l4_popularity):
+    # Update L4 popularity
+    async with connection.transaction():
+        q = "UPDATE eg_sections SET popularity = $1 WHERE ID = $2;"
+        await connection.execute(q, l4_popularity, L4_id)
+
+        q = "UPDATE eg_%s_section_subscription SET popularity = $1 WHERE ID = $2;" % os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')
+        await connection.execute(q, l4_popularity, L4_id)
 
 async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_assoc_data_ds, target_l2_ids_with_marking):
     # Check l3, l4 and l5s in target l2s if not then insert
@@ -188,7 +196,12 @@ async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_a
                 else:
                     # Extract current l4_id
                     l4_id = l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name]['%s_l4_id' % L3_ID_KEY_PREFIX][0]
-                
+                    source_l4_popularity = l3_source_assoc_data[l3_name][l4_name]['%s_l4_id' % L3_ID_KEY_PREFIX][2]
+                    target_l4_popularity = l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name]['%s_l4_id' % L3_ID_KEY_PREFIX][2]
+                    if source_l4_popularity != target_l4_popularity:
+                        # here we are updating the target l4 popularity if it is not same as source l4 popularity 
+                        # because if target l4 popularity changed from wl admin then we need to update target l4 popularity so that ordering of l4 should be same (Content team requirement:- Shubham).
+                        await updateL4Popularity(connection, l4_id, source_l4_popularity)
                 if l4_id is None:
                     print('L4 Id cannot be "None" for level 5 creation.')
                     return False
@@ -209,7 +222,7 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=1, min_size=1)
     # L3 Source id to duplicate current affairs data(this will be unchaged) 
-    source_l3_ids = [49990, 75211]
+    source_l3_ids = [44526]
     # L0(Banking) on which optional L3 is to be duplicated.
     optional_L0 = 521
     async with pool.acquire() as connection:
