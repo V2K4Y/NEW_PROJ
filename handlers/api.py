@@ -7895,19 +7895,21 @@ class PaymentWebhook(BaseHandler):
                 data = escape.json_decode(raw_data)
 
                 paid_via_payment_link_or_smart_collect = data['event'] in ['payment_link.paid', 'virtual_account.credited', 'qr_code.credited']
-                if data['event'] == 'payment_link.paid':
+                # Used to handle error improve conditions, notes may be None or {} hence we used to get node and the txn_id if notes exits
+                notes = data.get('payload',{}).get('payment_link',{}).get('entity', {}).get("notes", {})
+                if notes and notes.get('txn_id', None) and data['event'] == 'payment_link.paid':
                     status = data['payload']['payment_link']['entity']['status'] == 'paid'
                     gateway_txnid = data['payload']['payment_link']['entity']['id']
                     txnid = data['payload']['payment_link']['entity']['notes']['txn_id']
                     amount = float(data['payload']['payment_link']['entity']['amount'])/100
                     payment_mode = 'razor'
-                elif data['event'] == 'virtual_account.credited':
+                elif notes and notes.get('txn_id', None) and data['event'] == 'virtual_account.credited':
                     status = True
                     gateway_txnid = data['payload']['virtual_account']['entity']['id']
                     txnid = data['payload']['virtual_account']['entity']['notes']['txn_id']
                     amount = float(data['payload']['virtual_account']['entity']['amount_paid'])/100
                     payment_mode = 'bank_account'
-                elif data['event'] == 'qr_code.credited':
+                elif notes and notes.get('txn_id', None) and data['event'] == 'qr_code.credited':
                     status = True
                     gateway_txnid = data['payload']['qr_code']['entity']['id']
                     txnid = data['payload']['qr_code']['entity']['notes']['txn_id']
