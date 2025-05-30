@@ -1676,7 +1676,7 @@ class GenericHandler(BaseHandler):
                     db_result_cached_data = await connection.fetch(q, ['total_tests', 'total_quizes_count'], self.eg_hosttable_prefix)
                 test_cached_data = {_['key_name'] : _['key_value'] for _ in db_result_cached_data}
                 response_ds = {
-                    'tag_wise_test_count': escape.json_decode(test_cached_data['total_tests']),
+                    'tag_wise_test_count': escape.json_decode(test_cached_data.get('total_tests', '{}')),
                     'quizes_count': test_cached_data['total_quizes_count']
                 }
                 return self.write_api_response(response_ds)
@@ -2383,7 +2383,7 @@ class MyTestsList(BaseHandler):
                         WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
                     ) AS x1,
                     (
-                        SELECT SUM(test_submitted_count) AS tests_taken
+                        SELECT SUM(ETM.test_submitted_count) AS tests_taken
                         FROM eg_test_meta AS ETM
                         INNER JOIN eg_tests AS ET ON ET.ID=ETM.ID
                         INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
@@ -2402,7 +2402,7 @@ class MyTestsList(BaseHandler):
         else:
             # Increase the test count & students count
             # The count should be realistic
-            calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
+            calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] and res_stat['tests_taken'] != 0 else 5028
             calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
             stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
