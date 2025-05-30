@@ -380,6 +380,11 @@ export function formatDate(date_string, is_default_format = true) {
     if (isAppleDevice()) {
         date_string = date_string.replace(' ', 'T');
     }
+    // Ensure the timezone offset is in ISO 8601 format by inserting a colon (e.g., "+0530" becomes "+05:30", or "+05" becomes "+05:00" for proper Date parsing in all browsers)
+    date_string = date_string.replace(/([+-]\d{2})(\d{2})?$/, (match, h, m) => {
+        if (m) return `${h}:${m}`;
+        else return `${h}:00`;
+    });
     // Fix the format: replace space with 'T' and fix timezone otherwise date will not support in old iOS versions
     const date = new Date(date_string);
 
