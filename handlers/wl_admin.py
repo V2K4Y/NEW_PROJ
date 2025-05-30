@@ -14072,6 +14072,7 @@ class LiveClasses(BaseHandler):
                 return videos_usage_insight
             sub_action = self.get_body_argument("sub_action")
             delete_course_id = int(self.get_body_argument("course_id"))
+            delete_tracking_meta = {}
             # "scheduled_live_class_id" is an optional field in POST. When its not present it implies that course deletion is happening and later we will selectively pick live class ids in the course id using "getRecordedVideosUsageInVideoCourse()".
             # And when "scheduled_live_class_id" is present, it implies that only a particular video deletion is happening.
             no_course_deletion_only_selected_live_class_id_to_delete = self.get_body_argument("scheduled_live_class_id", None)
@@ -14082,7 +14083,7 @@ class LiveClasses(BaseHandler):
 
                 if no_course_deletion_only_selected_live_class_id_to_delete:
                     q = '''
-                        SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, (SLC.zoom_account_id IS NOT NULL AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active
+                        SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, (SLC.zoom_account_id IS NOT NULL AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active, SLC.lecture_name, SLC.meeting_scheduled_date, LCC.ID AS course_id, LCC.course_name, SLC.dropbox_recorded_video_id, SLC.zoom_meeting_id, SLC.zoom_meeting_host_email
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
@@ -14097,6 +14098,15 @@ class LiveClasses(BaseHandler):
                         return self.write_api_response('', False, "You are not authorized to delete this class!")
                     if db_result_schedule_class_data['is_meeting_active']:
                         return self.write_api_response('', False, "You can't delete this class, class is active now!")
+                    # Update tracking data to store delete live class meta
+                    delete_tracking_meta = {
+                        "lecture_name" : db_result_schedule_class_data['lecture_name'],
+                        "course_name" : db_result_schedule_class_data['course_name'],
+                        "course_id" : db_result_schedule_class_data['course_id'],
+                        "is_recording" : True if db_result_schedule_class_data['dropbox_recorded_video_id'] else False,
+                        "zoom_meeting_id" : db_result_schedule_class_data['zoom_meeting_id'],
+                        "zoom_meeting_host_email" : db_result_schedule_class_data['zoom_meeting_host_email']
+                    }
                 else:
                     # Check if the course id is owned by the user. This is important from the API security point of view.
                     q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
@@ -14113,6 +14123,21 @@ class LiveClasses(BaseHandler):
                     check_default_course = await connection.fetchval(q, delete_course_id, 'Previous scheduled classes', self.eg_hosttable_prefix)
                     if check_default_course:
                         return self.write_api_response("", False, "You are not allowed to delete this course.")
+                    # Get live class course data for tracking on delete course
+                    q = '''
+                        SELECT LCC.course_name, COUNT(SLC.ID) AS live_class_count, LCC.l2_id
+                        FROM eg_live_class_courses AS LCC
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = LCC.ID
+                        WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2
+                        GROUP BY LCC.ID;
+                        '''
+                    live_class_course_data = await connection.fetchrow(q, delete_course_id, self.eg_hosttable_prefix)
+                    # Update tracking data to store delete live class course meta
+                    delete_tracking_meta = {
+                        "course_name" : live_class_course_data['course_name'],
+                        "total_live_class" : live_class_course_data['live_class_count'],
+                        "l2_id" : live_class_course_data['l2_id']
+                    }
                 # Get course usage insight
                 videos_usage_insight = await getRecordedVideosUsageInVideoCourse(connection, delete_course_id, no_course_deletion_only_selected_live_class_id_to_delete)
             if sub_action == "step_1_check_usage_in_video_course":
@@ -14291,6 +14316,16 @@ class LiveClasses(BaseHandler):
                                 RETURNING course_logo_desktop, course_logo_mobile;
                                 '''
                             course_logo = await connection.fetchrow(q, delete_course_id, self.eg_hosttable_prefix)
+                        # `event_code` 8 used for live class and 9 used for live class course.
+                        event_code = 8 if no_course_deletion_only_selected_live_class_id_to_delete is not None else 9
+                        # `event_id` used to store the relevent course_id for live class delete or the relevent for the course deletion.
+                        event_id = delete_tracking_meta.pop('course_id', no_course_deletion_only_selected_live_class_id_to_delete) if no_course_deletion_only_selected_live_class_id_to_delete else delete_tracking_meta.pop('l2_id', delete_course_id)
+                        # Add tracking on delete course and live class.
+                        q = '''
+                            INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_meta, event_id)
+                            VALUES ($1, $2, $3, $4, $5);
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, event_code, escape.json_encode(delete_tracking_meta), event_id)
 
 
                 # STEP 2: Delete files from Dropbox if "db_result_array_dropbox_video_id_files_info" is not empty.
