@@ -916,7 +916,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                 if invalid_cr_mail_sent_date != today:
                     # Notifying the owners of their email service failure
                     for email in owner_details['emails']:
-                        if not email:
+                        if email:
                             ds_userdetails = {
                                 'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
                                 'generic_mail_body': mail_body,
