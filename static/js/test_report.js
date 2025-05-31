@@ -1426,7 +1426,7 @@
                     function(response) {
                         if (response.data.status) {
                             let data = response.data.result.data;
-                            shuffle(data);
+                            shuffle(data,location.pathname.split("/")[2]);
                             $scope.p_analytics_data[index_id].data = data.sec_questions;
                             $scope.p_analytics_data[index_id].passages = data.passages;
                             $scope.p_analytics_data[index_id].sol_passage = data.sol_passage;

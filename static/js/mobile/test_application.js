@@ -494,7 +494,7 @@
 			$http.get(test_url).then(function(result){
 				if (result.data.status) {
 					json_data = result.data.result.data;
-					shuffle(json_data);
+					shuffle(json_data,$scope.user_data["user_id"]);
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];

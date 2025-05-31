@@ -1,39 +1,29 @@
-DOMAIN_SALT = getDomainSalt();
-VERBOSE = false;
-
-function getDomainSalt(domain=null) {
-    if(!domain) {
-        // This gets useful in manual check cases like when admin is trying to resolve
-        // questions resported by students on other domains
-        var domain = location.hostname;
-    }
-
+// Global salt constant (set once)
+let DOMAIN_SALT;
+const VERBOSE = false;
+// set salt according to user id 
+function generateFixedSalt(domain = null,user_id) {
+    if (!domain) domain = location.hostname;
     if(location.hostname === 'tests.edunguru.com') {
         // Currently we are using this logic to generate a new sorting order for questions shown on this domain
         domain += location.hostname;
     }
+    const baseString = `${domain}_${user_id}`;
 
-    const date = new Date();
-    const randomPart = Math.random().toString(36).slice(2);  // Add randomness
-    domain += date.getMonth() + randomPart;
-    let salt = 0, idx, chr, hash="";
-    if (domain.length === 0) return salt;
-    for (idx = domain.length-1; idx >=0 ; idx--) {
-        chr = domain.charCodeAt(idx);
-        salt = ((salt << 10) + salt) + chr*idx;
+    let salt = 0, hash = "";
+    for (let idx = baseString.length - 1; idx >= 0; idx--) {
+        const chr = baseString.charCodeAt(idx);
+        salt = ((salt << 5) - salt) + chr;
         salt |= 0;
-        hash += String(salt);
-        if(hash.length > 256) {
-            break;
-        }
+        hash += String(Math.abs(salt));
+        if (hash.length > 256) break;
     }
-    return btoa(hash).slice(2);
+    const finalSalt = btoa(hash).slice(0, 32);
+    return finalSalt;
 }
-
 function saltNormalizer(n) {
-    chr = DOMAIN_SALT[n%DOMAIN_SALT.length];
-    if(isNaN(chr)) {
-    // Character is not a number
+    const chr = DOMAIN_SALT[n % DOMAIN_SALT.length];
+    if (isNaN(chr)) {
         return chr.charCodeAt(0);
     } else {
         return parseInt(chr);
@@ -41,15 +31,11 @@ function saltNormalizer(n) {
 }
 
 function saltComparator(a, b) {
-    var _a = saltNormalizer(a['sort_idx']);
-    var _b = saltNormalizer(b['sort_idx']);
-    if(_a > _b) {
-        return -1;
-    } else if (_a < _b) {
-        return 1;
-    } else {
-        return Math.random() - 0.5; // Randomize if equal
-    }
+    const _a = saltNormalizer(a['sort_idx']);
+    const _b = saltNormalizer(b['sort_idx']);
+    if (_a > _b) return -1;
+    if (_a < _b) return 1;
+    return saltNormalizer(a['sort_idx'] + 1) - saltNormalizer(b['sort_idx'] + 1);
 }
 
 function intraGroupShuffling(groups_dict) {
@@ -106,7 +92,7 @@ function shufflePerSection(sec_questions) {
 
     // Intra-group shuffling
     intraGroupShuffling(groups_dict);
-    if(VERBOSE) console.log('Intra-group shuffling:', groups_dict);
+    if (VERBOSE) console.log('Intra-group shuffling:', groups_dict);
 
     // Group shuffling
     var shuffled_data = groupShuffling(groups_dict);
@@ -115,13 +101,13 @@ function shufflePerSection(sec_questions) {
         console.log('===================================\n\n\n\n');
     }
 
-    // Update
     return shuffled_data;
 }
 
-function shuffle(json_data) {
-    var test_mode_switch = 'render=test_mode';
-    if(location.href.includes(test_mode_switch)) {
+function shuffle(json_data,user_id) {
+    DOMAIN_SALT = generateFixedSalt(user_id);
+    const test_mode_switch = 'render=test_mode';
+    if (location.href.includes(test_mode_switch)) {
         console.log('>> No shuffling under test mode');
         return;
     }
