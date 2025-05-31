@@ -208,6 +208,8 @@
             $http.get(url).then(function(response) {
                 if (response.data.status) {
                     var data = response.data.result.data;
+                   
+                    
                     if ('report_id' in data) {
                         location.href = `/quiz_report/${data.report_id}`;
                         return;
@@ -221,8 +223,9 @@
                     var languages = JSON.parse(data.languages);
                     var structuredQuizData = [qdata, sect_data, languages];
                     makeImageCache(qdata);
-                    shuffle(structuredQuizData);
+                    shuffle(structuredQuizData,response.data.result.user.name);
                     initTest(structuredQuizData);
+                 
                 }
             });
             // Hiding iPhone loader after the page is loaded using post message

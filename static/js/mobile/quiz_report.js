@@ -229,7 +229,7 @@
             $http(req).then(function (response) {
                 if (response.data.status) {
                     var data = structureSolutionsToOldFormat(response.data.result.data);
-                    shuffle(data);
+                    shuffle(data,response.data.result.user.name);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
                     $scope.p_analytics_data[index_id].passages = data.passages;
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
