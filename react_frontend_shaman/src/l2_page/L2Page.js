@@ -167,6 +167,8 @@ class L2Page extends Component {
                         removeAllQueryParameterFromURL();
                     }
                 });
+            } else {
+                eg_this.errorStateHandler(resp.msg);
             }
         }, this, null, null, true, true, 1);
     }
