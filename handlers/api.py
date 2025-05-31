@@ -5275,7 +5275,7 @@ class PackageDetailsAjax(BaseHandler):
                                     (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))),
                                     SLC.live_stream_id,
                                     SLC.study_material,
-                                    SLC.recording_enabled
+                                    SLC.last_ping_from_host IS NOT NULL AND SLC.recording_enabled IS TRUE
                                 ) ORDER BY SLC.meeting_scheduled_date DESC
                             ) AS scheduled_class_data
                         FROM eg_live_class_courses AS LCC
