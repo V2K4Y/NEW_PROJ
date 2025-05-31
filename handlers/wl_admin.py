@@ -14054,11 +14054,12 @@ class LiveClasses(BaseHandler):
                 if scheduled_live_class_id is not None:
                     dropbox_video_id_sub_query += " AND SLC.ID = $3"
                     q_args.append(scheduled_live_class_id)
+                # Get also live class ids whose video course has already been delete but video exist.
                 q = '''
                     SELECT VC.ID AS course_id, VC.course_name, ARRAY_AGG(CDV.linked_live_class_schedule_id) AS scheduled_live_class_ids
-                    FROM eg_video_courses AS VC
-                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    FROM eg_video_courses_dropbox_videos AS CDV
+                    LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.video_id = CDV.ID
+                    LEFT JOIN eg_video_courses AS VC ON VC.ID = CVM.course_id
                     WHERE CDV.linked_live_class_schedule_id IN (%s)
                     GROUP BY VC.ID;
                     ''' % dropbox_video_id_sub_query
@@ -14118,7 +14119,7 @@ class LiveClasses(BaseHandler):
             if sub_action == "step_1_check_usage_in_video_course":
                 # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
                 # decisions based on the length of array being sent back in this response.
-                response_ds = [course_details['course_name'] for course_id, course_details in videos_usage_insight.items()]
+                response_ds = [course_details['course_name'] for course_id, course_details in videos_usage_insight.items() if course_details['course_name']]
                 return self.write_api_response(response_ds)
             elif sub_action == 'step_2_delete_live_class_course':
                 '''
