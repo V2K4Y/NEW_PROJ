@@ -570,6 +570,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').prop('disabled', true);
             $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().show();
             $('#certificate_generation_form, #enable_certificate_generation div').show();
+            $('#disablecertificate').remove();
+            $('#certificate_generation_form_submit_button').hide();
+            $("#certificate_generation_form").after(`<div class="text-center"><button class="btn btn-danger" id="disablecertificate" onclick="disableCertificateFeature(this)">Disable</button></div>`)
         } else {
             if (!$('#enable_certificate_generation_btn').length) {
                 let enable_certificate_generation_html = `
@@ -584,13 +587,16 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     </div>
                 `;
                 $('#certificate_generation').prepend(enable_certificate_generation_html);
+                $('#disablecertificate').remove();
+                $('#certificate_generation_form_submit_button').hide();
             }
             $('#certificate_generation_form').show();
-            $('[name="certificate_generation_feature_payment_date"]').attr('onfocus', 'this.showPicker()');
+            $('[name="certificate_generation_feature_payment_date"]').attr('onclick', 'this.showPicker()');
             $('[name="ceretificate_generation_feature_amount"]').prop({'disabled' : false, 'required' : true});
             $('[name="ceretificate_generation_feature_amount"]').attr('min', '1');
             $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().hide();
             $('#enable_certificate_generation div').hide();
+
         }
         if ('affiliate_dashboard_total_count' in json_data) {
             $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
@@ -1479,13 +1485,63 @@ function submitCeretificateGenerationForm(event) {
         if(resp.status) {
             $('#enable_certificate_generation div').show();
             $('#enable_certificate_generation_btn').parent().parent().hide();
-            $('#certificate_generation_form_submit_button').remove();
+            $('#certificate_generation_form_submit_button').hide();
             $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').prop('disabled', true);
+            $("#certificate_generation_form").after(`<div class="text-center"><button class="btn btn-danger" id="disablecertificate" onclick="disableCertificateFeature(this)">Disable</button></div>`)
             generateAlert(true, "Saved Successfully");
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     });;
+}
+function disableCertificateFeature(btn) {
+    event.preventDefault();
+    $(btn).prop("disabled", true);
+    let final_decision = confirm("All transactions related to this feature will be erased. \nAre you sure? ");
+    if (final_decision) {
+        let url = `/api/v1/global_user/ajax_clients?action=disable_client_feature`;
+        let request_ds = {
+            'client_id': parseInt(getCurrentClientId()),
+            'certificate_meta_key': 'ft_allow_certificate_generation',
+            'certificate_transaction_type': 13
+        }
+
+        $.post(url, JSON.stringify(request_ds), function (resp) {
+            if (resp.status) {
+                // Recreate the enable checkbox
+                let enable_certificate_generation_html = `
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-3 text-center">
+                            <svg style="height: 15px;" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="...svg path..." fill="#000000"></path>
+                            </svg>
+                            <b class="d-block">Certificate Generation Feature</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_certificate_generation_btn" type="checkbox" onclick="enableCertificateGeneration()">
+                        </div>
+                    </div>`;
+                $('#disablecertificate').remove();
+                $('#certificate_generation').prepend(enable_certificate_generation_html);
+                $('#certificate_generation_form').show();
+                $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').val('').prop('disabled', false) .parent().parent().hide();
+                $('#enable_certificate_generation div').hide();
+                $('#certificate_generation_form_submit_button').hide();
+                $("#disablecertificate").prop("disabled",false);               
+                generateAlert(true, "Saved Successfully");
+            }
+            else {
+                generateAlert(false, "Sorry! Disabling this feature is not allowed.");
+            }
+        }).fail(function () {
+            generateAlert(false, "Something went wrong");
+        }).always(function () {
+            $(btn).prop("disabled", false);
+         });
+    }
+    else {
+         $(btn).prop("disabled", false);
+    }
 }
 
 function enableLiveClass() {
