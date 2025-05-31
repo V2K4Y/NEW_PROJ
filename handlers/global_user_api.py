@@ -1889,7 +1889,21 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, 13, amount, datetime.strptime(payment_date, "%Y-%m-%d"))
                 return self.write_api_response(1)
-        
+        elif action == 'disable_client_feature':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = json_data.get('client_id')
+            transaction_type = json_data.get('certificate_transaction_type')
+            meta_key = json_data.get('certificate_meta_key')
+            # List will be update according to need
+            if meta_key not in ["ft_allow_certificate_generation"] and transaction_type == 13:
+                    return self.write_api_response("", False, "Sorry! Disabling this feature is not allowed.")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'DELETE FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
+                    await connection.execute(q, client_id, meta_key)
+                    q = 'DELETE FROM eg_global_user_transaction WHERE origin_wl_id=$1 AND transaction_type=$2;'
+                    await connection.execute(q, client_id, transaction_type)
+                return self.write_api_response(1)
         elif action == 'enable_DIY_kit':
             json_data = escape.json_decode(self.request.body.decode())
             amount = json_data.get('enable_DIY_kit_feature_amount')
