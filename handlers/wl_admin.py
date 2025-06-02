@@ -14128,7 +14128,7 @@ class LiveClasses(BaseHandler):
                     q = '''
                         SELECT LCC.course_name, COUNT(SLC.ID) AS live_class_count, LCC.l2_id
                         FROM eg_live_class_courses AS LCC
-                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = LCC.ID
+                        LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                         WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2
                         GROUP BY LCC.ID;
                         '''
