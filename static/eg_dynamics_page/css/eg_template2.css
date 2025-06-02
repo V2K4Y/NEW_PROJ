@@ -194,6 +194,10 @@ body {
 .yoga-categories-scroll-wrapper {
     overflow-x: auto !important;
 }
+/* Fixed div overlapping issue in review section in theme-6 k-5 */
+.css-5easkt {
+    margin-top: 60px;
+}
 .specialisation-types-container {
     height: auto !important;
 }
