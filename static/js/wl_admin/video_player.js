@@ -97,6 +97,10 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             if (api_response_data.start_time !== 0) {
                 player.forward(api_response_data.start_time);
             }
+            if (typeof Android !== "undefined" && typeof Android.hideVideoPlayLoader === "function") {
+                // Calling Android function to hide the video play laoder webview from here.
+               return Android.hideVideoPlayLoader() === 'true';
+            }
             if (cookie_for_iPhone === '2') {
                 // Autoplay of video behaviour is an issue in mWeb compared to iOS because there we can over-ride the security.
                 // Therefore to prevent loader of React getting stuck, we send an event that video is playing to hide the React loader.
