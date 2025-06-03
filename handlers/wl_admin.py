@@ -12851,9 +12851,11 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $1;
                         '''
                     db_result_scheduled_live_class = await connection.fetchrow(q, live_class_schedule_id)
+
+                    if db_result_scheduled_live_class is None:
+                        return self.write_api_response("", False, "Live class not found.")
                     if db_result_scheduled_live_class['last_ping']:
                         return self.write_api_response("", False, "This live class is already in progress.")
-                    
                     max_participants_allowed = db_result_scheduled_live_class['max_participants_allowed'] if db_result_scheduled_live_class['max_participants_allowed'] else 100
                 
                 # Resetting the 'eg_user' cookie to extend its expiry.
