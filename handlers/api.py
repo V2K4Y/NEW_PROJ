@@ -3908,9 +3908,15 @@ class ForgotPassword_ST1(BaseHandler):
         if verification_type == "user_email":
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "FORGOT_PASSWORD_SEND_OTP", "USER", db_result_user_id)
         elif verification_type == "user_phone":
+            # Get client have custom otp delivery credential or not
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key='otp_delivery_method' AND client_id=$1;"
+                otp_delivery_method = await connection.fetchval(q, self.eg_hosttable_prefix)
+            # m_type should be set to 4 (edugorilla SMS provider) when client is not using custom otp_delivery_method which is 1
+            m_type = 1 if (otp_delivery_method and otp_delivery_method == '1') else 4
             # Sending OTP to phone
             msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
-            await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
+            await sendSMS(self.settings['pool'], mobile_no, m_type=m_type, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
         return self.write_api_response(1)
