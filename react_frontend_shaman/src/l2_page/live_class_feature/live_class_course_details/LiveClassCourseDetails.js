@@ -293,8 +293,15 @@ export default class LiveClassCourseDetails extends Component {
         }
     }
 
-    downloadRecordedVideo = async (live_class_schedule_id, live_class_schedule_name, video_duration, download_completed_callback, updateDownloadPercent, updateProgressBarState) => {
-        // Function to download live class recorded video.
+    downloadRecordedVideo = async (live_class_schedule_id, live_class_schedule_name, video_duration, download_completed_callback, updateDownloadPercent, updateProgressBarState, override_function_definition_to_resume_download = false) => {
+        /*
+            1. This function is invoked in two scenarios:
+                (i) When the user taps the download icon.
+                (ii) When the user returns to the screen and the download is still in progress.
+            
+            2. The 'override_function_definition_to_resume_download' parameter indicates the context in which the function is called.
+                - If true, it means the function is being called to resume an ongoing download and we need to override the global window functions defined in Constant.js.
+        */
         let opt_req_parameters = {
             data: {
                 'action': 'get_dropbox_recorded_video_play_url',
@@ -329,7 +336,7 @@ export default class LiveClassCourseDetails extends Component {
             // If app is updated, then it will return the encoded values to prevent any invalid string character error
             const download_data_name_list = getL2CourseAndItemNameForDownload(`${download_video_api_response.l2_name}`, `${this.course_data[1]}`, `${live_class_schedule_name}`);
             // Message send to Swift to start the download and execute post download function.
-            downloadData(download_video_api_response.l2_id, download_data_name_list[0], this.course_data[0], download_data_name_list[1], live_class_schedule_id, download_data_name_list[2], download_video_url, 'live_class_recording_ds', updateProgressBarState, this.errorStateHandler, download_completed_callback, updateDownloadPercent);
+            downloadData(download_video_api_response.l2_id, download_data_name_list[0], this.course_data[0], download_data_name_list[1], live_class_schedule_id, download_data_name_list[2], download_video_url, 'live_class_recording_ds', updateProgressBarState, this.errorStateHandler, download_completed_callback, updateDownloadPercent, null, null, override_function_definition_to_resume_download);
         } else {
             this.errorStateHandler(resp.msg);
             updateProgressBarState(false);

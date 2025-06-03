@@ -300,7 +300,15 @@ export class ELibraryCard extends Component {
         this.setState({ show_progress_bar: show_progress_bar });
     }
 
-    async downloadEbook(course_id, course_name, download_item_id, download_item_name) {
+    async downloadEbook(course_id, course_name, download_item_id, download_item_name, override_function_definition_to_resume_download = false) {
+         /*
+            1. This function is invoked in two scenarios:
+                (i) When the user taps the download icon.
+                (ii) When the user returns to the screen and the download is still in progress.
+            
+            2. The 'override_function_definition_to_resume_download' parameter indicates the context in which the function is called.
+                - If true, it means the function is being called to resume an ongoing download and we need to override the global window functions defined in Constant.js.
+        */
         const updateLoaderOrProgressBarState = (state_value) => {
             isIosMwebOpened() ? this.props.updateLoaderState(state_value) : this.updateProgressBarState(state_value);
         }
@@ -321,7 +329,7 @@ export class ELibraryCard extends Component {
                     });
                 }, (percent) => {
                     this.setState({ download_percent: percent });
-                }, this.props.updateLoaderState, this.props.updateLoaderText)
+                }, this.props.updateLoaderState, this.props.updateLoaderText, override_function_definition_to_resume_download)
             },
             () => updateLoaderOrProgressBarState(false),
             true
@@ -343,6 +351,11 @@ export class ELibraryCard extends Component {
                 this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}`);
                 removeAllQueryParameterFromURL();
             }
+        }
+
+        // Call the "downloadEbook" function if 'ongoing_download_data' is present and it contains the same course and ebook course id to update the download progress percent.
+        if (window.ongoing_download_data && window.ongoing_download_data[2] === this.props.course_api_response[0] && window.ongoing_download_data[4] === this.props.data[0]) {
+            this.downloadEbook(window.ongoing_download_data[2], window.ongoing_download_data[3], window.ongoing_download_data[4], window.ongoing_download_data[5], true);
         }
     }
 

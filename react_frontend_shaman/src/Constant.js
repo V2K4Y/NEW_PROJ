@@ -408,14 +408,24 @@ export function formatDate(date_string, is_default_format = true) {
 export function getL2CourseAndItemNameForDownload(l2_name, course_name, download_item_name) {
     // It will return the array containing [l2_name, course_name, download_item_name]
     // If app is updated, then it will return the encoded values to prevent any invalid string character error
-    if (isAppUpdatedToLatestVersion(6.9)) {
-        return [`ENC:${btoa(encodeURIComponent(l2_name))}`, `ENC:${btoa(encodeURIComponent(course_name))}`, `ENC:${btoa(encodeURIComponent(download_item_name))}`];
+    // L2 name will never be encoded but course and download item name can be encoded(in case of resume download). So we are checking the same and encoding the data
+    let encoding_already_present = false;
+    const encodeAsPerConvention = (str) => `ENC:${btoa(encodeURIComponent(str))}`;
+    const items = [l2_name, course_name, download_item_name];
+    if (items[1].startsWith("ENC:") && items[2].startsWith("ENC:")) {
+        encoding_already_present = true;
     }
-
-    return [l2_name, course_name, download_item_name];
+    if (isAppUpdatedToLatestVersion(6.9)) {
+        items[0] = encodeAsPerConvention(items[0]);
+        if (!encoding_already_present) {
+            items[1] = encodeAsPerConvention(items[1]);
+            items[2] = encodeAsPerConvention(items[2]);
+        }
+    }
+    return items;
 }
 
-export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateProgressBarState, errorCallback, downloadCompletedCallback, updateDownloadPercent, updateLoaderStateCallback = null, updateLoaderTextCallback = null) {
+export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateProgressBarState, errorCallback, downloadCompletedCallback, updateDownloadPercent, updateLoaderStateCallback = null, updateLoaderTextCallback = null, override_function_definition_to_resume_download = false) {
     if (isIosMwebOpened()) {
         // Special function dedicated to mWeb flow but is totally generic.
         window.mWebCallbackAfterDownloadStart = () => {
@@ -430,8 +440,8 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         }
     }
 
-    if (window.downloadProgress) {
-        // Currently, we allow only one download at a time. If `downloadProgress` is already defined, it indicates an ongoing download,
+    if (window.ongoing_download_data && !override_function_definition_to_resume_download) {
+        // Currently, we allow only one download at a time. If `ongoing_download_data` is present and it is not called to override the already defined global functions, then it means user tried to download multiple files at once.
         errorCallback("Please wait until the current download finishes.");
         updateProgressBarState(false);
         return;
@@ -487,8 +497,8 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         updateNSDefaultData(JSON.parse(atob(ns_user_default)), JSON.parse(atob(core_data)), document_file_path, ns_user_default_key_name);
         downloadCompletedCallback();
         updateProgressBarState(false);
-        // After the download is completed, we set `downloadProgress` to null so that future downloads can proceed.
-        window.downloadProgress = null;
+        // After the download is completed, we set `ongoing_download_data` to null so that future downloads can proceed.
+        window.ongoing_download_data = null;
     };
 
     window.downloadProgress = (progress_percent) => {
@@ -517,9 +527,12 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         */
         errorCallback(`The file download failed (Error: ${error_code}). Please try again after a while.`);
         updateProgressBarState(false);
-        // Is there is any error during download, we set `downloadProgress` to null so that future downloads can proceed.
-        window.downloadProgress = null;
+        // Is there is any error during download, we set `ongoing_download_data` to null so that future downloads can proceed.
+        window.ongoing_download_data = null;
     }
+
+    // Return the control from here if it is called to override the window's function.
+    if (override_function_definition_to_resume_download) return;
 
     /*
      1. Send message to Swift to download ebook/video.
@@ -551,6 +564,9 @@ export function downloadData(l2_id, l2_name, course_id, course_name, download_it
         })}`
     }
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+
+    // Set the core data in 'ongoing_download_data' to keep track of current download.
+    window.ongoing_download_data = core_data;
 }
 
 export function getDownloadedData(ns_user_default_key_name, course_id, callback) {

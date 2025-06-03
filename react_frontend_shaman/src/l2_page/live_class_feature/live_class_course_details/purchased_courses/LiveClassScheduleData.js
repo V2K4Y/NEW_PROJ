@@ -32,7 +32,7 @@ export default class LiveClassScheduleData extends Component {
         }
     }
 
-    async playOrDownloadRecordedVideo(live_class_schedule_id, live_class_name, duration_minutes, is_download = false) {
+    async playOrDownloadRecordedVideo(live_class_schedule_id, live_class_name, duration_minutes, is_download = false, override_function_definition_to_resume_download = false) {
         if (is_download) {
             this.setState({ show_progress_bar: true, download_live_class_schedule_id: live_class_schedule_id }, async () => {
                 // Download recorded video
@@ -45,18 +45,24 @@ export default class LiveClassScheduleData extends Component {
                     this.setState({ download_percent: percent });
                 }, (show_progress_bar) => {
                     this.setState({ show_progress_bar: show_progress_bar});
-                });
+                }, override_function_definition_to_resume_download);
             });
         } else {
             //  To play the recorded Video
             await this.props.playVideo(live_class_schedule_id, duration_minutes);
         }
-        
     }
 
     showStudyMaterialModal = (data) => {
         // DS of data = [pdf_id, pdf_name, video_id, video_name]
         this.setState({ study_material_data: data });
+    }
+
+    componentDidMount() {
+        // If ongoing_download_data is present and if it contains the live class schedule id, then call the function to override the window's global function
+        if (window.ongoing_download_data && window.ongoing_download_data[4] === this.props.live_class_data[0]) {
+            this.playOrDownloadRecordedVideo(window.ongoing_download_data[4], window.ongoing_download_data[5], 0, true, true);
+        }
     }
 
     /*

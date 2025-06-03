@@ -442,7 +442,15 @@ class VideoListCard extends Component {
         this.setState({ show_progress_bar: show_progress_bar });
     }
 
-    async downloadVideo(course_id, course_name, download_item_id, download_item_name, video_duration) {
+    async downloadVideo(course_id, course_name, download_item_id, download_item_name, video_duration, override_function_definition_to_resume_download = false) {
+         /*
+            1. This function is invoked in two scenarios:
+                (i) When the user taps the download icon.
+                (ii) When the user returns to the screen and the download is still in progress.
+            
+            2. The 'override_function_definition_to_resume_download' parameter indicates the context in which the function is called.
+                - If true, it means the function is being called to resume an ongoing download and we need to override the global window functions defined in Constant.js.
+        */
         this.updateProgressBarState(true);
         let opt_req_parameters = {
             data: {
@@ -487,7 +495,7 @@ class VideoListCard extends Component {
                 });
             }, (percent) => {
                 this.setState({ download_percent: percent });
-            });
+            }, null, null, override_function_definition_to_resume_download);
         } else {
             this.props.errorStateHandler(resp.msg);
             this.updateProgressBarState(false);
@@ -500,6 +508,11 @@ class VideoListCard extends Component {
         if (video_id !== null && `${this.props.data[0]}` === video_id) {
             this.handleVideoClick(this.props.data[0], this.props.data[4], this.props.data[2])
         }
+
+        // Call the "downloadVideo" function if 'ongoing_download_data' is present and it contains the same course and video course id to update the download progress percent.
+        if (window.ongoing_download_data && window.ongoing_download_data[2] === this.props.video_course_api_response.video_course_details[0] && window.ongoing_download_data[4] === this.props.data[0]) {
+            this.downloadVideo(window.ongoing_download_data[2], window.ongoing_download_data[3], window.ongoing_download_data[4], window.ongoing_download_data[5], 0, true);
+        } 
     }
 
     render() {
