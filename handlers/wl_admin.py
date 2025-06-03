@@ -16701,10 +16701,10 @@ class VideoCoursePackages(BaseHandler):
                     for data in multi_data:
                         if not data.get('video_id'):
                             return self.write_api_response("", False, "Invalid video ids")
-                        if not checkAccessPermission(data['video_id']):
+                        if not await checkAccessPermission(data['video_id']):
                             del data
                 else:
-                    video_owned_by_domain = checkAccessPermission(video_id)
+                    video_owned_by_domain = await checkAccessPermission(video_id)
                     if not video_owned_by_domain:
                         return self.write_api_response("", False, "You don't have permissions to access this video.")
                 async with connection.transaction():
