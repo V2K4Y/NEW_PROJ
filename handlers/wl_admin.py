@@ -14133,6 +14133,8 @@ class LiveClasses(BaseHandler):
                         GROUP BY LCC.ID;
                         '''
                     live_class_course_data = await connection.fetchrow(q, delete_course_id, self.eg_hosttable_prefix)
+                    if not live_class_course_data:
+                        return self.write_api_response("", False, "Live class course data not found")
                     # Update tracking data to store delete live class course meta
                     delete_tracking_meta = {
                         "course_name" : live_class_course_data['course_name'],
