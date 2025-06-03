@@ -2406,23 +2406,24 @@ class MyTestsList(BaseHandler):
             calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
             stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
-        # Preparing Data for standard L3 format
-        data['name'] = L3s[0]['l2_name']
-        data['image'] = L3s[0]['l2_image'] if L3s[0]['l2_image'] else '/static/images/default_exam.png'
-        data['tests_available'] = stat[0]
-        data['tests_taken'] = stat[1]
-        data['students'] = stat[2]
-        data['disallow_reattempt'] = disallow_reattempt
-        data['l0_image'] = '/static/images/L0_Images/%s.png' % L3s[0]['l0_id']
-        ##############################################################
-        for L3 in L3s:
-            data['L3'].append({
-                'name': L3['l3_name'],
-                'id': L3['l3_id'],
-                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
-                'mt_coming': L3['more_tests_coming'],
-                'package_bought': L3['pack_bought'],
-                'L4': await L4Details(self, L3['l3_id'])
-            })
+        if L3s:
+            # Preparing Data for standard L3 format
+            data['name'] = L3s[0]['l2_name']
+            data['image'] = L3s[0]['l2_image'] if L3s[0]['l2_image'] else '/static/images/default_exam.png'
+            data['tests_available'] = stat[0]
+            data['tests_taken'] = stat[1]
+            data['students'] = stat[2]
+            data['disallow_reattempt'] = disallow_reattempt
+            data['l0_image'] = '/static/images/L0_Images/%s.png' % L3s[0]['l0_id']
+            ##############################################################
+            for L3 in L3s:
+                data['L3'].append({
+                    'name': L3['l3_name'],
+                    'id': L3['l3_id'],
+                    'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
+                    'mt_coming': L3['more_tests_coming'],
+                    'package_bought': L3['pack_bought'],
+                    'L4': await L4Details(self, L3['l3_id'])
+                })
         ###############################################################
         self.write_api_response(data)
