@@ -166,7 +166,6 @@
             $scope.language_code = getLanguageCode();
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
-            $scope.getUserTransactions();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
             let url_get_section = url_all_params.get('type');
             // Execute required angular function as per selected section on page onload
