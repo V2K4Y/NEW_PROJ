@@ -890,8 +890,9 @@ class L2Page extends Component {
 
     async getClassroomAssitanceScheduledTestsCount() {
         // Function to get the scheduled exams count.
-        let period = new Date().toLocaleTimeString('en-IN', { month: '2-digit', year: 'numeric' });
-        period = (period.split(', ')[0]).replace('/', ':');
+        let now = new Date();
+        let period = now.toLocaleDateString('en-IN', { month: '2-digit', year: 'numeric' });
+        period = period.replace('/', ':');
         let opt_req_parameters = {
             data : JSON.stringify({
                 'period': period
