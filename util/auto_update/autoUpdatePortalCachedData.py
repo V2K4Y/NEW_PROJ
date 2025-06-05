@@ -118,7 +118,22 @@ async def fetchL2Details(pool, wlc, limit, for_last_seven_days=False, escape_l2_
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
+    CRON_ID = None
+    cron_start_date = datetime.now().replace(tzinfo=tz.gettz('UTC'))
+
+    print("\n>> Cron started")
     async with pool.acquire() as connection:
+        q = '''
+            SELECT ID 
+            FROM eg_cron_services 
+            WHERE script_name = 'autoUpdatePortalCachedData.py';
+            '''
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            # Return if the cron id is not valid
+            return
+
         # Get all clients id
         wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
     
@@ -437,6 +452,14 @@ async def main():
                         DO UPDATE SET key_value=$3, last_update_date=$4;
                         '''
                     await connection.executemany(q, db_insert_update_data)
+
+                # Update the cron last run date
+                q = '''
+                    INSERT INTO eg_cron_services_log (cron_id, date_created) 
+                    VALUES ($1, $2);
+                    '''
+                await connection.execute(q, CRON_ID, cron_start_date)
+                print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':
