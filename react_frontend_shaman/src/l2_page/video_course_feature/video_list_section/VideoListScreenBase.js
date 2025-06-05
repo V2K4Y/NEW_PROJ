@@ -298,19 +298,24 @@ class VideoListCard extends Component {
             }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
             // Global function called from Swift to store start_time of video in cookie and hide the loader.
             window.videoPlayerClosed = (data) => {
-                let video_data = JSON.parse(data);
-                let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                if (play_resume_cookie_value !== null) {
-                    play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                 // This function receives either data as 0 or json string. So, if data is not 0 and is not of number type, then it implies the success case.
+                if (data && isNaN(data)) {
+                    let video_data = JSON.parse(data);
+                    let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                    if (play_resume_cookie_value !== null) {
+                        play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                    } else {
+                        play_resume_cookie_value = {};
+                    }
+                    // Storing start time of the video.
+                    play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
+                    // Set the cookie for storing video player start time.
+                    // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
+                    setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                    this.props.updateVideoCoursePlayResumeCookieData();
                 } else {
-                    play_resume_cookie_value = {};
+                    this.props.errorStateHandler("An error occurred while playing the video.");
                 }
-                // Storing start time of the video.
-                play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
-                // Set the cookie for storing video player start time.
-                // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
-                setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                this.props.updateVideoCoursePlayResumeCookieData();
                 this.props.updateLoaderState(false);
             }
         }
