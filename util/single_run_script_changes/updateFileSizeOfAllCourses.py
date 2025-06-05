@@ -5,7 +5,6 @@ import asyncpg, asyncio, aiohttp
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
-
 PG_CONFIG = {
     'user': os.getenv('DB_USER'),
     'pass': os.getenv('DB_PASS'),
@@ -23,15 +22,18 @@ async def getFileSizeFromFilePath(filePath, dropbox_base_path_live_folder, dropb
             'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
         }
         data = {
-            "path": dropbox_base_path_live_folder + filePath
-        }
+        "path": dropbox_base_path_live_folder + filePath
+         }
         resp = await session.post(url, json=data, headers=req_headers)
-        if resp.status != 200:
-            return 0
         resp_json = await resp.json()
-        return resp_json['size'] / 1024 / 1024
+    if resp.status != 200:
+            error = resp_json.get("error")
+            if error and error.get(".tag") == "path" and error["path"].get(".tag") == "not_found":
+                return -1  # File not found
+            return False  # Some other error
 
-
+    return resp_json.get("size", 0) / 1024 / 1024  # Size in MB
+   
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
@@ -49,7 +51,7 @@ async def main():
             elif row['meta_key'] == 'dropbox_move_data_from_temp_to_live_video_folder_access_token':
                 dropbox_move_data_from_temp_to_live_video_folder_access_token = row['meta_value']
 
-        batch_size = 50
+        batch_size = 10
         update_count = 0
         # Updating for live classes
         while True:
@@ -58,21 +60,39 @@ async def main():
             q = '''
                 SELECT ID, dropbox_recorded_video_path
                 FROM eg_zoom_scheduled_live_classes
-                WHERE dropbox_recorded_video_path IS NOT NULL AND dropbox_file_size IS NULL
+                WHERE dropbox_recorded_video_path IS NOT NULL AND (dropbox_file_size IS NULL OR dropbox_file_size = 0)
                 ORDER BY ID DESC LIMIT $1;
                 '''
             db_result_schedules = await connection.fetch(q, batch_size)
 
             if db_result_schedules:
                 schedule_ids_and_file_size_data = []
+                not_found_file=[]
                 for row in db_result_schedules:
                     file_size = await getFileSizeFromFilePath(row['dropbox_recorded_video_path'], dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token)
-                    schedule_ids_and_file_size_data.append([file_size, row['id']])
+                    if  file_size is False:
+                        continue
+                    if file_size == -1:
+                       not_found_file.append([row['id']])
+                    else:
+                        schedule_ids_and_file_size_data.append([file_size, row['id']])
 
                 async with connection.transaction():
-                    q = "UPDATE eg_zoom_scheduled_live_classes SET dropbox_file_size = $1 WHERE ID = $2;"
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes 
+                        SET dropbox_file_size = $1 
+                        WHERE ID = $2;
+                        '''
                     await connection.executemany(q, schedule_ids_and_file_size_data)
+                    q = '''
+                          UPDATE eg_zoom_scheduled_live_classes 
+                          SET dropbox_recorded_video_path = NULL AND dropbox_file_size = NULL
+                          WHERE ID = $1;
+                          '''
+                    await connection.executemany(q, not_found_file)
                 print(">> Updated %s live class schedules." % update_count)
+                if not_found_file:
+                    print("not_found live class id", not_found_file)
             else:
                 print(">> No live class schedules to update.")
                 break
@@ -85,20 +105,41 @@ async def main():
             q = '''
                 SELECT ID, dropbox_video_path
                 FROM eg_video_courses_dropbox_videos
-                WHERE dropbox_video_path IS NOT NULL AND dropbox_file_size IS NULL
-                ORDER BY ID DESC LIMIT $1;
+                WHERE dropbox_video_path IS NOT NULL AND (dropbox_file_size IS NULL OR dropbox_file_size = 0)
+                ORDER BY ID DESC
+                LIMIT $1;
                 '''
             db_result_videos_and_paths = await connection.fetch(q, batch_size)
+        
 
             if db_result_videos_and_paths:
                 video_ids_and_file_size_data = []
+                not_found_file=[]
                 for row in db_result_videos_and_paths:
+        
                     file_size = await getFileSizeFromFilePath(row['dropbox_video_path'], dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token)
-                    video_ids_and_file_size_data.append([file_size, row['id']])
+                    if  file_size is False:
+                            continue
+                    if file_size == -1:
+                        not_found_file.append([row['id']])
+                    else:
+                        video_ids_and_file_size_data.append([file_size, row['id']])
                 async with connection.transaction():
-                    q = "UPDATE eg_video_courses_dropbox_videos SET dropbox_file_size = $1 WHERE ID = $2;"
+                    q =    '''
+                           UPDATE eg_video_courses_dropbox_videos 
+                           SET dropbox_file_size = $1 
+                           WHERE ID = $2
+                           '''
                     await connection.executemany(q, video_ids_and_file_size_data)
-                print(">> Updated %s video courses." % batch_size)
+                    q =   '''
+                          UPDATE eg_video_courses_dropbox_videos
+                          SET dropbox_file_size=NULL
+                          WHERE ID = $1;
+                          '''
+                    await connection.executemany(q,not_found_file)
+                print(">> Updated %s video courses." % update_count)
+                if not_found_file:
+                    print("not_found video course id", not_found_file)
             else:
                 print(">> No video courses to update.")
                 break
@@ -110,20 +151,38 @@ async def main():
             q = '''
                 SELECT ID, dropbox_ebook_path
                 FROM eg_ebook_courses_dropbox_ebooks
-                WHERE dropbox_ebook_path IS NOT NULL AND dropbox_file_size IS NULL
+                WHERE dropbox_ebook_path IS NOT NULL AND (dropbox_file_size IS NULL OR dropbox_file_size = 0)
                 ORDER BY ID DESC LIMIT $1;
                 '''
             db_result_ebooks_and_path = await connection.fetch(q, batch_size)
 
             if db_result_ebooks_and_path:
                 ebook_ids_and_file_size_data = []
+                not_found_file=[]
                 for row in db_result_ebooks_and_path:
                     file_size = await getFileSizeFromFilePath(row['dropbox_ebook_path'], dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token)
-                    ebook_ids_and_file_size_data.append([file_size, row['id']])
+                    if  file_size is False:
+                        continue
+                    if file_size == -1:
+                        not_found_file.append([row['id']])
+                    else:
+                        ebook_ids_and_file_size_data.append([file_size, row['id']])
                 async with connection.transaction():
-                    q = "UPDATE eg_ebook_courses_dropbox_ebooks SET dropbox_file_size = $1 WHERE ID = $2;"
+                    q = '''
+                           UPDATE eg_ebook_courses_dropbox_ebooks 
+                           SET dropbox_file_size = $1
+                           WHERE ID = $2
+                        '''
                     await connection.executemany(q, ebook_ids_and_file_size_data)
-                print(">> Updated %s E-book courses." % update_count)
+                    print(">> Updated %s E-book courses." % update_count)
+                    q = '''
+                          UPDATE eg_ebook_courses_dropbox_ebooks
+                          SET dropbox_file_size=NULL
+                          WHERE ID = $1; 
+                          '''
+                    await connection.executemany(q, not_found_file)
+                if not_found_file:
+                    print("not_found ebook id", not_found_file)
             else:
                 print(">> No E-book courses to update.")
                 break
