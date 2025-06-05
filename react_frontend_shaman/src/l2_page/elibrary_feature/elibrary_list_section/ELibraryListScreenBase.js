@@ -252,10 +252,19 @@ export class ELibraryCard extends Component {
 
     async eBookClickHandler(dropbox_ebook_file_id, is_video_pdf = false) {
         // Add a global function which Swift can call when passing control to React
-        window.eBookViewClose = (valid_pdf) => {
-            if (!valid_pdf) {
+        window.eBookViewClose = (ebook_code) => {
+            /*
+                This function is called when ebook is successfully opened or when when there is any error.
+                Code number significance: 1 shows that ebook is successfully opened and all other code signifies that error has been occurred. 
+                      1 - Ebook opened successfully
+                    100 - Missing PDF data received from React
+                    101 - Malformed PDF URL format
+                    102 - Failed to parse PDF data from User Default storage
+                    103 - PDF Document is nil
+             */
+            if (ebook_code !== 1) {
                 // Show the error message if pdf is invalid
-                this.props.errorStateHandler("Invalid PDF");
+                this.props.errorStateHandler(`An error occurred while opening the PDF. Error Code: ${ebook_code}`);
             }
             this.props.updateLoaderState(false);
         }
