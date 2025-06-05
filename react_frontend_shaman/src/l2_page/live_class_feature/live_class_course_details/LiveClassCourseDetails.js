@@ -176,7 +176,11 @@ export default class LiveClassCourseDetails extends Component {
                 });
             })
             // Global function called from Swift to hide the loader.
-            window.videoPlayerClosed = () => {
+            window.videoPlayerClosed = (data) => {
+                // This function receives either data as 0 or json string. So, if data is not 0 and is not of number type, then it implies the success case.
+                if (!data && !isNaN(data)) {
+                    this.errorStateHandler("An error occurred while playing the live class recording.");
+                }
                 this.setState({ api_call_data_loading: false });
             }
         }
