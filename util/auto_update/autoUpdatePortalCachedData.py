@@ -115,8 +115,12 @@ async def fetchL2Details(pool, wlc, limit, for_last_seven_days=False, escape_l2_
     return (l2s_formatted_data, l2_ids)
 
 
-async def main():
+async def main(client_id = None):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    where_condition = "WHERE ID = %s" % client_id if client_id else ''
+    async with pool.acquire() as connection:
+        q = "SELECT ID, domain FROM eg_whitelabel_clients %s ORDER BY ID;" % where_condition
+        wl_clients = await connection.fetch(q)
 
     CRON_ID = None
     cron_start_date = datetime.now().replace(tzinfo=tz.gettz('UTC'))
@@ -134,9 +138,6 @@ async def main():
             # Return if the cron id is not valid
             return
 
-        # Get all clients id
-        wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
-    
     batch_size = 50
     for st_idx in range(0, len(wl_clients), batch_size):
         curr_batch_wl_clients = wl_clients[st_idx : st_idx + batch_size]
