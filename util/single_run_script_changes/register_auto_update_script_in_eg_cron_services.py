@@ -25,10 +25,11 @@ async def main():
             # Insert new cron service
             q = '''
                 INSERT INTO eg_cron_services (script_name)
-                VALUES ($1);
+                VALUES ($1)
+                ON CONFLICT DO NOTHING;
                 '''
-            await connection.execute(q, 'renewSSL.py')
-    print(">> autoSendLiveClassRenewalNotification.py registerd in eg_cron_services Table!")
+            await connection.execute(q, 'autoUpdatePortalCachedData.py')
+    print(">> autoUpdatePortalCachedData.py registerd in eg_cron_services Table!")
 
 
 if __name__ == '__main__':
