@@ -1453,7 +1453,7 @@ function initializeGJEditor() {
             if (model_name === 'Lead Form Card (Editable)') {
                 gJeditor.Modal.open({
                     title: `<div style="font-size: 18px; font-weight: 600; margin-left: 12px; text-align: center;">Lead Form</div>`,
-                    content: `<div style="overflow-y: auto; max-height: 500px;">
+                    content: `<div style="overflow-y: auto; max-height: 500px;" id="eg_lead_form_modal_content">
                                 <div class="all_form_fields">
                                     <p class="msg_info">Note: This form will be displayed only to logged-out users.</p>
                                     <div class="row justify-content-center ml-0 mr-0" style="margin-top: 16px; border: 1px white solid;">
@@ -1521,6 +1521,10 @@ function initializeGJEditor() {
                             </div>`
                 });
                 gJeditor.on('modal:close', props => {
+                    const lead_form_modal_content = document.querySelector('.gjs-mdl-content #eg_lead_form_modal_content');
+                    // Exit if it's not the Lead Form modal
+                    if (!lead_form_modal_content) return;
+
                     let form_content = $('.all_form_fields').html();
                     $('#lead_form input').prop('disabled', false).css('cursor', 'text');
                     $('#lead_form select').prop('disabled', false).css('cursor', 'pointer');
