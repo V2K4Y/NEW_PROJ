@@ -8042,6 +8042,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
     await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
     await createMenuJson(pool, eg_hosttable_prefix)
     asyncio.ensure_future(util.auto_update.autoRemoveNotOwnedPackages.deleteNotOwnedPackagesByConfig(True, eg_hosttable_prefix))
+    asyncio.ensure_future(util.auto_update.autoUpdatePortalCachedData.main(eg_hosttable_prefix))
 
 
 class ImportFromEduGorilla(BaseHandler):
