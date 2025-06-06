@@ -27,29 +27,31 @@ async def main(verbose=True, db_commit=False):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
+            q = ''' 
+                SELECT ID, domain
+                FROM eg_whitelabel_clients
+                WHERE ID NOT IN (
+                    SELECT client_id
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = 'ft_disable_portal'
+                )
+                ORDER BY ID;
+                '''
             wl_clients = [_['id'] for _ in await connection.fetch(q)]
             for wid in wl_clients:
                 if verbose: print('\n>> for wl_id:', wid)
-                to_delete = []
                 q = '''
                     SELECT UIPM.ID AS uipm_id, PT.date_created, EP.validity
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id;
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
+                    WHERE PT.date_created + (EP.validity || ' days')::interval > NOW() AT TIME ZONE 'UTC';
                     ''' % (wid, wid)
                 results = await connection.fetch(q)
-                for res in results:
-                    validity = int(res['validity'])
-                    date_bought_utc_aware = res['date_created']
-                    date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
-                    current_time_utc_aware = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-                    if date_expires_utc_aware < current_time_utc_aware:
-                        if verbose: print('  | Package expired:', getFormatted(date_bought_utc_aware, validity, date_expires_utc_aware))
-                        to_delete.append(res['uipm_id'])
-                if to_delete and db_commit:
+                if results and db_commit:
+                    uipm_ids = [res['uipm_id'] for res in results]  # Extract only the integers
                     q = "DELETE FROM eg_%s_user_id_package_map WHERE ID = ANY($1::int[]);" % wid
-                    await connection.execute(q, to_delete)
+                    await connection.execute(q, uipm_ids)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()

@@ -3246,6 +3246,9 @@ Currently below are the defined feature keys:
     
     • ft_allow_test_report_delay
         Presence of this key is used to store the delay time of test report of students.
+
+    • ft_disable_portal
+         The presence of this key indicates that the portal is disabled.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
