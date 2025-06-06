@@ -10919,6 +10919,17 @@ class GenericHandler(BaseHandler):
                     zoom_access_token = await connection.fetchval(q, live_class_id)
                 return self.write_api_response(zoom_access_token)
             
+            elif sub_action == 'get_zoom_meeting_id':
+                live_class_id = int(self.get_argument('live_class_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT SLC.zoom_meeting_id
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        '''
+                    zoom_meeting_id = await connection.fetchval(q, live_class_id)
+                return self.write_api_response(zoom_meeting_id)
+            
             elif sub_action == 'update_zoom_auto_pulled_recording_path':
                 live_class_id = int(self.get_argument('live_class_id'))
                 dropbox_file_id = self.get_argument('dropbox_file_id')
