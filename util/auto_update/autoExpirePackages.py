@@ -45,7 +45,7 @@ async def main(verbose=True, db_commit=False):
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
-                    WHERE PT.date_created + (EP.validity || ' days')::interval > NOW() AT TIME ZONE 'UTC';
+                    WHERE PT.date_created + (EP.validity || ' days')::interval < NOW() AT TIME ZONE 'UTC';
                     ''' % (wid, wid)
                 results = await connection.fetch(q)
                 if results and db_commit:
