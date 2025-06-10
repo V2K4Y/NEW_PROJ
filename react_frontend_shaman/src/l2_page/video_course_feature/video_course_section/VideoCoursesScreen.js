@@ -55,7 +55,7 @@ export default class VideoCoursesScreen extends Component {
 
     render() {
         return (
-            <div className="row">
+            <div className="row h-100">
                 {this.props.video_courses_data !== null && this.props.video_courses_data.length > 0
                     ? <div className="col-12">
                         <CourseBanners banner_data={this.props.video_courses_data} bannerClickHandler={this.toggleNextModal} />

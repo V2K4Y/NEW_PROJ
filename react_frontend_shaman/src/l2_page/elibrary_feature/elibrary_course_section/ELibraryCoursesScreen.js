@@ -40,7 +40,7 @@ export default class ELibraryCoursesScreen extends Component {
 
     render() {
         return (
-            <div className="row">
+            <div className="row h-100">
                 <div className="col-12">
                     <CourseBanners banner_data={this.props.elibrary_courses_data} bannerClickHandler={this.toggleModalELibraryScreen} />
                     <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature={this.props.translate('courses.elibrary.ebook')} courseClickHandler={this.toggleModalELibraryScreen} translate={this.props.translate} app_language={this.props.app_language}/>

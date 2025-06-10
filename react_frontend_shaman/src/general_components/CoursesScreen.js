@@ -4,14 +4,28 @@ import { Card } from 'react-bootstrap';
 import styles from './CoursesScreen.module.css';
 import arrow from '../assests/video_arrow.svg';
 import CardImages from './CardImage';
+import Search from './Search/Search';
 
 export default class CoursesScreen extends Component {
+
+    constructor(props){
+        super(props);
+
+        this.state = {
+            // As the search parameter is empty and it should have all the data that need to be listed, it is initialised with the initial data that need to be rendered. This search_filter_data variable will have filtered data from Search component
+            search_filter_data: this.props.courses_data
+        }
+    }
 
     render() {
         return (
             <>
-                <div className='row' style={{ margin: '0 0.1em' }} >
-                    {this.props.courses_data.map((data) => {
+                <div className='row' style={{ margin: '0 0.1em', height: this.state.search_filter_data?.length === 0 ? '65%' : '' }} >
+                    {this.props.courses_data.length > 1 
+                        ? <Search data_to_be_filtered={this.props.courses_data} setFilteredData={(data) => this.setState({ search_filter_data: data })} is_folder_screen={false} search_placeholder={this.props.translate('courses.search_placeholder.course')}/>
+                        : null
+                    }
+                    {this.state.search_filter_data?.map((data) => {
                         return (
                             <div className='col-12 col-md-6 col-sm-6' key={data[0]}>
                                 <Card className={styles.course_cards} onClick={() => { this.props.courseClickHandler(data[0]) }}>

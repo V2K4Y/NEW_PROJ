@@ -13,6 +13,7 @@ import ShowStudyMaterialModal from '../../../general_components/ShowStudyMateria
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import CourseHighLightsAndDescription from '../../../general_components/CourseHighLightsAndDescription';
 import video_icon from './assets/vdo_icon.png';
+import Search from '../../../general_components/Search/Search';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -61,7 +62,9 @@ export default class VideosListScreenBase extends Component {
             show_api_call_error_msg: null,
             loader_text: null,
             downloaded_videos_data: [],
-            iframe_video_player_url: null
+            iframe_video_player_url: null,
+            // As the search parameter is empty and it should have all the data that need to be listed, it is initialised with the initial data that need to be rendered. This search_filter_data variable will have filtered data from Search component
+            search_filter_data: this.props.video_course_api_response.video_course_details[6]
         };
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
@@ -155,12 +158,12 @@ export default class VideosListScreenBase extends Component {
 
     render() {
         return (
-            <div>
+            <div className='h-100'>
                 {this.state.api_call_data_loading
                     ? <Loader />
                     : null
                 }
-                <div>
+                <div className='d-flex flex-column' style={{ height: '97%'}}>
                     <div className='row'>
                         <div className='col-12'>
                             <div style={banner_styles}>
@@ -185,13 +188,17 @@ export default class VideosListScreenBase extends Component {
                             <CourseHighLightsAndDescription translate={this.props.translate} course_api_response = {this.props.video_course_api_response.video_course_details} course_key="video_course_key" ref={(ref) => this.childRef = ref}/>
                         </div>
                     </div>
-                    <div style={{ margin: '0.83em 0.7em' }}>
+                    <div className='flex-grow-1' style={{ margin: '0.83em 0.7em' }}>
                         <div className='d-flex justify-content-between my-2 mx-1'>
                             <div className='' style={{ fontSize: '12px'}}><b>{this.props.translate('courses.video_course.modules_completed')}</b></div>
                             <div style={{ fontWeight: '520', fontSize: '0.85em' }}>{Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length < 10 ? `0${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}` : `${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}`}</div>
                         </div>
-                        <div className='row'>
-                            {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data, index) => {
+                        <div className='row' style={{ ...(this.state.search_filter_data?.length === 0 && { height: '90%' }) }}>
+                            {this.props.video_course_api_response.video_course_details[6].length > 1 
+                                ? <Search data_to_be_filtered={this.props.video_course_api_response.video_course_details[6]} setFilteredData={(data) => this.setState({ search_filter_data: data })} is_folder_screen={false} search_placeholder={this.props.translate('courses.search_placeholder.video')}/>
+                                : null
+                            }
+                            {this.state.search_filter_data.filter(video_ds => video_ds[6] === this.props.folder_id).map((data, index) => {
                                 return (
                                     <div className={`col-12 col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
                                         <VideoListCard
