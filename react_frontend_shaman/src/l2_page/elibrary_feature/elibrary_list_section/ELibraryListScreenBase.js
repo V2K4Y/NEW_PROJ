@@ -11,6 +11,7 @@ import arrow from '../../../assests/video_arrow.svg';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import PWAOpenPDFELibraryModal from '../PWAOpenPDFELibraryModal';
 import CourseHighLightsAndDescription from '../../../general_components/CourseHighLightsAndDescription';
+import Search from '../../../general_components/Search/Search';
 
 const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -23,7 +24,9 @@ export default class ELibraryListScreenBase extends Component {
             api_call_data_loading: false,
             show_api_call_error_msg: null,
             downloaded_ebook_data: isIosMwebOpened() ? [] : null,
-            loader_text: null
+            loader_text: null,
+            // As the search parameter is empty and it should have all the data that need to be listed, it is initialised with the initial data that need to be rendered. This search_filter_data variable will have filtered data from Search component
+            search_filter_data: this.props.elibrary_course_api_response[6]
         };
         this.ref_cart_page = createRef();
         if (isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened()) {
@@ -80,13 +83,13 @@ export default class ELibraryListScreenBase extends Component {
 
     render() {
         return (
-            <div className="row">
+            <div className="row h-100">
                 {this.state.api_call_data_loading
                     ? <Loader loader_text={this.state.loader_text} />
                     : null
                 }
                 {this.props.elibrary_course_api_response.length > 0 && this.state.downloaded_ebook_data !== null
-                    ? <div className="col-12">
+                    ? <div className="col-12 d-flex flex-column">
                         <div style={banner_styles}>
                             <CardImages image_src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} />
                         </div>
@@ -95,9 +98,13 @@ export default class ELibraryListScreenBase extends Component {
                             2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
                         */}
                         <CourseHighLightsAndDescription translate={this.props.translate} course_api_response= {this.props.elibrary_course_api_response} ref={(ref) => this.childRef = ref} />
-                        <div style={{ margin: '0.83em 0.7em' }}>
-                            <div className='row'>
-                                {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data, index) => {
+                        <div className='flex-grow-1' style={{ margin: '0.83em 0.7em' }}>
+                            <div className={`row ${this.state.search_filter_data?.length === 0 ? 'h-100' : ''}`}>
+                                {this.props.elibrary_course_api_response[6].length > 1 
+                                    ? <Search data_to_be_filtered={this.props.elibrary_course_api_response[6]} setFilteredData={(data) => this.setState({ search_filter_data: data })} is_folder_screen={false} search_placeholder={this.props.translate('courses.search_placeholder.ebook')} />
+                                    : null
+                                }
+                                {this.state.search_filter_data.filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data, index) => {
                                     return (
                                         <div className={`col-12 col-md-6 col-sm-6 ${index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
                                             <ELibraryCard

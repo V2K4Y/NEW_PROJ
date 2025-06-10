@@ -2,7 +2,12 @@
     border-radius: 8px !important;
     border: 0px !important;
     box-shadow: 1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.2);
-    margin: 12px 3px;
+    margin: 10px 3px;
+    font-family: poppins;
+}
+
+.live_class_accordion_card {
+    border: 0px !important;
     font-family: poppins;
 }
 

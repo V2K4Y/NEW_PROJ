@@ -228,10 +228,20 @@ class L2Page extends Component {
     }
 
     updateLiveClassCourseDataInState = () => {
-        // Call the load function of live class courses screen to get course data
-        this.ref_live_class_courses_screen.current.load(this.state.l2_id, (data) => {
-            this.setState({ live_class_course_cards_data: data });
-        });
+        // Get data of live class courses and update state
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_live_class_courses_with_l2_id',
+                'l2_id':  this.state.l2_id
+            },
+            method: 'POST'
+        };
+        let url = '/api/v2/android/generic_handler';
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                eg_this.setState({ live_class_course_cards_data: resp.result.data.live_class_course_details });
+            }
+        }, this, opt_req_parameters)
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -1108,7 +1118,7 @@ class L2Page extends Component {
                                         {!isAppOpenedByAppleUserLooseCheck() ? <OfferBanner translate={this.props.t} offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
                                         <Stats translate={this.props.t} app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} />
                                         {/* Show Live Course Cards */}
-                                        {this.state.app_features_data.ft_allow_live_classes ? <LiveClassCourseCardsDashboard translate={this.props.t} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} currency={this.state.currency} username={this.state.user_data.name} /> : null}
+                                        {this.state.app_features_data.ft_allow_live_classes && this.state.live_class_course_cards_data !== null ? <LiveClassCourseCardsDashboard translate={this.props.t} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} currency={this.state.currency} username={this.state.user_data.name} /> : null}
                                         {/* Show Video Course Cards */}
                                         {this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0 ? <VideoCourseCards translate={this.props.t} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} /> : null}
                                         {/* Show E-Library Course Cards */}
@@ -1122,7 +1132,7 @@ class L2Page extends Component {
                                     <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
                                         <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                     </div>
-                                    <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
+                                    <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none', height: '100%' }}>
                                         {/*  
                                             1. - "ref={(ref) => this.parentRef = ref}"" Pass reference to Parent Component
                                             2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
@@ -1136,7 +1146,7 @@ class L2Page extends Component {
                                                 : null
                                         }
                                     </div>
-                                    <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
+                                    <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none', height: '100%' }}>
                                         {
                                             this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
                                                 ? <VideoCoursesScreen translate={this.props.t} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} ref={this.ref_video_courses_screen} video_courses_data={this.state.video_courses_data} updateVideoCourseDataInState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
@@ -1151,7 +1161,7 @@ class L2Page extends Component {
                                     </div>
                                     {/* Height 100% is necessary here to show the images of courses not available in center on live class screen */}
                                     <div ref={this.ref_bottom_navigation_tabs[4]} style={{ display: 'none', height: '100%' }}>
-                                        {this.state.app_features_data.ft_allow_live_classes
+                                        {this.state.app_features_data.ft_allow_live_classes && this.state.live_class_course_cards_data !== null
                                             ? <LiveClassCoursesScreen translate={this.props.t} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.state.user_data.name} live_class_course_cards_data={this.state.live_class_course_cards_data} refreshCoursesScreen={this.updateLiveClassCourseDataInState} />
                                             : null
                                         }

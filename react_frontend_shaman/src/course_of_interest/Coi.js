@@ -5,7 +5,6 @@ import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import minus_icon from '../assests/minus_icon.jpg';
 import CardImages from '../general_components/CardImage';
-import AddMoreExamShimmerLoader from '../general_components/loader/AddMoreExamShimmerLoader';
 
 export class Coi extends Component {
     constructor(props) {

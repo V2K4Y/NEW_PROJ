@@ -384,7 +384,7 @@ export default class LiveClassCourseDetails extends Component {
                     </Modal.Header>
                     <Modal.Body>
                         {this.state.live_class_selected_course_data.length !== 0
-                            ? <div className='row' style={{ marginTop: '5px', marginBottom: '0.8em' }}>
+                            ? <div className='row' style={{ paddingTop: '5px', paddingBottom: '0.8em' }}>
                                 <div style={{ padding: '0 10px' }}>
                                     <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>{this.props.translate('courses.live_class.description')}: </b>{JSON.parse(this.state.live_class_selected_course_data[2]).about}</div>
                                     {this.state.show_expand_collapse_arrow

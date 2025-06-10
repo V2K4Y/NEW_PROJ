@@ -236,6 +236,17 @@ i18n
                         },
                         slider: {
                             start_learning: "START LEARNING"
+                        },
+                        search_placeholder: {
+                            course: 'Search by course name...',
+                            folder: 'Search by folder name...',
+                            subject: 'Search by subject name...',
+                            video: 'Search by video name...',
+                            ebook: 'Search by e-book name...',
+                            class: 'Search by class name...'
+                        },
+                        search_not_found: {
+                            no_match_found: 'No matches found — try a different keyword!'
                         }
                     }
                 }
@@ -466,6 +477,17 @@ i18n
                         },
                         slider: {
                             start_learning: "ابدأ التعلم"
+                        },
+                        search_placeholder: {
+                            course: 'البحث حسب اسم الدورة...',
+                            folder: 'البحث حسب اسم المجلد...',
+                            subject: 'البحث حسب اسم الموضوع...',
+                            video: 'البحث حسب اسم الفيديو...',
+                            ebook: 'البحث حسب اسم الكتاب الإلكتروني...',
+                            class: 'البحث حسب اسم الفصل...'
+                        },
+                        search_not_found: {
+                            no_match_found: 'لم يتم العثور على أي تطابقات - جرب كلمة رئيسية أخرى!'
                         }
                     }
                 }

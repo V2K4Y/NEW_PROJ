@@ -4,6 +4,7 @@ import styles from './LiveClassPurchasedCourseScreen.module.css';
 import LiveClassScheduleData from './LiveClassScheduleData';
 import { Form } from 'react-bootstrap';
 import LiveClassGroupBySubjectAccordion from './LiveClassGroupBySubjectAccordion';
+import Search from '../../../../general_components/Search/Search';
 
 const images = importAllImages(require.context('../../assets', false, /\.(gif|jpe?g|svg)$/));
 
@@ -14,17 +15,19 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         this.state = {
             active_live_class_data: [],
             inactive_live_class_data: [],
-            active_tab: null,
+            is_active_live_class_tab: null,
             subject_wise_sorting: false,
             is_courses_available: false,
+            search_filter_data: []
         };
         this.is_component_mounted = false;
     }
 
-    toggleLiveClassScreen(is_active_live_class_screen) {
-        // Set the active tab
+    toggleLiveClassScreen(is_active_live_class_screen, data) {
+        // Set the active tab and Update search_filter_data when switching tabs between upcoming and past classes.
         this.setState({
-            active_tab: is_active_live_class_screen ? 0 : 1
+            is_active_live_class_tab: is_active_live_class_screen,
+            search_filter_data: data
         });
     }
 
@@ -44,6 +47,10 @@ export default class LiveClassPurchasedCourseScreen extends Component {
             } else {
                 filter_data = data.filter(data => data[9] === is_active);
                 this.setState({ is_courses_available: filter_data.length > 0 });
+            }
+            // Update search_filter_data based on subject-wise toggle (with or without subject grouping).
+            if (this.state.is_active_live_class_tab === is_active) {
+                this.setState({ search_filter_data: filter_data });
             }
             return filter_data;
         }
@@ -92,9 +99,9 @@ export default class LiveClassPurchasedCourseScreen extends Component {
             if (!this.is_component_mounted) {
                 // If active live class is available then 'Upcoming Classes' will show first
                 if (this.state.active_live_class_data.length !== 0) {
-                    this.toggleLiveClassScreen(true);
+                    this.toggleLiveClassScreen(true, this.state.active_live_class_data);
                 } else {
-                    this.toggleLiveClassScreen(false);
+                    this.toggleLiveClassScreen(false, this.state.inactive_live_class_data);
                 }
                 this.is_component_mounted = true;
             }
@@ -141,9 +148,9 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         if (this.state.subject_wise_sorting) {
             const active_classes = this.state.active_live_class_data.filter(data => data[2].length > 0);
             const inactive_classes = this.state.inactive_live_class_data.filter(data => data[2].length > 0);
-            return (active_classes.length > 0 && this.state.active_tab === 0) || (inactive_classes.length > 0 && this.state.active_tab === 1);
+            return (active_classes.length > 0 && this.state.is_active_live_class_tab) || (inactive_classes.length > 0 && !this.state.is_active_live_class_tab);
         } else {
-            return (this.state.active_live_class_data.length > 0 && this.state.active_tab === 0) || (this.state.inactive_live_class_data.length > 0 && this.state.active_tab === 1)
+            return (this.state.active_live_class_data.length > 0 && this.state.is_active_live_class_tab) || (this.state.inactive_live_class_data.length > 0 && !this.state.is_active_live_class_tab)
         }
     }
 
@@ -178,14 +185,38 @@ export default class LiveClassPurchasedCourseScreen extends Component {
         };
     }
 
+    getSearchProps = (state_data_key) => {
+        // It return the props for Search component based on active and inactive state key.
+        return {
+            data_to_be_filtered: this.state[state_data_key],
+            setFilteredData: (data) => this.setState({ search_filter_data: data }),
+            is_folder_screen: false,
+            index_to_be_filtered_on: 2,
+            grouped_by_subject: this.state.subject_wise_sorting,
+            live_class_active_tab: this.state.is_active_live_class_tab,
+            search_placeholder: this.state.subject_wise_sorting ? this.props.translate('courses.search_placeholder.subject') : this.props.translate('courses.search_placeholder.class')
+        };
+    };
+
+    showSearch(state_data_key) {
+        // Check whether and live class is present or not.
+        const live_class_data = this.state[state_data_key];
+        if (this.state.subject_wise_sorting) {
+            // In case of subject grouping, live class data present on the 2nd index of array, therefore filterign the data and checking the length
+            const filtered_data = live_class_data.filter(data => data[2].length > 0);
+            return filtered_data.length > 1;
+        }
+        return live_class_data.length > 1;
+    }
+
     render() {
         return (
-            <div className='h-100 d-flex flex-column'>
+            <div className=' d-flex flex-column' style={{ height: '84%'}}>
                 <div className={`row  ${styles.live_class_header_tab}`}>
-                    <div className={`col text-center ${this.state.active_tab === 0 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(true)}>{this.props.translate('courses.live_class.upcoming_classes')}</div>
-                    <div className={`col text-center ${this.state.active_tab === 1 ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false)}>{this.props.translate('courses.live_class.past_classes')}</div>
+                    <div className={`col text-center ${this.state.is_active_live_class_tab ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(true, this.state.active_live_class_data)}>{this.props.translate('courses.live_class.upcoming_classes')}</div>
+                    <div className={`col text-center ${!this.state.is_active_live_class_tab ? styles.active_tab_list : styles.inactive_tab_list}`} onClick={() => this.toggleLiveClassScreen(false, this.state.inactive_live_class_data)}>{this.props.translate('courses.live_class.past_classes')}</div>
                 </div>
-                <div>
+                <div style={{ flexGrow: '1'}}>
                     {this.checkLiveClassScheduleAvailability()
                         ? Object.entries(JSON.parse(this.props.live_class_purchased_course_details.course_description).subjects).length > 0 
                             ? <div className="toggle_data_conatainer">
@@ -197,9 +228,13 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             : null
                         : null
                     }
-                    <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
-                        <div className='row'>
-                            {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data, index) => {
+                    <div style={{ display: this.state.is_active_live_class_tab ? 'block' : 'none', height: '100%' }}>
+                        <div className={`row ${this.state.search_filter_data?.length === 0 ? 'h-100' : ''}`}>
+                            {this.showSearch('active_live_class_data')
+                                 ?  <Search {...this.getSearchProps('active_live_class_data')} />
+                                 : null
+                            }
+                            {this.state.search_filter_data.length !== 0 && this.state.search_filter_data.map((data, index) => {
                                 return (
                                     <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
                                         {this.state.subject_wise_sorting
@@ -211,9 +246,13 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                             })}
                         </div>
                     </div>
-                    <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
-                        <div className='row'>
-                            {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data, index) => {
+                    <div style={{ display: !this.state.is_active_live_class_tab ? 'block' : 'none', height: '100%' }}>
+                        <div className={`row ${this.state.search_filter_data?.length === 0 ? 'h-100' : ''}`}>
+                           {this.showSearch('inactive_live_class_data')
+                                ?  <Search {...this.getSearchProps('inactive_live_class_data')} />
+                                : null
+                            }
+                            {this.state.search_filter_data.length !== 0 && this.state.search_filter_data.map((data, index) => {
                                 return (
                                     <div className={`${this.state.subject_wise_sorting ? 'col-12' : 'col-md-6 col-sm-6'} ${!this.state.subject_wise_sorting && index % 2 === 1 ? 'ps-md-0 ps-sm-0' : ''}`} key={data[0]}>
                                         {this.state.subject_wise_sorting
@@ -231,7 +270,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                         <div>
                             <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
                             <div className={styles.live_class_not_available_msg}>
-                                {this.state.active_tab === 0 ? this.props.translate('courses.live_class.no_upcoming_class') : this.props.translate('courses.live_class.no_past_class')}!
+                                {this.state.is_active_live_class_tab ? this.props.translate('courses.live_class.no_upcoming_class') : this.props.translate('courses.live_class.no_past_class')}!
                             </div>
                         </div>
                     </div>

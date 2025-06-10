@@ -149,7 +149,7 @@ export default class LiveClassScheduleData extends Component {
                                             ? <div>
                                                 <img src={images['play_recorded_video.svg']} alt='play_video' onClick={() => this.playOrDownloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6])} />
                                                 {isAppUpdatedToLatestVersion(5.7) && !isIosMwebOpened()
-                                                    ? this.state.live_class_download_completed || Object.keys(this.props.downloaded_videos_data).includes(`${this.props.live_class_data[0]}`)
+                                                    ? this.state.live_class_download_completed || (this.props.downloaded_videos_data !== undefined && Object.keys(this.props.downloaded_videos_data).includes(`${this.props.live_class_data[0]}`))
                                                         ? <img src={images['download_completed.svg']} alt='download_live_class' style={{ marginInlineStart: '12px' }} />
                                                         : !(this.state.show_progress_bar && this.state.download_live_class_schedule_id !== null && this.state.download_live_class_schedule_id === this.props.live_class_data[0])
                                                             ? <img src={images['download.svg']} alt='download_live_class' style={{ marginInlineStart: '12px' }} onClick={() => this.playOrDownloadRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[2], this.props.live_class_data[6], true)} />
@@ -167,7 +167,7 @@ export default class LiveClassScheduleData extends Component {
                                             </div>
                                             : this.props.live_class_data[12] && !this.props.live_class_data[7] && !this.props.live_class_data[9]
                                                 ? (<div className="d-flex flex-column">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="20" height="20" style={{ margin: 'auto' }}> <circle cx="25" cy="25" r="20" fill="none" stroke="#D1D5DB" stroke-width="8"></circle> <circle cx="25" cy="25" r="20" fill="none" stroke="#EF4444" stroke-width="8" stroke-dasharray="125.6" stroke-dashoffset="62.8"> <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite" /> </circle> </svg>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="20" height="20" style={{ margin: 'auto' }}> <circle cx="25" cy="25" r="20" fill="none" stroke="#D1D5DB" strokeWidth="8"></circle> <circle cx="25" cy="25" r="20" fill="none" stroke="#EF4444" strokeWidth="8" strokeDasharray="125.6" strokeDashoffset="62.8"> <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite" /> </circle> </svg>
                                                     <span style={{ fontSize: '8.5px', fontWeight: '600' }}>{this.props.translate('courses.live_class.video_is_processing_text')}</span>
                                                 </div>)
                                                 : null

@@ -1,0 +1,33 @@
+.search_container {
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid #E8E8E8;
+    background: white;
+    display: flex;
+    align-items: center;
+    padding: 0px 15px;
+    margin-bottom: 10px;
+    height: 46;
+}
+
+.search_icon {
+    margin-right: 10px;
+    font-size: 1.2rem;
+    color: #888;
+    pointer-events: none;
+    margin-bottom: 5px;
+}
+
+.search_input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: transparent;
+}
+
+input::placeholder {
+  font-size: 12px;
+}

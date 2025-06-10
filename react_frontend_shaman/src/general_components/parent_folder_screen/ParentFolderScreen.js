@@ -6,6 +6,7 @@ import video_arrow from '../../assests/video_arrow.svg';
 import ELibraryListScreenBase from '../../l2_page/elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 import VideosListScreenBase from '../../l2_page/video_course_feature/video_list_section/VideoListScreenBase';
 import MdArrowBackIosNew from '../EGBackArrow';
+import Search from '../Search/Search';
 
 const images = importAllImages(require.context('./assets', false, /\.(gif|jpe?g|svg)$/));
 
@@ -14,7 +15,9 @@ export default class ParentFolderScreen extends Component {
         super(props);
 
         this.state = {
-            select_folder_ds: null
+            select_folder_ds: null,
+            // As the search parameter is empty and it should have all the data that need to be listed, it is initialised with the variable. This search_filter_data variable will have filtered data from Search component 
+            search_filter_data: this.processFolderData()
         };
         this.data_index = this.props.is_video_course ? 6 : 3;
         this.course_feature_ui_name = this.props.is_video_course ? this.props.translate('courses.video_course.video') : this.props.translate('courses.elibrary.ebook');
@@ -52,10 +55,15 @@ export default class ParentFolderScreen extends Component {
     render() {
         return (
             <>
-                <div className="row">
+                <div className="row h-100">
                     <div className="col-12">
-                        <div className='row' style={{ margin: '0.7em 0.2em' }}>
-                            {this.processFolderData().map(({folder_ds}) => {
+                        <div className={`row ${this.state.search_filter_data?.length === 0 ? 'h-100 flex-grow-1' : ''}`}
+ style={{ margin: '0.7em 0.2em' }}>
+                            {this.processFolderData().length > 1 
+                                ? <Search data_to_be_filtered={this.processFolderData()} setFilteredData={(data) => this.setState({ search_filter_data: data })} is_folder_screen={true} search_placeholder={this.props.translate('courses.search_placeholder.folder')} />
+                                : null
+                            }       
+                            {this.state.search_filter_data.map(({folder_ds}) => {
                                 return (
                                     <div className='col-12 col-md-6 col-sm-6' key={folder_ds[0]}>
                                         <Card className={styles.parent_cards} onClick={() => { this.toggleModalScreen(folder_ds) }}>
