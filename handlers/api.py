@@ -5942,8 +5942,12 @@ class PaymentHandler(BaseHandler):
         The submitted data gets encoded in url, and set for redirection on login page, which will later get redircetd to PaymentTransitionNologin
         '''
         if self.current_user is None:
-            coupon_code = await self.sanitize_input(self.get_argument("coupon_code"))
-            pack_id = await self.sanitize_input(self.get_argument("pack_id"))
+            coupon_code = self.get_argument("coupon_code", None)
+            package_id = self.get_argument("pack_id", None)
+            if not coupon_code or not package_id:
+                return self.write_api_response("", False, "No coupon code or package id provided")
+            coupon_code = await self.sanitize_input(coupon_code)
+            pack_id = await self.sanitize_input(package_id)
             argument_data = "%s|||%s" % (coupon_code, pack_id)
             # b64 encode
             argument_data = urlsafe_b64encode(argument_data.encode()).decode()
