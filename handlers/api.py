@@ -10923,7 +10923,7 @@ class GenericHandler(BaseHandler):
                 live_class_id = int(self.get_argument('live_class_id'))
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT SLC.zoom_meeting_id
+                        SELECT zoom_meeting_id
                         FROM eg_zoom_scheduled_live_classes
                         WHERE ID = $1;
                         '''
