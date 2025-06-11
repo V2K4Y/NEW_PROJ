@@ -140,7 +140,6 @@ function getWCtable(page_id=1, text=null) {
                 <th>Offline Pay</th>
                 <th>SSO</th>
                 <th>L2 Singlepage</th>
-                <th>Allow Test Re-attempt</th>
                 <th>Allow Coupon Menu</th>
                 <th>Show popular exam</th>
                 <th>Show Exam Menu</th>
@@ -183,7 +182,6 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
-                        <td><input type="checkbox" name="ft_disallow_test_reattempt" onclick="submitForm(this, true)" ${'ft_disallow_test_reattempt' in dt[10] ? '':'checked'}></td>
                         <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_hide_popular_exams" onclick="submitForm(this, true)" ${'ft_hide_popular_exams' in dt[10] ? '':'checked'}></td>
                         <td><input type="checkbox" name="show_exam_menu" onclick="submitForm(this, true, true)" ${'show_exam_menu' in dt[10] ? 'checked':''}></td>
