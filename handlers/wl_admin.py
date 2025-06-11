@@ -7104,7 +7104,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         elif self.get_argument('allowed_portal_settings', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                db_result_meta_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_restrict_test_report'])
+                db_result_meta_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_restrict_test_report', 'ft_disallow_test_reattempt'])
                 data = {_['meta_key'] : _['meta_value'] for _ in db_result_meta_keys}
 
                 q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 and meta_key = $2;"
@@ -7385,6 +7385,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
             allowed_languages = self.get_body_argument('allowed_languages')
             ft_allow_test_report_delay = self.get_body_argument('ft_time_delay', None)
             ft_allow_restrict_test_report = self.get_body_argument('ft_restrict_test_report') == 'true'
+            ft_disallow_test_reattempt = self.get_body_argument('ft_disallow_test_reattempt') == 'true'
             add_keys_list, delete_keys_list = [], []
             if ft_hide_packages:
                 add_keys_list.append([self.eg_hosttable_prefix, 'ft_hide_packages', '1'])
@@ -7400,6 +7401,11 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 add_keys_list.append([self.eg_hosttable_prefix, 'ft_allow_restrict_test_report', '1'])
             else:
                 delete_keys_list.append('ft_allow_restrict_test_report')
+
+            if ft_disallow_test_reattempt:
+                add_keys_list.append([self.eg_hosttable_prefix, 'ft_disallow_test_reattempt', '1'])
+            else:
+                delete_keys_list.append('ft_disallow_test_reattempt')
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():

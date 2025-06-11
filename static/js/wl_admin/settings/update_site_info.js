@@ -909,6 +909,7 @@ function updatePortalSettings(btn) {
     formData.append('ft_active_creator_mode', $('input[name="update_content_course_with_exam"').is(':checked'));
     formData.append('allowed_languages', JSON.stringify($('#allowed_languages').val()));
     formData.append('ft_restrict_test_report', $('input[name="enable_disable_restrict_tests_report"]').is(':checked'));
+    formData.append('ft_disallow_test_reattempt', $('input[name="disallow_test_reattempt"]').is(':checked'));
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?action=update_portal_settings";
     $.ajax({
         type: 'POST',
@@ -963,6 +964,11 @@ function resetAllowedSiteSettings() {
             $('input[name="enable_disable_restrict_tests_report"]').prop('checked', true);
         } else {
             $('input[name="enable_disable_restrict_tests_report"]').prop('checked', false);
+        }
+        if (json_data['ft_disallow_test_reattempt']) {
+            $('input[name="disallow_test_reattempt"]').prop('checked', true);
+        } else {
+            $('input[name="disallow_test_reattempt"]').prop('checked', false);
         }
         if (json_data['allowed_languages']) {
             let selected_languages = [];
