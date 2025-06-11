@@ -198,11 +198,10 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_paid_zoom_account_live_class', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_paid_zoom_account_live_class', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library','ft_allow_erp'], client_id)
                 client_features_dict = dict()
                 if db_result_client_features:
                     client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
-
                 certificate_payment_data = dict()
                 if 'ft_allow_certificate_generation' in client_features_dict:
                     q = '''
@@ -366,6 +365,8 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['certificate_payment_data'] = certificate_payment_data
             if DIY_kit_enabled_data is not None:
                 response_ds['diy_kit_data'] = DIY_kit_enabled_data
+            if "ft_allow_erp" in client_features_dict:
+                response_ds['ft_allow_erp'] = client_features_dict["ft_allow_erp"]
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
@@ -1892,18 +1893,55 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'disable_client_feature':
             json_data = escape.json_decode(self.request.body.decode())
             client_id = json_data.get('client_id')
-            transaction_type = json_data.get('certificate_transaction_type')
-            meta_key = json_data.get('certificate_meta_key')
+            transaction_type = json_data.get('transaction_type')
+            meta_key = json_data.get('meta_key')
             # List will be update according to need
-            if meta_key not in ["ft_allow_certificate_generation"] and transaction_type == 13:
+            if meta_key not in ["ft_allow_certificate_generation","ft_allow_erp"] :
                     return self.write_api_response("", False, "Sorry! Disabling this feature is not allowed.")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = 'DELETE FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
                     await connection.execute(q, client_id, meta_key)
-                    q = 'DELETE FROM eg_global_user_transaction WHERE origin_wl_id=$1 AND transaction_type=$2;'
-                    await connection.execute(q, client_id, transaction_type)
-                return self.write_api_response(1)
+                    if transaction_type:
+                        q = 'DELETE FROM eg_global_user_transaction WHERE origin_wl_id=$1 AND transaction_type=$2;'
+                        await connection.execute(q, client_id, transaction_type)
+            if meta_key == "ft_allow_erp":
+                email_body = '''
+                        <p>ERP is disabled for the client.</p>
+                        <br><b>Client Details</b>
+                        <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
+                            <tr>
+                                <th>Client ID</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Domain</th>
+                                <td>%s</td>
+                            </tr>
+
+                        </table>
+                        <br><p>Please delete all dependencies and take appropriate action if needed.</p>
+                    ''' % (
+                        client_id,
+                        self.settings['whitelabel_clientlist'][self.request.host]['fqdn']
+                    )
+
+                ds_userdetails = {
+                    'generic_mail_subject': "Alert: ERP Disabled for Client (%s)" % client_id,
+                    'generic_mail_body': email_body,
+                    'user_id': 5994451,  # Rajesh
+                    'cc_user_ids': [1, 5205768]  # Shashwat, Shah
+                }
+
+                await sendMailNotification(
+                    self.settings['pool'],
+                    self.settings['whitelabel_priviledge_client_id'],
+                    "GENERIC_MAIL",
+                    "USER",
+                    ds_userdetails
+                )
+            return self.write_api_response(1)
+
         elif action == 'enable_DIY_kit':
             json_data = escape.json_decode(self.request.body.decode())
             amount = json_data.get('enable_DIY_kit_feature_amount')
