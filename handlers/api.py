@@ -10688,7 +10688,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'multiple_video_quality_service':
             sub_action = self.get_argument('sub_action')
-            access_key = self.get_argument("access_key")
+            access_key = self.get_argument("access_key", None)
             from_live_class = self.get_argument('from_live_class', False) == 'True'
             async with self.settings['pool'].acquire() as connection:
                 q = '''
