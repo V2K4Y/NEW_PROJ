@@ -1,7 +1,7 @@
 import os, sys, re, random, calendar, urllib, imghdr, traceback, math
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode, b64decode
 from collections import OrderedDict
-
+from .create_inapp_purchases import mainTask
 from datetime import datetime, timedelta, timezone
 from dateutil import tz
 from os import getenv
@@ -2391,6 +2391,37 @@ class QuizLoad(BaseHandler):
         self.auth_data_set(self.current_user, token, mode=4)    # Setting cookie
         self.settings['log'].info(" >> Quiz session cookie set for user_id = %s and quiz_id = %s" % (self.current_user, quiz_id))
         self.write_api_response(response_ds)
+
+
+class executeIAP(BaseHandler):
+    @userAccessByRole
+    async def post(self):
+        try:
+            body = escape.json_decode(self.request.body)
+            ios_app_id = int(body.get("ios_app_id") or 0) # App id
+            territory_code = str(body.get("territory_code") or "").strip()  # Currency
+            server_base_url = str(body.get("server_base_url") or "").strip()  # Domain URL
+            display_name = str(body.get("display_name") or "").strip()  # App Name
+            apple_price_tiers_point = list(body.get("apple_price_tiers_point") or []) # Price start point
+            missing_fields = []
+            if not ios_app_id:
+                missing_fields.append("ios_app_id")
+            if not territory_code:
+                missing_fields.append("territory_code")
+            if not server_base_url:
+                missing_fields.append("server_base_url")
+            if not display_name:
+                missing_fields.append("display_name")
+            if not apple_price_tiers_point:
+                missing_fields.append("apple_price_tiers__point")
+
+            if missing_fields:
+                return self.write_api_response("", False, "Missing required parameters: " + ", ".join(missing_fields))
+                
+            await mainTask(ios_app_id, territory_code, server_base_url, display_name,apple_price_tiers_point[0],apple_price_tiers_point[1])
+            return self.write_api_response("IAP process complete")
+        except Exception as e:
+            return self.write_api_response("", False, str(e))
 
 
 class QuizEvaluate(BaseHandler):

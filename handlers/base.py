@@ -100,7 +100,8 @@ USER_LEVEL_8 = {
         **USER_LEVEL_10['handlers.admin']
     },
     'handlers.api': {
-        'AssetLinksHandlerAndroid': {'post'}
+        'AssetLinksHandlerAndroid': {'post'},
+        "executeIAP":{'post'}
     }
 }
 

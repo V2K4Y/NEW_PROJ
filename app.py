@@ -345,6 +345,7 @@ class Application(tornado.web.Application):
             (r"/global_user/analytics/cohort", handlers.global_user_common.CohortAnalytics),
             (r"/global_user/analytics/exam_based", handlers.global_user_common.ExamBasedAnalytics),
             # API Handlers
+            (r"/api/execute_iap", handlers.api.executeIAP),
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
             (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
             (r"/api/v1/global_user/ajax_clients", handlers.global_user_api.Clients),
