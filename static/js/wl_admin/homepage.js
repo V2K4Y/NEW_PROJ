@@ -264,7 +264,8 @@ function dataForPieChart(resp_data, days, type=null) {
 
 function getDateFromInterval(interval) {
     function getRequestRequiredDateFieldsFromInterval(moment_date_string) {
-        let temp = moment_date_string.replace("T", " ").replace("+", " +");
+        let temp = moment_date_string.replace("T", " ");
+        temp = formatDateTimeString(temp);
         return temp.substring(0, temp.length-3) + temp.substring(temp.length-2);
     }
     const from = moment().subtract(2*interval-1, 'days').format();
@@ -273,6 +274,14 @@ function getDateFromInterval(interval) {
         'from_date': getRequestRequiredDateFieldsFromInterval(from),
         'to_date': getRequestRequiredDateFieldsFromInterval(to)
     }
+}
+
+function formatDateTimeString(date_string) {
+        const sign = date_string.charAt(19);
+        if (sign === '+' || sign === '-') {
+            return date_string.substring(0, 19) + ` ${sign}` + date_string.substring(20);
+        }
+    return date_string;
 }
 
 function getLabels(interval, dataset_date=null, dataset_date_interval_gap=null) {
