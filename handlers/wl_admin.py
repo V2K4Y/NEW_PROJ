@@ -7485,9 +7485,10 @@ class HomePage(BaseHandler):
                     db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
                     
                     q = '''
-                        SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
+                        SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(DISTINCT ROW(L5.ID, L5.test_name, ETM.visibility)) AS tests_with_visibility, DATE(ETTVAPU.date_created)::TEXT AS date 
                         FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
                         INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                         INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                         INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                         INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
@@ -7518,13 +7519,20 @@ class HomePage(BaseHandler):
 
                 test_visibility_data_list = []
                 if db_result_fetch_test_visibility_data:
-                    test_visibility_data_list = [
-                        [
-                            "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
-                            _['date']
-                        ] for _ in db_result_fetch_test_visibility_data
-                    ]
-                
+                    for test_visibility_data in db_result_fetch_test_visibility_data:
+                        added_test_names = [test_data[1] for test_data in test_visibility_data['tests_with_visibility'] if test_data[2] == 9]
+                        if len(added_test_names) > 0:
+                            test_visibility_data_list.append([
+                                "%s %s introduced in exam %s" % ('%s tests' % len(added_test_names) if len(added_test_names) > 4 else ', '.join(added_test_names), 'are' if len(added_test_names) > 1 else 'is', test_visibility_data['exam_name']),
+                                test_visibility_data['date']
+                            ])
+                        remove_test_names = [test_data[1] for test_data in test_visibility_data['tests_with_visibility'] if test_data[2] != 9]
+                        if len(remove_test_names) > 0:
+                            test_visibility_data_list.append([
+                                "%s %s removed in exam %s" % ('%s tests' % len(remove_test_names) if len(remove_test_names) > 4 else ', '.join(remove_test_names), 'are' if len(remove_test_names) > 1 else 'is', test_visibility_data['exam_name']),
+                                test_visibility_data['date']
+                            ])
+
                 new_l2_data_list = []
                 if db_result_fetch_new_l2_data:
                     new_l2_data_list = [
@@ -9014,35 +9022,36 @@ class ContentAllTest(BaseHandler):
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT visibility, test_free FROM eg_test_meta WHERE ID = $1 AND origin_wl_id = $2;"
-                    prev_visibility_and_pricing = await connection.fetch(q, l5_id, self.eg_hosttable_prefix)
+                    prev_visibility_and_pricing = await connection.fetchrow(q, l5_id, self.eg_hosttable_prefix)
 
-                for _ in prev_visibility_and_pricing:
-                    if _['visibility'] != test_visibility:
+                    if prev_visibility_and_pricing['visibility'] == test_visibility and prev_visibility_and_pricing['test_free'] == test_free:
+                        return self.write_api_response("", False, msg="Status is already upto date")
+
+                    if prev_visibility_and_pricing['visibility'] != test_visibility:
                         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                            if _['visibility'] == 9:
-                                async with self.settings['pool'].acquire() as connection:
-                                    q = '''
-                                        SELECT EGBD.book_title, EGBD.book_subtitle 
-                                        FROM eg_book_details AS EGBD
-                                        INNER JOIN eg_book_data AS EGB ON EGB.book_id = EGBD.ID 
-                                        WHERE EGB.test_id = $1;
-                                        '''
-                                    db_result_book_data = await connection.fetch(q, l5_id)
+                            if prev_visibility_and_pricing['visibility'] == 9:
+                                q = '''
+                                    SELECT EGBD.book_title, EGBD.book_subtitle 
+                                    FROM eg_book_details AS EGBD
+                                    INNER JOIN eg_book_data AS EGB ON EGB.book_id = EGBD.ID 
+                                    WHERE EGB.test_id = $1;
+                                    '''
+                                db_result_book_data = await connection.fetch(q, l5_id)
                                 if db_result_book_data:
-                                    book_list = ['"%s %s"' % (_['book_title'], _['book_subtitle']) for _ in db_result_book_data]
+                                    book_list = ['"%s %s"' % (prev_visibility_and_pricing['book_title'], prev_visibility_and_pricing['book_subtitle']) for _ in db_result_book_data]
                                     book_name_list = ', '.join(book_list)
                                     return self.write_api_response("", False, msg="Status can't be changed because this test is using in %s book" % book_name_list)
-                        activity_type = 1
-                        activity_change_description = "Previous: %s\nChanged to: %s" % (_['visibility'], test_visibility)
-                        tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
+                        # Track visibility only for status updated to Published or status update from Published [Published visibility code : 9]
+                        if test_visibility == 9 or prev_visibility_and_pricing['visibility'] == 9:
+                            activity_type = 1
+                            activity_change_description = "Previous: %s\nChanged to: %s" % (prev_visibility_and_pricing['visibility'], test_visibility)
+                            tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
 
-                    if _['test_free'] != test_free:
+                    if prev_visibility_and_pricing['test_free'] != test_free:
                         activity_type = 2
-                        activity_change_description = "Previous: %s\nChanged to: %s" % (_['test_free'], test_free)
+                        activity_change_description = "Previous: %s\nChanged to: %s" % (prev_visibility_and_pricing['test_free'], test_free)
                         tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
 
-                if not len(tracking_info_list):
-                    return self.write_api_response("", False, msg="Status is already upto date")
 
             # Update visibility in database
             async with self.settings['pool'].acquire() as connection:
