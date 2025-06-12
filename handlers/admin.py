@@ -159,17 +159,18 @@ class UserCreate(BaseHandler):
         qualification = self.get_body_argument('qualification')
 
         async with self.settings['pool'].acquire() as connection:
+            # Phone Check
+            q = "SELECT COUNT(1) FROM eg_users WHERE user_phone=$1;"
+            if await connection.fetchval(q, user_phone):
+                self.settings['log'].info(" >> Phone number already registered with user.")
+                return self.write('<h1>Phone number already registered with user.</h1>')
+            # Email Check
+            q = "SELECT COUNT(1) FROM eg_users WHERE user_email=$1;"
+            if await connection.fetchval(q, user_email):
+                self.settings['log'].info(" >> Email already registered with user.")
+                return self.write('<h1>Email already registered with user.</h1>')
+            
             async with connection.transaction():
-                # Phone Check
-                q = "SELECT COUNT(1) FROM eg_users WHERE user_phone=$1;"
-                if await connection.fetchval(q, user_phone):
-                    self.settings['log'].info(" >> Phone number already registered with user.")
-                    return self.write('<h1>Phone number already registered with user.</h1>')
-                # Email Check
-                q = "SELECT COUNT(1) FROM eg_users WHERE user_email=$1;"
-                if await connection.fetchval(q, user_email):
-                    self.settings['log'].info(" >> Email already registered with user.")
-                    return self.write('<h1>Email already registered with user.</h1>')
                 ####################################
                 # Insert into eg_users
                 q = "INSERT INTO eg_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;"
@@ -292,9 +293,8 @@ class RenameTestSection(BaseHandler):
 
         # Read from DB
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
-                qdata = await connection.fetchval(q, L5)
+            q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+            qdata = await connection.fetchval(q, L5)
 
         # Rename
         qdata = escape.json_decode(qdata)
@@ -620,9 +620,8 @@ class GetQueShuffleMap(BaseHandler):
             # To validate the domain entered by the end user
             domain = self.get_argument('domain')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain=$1;"
-                    res = await connection.fetchval(q, domain)
+                q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain=$1;"
+                res = await connection.fetchval(q, domain)
             if res:
                 return self.write("1")
             return self.write("0")
@@ -631,17 +630,16 @@ class GetQueShuffleMap(BaseHandler):
             # To get the location of the L5 id passed by the user
             l5_id = self.get_argument('l5_id')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3, L4.section_name AS L4, L5.test_name AS L5
-                        FROM eg_tests AS L5
-                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                        WHERE L5.ID = $1;'''
-                    res = await connection.fetchrow(q, int(l5_id))
+                q = '''
+                    SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3, L4.section_name AS L4, L5.test_name AS L5
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L5.ID = $1;'''
+                res = await connection.fetchrow(q, int(l5_id))
             location = [res['l0'], res['l1'], res['l2'], res['l3'], res['l4'], res['l5']]
             return self.write(escape.json_encode(location))
 
@@ -656,37 +654,38 @@ class EditQueContinuityData(BaseHandler):
     async def post(self):
         testid = int(self.get_body_argument('testid'))
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
-                qdata = escape.json_decode(await connection.fetchval(q, testid))
-                update_needed = False
-                for sec in qdata['sec_details']:
-                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
-                    print(order_sign_input_data)
-                    shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
-                    # Update for shuffling flag
-                    if shuffling != sec['shuffling']:
-                        sec['shuffling'] = shuffling
-                        update_needed = True
+            q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+            qdata = escape.json_decode(await connection.fetchval(q, testid)) 
+            update_needed = False
+            for sec in qdata['sec_details']:
+                order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
+                print(order_sign_input_data)
+                shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
+                # Update for shuffling flag
+                if shuffling != sec['shuffling']:
+                    sec['shuffling'] = shuffling
+                    update_needed = True
 
-                    if 'passages' in sec and len(sec['passages']) > 0:
-                        # If the passage exist in any question of the section then the "follow previous" option cannot be changed from here.
-                        continue
-                    # Update for order-signature
-                    order_sign_input_data = {int(_) for _ in order_sign_input_data}
-                    group_code = 0
-                    for idx_que, que in enumerate(sec['sec_questions']):
-                        order_sign = [idx_que, group_code]
-                        if order_sign != que['order_sign']:
-                            print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
-                            que['order_sign'] = order_sign
-                            update_needed = True
-                        if idx_que+1 not in order_sign_input_data:
-                            group_code += 1
-                if update_needed:
-                    qdata = escape.json_encode(qdata)
-                    q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
-                    await connection.execute(q, qdata, testid)
+                if 'passages' in sec and len(sec['passages']) > 0:
+                    # If the passage exist in any question of the section then the "follow previous" option cannot be changed from here.
+                    continue
+                # Update for order-signature
+                order_sign_input_data = {int(_) for _ in order_sign_input_data}
+                group_code = 0
+                for idx_que, que in enumerate(sec['sec_questions']):
+                    order_sign = [idx_que, group_code]
+                    if order_sign != que['order_sign']:
+                        print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
+                        que['order_sign'] = order_sign
+                        update_needed = True
+                    if idx_que+1 not in order_sign_input_data:
+                        group_code += 1
+
+                async with connection.transaction():
+                    if update_needed:
+                        qdata = escape.json_encode(qdata)
+                        q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
+                        await connection.execute(q, qdata, testid)
         self.redirect("/admin/edit_question_continuity_data")
 
 
@@ -703,48 +702,47 @@ class feedbackCallAssistance(BaseHandler):
             name = self.get_argument('exam_name')
             name = '%' + name.strip() + '%'
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT ID, exam_name, level FROM eg_exams WHERE exam_name ILIKE $1;"
-                    res1 = await connection.fetch(q, name)
-                    q = "SELECT ID, section_name, level FROM eg_sections WHERE section_name ILIKE $1 AND origin_wl_id=1;"
-                    res2 = await connection.fetch(q, name)
-                    insight = []
-                    for _ in res1+res2:
-                        if _['level'] == 0:
-                            insight.append([0, [_['exam_name']]])
-                        if _['level'] == 1:
-                            q = '''
-                                SELECT L0.exam_name AS L0, L1.exam_name AS L1
-                                FROM eg_exams AS L0
-                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                                WHERE L1.ID = $1;
-                                '''
-                            res = await connection.fetchrow(q, _['id'])
-                            if res is None: continue
-                            insight.append([1, [res['l0'], res['l1']]])
-                        elif _['level'] == 2:
-                            q = '''
-                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2
-                                FROM eg_exams AS L0
-                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                                WHERE L2.ID = $1;
-                                '''
-                            res = await connection.fetchrow(q, _['id'])
-                            if res is None: continue
-                            insight.append([2, [res['l0'], res['l1'], res['l2']]])
-                        elif _['level'] == 3:
-                            q = '''
-                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3
-                                FROM eg_exams AS L0
-                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                                WHERE L3.ID = $1;
-                                '''
-                            res = await connection.fetchrow(q, _['id'])
-                            if res is None: continue
-                            insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
+                q = "SELECT ID, exam_name, level FROM eg_exams WHERE exam_name ILIKE $1;"
+                res1 = await connection.fetch(q, name)
+                q = "SELECT ID, section_name, level FROM eg_sections WHERE section_name ILIKE $1 AND origin_wl_id=1;"
+                res2 = await connection.fetch(q, name)
+                insight = []
+                for _ in res1+res2:
+                    if _['level'] == 0:
+                        insight.append([0, [_['exam_name']]])
+                    if _['level'] == 1:
+                        q = '''
+                            SELECT L0.exam_name AS L0, L1.exam_name AS L1
+                            FROM eg_exams AS L0
+                            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                            WHERE L1.ID = $1;
+                            '''
+                        res = await connection.fetchrow(q, _['id'])
+                        if res is None: continue
+                        insight.append([1, [res['l0'], res['l1']]])
+                    elif _['level'] == 2:
+                        q = '''
+                            SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2
+                            FROM eg_exams AS L0
+                            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                            WHERE L2.ID = $1;
+                            '''
+                        res = await connection.fetchrow(q, _['id'])
+                        if res is None: continue
+                        insight.append([2, [res['l0'], res['l1'], res['l2']]])
+                    elif _['level'] == 3:
+                        q = '''
+                            SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3
+                            FROM eg_exams AS L0
+                            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                            INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                            WHERE L3.ID = $1;
+                            '''
+                        res = await connection.fetchrow(q, _['id'])
+                        if res is None: continue
+                        insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
             self.write_api_response(insight)
 
 ##################################################################################################
@@ -773,24 +771,22 @@ class NotificationHome(BaseHandler):
         elif action == 'api_get_existing_messages':
             # Get all exiting notification messages
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled, ENM.notification_id
-                        FROM eg_notification_messages AS ENM
-                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
-                        WHERE ENM.origin_wl_id=$1
-                        ORDER BY ENM.ID;
-                        '''
-                    resp = await connection.fetch(q, self.eg_hosttable_prefix)
+                q = '''
+                    SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled, ENM.notification_id
+                    FROM eg_notification_messages AS ENM
+                    INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
+                    WHERE ENM.origin_wl_id=$1
+                    ORDER BY ENM.ID;
+                    '''
+                resp = await connection.fetch(q, self.eg_hosttable_prefix)
             data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled'], _['notification_id']) for _ in resp]
             self.write_api_response(data)
 
         elif action == 'api_get_notifications':
             # Get all the notifications defined
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT * FROM eg_notifications ORDER BY ID;"
-                    resp = await connection.fetch(q)
+                q = "SELECT * FROM eg_notifications ORDER BY ID;"
+                resp = await connection.fetch(q)
             data = [(_['id'], _['event_name'], _['audience_name'], _['allowed_shortcodes'], _['description'], _['enabled']) for _ in resp]
             self.write_api_response(data)
 
@@ -798,9 +794,8 @@ class NotificationHome(BaseHandler):
             # Get single notification message using the message id
             msg_id = int(self.get_argument('msg_id'))
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT * FROM eg_notification_messages WHERE ID=$1;"
-                    resp = await connection.fetchrow(q, msg_id)
+                q = "SELECT * FROM eg_notification_messages WHERE ID=$1;"
+                resp = await connection.fetchrow(q, msg_id)
             data = {
                 'msg_id': resp['id'],
                 'subject': resp['subject'],
@@ -869,16 +864,15 @@ class NotificationHome(BaseHandler):
             msg_id = int(self.get_argument('msg_id'))
             # Get 'event_name' & 'audience_name' as they are necessary to instantiate "Mail_Notification" class
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
-                        FROM eg_notification_messages AS ENM
-                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
-                        WHERE ENM.id=$1;
-                        '''
-                    msg = await connection.fetchrow(q, msg_id)
-                    q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
-                    user_email = await connection.fetchval(q, self.current_user)
+                q = '''
+                    SELECT EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
+                    FROM eg_notification_messages AS ENM
+                    INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
+                    WHERE ENM.id=$1;
+                    '''
+                msg = await connection.fetchrow(q, msg_id)
+                q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                user_email = await connection.fetchval(q, self.current_user)
             # test mail DS strictly follows the ones as described in "Mail_Notification"
             test_mail = {
                 'test_msg_id': msg_id,
@@ -957,13 +951,14 @@ class TaxonomyCreateL1(BaseHandler):
         L0_id = int(L0_id)
 
         async with self.settings['pool'].acquire() as connection:
+            # Uniqueness check
+            q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=1;"
+            count = await connection.fetchval(q, L1_name, L0_id)
+            self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_name)
+            if count > 0:
+                return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
+
             async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=1;"
-                count = await connection.fetchval(q, L1_name, L0_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_name)
-                if count > 0:
-                    return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
                 # If unique then add
                 q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1) RETURNING ID;"
                 L1_id = await connection.fetchval(q, L1_name, L0_id)
@@ -995,13 +990,14 @@ class TaxonomyCreateL2(BaseHandler):
         L1_id = int(L1_id)
 
         async with self.settings['pool'].acquire() as connection:
+            # Uniqueness check
+            q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=2;"
+            count = await connection.fetchval(q, L2_name, L1_id)
+            self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_name)
+            if count > 0:
+                return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
+            
             async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=2;"
-                count = await connection.fetchval(q, L2_name, L1_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_name)
-                if count > 0:
-                    return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
                 # If unique then add
                 q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2) RETURNING ID;"
                 L2_id = await connection.fetchval(q, L2_name, L1_id)
@@ -1044,18 +1040,18 @@ class TaxonomyRenameL1(BaseHandler):
         L1_id = int(L1_id)
 
         async with self.settings['pool'].acquire() as connection:
+            # Uniqueness check
+            q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=1;"
+            count = await connection.fetchval(q, L1_new_name, L0_id)
+            self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_new_name)
+            if count > 0:
+                return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L1_new_name, L0_id))
+
+            # Get old L1 Name
+            q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
+            L1_old_name = await connection.fetchval(q, L1_id)
+
             async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=1;"
-                count = await connection.fetchval(q, L1_new_name, L0_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_new_name)
-                if count > 0:
-                    return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L1_new_name, L0_id))
-
-                # Get old L1 Name
-                q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
-                L1_old_name = await connection.fetchval(q, L1_id)
-
                 # If unique then add
                 q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L1_new_name, L1_id)
@@ -1087,18 +1083,18 @@ class TaxonomyRenameL2(BaseHandler):
         L2_id = int(L2_id)
 
         async with self.settings['pool'].acquire() as connection:
+            # Uniqueness check
+            q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=2;"
+            count = await connection.fetchval(q, L2_new_name, L1_id)
+            self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_new_name)
+            if count > 0:
+                return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_new_name, L1_id))
+
+            # Get old L2 Name
+            q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
+            L2_old_name = await connection.fetchval(q, L2_id)
+
             async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=2;"
-                count = await connection.fetchval(q, L2_new_name, L1_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_new_name)
-                if count > 0:
-                    return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_new_name, L1_id))
-
-                # Get old L2 Name
-                q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
-                L2_old_name = await connection.fetchval(q, L2_id)
-
                 # If unique then add
                 q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L2_new_name, L2_id)
@@ -1130,13 +1126,12 @@ class TaxonomyRenameL5(BaseHandler):
         L5_id = int(L5_id)
 
         async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
+            count = await connection.fetchval(q, L5_new_name, L4_id)
+            self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % L5_new_name)
+            if count > 0:
+                return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (L5_new_name, L4_id))
             async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
-                count = await connection.fetchval(q, L5_new_name, L4_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % L5_new_name)
-                if count > 0:
-                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (L5_new_name, L4_id))
-
                 # If unique then update
                 '''
                 Again mentioning that the test_name which occurs inside 'qdata' is only meant for internal purpose only,
@@ -1607,18 +1602,18 @@ class TaxonomyRelocate(BaseHandler):
         destination_l4_id = int(data['destination_l4_id'])
 
         async with self.settings['pool'].acquire() as connection:
+            # Ensure that no test with same name exists in destination
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
+                AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
+                '''
+            if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
+                return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
+            
             async with connection.transaction():
-                # Ensure that no test with same name exists in destination
-                q = '''
-                    SELECT COUNT(1)
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
-                    WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
-                    AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
-                    '''
-                if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
-                    return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
-
                 q = "UPDATE eg_tests SET section_id = $1 WHERE ID=$2"
                 await connection.execute(q, destination_l4_id, source_l5_id)
 
@@ -1648,17 +1643,17 @@ class TaxonomyDuplicate(BaseHandler):
             destination_l2_id = int(data['destination_l2_id'])
             #############################################################
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_sections
+                    WHERE section_name IN (SELECT section_name FROM eg_sections WHERE ID=$1)
+                    AND exam_id=$2 AND origin_wl_id=$3 AND level=3;
+                    '''
+                if await connection.fetchval(q, source_l3_id, destination_l2_id, self.eg_hosttable_prefix):
+                    return self.write_api_response("", False, "<h1>L3 already exists with the same name</h1>")
+                
                 async with connection.transaction():
                     # Ensure that no L3 with same name exists in destination
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_sections
-                        WHERE section_name IN (SELECT section_name FROM eg_sections WHERE ID=$1)
-                        AND exam_id=$2 AND origin_wl_id=$3 AND level=3;
-                        '''
-                    if await connection.fetchval(q, source_l3_id, destination_l2_id, self.eg_hosttable_prefix):
-                        return self.write_api_response("", False, "<h1>L3 already exists with the same name</h1>")
-
                     # Duplicate L3
                     q = '''
                         INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id)
@@ -1705,18 +1700,17 @@ class TaxonomyDuplicate(BaseHandler):
             destination_l4_id = int(data['destination_l4_id'])
             #############################################################
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Ensure that no test with same name exists in destination
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_tests AS ET
-                        INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
-                        WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
-                        AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
-                        '''
-                    if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
-                        return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
-                    await duplicateL5Data(connection, self.eg_hosttable_prefix, source_l5_id, destination_l4_id)
+                # Ensure that no test with same name exists in destination
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                    WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
+                    AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
+                    '''
+                if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
+                    return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
+                await duplicateL5Data(connection, self.eg_hosttable_prefix, source_l5_id, destination_l4_id)
             return self.write_api_response(1)
 
     async def put(self):
@@ -1750,10 +1744,9 @@ class CouponsGroupCheck(BaseHandler):
     @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_coupon_groups;"
-                groups = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Checking coupon groups in eg_coupon_groups")
+            q = "SELECT * FROM eg_coupon_groups;"
+            groups = await connection.fetch(q)
+            self.settings['log'].info(" ## DB_CALL: Checking coupon groups in eg_coupon_groups")
         _groups = []
         for group in groups:
             _groups.append({
@@ -2079,16 +2072,15 @@ class UpdateAjaxL0(BaseHandler):
     @userAccessByRole
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
-                    FROM eg_exams AS EE
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
-                    WHERE EE.level=0
-                    ORDER BY EES.popularity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL0 ajax.")
+            q = '''
+                SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
+                FROM eg_exams AS EE
+                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                WHERE EE.level=0
+                ORDER BY EES.popularity;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q)
+            self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL0 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
 
@@ -2098,16 +2090,15 @@ class UpdateAjaxL1(BaseHandler):
     async def get(self):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
-                    FROM eg_exams AS EE
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
-                    WHERE EE.parent_id=$1 AND EE.level=1
-                    ORDER BY EES.popularity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, int(L0_id))
-                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
+            q = '''
+                SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
+                FROM eg_exams AS EE
+                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                WHERE EE.parent_id=$1 AND EE.level=1
+                ORDER BY EES.popularity;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q, int(L0_id))
+            self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
 
@@ -2117,16 +2108,15 @@ class UpdateAjaxL2(BaseHandler):
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
-                    FROM eg_exams AS EE
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
-                    WHERE EE.parent_id=$1 AND EE.level=2
-                    ORDER BY EES.popularity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, int(L1_id))
-                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
+            q = '''
+                SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
+                FROM eg_exams AS EE
+                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                WHERE EE.parent_id=$1 AND EE.level=2
+                ORDER BY EES.popularity;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q, int(L1_id))
+            self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
 
