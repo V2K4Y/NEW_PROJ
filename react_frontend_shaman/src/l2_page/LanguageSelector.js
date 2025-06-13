@@ -4,10 +4,15 @@ import { MdOutlineLanguage } from "react-icons/md";
 import { Dropdown, DropdownButton, Modal } from "react-bootstrap";
 import styles from "./LanguageSelector.module.css";
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
-import { getAvailableLangauges, isIosAppOpened, setCookie } from "../Constant";
+import { getAvailableLangauges, isAppUpdatedToLatestVersion, isIosAppOpened, setCookie } from "../Constant";
 
 const LanguageSelector = ({ updateTestPageLangauge, setLanguageCallback, show_back_arrow }) => {
-    const available_languages = getAvailableLangauges();
+
+    const langauge_json = getAvailableLangauges();
+    const available_languages = isAppUpdatedToLatestVersion(7.0)
+        ? langauge_json
+        : { en: langauge_json.en, ar: langauge_json.ar }
+
     const { t, i18n } = useTranslation();
     const [lang_symbol, setLangSymbol] = useState(available_languages[i18n.language].symbol);
 

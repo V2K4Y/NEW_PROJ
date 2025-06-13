@@ -49,7 +49,9 @@ export class DailyNewsAndCurrentAffairs extends Component {
         // Return the image based on language
         const images_dict = {
             "en": [images['daily_news.webp'], images['current_affairs.webp']],
-            "ar": [images['arabic_daily_news.webp'], images['arabic_current_affairs.webp']]
+            "ar": [images['arabic_daily_news.webp'], images['arabic_current_affairs.webp']],
+            "hi": [images['hindi_daily_news.webp'], images['hindi_current_affairs.webp']],
+            "es": [images['esp_daily_news.webp'], images['esp_current_affairs.webp']]
         }
         return images_dict[lang_code][image_idx];
     }
