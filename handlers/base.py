@@ -267,7 +267,7 @@ class BaseHandler(RequestHandler):
             hostname = hostname.replace('www.', '')
             self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
             if self.eg_hosttable_prefix is None:
-                raise HTTPError(403, "Host not authenticated")
+                return self.render('portal_not_found.html')
 
         # Mobile version of homepage is a special case and should continue to show header & footer even when opened for "ios_web_mobile" or "iOS"
         if (self.isMobile() == 'ios' or self.isMobile() == 'ios_web_mobile') and self.request.path != '/':
