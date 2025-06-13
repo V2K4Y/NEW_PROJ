@@ -3,6 +3,68 @@ let VIDEO_PLAYER_INSTANCE = null;
 
 function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_name='', called_from_android_web_view=false, allow_download_live_class=false) {
     let src_html = '';
+    let video_buffring_style = `
+        .buffering-overlay {
+            position: absolute;top: 0; left: 0;width:100%;
+            height: 100%;background: rgba(0, 0, 0, 0.4);
+            display: none;justify-content: center;align-items: center;
+            z-index: 5555555555;pointer-events: none;
+        }
+        .spinner {
+            width: 40px;height: 40px;
+            border: 4px solid #ccc;
+            border-top: 4px solid #00b3ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        #issuemsg{
+            margin-bottom:0px;
+            padding:2px;
+            z-index:5555555555;
+            
+            width:100%;
+            text-align:center
+        }
+        @media (max-width: 1024px) {
+            #issuemsg {
+                position: fixed;
+                font-size:0.8rem;
+            }
+        }
+        /* Relative position for desktop (screen width > 1024px) */
+        @media (min-width: 1025px) {
+        #issuemsg {
+            position: relative;
+            font-size:1em;
+        }
+    }`;
+    function showBufferingLoader() {
+        document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'flex');
+    }
+    function hideBufferingLoader() {
+        document.getElementById('custom-buffering-loader')?.style.setProperty('display', 'none');
+    }
+    //Final retry after buffring variable
+    let final_retry=false
+    // When the user goes offline
+    window.addEventListener('offline', () => {
+            playButton.style.display = 'none';
+            // Show red warning message
+            const issueMsg = document.getElementById("issuemsg");
+            issueMsg.innerHTML = "You're offline. Please check your internet connection.";
+            // Remove 'alert-success' class
+            issueMsg.classList.remove("alert-success");
+            // Add 'alert', 'alert-danger', and 'text-center' classes
+            issueMsg.classList.add("alert", "alert-danger");
+            issueMsg.style.display = "block";      
+    });
+    //if vide stusck
+    window.addEventListener('error', () => {
+        final_retry=true
+    })
     if ('multi_temp_links_ds' in api_response_data) {
         api_response_data.multi_temp_links_ds.forEach(function (link_ds) {
             // The type video/mp4 is hardcoded here since as per our architecture, we will always have the multi-quality videos in mp4 format.
@@ -11,9 +73,10 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
     } else {
         src_html = `<source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />`;
     }
+    let html;
+    let video_tag;
     if (called_from_android_web_view) {
         let default_video_quality = 240;
-        let html;
         if (cookie_for_iPhone === '1') {
             if ('multi_temp_links_ds' in api_response_data) {
                 // If multi-quality is available for videos then 2nd highest quality will be used
@@ -35,11 +98,25 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
                 return;
             }
             // We are opening the video directly in iphone native video player (and not showing the JS player), so it will autoplay the video.
-            html = `<video autoplay>${src_html}</video>`;
+            video_tag = `<video autoplay>${src_html}</video>`;
         } else {
             const poster = "static/eg_dynamics_page/images/video_thumnail.jpeg";
             // Set default poster to avoid stretched or dull thumbnail when video plays on mobile.
-            html = `<video poster="${poster}">${src_html}</video>`;
+            video_tag = `<video poster="${poster}">${src_html}</video>`;
+        }
+        html = `
+                <div id="issuemsg"></div>
+                <div class="video-wrapper" style="position: relative;">
+                    ${video_tag}
+                    <div id="custom-buffering-loader" class="buffering-overlay">
+                        <div class="spinner"></div>
+                    </div>
+                </div>`;
+        if (!document.getElementById('video-buffering-style')) {
+            const style = document.createElement('style');
+            style.id = 'video-buffering-style';
+            style.textContent = video_buffring_style;
+            document.head.appendChild(style);
         }
         setTimeout(function () {
             //using higher index z-index:10 to place the img on the top of plyr and video.
@@ -119,6 +196,39 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             document.getElementById('backward_button').style.display = "none";
             document.getElementById('forward_button').style.display = "none";
         });
+        // Attach for player
+        player.on('waiting', showBufferingLoader);
+        player.on('canplay', hideBufferingLoader);
+        player.on('playing', hideBufferingLoader);   
+        // When the user comes back online
+        window.addEventListener('online', () => {
+            document.getElementById('custom-buffering-loader').style.setProperty('display', 'none');
+            const issueMsg = document.getElementById("issuemsg");
+            issueMsg.innerHTML = "✅ You're back online — syncing resumed.";
+            issueMsg.classList.remove("alert-danger");
+            issueMsg.classList.add("alert-success");
+            //  Get the video element from player instance or fallback
+            if(final_retry){
+                const videoElem = player?.elements?.video || document.querySelector('video');
+                if (videoElem) {
+                    // Reload the video and go back to where it left off
+                    last_currentTime = player.currentTime;
+                    videoElem.load();
+                    videoElem.currentTime = last_currentTime || 0;
+                    // Play the video when it's ready
+                    videoElem.oncanplay = () => {
+                        videoElem.play().catch(err => {
+                            console.error("Video play failed:", err);
+                        });
+                        videoElem.oncanplay = null; // Clean up the event listener
+                    };
+                }
+            }
+            setTimeout(() => {
+                issueMsg.style.display = "none";
+                playButton.style.display = 'block';
+            }, 3000);
+        });
         if (cookie_for_iPhone !== null) {
             player.on('playing', event => {
                 // If the video player is ready then msg sent to disable the loader
@@ -151,7 +261,13 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         });
     } else {    
         let lecture_name = decodeStringToObject(encoded_video_or_lecture_name);
-        let html = `<video>${src_html}</video>`;
+        let html = `
+                <div class="video-wrapper" style="position: relative;">
+                    <video>${src_html}</video>
+                    <div id="custom-buffering-loader" class="buffering-overlay">
+                        <div class="spinner"></div>
+                    </div>
+                </div>`;
         if (showBackdropOnEgVideoPlayer()) {
             setTimeout(() => {
                 let video_player_logo_img = $('.navbar-brand-full').prop("src");
@@ -197,6 +313,14 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // Adding a 60% width to modal allows proper sizing of the modal. It was arrived after experimenting with Plyr JS as well.
             $("#video_player_modal .modal-dialog").css("max-width", "60%");
         }
+         $("#video_container").append(`<div id="issuemsg" ></div>`);
+        //Issue And Buffring Style Set
+        if (!document.getElementById('video-buffering-style')) {
+            const style = document.createElement('style');
+            style.id = 'video-buffering-style';
+            style.textContent = video_buffring_style;
+            document.head.appendChild(style);
+        }
         VIDEO_PLAYER_INSTANCE.on('ready', event => {
             $('.plyr__video-wrapper').css('height', '60vh');    // Limiting height of the player to gracefully handle vertical videos with black bars on either sides
         });
@@ -211,9 +335,41 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // To allow download live class recording for wl admin
             VIDEO_PLAYER_INSTANCE.download = api_response_data.temp_link;
         }
-    }
-}
+        VIDEO_PLAYER_INSTANCE.on('waiting', showBufferingLoader);
+        VIDEO_PLAYER_INSTANCE.on('canplay', hideBufferingLoader);
+        VIDEO_PLAYER_INSTANCE.on('playing', hideBufferingLoader);
+        // ✅ When the user comes back online
+        window.addEventListener('online', () => {
+            playButton.style.display = 'none';
+            $("#issuemsg").html(`✅ You're back online — syncing resumed.`).removeClass("alert-danger")
+            .addClass("alert-success")
+            .show();
+            if(final_retry){  
+                const videoElem = VIDEO_PLAYER_INSTANCE?.elements?.video || document.querySelector('video');
+                if (videoElem) {
+                    // Reload the video and go back to where it left off
+                     last_currentTime = VIDEO_PLAYER_INSTANCE.currentTime;
+                    videoElem.load();
+                    videoElem.currentTime = last_currentTime || 0;
+                    // Play the video when it's ready
+                    videoElem.oncanplay = () => {
+                        videoElem.play().catch(err => {
+                        console.error("Video play failed:", err);
+                    });
+                    videoElem.oncanplay = null; // Clean up the event listener
+                    };
+                }
+            }
+            setTimeout(() => {
+            $("#issuemsg").fadeOut(); //Hide the message after 3 seconds
+            playButton.style.display = 'block';
+            }, 3000);
+        });
 
+    }
+    //The play button is not visible after buffering because it overlaps with the loader.
+    let playButton = document.querySelector('.plyr__control--overlaid');
+}
 function closeEgVideoPlayer() {
     // This function is called only for Android and iPhone. Hence when its not iPhone we assume that it will be for Android only.
     if (cookie_for_iPhone !== null) {
