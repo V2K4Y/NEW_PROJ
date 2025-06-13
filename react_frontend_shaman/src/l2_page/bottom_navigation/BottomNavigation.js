@@ -46,7 +46,7 @@ export class BottomNavigation extends Component {
             <div className="row">
                 <div className="col-12">
                     <div className={styles.bottom_nav} fixed="bottom">
-                        <div className="row">
+                        <div className="row align-items-center">
                             {this.props.app_features_data.tests_available
                                 ? <div className="col text-center" ref={this.navigation_tabs[0]} style={{ padding: '0 1em' }}>
                                     <div onClick={() => this.props.tabSwitchL2Page(0)}>

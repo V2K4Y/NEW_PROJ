@@ -149,11 +149,18 @@ function App() {
         const updateAvailableLanguagesAndChangeLanguage = (client_meta_data_cookie) =>  {
             const client_meta_data = JSON.parse(client_meta_data_cookie);
             const available_languages = (JSON.parse(client_meta_data.allowed_languages)).map(item => JSON.parse(item));
+            // Mapping of display language names to their i18n language keys and symbols
             const languages = available_languages.reduce((acc, [id, name]) => {
-                if (name === "English") {
-                    acc["en"] = { id: String(id), name, symbol: "ENG" };
-                } else if (name === "عربي") {
-                    acc["ar"] = { id: String(id), name, symbol: "عربي" };
+                const language_map = {
+                    English: { key: "en", symbol: "ENG" },
+                    عربي: { key: "ar", symbol: "عربي" },
+                    हिन्दी: { key: "hi", symbol: "हिन्दी" },
+                    Español: { key: "es", symbol: "ESP" },
+                };
+                // Check if the given language `name` exists in the mapping
+                if (language_map[name]) {
+                    const { key, symbol } = language_map[name];
+                    acc[key] = { id: String(id), name, symbol };
                 }
                 return acc;
             }, {});
@@ -161,8 +168,16 @@ function App() {
             if (isIosAppOpened()) setIsLanguageSet(true);
 
             const changeLanguage = (lang_id) => {
-                if (lang_id === '15') {
-                    i18n.changeLanguage("ar");
+               // Mapping of language IDs to i18n language codes
+                const lang_map = {
+                    '1': 'en',
+                    '15': 'ar',
+                    '2': 'hi',
+                    '14': 'es',
+                };
+                // Change language if the lang_id exists in the mapping
+                if (lang_map[lang_id]) {
+                    i18n.changeLanguage(lang_map[lang_id]);
                 }
                 setCookie('lang', lang_id, 0, false);
             }
