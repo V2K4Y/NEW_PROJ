@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import { Modal } from 'react-bootstrap';
-import { BASE_URL, custom_modal_styles, getIframeEventHandler, IS_HOMEPAGE_LOADED, randString } from '../Constant';
+import { apn_data, BASE_URL, custom_modal_styles, getAvailableLangauges, getIframeEventHandler, handleShareApp, handleSidebarUrls, IS_HOMEPAGE_LOADED, isAppUpdatedToLatestVersion, isIosAppOpened, logoutUser, randString, sendMessageToOpenOfflineView } from '../Constant';
 import HomepageShimmerLoader from '../general_components/loader/HomepageShimmerLoader';
 
 export default class OpenHomepageModal extends Component {
@@ -13,6 +13,14 @@ export default class OpenHomepageModal extends Component {
         }
         this.ref_homepage_modal = createRef();
         this.ref_homepage_iframe = createRef();
+        // Condition to check whether we need to show live class admin on homepage sidebar or not
+        this.show_live_class_admin = isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10);
+        // Get available languages if present, will give language chocie option on settings if more than 1 langauge is present
+        this.languages_available = getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1;
+        // To show settings on homepage sidebar
+        this.show_settings = (apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) || (isIosAppOpened() && isAppUpdatedToLatestVersion(6.9) && this.languages_available);
+        // Prepare homepage url
+        this.homepage_url = `${BASE_URL}?app_homepage=true&show_settings=${this.show_settings}&show_live_class_admin=${this.show_live_class_admin}&show_my_downloads=${isAppUpdatedToLatestVersion(5.0)}`
     }
 
     pageChangeAction = () => {
@@ -25,7 +33,10 @@ export default class OpenHomepageModal extends Component {
                     this.props.resetMwebPageState();
                 }
                 // Called global function to open the page based on URL
-                window.redirectToPassedURLOrOpenL2AsPerCOICookie(this.ref_homepage_iframe.current.contentWindow.location.href);
+                // We first check if `redirectToPassedURLOrOpenL2AsPerCOICookie` exists because it's set to `null` once the user logs out. However, if the user logs out from the homepage, the page reload triggers this function again, attempting to call `redirectToPassedURLOrOpenL2AsPerCOICookie`, which is now `null`. Without this check, it results in an error.
+                if (window.redirectToPassedURLOrOpenL2AsPerCOICookie !== null) {
+                    window.redirectToPassedURLOrOpenL2AsPerCOICookie(this.ref_homepage_iframe.current.contentWindow.location.href);
+                }
             });
         }, 0);
     };
@@ -51,7 +62,22 @@ export default class OpenHomepageModal extends Component {
                     'wv_data': e.data.if_data
                 }
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-            }
+            } else if (e.data.if_action === 'share_app') {
+                // Open url for sharing app
+                handleShareApp(this.props.app_data.app_name, e.data.if_data)
+            } else if (['rate_us', 'call_support_team', 'email_support_team'].includes(e.data.if_action)) {
+                // Open urls for app rating, to call or mail support team
+                handleSidebarUrls(e.data.if_data)
+            } else if (e.data.if_action === 'logout_user') {
+                const handleLogoutCallback = () => {
+                    this.props.toggleLoginModal();
+                    this.props.toggleL2Modal(null, null, true);
+                }
+                logoutUser(handleLogoutCallback);
+            }  else if (e.data.if_action === "open_my_downloads") {
+                // Open the offline webview to show the downloaded content.
+                sendMessageToOpenOfflineView();
+            } 
         });
     }
 
@@ -60,7 +86,7 @@ export default class OpenHomepageModal extends Component {
             <Modal show={this.state.show_modal} fullscreen={true} ref={this.ref_homepage_modal}>
                 {this.state.show_shimmer_loader ? <HomepageShimmerLoader /> : null}
                 <Modal.Body style={custom_modal_styles.modal_body}>
-                    <iframe ref={this.ref_homepage_iframe} src={`${BASE_URL}?app_homepage=true`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} onLoad={() => this.attachPageChangeAction()}/>
+                    <iframe ref={this.ref_homepage_iframe} src={this.homepage_url} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} onLoad={() => this.attachPageChangeAction()}/>
                 </Modal.Body>
             </Modal>
         )

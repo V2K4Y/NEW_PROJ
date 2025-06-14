@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, IS_HOMEPAGE_LOADED, isIosAppOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, isIosAppOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, deleteAPNDeviceToken, logoutUser, sendMessageToOpenOfflineView } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -119,7 +119,9 @@ export default class L2Sidebar extends Component {
                 live_class_card: "Live Class",
                 Upcoming_exam: "Scheduled Tests",
                 exam_calendar: `${getCourseOrExamKeyword()} Calendar`,
-                activation_key: "Activation Key"
+                activation_key: "Activation Key",
+                settings: "Settings",
+                live_class_admin: "Live Class Admin"
             };
             const param_value = getParamValueOrPathNameFromMwebURL('open_activity_argument');
             if (param_value) {
@@ -163,11 +165,8 @@ export default class L2Sidebar extends Component {
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         // If called under working hours, then will send message to Swift
         if (isWorkingHours(resp.result.data.time_open, resp.result.data.time_close)) {
-            let msg_wv = {
-                'wv_action': 'open_branding_offer_url',
-                'wv_data': `tel://${this.props.app_features_data.contact_no}`
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            const tel_url = `tel://${this.props.app_features_data.contact_no}`;
+            handleSidebarUrls(tel_url);
         } else {
             this.errorStateHandler(`Our support team is available from ${support_start_time} to ${support_end_time}. ${resp.result.data.msg}`);
         }
@@ -186,38 +185,17 @@ export default class L2Sidebar extends Component {
 
     emailSupportTeam() {
         // Send message to Swift to open the mail app
-        let msg_wv = {
-            'wv_action': 'open_branding_offer_url',
-            'wv_data': `mailto:${this.props.app_features_data.contact_email}`
-        }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        const mail_url = `mailto:${this.props.app_features_data.contact_email}`
+        handleSidebarUrls(mail_url);
     }
 
     generateSidebarUrlAndOpenModal(heading_name) {
         if (heading_name === "Rate us on App Store") {
             // Send message to Swift to open App Store for review or rating.
-            let msg_wv = {
-                'wv_action': 'open_branding_offer_url',
-                'wv_data': `${this.state.app_url}?action=write-review`
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            handleSidebarUrls(`${this.state.app_url}?action=write-review`);
         } else if (heading_name === "Share App") {
             // If 'Share App' is  clicked then, send message to Swift to show the share sheet of apps from where user can share the app link.
-            let custom_message;
-            const app_name = this.props.app_data.app_name;
-            if (this.props.app_data.app_name === "EduGorilla") {
-                custom_message = this.props.translate('courses.sidebar.share_app_msg_privilege_client', { app_name });
-            } else {
-                custom_message = this.props.translate('courses.sidebar.share_app_msg_whitelabel_client', { app_name });
-            }
-            let msg_wv = {
-                'wv_action': 'share_app',
-                'wv_data': JSON.stringify({
-                    "app_url": this.state.app_url,
-                    "custom_message": custom_message
-                })
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            handleShareApp(this.props.app_data.app_name, this.state.app_url)
         } else if (heading_name === "Contact Us") {
             if (isIosMwebOpened() || isPWAApp()) {
                 const { contact_no, contact_email } = this.props.app_features_data;
@@ -413,10 +391,7 @@ export default class L2Sidebar extends Component {
             });
         } else if (heading_name === "My Downloads") {
             // Open the offline webview to show the downloaded content.
-            let msg_wv = {
-                'wv_action': 'open_offline_view'
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            sendMessageToOpenOfflineView();
         } else if (heading_name === "Settings") {
             // Global function called from Swift.
             window.appNotificationSettingsSwiftCallback = (app_notifiation_permission_status, ns_user_default_key_notification_status) => {
@@ -633,27 +608,6 @@ export default class L2Sidebar extends Component {
         );
     }
 
-    deleteAPNDeviceToken(callback = null) {
-        // Function to delete APN Device token from DB.
-        let opt_req_parameters = {
-            data: {
-                'fcm_token': apn_data.apn_device_token,
-                'fcm_project_id': apn_data.apn_key_id,
-                'ios_bundle_id': apn_data.app_bundle_id
-            },
-            method: 'POST'
-        };
-        let url = '/api/v1/generic_handler?action=delete_user_fcm_token';
-        egAPICall(url, (eg_this, resp) =>{
-            if (resp.status) {
-                // Token deleted successfully.
-            } else {
-                console.log(resp.msg)
-            }
-            if (callback) { callback(); }
-        }, this, opt_req_parameters)
-    }
-
     showLoginModalAndHideL2Modal() {
         // The login modal will open only if the user opted for log out, or if it is a case of mWeb and the user has chosen to log in.
         this.props.toggleLoginModal();
@@ -661,29 +615,9 @@ export default class L2Sidebar extends Component {
     }
 
     logoutFunctionality() {
-        const logoutCallbacks = async () => {
-            // Functions that needs to be executed when user logged out.
-            // We haven't written the code to reset the state of 'show_loader_api_call' to false because anyway it will get over shadowed by the login page loader. If we explicitly reset it's state then for some milliseconds L2 page gets visible and then login page loader comes.
-            // No need to check whether user is login or not in this case as this is a logout case and user will obviously land to login page.
-            await egAPICall(`/logout`, null, null, {}, null, true, false, 6);
-            removeCookie(['eg_user', 'eg_coi']);
-            this.showLoginModalAndHideL2Modal();
-            // It will get define again after login so set the function to null after logout to avoid any side effect after login 
-            window.redirectToPassedURLOrOpenL2AsPerCOICookie = null;
-            // Reset the status of homepage loaded
-            IS_HOMEPAGE_LOADED.status = false;
-        }
-
         this.setState({ show_loader_api_call: true }, () => {
-            // Delete the device_token if not null.
-            if (apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) {
-                this.deleteAPNDeviceToken(() => {
-                    logoutCallbacks();
-                });
-            } else {
-                logoutCallbacks();
-            }
-        })
+            logoutUser(() => this.showLoginModalAndHideL2Modal());
+        });
     }
 
     notificationToggled() {
@@ -707,23 +641,39 @@ export default class L2Sidebar extends Component {
                 if (this.state.apn_notification_status[0] && this.state.apn_notification_status[1]) {
                     getAPNDeviceTokenAndKeyID();
                 } else {
-                    this.deleteAPNDeviceToken();
+                    deleteAPNDeviceToken();
                 }
             })
         }
     }
 
-    hideSettingsModal() {
-        if (this.is_langauge_changed) {
-            // If language is changed from settings, then refresh the L2 page so that it will get update accordingly.
-            this.setState({ show_sidebar_menu: false });
-            this.props.toggleL2Modal(this.props.l2_id, this.props.l2_name, true);
-            // Reset the language changed value
-            this.is_langauge_changed = false;
+    handleSidebarBackNavigation(callback) {
+        // If opened from homepage, then directly open the homepage again when user goes back
+        if (this.props.mweb_page === 'my_profile') {
+            window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
         }
-        this.setState({ show_modal_settings: false });
-        // Reset the function to null else once initialized, it will get called everytime when app came to foreground and open the settings modal
-        window.appNotificationSettingsSwiftCallback = null;
+        if (callback) callback();
+    }
+
+    hideLiveClassAdmin() {
+        this.handleSidebarBackNavigation(() => {
+            this.setState({ show_modal_wl_admin: false });
+        });
+    }
+
+    hideSettingsModal() {
+        this.handleSidebarBackNavigation(() => {
+            if (this.is_langauge_changed) {
+                // If language is changed from settings, then refresh the L2 page so that it will get update accordingly.
+                this.setState({ show_sidebar_menu: false });
+                this.props.toggleL2Modal(this.props.l2_id, this.props.l2_name, true);
+                // Reset the language changed value
+                this.is_langauge_changed = false;
+            }
+            this.setState({ show_modal_settings: false });
+            // Reset the function to null else once initialized, it will get called everytime when app came to foreground and open the settings modal
+            window.appNotificationSettingsSwiftCallback = null;
+        });
     }
 
     updateLanguage(lang_code, prev_lang_code) {
@@ -959,7 +909,7 @@ export default class L2Sidebar extends Component {
                 <Modal ref={this.ref_modal_wl_admin} show={this.state.show_modal_wl_admin} fullscreen={true}>
                     {this.state.show_loader_live_class ? <Loader loader_text={this.state.loader_text} /> : null}
                     <Modal.Header className="sidebar_modal_header">
-                        <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.setState({ show_modal_wl_admin: false })}></MdArrowBackIosNew>
+                        <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.hideLiveClassAdmin()}></MdArrowBackIosNew>
                         <span>{this.props.translate('courses.sidebar.live_class_admin')}</span>
                     </Modal.Header>
                     <Modal.Body style={{ padding: "0", height: "100%" }}>

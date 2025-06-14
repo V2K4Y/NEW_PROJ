@@ -177,7 +177,12 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'liveclass': 'Live Class',
               'mypackages': 'My Packages',
               'scheduledtests': 'Scheduled Tests',
-              'attemptedtestsandquizes': 'Attempted Tests And Quizzes'
+              'attemptedtestsandquizes': 'Attempted Tests And Quizzes',
+              'liveclassadmin': 'Live Class Admin',
+              'settings': 'Settings',
+              'shareapp': 'Share App',
+              'rateus': 'Rate us on App Store',
+              'mydownloads': 'My Downloads'
             },
             '2': {
                 'mail': 'मेल:',
@@ -237,7 +242,12 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'liveclass': 'लाइव क्लास',
                 'mypackages': 'मेरे पैकेज',
                 'scheduledtests': 'निर्धारित परीक्षण',
-                'attemptedtestsandquizes': 'प्रयास किए गए परीक्षण और प्रश्नोत्तरी'
+                'attemptedtestsandquizes': 'प्रयास किए गए परीक्षण और प्रश्नोत्तरी',
+                'liveclassadmin': 'लाइव क्लास एडमिन',
+                'settings': 'सेटिंग्स',
+                'shareapp': 'ऐप साझा करें',
+                'rateus': 'ऐप स्टोर पर हमें रेटिंग दें',
+                'mydownloads': 'मेरे डाउनलोड'
            },
            '14' : {
                 'mail': 'Correo:',
@@ -297,7 +307,12 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'liveclass': 'Clase en vivo',
                 'mypackages': 'Mis paquetes',
                 'scheduledtests': 'Pruebas programadas',
-                'attemptedtestsandquizes': 'Pruebas y cuestionarios intentados'
+                'attemptedtestsandquizes': 'Pruebas y cuestionarios intentados',
+                'liveclassadmin': 'Administrador de clase en vivo',
+                'settings': 'Ajustes',
+                'shareapp': 'Compartir aplicación',
+                'rateus': 'Califícanos en la App Store',
+                'mydownloads': 'Mis descargas'
             },
             '15': {
                 'mail': ':بريد',
@@ -357,7 +372,12 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'liveclass': 'درس مباشر',
                 'mypackages': 'الباقات الخاصة بي',
                 'scheduledtests': 'الاختبارات المجدولة',
-                'attemptedtestsandquizes': 'الاختبارات والمسابقات التي تمت المحاولة فيها'
+                'attemptedtestsandquizes': 'الاختبارات والمسابقات التي تمت المحاولة فيها',
+                'liveclassadmin': 'مسؤول الدروس المباشرة',
+                'settings': 'إعدادات',
+                'shareapp': 'مشاركة التطبيق',
+                'rateus': 'قيمنا على متجر التطبيقات',
+                'mydownloads': "التنزيلات الخاصة بي",
             }
           };
         let lang = getCookie('lang') || getDefaultLang();
