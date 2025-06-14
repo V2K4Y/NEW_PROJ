@@ -324,6 +324,19 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
             }
         });
     }
+    function fillAllProductKeysDropdown() {
+        let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=get_product_bundle_key_coupon_group_names`;
+        $.get(url, function(resp) {
+            if (resp.result.data.length) {
+                let html = "";
+                $.each(resp.result.data, function(_, dt) {
+                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[2]} days</option>`;
+                });
+                $('#select_category select').html(html)
+                $('#select_category select').prop("selectedIndex", -1);
+            }
+        });
+    }
     $('select[name=coupongroup_type]').siblings().remove();
     if ($('#coupongroup_status').length ==0) {
         $('#coupongroup_type').after(showActivationKeyDetail());
@@ -387,7 +400,7 @@ function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
         $('#coupongroup_status #combined_coupon_status').html(coupon_count_html);
         $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #all_product_checkboxes_container').fadeOut()
         $('#coupongroup_status, #combined_coupon_status').fadeIn();
-        fillCouponDropdownAndShowCard(true)
+        fillAllProductKeysDropdown();
         $('#select_category').show();
         $('#select_category select, #select_package select, #select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false).val("");
         $('#all_test_series, #all_live_class_courses, #all_video_courses, #all_e_book_courses').prop('checked', false);
