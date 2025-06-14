@@ -783,9 +783,9 @@ def salesTeam(method):
                     # If login url is absolute, make next absolute too
                     next_url = self.request.full_url()
                 else:
-                    assert self.request.url is not None
+                    assert self.request.uri is not None
                     next_url = self.request.uri
-                url += "?" + urlencode(dict(next_url))
+                url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
         else:
             # Check access level for logged in user
