@@ -422,7 +422,7 @@
                             <li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
                         </ul>
                         <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 4" style="width:100%;">
-                            <li style="border-bottom:unset!important"><input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(\..*)\./g, '$1').replace(/(\--*)\-/g, '$1');" /></li>
+                            <li style="border-bottom:unset!important"><input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1').replace(/^0+(?=\d)/, '');" /></li>
                         </ul>
                         <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 5" style="width:100%;">
                             <li style="border-bottom:unset!important"><input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" /></li>
