@@ -13,7 +13,7 @@ export default class ShowParentOrListScreenModal extends Component {
             <>
                 {this.props.course_api_response !== null
                     ? <Modal show={true} fullscreen={true}>
-                        <Modal.Header style={{ justifyContent: 'unset' }}>
+                        <Modal.Header style={{ ...custom_modal_styles.modal_header }}>
                             <MdArrowBackIosNew onClick={() => this.props.hideModal()}></MdArrowBackIosNew>
                             <div style={{ fontWeight: '600' }}>{this.props.is_video_course ? this.props.course_api_response.video_course_details[1] : this.props.course_api_response.ebook_course_details[1]}</div>
                         </Modal.Header>

@@ -96,7 +96,7 @@ export default class ParentFolderScreen extends Component {
                 </div>
                 {this.state.select_folder_ds !== null
                     ? <Modal show={this.state.select_folder_ds !== null} fullscreen={true}>
-                        <Modal.Header style={{ justifyContent: 'unset' }}>
+                        <Modal.Header style={{ ...custom_modal_styles.modal_header }}>
                             <MdArrowBackIosNew onClick={() => { this.toggleModalScreen(null) }}></MdArrowBackIosNew>
                             <div style={{ fontWeight: '600' }}>{this.state.select_folder_ds[1]}</div>
                         </Modal.Header>
