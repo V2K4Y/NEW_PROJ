@@ -4757,4 +4757,13 @@ ul.mobEx_breadcrumb_div li+li::before {
 	color: black !important;
 	margin-inline-start: -5px !important;
 }
+.class_schedule_indicator {
+    width: 6px !important;
+    height: 6px;
+    border-radius: 50%;
+    background: #f10f0f;
+    position: absolute;
+    top: 19px;
+    left: 29px;
+}
 /*---------------*/

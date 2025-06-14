@@ -890,3 +890,82 @@ export function setAvailableLangauges(data) {
 export function getAvailableLangauges() {
     return available_languages;
 }
+
+export function handleShareApp(app_name, app_url) {
+    // Event send to react to open app store for review
+    let custom_message;
+    if (app_name === "EduGorilla") {
+        custom_message = i18n.t('courses.sidebar.share_app_msg_privilege_client', { app_name });
+    } else {
+        custom_message = i18n.t('courses.sidebar.share_app_msg_whitelabel_client', { app_name });
+    }
+    let msg_wv = {
+        'wv_action': 'share_app',
+        'wv_data': JSON.stringify({
+            "app_url": app_url,
+            "custom_message": custom_message
+        })
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}
+
+export function handleSidebarUrls(url) {
+    // Event send to react to open url
+    let msg_wv = {
+        'wv_action': 'open_branding_offer_url',
+        'wv_data': url
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}
+
+export function deleteAPNDeviceToken(callback = null) {
+    // Function to delete APN Device token from DB.
+    let opt_req_parameters = {
+        data: {
+            'fcm_token': apn_data.apn_device_token,
+            'fcm_project_id': apn_data.apn_key_id,
+            'ios_bundle_id': apn_data.app_bundle_id
+        },
+        method: 'POST'
+    };
+    let url = '/api/v1/generic_handler?action=delete_user_fcm_token';
+    egAPICall(url, (eg_this, resp) => {
+        if (resp.status) {
+            // Token deleted successfully.
+        } else {
+            console.log(resp.msg)
+        }
+        if (callback) { callback(); }
+    }, this, opt_req_parameters)
+}
+
+export function logoutUser(callback = null) {
+    const logoutCallbacks = async () => {
+        // Functions that needs to be executed when user logged out.
+        // We haven't written the code to reset the state of 'show_loader_api_call' to false because anyway it will get over shadowed by the login page loader. If we explicitly reset it's state then for some milliseconds L2 page gets visible and then login page loader comes.
+        // No need to check whether user is login or not in this case as this is a logout case and user will obviously land to login page.
+        await egAPICall(`/logout`, null, null, {}, null, true, false, 6);
+        removeCookie(['eg_user', 'eg_coi']);
+        if (callback) callback();
+        // It will get define again after login so set the function to null after logout to avoid any side effect after login 
+        window.redirectToPassedURLOrOpenL2AsPerCOICookie = null;
+        // Reset the status of homepage loaded
+        IS_HOMEPAGE_LOADED.status = false;
+    }
+
+    // Delete the device_token if not null.
+    if (apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) {
+        deleteAPNDeviceToken(() => {
+            logoutCallbacks();
+        });
+    } else {
+        logoutCallbacks();
+    }
+}
+
+export function sendMessageToOpenOfflineView() {
+    let msg_wv = {
+        'wv_action': 'open_offline_view'
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}

@@ -112,7 +112,7 @@
                 if (url_all_params.get('app_homepage')) {
                     // Hide footer and nav menu icon when 'Homepage' is opened in apps
                     $("footer").hide();
-                    $(".tsN_openTab").hide();
+                    if (getCookie('pextn') === null) $(".tsN_openTab").hide();
                     // Add target as blank for 'Edugorilla Publication' anchor tag else security error occurred due to domain change
                     $(".eg_publication").attr('target', '_blank');
                 } else {

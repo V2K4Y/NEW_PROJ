@@ -268,17 +268,19 @@
                         <li ng-show="root_user_data"><a target="_self" href="/my_profile"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg></div><span class="lang" key="myprofile"><span>My Account</a> </li>
                         <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M622.34 153.2L343.4 67.5c-15.2-4.67-31.6-4.67-46.79 0L17.66 153.2c-23.54 7.23-23.54 38.36 0 45.59l48.63 14.94c-10.67 13.19-17.23 29.28-17.88 46.9C38.78 266.15 32 276.11 32 288c0 10.78 5.68 19.85 13.86 25.65L20.33 428.53C18.11 438.52 25.71 448 35.94 448h56.11c10.24 0 17.84-9.48 15.62-19.47L82.14 313.65C90.32 307.85 96 298.78 96 288c0-11.57-6.47-21.25-15.66-26.87.76-15.02 8.44-28.3 20.69-36.72L296.6 284.5c9.06 2.78 26.44 6.25 46.79 0l278.95-85.7c23.55-7.24 23.55-38.36 0-45.6zM352.79 315.09c-28.53 8.76-52.84 3.92-65.59 0l-145.02-44.55L128 384c0 35.35 85.96 64 192 64s192-28.65 192-64l-14.18-113.47-145.03 44.56z"></path></svg></div><span class="lang"><span>Institute</a> </li>
                         <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><div><svg stroke="currentColor" fill="none" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M6 6C6 5.44772 6.44772 5 7 5H17C17.5523 5 18 5.44772 18 6C18 6.55228 17.5523 7 17 7H7C6.44771 7 6 6.55228 6 6Z" fill="currentColor"></path><path d="M6 10C6 9.44771 6.44772 9 7 9H17C17.5523 9 18 9.44771 18 10C18 10.5523 17.5523 11 17 11H7C6.44771 11 6 10.5523 6 10Z" fill="currentColor"></path><path d="M7 13C6.44772 13 6 13.4477 6 14C6 14.5523 6.44771 15 7 15H17C17.5523 15 18 14.5523 18 14C18 13.4477 17.5523 13 17 13H7Z" fill="currentColor"></path><path d="M6 18C6 17.4477 6.44772 17 7 17H11C11.5523 17 12 17.4477 12 18C12 18.5523 11.5523 19 11 19H7C6.44772 19 6 18.5523 6 18Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4C2 2.34315 3.34315 1 5 1H19C20.6569 1 22 2.34315 22 4V20C22 21.6569 20.6569 23 19 23H5C3.34315 23 2 21.6569 2 20V4ZM5 3H19C19.5523 3 20 3.44771 20 4V20C20 20.5523 19.5523 21 19 21H5C4.44772 21 4 20.5523 4 20V4C4 3.44772 4.44771 3 5 3Z" fill="currentColor"></path></svg></div><span  class="lang" key="admin">Admin Panel</span></a></li>
+                        <li id="live_class_admin" ng-show="root_user_data && root_user_data.level != 9" style="display: none;"><a target="_self" href="/my_profile?open_activity_argument=live_class_admin"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.05 3.05a7 7 0 0 0 0 9.9.5.5 0 0 1-.707.707 8 8 0 0 1 0-11.314.5.5 0 0 1 .707.707zm2.122 2.122a4 4 0 0 0 0 5.656.5.5 0 1 1-.708.708 5 5 0 0 1 0-7.072.5.5 0 0 1 .708.708zm5.656-.708a.5.5 0 0 1 .708 0 5 5 0 0 1 0 7.072.5.5 0 1 1-.708-.708 4 4 0 0 0 0-5.656.5.5 0 0 1 0-.708zm2.122-2.12a.5.5 0 0 1 .707 0 8 8 0 0 1 0 11.313.5.5 0 0 1-.707-.707 7 7 0 0 0 0-9.9.5.5 0 0 1 0-.707zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"></path></svg></div><span  class="lang" key="liveclassadmin">Live Class Admin</span></a></li>
+                        <li id="my_downloads" ng-show="root_user_data" style="display: none;" onclick="sendEventToReactForSidebarOptions('open_my_downloads')"><a target="_self" ><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M416 199.5h-91.4V64H187.4v135.5H96l160 158.1 160-158.1zM96 402.8V448h320v-45.2H96z"></path></svg></div><span class="lang" key="mydownloads">My Downloads</span></a></li>
                         <li ng-show="root_user_data"><a target="_self" href="/my_profile?open_activity_argument=TS_AttemptTests"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M21 6.757l-2 2V4h-9v5H5v11h14v-2.757l2-2v5.765a.993.993 0 0 1-.993.992H3.993A1 1 0 0 1 3 20.993V8l6.003-6h10.995C20.55 2 21 2.455 21 2.992v3.765zm.778 2.05l1.414 1.415L15.414 18l-1.416-.002.002-1.412 7.778-7.778z"></path></g></svg></div><span  class="lang" key="attemptedtestsandquizes">Attempted Tests And Quizzes</span></a> </li>
-                        <li ng-show="root_user_data" style="display: none;" id="eg_scheduled_tests"><a target="_self" href="/my_profile?open_activity_argument=Upcoming_exam"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M928 224H768v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56H548v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56H328v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56H96c-17.7 0-32 14.3-32 32v576c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V256c0-17.7-14.3-32-32-32zm-40 568H136V296h120v56c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-56h148v56c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-56h148v56c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-56h120v496zM416 496H232c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h184c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm0 136H232c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h184c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm308.2-177.4L620.6 598.3l-52.8-73.1c-3-4.2-7.8-6.6-12.9-6.6H500c-6.5 0-10.3 7.4-6.5 12.7l114.1 158.2a15.9 15.9 0 0 0 25.8 0l165-228.7c3.8-5.3 0-12.7-6.5-12.7H737c-5-.1-9.8 2.4-12.8 6.5z"></path></svg></div> <span  class="lang" style="width: 100%; display: inline-flex ; justify-content: space-between;" key="scheduledtests">Scheduled Tests <span class="classroom_assistance_schedule_test_count"><span id="eg_schedule_test_count"></span></span></span></a> </li>
+                        <li ng-show="root_user_data" style="display: none;" id="eg_scheduled_tests"><a target="_self" href="/my_profile?open_activity_argument=Upcoming_exam"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M928 224H768v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56H548v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56H328v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56H96c-17.7 0-32 14.3-32 32v576c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V256c0-17.7-14.3-32-32-32zm-40 568H136V296h120v56c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-56h148v56c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-56h148v56c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-56h120v496zM416 496H232c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h184c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm0 136H232c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h184c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm308.2-177.4L620.6 598.3l-52.8-73.1c-3-4.2-7.8-6.6-12.9-6.6H500c-6.5 0-10.3 7.4-6.5 12.7l114.1 158.2a15.9 15.9 0 0 0 25.8 0l165-228.7c3.8-5.3 0-12.7-6.5-12.7H737c-5-.1-9.8 2.4-12.8 6.5z"></path></svg></div><span class="lang" style="width: 100%; display: inline-flex ; justify-content: space-between;" key="scheduledtests">Scheduled Tests</span><span class="classroom_assistance_schedule_test_count"><span id="eg_schedule_test_count"></span></span></a></li>
                         <li ng-show="root_user_data" style="display: none;" id="eg_exam_calendar"><a target="_self" href="/my_profile?open_activity_argument=exam_calendar"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M148 288h-40c-6.6 0-12-5.4-12-12v-40c0-6.6 5.4-12 12-12h40c6.6 0 12 5.4 12 12v40c0 6.6-5.4 12-12 12zm108-12v-40c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v40c0 6.6 5.4 12 12 12h40c6.6 0 12-5.4 12-12zm96 0v-40c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v40c0 6.6 5.4 12 12 12h40c6.6 0 12-5.4 12-12zm-96 96v-40c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v40c0 6.6 5.4 12 12 12h40c6.6 0 12-5.4 12-12zm-96 0v-40c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v40c0 6.6 5.4 12 12 12h40c6.6 0 12-5.4 12-12zm192 0v-40c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v40c0 6.6 5.4 12 12 12h40c6.6 0 12-5.4 12-12zm96-260v352c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V112c0-26.5 21.5-48 48-48h48V12c0-6.6 5.4-12 12-12h40c6.6 0 12 5.4 12 12v52h128V12c0-6.6 5.4-12 12-12h40c6.6 0 12 5.4 12 12v52h48c26.5 0 48 21.5 48 48zm-48 346V160H48v298c0 3.3 2.7 6 6 6h340c3.3 0 6-2.7 6-6z"></path></svg></div><span  class="lang" key="examCalendar">Exam Calendar</span></a> </li>
                         <li ng-show="root_user_data"><a target="_self" href="/my_profile?open_activity_argument=package_info"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M1 4.27v7.47c0 .45.3.84.75.97l6.5 1.73c.16.05.34.05.5 0l6.5-1.73c.45-.13.75-.52.75-.97V4.27c0-.45-.3-.84-.75-.97l-6.5-1.74a1.4 1.4 0 0 0-.5 0L1.75 3.3c-.45.13-.75.52-.75.97zm7 9.09l-6-1.59V5l6 1.61v6.75zM2 4l2.5-.67L11 5.06l-2.5.67L2 4zm13 7.77l-6 1.59V6.61l2-.55V8.5l2-.53V5.53L15 5v6.77zm-2-7.24L6.5 2.8l2-.53L15 4l-2 .53z"></path></svg></div><span  class="lang" key="mypackages">My Packages</span></a> </li>
                         <li ng-show="root_user_data" style="display: none;" id="eg_live_class"><a target="_self" href="/my_profile?open_activity_argument=live_class_card"><div><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><desc></desc><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><rect x="3" y="4" width="18" height="12" rx="1"></rect><path d="M7 20h10"></path><path d="M9 16v4"></path><path d="M15 16v4"></path><path d="M9 12v-4"></path><path d="M12 12v-1"></path><path d="M15 12v-2"></path><path d="M12 12v-1"></path></svg></div><span  class="lang" key="liveclass">Live Class</span></a> </li>
                         <li ng-show="root_user_data" style="display: none;" id="refer_and_get_rewarded"><a target="_self" href="/my_profile?open_activity_argument=refer_and_earn"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3 2.5a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0v.006c0 .07 0 .27-.038.494H15a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2.038A3 3 0 0 1 3 2.506zm1.068.5H7v-.5a1.5 1.5 0 1 0-3 0c0 .085.002.274.045.43zM9 3h2.932l.023-.07c.043-.156.045-.345.045-.43a1.5 1.5 0 0 0-3 0zm6 4v7.5a1.5 1.5 0 0 1-1.5 1.5H9V7zM2.5 16A1.5 1.5 0 0 1 1 14.5V7h6v9z"></path></svg></div><span  class="lang" key="referandearn">Refer And Get Rewarded</span></a> </li>
                         {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                        <li ng-show="root_user_data"><a href="/my_profile?open_activity_argument=activation_key"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 1l8.217 1.826a1 1 0 0 1 .783.976v9.987a6 6 0 0 1-2.672 4.992L12 23l-6.328-4.219A6 6 0 0 1 3 13.79V3.802a1 1 0 0 1 .783-.976L12 1zm0 2.049L5 4.604v9.185a4 4 0 0 0 1.781 3.328L12 20.597l5.219-3.48A4 4 0 0 0 19 13.79V4.604L12 3.05zM12 7a2 2 0 0 1 1.001 3.732L13 15h-2v-4.268A2 2 0 0 1 12 7z"></path></g></svg></div><span  class="lang" key="activation">Activation Key</span></a> </li>
+                        <li id="activation_key" ng-show="root_user_data"><a href="/my_profile?open_activity_argument=activation_key"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 1l8.217 1.826a1 1 0 0 1 .783.976v9.987a6 6 0 0 1-2.672 4.992L12 23l-6.328-4.219A6 6 0 0 1 3 13.79V3.802a1 1 0 0 1 .783-.976L12 1zm0 2.049L5 4.604v9.185a4 4 0 0 0 1.781 3.328L12 20.597l5.219-3.48A4 4 0 0 0 19 13.79V4.604L12 3.05zM12 7a2 2 0 0 1 1.001 3.732L13 15h-2v-4.268A2 2 0 0 1 12 7z"></path></g></svg></div><span  class="lang" key="activation">Activation Key</span></a> </li>
                         {% end %}
-                        <!-- We are not showing 'Contact Us' option as of now in homepage sidebar as this option will be avaible in sidebar of L2 Page (iOS React Code) and is also accessible in the homepage footer. -->
-                        <!-- We have chosen to comment it out rather than to remove it entirely due to its complex conditions, which may be useful in future versions. -->
+                        <li id="share_app" ng-show="root_user_data.name" style="display: none;"><a target="_self" href="" onclick="sendEventToReactForSidebarOptions('share_app')"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 20 20" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path></svg></div><span  class="lang" key="shareapp">Share App</span></a> </li>
+                        <li id="rate_us" ng-show="root_user_data.name" style="display: none;"><a target="_self" href="" onclick="sendEventToReactForSidebarOptions('rate_us')"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke-miterlimit="10" stroke-width="32" d="M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z"></path><path d="M256 360a16 16 0 01-9-2.78c-39.3-26.68-56.32-45-65.7-56.41-20-24.37-29.58-49.4-29.3-76.5.31-31.06 25.22-56.33 55.53-56.33 20.4 0 35 10.63 44.1 20.41a6 6 0 008.72 0c9.11-9.78 23.7-20.41 44.1-20.41 30.31 0 55.22 25.27 55.53 56.33.28 27.1-9.31 52.13-29.3 76.5-9.38 11.44-26.4 29.73-65.7 56.41A16 16 0 01256 360z"></path></svg></div><span  class="lang" key="rateus">Rate us on App Store</span></a> </li>
                         <li>
                             {% if r_data.get('contact_no') %}
                             {% if r_data.get('whitelabel_priviledge_client') %}
@@ -287,10 +289,11 @@
                             <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}')"><div></div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-3.5h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"></path></svg><span  class="lang" key="contactus">Contact Us</span></a>
                             {% end %}
                             {% elif r_data.get('contact_email') %}
-                            <a id="phoneMenu" href="mailto:{{ r_data['contact_email'] }}" target="_blank"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-3.5h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"></path></svg></div><span  class="lang" key="contactus">Contact Us</span></a>
+                            <a id="phoneMenu" onclick="openMail('{{ r_data['contact_email'] }}')" target="_blank"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-3.5h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"></path></svg></div><span  class="lang" key="contactus">Contact Us</span></a>
                             {% end %}
                         </li>
-                        <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M5 22a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3h-2V4H6v16h12v-2h2v3a1 1 0 0 1-1 1H5zm13-6v-3h-7v-2h7V8l5 4-5 4z"></path></g></svg></div><span  class="lang" key="logout">Logout</span></a> </li>
+                        <li id="app_settings" ng-show="root_user_data.name" style="display: none;"><a target="_self" href="/my_profile?open_activity_argument=settings" onclick=""><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M416.3 256c0-21 13.1-38.9 31.7-46.1-4.9-20.5-13-39.7-23.7-57.1-6.4 2.8-13.2 4.3-20.1 4.3-12.6 0-25.2-4.8-34.9-14.4-14.9-14.9-18.2-36.8-10.2-55-17.3-10.7-36.6-18.8-57-23.7C295 82.5 277 95.7 256 95.7S217 82.5 209.9 64c-20.5 4.9-39.7 13-57.1 23.7 8.1 18.1 4.7 40.1-10.2 55-9.6 9.6-22.3 14.4-34.9 14.4-6.9 0-13.7-1.4-20.1-4.3C77 170.3 68.9 189.5 64 210c18.5 7.1 31.7 25 31.7 46.1 0 21-13.1 38.9-31.6 46.1 4.9 20.5 13 39.7 23.7 57.1 6.4-2.8 13.2-4.2 20-4.2 12.6 0 25.2 4.8 34.9 14.4 14.8 14.8 18.2 36.8 10.2 54.9 17.4 10.7 36.7 18.8 57.1 23.7 7.1-18.5 25-31.6 46-31.6s38.9 13.1 46 31.6c20.5-4.9 39.7-13 57.1-23.7-8-18.1-4.6-40 10.2-54.9 9.6-9.6 22.2-14.4 34.9-14.4 6.8 0 13.7 1.4 20 4.2 10.7-17.4 18.8-36.7 23.7-57.1-18.4-7.2-31.6-25.1-31.6-46.2zm-159.4 79.9c-44.3 0-80-35.9-80-80s35.7-80 80-80 80 35.9 80 80-35.7 80-80 80z"></path></svg></div><span  class="lang" key="settings">Settings</span></a> </li>
+                        <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="logoutUser();"><div><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M5 22a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3h-2V4H6v16h12v-2h2v3a1 1 0 0 1-1 1H5zm13-6v-3h-7v-2h7V8l5 4-5 4z"></path></g></svg></div><span  class="lang" key="logout">Logout</span></a> </li>
                     </ul>
                 </ul>
                 <div id="sidebar_logo" style="display: none; justify-content: center; width: 100%;">
@@ -311,6 +314,7 @@
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
                             <div style="text-align: unset; display: flex; align-items: center;">
                                 <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
+                                <div class="class_schedule_indicator" style="display: none;"></div>
                                 <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url" style="width: unset; margin-inline-start: 10px">
                                     <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" width="100%" height="100%" fetchpriority="high" class="img-responsive" style="object-fit: contain; max-height: 30px;">
                                 </a>
@@ -823,7 +827,7 @@
             observer.observe();
             $(".tsN_rgt_List").css('display', 'inline-block');
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
-            $("#admin_li").css('display', 'block');
+            if (getCookieValueByName('pextn') !== '1') $("#admin_li").css('display', 'block');
             $(window).click(function(event) {
                 if (event.target.id == "menu_overlay") {
                     closeNav();
@@ -913,10 +917,26 @@
             location.reload(true);
             CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
+
+        let app_url = null;
+        function getAppUrl() {
+            // Function to get app url, if present then show share app and rate us option on ios app sidebar
+            let url = '/api/v1/generic_handler?action=get_ios_app_url'
+            $.get(url, function(resp) {
+                if (resp.status) {
+                    app_url = resp.result.data;
+                    $('#share_app').show();
+                    $('#rate_us').show();
+                }
+            }).fail(function () {
+                console.log("Server side error");
+            });
+        }
+
         jQuery(document).ready(function($) {
             let q_args = new URLSearchParams(window.location.search);
-            if (!q_args.get('app_homepage')) {
-                // Show langauge dropdown only when opened in mweb
+            if (getCookieValueByName('pextn') === '2') {
+                // Show langauge dropdown only when opened in mweb and PWA
                 $("#langSwitcher").show();
             }
             let url = '/api/v1/android/app_feature_status';
@@ -925,10 +945,9 @@
                     let data = resp.result.data;
                     if (data.ft_allow_live_classes)  $("#eg_live_class").show();
                     if (data.ft_exam_calendar) $("#eg_exam_calendar").show();
-                    if (data.ft_refer_and_earn) $("#refer_and_get_rewarded").show();
+                    if (data.ft_refer_and_earn && getCookieValueByName('pextn') !== '1') $("#refer_and_get_rewarded").show();
 
                     if (data.active_classroom_assistant) {
-                        $("#eg_scheduled_tests").show();
                         // Function to get the scheduled exams count.
                         let now = new Date();
                         let period = now.toLocaleDateString('en-IN', { month: '2-digit', year: 'numeric' });
@@ -943,6 +962,8 @@
                         .done(function(resp) {
                             if (resp.status) {
                                 let count = resp.result.data.length;
+                                // Show schedule tests only when there is exam
+                                if (count) $("#eg_scheduled_tests, .class_schedule_indicator").show();
                                 document.querySelector('.classroom_assistance_schedule_test_count').style.display = `${count > 0 ? 'inline-flex' : 'none'}`;
                                 document.querySelector('#eg_schedule_test_count').innerHTML =  count > 0 ? count: null;
                             }
@@ -955,9 +976,25 @@
             }).fail(function () {
                 console.log("Server side error");
             });
+
+            if (getCookieValueByName('pextn') === '1') getAppUrl();
         });
+
         function getDefaultLang() {
             return $('#languageMenu .dropdown-item:first').data("value");
+        }
+
+        function sendEventToReactForSidebarOptions(event_action, event_data = null) {
+            // This function is called to send event to React. If event_data = null, then it must be called for either rate us or share app, therefore we are sending app url in data
+            let msg_parent = {
+                'if_action': event_action,
+                'if_data': event_data 
+                    ? event_data 
+                    : event_action === "rate_us"
+                        ? `${app_url}?action=write-review`
+                        : app_url
+            }
+            parent.postMessage(msg_parent, "*");
         }
     </script>
     <script>
@@ -1520,11 +1557,35 @@
                     return;
                 }
             }
-            if (JSON.parse(localStorage.getItem("client_features_status"))['show_whatsapp_contact']) {
-                window.open(`https://wa.me/${phone_no}`, '_blank');
+
+            const is_whatsapp_contact_enabled = JSON.parse(localStorage.getItem("client_features_status"))['show_whatsapp_contact'];
+            const contact_url = is_whatsapp_contact_enabled ? `https://wa.me/${phone_no}` : `tel:${phone_no}`;
+
+            if (getCookieValueByName('pextn') === '1') {
+                // If opened in iOS app, then send event message to React
+                sendEventToReactForSidebarOptions('call_support_team', contact_url);
             } else {
-                location.href = `tel:${phone_no}`;
+                is_whatsapp_contact_enabled ? window.open(contact_url, '_blank') : location.href = contact_url;
             }
+        }
+
+        function openMail(mail_id) {
+            // Funtion to open mail app either from iOS app or from mWeb
+            const mail_url = `mailto:${mail_id}`;
+            if (getCookieValueByName('pextn') === '1') {
+                sendEventToReactForSidebarOptions("email_support_team", mail_url);
+                return;
+            }
+            location.href = mail_url;
+        }
+
+        function logoutUser() {
+            let q_args = new URLSearchParams(window.location.search);
+            if (!q_args.get('app_homepage')) {
+                Moengage.destroy_session();
+                return;
+            }
+            sendEventToReactForSidebarOptions("logout_user");
         }
 
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
@@ -1551,13 +1612,27 @@
         // Hide 'Home' option from side menubar when 'Homepage' is opened.
         $('#tsN_sidebar ul ul li:first-child').hide();
         let q_args = new URLSearchParams(window.location.search);
+        const cookie_for_iphone = getCookieValueByName("pextn");
         // Hide footer and nav menu icon when 'Homepage' is opened in apps
         if (q_args.get('app_homepage')) {
-            $("footer").hide();
-            $(".tsN_openTab").hide();
+            // If not opened in iOS app, then hide the menu bar icon
+            if (cookie_for_iphone === null) $(".tsN_openTab").hide();
+            $("footer, #activation_key, #admin_li").hide();
+            // Show my downloads in case of iOS app
+            if (cookie_for_iphone === '1' && q_args.get('show_my_downloads') === "true") {
+                $("#my_downloads").show();
+            }
+            // Show settings option incase of iOS app
+            if (cookie_for_iphone === '1' && q_args.get('show_settings') === "true") {
+                $("#app_settings").show();
+            }
+            // Show live class admin option incase of iOS app
+            if (cookie_for_iphone === '1' && q_args.get('show_live_class_admin') === "true") {
+                $('#live_class_admin').show();
+            }
         }
     }
-    // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
+    // This is done to add separator betwe en footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {
         let html = '';
         let client_meta_data_raw = getLocalStorageByName('client_meta_data');
