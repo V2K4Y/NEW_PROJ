@@ -198,14 +198,11 @@
                     $.get(url, function(resp) {
                         if (resp.status) {
                             const json_parse_data = JSON.parse(resp.result.data);
-                            const json_parse_data_length = json_parse_data.comps.length;
                             resolve(json_parse_data);
                             const interval = setInterval(() => {
                                 if (is_iframe_height_adjusted) {
-                                    // Hide the global loader when there are at most three components in the parsed JSON data.
-                                    if (json_parse_data_length < 2) {
-                                        document.getElementById("ajax_loading_base_mobile").style.display = "none";
-                                    }
+                                    // Hide the global loader when the height is adjusted.
+                                    document.getElementById("ajax_loading_base_mobile").style.display = "none";
                                     clearInterval(interval);
                                 }
                             }, 100);
