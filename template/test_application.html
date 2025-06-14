@@ -264,7 +264,7 @@
 								</ul>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
 									<li style="border-bottom:unset!important">
-										<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(\..*)\./g, '$1').replace(/(\--*)\-/g, '$1');" >
+										<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1').replace(/^0+(?=\d)/, '');" >
 									</li>
 								</ul>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
@@ -328,7 +328,7 @@
 									</ul>
 									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
 										<li style="border-bottom:unset!important">
-											<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+											<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1').replace(/^0+(?=\d)/, '');" />
 										</li>
 									</ul>
 									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
