@@ -12475,6 +12475,8 @@ class LiveClasses(BaseHandler):
                         '''
                     db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_live_class_recording', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_paid_zoom_account_live_class'])
                     recording_enabled_at_website_level, is_clients_multi_res_enabled_or_ios_app = False, False
+                    # Default value is set to 1 because some clients, such as demo portals, use free accounts and therefore do not have the key 'ft_paid_zoom_account_live_class'.
+                    no_of_allowed_live_classes = 1
                     for client_enabled_feature in db_result_client_enabled_features:
                         if client_enabled_feature['meta_key'] == 'ft_allow_live_class_recording':
                             recording_enabled_at_website_level = True
@@ -12593,7 +12595,7 @@ class LiveClasses(BaseHandler):
                     '''
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
                     db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_paid_zoom_account_live_class','ft_allow_multi_res_video', 'ft_ios_app_created'])
-                    paid_zoom_account_participants, is_clients_multi_res_enabled_or_ios_app = None, False
+                    paid_zoom_account_participants, is_clients_multi_res_enabled_or_ios_app = 100, False
                     for client_feature in db_result_client_enabled_features:
                         if client_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
                             paid_zoom_account_participants = max_participants_allowed
