@@ -91,11 +91,15 @@ function saveLocalCacheData(call_back) {
         'L5_id' : getCookies()["qs_L5"]
     }
     $.get(url, data, (response) => {
-        if (response.result.data) {
-            LEVEL_DATA_URL_MAPPING = JSON.parse(response.result.data)
-            call_back();
-        } else {
-            alert('Something went wrong.')
+        if (response.status) {
+            if (response.result.data) {
+                LEVEL_DATA_URL_MAPPING = JSON.parse(response.result.data)
+                call_back();
+            } else {
+                alert('Something went wrong.');
+            }
+        } else{
+            alert(response.msg);
         }
     });
    

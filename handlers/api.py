@@ -11009,7 +11009,9 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_taxonomy_data':
             if self.access_level != 9:
-                L5_id = self.get_argument('L5_id')
+                L5_id = self.get_argument('L5_id', None)
+                if not L5_id:
+                    return self.write_api_response('', False, 'L5 id is required')
                 allowed_origin_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
