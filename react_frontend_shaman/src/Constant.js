@@ -234,6 +234,12 @@ export const custom_modal_styles = {
         padding: '0px',
         overflowX: 'hidden',
         maxWidth: '100%'
+    },
+    modal_header: {
+        borderEndStartRadius: 28,
+        boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.2)',
+        fontWeight: 600,
+        justifyContent: 'unset'
     }
 }
 
