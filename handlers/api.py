@@ -11439,16 +11439,22 @@ class GenericHandler(BaseHandler):
                     WHERE user_id = $1;
                     ''' % self.eg_hosttable_prefix
                 db_result_fcm_token = await connection.fetchval(q, self.current_user)
+                # Check if the fcm_project_id exists in the mapping table
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_fcm_project_id_server_key_mapping
+                    WHERE fcm_project_id = $1;
+                    '''
+                fcm_project_id_exists = await connection.fetchval(q, fcm_project_id)
+                if not fcm_project_id_exists:
+                    # This condition normally arises when android sends a project id which is not save in DB. It can happen
+                    # when we registered a new firebase project, but didn't update it back in shaman DB
+                    requestHandlerErrorLogging(self, sys.exc_info())
+                    return self.write_api_response("", False, "Project id not stored in table 'eg_fcm_project_id_server_key_mapping'")
                 if db_result_fcm_token is None:
                     async with connection.transaction():
-                        try:
-                            q = "INSERT INTO eg_%s_user_fcm_token_mapping(user_id, fcm_token, fcm_project_id) VALUES($1, $2, $3);" % self.eg_hosttable_prefix
-                            await connection.execute(q, self.current_user, current_fcm_token, fcm_project_id)
-                        except asyncpg.exceptions.ForeignKeyViolationError:
-                            # This condition normally arises when android sends a project id which is not save in DB. It can happen
-                            # when we registered a new firebase project, but didn't update it back in shaman DB
-                            requestHandlerErrorLogging(self, sys.exc_info())
-                            return self.write_api_response("", False, "Project id not stored in table 'eg_fcm_project_id_server_key_mapping'")
+                        q = "INSERT INTO eg_%s_user_fcm_token_mapping(user_id, fcm_token, fcm_project_id) VALUES($1, $2, $3);" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, current_fcm_token, fcm_project_id)
                     return self.write_api_response("New token added")
                 elif current_fcm_token != db_result_fcm_token:
                     async with connection.transaction():
