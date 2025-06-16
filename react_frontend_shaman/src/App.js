@@ -2,7 +2,7 @@ import './App.css';
 import L2Page from './l2_page/L2Page';
 import SliderLayout from './slider_for_branding/SliderLayout';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, getAvailableLangauges, getCookie, isIosAppOpened, isIosAppOrPwaOpened, isPWAApp, setAvailableLangauges, setCookie } from './Constant';
+import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, getAvailableLangauges, getCookie, isAppUpdatedToLatestVersion, isIosAppOpened, isIosAppOrPwaOpened, isPWAApp, setAvailableLangauges, setCookie } from './Constant';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -151,12 +151,18 @@ function App() {
             const available_languages = (JSON.parse(client_meta_data.allowed_languages)).map(item => JSON.parse(item));
             // Mapping of display language names to their i18n language keys and symbols
             const languages = available_languages.reduce((acc, [id, name]) => {
-                const language_map = {
+                let language_map = {
                     English: { key: "en", symbol: "ENG" },
                     عربي: { key: "ar", symbol: "عربي" },
-                    हिन्दी: { key: "hi", symbol: "हिन्दी" },
-                    Español: { key: "es", symbol: "ESP" },
                 };
+
+                if (isAppUpdatedToLatestVersion(7.0)) {
+                    language_map = {
+                        ...language_map,
+                        हिन्दी: { key: "hi", symbol: "हिन्दी" },
+                        Español: { key: "es", symbol: "ESP" },
+                    };
+                }
                 // Check if the given language `name` exists in the mapping
                 if (language_map[name]) {
                     const { key, symbol } = language_map[name];
