@@ -1,14 +1,14 @@
 # **Common Testing Guidelines**
 
-- Test all functionalities of code where the changes are done.
-  - [ ] 🟢 Tested
-  - [ ] 🔴 Testing not required
 - Testing should be done on localhost for both priviledged ([http://localhost:8001](http://localhost:8001)) and non-priviledged client ([http://localhost:8002](http://localhost:8002))
   - [ ] 🟢 Tested
   - [ ] 🔴 Testing not required
 - After manager has approved the PR on Gitlab, testing should be done on staging server for both priviledged (https://stgtestseries.edugorilla.com) and non-priviledged client (https://stgwhitelabeltestseries.edugorilla.com/)
   - [ ] 🟢 Tested
   - [ ] 🔴 Testing not required
+- On resolving a bug, add a sub-task name **Bug Analysis** that includes a brief description of the issue, the implemented solution, reported source (such as mail title), and the related PR if the issue was introduced by a recent change; otherwise, mention that it was an existing bug. Also, ensure the bug is documented in the [doc](https://docs.google.com/spreadsheets/d/1vP3h26P-voZVnsVYRDhXE0NM9Bb452sL7ELNqF5fEBc/edit?gid=1277075568#gid=1277075568) for analysis.
+  - [ ] 🟢 Done
+  - [ ] 🔴 Not required
 
 # **Backend Testing Guidelines**
 
@@ -34,7 +34,7 @@
     - **DB Schema Change Testing**:
         - [ ] 🟢 Tested
         - [ ] 🔴 Testing not required
-        - [ ] Add all schema changes to the `util/createTables.py` file so they are applied for new clients as well.
+        > Add all schema changes to the `util/createTables.py` file so they are applied for new clients as well.
         > Find all the uses of table on which updation is done using `CTRL + SHIFT + F`.
         - **Mention your test cases here -**
         1. 
@@ -95,8 +95,6 @@
 
 # **I acknowledge below**
 - [Guidelines for Coding Practices](https://docs.google.com/document/d/1r78pIV324wWfxwiMadsU1-M-0YITX2KK/edit#heading=h.5bv8q84hrkds) has been followed
-    - [ ] 🟢 Tested
-    - [ ] 🔴 Testing not required
+    - [ ] 🟢 Accept
 - [Guidelines for Gitlab PR / Git / ClickUp](https://docs.google.com/document/d/1MWaBMyI9zm388_06rKD_HLPYAVk38erH/edit?usp=sharing&ouid=105122943417566769246&rtpof=true&sd=true) has been followed
-    - [ ] 🟢 Tested
-    - [ ] 🔴 Testing not required
+    - [ ] 🟢 Accept
