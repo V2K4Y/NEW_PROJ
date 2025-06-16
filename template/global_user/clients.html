@@ -643,6 +643,48 @@ th, td {
         </div>
     </div>
 </div>
+<div class="modal fade" id="delete_allotted_activation_keys" tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header text-center" style="display: unset;">
+                <div>
+                    <h4 class="modal-title" style="display: inline;">Delete alloted activation keys</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ><span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered text-center">
+                    </table>
+                </div>
+                <form>
+                     <!-- Sales Representative -->
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label">Sales Representative</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="sales_representative_id" required>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Reason for creating activation key -->
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label">Reason</label>
+                        <div class="col-md-6">
+                            <textarea class="form-control" style="height:6vw !important" name="delete_reason" cols="30" rows="3" placeholder="Write reason for delete activation key" required></textarea>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-sm btn-danger" type="button" onclick="deleteAllotCouponFormSubmit(this)">
+                            <i class="fa fa-dot-circle-o"></i> Delete
+                        </button>
+                    </div>
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% end %}
 
 {% block resources_footer %}

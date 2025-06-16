@@ -8586,10 +8586,17 @@ async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
                 # Get the coupon group code to be used in coupon name
                 q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
                 group_code = await connection.fetchval(q, result['coupongroup_id'])
-                # Get batch_id which is length of table eg_coupons+1
-                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                coupon_table_length = await connection.fetchval(q)
-                batch_id = coupon_table_length + 1
+                # Get batch_id which is sum of last batch_id and length of last batch size
+                q = '''
+                    SELECT batch_id, COUNT(1) AS coupon_count
+                    FROM eg_%s_coupons
+                    WHERE batch_id IS NOT NULL
+                    GROUP BY batch_id
+                    ORDER BY batch_id DESC
+                    LIMIT 1;
+                    ''' % self.eg_hosttable_prefix
+                coupon_batch_data = await connection.fetchrow(q)
+                batch_id = coupon_batch_data['batch_id'] + coupon_batch_data['coupon_count'] if coupon_batch_data else 1
                 # Allocate new coupons
                 date_created = await generateType3Coupons(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'], batch_id)
             else:
@@ -11817,10 +11824,17 @@ class VLEOperations(BaseHandler):
                     # Get coupon group id (ID) from coupon group code (group_code)
                     q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
                     coupongroup_id = await connection.fetchval(q, all_packages_coupon_group)
-                    # Get batch_id which is length of table eg_coupons+1
-                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                    coupon_table_length = await connection.fetchval(q)
-                    batch_id = coupon_table_length + 1
+                    # Get batch_id which is sum of last batch_id and length of last batch size
+                    q = '''
+                        SELECT batch_id, COUNT(1) AS coupon_count
+                        FROM eg_%s_coupons
+                        WHERE batch_id IS NOT NULL
+                        GROUP BY batch_id
+                        ORDER BY batch_id DESC
+                        LIMIT 1;
+                        ''' % self.eg_hosttable_prefix
+                    coupon_batch_data = await connection.fetchrow(q)
+                    batch_id = coupon_batch_data['batch_id'] + coupon_batch_data['coupon_count'] if coupon_batch_data else 1
 
                     q = '''
                         INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id, alloted_user_id)
