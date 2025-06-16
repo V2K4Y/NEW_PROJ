@@ -11594,10 +11594,17 @@ class DiscountCoupons(BaseHandler):
                 q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
                 coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
                 
-                # Get batch_id which is length of table eg_coupons+1
-                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                coupon_table_length = await connection.fetchval(q)
-                batch_id = coupon_table_length + 1
+                # Get batch_id which is sum of last batch_id and length of last batch size
+                q = '''
+                    SELECT batch_id, COUNT(1) AS coupon_count
+                    FROM eg_%s_coupons
+                    WHERE batch_id IS NOT NULL
+                    GROUP BY batch_id
+                    ORDER BY batch_id DESC
+                    LIMIT 1;
+                    ''' % self.eg_hosttable_prefix
+                coupon_batch_data = await connection.fetchrow(q)
+                batch_id = coupon_batch_data['batch_id'] + coupon_batch_data['coupon_count'] if coupon_batch_data else 1
 
                 if not coupongroup_id:
                     return self.write_api_response("", False, "All package coupon group missing in database")

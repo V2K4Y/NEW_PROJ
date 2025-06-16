@@ -143,10 +143,17 @@ async def insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type,
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # Get batch_id which is length of table eg_coupons+1
-            q = "SELECT COUNT(1) FROM eg_%s_coupons;" % WL_CLIENT_ID
-            coupon_table_length = await connection.fetchval(q)
-            batch_id = coupon_table_length + 1
+            # Get batch_id which is sum of last batch_id and length of last batch size
+            q = '''
+                SELECT batch_id, COUNT(1) AS coupon_count
+                FROM eg_%s_coupons
+                WHERE batch_id IS NOT NULL
+                GROUP BY batch_id
+                ORDER BY batch_id DESC
+                LIMIT 1;
+                ''' % WL_CLIENT_ID
+            coupon_batch_data = await connection.fetchrow(q)
+            batch_id = coupon_batch_data['batch_id'] + coupon_batch_data['coupon_count'] if coupon_batch_data else 1
 
             for group_code, coupons in CODES.items():
                 if group_code not in GROUP_META.keys():

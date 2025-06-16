@@ -1559,10 +1559,17 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
         # Get coupon group id (ID) from coupon group code (group_code)
         q = "SELECT ID FROM eg_coupon_groups WHERE group_code = $1;"
         coupongroup_id = await connection.fetchval(q, all_packages_coupon_group)
-        # Get batch_id which is length of table eg_coupons+1
-        q = "SELECT COUNT(1) FROM eg_%s_coupons;" % self.eg_hosttable_prefix
-        coupon_table_length = await connection.fetchval(q)
-        batch_id = coupon_table_length + 1
+        # Get batch_id which is sum of last batch_id and length of last batch size
+        q = '''
+            SELECT batch_id, COUNT(1) AS coupon_count
+            FROM eg_%s_coupons
+            WHERE batch_id IS NOT NULL
+            GROUP BY batch_id
+            ORDER BY batch_id DESC
+            LIMIT 1;
+            ''' % self.eg_hosttable_prefix
+        coupon_batch_data = await connection.fetchrow(q)
+        batch_id = coupon_batch_data['batch_id'] + coupon_batch_data['coupon_count'] if coupon_batch_data else 1
 
         q = '''
             INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id, alloted_user_id)

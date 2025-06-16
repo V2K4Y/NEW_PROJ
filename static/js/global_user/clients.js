@@ -2130,6 +2130,8 @@ function tabManualAllotCoupon() {
             sales_representative_html += `<option value='${node[0]}'>${node[1]}</option>`;
         });
         $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).html(sales_representative_html)[0].selectedIndex = -1;
+        // Updating the sales representative dropdown for delete activation keys model
+        $(`#delete_allotted_activation_keys select[name="sales_representative_id"]`).html(sales_representative_html)[0].selectedIndex = -1;
     }
 
     $('#manual_created_coupons_table').html('');
@@ -2196,7 +2198,8 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[3])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')" data-toggle="${node[8] ? 'tooltip' : ''}" data-original-title="${node[8] ? 'These activation key can be used by the client from the WL-Admin panel Activation Key> Allot/Remove section.' : ''}" ${node[8] ? 'disabled' : ''}>Download</button>
+                            <button class="btn btn-sm btn-primary mb-1" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')" data-toggle="${node[8] ? 'tooltip' : ''}" data-original-title="${node[8] ? 'These activation key can be used by the client from the WL-Admin panel Activation Key> Allot/Remove section.' : ''}" ${node[8] ? 'disabled' : ''}>Download</button>
+                            <button class="btn btn-sm btn-danger mb-1" onclick="deleteAllottedCouponByBatch(${node[0]}, '${node[4]}', ${node[6]}, ${node[10]}, ${node[11]}, ${node[12]}, '${node[5]}', ${page_id})" data-toggle="${node[9] ? 'tooltip' : ''}" data-original-title="${node[9] ? 'These allotted activation keys cannot be deleted, as some of them have already been used by the client.' : ''}" ${node[9] ? 'disabled' : ''}><i class="fa fa-trash" aria-hidden="true"></i></button>
                         </td>
                     </tr>`;
             });
@@ -2261,6 +2264,112 @@ function updateCreatedCouponsTable(page_id = 1) {
         }
     });
 
+}
+
+function deleteAllottedCouponByBatch(batch_id, activation_key_group, coupon_count, coupon_group_id, coupon_type, tracking_id, validity, page_id) {
+    let batch_data = {
+        "batch_id": batch_id,
+        "coupon_group_id": coupon_group_id,
+        "coupon_type": coupon_type,
+        "tracking_id": tracking_id,
+        "page_id": page_id
+    }
+    $('#delete_allotted_activation_keys table').html(`
+        <thead class="thead-light">
+            <tr>
+                <th>Activation Key Group</th>
+                <th>Activation Key Count</th>
+                <th>Validity(Days)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td id="activation_key_group">${activation_key_group}</td>
+                <td id="coupon_count">${coupon_count}</td>
+                <td>${validity}</td>
+            </tr>
+        </tbody>
+    `).data("batch_data",batch_data);
+    $('#delete_allotted_activation_keys form textarea[name="delete_reason"]').val('');
+    // Hide client modal before to show delete modal
+    $('#clients_detail_modal').toggle('modal');
+    $('#delete_allotted_activation_keys').modal('show');
+    // Used to fix the backgroud scroll issue
+    $('body').css('overflow', 'hidden');
+}
+
+function deleteAllotCouponFormSubmit(btn) {
+    let form_handle = $('#delete_allotted_activation_keys form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+    let sales_representative_id = $(`#delete_allotted_activation_keys select[name="sales_representative_id"]`).val().trim();
+    if (!sales_representative_id) {
+        generateAlert(false, "Please select the sales representative.");
+        return;
+    }
+    let coupon_deletion_reason = $('#delete_allotted_activation_keys textarea[name="delete_reason"]').val().trim();
+    if (!coupon_deletion_reason) {
+        generateAlert(false, "Kindly provide a reason for the deletion of the allotted coupons.");
+        $('#delete_allotted_activation_keys textarea[name="delete_reason"]').val('');       // Reset blank spaces
+        return;
+    }
+
+    let errors = []
+    let batch_data = $(`#delete_allotted_activation_keys table`).data('batch_data');
+    if (!batch_data) {
+        errors.push('batch_data');
+    }
+    let activation_key_group_name = $(`#delete_allotted_activation_keys table #activation_key_group`).text().trim();
+    if (!activation_key_group_name || activation_key_group_name === '') {
+        errors.push('activation_key_group');
+    }
+    let coupon_count = $(`#delete_allotted_activation_keys table #coupon_count`).text().trim();
+    if (!coupon_count || Number(coupon_count) === NaN) {
+        errors.push('coupon_count');
+    }
+    if (errors.length > 0) {
+        console.log(`Invalid data ${errors.join(', ')}`);
+        generateAlert(false, "Error on delete allotted coupons.");
+        return;
+    }
+    if(!confirm("Are you sure want to delete ?")) {
+        return false;
+    }
+    let request_ds = {
+        'sales_representative_id': sales_representative_id,
+        'coupon_group': activation_key_group_name,
+        'coupon_quantity': parseInt(coupon_count),
+        'coupon_deletion_reason': coupon_deletion_reason,
+        'batch_id': parseInt(batch_data.batch_id),
+        'coupon_group_id': parseInt(batch_data.coupon_group_id),
+        'coupon_type': parseInt(batch_data.coupon_type),
+        'tracking_id': parseInt(batch_data.tracking_id)
+    };
+    // Disable Delete Allot activation key button
+    $(btn).prop('disabled', true);
+    let url = `/api/v1/global_user/ajax_clients?action=delete_allotted_coupons&client_id=${getCurrentClientId()}`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            $('#delete_allotted_activation_keys form textarea[name="delete_reason"]').val('');
+            $(`#delete_allotted_activation_keys table`).html('').removeData('batch_data');
+            $('#delete_allotted_activation_keys').modal('hide');
+            generateAlert(true, "Delete alloted coupons successfully.");
+            // Refresh the changes after successfully delete allotted coupons data.
+            let page_id = parseInt(batch_data.page_id) || 1;
+            updateCreatedCouponsTable(page_id);
+            $(btn).prop('disabled', false);
+        } else {
+            generateAlert(false, resp.msg);
+            // Enable Delete Allot activation key button            
+            $(btn).prop('disabled', false);
+        }
+    }).fail(function() {
+        generateAlert(false, 'Something went wrong');
+        // Enable Delete Allot activation key button        
+        $(btn).prop('disabled', false);
+    });
 }
 
 function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupon_group_name) {
@@ -3452,6 +3561,14 @@ function updateSelectedCoursesForDuplicate(btn, delete_all = false, course_type 
 $('#clients_detail_modal').on('hide.bs.modal', function () {
     $('body').css('overflow', 'auto');
     $('#live_class_form').next().remove();
+});
+// Allow auto open client modal on close delete modal.
+$('#delete_allotted_activation_keys').on('hide.bs.modal', function () {
+    // Prevent background scroll
+    $('body').css('overflow', 'hidden');
+    // Allow Modal Scroll on overflow
+    $('#clients_detail_modal').css('overflow', 'auto');
+    $('#clients_detail_modal').toggle('modal');
 });
 
 function configureSSL(btn_node) {

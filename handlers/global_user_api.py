@@ -666,22 +666,22 @@ class Clients(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT TANC.batch_id, admin_user.user_name AS admin_user_name, sales_representative.user_name AS sales_representative_user_name,
-                           ECG.group_name, ECG.validity::INTEGER, batches.coupon_count, batches.total_row_count, TANC.coupon_sales_amount::FLOAT, TANC.date_created::TEXT, coupon_types[1] AS coupon_type
+                           ECG.group_name, ECG.ID AS coupon_group_id, ECG.validity::INTEGER, batches.coupon_count, batches.total_row_count, TANC.coupon_sales_amount::FLOAT, TANC.date_created::TEXT, coupon_types[1] AS coupon_type, batches.used_coupon_count, TANC.ID AS tracking_id
                     FROM eg_global_tracking_allot_new_coupons AS TANC
                     INNER JOIN eg_global_users AS admin_user ON admin_user.ID = TANC.admin_user_id
                     INNER JOIN eg_global_users AS sales_representative ON sales_representative.ID = TANC.sales_representative_id
                     INNER JOIN (
-                        SELECT TANC.ID AS transaction_id, EC.coupongroup_id, COUNT(1) AS coupon_count, COUNT(1) OVER() AS total_row_count, ARRAY_AGG(EC.coupon_type::INTEGER) AS coupon_types
+                        SELECT TANC.ID AS transaction_id, EC.coupongroup_id, COUNT(1) AS coupon_count, COUNT(1) OVER() AS total_row_count, ARRAY_AGG(EC.coupon_type::INTEGER) AS coupon_types, SUM(CASE WHEN PT.coupon_id IS NOT NULL THEN 1 ELSE 0 END) AS used_coupon_count
                         FROM eg_global_tracking_allot_new_coupons AS TANC
-                        INNER JOIN eg_%s_coupons AS EC ON EC.batch_id = TANC.batch_id
-                        AND TANC.origin_wl_id = $1
+                        INNER JOIN eg_%s_coupons AS EC ON EC.batch_id = TANC.batch_id AND TANC.origin_wl_id = $1
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id = EC.ID
                         GROUP BY TANC.ID, EC.coupongroup_id
                         ORDER BY TANC.date_created DESC
                         LIMIT $2 OFFSET $3
                     ) AS batches ON batches.transaction_id = TANC.ID
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = batches.coupongroup_id
                     ORDER BY TANC.date_created DESC;
-                    ''' % client_id
+                    ''' % (client_id, client_id)
                 res = await connection.fetch(q, client_id, 10, offset)
             count = res[0]['total_row_count'] if res else 0
             paged_results = [(
@@ -693,7 +693,11 @@ class Clients(GlobalUser_BaseHandler):
                 '-' if _['coupon_type'] in [7, 8, 9] else _['validity'],
                 _['coupon_count'], 
                 _['coupon_sales_amount'],
-                _['coupon_type'] if _['coupon_type'] in [7, 8, 9] else None
+                _['coupon_type'] if _['coupon_type'] in [7, 8, 9] else None,
+                _['used_coupon_count'],
+                _['coupon_group_id'],
+                _['coupon_type'],
+                _['tracking_id']
                 ) for _ in res]
             response_ds = {
                 'count': count,
@@ -1314,10 +1318,17 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # Get batch_id which is length of table eg_coupons+1
-                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % client_id
-                    coupon_table_length = await connection.fetchval(q)
-                    batch_id = coupon_table_length + 1
+                    # Get batch_id which is sum of last batch_id and length of last batch size
+                    q = '''
+                        SELECT batch_id, COUNT(1) AS coupon_count
+                        FROM eg_%s_coupons
+                        WHERE batch_id IS NOT NULL
+                        GROUP BY batch_id
+                        ORDER BY batch_id DESC
+                        LIMIT 1;
+                        ''' % client_id
+                    coupon_batch_data = await connection.fetchrow(q)
+                    batch_id = coupon_batch_data['batch_id'] + coupon_batch_data['coupon_count'] if coupon_batch_data else 1
                     # Get Coupon Code
                     q = "SELECT group_code FROM eg_coupon_groups WHERE ID=$1;"
                     group_code = await connection.fetchval(q, coupon_group_id)
@@ -1334,6 +1345,57 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
+
+        elif action == 'delete_allotted_coupons':
+            sales_representative_id = int(self.get_body_argument('sales_representative_id'))
+            coupon_group = self.get_body_argument('coupon_group')
+            coupon_quantity = int(self.get_body_argument('coupon_quantity'))
+            batch_id = int(self.get_body_argument('batch_id'))
+            coupon_group_id = int(self.get_body_argument('coupon_group_id'))
+            coupon_type = int(self.get_body_argument('coupon_type'))
+            tracking_id = int(self.get_body_argument('tracking_id'))
+            coupon_deletion_reason = self.get_body_argument('coupon_deletion_reason')
+
+            delete_coupon_tracking = {
+                'sales_representative_id': sales_representative_id,
+                'coupon_deletion_reason': coupon_deletion_reason,
+                'coupon_quantity': coupon_quantity,
+                'coupon_group_id': coupon_group_id,
+                'coupon_group': coupon_group,
+                'coupon_type': coupon_type,
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = PT.coupon_id
+                    WHERE EC.batch_id = $1 AND EC.coupongroup_id = $2 AND EC.coupon_type = $3;
+                    ''' % (client_id, client_id)
+                allotted_coupons_count = await connection.fetchval(q, batch_id, coupon_group_id, coupon_type)
+                if allotted_coupons_count:
+                    return self.write_api_response("", False, "These allotted activation keys cannot be deleted, as some of them have already been used by the client.")
+                
+                async with connection.transaction():
+                    # Delete alloted coupons
+                    q = '''
+                        DELETE FROM eg_%s_coupons
+                        WHERE batch_id = $1 AND coupongroup_id = $2 AND coupon_type = $3;
+                        ''' % client_id
+                    await connection.execute(q, batch_id, coupon_group_id, coupon_type)
+                    # Delete allotted coupons batch tracking
+                    q = '''
+                        DELETE FROM eg_global_tracking_allot_new_coupons
+                        WHERE ID = $1 AND origin_wl_id = $2 AND batch_id = $3;
+                        '''
+                    await connection.execute(q, tracking_id, client_id, batch_id)
+                    # Used to store delete batch data for tracking
+                    q = '''
+                        INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta)
+                        VALUES ($1, $2, $3, $4, $5);
+                        '''
+                    await connection.execute(q, client_id, self.current_user, 10, batch_id, escape.json_encode(delete_coupon_tracking))
+            return self.write_api_response(1)
 
         elif action == 'add_new_client':
             def getDNSRecords(domain, record_name):
