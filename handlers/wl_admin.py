@@ -13577,6 +13577,7 @@ class LiveClasses(BaseHandler):
 
         elif action == "class_explicitly_ended_by_user":
             live_class_schedule_id = self.get_argument('live_class_schedule_id')
+            recording_play_pause_stats = self.get_argument('recording_play_pause_ds', None)
             async with self.settings['pool'].acquire() as connection:
                 # Get necessary meeting details to properly end the meeting and free the pool
                 q = '''
@@ -13602,10 +13603,10 @@ class LiveClasses(BaseHandler):
                             # Update 'host_explicitly_ended_meeting' to TRUE and zoom_account_id to NULL when meeting is ended by the user
                             q = '''
                                 UPDATE eg_zoom_scheduled_live_classes
-                                SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL
+                                SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL, recording_time_stats = $2
                                 WHERE ID = $1;
                                 '''
-                            await connection.execute(q, int(live_class_schedule_id))
+                            await connection.execute(q, int(live_class_schedule_id), recording_play_pause_stats)
 
                     # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
                     q = '''

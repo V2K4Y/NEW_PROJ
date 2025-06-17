@@ -163,6 +163,8 @@ function autoRecording() {
    if (!window.eg_audio_stream) {
         setTimeout(() => {
             autoRecording();
+            // Function to add onclick event to the pause/resume recording button
+            addPauseResumeRecording();
         }, 300)
    } else {
         startRecording();
@@ -610,7 +612,33 @@ function clickedOnstartRecordingBtn() {
             clearInterval(interval_id);
         }
     }, 100); // check every 100ms
+    addPauseResumeRecording();
 }
+
+// Function to add onclick event to the pause/resume recording button
+function addPauseResumeRecording() {
+    const set_interval_id = setInterval(() => {
+        const resume_recording_btn = $('button[aria-label="Resume Recording"]');
+        if (resume_recording_btn.length) {
+            resume_recording_btn.attr('onClick', 'capturePauseResumeTime(this)');
+            clearInterval(set_interval_id);
+        }
+    }, 100);
+} 
+
+// Function to capture the clicked button and send the message to the parent window
+function capturePauseResumeTime(pause_resume_btn) {
+    let msg_parent = {
+        'if_action': 'pause_resume_recording_meeting'
+    };
+    if ($(pause_resume_btn).attr('aria-label') === 'Resume Recording') {
+        msg_parent['btn_clicked'] = 'pause';
+    } else if ($(pause_resume_btn).attr('aria-label') === 'Pause Recording') {
+        msg_parent['btn_clicked'] = 'resume';
+    }
+    parent.postMessage(msg_parent, '*');
+}
+
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-info');
