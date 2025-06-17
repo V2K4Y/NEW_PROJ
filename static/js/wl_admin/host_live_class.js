@@ -49,6 +49,14 @@ let USER_NAME = null;
 let CANVAS_VIDEO_TRACKS = null; // Used for holding canvas video tracks placed in DOM for audio only recording
 let ALLOW_ONLY_CLOUD_RECORDING = null;          // Used to check recording is enabled for the class and recording will be auto pull.
 
+// Preparing data structure to hold recording play/pause data.
+const RECORDING_PLAY_PAUSE_DS = {
+    'start_time': [],
+    'pause_time': [],
+    'resume_time': [],
+    'end_time': []
+}
+
 async function init() {
     // Here we check this condition because firefox and safari do not support wakeLock.
     if (!(navigator.userAgent.search("Firefox") > -1 || navigator.userAgent.search("Safari") > -1)) {
@@ -216,9 +224,11 @@ async function init() {
             $("body iframe").attr("src", getIframeURLFromOriginal(e.data.if_data));
         } else if (e.data.if_action == 'meeting_ended') {
             let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
+            // Adding recording ended time to RECORDING_PLAY_PAUSE_DS
+            RECORDING_PLAY_PAUSE_DS['end_time'].push(getUTCTimestamp());
             if (role === "1") {
                 // For a host, end mending is multi-step process
-                classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
+                classExplicitlyEndedByUser(live_class_schedule_id, RECORDING_PLAY_PAUSE_DS).then(function (resp) {
                     if (resp.status) {
                         if (SCREEN_AWAKE !== null) {
                             SCREEN_AWAKE.release();
@@ -298,16 +308,26 @@ async function init() {
             }
         } else if (e.data.if_action == 'enabled_only_cloud_recording') {
             ALLOW_ONLY_CLOUD_RECORDING = true;          // On enabling only cloud recording, mark ALLOW_ONLY_CLOUD_RECORDING as true.
+            // Adding recording start time to RECORDING_PLAY_PAUSE_DS
+            RECORDING_PLAY_PAUSE_DS['start_time'].push(getUTCTimestamp());
+        } else if (e.data.if_action == 'pause_resume_recording_meeting') {
+            // Adding pause and resume time to RECORDING_PLAY_PAUSE_DS
+            if(e.data.btn_clicked === 'pause') {
+                RECORDING_PLAY_PAUSE_DS['pause_time'].push(getUTCTimestamp());
+            } else if(e.data.btn_clicked === 'resume') {
+                RECORDING_PLAY_PAUSE_DS['resume_time'].push(getUTCTimestamp());
+            }
         }
     }, false);
 }
 
 // Sends POST request to end a live class for the host.
-function classExplicitlyEndedByUser(live_class_schedule_id){
+function classExplicitlyEndedByUser(live_class_schedule_id, RECORDING_PLAY_PAUSE_DS){
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'class_explicitly_ended_by_user',
-        live_class_schedule_id: live_class_schedule_id
+        live_class_schedule_id: live_class_schedule_id,
+        recording_play_pause_ds: JSON.stringify(RECORDING_PLAY_PAUSE_DS)
     }
     return $.post(url, request_ds)
 }
@@ -430,6 +450,19 @@ async function egRecordingStart() {
     EG_MEDIA_STREAMS.media_recorder = media_recorder;
     EG_MEDIA_STREAMS.current_timestamp = Date.now();
     media_recorder.record();
+}
+
+// this function is returning utc timestamp in the format "YYYY-MM-DD HH:MM:SS.mmmmmm+00".
+function getUTCTimestamp() {
+    const d = new Date();
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mi = String(d.getUTCMinutes()).padStart(2, '0');
+    const ss = String(d.getUTCSeconds()).padStart(2, '0');
+    const ms = String(d.getUTCMilliseconds()).padStart(3, '0') + '000'; // simulate microseconds
+    return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}.${ms}+00`;
 }
 
 function egRecordingStop() {

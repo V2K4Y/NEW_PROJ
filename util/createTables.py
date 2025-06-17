@@ -1059,6 +1059,7 @@ Columns details:
     • max_participants_allowed
         This column stores the maximum number of participants allowed in a scheduled live class. Currently, two pool sizes are allowed: 100 and 500 and this column holds
         'NULL' for 100 and same value for other than 100.
+    • recording_time_stats : This column stores the recording time statistics of the live class.
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -1092,6 +1093,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     study_material TEXT,
     xda_device_id INTEGER,
     dropbox_file_size NUMERIC(8, 2),
+    recording_time_stats TEXT DEFAULT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID),
