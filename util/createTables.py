@@ -1424,6 +1424,9 @@ Currently listed configurations:
     
     • all_ebook_courses_id
         This key holds the id of 'All E-Library Courses' course which is specifically created to represent the the e-library courses present in the client portal.
+    
+    • product_bundle_key_coupon_group_codes
+        This key contains the coupon group codes for Type A, Type B, all L2 Packages, and the Premium Package. It is used to identify and access the relevant coupon groups during product bundle key allocation.
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (

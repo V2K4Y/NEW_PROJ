@@ -9870,6 +9870,39 @@ class ajaxAllotActivationKey(BaseHandler):
                 return self.write_api_response(response_data)
             return self.write_api_response("", False, "No active course is available")
 
+        elif action == 'get_product_bundle_key_coupon_group_names':
+            '''
+            This API is used to retrieve the coupon groups associated with a product bundle key.
+            The product bundle key supports only the following types of coupon groups: Type A, Type B, All L2 Packages and Premium Package. These groups collectively cover all test series activation keys.
+            Coupon Group Codes with validity 30, 90, 180 and 365 days validity are as follows
+            validity                -  30    90   180   365
+            1. Type A               : 1000, 1015, 1060, 1001
+            2. Type B               : 1002, 1009, 1054, 1003
+            3. All L2 Packages      : 1100, 1101, 1102, 1096
+            4. Premium Package	    : 1059, 1064, 1089, 1012
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                # Get the coupons group codes for product bundle key
+                q = '''
+                    SELECT meta_value 
+                    FROM eg_general_configurations_data 
+                    WHERE meta_key=$1;
+                    '''
+                product_key_coupon_group_codes = await connection.fetchval(q, 'product_bundle_key_coupon_group_codes')
+                product_key_coupon_group_codes = escape.json_decode(product_key_coupon_group_codes)
+                q = '''
+                    SELECT ECG.ID, ECG.group_name, ECG.validity::INTEGER
+                    FROM eg_coupongroup_package_map AS CPM
+                    INNER JOIN eg_%s_exam_package_wl_client AS PWC ON PWC.ID=CPM.package_id
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=CPM.coupongroup_id
+                    WHERE ECG.group_code = ANY($1::TEXT[]) AND ECG.activation_code_only=true AND ECG.purchasable=true
+                    GROUP BY ECG.ID
+                    ORDER BY ECG.group_name;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, product_key_coupon_group_codes)
+            response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
+            return self.write_api_response(response_ds)
+
     @userAccessByRole
     async def post(self):
         # This will initiate coupon code activation on the selected student
