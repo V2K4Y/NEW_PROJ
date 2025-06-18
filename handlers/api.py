@@ -11456,7 +11456,6 @@ class GenericHandler(BaseHandler):
                 if not fcm_project_id_exists:
                     # This condition normally arises when android sends a project id which is not save in DB. It can happen
                     # when we registered a new firebase project, but didn't update it back in shaman DB
-                    requestHandlerErrorLogging(self, sys.exc_info())
                     return self.write_api_response("", False, "Project id not stored in table 'eg_fcm_project_id_server_key_mapping'")
                 if db_result_fcm_token is None:
                     async with connection.transaction():
