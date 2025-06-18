@@ -6838,7 +6838,7 @@ class ajaxOffers(BaseHandler):
                 for image_url in offer_info['image_urls']:
                     # Checking if image is stored in client's folder as we will only delete image when it is in client's folder
                     # It is done for avoiding default android offer image which available in "static\images\offer_images"
-                    if base_path in image_url:
+                    if image_url and base_path in image_url:
                         image_name = os.path.basename(image_url)
                         deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, image_name)
 
