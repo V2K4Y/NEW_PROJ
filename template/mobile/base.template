@@ -1202,9 +1202,6 @@
                 if (!api_response_data['ft_exam_calendar']) {
                     $("#exam_calendar_footer_link").remove();
                 }
-                if (api_response_data["show_whatsapp_contact"]) {
-                    $("#phoneMenu span:first").prop("class", "tsN_leftIcons tsN_leftIC-8")
-                }
                 if ('ft_ios_app_created' in api_response_data && api_response_data["ft_ios_app_created"]) {
                     $('#app_header, #ios_app_download').show();
                     $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
