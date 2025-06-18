@@ -455,6 +455,7 @@
 
 		$scope.signupVerifyMobileOtp = function () {
 			let otp =  $(".mobile_verification_code").val();
+			$('#varify_otp_btn').prop('disabled', true);
 			let formData = new FormData();
 			formData.append('otp', otp)
 			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_mobile_otp", data:formData, headers:{'Content-Type': undefined }};
@@ -477,14 +478,17 @@
 					},
 					function(error) {
 						console.log("Something went wrong in auto login after signup! Please try again later!");
+						$('#varify_otp_btn').prop('disabled', false);
 					});
 				}
 				else {
 					$scope.wrong_otp = "Invalid OTP!";
+					$('#varify_otp_btn').prop('disabled', false);
 				}
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
+				$('#varify_otp_btn').prop('disabled', false);
 			});
 		}
 
