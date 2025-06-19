@@ -14829,6 +14829,7 @@ class CustomizeWebPages(BaseHandler):
                     folder_name = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
                     response_ds['base_folder'] = "/" + folder_name   # Baclslask is appended to conform with URL standards
 
+                    res = None
                     if os.path.exists(folder_name):
                         l2_files = os.listdir(folder_name)
                         l2_ids = [int(l2f.split('.')[0]) for l2f in l2_files]
