@@ -299,7 +299,7 @@
 		// Show the loader
 		document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
 		let profile = user_data.getBasicProfile();
-		let data = `&name=${profile.getName()}&email=${profile.getEmail()}&idToken=${user_data.getAuthResponse().id_token}${type === 'google' ? `&imgURL=${profile.getImageUrl()}&id=${profile.getId()}&from=google` : `&auth_code=${profile.getAuthCode()}&bundle_id=${profile.getBundleId()}&from=apple`}`
+		let data = `&name=${encodeURIComponent(profile.getName())}&email=${profile.getEmail()}&idToken=${user_data.getAuthResponse().id_token}${type === 'google' ? `&imgURL=${profile.getImageUrl()}&id=${profile.getId()}&from=google` : `&auth_code=${profile.getAuthCode()}&bundle_id=${profile.getBundleId()}&from=apple`}`
 		let url = "/api/v2/auth/loginsignup/fb/go/st1";
 		let xhttp = new XMLHttpRequest();
 		let  vernacularStaticTextContentData = $('[ng-controller="signupCtrl"]').scope().vernacularStaticTextContent;
@@ -419,7 +419,7 @@
 
 	function getFbUserData(authToken){
 		FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
-			var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
+			var data = "from=fb&id="+response.id+"&name="+encodeURIComponent(response.first_name)+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {

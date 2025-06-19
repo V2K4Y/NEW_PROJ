@@ -645,7 +645,7 @@
 		function onSignIn (googleUser) {
 			$(".signupLoadingPay").show();
 			var profile = googleUser.getBasicProfile();
-			var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
+			var data = "from=google&id="+profile.getId()+"&name="+encodeURIComponent(profile.getName())+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var auth2 = gapi.auth2.getAuthInstance();
 			auth2.signOut();
@@ -705,7 +705,7 @@
 
 		function getFbUserData(authToken){
 			FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
-				var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
+				var data = "from=fb&id="+response.id+"&name="+encodeURIComponent(response.first_name)+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
 				var url = "/api/v2/auth/loginsignup/fb/go/st1";
 				var xhttp = new XMLHttpRequest();
 				xhttp.onreadystatechange = function() {

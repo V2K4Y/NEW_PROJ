@@ -1016,7 +1016,7 @@
             let one_tap_return_data = parseJwt(response.credential);
             // Request Start
             let google_user_id = one_tap_return_data.sub,
-                google_name = one_tap_return_data.name,
+                google_name = encodeURIComponent(one_tap_return_data.name),
                 google_image_url = one_tap_return_data.picture,
                 google_email = one_tap_return_data.email,
                 google_id_token = response.credential;
