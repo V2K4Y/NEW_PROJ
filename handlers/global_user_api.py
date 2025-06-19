@@ -3912,12 +3912,32 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
             Used to Add Global Users if doesn't already exists 
             '''
 
+            async def releasePhoneNumber(connection, exist_phone_number, attempt=1):
+                """
+                This function generates a random phone number starting with 000 and update with phone number which needs to be release.
+                """
+                try:
+                    random_number = '000%s' % random.randint(1000000,9999999)
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_global_users 
+                            SET user_phone = $1
+                            WHERE user_phone = $2;
+                            '''
+                        await connection.execute(q, random_number, exist_phone_number)
+                except:
+                    # Used to retry for three time if the generated random number is already registered with user
+                    if attempt > 3: 
+                        return
+                    await releasePhoneNumber(connection, exist_phone_number, attempt + 1)
+
             # Fetch details
             name = self.get_body_argument('name')
             email = self.get_body_argument('email')
             phone = self.get_body_argument('phone')
             date = self.get_body_argument('date')
             access_level = self.get_body_argument('access_level')
+            reset_existing_phone = self.get_body_argument('reset_existing_phone', None)
 
             # Generate password for the new user
             password = uuid4().hex[:6]
@@ -3925,14 +3945,19 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Do nothing if email or phone number already exists
                 q = '''
-                    SELECT ID
+                    SELECT user_name, user_email, user_phone
                     FROM eg_global_users 
                     WHERE user_email = $1 OR user_phone = $2;
                     '''
-                db_result_user_id = await connection.fetchval(q, email, phone)
+                db_result_user = await connection.fetchrow(q, email, phone)
 
-                if db_result_user_id:
-                    return self.write_api_response('', False, "This Email or Phone Number Already Belongs to a Global User")
+                if db_result_user:
+                    if db_result_user['user_email'] == email:
+                        return self.write_api_response('', False, "This Email Already Belongs to a Global User")
+                    elif not reset_existing_phone and db_result_user['user_phone'] == phone:
+                        return self.write_api_response(dict(db_result_user))
+                    elif reset_existing_phone and db_result_user['user_phone'] == phone:
+                        await releasePhoneNumber(connection, phone)
 
                 q = '''
                     SELECT meta_value 
