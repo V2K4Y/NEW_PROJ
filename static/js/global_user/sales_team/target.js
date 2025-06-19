@@ -235,7 +235,7 @@ function backToSalesTeamPage() {
     });
 }
 
-function createGlobalUser() {
+function createGlobalUser(reset_existing_phone=false) {
     let form_node = $('#id_create_new_global_user form');
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
@@ -245,10 +245,41 @@ function createGlobalUser() {
     $(`form button`).prop('disabled', true);
     let url = `/api/v1/global_user/sales_team/target?action=create_new_global_user`;
     let data = $(`form`).serialize();
+    // Used to add reset ecisting phone number key if confirm with user
+    data += reset_existing_phone === true ? '&reset_existing_phone=true' : '';
     $.post(url, data).done(function (response) {
         if (response.status) {
-            alert('Global User Created. Login Credentials Sent via Mail');
-            location.reload();
+            let data = response.result.data;            
+            if (!reset_existing_phone && data != 1) {
+                $('#id_create_new_global_user #create_new_user_button').text('Proceed').attr('onclick', 'createGlobalUser(true)');
+                $('#id_create_new_global_user #reset_phone_number_element').html(`
+                    <div class="table-responsive text-center">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone Number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${data.user_name}</td>
+                                    <td>${data.user_email}</td>
+                                    <td>${data.user_phone}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>    
+                    <ul class="mt-2">
+                        <li class="small text-muted">The phone number is already associated with another user. Details of that user are provided above.</li>
+                        <li class="small text-muted">Proceed to reset the phone number from the existing user and creating a new user with it.</li>
+                    </ul>
+                `).show();
+            } else {
+                alert('Global User Created. Login Credentials Sent via Mail');
+                location.reload();  
+            }
         } else {
             alert(response.msg);
         }
@@ -260,10 +291,17 @@ function createGlobalUser() {
 }
 
 function validatePhoneNumber(e) {
+    // On any key press    
     if (!(48 <= e.keyCode && e.keyCode <= 57) || $('#phone').val().length > 9) {
         e.preventDefault();
         return;
     }
+}
+
+function resetExistingPhoneNumber() {
+    // On any change in phone number, reset the changes to show the details of existing phone number.
+    $('#id_create_new_global_user #create_new_user_button').text('Create Global User').attr('onclick', 'createGlobalUser()');
+    $('#id_create_new_global_user #reset_phone_number_element').html('').hide();
 }
 
 // ####################################### UTILS ###########################################
@@ -360,5 +398,8 @@ function transferAllClients(button) {
 
 $('#id_create_new_global_user').on('hidden.bs.modal', function () {
     $('#id_create_new_global_user form')[0].reset();
+    // On close modal, reset the changes to show the details of existing phone number.
+    $('#id_create_new_global_user #create_new_user_button').text('Create Global User').attr('onclick', 'createGlobalUser()');
+    $('#id_create_new_global_user #reset_phone_number_element').html('').hide();
 });
 // #########################################################################################

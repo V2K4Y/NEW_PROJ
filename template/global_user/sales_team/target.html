@@ -109,7 +109,7 @@
                                     <div class="small text-muted">User Phone Number</div>
                                 </label>
                                 <div class="col-md-8">
-                                    <input id="phone" class="form-control" type="tel" name="phone" pattern="[6-9][0-9]{9}" placeholder="Enter 10 digit Indian Phone Number" onkeypress="validatePhoneNumber(event)" required>
+                                    <input id="phone" class="form-control" type="tel" name="phone" pattern="[6-9][0-9]{9}" placeholder="Enter 10 digit Indian Phone Number" oninput="resetExistingPhoneNumber()" onkeypress="validatePhoneNumber(event)" required>
                                     <small class="text-muted mr-3">&nbsp;For Example: 6369007007, 7867867860, 8896969696, 9975395452</small>
                                 </div>
                             </div>
@@ -136,12 +136,13 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="form-group row mx-5 mb-0 mt-4" id="reset_phone_number_element" style="display: none;"></div>
                             <input type="submit" name="submit" style="display: none;">
                         </form>
                     </div>
                 </div>
                 <div class="modal-footer justify-content-center">
-                    <button onClick="createGlobalUser();" class="btn btn-sm btn-primary" type="button">Create Global User</button>
+                    <button onClick="createGlobalUser();" class="btn btn-sm btn-primary" type="button" id="create_new_user_button">Create Global User</button>
                 </div>
             </div>
         </div>
