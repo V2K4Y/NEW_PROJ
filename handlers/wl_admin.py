@@ -16169,8 +16169,7 @@ class VideoCoursePackages(BaseHandler):
                     resp = await session.post(url, json=data, headers=req_headers)
                     resp_json = await resp.json()
                     if 'error' in resp_json:
-                        raise Exception('Unable to move files to Live Folder')
-                    
+                        return self.write_api_response("", False, "Unable to move files to Live Folder")
                     if dropbox_file_path == dropbox_video_file_path:
                         dropbox_file_size = resp_json['metadata']['size'] / 1024 / 1024             # Convert bytes to MB
 
