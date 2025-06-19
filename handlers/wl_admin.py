@@ -9259,7 +9259,7 @@ class DeleteQuestion(BaseHandler):
             que_details = dict()
             
             # Delete in 'qdata' & update in sect_data if adjustment required
-            del_idx = None
+            del_idx, total_question_count = None, 0
             for section in qdata['sec_details']:
                 sec_id = section['sec_id']
                 if sec_id == L5_Section:
