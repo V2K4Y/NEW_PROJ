@@ -833,6 +833,18 @@
 			});
 		}
 
+		function getUrlSearchParameter(param) {
+			let vars = {};
+			let queryString = window.location.search;
+			queryString.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m, key, value) {
+				vars[key] = value;
+			});
+			if (param in vars) {
+				return decodeURIComponent(vars[param]);
+			}
+			return "";
+		}
+
 		$scope.send_inapp_applepay = function() {
 			// Update iPhone that button has been clicked
 			let msg_parent = {
@@ -842,9 +854,13 @@
 			// Send API call to server to initiate the payment pre-process
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = 'apple';
-			payment_details['ios_version_code'] = getUrlArgument('ios_version_code');
 			if ($scope.cookie_for_iPhone === '1' && $scope.is_app_opened_by_apple_user) {
 				payment_details['is_payment_initiated_by_apple_team'] = true;
+				const ios_version_code = getUrlSearchParameter('ios_version_code');
+				// In some cases, ios_version_code value is undefined so handling it explicitly here to avoid error on server side
+				if (ios_version_code && ios_version_code !== 'undefined') {
+					payment_details['ios_version_code'] = ios_version_code;
+				}
 			}
 			let req = {
 				method: 'POST',
