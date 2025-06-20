@@ -279,7 +279,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "", enable_DIY_kit_html = "", certificate_generation_form_htm = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "", enable_DIY_kit_html = "", certificate_generation_form_htm = "", chatgpt_form_htm = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -335,6 +335,24 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     <input class="form-control" name="certificate_generation_feature_payment_date" type="date" required>
                 </div>
             </div>
+        `;
+
+        chatgpt_form_htm += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>",'chatgpt_amount',  "", "number", false, false, 0.01);
+        chatgpt_form_htm += `
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Payment Date</b>
+                </label>
+                <div class="col-md-9">
+                    <input class="form-control" name="chatgpt_date" type="date" onclick="this.showPicker()" required>
+                </div>
+            </div>
+            <div id="chatgpt_submit_button" style="display: none; text-align: center;">
+                <button class="btn btn-sm btn-primary mb-2" type="submit">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+            <input type="submit" style="display: none;">
         `;
 
         if ('live_class_subscription_data' in json_data && json_data['live_class_subscription_data'] != null)  {
@@ -620,6 +638,37 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#enable_certificate_generation div').hide();
 
         }
+        $('#chatgpt_form').html(chatgpt_form_htm);
+        if('chatgpt_payment_data' in json_data) {
+            $('#disablechatgpt').remove();
+            $('#enable_chatgpt_generation div').show();
+            $('[name="chatgpt_amount"]').val(json_data['chatgpt_payment_data']['payment_amount']);
+            $('[name="chatgpt_date"]').val(json_data['chatgpt_payment_data']['payment_date']);
+            $('[name="chatgpt_amount"], [name="chatgpt_date"]').prop('disabled', true);
+            $('[name="chatgpt_amount"], [name="chatgpt_date"]').parent().parent().show();
+            $('#chatgpt_form').show();
+            $("#chatgpt_form").after(`<div class="text-center"><button class="btn btn-danger" id="disablechatgpt" onclick="disableChatgptFeature(this)">Disable</button></div>`)
+        } 
+        else {
+            let chatgpt_generation = `
+                <div class="form-group row align-items-center enable_toggle">
+                    <label class="col-md-3 text-center">
+                        <svg height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="80" height="60" rx="10" fill="#D3D3D3" stroke="#000" stroke-width="2"/><circle cx="30" cy="45" r="6" fill="#000"/><circle cx="70" cy="45" r="6" fill="#000"/><rect x="35" y="65" width="30" height="6" rx="3" fill="#000"/><line x1="50" y1="10" x2="50" y2="20" stroke="#000" stroke-width="2"/> <circle cx="50" cy="10" r="4" fill="#000"/></svg>
+                        <b class="d-block"> Chatgpt Generation</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="chatgpt_btn" type="checkbox" onclick="chatgptGeneration()">
+                    </div>
+                </div>`;
+            $('#chatgpt_form').prepend(chatgpt_generation);
+            $('#disablechatgpt').remove();
+            $('#enable_chatgpt_generation div').hide();
+            $('#certificate_generation_form_submit_button').hide();
+            $('#chatgpt_form').show();
+            $('[name="chatgpt_amount"]').prop({'disabled' : false, 'required' : true});
+            $('[name="chatgpt_amount"], [name="chatgpt_date"]').parent().parent().hide();
+        }
+
         if ('affiliate_dashboard_total_count' in json_data) {
             $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
             $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
@@ -1594,6 +1643,53 @@ function disableCertificateFeature(btn) {
     }
 }
 
+function disableChatgptFeature(btn) {
+    event.preventDefault();
+    $(btn).prop("disabled", true);
+    let final_decision = confirm("All transactions related to this feature will be erased. \nAre you sure? ");
+    if (final_decision) {
+        let url = `/api/v1/global_user/ajax_clients?action=disable_client_feature`;
+        let request_ds = {
+            'client_id': parseInt(getCurrentClientId()),
+            'meta_key': 'ft_allow_chatgpt',
+            'transaction_type': 18
+        }
+        $.post(url, JSON.stringify(request_ds), function (resp) {
+            if (resp.status) {
+                // Recreate the enable checkbox
+                let chatgpt_generation = `
+                <div class="form-group row align-items-center enable_toggle">
+                    <label class="col-md-3 text-center">
+                        <svg height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="80" height="60" rx="10" fill="#D3D3D3" stroke="#000" stroke-width="2"/><circle cx="30" cy="45" r="6" fill="#000"/><circle cx="70" cy="45" r="6" fill="#000"/><rect x="35" y="65" width="30" height="6" rx="3" fill="#000"/><line x1="50" y1="10" x2="50" y2="20" stroke="#000" stroke-width="2"/> <circle cx="50" cy="10" r="4" fill="#000"/></svg>
+                        <b class="d-block">Chatgpt Generation</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="chatgpt_btn" type="checkbox" onclick="chatgptGeneration()">
+                    </div>
+                </div>`;
+                $('#chatgpt_form').prepend(chatgpt_generation);
+                $('#disablechatgpt').remove();
+                $('#enable_chatgpt_generation div').hide();
+                $('#certificate_generation_form_submit_button').hide();
+                $('#chatgpt_form').show();
+                $('[name="chatgpt_amount"]').prop({'disabled' : false, 'required' : true});
+                $('[name="chatgpt_amount"], [name="chatgpt_date"]').val('').prop('disabled', false).parent().parent().hide();              
+                generateAlert(true, "Saved Successfully");
+            }
+            else {
+                generateAlert(false, "Sorry! Disabling this feature is not allowed.");
+            }
+        }).fail(function () {
+            generateAlert(false, "Something went wrong");
+        }).always(function () {
+            $(btn).prop("disabled", false);
+         });
+    }
+    else {
+         $(btn).prop("disabled", false);
+    }
+}
+
 function enableLiveClass() {
     if (!$('#live_class_form')[0].checkValidity()) {
         $('#live_class_form').find(':submit').click();
@@ -1823,6 +1919,40 @@ function enableCertificateGeneration() {
         $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().hide();
         $('#certificate_generation_form_submit_button').hide();
     }
+}
+
+function chatgptGeneration() {
+    if ($('#chatgpt_btn').prop('checked')) {
+        $('[name="chatgpt_amount"], [name="chatgpt_date"]').parent().parent().show();
+        $('#chatgpt_submit_button').show();
+    } else {
+        $('[name="chatgpt_amount"], [name="chatgpt_date"]').parent().parent().hide();
+        $('#chatgpt_submit_button').hide();
+    }
+}
+
+function chatgptForm(event) {
+    event.preventDefault();
+    let chatgpt_amount = parseFloat($('[name="chatgpt_amount"]').val());
+    let chatgpt_date = $('[name="chatgpt_date"]').val();
+    let url = `/api/v1/global_user/ajax_clients?action=enable_chatgpt_feature`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'chatgpt_amount': chatgpt_amount,
+        'chatgpt_date': chatgpt_date
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('#enable_chatgpt_generation div').show();
+            $('.enable_toggle').hide();
+            $('#chatgpt_submit_button').hide();
+            $('[name="chatgpt_amount"], [name="chatgpt_date"]').prop('disabled', true);
+            $("#chatgpt_form").after(`<div class="text-center"><button class="btn btn-danger" id="disablechatgpt" onclick="disableChatgptFeature(this)">Disable</button></div>`)
+            generateAlert(true, "Saved Successfully");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });;
 }
 
 function enableHomePagePreviewUI(btn) {
