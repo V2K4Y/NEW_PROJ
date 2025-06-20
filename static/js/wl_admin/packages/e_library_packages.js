@@ -699,12 +699,18 @@ function addEbookToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
     $(html_btn_node).attr("disabled", true);    // Disable the button
     // Submit data to server
     let url = "/wl_admin/packages/e_library_packages";
+    let ebook_id = parseInt($(".new_course_ebook_callout p").attr("ebook_id"));
+    if (isNaN(ebook_id)){
+        generateAlert(false, "Selected ebook id is not a number. Please try again.");
+        $(html_btn_node).attr("disabled", false); // Enable the button
+        return;
+    }
     let request_ds = {
         'action': 'add_ebook_to_existing_course',
         'course_id': course_id,
         // In the below design of picking up "ebook_id", its assumed that at any point in time only 1 un-saved ebook is there.
         // Because more than 1 is allowed, then only 1 will get picked up based on below logic.
-        'ebook_id': parseInt($(".new_course_ebook_callout p").attr("ebook_id")),
+        'ebook_id': ebook_id,
         'is_free': $(".new_course_ebook_callout input[name='is_free']").is(":checked") ? 1 : 0
     }
     if (folder_id !== null) {
