@@ -77,7 +77,15 @@ export default class OpenHomepageModal extends Component {
             }  else if (e.data.if_action === "open_my_downloads") {
                 // Open the offline webview to show the downloaded content.
                 sendMessageToOpenOfflineView();
-            } 
+            } else if (e.data.if_action === 'get_app_logo_and_name') {
+                if (isAppUpdatedToLatestVersion(4.3) && this.props.app_data.app_logo !== null && this.props.app_data.app_name !== null) {
+                    let msg_child = {
+                        'if_action': 'set_app_logo_and_name',
+                        'if_data': JSON.stringify(this.props.app_data)
+                    }
+                    this.ref_homepage_iframe.current.contentWindow.postMessage(msg_child, '*');
+                }
+            }
         });
     }
 

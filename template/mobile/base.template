@@ -301,7 +301,7 @@
                         <div style="height: 48px;">
                             <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%;">
                         </div>
-                        <div style="color: #ffffff75; font-weight: 500; font-size: 10.5px; text-align: center;">{{r_data['name_brand']}}</div>
+                        <div class='app_name' style="color: #ffffff75; font-weight: 500; font-size: 10.5px; text-align: center;">{{r_data['name_brand']}}</div>
                     </a>
                 </div>
             </div>
@@ -977,7 +977,25 @@
                 console.log("Server side error");
             });
 
-            if (getCookieValueByName('pextn') === '1') getAppUrl();
+            if (getCookieValueByName('pextn') === '1') {
+                window.addEventListener('message', function (e) {
+                    // Event to set app logo and name in case of iOS
+                    if (e.data.if_action === 'set_app_logo_and_name') {
+                        const app_data = JSON.parse(e.data.if_data)
+                        $('#sidebar_logo img').attr('data-src', app_data.app_logo)
+                        $('#sidebar_logo img').css({width: '3.3em', height: '3.3em'});
+                        $('#sidebar_logo .app_name').text(app_data.app_name);
+                    }
+                });
+                // Send message to React to get the app logo and name data
+                let msg_parent = {
+                    'if_action': "get_app_logo_and_name"
+                }
+                parent.postMessage(msg_parent, "*");
+
+                // Function to get app url
+                getAppUrl();
+            }
         });
 
         function getDefaultLang() {
