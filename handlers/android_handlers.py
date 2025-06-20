@@ -1987,14 +1987,14 @@ class GenericHandler(BaseHandler):
                         additional_where_q = " AND (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW())))"
 
                     q = '''
-                        SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count
+                        SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count, LCC.lang_code
                             %s
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
                         WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
-                        GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
+                        GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects, LCC.lang_code
                         ORDER BY SLC.meeting_scheduled_date;
                         ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
                     db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
@@ -2039,7 +2039,8 @@ class GenericHandler(BaseHandler):
                             None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
                             _['course_name'],
                             _['attendee_count'],
-                            escape.json_decode(_['subjects'])[_['subject_id']] if _['subject_id'] and _['subjects'] else None
+                            escape.json_decode(_['subjects'])[_['subject_id']] if _['subject_id'] and _['subjects'] else None,
+                            _['lang_code']
                         ] for _ in db_result_upcoming_events
                     ]
                 
