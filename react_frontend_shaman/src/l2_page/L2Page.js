@@ -547,7 +547,7 @@ class L2Page extends Component {
                         }
                     }
 
-                    window.redirectToPassedURLOrOpenL2AsPerCOICookie = (url = null, ignore_everything_and_open_homepage = false, was_app_in_background = false) => {
+                    window.redirectToPassedURLOrOpenL2AsPerCOICookie = (url = null, ignore_everything_and_open_homepage = false, preserve_l2_modal_state = false) => {
                         if (ignore_everything_and_open_homepage) {
                             /* 
                                 1. Set mweb page state to 'homepage'
@@ -656,7 +656,7 @@ class L2Page extends Component {
                                 // Update state
                                 this.setState({ is_eg_coi_set: true });
                                 // Show the modal
-                                this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1], was_app_in_background ? true : false);
+                                this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1], preserve_l2_modal_state);
                             } else {
                                 // Setting this false will automatically send user to Homepage
                                 this.setState({ is_eg_coi_set: false }, () => {
