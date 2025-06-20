@@ -4885,6 +4885,8 @@ async def getPackageDetails(self, version, L3_id, l2_id = None):
                 WHERE L3.ID = $1;
                 '''
             db_result_exam_level = await connection.fetchrow(q, L3_id)
+            if not db_result_exam_level:
+                return None
             current_l0_id, current_l2_id = db_result_exam_level['l0_id'], db_result_exam_level['l2_id']
 
         db_result_ts_packages = []
@@ -5104,7 +5106,10 @@ class EC_UnlockAjax(BaseHandler):
             if db_result:
                 return self.write_api_response("", False, "No packages available")
 
-        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = await getPackageDetails(self, version, L3_id, l2_id)
+        result = await getPackageDetails(self, version, L3_id, l2_id)
+        if not result: 
+            return self.write_api_response("", False, "Provided L3 id does not exist.")
+        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses = result
         if self.eg_hosttable_prefix != 123:
             if version == '2':
                 DS['new_multi_type_bundle'] = {
