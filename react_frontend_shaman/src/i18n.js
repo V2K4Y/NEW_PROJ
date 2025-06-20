@@ -81,7 +81,10 @@ i18n
                             lecture: "Lectures",
                             starts_on: "Starts on",
                             started_at: "Started at",
-                            video_is_processing_text: "Video is Processing..."
+                            video_is_processing_text: "Video is Processing...",
+                            upcoming_live_class_heading: "UPCOMING LIVE CLASSES",
+                            today: 'Today',
+                            tomorrow: 'Tomorrow'
                         },
                         video_course: {
                             title: 'VIDEO COURSES',
@@ -322,7 +325,10 @@ i18n
                             lecture: "محاضرات",
                             starts_on: "يبدأ يوم",
                             started_at: "بدأت في",
-                            video_is_processing_text: "جاري معالجة الفيديو..."
+                            video_is_processing_text: "جاري معالجة الفيديو...",
+                            upcoming_live_class_heading: "الفصول الدراسية المباشرة القادمة",
+                            today: 'اليوم',
+                            tomorrow: 'غداً'
                         },
                         video_course: {
                             title: 'دورات مسجلة ',
@@ -563,7 +569,10 @@ i18n
                             lecture: "व्याख्यान",
                             starts_on: "शुरू होता है",
                             started_at: "शुरू हुआ",
-                            video_is_processing_text: "वीडियो प्रोसेसिंग में है..."
+                            video_is_processing_text: "वीडियो प्रोसेसिंग में है...",
+                            upcoming_live_class_heading: "आगामी लाइव कक्षाएँ",
+                            today: 'आज',
+                            tomorrow: 'कल'
                         },
                         video_course: {
                             title: 'वीडियो कोर्स',
@@ -804,7 +813,10 @@ i18n
                             lecture: "Conferencias",
                             starts_on: "Comienza el",
                             started_at: "Comenzó en",
-                            video_is_processing_text: "El video está procesando..."
+                            video_is_processing_text: "El video está procesando...",
+                            upcoming_live_class_heading: "PRÓXIMAS CLASES EN VIVO",
+                            today: 'Hoy',
+                            tomorrow: 'Mañana'
                         },
                         video_course: {
                             title: 'CURSOS EN VIDEO',

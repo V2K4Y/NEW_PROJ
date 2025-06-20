@@ -1,0 +1,58 @@
+.course_heading {
+    font-family: poppins;
+    font-size: 16px;
+    font-weight: 600;
+    color: #B40000;
+}
+
+.course_sub_heading {
+    font-family: poppins;
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: #000000b0;
+}
+.card_header {
+    border-top-left-radius: 0.5rem !important;
+    border-top-right-radius: 0.5rem !important;
+}
+.upacoming_exam_card_container {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.5em;
+    min-height: 140px;
+}
+.subject_name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    color: rgb(117, 113, 113);
+}
+.lecture_name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+    font-weight: 600;
+    max-width: 100%;
+    font-size: 0.9rem;
+}
+.teacher_name {
+    font-size: 0.8rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.view_all {
+    font-family: poppins;
+    font-weight: 500;
+    font-size: 0.7em;
+    margin-bottom: 0.045em;
+    color: rgb(167, 18, 18);
+    float: right;
+}

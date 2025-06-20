@@ -33,6 +33,7 @@ import TestQuizOrReportModal from './TestQuizOrReportModal';
 import TestShimmerLoader from '../general_components/loader/CourseListShimmerLoader';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1';
 import { withTranslation } from 'react-i18next';
+import UpcomingLiveClassCard from './dashboard_feature_cards/UpcomingLiveClassCard';
 
 class L2Page extends Component {
     constructor(props) {
@@ -56,6 +57,7 @@ class L2Page extends Component {
             video_course_api_response: null,
             video_courses_data: null,
             live_class_course_cards_data: null,
+            upcoming_live_class_card_data: null,
             currency: '₹',
             elibrary_courses_data: [],
             elibrary_course_api_response: null,
@@ -239,7 +241,10 @@ class L2Page extends Component {
         let url = '/api/v2/android/generic_handler';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
-                eg_this.setState({ live_class_course_cards_data: resp.result.data.live_class_course_details });
+                eg_this.setState({ 
+                    live_class_course_cards_data: resp.result.data.live_class_course_details,
+                    upcoming_live_class_card_data: resp.result.data.upcoming_events 
+                });
             }
         }, this, opt_req_parameters)
     }
@@ -1127,6 +1132,8 @@ class L2Page extends Component {
                                         {/* Display offer banners only in live apps, as clients may include banners promoting other platforms, which can lead to Apple rejecting the app */}
                                         {!isAppOpenedByAppleUserLooseCheck() ? <OfferBanner translate={this.props.t} offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null }
                                         <Stats translate={this.props.t} app_features_data={this.state.app_features_data} l2_details_ds={this.state.l2_details_ds} currency={this.state.currency} />
+                                        {/* Show Upcoming Live class cards */}
+                                        {this.state.app_features_data.ft_allow_live_classes && this.state.upcoming_live_class_card_data !== null ? <UpcomingLiveClassCard translate={this.props.t} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} upcoming_live_class_card_data ={this.state.upcoming_live_class_card_data} language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} currency={this.state.currency} username={this.state.user_data.name} /> : null }
                                         {/* Show Live Course Cards */}
                                         {this.state.app_features_data.ft_allow_live_classes && this.state.live_class_course_cards_data !== null ? <LiveClassCourseCardsDashboard translate={this.props.t} app_language={this.props.i18n.language} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} language_json={this.state.language_json} live_class_course_cards_data={this.state.live_class_course_cards_data} currency={this.state.currency} username={this.state.user_data.name} /> : null}
                                         {/* Show Video Course Cards */}

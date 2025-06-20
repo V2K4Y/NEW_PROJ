@@ -760,6 +760,10 @@ export function formatTimeWithLocalizedAMPM(date) {
     if (isAppleDevice()) {
         date = date.replace(' ', 'T');
     }
+    if (typeof date === 'string') {
+        // Step 2: Ensure +00 becomes +00:00
+        date = date.replace(/\+(\d{2})(?!:)/, '+$1:00');
+    }
     // Replace AM/PM with localized versions from i18n
     const formattedTime = new Date(date).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true });
 
