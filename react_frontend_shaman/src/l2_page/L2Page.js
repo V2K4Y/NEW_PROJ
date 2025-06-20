@@ -839,6 +839,11 @@ class L2Page extends Component {
 
     // Responsible for hiding or showing feature when admin disables or enables feature for wl-client
     async getAppFeatureStatus(l2_id, callback = null) {
+        if (l2_id === undefined || l2_id === null || (typeof l2_id === 'string' && l2_id.trim() === '') || (typeof l2_id !== 'string' && typeof l2_id !== 'number')) {
+            // Return if l2_id is invalid to avoid any server error.
+            return;
+        }
+
         let opt_req_parameters = {
             data: {
                 'l2_id': l2_id
