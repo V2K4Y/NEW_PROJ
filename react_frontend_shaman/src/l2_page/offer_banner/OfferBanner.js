@@ -37,8 +37,13 @@ export class OfferBanner extends Component {
     };
 
     openBrandingOfferUrl(target_url) {
-        if (target_url.trim() === '' || target_url.includes(BASE_URL)) {
-            // If url is empty or url contains the BASE_URL, then will return and will not send any message to swift as empty url crashes the app.
+        if (target_url.trim() === '') {
+            // If url is empty, then will return and will not send any message to swift as empty url crashes the app.
+            return;
+        }
+        if (target_url.includes(BASE_URL)) {
+            // If url contains the BASE_URL, thn we will handle that URL using below function.
+            window.redirectToPassedURLOrOpenL2AsPerCOICookie(target_url, false, true);
             return;
         }
         if (window.webkit !== undefined) {
