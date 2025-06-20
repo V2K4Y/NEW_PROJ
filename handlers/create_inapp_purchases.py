@@ -81,7 +81,7 @@ async def dumpDBCreatedIAPs():
     return ids_value_mapping
 
 IAP_ID_VALUE_MAPPING_FILE_PATH, IAP_IDS_VALUE_MAPPING = "local_dumped_ids_value_mapping.json", dict()
-SWITCH_TO_NEW_PACKAGE_NAME, IAP_IDS_VALUE_MAPPING_LOCK = True, threading.Lock()
+IAP_IDS_VALUE_MAPPING_LOCK = threading.Lock()
 
 def addIAPIDValueMapping(inapp_product_id, inapp_product_price):
     global IAP_IDS_VALUE_MAPPING_LOCK, IAP_IDS_VALUE_MAPPING
@@ -103,47 +103,14 @@ APPLE_PRICE_TIERS = {
 
 
 def getPackageSuffixFromPrice(country_code, price):
-    if SWITCH_TO_NEW_PACKAGE_NAME:
-        index = APPLE_PRICE_TIERS[country_code].index(price)
-        if index >= 702:
-            # Logic behind 702: 26*26 (2 character permutations) + 26 (1 character permutation)
-            raise Exception("The time has come to imporve the function to handle 3 character index translations")
-        if index >= 26:
-            return chr(64 + int((index/26))) + chr(65 + index%26)
-        else:
-            return chr(65 + index)
+    index = APPLE_PRICE_TIERS[country_code].index(price)
+    if index >= 702:
+        # Logic behind 702: 26*26 (2 character permutations) + 26 (1 character permutation)
+        raise Exception("The time has come to imporve the function to handle 3 character index translations")
+    if index >= 26:
+        return chr(64 + int((index/26))) + chr(65 + index%26)
     else:
-        return price
-
-
-######################### INPROCESS IAP MANAGER ###############################
-
-INPROCESS_IAP_PRODUCTS, INPROCESS_IAP_LOCK = [], threading.Lock()
-
-def addToInProcessIAP(inapp_product_id):
-    global INPROCESS_IAP_PRODUCTS
-    with INPROCESS_IAP_LOCK:
-        INPROCESS_IAP_PRODUCTS.append(inapp_product_id)
-
-def removeInProcessIAP(inapp_product_id):
-    global INPROCESS_IAP_PRODUCTS
-    with INPROCESS_IAP_LOCK:
-        INPROCESS_IAP_PRODUCTS.remove(inapp_product_id)
-
-async def deleteInProcessIAPProducts():
-    logging.error('Deleting in-process IAPs due to error. Count: %s', len(INPROCESS_IAP_PRODUCTS))
-    jwt_token = getWebApiJWTToken()
-    async with aiohttp.ClientSession() as session:
-        req_headers = {
-            'Authorization': 'Bearer %s' % jwt_token
-        }
-        for inapp_product_id in INPROCESS_IAP_PRODUCTS:
-            logging.info('Deleting: %s', inapp_product_id)
-            url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s" % inapp_product_id
-            async with session.delete(url, headers=req_headers) as _:
-                pass
-
-###############################################################################
+        return chr(65 + index)
 
 
 async def recreateIAPLocalizationDueToRejection(jwt_token, inapp_id, territory_code,IAP_IDS_VALUE_MAPPING):
@@ -165,17 +132,13 @@ async def recreateIAPLocalizationDueToRejection(jwt_token, inapp_id, territory_c
             new_locallization_name = "en-US"
 
         logging.info('Creating new localization in "%s" locale', new_locallization_name)
-        if not SWITCH_TO_NEW_PACKAGE_NAME:
-            price_string = existing_localization_ds['attributes']['name'].split('-')[-1].strip()
-            price_datatype_rectified = int(price_string) if price_string.isdigit() else float(price_string)
+        price_float = IAP_IDS_VALUE_MAPPING[inapp_id]
+        if isinstance(price_float, float):
+            price_datatype_rectified = int(price_float) if price_float.is_integer() else price_float
+        elif isinstance(price_float, int):
+            price_datatype_rectified = price_float
         else:
-            price_float = IAP_IDS_VALUE_MAPPING[inapp_id]
-            if isinstance(price_float, float):
-                price_datatype_rectified = int(price_float) if price_float.is_integer() else price_float
-            elif isinstance(price_float, int):
-                price_datatype_rectified = price_float
-            else:
-                raise Exception
+            raise Exception
 
         await updateLocalization(jwt_token, inapp_id, getPackageSuffixFromPrice(territory_code, price_datatype_rectified), new_locallization_name)
         # Delete old localization
@@ -199,24 +162,13 @@ async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code,IAP_IDS_V
                 resp_json = await resp.json()
                 # Read data from API
                 for data in resp_json['data']:
-                    
-                    if not SWITCH_TO_NEW_PACKAGE_NAME:
-                        name = data['attributes']['name']
-                        # Extract the price from name
-                        if 0:
-                            price_string = name.split('-')[-1].strip()
-                            # Convert the price into either int/float depending on the value and add to "existing_product_prices"
-                            price_datatype_rectified = int(price_string) if price_string.isdigit() else float(price_string)
-                        else:
-                            price_datatype_rectified = 100
+                    price_float = IAP_IDS_VALUE_MAPPING[data['id']]
+                    if isinstance(price_float, float):
+                        price_datatype_rectified = int(price_float) if price_float.is_integer() else price_float
+                    elif isinstance(price_float, int):
+                        price_datatype_rectified = price_float
                     else:
-                        price_float = IAP_IDS_VALUE_MAPPING[data['id']]
-                        if isinstance(price_float, float):
-                            price_datatype_rectified = int(price_float) if price_float.is_integer() else price_float
-                        elif isinstance(price_float, int):
-                            price_datatype_rectified = price_float
-                        else:
-                            raise Exception
+                        raise Exception
                     if data['attributes']['state'] not in iap_status_product_mapping:
                         iap_status_product_mapping[data['attributes']['state']] = []
                     iap_status_product_mapping[data['attributes']['state']].append({
@@ -290,12 +242,6 @@ async def getBundleDetailsFromAppID(ios_app_id,server_base_url,display_name,pool
         'origin_wl_id': origin_wl_id
     }
     return current_bundle_details
-
-
-def appendIAPQueryToDumpedSQL(ios_app_id, sql_insert_query):
-    sql_queries_dump_file = 'all_sql_insert_queries - %s.txt' % ios_app_id
-    with open(sql_queries_dump_file, 'a', encoding='utf-8') as f:
-        f.write(sql_insert_query+"\n")
 
 
 async def generateBaseInAppProduct(ios_app_id, jwt_token, name_brand, package_suffix):
@@ -1315,8 +1261,6 @@ async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country
     logging.info('Generating base product for price: %s', final_price)
     inapp_product_id, inapp_product_reporting_id, inapp_product_name = await generateBaseInAppProduct(ios_app_id, jwt_token, name_brand, getPackageSuffixFromPrice(country_code, final_price))
     logging.info('Product created with ID: %s', inapp_product_id)
-    # Add the current IAP to the in-process IAP list so that in case of any error, it can be deleted.
-    addToInProcessIAP(inapp_product_id)
     # Step 2: Retrieving price point of product
     logging.info('Retrieving price point for product price: %s', final_price)
     price_point_id = await getPricePointIdUsingPrice(jwt_token, country_code, inapp_product_id, final_price)
@@ -1353,8 +1297,6 @@ async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country
                 '''
             await connection.execute(sql_insert_query,origin_wl_id,inapp_product_id,inapp_product_reporting_id,inapp_product_name,final_price)
 
-    # Removing from in-prcoess IAP list is important to mark the current IAP as success, otherwise in case of any error, all in-process IAPs get deleted.
-    removeInProcessIAP(inapp_product_id)
     # Add to global array so that database export is not needed after new IAPs are created
     addIAPIDValueMapping(inapp_product_id, final_price)
 
