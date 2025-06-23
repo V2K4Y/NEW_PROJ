@@ -7104,8 +7104,9 @@ class ajaxUpdateSiteInfo(BaseHandler):
         elif self.get_argument('allowed_portal_settings', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                db_result_meta_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_restrict_test_report', 'ft_disallow_test_reattempt', 'ft_allow_chatgpt'])
+                db_result_meta_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_restrict_test_report', 'ft_disallow_test_reattempt'])
                 data = {_['meta_key'] : _['meta_value'] for _ in db_result_meta_keys}
+
                 q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 and meta_key = $2;"
                 data['allowed_languages'] = await connection.fetchval(q, self.eg_hosttable_prefix, 'allowed_languages')
                 if data['allowed_languages'] is None:
@@ -7385,7 +7386,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
             ft_allow_test_report_delay = self.get_body_argument('ft_time_delay', None)
             ft_allow_restrict_test_report = self.get_body_argument('ft_restrict_test_report') == 'true'
             ft_disallow_test_reattempt = self.get_body_argument('ft_disallow_test_reattempt') == 'true'
-            ft_allow_chatgpt = self.get_body_argument('ft_allow_chatgpt', None)
             add_keys_list, delete_keys_list = [], []
             if ft_hide_packages:
                 add_keys_list.append([self.eg_hosttable_prefix, 'ft_hide_packages', '1'])
@@ -7437,9 +7437,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     else:
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                         await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_test_report_delay')
-                    if ft_allow_chatgpt:
-                        q = 'UPDATE eg_whitelabel_client_features SET meta_value = $1 WHERE client_id = $2 AND meta_key = $3;'
-                        await connection.execute(q, ft_allow_chatgpt, self.eg_hosttable_prefix, 'ft_allow_chatgpt')
             self.write_api_response(1)
 
 
