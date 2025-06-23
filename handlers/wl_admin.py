@@ -18087,7 +18087,10 @@ class ELibraryPackages(BaseHandler):
                     if ebook_usage_insight[delete_course_id]['course_logo_desktop']:
                         # We are checking for existtence becasue desktop image is optional right now
                         course_logo_desktop = ebook_usage_insight[delete_course_id]['course_logo_desktop'].lstrip("/")
-                        os.remove(course_logo_desktop)
+                        try:
+                            os.remove(course_logo_desktop)
+                        except FileNotFoundError:
+                            return self.write_api_response("", False, "Course logo desktop image not found on server.")
                     course_logo_mobile = ebook_usage_insight[delete_course_id]['course_logo_mobile'].lstrip("/")
                     os.remove(course_logo_mobile)
 
