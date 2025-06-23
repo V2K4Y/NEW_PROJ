@@ -2,7 +2,7 @@ import { Component } from 'react';
 import styles from './ELibraryCourseCards.module.css';
 import pdfIcon from './assets/pdf_icon.svg'
 import CardImages from '../../general_components/CardImage.js';
-import { BASE_URL } from '../../Constant';
+import { BASE_URL, overflow_multiline_text_style } from '../../Constant';
 import ShowParentOrListScreenModal from '../../general_components/ShowParentOrListScreen.js';
 
 export default class ELibraryCourseCards extends Component {
@@ -68,7 +68,9 @@ export default class ELibraryCourseCards extends Component {
                                                     <div className={`text-center ${styles.card_banner_conatiner}`}>
                                                         <CardImages image_src={`${BASE_URL}${data[2]}`} />
                                                     </div>
-                                                    <div className={styles.ebook_course_name}>{data[1]}</div>
+                                                    <div className='d-flex align-items-center justify-content-center' style={{ minHeight: '40px', margin: '12px 3px 0' }}>
+                                                        <div className={styles.ebook_course_name} style={overflow_multiline_text_style}>{data[1]}</div>
+                                                    </div>
                                                     <div className={`${styles.total_pdfs} d-flex align-items-center justify-content-center`}>
                                                         <img className={styles.pdf_icon} src={pdfIcon} width={10} height={12} loading='lazy' alt="icon" />
                                                         <span className={styles.total_pdf_count}>{data[3]}</span>

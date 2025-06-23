@@ -4,7 +4,7 @@ import styles from './VideoCourseCards.module.css';
 import playIcon from './assets/play_icon.svg'
 import cameraIcon from './assets/camera_icon.svg'
 import CardImages from '../../general_components/CardImage.js';
-import { BASE_URL, formatDate } from '../../Constant';
+import { BASE_URL, formatDate, overflow_multiline_text_style } from '../../Constant';
 import ShowParentOrListScreenModal from '../../general_components/ShowParentOrListScreen.js';
 
 export default class VideoCourseCards extends Component {
@@ -93,7 +93,9 @@ export default class VideoCourseCards extends Component {
                                                     <CardImages image_src={`${BASE_URL}${this.props.video_courses_data.length === 1 ? data[3] : data[2]}`} />
                                                     <img className={styles.play_btn} src={playIcon} width={17} height={17} loading='lazy' alt="icon" />
                                                 </div>
-                                                <div className={styles.video_course_name}>{data[1]}</div>
+                                                <div className='d-flex align-items-center justify-content-center' style={{ minHeight: '40px', margin: '12px 3px 0' }}>
+                                                    <div className={styles.video_course_name} style={overflow_multiline_text_style}>{data[1]}</div>
+                                                </div>
                                                 {(this.props.video_courses_data.length === 1 ? data[8] : data[4]) !== null
                                                     ? (this.props.video_courses_data.length === 1 ? data[7] : data[5]) === true
                                                         ? <div className={styles.video_course_validity}><span style={{ fontWeight: '600' }}>{this.props.translate('courses.video_course.valid_till')} :&nbsp;</span>{this.props.video_courses_data.length === 1 ? formatDate(data[8]).split(',')[0] : formatDate(data[4]).split(',')[0]}</div>

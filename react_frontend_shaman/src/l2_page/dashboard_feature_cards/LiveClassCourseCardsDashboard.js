@@ -3,7 +3,7 @@ import { Card } from 'react-bootstrap';
 import styles from './LiveClassCourseCardsDashboard.module.css';
 import CountIcon from './assets/class_count_icon.svg'
 import CardImages from '../../general_components/CardImage.js';
-import { BASE_URL } from '../../Constant.js';
+import { BASE_URL, overflow_multiline_text_style } from '../../Constant.js';
 import LiveClassCourseDetails from '../live_class_feature/live_class_course_details/LiveClassCourseDetails.js';
 
 export default class LiveClassCourseCardsDashboard extends Component {
@@ -55,7 +55,9 @@ export default class LiveClassCourseCardsDashboard extends Component {
                                                 <div className='position-relative text-center' style={{ height: '4em', width: '100%' }}>
                                                     <CardImages image_src={`${BASE_URL}${data[4]}`} />
                                                 </div>
-                                                <div className={styles.course_name}>{data[1]}</div>
+                                                <div className='d-flex align-items-center justify-content-center' style={{ minHeight: '40px', margin: '12px 3px 0' }}>
+                                                    <div className={styles.course_name} style={overflow_multiline_text_style}>{data[1]}</div>
+                                                </div>
                                                 <div className='w-100 d-flex justify-content-center' style={{ margin: '2px 0 4px 0' }}>
                                                     <div className={`${styles.total_videos} d-flex align-items-center justify-content-center `} style={{ padding: '3px', marginInlineEnd: '3px' }}>
                                                         <img src={CountIcon} width={12} height={10} loading='lazy' alt="icon" />
