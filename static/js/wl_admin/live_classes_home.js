@@ -2401,7 +2401,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
                     <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}"  min="1" max='1800' required disabled>` : '-'}</td>
                     ${max_participant_allowed.length > 0 ? `<td class="max_participants_allowed_cell_container"><input type="text" value="${row[14]}" class="form-control" name="max_participants_allowed" disabled></td>` : ``}
-                    <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled></td>
+                    <td><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled></td>
                     <td ${row[13] ? 'data-dropboxfileid=' + JSON.parse(row[13])[0][0] : ''}>
                         <div class="d-flex justify-content-center" id="study_material_btn_div_${row[0]}" style="display:${row[13] ? 'none !important': 'block'}">
                             <div class="btn btn-sm btn-success" onclick="showUploadLiveClassRecordingModal(${row[0]}, '${encodeDataToString(row[1])}', true)" style="border-radius:50%"><i class="fa fa-plus"></i></div>
@@ -2432,7 +2432,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                             <th>Start Date</th>
                             <th>Duration <p>(In minutes)</p></th>
                             ${max_participant_allowed.length > 0 ? '<th>Max Participants Allowed</th>' : ''}
-                            <th class="iphone_not_compatible">Is Free</th>
+                            <th>Is Free</th>
                             <th>Study Material</th>
                             <th>Date Created</th>
                             <th></th>
