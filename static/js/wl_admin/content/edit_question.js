@@ -80,6 +80,10 @@ function load_body() {
     if (hidden_q_obj) {
         console.log('>> Edit case');
         var q_no = parseInt($('#hidden_q_no').val());
+        if(q_no === null || q_no === undefined || q_no === '') {
+            alert("Please select valid question number.");
+            return;
+        }
         $('#displayed_q_no').html( q_no + 1 );                          // Updating Displayed Que No.
 
         var cookies = getCookies();
