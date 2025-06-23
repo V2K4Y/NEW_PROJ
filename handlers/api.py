@@ -11209,33 +11209,6 @@ class GenericHandler(BaseHandler):
             if certificate_data:
                 certificate_data_response = [*certificate_data_response, *escape.json_decode(certificate_data)]
             return self.write_api_response(certificate_data_response)
-        
-        elif action == 'get_chatgpt_key':
-            # Fetch the ChatGPT API key (meta_value) for the given client_id
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = 'ft_allow_chatgpt' AND client_id = $1;"
-                meta_key = await connection.fetchval(q, self.eg_hosttable_prefix)
-
-            # Load the secret key from environment and convert to bytes
-            SECRET_KEY = os.environ.get('CHATGPT_SECRET_KEY').encode('utf-8')
-
-            BLOCK_SIZE = 16  # AES block size (16 bytes for AES-128)
-
-            # Function to pad the plain text to a multiple of 16 bytes
-            def pad(text):
-                pad_len = BLOCK_SIZE - len(text) % BLOCK_SIZE
-                return text + chr(pad_len) * pad_len
-
-            # Function to encrypt plain text using AES-128 (ECB mode) and return base64 string
-            def encrypt(plain_text):
-                cipher = AES.new(SECRET_KEY, AES.MODE_ECB)
-                padded = pad(plain_text)
-                encrypted_bytes = cipher.encrypt(padded.encode('utf-8'))
-                return b64encode(encrypted_bytes).decode('utf-8')
-
-            # Encrypt the API key and send it in the response
-            chat_gpt_key = encrypt(meta_key)
-            return self.write_api_response(chat_gpt_key)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

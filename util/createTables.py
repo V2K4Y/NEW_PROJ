@@ -3254,10 +3254,6 @@ Currently below are the defined feature keys:
 
     • ft_disable_portal
          The presence of this key indicates that the portal is disabled.
-    
-    • ft_allow_chatgpt 
-         The presence of this key indicates that the chatgpt is enable.
-    
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -5628,7 +5624,6 @@ Columns:
         >> 14: Video Course.
         >> 16: Common transaction type for all other add-ons
         >> 17: E-Library
-        >> 18: Chatgpt
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
