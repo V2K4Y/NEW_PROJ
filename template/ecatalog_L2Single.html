@@ -1360,14 +1360,15 @@
 						<!-- <ul class="nav nav-tabs tsUn_pkgExamTabs">
 							<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
 						</ul> -->
-						<div class="tab-content tsUn_pkg_bundleOpen" ng-class="freshSinglePackageData.bundle_id !== null && (freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id) ? 'flex-row' : ''">
-							<div ng-class="freshSinglePackageData.bundle_id !== null && (freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id) ? 'width-seventy' : 'width-full'">
+						<!-- If the test series package is disabled, freshSinglePackageData becomes an empty object. Otherwise, freshSinglePackageData.bundle_id will be 0 or a valid number. -->
+						<div class="tab-content tsUn_pkg_bundleOpen" ng-class="(freshSinglePackageData.bundle_id || freshSinglePackageData.bundle_id == 0) && (freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id) ? 'flex-row' : ''">
+							<div ng-class="(freshSinglePackageData.bundle_id || freshSinglePackageData.bundle_id == 0) && (freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id) ? 'width-seventy' : 'width-full'">
 								<div class="tab-pane fade in active">
 									<div class="pkg_bundleName">
 										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][0]'></h3>
 										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][1]'></h3>
-										<div ng-if="freshSinglePackageData.bundle_id !== null && (freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id)"><h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][2]'></h3></div>
-										<div ng-if="freshSinglePackageData.bundle_id !== null && (freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id)"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span><span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
+										<div ng-if="(freshSinglePackageData.bundle_id || freshSinglePackageData.bundle_id == 0) && (freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id)"><h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][2]'></h3></div>
+										<div ng-if="(freshSinglePackageData.bundle_id || freshSinglePackageData.bundle_id == 0) && (freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id)"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span><span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
 										<h4 ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]' style="margin-right: 0.5rem"><span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></h4>
 										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 										<div ng-if="currentPackageIndex === 0">
@@ -1735,8 +1736,9 @@
 									</div>
 								</div>
 							</div>
+							<!-- If the test series package is disabled, freshSinglePackageData becomes an empty object. Otherwise, freshSinglePackageData.bundle_id will be 0 or a valid number. -->
 							<div style="max-width: 30%;">
-								<div class="pkg_bundlePag_Select" ng-if="freshSinglePackageData.bundle_id !== null && (freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id)">
+								<div class="pkg_bundlePag_Select" ng-if="(freshSinglePackageData.bundle_id || freshSinglePackageData.bundle_id == 0) && (freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id)">
 									<div class="tsUn_pkg_block">
 										<div class="tsUn_pkgPrice" ng-repeat="data in freshSinglePackageData.varieties" ng-class="data[4]?'tsUn_MostPopular_div':''">
 											<span class="tsUn_pkgDiscTag" ng-if="data[1]>data[0]" ng-style="textDirectionCSS == 'rtl' ? {'right': 'auto','left':'14px','display':'flex'} : {}">
