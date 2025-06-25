@@ -18,7 +18,7 @@ from uuid import uuid4
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
-                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
+                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, updateTransactioAndRevenueEarning,
                       seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId, requestHandlerErrorLogging,
                       get_fcm_oauth_access_token, toggleFeature)
 
@@ -4825,7 +4825,9 @@ class ActivateAllTests(BaseHandler):
                 brand_prefix = 'EG'
                 if brand_name and wl_client_id != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
                     brand_prefix = brand_name[0:2].upper()
-
+                # As we know that if only tests are being allotted, then extra_order_data is None (For more info goto createTables.py)
+                # For allotting video courses, package_id is not used, so we set it to None.
+                extra_order_data, package_id = None,  None
                 if product_type == 'tests':
                     '''
                     Structure of package_validity_and_package_id_mapping:
@@ -4844,7 +4846,6 @@ class ActivateAllTests(BaseHandler):
                     if package_id is None:
                         return self.write_api_response("", False, "Choose a valid exam package validity!")
                     txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
-
                     # Check if user has already been alloted all test package.
                     q = "SELECT COUNT(1) FROM eg_%s_user_id_package_map WHERE user_id = $1 AND package_id = $2;" % wl_client_id
                     alloted_package = await connection.fetchval(q, user_id, package_id)
@@ -4877,6 +4878,8 @@ class ActivateAllTests(BaseHandler):
                         WHERE VC.origin_wl_id = $1 AND PT.video_course_id IS NULL;
                         ''' % wl_client_id
                     db_result_video_courses_not_allotted = await connection.fetch(q, wl_client_id, user_id)
+                    if not db_result_video_courses_not_allotted:
+                        return self.write_api_response("", False, "User has already been allotted all video courses!")
                     for db_row in db_result_video_courses_not_allotted:
                         txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
                         q = '''
@@ -4886,6 +4889,8 @@ class ActivateAllTests(BaseHandler):
                             RETURNING ID;
                             ''' % wl_client_id
                         transaction_id = await connection.fetchval(q, user_id, db_row['video_pack_id'], txnid, txnid, gateway_type, amount, xda_device_id, extra_order_data)
+        # Update Transaction and Revenue Earnings                
+        await updateTransactioAndRevenueEarning( self.settings['pool'], wl_client_id, transaction_id, gateway_type, amount, extra_order_data, ts_package_id=package_id)
 
         return self.write_api_response(1)
 

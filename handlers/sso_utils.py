@@ -18,6 +18,7 @@ from uuid import uuid4
 import aiohttp
 from tornado.web import HTTPError
 from tornado.httpclient import AsyncHTTPClient
+from settings import updateTransactioAndRevenueEarning
 
 
 def verifiedSSORespToOIDCFmt(sso_response):
@@ -574,6 +575,8 @@ async def allotActivationKeyWithoutNetworkCall(self, user_id, coupongroup_id, pa
     if transaction_id:
         response_ds['txnid'] = txnid
         response_ds['status'] = True
+        # Update transaction and revenue earning
+        await updateTransactioAndRevenueEarning(self.settings['pool'], self.eg_hosttable_prefix, transaction_id, gateway_type, amount, extra_order_data=None, ts_package_id=package_id)
     else:
         response_ds['msg'] = "Something went wrong when making transaction"
 
