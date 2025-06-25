@@ -3270,14 +3270,29 @@ class LocalServiceOperation(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EWC.ID, EWC.fqdn, EWCA.meta_value
+                    SELECT EWC.ID, EWC.fqdn, name_brand_meta.meta_value AS name_brand, json_owner_meta.meta_value AS json_owner_details
                     FROM eg_whitelabel_clients AS EWC
-                    INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWC.ID = EWCA.client_id
-                    WHERE EWCA.meta_key='name_brand' AND (EWCA.meta_value ILIKE $1 or EWC.fqdn ILIKE $1)
+                    INNER JOIN eg_whitelabel_client_meta AS name_brand_meta ON EWC.ID = name_brand_meta.client_id AND name_brand_meta.meta_key = 'name_brand'
+                    INNER JOIN eg_whitelabel_client_meta AS json_owner_meta ON EWC.ID = json_owner_meta.client_id AND json_owner_meta.meta_key = 'json_owner_details'
+                    WHERE name_brand_meta.meta_value ILIKE $1 OR EWC.fqdn ILIKE $1
                     ORDER BY EWC.ID;
                     '''
-                db_result = await connection.fetch(q, search_term)
-            response_ds = [[_['meta_value'], _['fqdn'], _['id']] for _ in db_result]
+                db_result_client_data = await connection.fetch(q, search_term)
+            response_ds = []
+            for data in db_result_client_data:
+                owner_emails_list = escape.json_decode(data['json_owner_details'])['emails']
+                email = owner_emails_list[0] or owner_emails_list[1]
+                if not email:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT user_email 
+                            FROM eg_%s_users
+                            WHERE access_level != $1 AND user_email != $2
+                            ORDER BY ID LIMIT 1;
+                            ''' % (self.eg_hosttable_prefix)
+                        email = await connection.fetchval(q, 9, 'admin2@testseries.com')
+                    
+                response_ds.append([data['name_brand'], data['fqdn'], data['id'], email])
             return self.write_api_response(response_ds)
 
         elif action == 'get_l0_id_from_l2_id':
