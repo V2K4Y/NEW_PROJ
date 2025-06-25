@@ -41,7 +41,7 @@ export default class CoursesScreen extends Component {
                                                 <div className="row">
                                                     <span className={`col-12 ${styles.course_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.75em' }}>
                                                         {data[3]} {data[3] > 1 ? this.props.course_feature + (this.props.app_language === 'en' ? 's' : '') : this.props.course_feature}&nbsp;
-                                                        {data[4] !== undefined && data[4] !== null && this.props.course_feature === 'Video'
+                                                        {data[4] !== undefined && data[4] !== null && [this.props.translate('courses.video_course.video')].includes(this.props.course_feature)
                                                             ? data[5]
                                                                 ? `| ${this.props.translate('courses.video_course.valid_till')}: ${formatDate(data[4])}`
                                                                 : `| ${this.props.translate('courses.video_course.validity')}: ${data[4]} ${data[4] > 1 ? ' ' + this.props.translate('courses.video_course.days') : ' ' + this.props.translate('courses.video_course.day')}`
