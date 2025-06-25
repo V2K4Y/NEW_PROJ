@@ -24,7 +24,7 @@ from urllib.parse import urlparse
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
                       checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, 
-                      getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights, evaluateSubmittedTest, externalServices)
+                      getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights, evaluateSubmittedTest, externalServices, updateTransactioAndRevenueEarning)
 
 from .base import BaseHandler, USER_ROLES, userAccessByRole
 from oauth2client.service_account import ServiceAccountCredentials
@@ -7259,7 +7259,7 @@ class ZeroAmountPostPayment(BaseHandler):
         amount = await self.sanitize_input(self.get_body_argument('amount'))
         combined_pack = await self.sanitize_input(self.get_body_argument('combined_pack', False))
         if status == 'success':
-            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount),combined_pack=combined_pack)
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, float(amount)),combined_pack=combined_pack)
         else:
             self.write_api_response("", False, status)
 
@@ -8160,11 +8160,13 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
-                ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id, user_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['user_id']
+                ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id, user_id, initiated_client_earning = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['user_id'], temp_session['client_earning']
                 if 'erpsf_id' in temp_session:
                     erpsf_id = temp_session['erpsf_id']
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
+                # Obtain extra order data
+                extra_order_data = temp_session['extra_order_data']
                 # Updaing eg_payment_transactions
                 q = '''
                     INSERT INTO eg_%s_payment_transactions
@@ -8177,12 +8179,12 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     q = "UPDATE eg_%s_payment_transactions SET erpsf_id = $1 WHERE ID = $2;" % eg_hosttable_prefix
                     await connection.execute(q, erpsf_id, transaction_id)
 
-                if temp_session['client_earning']:
+                if initiated_client_earning:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
                     # Also there is a reason we are calling "client_earning_initiated_by_edugorilla" instead of "client_earning" because there is a
                     # service charge levied on this amount, and the actual "client_earning" will be less than it.
                     # Also we convert in into float as by default it would be of type "Decimal"
-                    client_earning_initiated_by_edugorilla = float(temp_session['client_earning'])
+                    client_earning_initiated_by_edugorilla = float(initiated_client_earning)
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])
@@ -8195,10 +8197,10 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
             else:
                 # Check whether payment is already completed. Otherwise return control from this point as the "gateway_txnid" is invalid
-                q = "SELECT gateway_type, ID, txnid, package_id, user_id, video_course_id, live_class_course_id, ebook_course_id FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
+                q = "SELECT gateway_type, ID, txnid, package_id, user_id, video_course_id, live_class_course_id, ebook_course_id, extra_order_data, client_earning  FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
                 result = await connection.fetchrow(q, gateway_txnid)
                 if result:
-                    ts_package_id, txnid, vdco_id, ebco_id, lcco_id, user_id = result['package_id'], result['txnid'], result['video_course_id'], result['live_class_course_id'], result['ebook_course_id'], result['user_id']
+                    ts_package_id, txnid, vdco_id, ebco_id, lcco_id, user_id, extra_order_data, initiated_client_earning = result['package_id'], result['txnid'], result['video_course_id'], result['live_class_course_id'], result['ebook_course_id'], result['user_id'], result['extra_order_data'], result['client_earning']
                     payment_already_completed = True
                     gateway_type, transaction_id = result['gateway_type'], result['id']
                 else:
@@ -8241,6 +8243,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 }
                 async with session.post(erp_req_url, data=erp_req_body, headers=erp_req_headers) as _:
                     pass
+    ############################################## Update Transaction and Revenue Earnings ############################
+    await updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transaction_id, gateway_type, amount, extra_order_data, ts_package_id, initiated_client_earning, amount_received_in_inr)
 
     ############################################## NOTIFICATION ########################################################
     if not payment_already_completed and ts_package_id or not payment_already_completed and combined_pack:

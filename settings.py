@@ -2853,3 +2853,103 @@ async def evaluateSubmittedTest(connection, test_id, user_id, eg_hosttable_prefi
             await connection.execute(q, user_id, test_id, user_name, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, eg_hosttable_prefix)
     ##########################
     return {'status': True, 'report_id': report_id}
+
+# Updating transactions and revenue earning in  'all_wl_client_payment_transactions' table.
+async def updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transaction_id, gateway_type, amount, extra_order_data=None, ts_package_id=None, initiated_client_earning=None, amount_received_in_inr=None):
+    is_settled = None
+    settlement_date = None
+    packages_price = {}
+
+    if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')) and amount <= 0:
+        return
+    # 1. Handle Apple settlement logic
+    if gateway_type == 'apple':
+        is_settled = False
+        async with pool.acquire() as connection:
+            q = "SELECT settlement_date FROM eg_%s_payment_transactions WHERE ID = $1;" % eg_hosttable_prefix
+            settlement_date = await connection.fetchval(q, transaction_id)
+        if settlement_date:
+            settlement_date_data = escape.json_decode(settlement_date)
+            is_settled = all(k in settlement_date_data for k in ['eg', 'cl'])
+    # 2. Decode extra order data
+    if extra_order_data:
+        packages_price = escape.json_decode(extra_order_data).get('packages_price', {})
+    else:
+        packages_price = {'ts': amount}
+    # 3. Fetch revenue relationship config
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown
+            FROM eg_affiliate_client_revenue_relationship
+            WHERE origin_wl_id = $1 and currently_active IS TRUE;
+            '''
+        db_result = await connection.fetchrow(q, eg_hosttable_prefix)
+        if not db_result:
+            return
+        revenue_relationship_model_code = db_result['revenue_relationship_model_code']
+        revenue_relationship_breakdown = db_result['revenue_relationship_breakdown']
+        # 4. Calculate Earnings
+        unaccounted_sales, client_earning, edugorilla_earning_without_gst = None, None, None
+        sales_amount = amount
+        if revenue_relationship_model_code is None:
+            edugorilla_earning_without_gst = 0
+            client_earning = initiated_client_earning
+        else:
+            # 5. Determine pack_type and validity
+            pack_type, validity = getenv('VIDEO_COURSE_PACK_TYPE'), '365'
+            if ts_package_id:
+                q = '''
+                    SELECT pack_type AS ts_package_type, validity
+                    FROM eg_exam_packages
+                    WHERE ID = $1;
+                '''
+                ts_package_detail = await connection.fetchrow(q, ts_package_id)
+                if ts_package_detail:
+                    pack_type, validity = ts_package_detail['ts_package_type'], ts_package_detail['validity']
+
+            revenue_relationship_breakdown = escape.json_decode(revenue_relationship_breakdown)
+            if gateway_type == 'razor':
+                payment_gateway_charge = 0.02 * sales_amount
+            elif gateway_type == 'stripe':
+                payment_gateway_charge = 0.05074 * sales_amount if amount_received_in_inr else 0.0354 * sales_amount
+            elif gateway_type == 'apple':
+                payment_gateway_charge = float(getenv('APPLE_GATEWAY_CHARGE_PERCENTAGE')) * sales_amount
+            elif gateway_type == '-':
+                payment_gateway_charge = 0
+            else:
+                return
+            if initiated_client_earning:
+                client_revenue_released_by_edugorilla = initiated_client_earning
+            else:
+                if revenue_relationship_model_code == 1:
+                    if pack_type not in revenue_relationship_breakdown:
+                        unaccounted_sales = sales_amount
+                    else:
+                        if validity not in revenue_relationship_breakdown[pack_type]:
+                            unaccounted_sales = sales_amount
+                        else:
+                            curr_pack_base_price = revenue_relationship_breakdown[pack_type][validity]
+                            client_revenue_released_by_edugorilla = max(0, sales_amount - payment_gateway_charge - curr_pack_base_price)
+                elif revenue_relationship_model_code == 2 and revenue_relationship_breakdown:
+                    client_revenue_released_by_edugorilla = (sales_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
+                else:
+                    return
+            if unaccounted_sales is None:
+                client_revenue_released_by_edugorilla = round(float(client_revenue_released_by_edugorilla), 2)
+                dynamic_settlement_charge = round(client_revenue_released_by_edugorilla * 0.00295, 2)
+                client_earning = round(client_revenue_released_by_edugorilla - dynamic_settlement_charge, 2)
+                edugorilla_earning = sales_amount - payment_gateway_charge - client_revenue_released_by_edugorilla
+                edugorilla_earning_without_gst = round(edugorilla_earning / 1.18, 2)
+        # 6. Insert transaction data in 'all_wl_client_payment_transactions'
+        transaction_data = [transaction_id, eg_hosttable_prefix, amount, packages_price.get('ts'), packages_price.get('pi'), packages_price.get('book'), packages_price.get('vdco'), packages_price.get('ebco'), packages_price.get('lcco'), packages_price.get('erpsf'), is_settled, client_earning, edugorilla_earning_without_gst, unaccounted_sales]
+
+        async with connection.transaction():
+            q = '''
+                INSERT INTO all_wl_client_payment_transactions(
+                    local_primary_key, origin_wl_id, sale_amount, ts_amount,
+                    pi_amount, book_amount, vdco_amount, ebco_amount, lcco_amount,
+                    erpsf_amount, is_settled, client_earning, edugorilla_earning, unaccounted_sales
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);
+            '''
+            await connection.execute(q, *transaction_data)
