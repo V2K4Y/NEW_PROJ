@@ -13827,8 +13827,8 @@ class LiveClasses(BaseHandler):
 
         elif action == 'add_new_live_class_course':
             course_name = self.get_body_argument('course_name')
-            original_price = int(self.get_body_argument('original_price'))
-            current_price = int(self.get_body_argument('current_price'))
+            original_price = float(self.get_body_argument('original_price'))
+            current_price = float(self.get_body_argument('current_price'))
             lang_code = int(self.get_body_argument('lang_code'))
             l2_id = int(self.get_body_argument('l2_id'))
             start_date = self.get_body_argument('start_date')
