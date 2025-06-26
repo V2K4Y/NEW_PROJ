@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
+
+<head>
+    <base href="/">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/static/cdi_xseedclasses/images/favicon.ico" />
+
+    <meta name="author" content="{{ r_data['name_brand'] }}" />
+    <meta name="language" content="English" />
+    <link rel="manifest" href="/whitelabel-manifest.json">
+
+    <title>{{ r_data['name_brand'] }}</title>
+    <meta property="og:title" content="{{ r_data['name_brand'] }}" />
+    <meta property="og:image:alt" content="{{ r_data['name_brand'] }}" />
+    <meta name="twitter:title" content="{{ r_data['name_brand'] }}" />
+
+    <meta name="description"
+        content="{{ r_data['name_brand'] }}'s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
+
+    <meta name="author" content="{{ r_data['name_brand'] }}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="language" content="English, Hindi" />
+    <meta name="classification"
+        content="{{ r_data['name_brand'] }}'s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
+
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="image" />
+    <meta property="og:url" content="https://xseedclasses.in" />
+    <meta property="og:image" content="/static/cdi_xseedclasses/images/logo.png" />
+    <meta property="og:description"
+        content="{{ r_data['name_brand'] }}'s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
+    <meta property="og:site_name" content="{{ r_data['name_brand'] }}" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="{{ r_data['name_brand'] }}" />
+    <meta name="twitter:description"
+        content="{{ r_data['name_brand'] }}'s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
+    <meta name="twitter:image:src" content="/static/cdi_xseedclasses/images/logo.png" />
+
+    
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/animate.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/flaticon.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/owl.carousel.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/owl.theme.default.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/odometer.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/meanmenu.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/boxicons.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/style.min.css">
+    <link rel="stylesheet" href="/static/cdi_xseedclasses/css/responsive.min.css">
+
+    
+    <script>
+        !function (f, b, e, v, n, t, s) {
+            if (f.fbq) return; n = f.fbq = function () {
+                n.callMethod ?
+                    n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+            };
+            if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+            n.queue = []; t = b.createElement(e); t.async = !0;
+            t.src = v; s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s)
+        }(window, document, 'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ r_data['seo_facebook_pixel_id'] }}');
+        fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+            src="https://www.facebook.com/tr?id={{ r_data['seo_facebook_pixel_id'] }}&ev=PageView&noscript=1" /></noscript>
+    
+
+    
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', '{{ r_data['seo_google_analytics_id'] }}');
+    </script>
+
+    
+    <script>(function (w, d, s, l, i) {
+            w[l] = w[l] || []; w[l].push({
+                'gtm.start':
+                    new Date().getTime(), event: 'gtm.js'
+            }); var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', '{{ r_data['seo_gtm_code'] }}');</script>
+    
+</head>
+
+<body>
+    
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ r_data['seo_gtm_code'] }}" height="0" width="0"
+            style="display:none;visibility:hidden"></iframe></noscript>
+    
+    <div id="preloader">
+        <div id="loader">
+            <div class="spinner-border text-primary" role="status">
+                <span class="sr-only"></span>
+            </div>
+        </div>
+    </div>
+
+    <button id="exam-menu-btn" class="btn btn-primary" onclick="getExamMenu()">
+        Exam Menu
+    </button>
+    <div id="exam_menu_desktop_sidebar_container" class="m-0 p-5">
+        <div class="row"
+            style="color: #fff !important; border: 2px solid #fff; text-align: center; border-radius: 50% 50% 0 0; margin-top: -32px; font-size: 24px; font-weight: bold; width: 32px; height: 32px; float: right; justify-content: center; cursor: pointer;"
+            class="row text-dark" onclick="goBackInExamMenu(null);">X</div>
+        <div class="row bg-white text-dark" style="height: 100%;">
+            <div id="menu-l0" class="col-4 menu active">
+                <ul class="p-0" id="exam-menu-l0">
+                </ul>
+            </div>
+            <div id="menu-l1-l2" class="col-8 menu active"></div>
+        </div>
+    </div>
+    <div id="exam_menu_mobile_sidebar_container" class="row m-0 p-0">
+        <div id="exam_menu_mobile_sidebar" class="exam_menu_sidebar p-0">
+            <div id="menu-l0" class="menu p-2">
+                <div class="row ms-0 me-0 mb-2 border-bottom border-1 border-dark">
+                    <div class="col-2">
+                        <img src="/static/cdi_xseedclasses/images/undo.png" class="image-icon" onclick="goBackInExamMenu(null)">
+                    </div>
+                    <div class="col-10">
+                        <h4 class="font-weight-bold mb-2">Exam Menu</h4>
+                    </div>
+                </div>
+                <ul class="p-0" id="exam-menu-l0">
+                </ul>
+            </div>
+
+            <div id="menu-l1" class="menu p-2">
+                <div class="row ms-0 me-0 mb-2 border-bottom border-1 border-dark">
+                    <div class="col-2">
+                        <img src="/static/cdi_xseedclasses/images/undo.png" class="image-icon" onclick="goBackInExamMenu(0)">
+                    </div>
+                    <div class="col-10">
+                        <h4 class="font-weight-bold mb-2"></h4>
+                    </div>
+                </div>
+                <ul class="p-0" id="exam-menu-l1">
+                </ul>
+            </div>
+
+            <div id="menu-l2" class="menu p-2">
+                <div class="row ms-0 me-0 mb-2 border-bottom border-1 border-dark">
+                    <div class="col-2">
+                        <img src="/static/cdi_xseedclasses/images/undo.png" class="image-icon" onclick="goBackInExamMenu(1)">
+                    </div>
+                    <div class="col-10">
+                        <h4 class="font-weight-bold mb-2"></h4>
+                    </div>
+                </div>
+                <ul class="p-0" id="exam-menu-l2">
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="search">
+        <button type="button" class="btn btn-sm close">X</button>
+        <div class="row search_input_container justify-content-center">
+            <div class="col-12">
+                <input type="input" id="searchInput" oninput="searchExam(this.value);"
+                    onkeydown="chooseSearchBarResultItem(event)" class="form-control" placeholder="Search Exams...">
+                <ul id="searchResults" class="list-group mt-4 d-none mx-auto" data-selected_index="-1">
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="navbar-area">
+        <div class="elearniv-responsive-nav">
+            <div class="container">
+                <div class="elearniv-responsive-menu">
+                    <div class="logo">
+                        <a href="/">
+                            <img class="client_logo_img_tag" src="/static/cdi_xseedclasses/images/logo.png" alt="logo">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="elearniv-nav">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-md navbar-light">
+                    <a class="navbar-brand" href="/">
+                        <img class="client_logo_img_tag" src="/static/cdi_xseedclasses/images/logo.png" alt="logo">
+                    </a>
+                    <div class="collapse navbar-collapse mean-menu">
+                        <form onsubmit="return;" onclick="showSearchBar()" class="search-box">
+                            <input type="text" class="input-search" placeholder="Search Exams..." readonly>
+                            <button type="button" aria-label="Search"><i class="flaticon-search" readonly></i></button>
+                        </form>
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link" onclick="getExamMenu()"><i class="bx bxs-dashboard"></i> Exam
+                                    Menu</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">Testseries <i class='bx bx-chevron-down'></i></a>
+                                <ul class="dropdown-menu" id="upcoming_exams_in_header">
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/75/upsc">UPSC</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">Popular Exams <i class='bx bx-chevron-down'></i></a>
+                                <ul class="dropdown-menu">
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/75/upsc">UPSC</a></li>
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/tests/290/jee-main-advanced-iit-jee">IIT JEE (Main & Advanced)</a>
+                                    </li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/300/neet-ug-aipmt">NEET UG</a>
+                                    </li>
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/303/gate">GATE</a></li>
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/tests/2/cat-iims-common-admission-test">CAT</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/83/ssc-cgl">SSC CGL</a></li>
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/tests/74/ssc-chsl-combined-higher-secondary-level">SSC CHSL</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/556/ibps-po">IBPS PO</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/555/sbi-po">SBI PO</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/87/upsc-nda-nda">NDA & NA</a>
+                                    </li>
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/84/upsc-cds">CDS</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/125/nta-ugc-net">UGC
+                                            NET</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/234/clat-ug">CLAT UG</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/554/clat-pg">CLAT PG</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/exams/cuet/2513">CUET</a></li>
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/ecatalog/90/central-teachers-eligibility-test-ctet">CTET</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">E-Library <i class='bx bx-chevron-down'></i></a>
+                                <ul class="dropdown-menu">
+                                    <li class="nav-item"><a class="nav-link" href="/exams/ssc/531">SSC</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/exams/medical/520">NEET</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/75/upsc">UPSC</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/86/upsc-nda">NDA</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/exams/banking/521">Banking</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">Video Courses <i class='bx bx-chevron-down'></i></a>
+                                <ul class="dropdown-menu">
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/tests/1626/spoken-english-absolute-beginners">Spoken English</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/1423/digital-marketing">Sales
+                                            and Marketing</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2603/it-software">IT and
+                                            Software</a></li>
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/tests/2580/artificial-intelligence">Artificial Intelligence</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2582/blogging">Blogging</a>
+                                    </li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/1469/social-media">Social
+                                            Media</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2609/ecommerce">Ecommerce</a>
+                                    </li>
+                                    <li class="nav-item"><a class="nav-link"
+                                            href="/tests/2586/health-and-fitness">Health and Fitness</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2584/kids-learning">Kids and
+                                            Learning</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2230/yoga">Personality
+                                            Development</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/tests/2599/vedic-maths">Vedic
+                                            Maths</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/ecatalog/2587/trading">Trading</a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li class="nav-item ks-btn-for-logged-out-user">
+                                <a href="/login" class="nav-link text-primary">
+                                    Login / Signup
+                                </a>
+                            </li>
+                            <li class="nav-item ks-btn-for-logged-in-user">
+                                <a href="#" class="nav-link">
+                                    <img class="profile_img_url img-responsive rounded-5"
+                                        src="/static/images/user_profile.png" style="width: 30px;">
+                                    <span class="ks-current_user_name"></span> <i class='bx bx-chevron-down'></i>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li class="nav-item"><a href="/my_profile" class="nav-link">My Profile</a></li>
+                                    <li class="nav-item d-none" id="wl_admin_nav_link"><a href="/wl_admin"
+                                            class="nav-link">Admin Panel</a></li>
+                                    <li class="nav-item"><a href="/logout" class="nav-link">Logout</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+    
+
+    
+    <div class="page-title-area pb-3">
+        <div class="container">
+            <div class="page-title-content">
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a target="_self" href="/exams/{{ data['L0_url'] }}/{{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
+                    <li>{{ data['L1_name'] }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    
+    
+    <div id="ks-l1s_list" class="courses-area ptb-70 bg-fffaf3" style="display: none;">
+        <div class="container">
+            <div class="section-title">
+                <span class="sub-title">Exams Covers in</span>
+                <h2>{{ data['L1_name'] }}</h2>
+            </div>
+            <div class="row justify-content-center" id="l1s_list_container">
+            </div>
+        </div>
+    </div>
+    
+
+    <section class="py-5">
+        <div class="container rounded rounded-4" style="background: #f1efff;">
+            <div class="row">
+                <div class="col-sm-8 p-4">
+                    <h3 class="fw-bold mb-4">Download App & Join <u>{{ r_data['name_brand'] }}</u> today!</h3>
+                    <p class="fw-bold">
+                        <img class="me-1" src="/static/cdi_xseedclasses/images/shape/list-right-arrow.png" alt="Point" style="max-width: 22px;">
+                        Live & recorded classes available at ease
+                    </p>
+                    <p class="fw-bold">
+                        <img class="me-1" src="/static/cdi_xseedclasses/images/shape/list-right-arrow.png" alt="Point" style="max-width: 22px;">
+                        Dashboard for progress tracking
+                    </p>
+                    <p class="fw-bold">
+                        <img class="me-1" src="/static/cdi_xseedclasses/images/shape/list-right-arrow.png" alt="Point" style="max-width: 22px;">
+                        Millions of practice questions at your fingertips
+                    </p>
+                    <p class="mt-5">
+                        <a href="https://play.google.com/store/apps/details?id=com.app.testseries.xseedclasses" target="_blank">
+                            <img src="/static/cdi_xseedclasses/images/google_play.png">
+                        </a>
+                        <a href="https://apps.apple.com/us/app/xseed-classes/id6465207234" target="_blank">
+                            <img src="/static/cdi_xseedclasses/images/app_store.png">
+                        </a>
+                    </p>
+                </div>
+                <div class="col-sm-4 p-4 text-center">
+                    <img src="/static/cdi_xseedclasses/images/app-qr.png" style="max-height: 300px;" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <footer class="footer-area">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-2 col-md-6 col-sm-6">
+                    <div class="single-footer-widget">
+                        <h3>Ebooks</h3>
+                        <ul class="footer-links-list">
+                            <li><a href="/exams/ssc/531">SSC</a></li>
+                            <li><a href="/exams/medical/520">NEET</a></li>
+                            <li><a href="/ecatalog/75/upsc">UPSC</a></li>
+                            <li><a href="/ecatalog/86/upsc-nda">NDA</a></li>
+                            <li><a href="/exams/banking/521">Banking</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="single-footer-widget">
+                        <h3>Upcoming Exams Testseries</h3>
+                        <ul id="upcoming_exams_in_footer" class="footer-links-list">
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 col-sm-6">
+                    <div class="single-footer-widget">
+                        <h3>Popular Exams</h3>
+                        <ul id="popular_exams_in_footer" class="footer-links-list">
+                            <li><a href="/ecatalog/75/upsc">UPSC</a></li>
+                            <li><a href="/tests/290/jee-main-advanced-iit-jee">IIT JEE (Main & Advanced)</a></li>
+                            <li><a href="/tests/300/neet-ug-aipmt">NEET UG</a></li>
+                            <li><a href="/ecatalog/303/gate">GATE</a></li>
+                            <li><a href="/tests/2/cat-iims-common-admission-test"></a>CAT</li>
+                            <li><a href="/tests/83/ssc-cgl"></a>SSC CGL</li>
+                            <li><a href="/tests/74/ssc-chsl-combined-higher-secondary-level">SSC CHSL</a></li>
+                            <li><a href="/tests/556/ibps-po">IBPS PO</a></li>
+                            <li><a href="/tests/555/sbi-po">SBI PO</a></li>
+                            <li><a href="/tests/87/upsc-nda-nda">NDA & NA</a></li>
+                            <li><a href="/ecatalog/84/upsc-cds">CDS</a></li>
+                            <li><a href="/ecatalog/125/nta-ugc-net">UGC NET</a></li>
+                            <li><a href="/tests/234/clat-ug">CLAT UG</a></li>
+                            <li><a href="/tests/554/clat-pg">CLAT PG</a></li>
+                            <li><a href="/exams/cuet/2513">CUET</a></li>
+                            <li><a href="/ecatalog/90/central-teachers-eligibility-test-ctet">CTET</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="single-footer-widget">
+                        <h3>Professional Video Courses</h3>
+                        <ul class="footer-links-list">
+                            <li><a href="/tests/1626/spoken-english-absolute-beginners">Spoken English</a></li>
+                            <li><a href="/tests/1423/digital-marketing">Sales and Marketing</a></li>
+                            <li><a href="/tests/2603/it-software">IT and Software</a></li>
+                            <li><a href="/tests/2580/artificial-intelligence">Artificial Intelligence</a></li>
+                            <li><a href="/tests/2582/blogging">Blogging</a></li>
+                            <li><a href="/tests/1469/social-media">Social Media</a></li>
+                            <li><a href="/tests/2609/ecommerce">Ecommerce</a></li>
+                            <li><a href="/tests/2586/health-and-fitness">Health and Fitness</a></li>
+                            <li><a href="/tests/2584/kids-learning">Kids and Learning</a></li>
+                            <li><a href="/tests/2230/yoga">Personality Development</a></li>
+                            <li><a href="/tests/2599/vedic-maths">Vedic Maths</a></li>
+                            <li><a href="/ecatalog/2587/trading">Trading</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom-area mt-0">
+                <div class="row align-items-center">
+                    <div class="col-12 text-center">
+                        <div class="single-footer-widget">
+                            <a href="/" class="logo">
+                                <img class="lazy_img_ks client_logo_img_tag"
+                                    src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+                                    data-src="/static/cdi_xseedclasses/images/logo.png" alt="logo">
+                            </a>
+                            <p class="m-4">Get Personalized Learning Outcomes for everyone. An in-depth performance
+                                analysis, where you can know your strong and weak points, your all India rank, your
+                                state rank etc. You will also get a virtual tutor who is completely dedicated to
+                                bringing out the best in you. It will prioritize your concepts, chapters, topics, and
+                                questions through machine learning. Get this innovative learning experience only on
+                                {{ r_data['name_brand'] }} Test Series!!</p>
+                            <ul class="social-link">
+                                <li>
+                                    <a href="https://www.facebook.com/xseedclassesjhansi"
+                                        class="d-block" - target="_blank">
+                                        <i class='bx bxl-facebook'></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://twitter.com/x_classes" class="d-block" target="_blank">
+                                        <i class='bx bxl-twitter'></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://instagram.com/xseedclasses" class="d-block" target="_blank">
+                                        <i class='bx bxl-instagram'></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://t.me/XSEEDCLASSES" class="d-block" target="_blank">
+                                        <i class='bx bxl-telegram'></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.linkedin.com/in/xseed-classes-03569a219" class="d-block" target="_blank">
+                                        <i class='bx bxl-linkedin'></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://api.whatsapp.com/send?phone=9956566713&text=Hello, I need more details of XSEED CLASSES."
+                                        class="d-block" target="_blank">
+                                        <i class='bx bxl-whatsapp'></i>
+                                    </a>
+                                </li>
+                            </ul>
+                            <ul class="social-link">
+                                <li>
+                                    <a href="https://play.google.com/store/apps/details?id=com.app.testseries.xseedclasses" class="d-block" - target="_blank">
+                                        <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_xseedclasses/images/playstore.png">
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://apps.apple.com/us/app/xseed-classes/id6465207234" class="d-block" target="_blank">
+                                        <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_xseedclasses/images/applestore.png">
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <ul class="mb-4">
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/about_us">About Us</a></li>
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="/exam_calendar">Exam Calendar</a></li>
+                            <li><a href="/privacy_policy">Privacy Policy</a></li>
+                            <li><a href="#">Terms & Conditions</a></li>
+                            <li><a href="/disclaimer">Disclaimer</a></li>
+                            <li><a href="/refund_policy">Refund Policy</a></li>
+                            <li><a href="/static/media/wl_client/255065/sitemaps/sitemap.xml">Sitemap</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-12 text-center">
+                        <p><i class='bx bx-copyright'></i>
+                            {{ r_data['name_brand'] }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="lines">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </footer>
+    
+    <div class="go-top"><i class='bx bx-chevron-up'></i></div>
+    <div class="ks-mobile-search-button" onclick="showSearchBar()"><i class='bx bx-search'></i></div>
+
+    
+    <script src="/static/cdi_xseedclasses/js/jquery.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/owl.carousel.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/appear.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/meanmenu.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/TweenMax.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/isotope.pkgd.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/main.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/common.min.js"></script>
+    <script src="/static/cdi_xseedclasses/js/L1-page.min.js"></script>
+</body>
+
+</html>
