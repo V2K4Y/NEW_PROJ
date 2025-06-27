@@ -4616,7 +4616,7 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                     token_result, mail_request_from_fb = await session.get(url, params=request_payload), await session.get(facebook_me_info_url, params=params)
                     if token_result.status == 200 and mail_request_from_fb.status == 200:
                         token_verified_data, email_data_from_fb = await token_result.json(), await mail_request_from_fb.json()
-                        if token_verified_data['data']['is_valid'] and token_verified_data['data']['app_id'] == FB_ID and email_data_from_fb['email'] == user_email:
+                        if token_verified_data['data']['is_valid'] and token_verified_data['data']['app_id'] == FB_ID and 'email' in email_data_from_fb and email_data_from_fb['email'] == user_email:
                             data_verified = True
             
             elif social_login_type == 'apple':
