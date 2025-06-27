@@ -485,7 +485,7 @@
 								ng-bind="vernacularStaticTextContent['package_info_2'][10]"></div>
 							<div ng-if="packages.ts_pack_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
-									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.ts.pack_name"></h3>
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;color:#337ab7; cursor:pointer" ng-click="redirectToPackage(packages.url);" ng-bind="packages.ts.pack_name"></h3>
 									<p class="ts_MT_Pkgnob" ng-if="packages.ts.total_tests" ng-bind="packages.ts.total_tests + ' ' + vernacularStaticTextContent['exam_text'][3]"></p>
 								</div>
 								<div class="tsMt_orderPriceRight_p">
@@ -523,7 +523,7 @@
 								ng-bind="vernacularStaticTextContent['package_info_2'][11]"></div>
 							<div ng-if="packages.book_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
-									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.book.book_title"></h3>
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;color: #337ab7;cursor: pointer" ng-click="redirectToPackage(packages.book.url);" ng-bind="packages.book.book_title"></h3>
 									<p class="ts_MT_Pkgnob"
 										ng-bind="detectBookOrderStatus(packages.book.order_status_book_history)"></p>
 								</div>
@@ -617,7 +617,7 @@
 							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.video_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][15]"></div>
 							<div ng-if="packages.video_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
-									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.vdco.name"></h3>
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold; color: #337ab7; cursor: pointer"ng-click="redirectToPackage(packages.vdco.url);" ng-bind="packages.vdco.name"></h3>
 								</div>
 								<div class="tsMt_orderPriceRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.vdco.price" ng-bind="currency_symbol + packages.vdco.price">
@@ -659,7 +659,7 @@
 							</div> 
 							<div ng-if="packages.live_class_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
-									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.lcco.name"></h3>
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;color: #337ab7;cursor: pointer" ng-click="redirectToPackage(packages.lcco.url);" ng-bind="packages.lcco.name"></h3>
 								</div>
 								<div class="tsMt_orderPriceRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.lcco.price" ng-bind="currency_symbol + packages.lcco.price">
@@ -687,7 +687,7 @@
 							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.ebook_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][16]"></div>
 							<div ng-if="packages.ebook_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
-									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.ebco.name"></h3>
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold; color: #337ab7;cursor: pointer" ng-click="redirectToPackage(packages.ebco.url);" ng-bind="packages.ebco.name"></h3>
 								</div>
 								<div class="tsMt_orderPriceRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.ebco.price" ng-bind="currency_symbol + packages.ebco.price">

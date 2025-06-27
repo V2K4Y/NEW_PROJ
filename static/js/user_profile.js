@@ -986,8 +986,7 @@
                                 'total_tests': package_data[i].total_tests,
                                 'txnid': package_data[i].txnid,
                                 'validity': package_data[i].validity,
-                                'expiry_date': expiry_date,
-                                'remaining_time': remaining_time
+                                'expiry_date': expiry_date
                             };
                         }
                         if (package_data[i].book_id) {
@@ -998,7 +997,8 @@
                                 'price': packages_price.book,
                                 'book_shipping_info': book_shipping_info,
                                 'order_status_book_history': order_status_book_history,
-                                'book_order_info': extra_order_data.book_order_info
+                                'book_order_info': extra_order_data.book_order_info,
+                                'url': `/tests/${package_data[i].l2_id}/${seoTransform(package_data[i].book_title)}`
                             };
 
                         }
@@ -1024,7 +1024,8 @@
                                 'name': package_data[i].ebook_course_name,
                                 'txnid': package_data[i].txnid,
                                 'price': packages_price.ebco,
-                                'purchased_date': purchase_date
+                                'purchased_date': purchase_date,
+                                'url': `/tests/${package_data[i].l2_id}/${seoTransform(package_data[i].ebook_course_name)}?ebco_id=${package_data[i].ebook_course_id}`
                             };
                         }
                         if (package_data[i].video_course_id) {
@@ -1037,7 +1038,8 @@
                                 'purchased_date': purchase_date,
                                 'video_course_validity': package_data[i].video_course_validity,
                                 'expiry_date': expiry_date,
-                                'remaining_time': remaining_time
+                                'remaining_time': remaining_time,
+                                'url': `/tests/${package_data[i].l2_id}/${seoTransform(package_data[i].video_course_name)}?vdco_id=${package_data[i].video_course_id}`
                             };
                         }
                         if (package_data[i].live_class_course_id) {
@@ -1047,7 +1049,8 @@
                                 'name': package_data[i].live_class_course_name,
                                 'txnid': package_data[i].txnid,
                                 'price': packages_price.lcco,
-                                'purchased_date': purchase_date
+                                'purchased_date': purchase_date,
+                                'url': `/tests/${package_data[i].l2_id}/${seoTransform(package_data[i].live_class_course_name)}?lcco_id=${package_data[i].live_class_course_id}`
                             };
                         }
                         if ('erpsf' in packages_price && packages_price.erpsf) {
@@ -1060,7 +1063,25 @@
                             };
                         }
                     }
-
+                    
+                    function seoTransform(str) {
+                        return str.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+                    }
+                    
+                    if (package_data[i].pack_name != null) {
+                        if ('special_package' in package_data[i] && package_data[i]['special_package'] === 'mega') {
+                            package_data[i]['url'] = `/exams?type=mega&ts_pack_id=${package_data[i]['ts_pack_id']}`; 
+                        } else if ('special_package' in package_data[i] && package_data[i]['special_package'] === 'premium') {
+                            package_data[i]['url'] = `/exams?type=premium`; 
+                        } else if (package_data[i].level_applicable === 2) {
+                            package_data[i]['url'] = `/tests/${package_data[i].l2_id}/${seoTransform(package_data[i].pack_name)}`;
+                        } else if (package_data[i].level_applicable === 0) {
+                            package_data[i]['url'] = `/exams/${seoTransform(package_data[i].pack_name)}/${package_data[i].l0_id}`;
+                        } 
+                        else{
+                            package_data[i]['url'] = "/exams";
+                        }
+                    }
                     $scope.purchasedPackages.push({
                         'ts': ts_data,
                         'book': book_data,
@@ -1074,7 +1095,8 @@
                         'video_course_id': package_data[i].video_course_id,
                         'live_class_course_id': package_data[i].live_class_course_id,
                         'ebook_course_id': package_data[i].ebook_course_id,
-                        'erp_data': erp_data
+                        'erp_data': erp_data,
+                        'url': package_data[i]['url']
                     });
                 } 
                 $scope.ajaxLoading = false;
@@ -1090,6 +1112,9 @@
             function(error){
                 console.log(error);
             });
+        }
+        $scope.redirectToPackage = function(url) {
+            window.open(url, "_parent");
         }
         $scope.filterTests = function(course){
             

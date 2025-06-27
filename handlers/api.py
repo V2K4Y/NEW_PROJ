@@ -3444,13 +3444,13 @@ class UserProfileHandler(BaseHandler):
             elif version == '3':
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT EPT.txnid AS txnid, EPT.amount::FLOAT AS total_price, EPT.date_created::TEXT as purchased_date, EPT.extra_order_data,
+                        SELECT EEP.level_applicable::INTEGER, EPT.txnid AS txnid, EPT.amount::FLOAT AS total_price, EPT.date_created::TEXT as purchased_date, EPT.extra_order_data,
                             EPT.package_id, COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
                             EPT.book_id, EBD.book_title, EPT.order_status_book_history, EBD.all_img_links,
                             EPT.pi_package_id, PIP.pi_sessions_count,
                             EPT.video_course_id, VC.course_name AS video_course_name, VC.course_logo_mobile AS video_course_mobile_image, VC.validity AS video_course_validity,
                             EPT.ebook_course_id, EBC.course_name AS ebook_course_name, EBC.course_logo_mobile AS ebook_course_mobile_image,
-                            EPT.live_class_course_id, LCC.course_name AS live_class_course_name, LCC.course_logo_mobile AS live_class_course_mobile_image
+                            EPT.live_class_course_id, LCC.course_name AS live_class_course_name, LCC.course_logo_mobile AS live_class_course_mobile_image, EBD.l2_id as book_l2_id, VC.l2_id as video_course_l2_id, EBC.l2_id as ebook_course_l2_id, LCC.l2_id as live_class_course_l2_id
                         FROM eg_%s_payment_transactions AS EPT
                         LEFT JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
@@ -3492,9 +3492,34 @@ class UserProfileHandler(BaseHandler):
                             'live_class_course_name': res['live_class_course_name'],
                             'live_class_course_mobile_image': res['live_class_course_mobile_image'],
                             'video_course_validity': res['video_course_validity'],
+                            'level_applicable': res['level_applicable']
                         }
+                        if single_order_data['book_id']:
+                            single_order_data['l2_id'] = res['book_l2_id']
+                        if single_order_data['video_course_id']:
+                            single_order_data['l2_id'] = res['video_course_l2_id']
+                        if single_order_data['ebook_course_id']:
+                            single_order_data['l2_id'] = res['ebook_course_l2_id']
+                        if single_order_data['live_class_course_id']:
+                            single_order_data['l2_id'] = res['live_class_course_l2_id']
+                     
+                        mega_packages = [981, 982, 1018, 3807]  
+                        premium_packages = [2256, 2305, 7910, 1164]  
+                        if res['package_id']:
+                            if res['package_id'] in mega_packages:
+                                single_order_data['special_package'] = 'mega'
+                            elif res['package_id'] in premium_packages:
+                                single_order_data['special_package'] = 'premium'
+                            if res['level_applicable'] == 0 or res['level_applicable'] == 2: 
+                                async with self.settings['pool'].acquire() as connection:
+                                    q = 'SELECT exam_id FROM eg_examid_package_map_theoretical WHERE package_id = $1;'
+                                    res_exam = await connection.fetchval(q, res['package_id'])
+                                if res['level_applicable'] == 2:
+                                    single_order_data['l2_id'] = res_exam 
+                                elif res['level_applicable'] == 0: 
+                                    single_order_data['l0_id'] = res_exam
+                                    
                         response_ds.append(single_order_data)
-                
                 return self.write_api_response(response_ds)
 
         elif action == 'myaccount':

@@ -4,9 +4,14 @@
         $scope.whitelabel_priviledge_client = WHITELABEL_PRIVILEDGE_CLIENT;
 
         $scope.getData = function () {
+            let url = "/exams?action=get_l0_data";
+            let params = window.location.href.split('?')[1];
+            if (params.includes('mega')) {
+                url =  `/exams?action=get_l0_data&${params}`;
+            }
             let req = {
                 method: 'GET',
-                url: "/exams?action=get_l0_data",
+                url: url ,
                 headers: {
                     'Content-Type': 'application/json'
                 },
