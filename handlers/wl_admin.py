@@ -15520,6 +15520,8 @@ class CustomizeWebPages(BaseHandler):
                     WHERE meta_key = $1 AND client_id = $2;
                     '''
                 db_result_homepage_customization = await connection.fetchval(q, 'ft_allow_homepage_customization', self.eg_hosttable_prefix)
+                if not db_result_homepage_customization:
+                    return self.write_api_response("", False, "Homepage customization not enabled for this client.")
             customization_data = escape.json_decode(db_result_homepage_customization)
             customization_data[0] = template
             async with self.settings['pool'].acquire() as connection:
