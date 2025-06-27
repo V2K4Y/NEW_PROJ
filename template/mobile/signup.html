@@ -130,7 +130,7 @@
 											</div>
 										</div>
 									
-										<div class="form-group has-error" ng-if="show_refer_and_earn">
+										<div class="form-group has-error" ng-if="show_refer_and_earn && cookie_for_iPhone !== '1'">
 											<div class="referral_code_btn">
 												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="{{!vernacularStaticTextContent['referral_code']}} ({{!vernacularStaticTextContent['optional']}})"/>
 												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="{{!vernacularStaticTextContent['apply']}}"/>
