@@ -77,6 +77,8 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
     let video_tag;
     if (called_from_android_web_view) {
         let default_video_quality = 240;
+        const poster = "static/eg_dynamics_page/images/video_thumnail.jpeg";
+        video_tag = `<video poster="${poster}" autoplay>${src_html}</video>`;
         if (cookie_for_iPhone === '1') {
             if ('multi_temp_links_ds' in api_response_data) {
                 // If multi-quality is available for videos then 2nd highest quality will be used
@@ -97,12 +99,6 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
                 parent.postMessage(msg_parent_2, "*");
                 return;
             }
-            // We are opening the video directly in iphone native video player (and not showing the JS player), so it will autoplay the video.
-            video_tag = `<video autoplay>${src_html}</video>`;
-        } else {
-            const poster = "static/eg_dynamics_page/images/video_thumnail.jpeg";
-            // Set default poster to avoid stretched or dull thumbnail when video plays on mobile.
-            video_tag = `<video poster="${poster}">${src_html}</video>`;
         }
         html = `
                 <div id="issuemsg"></div>
@@ -375,8 +371,8 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
     let playButton = document.querySelector('.plyr__control--overlaid');
 }
 function closeEgVideoPlayer() {
-    // This function is called only for Android and iPhone. Hence when its not iPhone we assume that it will be for Android only.
-    if (cookie_for_iPhone !== null) {
+    // This function is called only on Android and mobile web, It is not called on iPhone, as iPhones use their native video player.
+    if (cookie_for_iPhone === '2') {
         const player_time = getVideoPlayTimeForLaterResume();
         // Destroy player instance when the close button is clicked.
         player.destroy();
@@ -385,8 +381,9 @@ function closeEgVideoPlayer() {
             'if_data': player_time
         }
         parent.postMessage(msg_parent, "*");
-    } else {
-        // Calling Android function to close the video webview from here.    
+    }
+    if (typeof Android !== "undefined" && typeof Android.closeVideoWebview === "function") {
+        // Calling Android function to close the video webview from here.
         Android.closeVideoWebview();
     }
 }
