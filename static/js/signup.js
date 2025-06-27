@@ -391,6 +391,7 @@
 		}
 
 		$scope.signupVerifyEmailOtp = function () {
+			$('#email_otp_varify_btn').prop('disabled', true);
 			let otp =  $(".email_verification_code").val();
 			let login_data = {
 				"password": $scope.password,
@@ -413,14 +414,17 @@
 					},
 					function(error) {
 						console.log("Something went wrong in auto login after signup! Please try again later!");
+						$('#email_otp_varify_btn').prop('disabled', false);
 					});
 				}
 				else {
 					$scope.wrong_otp = "Invalid OTP!";
+					$('#email_otp_varify_btn').prop('disabled', false);
 				}
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
+				$('#email_otp_varify_btn').prop('disabled', false);
 			});
 		}
 

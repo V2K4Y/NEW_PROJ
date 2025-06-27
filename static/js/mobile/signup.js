@@ -343,6 +343,7 @@
 		}
 
 		$scope.signupVerifyEmailOtp = function () {
+			$('#email_otp_varify_btn').prop('disabled', true);
 			if ($scope.cookie_for_iPhone !== null) {
 				let msg_parent = {
 					'if_action': 'signup_otp_submit'
@@ -371,6 +372,7 @@
 					},
 					function(error) {
 						console.log("Something went wrong in auto login after signup! Please try again later!");
+						$('#email_otp_varify_btn').prop('disabled', false);
 					});
 				}
 				else {
@@ -381,10 +383,12 @@
 						}
 						parent.postMessage(msg_parent, "*");
 					}
+					$('#email_otp_varify_btn').prop('disabled', false);
 				}
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
+				$('#email_otp_varify_btn').prop('disabled', false);
 			});
 		}
 
