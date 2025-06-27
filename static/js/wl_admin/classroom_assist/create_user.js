@@ -275,9 +275,11 @@ function selectUserBranch(curr_obj) {
 }
 
 function createUser() {
+    $('#createUserBtn').prop('disabled', true);
     // Check form validity
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
+        $('#createUserBtn').prop('disabled', false);
         return;
     }
     // Aggregate data
@@ -292,11 +294,13 @@ function createUser() {
     // Phone length validation
     if(!intl_tel_input.isValidNumber()) {
         generateAlert(false, "Phone number is invalid");
+        $('#createUserBtn').prop('disabled', false);
         return;
     }
     // Phone all digit validation
     if(!/^\d+$/.test(data.user_phone)) {
         generateAlert(false, "Phone number should only contain digits !");
+        $('#createUserBtn').prop('disabled', false);
         return;
     }
 
@@ -318,11 +322,14 @@ function createUser() {
             }
             // Reset the fields in general
             resetFields();
+            $('#createUserBtn').prop('disabled', false);
         } else {
             generateAlert(false, resp.msg);
+            $('#createUserBtn').prop('disabled', false);
         }
     }).fail(function() {
         alert("Something went wrong");
+        $('#createUserBtn').prop('disabled', false);
     });
 }
 
