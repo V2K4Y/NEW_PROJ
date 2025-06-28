@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload, overflow_multiline_text_style } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload, overflow_multiline_text_style, isIosAppOpened } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -280,7 +280,12 @@ export class ELibraryCard extends Component {
             // If ebook id present, then open from downloade storage
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
-                'wv_data': this.props.downloaded_ebook_data[dropbox_ebook_file_id][1]
+                'wv_data': isAppUpdatedToLatestVersion(7.2) && isIosAppOpened()
+                        ? JSON.stringify({
+                            'ebook_data': this.props.downloaded_ebook_data[dropbox_ebook_file_id][1],
+                            'ebook_id': dropbox_ebook_file_id
+                        })
+                        : this.props.downloaded_ebook_data[dropbox_ebook_file_id][1]
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             return;
@@ -298,7 +303,14 @@ export class ELibraryCard extends Component {
                 // Sending msg to Swift to open pdf
                 let msg_wv = {
                     'wv_action': 'open_ebook_pdf',
-                    'wv_data': is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
+                    'wv_data': is_video_pdf 
+                            ? ebook_data.dropbox_temp_link 
+                            : isAppUpdatedToLatestVersion(7.2) && isIosAppOpened()
+                                ? JSON.stringify({
+                                    'ebook_data': ebook_data,
+                                    'ebook_id': dropbox_ebook_file_id
+                                })
+                                : ebook_data
                 }
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             },
