@@ -1525,8 +1525,13 @@ class TestReportSubmissionData(BaseHandler):
             return self.write_api_response(response_ds)
 
         else:
-            report_id = int(self.get_argument('rid'))
-            sec_id = self.get_argument('sid')
+            report_id = self.get_argument('rid', None)
+            if not report_id:
+                return self.write_api_response("", False, "Report Id is not provided")
+            sec_id = self.get_argument('sid', None)
+            if not sec_id:
+                return self.write_api_response("", False, "Section Id is not provided")
+            report_id = int(report_id)
             priviledge_user = self.access_level < 9
             view = self.get_argument('view', None)                                  # This view variable is used to directly render test report in solution view.
             selected_language = self.get_argument('selected_language', None)        # This variable is used to directly render test report in the selected language.
