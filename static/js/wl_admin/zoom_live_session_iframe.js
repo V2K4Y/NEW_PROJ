@@ -160,7 +160,8 @@ function zoomJoinMeet() {
    If its set then we start the recording.
  */
 function autoRecording() {
-   if (!window.eg_audio_stream) {
+    if (!window.eg_audio_stream) {
+        console.log("Audio stream is not available yet, please connect your audio device (Earphone/Headphone).");
         setTimeout(() => {
             autoRecording();
             // Function to add onclick event to the pause/resume recording button
@@ -515,6 +516,7 @@ function startRecording() {
             };
             parent.postMessage(msg_parent, '*');
         } else {
+            $('button[aria-label="Record"]').prop('disabled', true)
             let msg_parent = {
                 'if_action': 'enabled_only_cloud_recording'
             };
