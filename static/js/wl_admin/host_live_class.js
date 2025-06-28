@@ -51,10 +51,10 @@ let ALLOW_ONLY_CLOUD_RECORDING = null;          // Used to check recording is en
 
 // Preparing data structure to hold recording play/pause data.
 const RECORDING_PLAY_PAUSE_DS = {
-    'start_time': [],
+    'start_time': '',
     'pause_time': [],
     'resume_time': [],
-    'end_time': []
+    'end_time': ''
 }
 
 async function init() {
@@ -225,7 +225,9 @@ async function init() {
         } else if (e.data.if_action == 'meeting_ended') {
             let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
             // Adding recording ended time to RECORDING_PLAY_PAUSE_DS
-            RECORDING_PLAY_PAUSE_DS['end_time'].push(getUTCTimestamp());
+            if (RECORDING_PLAY_PAUSE_DS['start_time']) {
+                RECORDING_PLAY_PAUSE_DS['end_time'] = getUTCTimestamp();
+            }
             if (role === "1") {
                 // For a host, end mending is multi-step process
                 classExplicitlyEndedByUser(live_class_schedule_id, RECORDING_PLAY_PAUSE_DS).then(function (resp) {
@@ -309,7 +311,9 @@ async function init() {
         } else if (e.data.if_action == 'enabled_only_cloud_recording') {
             ALLOW_ONLY_CLOUD_RECORDING = true;          // On enabling only cloud recording, mark ALLOW_ONLY_CLOUD_RECORDING as true.
             // Adding recording start time to RECORDING_PLAY_PAUSE_DS
-            RECORDING_PLAY_PAUSE_DS['start_time'].push(getUTCTimestamp());
+            if (!RECORDING_PLAY_PAUSE_DS['start_time']) {
+                RECORDING_PLAY_PAUSE_DS['start_time'] = getUTCTimestamp();
+            }
         } else if (e.data.if_action == 'pause_resume_recording_meeting') {
             // Adding pause and resume time to RECORDING_PLAY_PAUSE_DS
             if(e.data.btn_clicked === 'pause') {
