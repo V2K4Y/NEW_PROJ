@@ -9291,6 +9291,8 @@ class DeleteQuestion(BaseHandler):
                         # Update total_question_count
                         total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break
+                    else:
+                        return self.write_api_response("", False, "Question not found in section") 
             # Delete in 'answer'
             answer[L5_Section].pop(qid, None)
             # Update database

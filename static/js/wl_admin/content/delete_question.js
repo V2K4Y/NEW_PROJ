@@ -77,6 +77,9 @@ function submitCheck() {
             success: function (resp) {
                 if(resp.status) {
                     generateAlert(true, 'Question Deleted Successfully');
+                    setTimeout(function(){
+                        window.location.reload();
+                    }, 2000);
                 } else {
                     generateAlert(false, 'Something went wrong');
                 }
