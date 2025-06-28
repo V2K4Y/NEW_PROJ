@@ -39,7 +39,7 @@ function App() {
                             } else if (msg_wv.wv_action === "open_ebook_pdf") {
                                 window.open(`${BASE_URL}/static/media/open_ebook_mweb.html?digest=${btoa(JSON.stringify(msg_wv.wv_data))}`, '_blank');
                                 // To close the loader
-                                window.eBookViewClose(true);
+                                window.eBookViewClose(1);
                             } else if (msg_wv.wv_action === "get_app_logo_and_name") {
                                 let url = '/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage';
                                 egAPICall(url, (eg_this, resp) => {
