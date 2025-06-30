@@ -3289,7 +3289,7 @@ class LocalServiceOperation(BaseHandler):
                             FROM eg_%s_users
                             WHERE access_level != $1 AND user_email != $2
                             ORDER BY ID LIMIT 1;
-                            ''' % (self.eg_hosttable_prefix)
+                            ''' % (data['id'])
                         email = await connection.fetchval(q, 9, 'admin2@testseries.com')
                     
                 response_ds.append([data['name_brand'], data['fqdn'], data['id'], email])
