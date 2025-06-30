@@ -4995,10 +4995,7 @@ class TechTeam(BaseHandler):
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")
             return self.render("admin/tech_team/pull_pr_on_stg_server.html")
-        elif action == 'get_git_logs':
-            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
-                return self.write_api_response("", False, "This feature only works on STG server")
-            return self.render("admin/tech_team/get_git_logs.html")
+        
         elif action == 'execute_select_query':
             return self.render("admin/tech_team/execute_select_query.html")
         elif action == 'dropbox_analytics':
