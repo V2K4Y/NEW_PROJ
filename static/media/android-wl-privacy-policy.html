@@ -225,50 +225,54 @@
         }
         for (let node of document.getElementsByClassName('helping_email_id')) {
             let email = 'onlinetestserieshelp@gmail.com';
-            if (data[1] == 'Educating Arrival') {
-                email = 'educatingarrival@gmail.com';
-            } else if (data[1] == 'Smart Learning') {
-                email = 'learningsmart730@gmail.com';
-            } else if (data[1] == 'Advanced Education') {
-                email = 'educationadvanced09@gmail.com';
-            } else if (data[1] == 'EduSphere') {
-                email = 'edusphere08@gmail.com';
-            } else if (data[1] == 'Learning Era') {
-                email = 'learningera31@gmail.com';
-            } else if (data[1] == 'Shiksha Sansthan') {
-                email = 'shikshasansthan01@gmail.com';
-            } else if (data[1] == 'StudyMate') {
-                email = 'studymate022@gmail.com';
-            } else if (data[1] === 'Galaxy Education') {
-                email = 'galaxyeducation05@gmail.com';
-            } else if (data[1] === 'NexGen Education') {
-                email = 'sushantraiput2021@gmail.com';
-            } else if (data[1] === 'Student Solutions') {
-                email = 'samairasharma517@gmail.com';
-            } else if (data[1] === 'Cosmic Learning Center') {
-                email = 'event03prabandhan@gmail.com';
-            } else if (data[1] === 'E-education') {
-                email = 'edueducation146@gmail.com';
-            } else if (data[1] === 'Education Mantra') {
-                email = 'educationmantra088@gmail.com';
-            } else if (data[1] === 'Insight Box') {
-                email = 'insightbox60@gmail.com';
-            } else if (data[1] === 'Vision Box') {
-                email = 'testmyapks1@gmail.com';
-            } else if (data[1] === 'Wisdom Vault') {
-                email = 'testmyapks2@gmail.com';
-            } else if (data[1] === 'Clarity Cube') {
-                email = 'testmyapks3@gmail.com';
-            } else if (data[1] === 'Visionary Academy') {
-                email = 'nishabiswas.trainer1998@gmail.com';
-            } else if (data[1] === 'Gravity Learning') {
-                email = 'shubhamsingh.content1998@gmail.com';
-            } else if (data[1] === 'Brain Hub Media') {
-                email = 'ankitsingh.sales1998@gmail.com';
-            } else if (data[1] === ' Art of Study') {
-                email = 'radheshyam.sales1998@gmail.com';
-            } else if (data[1] === 'TestEgy.Com') {
-                email = 'support@testegy.com';
+            if (data.length >= 3) {
+                email = data[2];
+            } else {
+                if (data[1] == 'Educating Arrival') {
+                    email = 'educatingarrival@gmail.com';
+                } else if (data[1] == 'Smart Learning') {
+                    email = 'learningsmart730@gmail.com';
+                } else if (data[1] == 'Advanced Education') {
+                    email = 'educationadvanced09@gmail.com';
+                } else if (data[1] == 'EduSphere') {
+                    email = 'edusphere08@gmail.com';
+                } else if (data[1] == 'Learning Era') {
+                    email = 'learningera31@gmail.com';
+                } else if (data[1] == 'Shiksha Sansthan') {
+                    email = 'shikshasansthan01@gmail.com';
+                } else if (data[1] == 'StudyMate') {
+                    email = 'studymate022@gmail.com';
+                } else if (data[1] === 'Galaxy Education') {
+                    email = 'galaxyeducation05@gmail.com';
+                } else if (data[1] === 'NexGen Education') {
+                    email = 'sushantraiput2021@gmail.com';
+                } else if (data[1] === 'Student Solutions') {
+                    email = 'samairasharma517@gmail.com';
+                } else if (data[1] === 'Cosmic Learning Center') {
+                    email = 'event03prabandhan@gmail.com';
+                } else if (data[1] === 'E-education') {
+                    email = 'edueducation146@gmail.com';
+                } else if (data[1] === 'Education Mantra') {
+                    email = 'educationmantra088@gmail.com';
+                } else if (data[1] === 'Insight Box') {
+                    email = 'insightbox60@gmail.com';
+                } else if (data[1] === 'Vision Box') {
+                    email = 'testmyapks1@gmail.com';
+                } else if (data[1] === 'Wisdom Vault') {
+                    email = 'testmyapks2@gmail.com';
+                } else if (data[1] === 'Clarity Cube') {
+                    email = 'testmyapks3@gmail.com';
+                } else if (data[1] === 'Visionary Academy') {
+                    email = 'nishabiswas.trainer1998@gmail.com';
+                } else if (data[1] === 'Gravity Learning') {
+                    email = 'shubhamsingh.content1998@gmail.com';
+                } else if (data[1] === 'Brain Hub Media') {
+                    email = 'ankitsingh.sales1998@gmail.com';
+                } else if (data[1] === ' Art of Study') {
+                    email = 'radheshyam.sales1998@gmail.com';
+                } else if (data[1] === 'TestEgy.Com') {
+                    email = 'support@testegy.com';
+                }
             }
             node.href = `mailto:${email}`;
             node.innerHTML = `<span style="text-decoration: underline">${email}</span>`;
