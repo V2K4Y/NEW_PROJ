@@ -1,51 +1,148 @@
-{% extends ../admin_base.html %}
+{% extends "../admin_base.html" %}
 
 {% block head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 <style>
-    li {
-        padding-top: 20px;
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f7f9fc;
+      
     }
 
-    .text-center {
+    .container {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        flex-wrap: wrap;
+
+    }
+
+    .form-box {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        padding: 30px;
+    
+       margin-bottom: 20px;
+    }
+
+    h2 {
         text-align: center;
+        margin-bottom: 20px;
+        color: #333;
     }
 
-    /* Below CSS is just to make sure that the "select" and "input" containers inside table are of same width. Else the UI looks bad */
-    table input, table select {
-    -webkit-box-sizing: border-box;
-       -moz-box-sizing: border-box;
-            box-sizing: border-box;
-                 width: 100%
-}
+    table {
+        width: 102%;
+    }
 
+    table td {
+        padding: 10px;
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    input[type="text"],
+    input[type="file"],
+    select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="file"]:focus,
+    select:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    button {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    #hidden {
+        display: none;
+    }
 </style>
 {% end %}
 
 {% block body %}
-<div class="text-center">
-    <form onsubmit="pullPR(event)">
-        <table align="center">
-            <tr>
-                <td>PR Number</td>
-                <td><input name="pr_id" required></td>
-            </tr>
-        </table>
-        <p><button type="submit" id="pr_submit_button">Pull PR</button></p>
+<center>
+<div class="container row">
+
+    <!-- <div class="form-box col-sm-12 col-lg-4 col-lg-2">
+        <h2>Pull PR</h2>
+        <form onsubmit="pullPR(event)">
+            <table>
+                <tr>
+                    <p>Enter Your Pr Number:</p>
+                    <td>PR Number</td>
+                    <td><input name="pr_id" type="text" required></td>
+                </tr>
+            </table>
+    
+            <center>
+                <button type="submit"  id="pr_submit_button">Pull PR</button>
+            </center>
+        </form>
+    </div> -->
+
+    <div class="form-box col-sm-12 col-lg-4">
+        <h2>Pull PR</h2>
+        <p>Enter Your PR Number</p>
+        <form onsubmit="pullPR(event)">
+        <input name="pr_id" type="text" required>
+        <br><br>
+        <center>
+            <button type="submit"  id="pr_submit_button">Pull PR</button>
+        </center>
     </form>
+    </div>
+
+    <div class="form-box col-sm-12 col-lg-4">
+        <h2>Git Logs</h2>
+        <p>Choose the volume of logs:</p>
+        <select name="lines_of_log">
+            <option value="100">Last 100 lines</option>
+            <option value="500">Last 500 lines</option>
+            <option value="1000">Last 1000 lines</option>
+        </select>
+        <br><br>
+       <center> <button onclick="downloadLogs();">Download Git Logs</button>
+        <a id="hidden" target="_blank"></a></center>
+    </div>
+
+    <div class="form-box col-sm-12 col-lg-8">
+        <h2>Deploy React Build</h2>
+        <form onsubmit="deployReactBuild(event)">
+            <table>
+                <tr>
+                    <td>Upload Zip File</td>
+                    <td><input type="file" accept=".zip" name="react_build_file" required></td>
+                </tr>
+            </table>
+            <p style="text-align:center;">
+                <button type="submit" id="react_build_submit_button">Deploy Build</button>
+            </p>
+        </form>
+    </div>
+
 </div>
-<br>
-<br>
-<div class="text-center">
-    <form onsubmit="deployReactBuild(event)">
-        <table align="center">
-            <tr>
-                <td>Upload React Build Zip File</td>
-                <td><input type="file" accept=".zip" name="react_build_file" required></td>
-            </tr>
-        </table>
-        <p><button type="submit" id="react_build_submit_button">Deploy Build</button></p>
-    </form>
-</div>
+</center>
 {% end %}
 
 {% block footer %}
@@ -74,7 +171,6 @@
             $('#pr_submit_button').prop('disabled', false);
         });
     }
-
     function deployReactBuild(event) {
         event.preventDefault();
         
@@ -113,5 +209,36 @@
             }
         });
     }
+    function downloadLogs() {
+        $('button').prop('disabled', true);
+        let lines_of_log = parseInt($(`select[name='lines_of_log'] option:selected`).val());
+        let logs = 'Git Logs:\n';
+        let data = {
+            'lines_of_log': lines_of_log
+        };
+        url = "/admin/tech_team?action=get_git_logs"
+        $.post(url, data).done(function (response) {
+            if (response.status) {
+                logs += response.result.data;
+            } else {
+                alert(response.msg);
+                return;
+            }
+            if ($('#hidden')) {
+                // Check if the element is already in DOM
+                let hiddenElement = $('#hidden')[0];
+                hiddenElement.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(logs);
+                hiddenElement.download = `Last_${lines_of_log}_Git_Logs.txt`;
+                hiddenElement.click();
+            }
+        }).fail(function (error) {
+            alert('Something went wrong! Please try again later.');
+        }).always(function () {
+            $('button').prop('disabled', false);
+            logs += '\n';
+        });
+    }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
+
 {% end %}
