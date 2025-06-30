@@ -8274,7 +8274,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 async with session.post(erp_req_url, data=erp_req_body, headers=erp_req_headers) as _:
                     pass
     ############################################## Update Transaction and Revenue Earnings ############################
-    await updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transaction_id, gateway_type, amount, extra_order_data, ts_package_id, initiated_client_earning, amount_received_in_inr)
+    if temp_session:
+        await updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transaction_id, gateway_type, amount, extra_order_data, ts_package_id, initiated_client_earning, amount_received_in_inr)
 
     ############################################## NOTIFICATION ########################################################
     if not payment_already_completed and ts_package_id or not payment_already_completed and combined_pack:
