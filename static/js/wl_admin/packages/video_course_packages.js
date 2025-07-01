@@ -837,8 +837,8 @@ function showHideFooter(node) {
     }
     if ($(node).prop('checked')) {
         if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
-            if (temp_course_array.length >= 30) {
-                alert("A maximum of 30 videos can be selected at a time.");
+            if (temp_course_array.length >= 100) {
+                alert("A maximum of 100 videos can be selected at a time.");
                 return;
             }
             temp_course_array.push($(node).data('upload_video_data'));
@@ -846,8 +846,8 @@ function showHideFooter(node) {
             $('#selected_video_count').text(`(${temp_course_array.length} Video Selected)`);
             $('#modal_footer_add_video_from_gallery').css('display', temp_course_array.length  ? 'block' : 'none');
         } else {
-            if (new_course_temp_array.length >= 30) {
-                alert("A maximum of 30 videos can be selected at a time.");
+            if (new_course_temp_array.length >= 100) {
+                alert("A maximum of 100 videos can be selected at a time.");
                 return;
             }
             new_course_temp_array.push($(node).data('upload_video_data'));
