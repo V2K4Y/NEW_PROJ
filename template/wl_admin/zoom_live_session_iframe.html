@@ -8,7 +8,7 @@
             It is added explicitly here because if we try to remove it from JS level, it is added again by zoom SDK. -->
         <style>
             /* This CSS is used to hide the zoom native record to cloud button */
-            #audioOptionMenu div.dropdown-menu,
+            div[feature-type="record"] div[role="menu"],
             /* This css is added to hide zoom native whiteboard and whiteboard options for now since we are currently utilizing excalidraw whiteboard */
             .footer-whiteboard-button, a[aria-label="Whiteboards"], a[aria-label="Share Whiteboards Options"],
             /* This CSS is used to hide Stop recording button provided by zoom as it will be of no significance to us and also create multiple cloud recordings for a meeting */
