@@ -2021,12 +2021,14 @@ function addCustomField(parent_element) {
     let custom_field_html = "";
     if (selected_field_type === 'dropdown') {
         let options_list = $('.dropdown_value_field select').val();
+        // Sanitize the input label to create a valid 'name' attribute by replacing spaces with underscores
+        const sanitized_name = input_label.toLowerCase().replace(/\s+/g, '_');      
         custom_field_html = `
                             <div class="mb-2 mt-3 customized_field">
                                 <div class="row align-items-center justify-content-center">
                                     <div class="col-11 pr-0">
                                         <label class="form_label">${input_label.charAt(0).toUpperCase() + input_label.slice(1).toLowerCase()} <span class="eg_gjs_text_red">${input_field_required ? '*' : ''}</span></label>
-                                        <select name="${input_label.toLowerCase()}" class="form-control" style=" cursor: not-allowed; appearance: auto;" ${input_field_required ? 'required': ''} disabled>
+                                        <select name="${sanitized_name}" class="form-control" style=" cursor: not-allowed; appearance: auto;" ${input_field_required ? 'required': ''} disabled>
                                             <option value="" selected disabled>Select ${input_label}</option>
                                         </select>
                                     </div>
@@ -2040,7 +2042,7 @@ function addCustomField(parent_element) {
                             `
         $(form_br_tag).before(custom_field_html);
         options_list.forEach(option => {
-            $(`select[name="${input_label}"]`).append(`<option value="${option}">${option}</option>`);
+            $(`select[name="${sanitized_name}"]`).append(`<option value="${option}">${option}</option>`);
         });
         $('.dropdown_value_field select').html('');
     } else if(selected_field_type==='text') {
