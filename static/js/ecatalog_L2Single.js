@@ -459,7 +459,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	}
 
-	$scope.getDetailsELibraryData = function(ebco_id, overflow_y = false, show_amount_and_btn=false) {
+	$scope.getDetailsELibraryData = function(ebco_id, overflow_y = false, show_amount_and_btn=false, callback = null) {
 		if(overflow_y) {
 			document.body.style.overflowY = 'hidden';
 		}
@@ -501,6 +501,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.e_library_accordion_inner_data[e_library_data[3]].push(e_library_data);
 				});
+				// Execute callback function for open pdf by url when data is fully loaded.
+				if (typeof callback === 'function') {
+					callback();
+				}
 				$scope.total_folder_in_ebco = $scope.e_library_course_details_accordion_data[ebco_id][0] !== undefined ? Object.values($scope.e_library_course_details_accordion_data[ebco_id][0]).length : 0;
 				$scope.package_loader_animation = false;
 			}
@@ -667,7 +671,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 	}
 
-	$scope.togglePopupVideoCourses = function(vdco_id, show_amount_and_btn=false) {
+	$scope.togglePopupVideoCourses = function(vdco_id, show_amount_and_btn=false, callback = null) {
 		$scope.setPopupLeftRightPartMinMaxHeight('vdco');
 		document.body.style.overflowY = 'hidden';
 		$scope.current_product_in_modal = 'vdco';
@@ -707,6 +711,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.video_course_accordion_data[video_course_data[6]].push(video_course_data);
 				});
+				// Execute callback function for play video by url when data is fully loaded.
+				if (typeof callback === 'function') {
+					callback();
+				}
 				$scope.total_folder_in_vdco = data.result.data.folder_details !== undefined ? Object.values(data.result.data.folder_details).length : 0;
 			}
 		},
@@ -1151,26 +1159,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let q_args = new URLSearchParams(window.location.search);
 		if (q_args.get('ebco_id') || q_args.get('vdco_id') || q_args.get('lcco_id')) {
 			if (q_args.get('ebco_id')) {
-				$scope.getDetailsELibraryData(q_args.get('ebco_id'), true);
-				// If ebook_file_id is present in url, open modal to E-library PDF 
-				if (q_args.get('ebook_file_id')) {
-					$scope.e_library_course_details_data[q_args.get('ebco_id')][0][6].forEach((ebook_data) => {
-						if (ebook_data[0] == q_args.get('ebook_file_id')) {
-							$scope.openPdfViewer(this, q_args.get('ebco_id'), ebook_data[0], ebook_data[2], $scope.e_library_course_details_data[q_args.get('ebco_id')][0][7])
-						}
-					});
-				}
+				$scope.getDetailsELibraryData(q_args.get('ebco_id'), true, false, function () {
+					// If ebook_file_id is present in url, open modal to E-library PDF 
+					if (q_args.get('ebook_file_id')) {
+						$scope.e_library_course_details_data[q_args.get('ebco_id')][0][6].forEach((ebook_data) => {
+							if (ebook_data[0] == q_args.get('ebook_file_id')) {
+								$scope.openPdfViewer(this, q_args.get('ebco_id'), ebook_data[0], ebook_data[2], $scope.e_library_course_details_data[q_args.get('ebco_id')][0][7])
+							}
+						});
+					}
+				});
 			} else if (q_args.get('vdco_id')) {
-				$scope.togglePopupVideoCourses(q_args.get('vdco_id'));
-				// Open modal to play video course video, if video_id persists in url
-				if (q_args.get('video_id')) {
-					$scope.video_courses_deatils[q_args.get('vdco_id')][1][6].forEach((video_data) => {
-						if (video_data[0] == q_args.get('video_id')) {
-							$scope.playVideoCourseVideo(q_args.get('vdco_id'), video_data[0], video_data[1], video_data[4], null, $scope.video_courses_deatils[q_args.get('vdco_id')][1][7]);
-							return;
-						}
-					});
-				}
+				$scope.togglePopupVideoCourses(q_args.get('vdco_id'), false, function () {
+					// Open modal to play video course video, if video_id persists in url
+					if (q_args.get('video_id')) {
+						$scope.video_courses_deatils[q_args.get('vdco_id')][1][6].forEach((video_data) => {
+							if (video_data[0] == q_args.get('video_id')) {
+								$scope.playVideoCourseVideo(q_args.get('vdco_id'), video_data[0], video_data[1], video_data[4], null, $scope.video_courses_deatils[q_args.get('vdco_id')][1][7]);
+								return;
+							}
+						});
+					}
+				});
 			} else if (q_args.get('lcco_id')) {
 				let lcco_id = q_args.get('lcco_id');
 				$scope.live_class_course_details.forEach((course_data) => {
