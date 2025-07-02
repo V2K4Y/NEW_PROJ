@@ -4179,7 +4179,10 @@ class Signup_ST1(BaseHandler):
         elif action == "signup_verify_email":
             # Sanitizing Input
             user_name = await self.sanitize_input(self.get_body_argument("full_name"))
-            email = await self.sanitize_input(self.get_body_argument("email"))
+            user_email = self.get_body_argument("email", None)
+            if not user_email:
+                return self.write_api_response("", False, "Email field is required.")
+            email = await self.sanitize_input(user_email)
             mobile_no = self.get_body_argument("phone", None)
             if mobile_no:
                 mobile_no = await sanitizePhoneNo(mobile_no)
