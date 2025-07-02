@@ -9736,7 +9736,10 @@ class CurrentNews(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_all_current_news':
-            page = int(self.get_argument('page', 1))
+            page_num = self.get_argument('page', 1)
+            if not page_num:
+                return self.write_api_response("", False, "Provided page number is invalid.")
+            page = int(page_num)
             max_row_per_page = 10
             offset = (page - 1) * max_row_per_page
             response_ds = {
