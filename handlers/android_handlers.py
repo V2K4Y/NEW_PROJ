@@ -1029,7 +1029,7 @@ class GenericHandler(BaseHandler):
                     log_data = {
                         'live_class_schedule_id': live_class_schedule_id,
                         'zoom_meeting_id': db_result_data['zoom_meeting_id'],
-                        'host_join_time': db_result_data['host_join_time'].isoformat(),
+                        'host_join_time': db_result_data['host_join_time'].isoformat() if db_result_data['host_join_time'] else None,
                         'last_ping_from_host': db_result_data['last_ping_from_host'].isoformat(),
                         'host_explicitly_ended_meeting': db_result_data['host_explicitly_ended_meeting'],
                         'zoom_account_id': db_result_data['zoom_account_id'],
