@@ -1,0 +1,159 @@
+import os
+from dotenv import load_dotenv
+import asyncpg, asyncio, aiohttp
+from tornado import escape
+from functools import reduce
+
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+def getConfirmation(total_size):
+    while True:
+        confirm = input("The total amount of space that will be freed is %s GB. Would you like to proceed? (yes/no)?" % str(total_size / 1024))
+        if confirm in ['yes', 'y']:
+            return True
+        elif confirm in ['no', 'n']:
+            return False
+        else:
+            print("Invalid input. Please enter 'yes', 'y', 'no' or 'n'.")
+
+async def getFileSizeFromFilePath(filePath, dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token):
+    async with aiohttp.ClientSession() as session:
+        url = "https://api.dropboxapi.com/2/files/get_metadata"
+        req_headers = {
+            'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+        }
+        data = {
+            "path": dropbox_base_path_live_folder + filePath,
+            "include_media_info": True
+        }
+        resp = await session.post(url, json=data, headers=req_headers)
+        resp_json = await resp.json()
+    if resp.status != 200:
+        return None, 0
+    # Size in MB and video resolution
+    return resp_json.get("size", 0) / 1024 / 1024, resp_json.get("media_info", {}).get("metadata", {}).get("dimensions", {}).get("height", 0)
+
+async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+
+    async with pool.acquire() as connection:
+        # Get the data of live class recording those have uploaded about to 1 month past.
+        q = '''
+            SELECT ID, dropbox_recorded_video_path, multi_quality_data, dropbox_file_size
+            FROM eg_zoom_scheduled_live_classes
+            WHERE dropbox_recorded_video_path IS NOT NULL AND multi_quality_data IS NOT NULL AND date_created < NOW() - INTERVAL '1 MONTHS'
+            ORDER BY ID DESC;
+            '''
+        db_result_live_class_recording_data = await connection.fetch(q)
+
+        q = '''
+            SELECT meta_key, meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = ANY($1::TEXT[]);
+            '''
+        db_result_dropbox_config = await connection.fetch(q, ['dropbox_base_path_live_folder', 'dropbox_move_data_from_temp_to_live_video_folder_access_token'])
+    dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token = '', ''
+    for row in db_result_dropbox_config:
+        if row['meta_key'] == 'dropbox_base_path_live_folder':
+            dropbox_base_path_live_folder = row['meta_value']
+        elif row['meta_key'] == 'dropbox_move_data_from_temp_to_live_video_folder_access_token':
+            dropbox_move_data_from_temp_to_live_video_folder_access_token = row['meta_value']
+    if not db_result_dropbox_config or dropbox_base_path_live_folder == '' or dropbox_move_data_from_temp_to_live_video_folder_access_token == '':
+        return print("Upload video configuration not set")
+    
+    update_recording_files_data, update_recording_resolution_data, dropbox_files_to_delete, total_size_to_be_free = [], [], [], 0
+    for recording_data in db_result_live_class_recording_data:
+        print("processing live class id : %s" % recording_data['id'])
+        try:
+            multi_quality_data = escape.json_decode(recording_data['multi_quality_data'])
+            max_quality_video_data = reduce(lambda x, y: x if x[0] > y[0] else y, multi_quality_data)
+            # Skip it if main video already replaced with hight quality data
+            if max_quality_video_data[2] == recording_data['dropbox_recorded_video_path']:
+                continue
+            new_file_size, new_file_resolution = await getFileSizeFromFilePath(recording_data['dropbox_recorded_video_path'], dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token)
+            if new_file_resolution != 0:
+                if new_file_resolution == max_quality_video_data[0]:
+                    dropbox_files_to_delete.append(dropbox_base_path_live_folder + recording_data['dropbox_recorded_video_path'])
+                    update_recording_files_data.append((max_quality_video_data[2], new_file_size if new_file_size is not None and new_file_size != 0 else recording_data['dropbox_file_size'], new_file_resolution, recording_data['id']))
+                    total_size_to_be_free += recording_data['dropbox_file_size'] if recording_data['dropbox_file_size'] is not None else 0
+                else:
+                    update_recording_resolution_data.append((new_file_resolution, recording_data['id']))
+        except Exception as e:
+            print("Error (%s) with the live class ID %s and URL %s" % (str(e), recording_data['id'], recording_data['dropbox_recorded_video_path']))
+            continue
+
+    if total_size_to_be_free == 0:
+        return print("No dropbox recording file to be delete for the live class.")
+
+    # confirm before delete dropbox videos
+    if getConfirmation(total_size_to_be_free) is False:
+        return
+
+    # Delete dropbox videos data into batch of 100
+    batch_size = 100
+    for batch_start in range(0, len(update_recording_files_data), batch_size):
+        # Delete video files from dropbox
+        async with aiohttp.ClientSession() as session:
+            url = "https://api.dropboxapi.com/2/files/delete_batch"
+            req_headers = {
+                'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+            }
+            data = {
+                "entries": [
+                    {
+                        "path": file_path
+                    }
+                    for file_path in dropbox_files_to_delete[batch_start: batch_start + batch_size]
+                ]
+            }
+            resp = await session.post(url, json=data, headers=req_headers)
+            resp_json = await resp.json()
+            if "error" in resp_json:
+                with open('main_dropbox_video_delete_error.log', 'w', encoding='utf-8') as f:
+                    for i in range(batch_start, batch_start + batch_size):
+                        if i >= len(update_recording_files_data):
+                            break
+                        f.write(escape.json_encode({'video_id': update_recording_files_data[i][2], 'dropbox_video_url': dropbox_files_to_delete[i]}) + '\n')
+                continue
+        # Update delete recoding path, file size and resolution
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    UPDATE eg_zoom_scheduled_live_classes
+                    SET dropbox_recorded_video_path = $1, dropbox_file_size = $2, resolution = $3
+                    WHERE ID = $4;
+                    '''
+                await connection.executemany(q, update_recording_files_data[batch_start: batch_start + batch_size])
+
+        print("Live class main recording batch delete and updated URL for the batch %s to %s successfully" % (batch_start, batch_start + batch_size))
+    
+    # Update recording video resolution
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+                UPDATE eg_zoom_scheduled_live_classes
+                SET resolution = $1
+                WHERE ID = $2;
+                '''
+            await connection.executemany(q, update_recording_resolution_data)
+
+    print(">>> Recording video resolution data updated successfully.")
+
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())

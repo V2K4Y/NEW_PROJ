@@ -968,6 +968,7 @@ CREATE TABLE eg_live_class_courses (
     course_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
     course_end_date TIMESTAMP WITH TIME ZONE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    resolution INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
