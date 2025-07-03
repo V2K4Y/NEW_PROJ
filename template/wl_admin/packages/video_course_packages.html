@@ -4,7 +4,37 @@
 <link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/packages/video_course_packages.css') }}" />
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <style>
+    .video-thumbnail-container {
+        position: relative;
+        display: inline-block;
+        max-width: 9em;
+        cursor: pointer;
+    }
+
+    .video-thumbnail-container img.thumbnail {
+        width: 100%;
+        display: block;
+    }
+
+    .video-thumbnail-container i.play-icon {
+        position: absolute;
+        box-sizing: border-box;
+        top: 50%;
+        width: 30px;
+        height: 30px;
+        left: 50%;
+        font-size: 1em;
+        color: white;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        visibility: 0.6;
+        background-color: #268dab;
+        border-radius: 50%;
+        padding: 8px 11px;
+    }
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -96,6 +126,16 @@
     .select2-selection::-webkit-scrollbar-thumb {
       background: #a19f9f;
     }
+    @media screen and (max-width: 1024px) {
+        .video-thumbnail-container i.play-icon {
+            width: 15px;
+            height: 15px;
+            font-size: 6px;
+            padding: 5.5px 6px;
+        }     
+     }
+
+
 </style>
 {% end %}
 

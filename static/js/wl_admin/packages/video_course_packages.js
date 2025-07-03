@@ -2193,7 +2193,12 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 }
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;"  onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', false, true)" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `
+                                       <div class="video-thumbnail-container" onclick="playRecordedVideo(this.querySelector('img.thumbnail'), ${row[0]}, '${encodeDataToString(row[1])}', false, true)">
+                                            <img class="thumbnail" src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" thumbnail_video_id="${row[0]}" onload="this.nextElementSibling.style.display = 'flex';" />
+                                            <i class="fas fa-play play-icon" style="display: none;"></i>
+                                        </div>` : '';
+
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
@@ -2227,7 +2232,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <td>
                             <div class="img_loading_background">
                                 ${html_img}
-                            </div>
+                            </div>    
                             <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img', this)" accept="image/*" style="display:none;">
                             <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
                         </td>
