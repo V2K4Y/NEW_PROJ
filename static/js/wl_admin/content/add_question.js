@@ -522,7 +522,13 @@ function updatePassageEditorFromPreviousQuestion(value) {
         let cookies = getCookies();
         let q_no = $('#edit_q select').val();
         if(!$.isNumeric(q_no)) {
-            q_no = $('#que_no_to_load_que_data option:last-child').val();
+            if ($('#que_no_to_load_que_data option:last-child').length > 0) {
+                q_no = $('#que_no_to_load_que_data option:last-child').val();
+            } else {
+                alert("No previous question available.")
+                $('#follows_previous').prop('checked', false);
+                return;
+            }
         } else {
             q_no = parseInt(q_no) - 1;
         }
