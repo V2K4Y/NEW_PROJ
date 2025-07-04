@@ -10185,7 +10185,7 @@ class GenericHandler(BaseHandler):
                 'ft_active_creator_mode': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf', 'ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf', 'ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_chatgpt']
 
             if sub_action == 'get_admin_features':
                 meta_keys.append('ft_allow_app_theme_customisation')
@@ -10225,6 +10225,33 @@ class GenericHandler(BaseHandler):
                             response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
                     elif row['meta_key'] in ['url_telegram', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf']:
                         response_ds[row['meta_key']] = row['meta_value']
+                    elif row['meta_key'] == 'ft_allow_chatgpt':
+                        # Function to pad the plain text to a multiple of 16 bytes
+                        def pad(text):
+                            pad_len = block_size - len(text) % block_size
+                            return text + chr(pad_len) * pad_len
+
+                        # Function to encrypt plain text using AES-128 (ECB mode) and return base64 string
+                        def encrypt(plain_text):
+                            cipher = AES.new(secret_key, AES.MODE_ECB)
+                            padded = pad(plain_text)
+                            encrypted_bytes = cipher.encrypt(padded.encode('utf-8'))
+                            return b64encode(encrypted_bytes).decode('utf-8')
+                        
+                        block_size = 16  # AES block size (16 bytes for AES-128)
+                        if row['meta_value'] == "1":
+                            response_ds[row['meta_key']] = row['meta_value']
+                        else:
+                            # Fetch the ChatGPT API key (meta_value) for the given client_id
+                            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'chatgpt_secret_key';"
+                            secret_key = await connection.fetchval(q)
+                            
+                            # Load the secret key from environment and convert to bytes
+                            secret_key = secret_key.encode('utf-8')
+                            
+                            # Encrypt the API key and send it in the response
+                            chat_gpt_key = encrypt(row['meta_value'])
+                            response_ds[row['meta_key']] = chat_gpt_key
                     else:
                         response_ds[row['meta_key']] = True
                 

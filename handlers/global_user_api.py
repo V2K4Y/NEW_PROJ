@@ -198,7 +198,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_paid_zoom_account_live_class', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library','ft_allow_erp'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_paid_zoom_account_live_class', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_chatgpt', 'ft_allow_erp'], client_id)
                 client_features_dict = dict()
                 if db_result_client_features:
                     client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
@@ -216,6 +216,23 @@ class Clients(GlobalUser_BaseHandler):
                     ist_date = db_result_certificate_payment_data['date_created'].astimezone(ist_timezone)
                     if db_result_certificate_payment_data:
                         certificate_payment_data = {'payment_date' : ist_date.date().isoformat(), 'payment_amount' : db_result_certificate_payment_data['transaction_amount']}
+                
+                chatgpt_payment_data = dict()
+                if 'ft_allow_chatgpt' in client_features_dict:
+                    q = '''
+                        SELECT date_created, transaction_amount::FLOAT
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2;
+                        '''
+                    db_result_chatgpt_payment_data = await connection.fetchrow(q, client_id, 18)
+                
+                    # Define the IST timezone
+                    ist_timezone = pytz.timezone("Asia/Kolkata")
+                    # Convert the UTC datetime to IST
+                    ist_date = db_result_chatgpt_payment_data['date_created'].astimezone(ist_timezone)
+                    if db_result_chatgpt_payment_data:
+                        chatgpt_payment_data = {'payment_date' : ist_date.date().isoformat(), 'payment_amount' : db_result_chatgpt_payment_data['transaction_amount']}
+                
                 live_class_enabled  = client_features_dict['ft_paid_zoom_account_live_class'] if 'ft_paid_zoom_account_live_class' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
@@ -363,6 +380,8 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['ui_customization_data'] = ui_customization_data
             if certificate_payment_data:
                 response_ds['certificate_payment_data'] = certificate_payment_data
+            if chatgpt_payment_data:
+                response_ds['chatgpt_payment_data'] = chatgpt_payment_data
             if DIY_kit_enabled_data is not None:
                 response_ds['diy_kit_data'] = DIY_kit_enabled_data
             if "ft_allow_erp" in client_features_dict:
@@ -1952,13 +1971,38 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, 13, amount, datetime.strptime(payment_date, "%Y-%m-%d"))
                 return self.write_api_response(1)
+            
+        elif action == 'enable_chatgpt_feature':
+            json_data = escape.json_decode(self.request.body.decode())
+            amount = json_data.get('chatgpt_amount')
+            payment_date = json_data.get('chatgpt_date')
+            client_id = int(json_data.get('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, client_id, 'ft_allow_chatgpt', '1')
+                    q = '''
+                        INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, date_created)
+                        VALUES( $1, $2, $3, $4);
+                        '''
+                    await connection.execute(q, client_id, 18, amount, datetime.strptime(payment_date, "%Y-%m-%d"))
+                    q = '''
+                        INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type)
+                        VALUES( $1, $2, $3, $4);
+                        '''
+                    await connection.execute(q, self.current_user, client_id, 'ft_allow_chatgpt', 1)
+                return self.write_api_response(1)
+            
         elif action == 'disable_client_feature':
             json_data = escape.json_decode(self.request.body.decode())
             client_id = json_data.get('client_id')
             transaction_type = json_data.get('transaction_type')
             meta_key = json_data.get('meta_key')
             # List will be update according to need
-            if meta_key not in ["ft_allow_certificate_generation","ft_allow_erp"] :
+            if meta_key not in ["ft_allow_certificate_generation","ft_allow_erp", "ft_allow_chatgpt"] :
                     return self.write_api_response("", False, "Sorry! Disabling this feature is not allowed.")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1967,6 +2011,11 @@ class Clients(GlobalUser_BaseHandler):
                     if transaction_type:
                         q = 'DELETE FROM eg_global_user_transaction WHERE origin_wl_id=$1 AND transaction_type=$2;'
                         await connection.execute(q, client_id, transaction_type)
+                    q = '''
+                        INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type)
+                        VALUES( $1, $2, $3, $4);
+                        '''      
+                    await connection.execute(q, self.current_user, client_id, meta_key, 0)
             if meta_key == "ft_allow_erp":
                 email_body = '''
                         <p>ERP is disabled for the client.</p>

@@ -1,7 +1,7 @@
 "use strict";
 let TEMPLATE_BRAND_NAME = '';
 window.onload = init()
-
+let CHAT_GPT_API;
 let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression to find 4th version google analytics ID
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
@@ -212,6 +212,44 @@ function updateSupportedLanguageList() {
             }
         });
         $('#allowed_languages').html(html);
+    });
+}
+
+// verifying api key if changes
+function verifyApi(button) {
+    $(button).prop('disabled', true);
+    var apiKey = $('#chatgpt_api').val().trim();
+    if(!apiKey) {
+        return generateAlert(false, "API key must be filled for verification.");
+    }
+    $.ajax({
+    url: "https://api.openai.com/v1/models",
+    type: "GET",
+    headers: {
+        "Authorization": "Bearer " + apiKey
+    },
+    success: function(response) {
+        generateAlert(true, "Your API is successfully verified. Please submit for changes");
+        $('#chatgpt_api').val(apiKey)
+    },
+    error: function(xhr) {
+        if (xhr.status === 401) {
+            generateAlert(false, "Sorry! API key is invalid.");
+        } else {
+            generateAlert(false, "Verification failed. Error: " + xhr.status);
+        }
+        if(CHAT_GPT_API === '1' ) {
+            $("#chatgpt_api").val("")
+        }
+        else {
+            $("#chatgpt_api").val(CHAT_GPT_API)
+        }
+    }
+    })
+    .always(function() {
+        $('#verifyApi').prop('disabled', false);
+        $('#portal_submit_btn').prop('disabled', false);
+        $('#verifyApi').addClass('d-none')
     });
 }
 
@@ -910,6 +948,14 @@ function updatePortalSettings(btn) {
     formData.append('allowed_languages', JSON.stringify($('#allowed_languages').val()));
     formData.append('ft_restrict_test_report', $('input[name="enable_disable_restrict_tests_report"]').is(':checked'));
     formData.append('ft_disallow_test_reattempt', $('input[name="disallow_test_reattempt"]').is(':checked'));
+    if ($('#chatgpt_section').length) {
+        if( $('input[name="ft_allow_chatgpt"]').val() == '') {
+            formData.append('ft_allow_chatgpt', 1);
+        }
+        else {
+        formData.append('ft_allow_chatgpt', $('input[name="ft_allow_chatgpt"]').val());
+        }
+    }
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?action=update_portal_settings";
     $.ajax({
         type: 'POST',
@@ -945,6 +991,20 @@ function updatePortalSettings(btn) {
             $(btn).prop('disabled', false);
         }
     });
+}
+
+function checkApi() {
+    setTimeout(() => {
+        const value = $('#chatgpt_api').val().trim();
+        
+        if (value === '') {
+            $('#verifyApi').addClass('d-none');
+            $('#portal_submit_btn').prop('disabled', false);
+        } else {
+            $('#verifyApi').removeClass('d-none');
+            $('#portal_submit_btn').prop('disabled', true);
+        }
+    }, 0); // Wait for DOM to update input value
 }
 
 function resetAllowedSiteSettings() {
@@ -998,7 +1058,20 @@ function resetAllowedSiteSettings() {
                 $(this).hide();
             });
         }
+        CHAT_GPT_API = json_data["ft_allow_chatgpt"] ? json_data["ft_allow_chatgpt"] : "";
+        if(!json_data["ft_allow_chatgpt"]) {
+           $("#chatgpt_section").remove();
+        }
+
+        else if(json_data["ft_allow_chatgpt"] === '1') {
+             $("#chatgpt_api").val("");
+        }
+        else {
+            $("#chatgpt_api").val(json_data["ft_allow_chatgpt"]);
+        }
     });
+    $('#verifyApi').hasClass('d-none') || $('#verifyApi').addClass('d-none');
+    $('#portal_submit_btn').prop('disabled', false);
 }
 
 function toggleServiceProvider(selected) {
