@@ -30,6 +30,8 @@ async def getOAuthClient(pool, eg_hosttable_prefix):
         async with connection.transaction():
             q = "SELECT * FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
             result = await connection.fetchrow(q, eg_hosttable_prefix)
+    if not result: 
+        return None
 
     authlib_data_kwargs = {
         'client_id': result['client_id'],
@@ -69,6 +71,8 @@ def getAuthCallbackURL(fqdn, request):
 class SSO_Login_Initiate(BaseHandler):
     async def get(self):
         auth_client = await getOAuthClient(self.settings['pool'], self.eg_hosttable_prefix)
+        if not auth_client:
+            return self.write_api_response("", False, "SSO is not configured for this client")
         callback_url = getAuthCallbackURL(self.eg_hosttable_meta['fqdn'], self.request)
         uri, state = auth_client.generate_authorize_redirect(callback_url)
         ####################################
@@ -95,6 +99,8 @@ class SSO_Auth_Callback(BaseHandler):
                 self.clear_cookie(state_key, domain=self.eg_hosttable_meta['cookie_domain'])
 
         auth_client = await getOAuthClient(self.settings['pool'], self.eg_hosttable_prefix)
+        if not auth_client:
+            return self.write_api_response("", False, "SSO is not configured for this client")
         # Request 1 (Exchange code for token)
         callback_url = getAuthCallbackURL(self.eg_hosttable_meta['fqdn'], self.request)
         token = auth_client.fetch_access_token(callback_url, **params)
