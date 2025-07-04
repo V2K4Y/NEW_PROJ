@@ -628,14 +628,27 @@ function addPauseResumeRecording() {
     }, 100);
 } 
 
+function enablePauseResumeBtn(pause_resume_btn, current_state) {
+    const set_interval_id = setInterval(() => {
+        if ($(pause_resume_btn).attr('aria-label') !== current_state) {
+            $(pause_resume_btn).removeAttr("disabled");
+            clearInterval(set_interval_id);
+        }
+    }, 100);
+}
+
 // Function to capture the clicked button and send the message to the parent window
 function capturePauseResumeTime(pause_resume_btn) {
+    // Disabling the Pause/Resume button immediately after it is clicked to prevent multiple double-clicking.
+    $(pause_resume_btn).attr("disabled", "disabled");
     let msg_parent = {
         'if_action': 'pause_resume_recording_meeting'
     };
     if ($(pause_resume_btn).attr('aria-label') === 'Resume Recording') {
+        enablePauseResumeBtn(pause_resume_btn, 'Resume Recording');
         msg_parent['btn_clicked'] = 'pause';
     } else if ($(pause_resume_btn).attr('aria-label') === 'Pause Recording') {
+        enablePauseResumeBtn(pause_resume_btn, 'Pause Recording');
         msg_parent['btn_clicked'] = 'resume';
     }
     parent.postMessage(msg_parent, '*');
