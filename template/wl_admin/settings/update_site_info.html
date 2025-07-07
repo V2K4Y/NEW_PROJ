@@ -358,20 +358,17 @@
                             <span class="small text-muted">Once this feature is enabled, students will no longer be able to reattempt any test they have already attempted.</span>
                         </div>
                     </div>
-                    <div class="form-group row" id="chatgpt_section">
+                    <div class="form-group row" id="chatgpt_section" style="display: none;">
                         <label class="col-md-3 col-form-label" for="chatgpt_api">ChatGpt Integration API</label>
                         <div class="col-md-9">
-                            <input type="text" id="chatgpt_api" name="ft_allow_chatgpt" class="form-control" onkeydown="checkApi()"  required>
+                            <input type="text" id="chatgpt_api" name="ft_allow_chatgpt" class="form-control" required>
                             <div class="small text-muted">Insert API key for integration chatgpt.</div>
-                            <div class="btn btn-sm btn-success float-end d-none" id="verifyApi"  onclick="verifyApi(this);">
-                                <i class="fa fa-dot-circle-o"></i> Verify
-                            </div>
                         </div>
                     </div>
                 </form>
             </div>
             <div class="card-footer">
-                <button class="btn btn-sm btn-primary" id="portal_submit_btn" type="submit" onclick="updatePortalSettings(this);">
+                <button class="btn btn-sm btn-primary" id="portal_submit_btn" type="submit" onclick="submitPortalSettingsValue(this);">
                     <i class="fa fa-dot-circle-o"></i> Submit</button>
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetAllowedSiteSettings();">
                     <i class="fa fa-ban"></i> Reset</button>
