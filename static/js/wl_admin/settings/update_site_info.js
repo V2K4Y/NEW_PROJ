@@ -216,42 +216,31 @@ function updateSupportedLanguageList() {
 }
 
 // verifying api key if changes
-function verifyApi(button) {
-    $(button).prop('disabled', true);
-    var apiKey = $('#chatgpt_api').val().trim();
-    if(!apiKey) {
-        return generateAlert(false, "API key must be filled for verification.");
-    }
-    $.ajax({
-    url: "https://api.openai.com/v1/models",
-    type: "GET",
-    headers: {
-        "Authorization": "Bearer " + apiKey
-    },
-    success: function(response) {
-        generateAlert(true, "Your API is successfully verified. Please submit for changes");
-        $('#chatgpt_api').val(apiKey)
-    },
-    error: function(xhr) {
-        if (xhr.status === 401) {
-            generateAlert(false, "Sorry! API key is invalid.");
-        } else {
-            generateAlert(false, "Verification failed. Error: " + xhr.status);
+function verifyChatGptApi(callback) {
+    Pace.ignore(function () {
+        let api_key = $('#chatgpt_api').val().trim();
+        if (!api_key) {
+            generateAlert(false, "API key must be filled for verification.");
+            if (typeof callback === 'function') callback(false);
+            return;
         }
-        if(CHAT_GPT_API === '1' ) {
-            $("#chatgpt_api").val("")
-        }
-        else {
-            $("#chatgpt_api").val(CHAT_GPT_API)
-        }
-    }
+        $.ajax({
+            url: "https://api.openai.com/v1/models",
+            type: "GET",
+            headers: {
+                "Authorization": "Bearer " + api_key
+            },
+            success: function(response) {
+                callback(true); // API key is valid
+            },
+            error: function(xhr) {
+                callback(false); // API key is invalid
+            }
+        });
     })
-    .always(function() {
-        $('#verifyApi').prop('disabled', false);
-        $('#portal_submit_btn').prop('disabled', false);
-        $('#verifyApi').addClass('d-none')
-    });
 }
+
+
 
 function resetAllowedOtpMethod() {
     const url = "/api/v1/wl_admin/ajax_update_siteinfo?enabled_otp_delivery_method";
@@ -932,7 +921,7 @@ function showHideDelayInputFields() {
     });
 }
 
-function updatePortalSettings(btn) {
+function submitPortalSettingsValue(btn) {
     $(btn).prop('disabled', true);
     let formData = new FormData();
     if(document.getElementById('delay_checkbox').checked) {
@@ -956,6 +945,22 @@ function updatePortalSettings(btn) {
         formData.append('ft_allow_chatgpt', $('input[name="ft_allow_chatgpt"]').val());
         }
     }
+    if ($('input[name="ft_allow_chatgpt"]').val()) {
+        verifyChatGptApi(function(is_valid) {
+            if (is_valid) {
+                updatePortalSetting(formData)
+                // proceed with logic
+            } else {
+                generateAlert(false, "ChatGPT API key is not valid.");
+                $(btn).prop('disabled', false);
+            }
+        });
+    } else {
+        updatePortalSetting(formData)
+    }
+}
+
+function updatePortalSetting(formData) {
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?action=update_portal_settings";
     $.ajax({
         type: 'POST',
@@ -991,20 +996,6 @@ function updatePortalSettings(btn) {
             $(btn).prop('disabled', false);
         }
     });
-}
-
-function checkApi() {
-    setTimeout(() => {
-        const value = $('#chatgpt_api').val().trim();
-        
-        if (value === '') {
-            $('#verifyApi').addClass('d-none');
-            $('#portal_submit_btn').prop('disabled', false);
-        } else {
-            $('#verifyApi').removeClass('d-none');
-            $('#portal_submit_btn').prop('disabled', true);
-        }
-    }, 0); // Wait for DOM to update input value
 }
 
 function resetAllowedSiteSettings() {
@@ -1065,12 +1056,13 @@ function resetAllowedSiteSettings() {
 
         else if(json_data["ft_allow_chatgpt"] === '1') {
              $("#chatgpt_api").val("");
+             $("#chatgpt_section").show();
         }
         else {
             $("#chatgpt_api").val(json_data["ft_allow_chatgpt"]);
+            $("#chatgpt_section").show();
         }
     });
-    $('#verifyApi').hasClass('d-none') || $('#verifyApi').addClass('d-none');
     $('#portal_submit_btn').prop('disabled', false);
 }
 
