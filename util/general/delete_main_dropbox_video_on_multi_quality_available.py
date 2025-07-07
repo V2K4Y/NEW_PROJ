@@ -95,62 +95,52 @@ async def main():
             print("Error (%s) with the live class ID %s and URL %s" % (str(e), recording_data['id'], recording_data['dropbox_recorded_video_path']))
             continue
 
-    if total_size_to_be_free == 0:
-        return print("No dropbox recording file to be delete for the live class.")
+    async with pool.acquire() as connection:
+        # Update recording video resolution if required
+        if update_recording_resolution_data:
+            async with connection.transaction():
+                q = '''
+                    UPDATE eg_zoom_scheduled_live_classes
+                    SET resolution = $1
+                    WHERE ID = $2;
+                    '''
+                await connection.executemany(q, update_recording_resolution_data)
 
-    # confirm before delete dropbox videos
-    if getConfirmation(total_size_to_be_free) is False:
-        return
+            print(">>> Recording video resolution data updated successfully.")
 
-    # Delete dropbox videos data into batch of 100
-    batch_size = 100
-    for batch_start in range(0, len(update_recording_files_data), batch_size):
-        # Delete video files from dropbox
-        async with aiohttp.ClientSession() as session:
-            url = "https://api.dropboxapi.com/2/files/delete_batch"
-            req_headers = {
-                'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
-            }
-            data = {
-                "entries": [
-                    {
-                        "path": file_path
-                    }
-                    for file_path in dropbox_files_to_delete[batch_start: batch_start + batch_size]
-                ]
-            }
-            resp = await session.post(url, json=data, headers=req_headers)
-            resp_json = await resp.json()
-            if "error" in resp_json:
-                with open('main_dropbox_video_delete_error.log', 'w', encoding='utf-8') as f:
-                    for i in range(batch_start, batch_start + batch_size):
-                        if i >= len(update_recording_files_data):
-                            break
-                        f.write(escape.json_encode({'video_id': update_recording_files_data[i][2], 'dropbox_video_url': dropbox_files_to_delete[i]}) + '\n')
-                continue
-        # Update delete recoding path, file size and resolution
-        async with pool.acquire() as connection:
+        if total_size_to_be_free == 0:
+            return print("No dropbox recording file to be delete for the live class.")
+
+        # confirm before delete dropbox videos
+        if getConfirmation(total_size_to_be_free) is False:
+            return
+
+        for recording_index in range(len(update_recording_files_data)):
+            # Delete video files from dropbox
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "path": dropbox_files_to_delete[recording_index]
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+                if "error" in resp_json:
+                    with open('main_dropbox_video_delete_error.log', 'w', encoding='utf-8') as f:
+                        f.write(escape.json_encode({'video_id': update_recording_files_data[recording_index][3], 'dropbox_video_url': dropbox_files_to_delete[recording_index], 'error': resp_json}) + '\n')
+                    continue
+            # Update delete recoding path, file size and resolution
             async with connection.transaction():
                 q = '''
                     UPDATE eg_zoom_scheduled_live_classes
                     SET dropbox_recorded_video_path = $1, dropbox_file_size = $2, resolution = $3
                     WHERE ID = $4;
                     '''
-                await connection.executemany(q, update_recording_files_data[batch_start: batch_start + batch_size])
+                await connection.execute(q, *update_recording_files_data[recording_index])
 
-        print("Live class main recording batch delete and updated URL for the batch %s to %s successfully" % (batch_start, batch_start + batch_size))
-    
-    # Update recording video resolution
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = '''
-                UPDATE eg_zoom_scheduled_live_classes
-                SET resolution = $1
-                WHERE ID = $2;
-                '''
-            await connection.executemany(q, update_recording_resolution_data)
-
-    print(">>> Recording video resolution data updated successfully.")
+        print("Live class main recording successfully for the ID : %s" % update_recording_files_data[recording_index][3])
 
 
 
