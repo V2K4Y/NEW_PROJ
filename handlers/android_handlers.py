@@ -1025,20 +1025,6 @@ class GenericHandler(BaseHandler):
                 if db_result_data['last_ping_from_host'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
                 elif db_result_data['zoom_account_id'] is None or db_result_data['host_explicitly_ended_meeting']:
-                    utc_timestamp = datetime.utcnow()
-                    log_data = {
-                        'live_class_schedule_id': live_class_schedule_id,
-                        'zoom_meeting_id': db_result_data['zoom_meeting_id'],
-                        'host_join_time': db_result_data['host_join_time'].isoformat() if db_result_data['host_join_time'] else None,
-                        'last_ping_from_host': db_result_data['last_ping_from_host'].isoformat(),
-                        'host_explicitly_ended_meeting': db_result_data['host_explicitly_ended_meeting'],
-                        'zoom_account_id': db_result_data['zoom_account_id'],
-                        'is_meeting_active': db_result_data['is_meeting_active']
-                    }
-                    error_msg = "Client ID- %s\n%s\n%s\n\n\n" % (self.eg_hosttable_prefix, utc_timestamp, escape.json_encode(log_data))
-                    # Temporarily logging in the static folder for tracking and debugging purposes
-                    with open('static/live_class_meeting_ended.log', 'a', encoding="utf-8") as f:
-                        f.write(error_msg)
                     return self.write_api_response("", False, "Meeting has already ended")
                 else:
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
