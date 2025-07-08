@@ -182,7 +182,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.articles_data = [];
 	$scope.app_feature_status_data = [];
 	$scope.show_article_individually = false;
-	$scope.get_test_details_function_load_complete = false;
+	$scope.show_exam_info_data = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	$scope.start_test_button_key = null;
 	$scope.language_code = '1';
@@ -448,6 +448,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$('#ajax_loading_base').css('display', 'none');
 				}
 				$scope.is_first_view_api_called = true;
+				$scope.show_exam_info_data = true;
 				$scope.e_library_course_details = data.result.data;
 				$scope.e_library_course_details.forEach((item) => {	
 					$scope.total_ebooks_count += item[3];
@@ -539,6 +540,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$('#ajax_loading_base').css('display', 'none');
 				}
 				$scope.is_first_view_api_called = true;
+				$scope.show_exam_info_data = true;
 				$scope.video_courses_card_data_deatils = data.result.data;
 			}
 		},
@@ -808,6 +810,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$('#ajax_loading_base').css('display', 'none');
 				}
 				$scope.is_first_view_api_called = true;
+				$scope.show_exam_info_data = true;
 				$scope.live_class_course_details = data.result.data.live_class_course_details;
 
 				$scope.live_class_course_details.map((item) => {
@@ -1415,7 +1418,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						$scope.toggle_div($scope.sub_data.name);
 					}
 					$('#quiz_cointaoner').show(50);
-					$scope.get_test_details_function_load_complete = true;
+					$scope.show_exam_info_data = true;
 					$('#about_exam').show(100);
 					$('#no_pack_msg').show(100);
 					$timeout(function() {
