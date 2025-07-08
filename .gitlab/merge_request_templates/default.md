@@ -93,7 +93,7 @@
         * **Mention your test cases here -**
         1. 
     - L2 Page file Changes
-        - [ ] 🟢 Tested — I have followed the [L2 Page Testing Guidelines](../../docs/L2%20Page%20Desktop/L2%20Page%20Testing%20Guidelines.md)
+        - [ ] 🟢 Tested — I have followed the [L2 Page Testing Guidelines](https://gitlab.com/shashwat-vik/shaman-mirror/-/blob/whitelabel/docs/L2%20Page%20Desktop/L2%20Page%20Testing%20Guidelines.md)
         - [ ] 🔴 Testing not required
 
 # **I acknowledge below**
