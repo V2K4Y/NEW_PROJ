@@ -190,6 +190,12 @@ h5 {
   margin: 0px;
 }
 
+.chatbox  table, .chatbox th, .chatbox td {
+  border: 1px solid black;
+  padding: 3px 6px;
+  text-align: center;
+}
+
 .chatbox .chat p.error {
   color: #721c24;
   background: #f8d7da;

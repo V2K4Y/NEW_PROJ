@@ -124,39 +124,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <!-- Marked for Markdown -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
     <!-- KaTeX -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/contrib/auto-render.min.js"></script>
-
-    <script>
-        // Call this after setting innerHTML with Marked output
-        document.addEventListener("DOMContentLoaded", function () {
-            renderMathInElement(document.body, {
-            delimiters: [
-                { left: "$$", right: "$$", display: true },
-                { left: "\\[", right: "\\]", display: true },
-                { left: "$", right: "$", display: false },
-                { left: "\\(", right: "\\)", display: false }
-            ],
-            throwOnError: false
-            });
-        });
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js" defer ></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/contrib/auto-render.min.js" defer></script>
+    <!-- Override KaTeX styles to improve layout and mobile responsiveness -->
     <style>
         .katex {
             white-space: normal !important; 
             overflow-wrap: break-word;     
             word-break: break-word;
             max-width: 100%;
+            text-align: left;
         }
-
         .katex-display {
             white-space: normal !important;
             overflow-wrap: break-word;
             word-break: break-word;
-            text-align: left; 
             max-width: 100%;
         }
     </style>
@@ -397,28 +382,6 @@
             adjustIframeHeight();
         });
         
-        function getVernacularTextContent(callback = null) {
-            let lang_code = getLanguageCode();
-            let json_file_path = '/static/json/final_static_text_json/homepage_template_2_iframe_' + lang_code + '.json';
-            let vernacular_text_data = {};
-            fetch(json_file_path)
-                .then(response => {
-                    if (!response.ok) {
-                        if (response.status === 404) {
-                            return getVernacularTextContent("1");
-                        }
-                        throw new Error(`HTTP error! Status: ${response.status}`);
-                    }
-                    return response.json();
-                }).then(data => {
-                    document.getElementById('chat_gpt_header_title').innerText = data['chatgpt_text'][0]
-                    document.getElementById('chat_gpt_welcome1').innerText = data['chatgpt_text'][1]
-                    document.getElementById('chat_gpt_welcome2').innerText = data['chatgpt_text'][2]
-                    document.getElementById('chat_gpt_text_input').placeholder = data['chatgpt_text'][3]
-                })
-                .catch(error => console.error("Error fetching JSON:", error));
-        }
-        getVernacularTextContent()
     </script>
 
      <!-- decrept chatgpt key  -->
