@@ -54,7 +54,7 @@ async def main():
         q = '''
             SELECT ID, dropbox_recorded_video_path, multi_quality_data, dropbox_file_size
             FROM eg_zoom_scheduled_live_classes
-            WHERE dropbox_recorded_video_path IS NOT NULL AND multi_quality_data IS NOT NULL AND date_created < NOW() - INTERVAL '1 MONTHS'
+            WHERE dropbox_recorded_video_path IS NOT NULL AND multi_quality_data IS NOT NULL AND resolution IS NULL
             ORDER BY ID DESC;
             '''
         db_result_live_class_recording_data = await connection.fetch(q)
@@ -114,7 +114,13 @@ async def main():
         # confirm before delete dropbox videos
         if getConfirmation(total_size_to_be_free) is False:
             return
-
+        
+        q = '''
+            SELECT meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = $1;
+            '''
+        dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q, 'dropbox_move_data_from_temp_to_live_video_folder_access_token')
         for recording_index in range(len(update_recording_files_data)):
             # Delete video files from dropbox
             async with aiohttp.ClientSession() as session:
@@ -128,7 +134,7 @@ async def main():
                 resp = await session.post(url, json=data, headers=req_headers)
                 resp_json = await resp.json()
                 if "error" in resp_json:
-                    with open('main_dropbox_video_delete_error.log', 'w', encoding='utf-8') as f:
+                    with open('main_dropbox_video_delete_error.log', 'a', encoding='utf-8') as f:
                         f.write(escape.json_encode({'video_id': update_recording_files_data[recording_index][3], 'dropbox_video_url': dropbox_files_to_delete[recording_index], 'error': resp_json}) + '\n')
                     continue
             # Update delete recoding path, file size and resolution
@@ -140,7 +146,7 @@ async def main():
                     '''
                 await connection.execute(q, *update_recording_files_data[recording_index])
 
-        print("Live class main recording successfully for the ID : %s" % update_recording_files_data[recording_index][3])
+            print("Live class main recording successfully for the ID : %s" % update_recording_files_data[recording_index][3])
 
 
 
