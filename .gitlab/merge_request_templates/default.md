@@ -92,6 +92,9 @@
         - [ ] 🔴 Testing not required
         * **Mention your test cases here -**
         1. 
+    - L2 Page file Changes
+        - [ ] 🟢 Tested — I have followed the [L2 Page Testing Guidelines](../../docs/L2%20Page%20Desktop/L2%20Page%20Testing%20Guidelines.md)
+        - [ ] 🔴 Testing not required
 
 # **I acknowledge below**
 - [Guidelines for Coding Practices](https://docs.google.com/document/d/1r78pIV324wWfxwiMadsU1-M-0YITX2KK/edit#heading=h.5bv8q84hrkds) has been followed
