@@ -145,6 +145,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	let is_test_api_called = false;
 	let is_show_pk_called = false;
 	let is_load_desc_called  = false;
+	const search_parent_container = document.querySelector('.search_parent_container');
+	const eg_search_input = document.getElementById('eg_search_input');
 	$scope.is_slider_initialized = false;
 	$scope.is_about_us_section_sticky = false;
 	$scope.is_sidebar_exam_info_fixed = true;
@@ -182,6 +184,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.articles_data = [];
 	$scope.app_feature_status_data = [];
 	$scope.show_article_individually = false;
+	$scope.show_exam_info_data = false;
 	$scope.show_exam_info_data = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	$scope.start_test_button_key = null;
@@ -467,6 +470,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.setPopupLeftRightPartMinMaxHeight('ebco');
 		$scope.current_product_in_modal = 'ebco';
 		$scope.e_library_accordion_inner_data = {};
+		$scope.e_library_accordion_filter_inner_data = {};
 		$scope.package_loader_animation = true;
 		$scope.e_library_course_details_accordion_data = [];
 		$scope.show_amount_and_btn = show_amount_and_btn;
@@ -502,12 +506,32 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.e_library_accordion_inner_data[e_library_data[3]].push(e_library_data);
 				});
+				$scope.e_library_accordion_filter_inner_data = $scope.e_library_accordion_inner_data;
 				// Execute callback function for open pdf by url when data is fully loaded.
 				if (typeof callback === 'function') {
 					callback();
 				}
 				$scope.total_folder_in_ebco = $scope.e_library_course_details_accordion_data[ebco_id][0] !== undefined ? Object.values($scope.e_library_course_details_accordion_data[ebco_id][0]).length : 0;
 				$scope.package_loader_animation = false;
+				// Calculate total number of ebooks across all folders
+				let total_ebooks = 0;
+				Object.values($scope.e_library_accordion_inner_data).forEach(folder_data => {
+					total_ebooks += folder_data.length;
+				});
+				if (eg_search_input) {
+					// Show search container if more than one folder or ebook exists (for folder-wise or ebook name-wise search)
+					if ($scope.total_folder_in_ebco > 1 || total_ebooks > 1) {
+						search_parent_container.style.display = 'flex';
+					} else if (total_ebooks === 1) {
+						search_parent_container.style.display = 'none';
+					}
+					// Show placeholder
+					if ($scope.total_folder_in_ebco > 1) {
+						eg_search_input.placeholder = $scope.vernacularStaticTextContent["search_text"][4];
+					} else if (total_ebooks > 1) {
+						eg_search_input.placeholder = $scope.vernacularStaticTextContent["search_text"][5];
+					}
+				}
 			}
 		},
 		function (error) {
@@ -679,6 +703,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.current_product_in_modal = 'vdco';
 		$scope.current_vdco_id = vdco_id;
 		$scope.video_course_accordion_data = {};
+		$scope.filtered_video_course_accordion_data = {};
 		$scope.total_videos_duration = 0;
 		$scope.show_amount_and_btn = show_amount_and_btn;
 
@@ -713,11 +738,33 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.video_course_accordion_data[video_course_data[6]].push(video_course_data);
 				});
+				// Init filtered data for search
+				$scope.filtered_video_course_accordion_data = $scope.video_course_accordion_data;
+				$scope.filtered_folders_order = $scope.folders_order;
 				// Execute callback function for play video by url when data is fully loaded.
 				if (typeof callback === 'function') {
 					callback();
 				}
 				$scope.total_folder_in_vdco = data.result.data.folder_details !== undefined ? Object.values(data.result.data.folder_details).length : 0;
+				// Calculate total number of videos across all folders
+				let total_videos = 0;
+				Object.values($scope.video_course_accordion_data).forEach(folder_data => {
+					total_videos += folder_data.length;
+				});
+				if (eg_search_input) {
+					// Show search container if more than one folder or video exists (for folder-wise or video name-wise search)
+					if ($scope.total_folder_in_vdco > 1 || total_videos > 1) {
+						search_parent_container.style.display = 'flex';
+					} else if (total_videos == 1) {
+						search_parent_container.style.display = 'none';
+					}
+					// Show placeholder
+					if ($scope.total_folder_in_vdco > 1) {
+						eg_search_input.placeholder = $scope.vernacularStaticTextContent["search_text"][2];
+					} else if (total_videos > 1) {
+						eg_search_input.placeholder = $scope.vernacularStaticTextContent["search_text"][3];
+					}
+				}
 			}
 		},
 		function (error) {
@@ -1202,6 +1249,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		// Show scroller
 		document.body.style.overflowY = 'auto';
 		$scope.current_product_in_modal = null;
+		// Reset search input and hide 'no match found' message when modal is closed.
+		eg_search_input.value = '';
+		eg_search_input.placeholder = '';
+		$scope.no_search_match_found = false;
 	}
 
 	$scope.togglePopupData = function (course_id, lcco_purchased, show_amount_and_btn=false) {
@@ -1213,6 +1264,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.live_class_course_details_modal = [];
 		$scope.free_live_class_data = [];
 		$scope.paid_scheduled_class_data = {};
+		$scope.filtered_paid_scheduled_class_data = {};
 		$scope.show_amount_and_btn = show_amount_and_btn;
 		let req = {
 			url: `/api/v2/cart/exam_package/0?lcco_id=${course_id}`,
@@ -1241,6 +1293,32 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.paid_scheduled_class_data[live_class_data[2]].push(live_class_data);
 				});
+				if (eg_search_input) {
+					// Extract all subject IDs (keys) and their corresponding values (arrays of scheduled classes)
+					const subject_key = Object.keys($scope.paid_scheduled_class_data);
+					const subject_values = Object.values($scope.paid_scheduled_class_data);
+					// Check if there is only one subject and its ID is "null" — this indicates that the subject-wise data is unavailable and all items are grouped under a "null" key
+					// This implies there is no valid subject data available
+					const subject_not_available = subject_key.length === 1 && subject_key[0] === 'null';
+					/*
+						* Show or hide the search container based on availability of subject data:
+						* - Show the search input if there are multiple valid subjects (`subject_key.length > 1`)
+						* - Or, if subject is marked as 'null' but still contains more than one class/item (`subject_values[0].length > 1`)
+						* - Otherwise, hide the search input
+					*/
+					if (subject_key.length > 1 || (subject_not_available && subject_values[0].length > 1)) {
+						if(search_parent_container) search_parent_container.style.display = 'flex';
+					} else if(subject_values[0].length == 1) {
+						if(search_parent_container) search_parent_container.style.display = 'none';
+					}
+					// Show placeholder based on subject wise search and lecture name wise search
+					if ((subject_not_available || subject_key.length === 1) && subject_values[0].length > 1) {
+						eg_search_input.placeholder = $scope.vernacularStaticTextContent["search_text"][1];
+					} else if (subject_key.length > 1) {
+						eg_search_input.placeholder = $scope.vernacularStaticTextContent["search_text"][0];
+					}
+				}
+				$scope.filtered_paid_scheduled_class_data = $scope.paid_scheduled_class_data;
 				$scope.total_subject_in_lcco = $scope.paid_scheduled_class_data !== undefined ? Object.values($scope.paid_scheduled_class_data).length : 0;
 			}
 		},
@@ -1249,7 +1327,185 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	}
 
-	
+	$scope.filterDataByKey = function (search_text) {
+		// Function to filter data based on the search text
+		const product_type = $scope.current_product_in_modal;
+		if (product_type === 'lcco' && $scope.live_class_course_details_modal && $scope.live_class_course_details_modal.length > 0) {
+			$scope.liveClassfilterdData(search_text);
+		}
+
+		if (product_type === 'ebco' && $scope.e_library_course_details_accordion_data && Object.keys($scope.e_library_course_details_accordion_data).length > 0) {
+			$scope.filterVideoOrElibraryAccordionData(search_text, false);
+		}
+
+		if (product_type === 'vdco' && $scope.video_course_accordion_data && Object.keys($scope.video_course_accordion_data).length > 0) {
+			$scope.filterVideoOrElibraryAccordionData(search_text, true);
+		}
+		// Empty search case
+		$scope.emptySearchCaseImageCenter()	
+	}
+
+	$scope.emptySearchCaseImageCenter = function () {
+		const getHeight = (selector) => {
+			const $el = $(selector);
+			return $el.length > 0 ? $el.height() : 0;
+		};
+
+		const modal_right_side_height = getHeight('.modal_slider_right');
+		const total_content_height = getHeight('#eg_free_live_class_heading') + getHeight('.on_going_class_card_modal') + getHeight('#eg_lecture_or_subject_height') + getHeight('.search_parent_container');
+		const empty_search_container = document.getElementById('empty_search_container');
+		if (empty_search_container) {
+			empty_search_container.style.height = (modal_right_side_height - total_content_height) + 'px';
+		}
+	}
+
+	$scope.liveClassfilterdData = function (search_text) {
+		// Function to filter live class data either by subject name or lecture title
+		if (!search_text || !$scope.paid_scheduled_class_data || !$scope.live_class_course_details_modal[2]) {
+			// If no search text or required data is missing, show all scheduled classes
+			$scope.filtered_paid_scheduled_class_data = $scope.paid_scheduled_class_data;
+			$scope.no_search_match_found = false;
+			$scope.open_matched_accordions = [];
+			return;
+		}
+		const filtered_data = {};
+		const matched_accordion_ids = [];
+		const search = search_text.toLowerCase();
+		const subject_map = $scope.live_class_course_details_modal[2].subjects || {};
+		// Loop through all scheduled class data (grouped by subject_id)
+		for (const subject_id in $scope.paid_scheduled_class_data) {
+			const schedule_class_list = $scope.paid_scheduled_class_data[subject_id];
+			let subject_name_match = false;
+			let lecture_name_match = false;
+			const is_single_subject = Object.keys($scope.paid_scheduled_class_data).length === 1;
+			// Check if the subject name matches the search string
+			if (!is_single_subject && subject_id !== 'null' && subject_map[subject_id] && subject_map[subject_id][0]) {
+				const subject_name = subject_map[subject_id][0].toLowerCase();
+				subject_name_match = subject_name.includes(search);
+			}
+			// Filter lectures where the title matches the search string
+			const matching_lectures = schedule_class_list.filter(item => {
+				return item[0] && item[0].toLowerCase().includes(search);
+			});
+			lecture_name_match = matching_lectures.length > 0;
+			// If subject name and lecture match, or only lecture match → open accordion
+			// If only subject match → don't open accordion, but show all its data
+			if (subject_name_match || lecture_name_match) {
+				filtered_data[subject_id] = lecture_name_match ? matching_lectures : schedule_class_list;
+				if (lecture_name_match) {
+					matched_accordion_ids.push(subject_id);
+				}
+			}
+		}
+		$scope.no_search_match_found = Object.keys(filtered_data).length === 0;
+		// Update scope variable with filtered data
+		$scope.filtered_paid_scheduled_class_data = filtered_data;
+		$scope.open_matched_accordions = matched_accordion_ids;
+	}
+
+	$scope.filterVideoOrElibraryAccordionData = function (search_text, is_video_course) {
+		// Function to filter video course or e-library accordion data based on search text
+		if (!search_text) {
+			// If there's no search input, restore original unfiltered data
+			if (is_video_course) {
+				$scope.filtered_video_course_accordion_data = $scope.video_course_accordion_data;
+				$scope.filtered_folders_order = $scope.folders_order;
+			} else {
+				$scope.e_library_accordion_filter_inner_data = $scope.e_library_accordion_inner_data;
+			}
+			$scope.no_search_match_found = false;
+			$scope.open_matched_accordions = [];
+			return;
+		}
+
+		const filtered_result = {};
+		const matched_accordion_ids = [];
+		const search = search_text.toLowerCase();
+		// Validate if course details exist for the selected course type
+		const is_data_available = is_video_course
+			? $scope.video_courses_deatils && $scope.video_courses_deatils[$scope.current_vdco_id]
+			: $scope.e_library_course_details_accordion_data && $scope.e_library_course_details_accordion_data[$scope.current_ebco_id];
+
+		if (!is_data_available) {
+			$scope.no_search_match_found = false;
+			return;
+		}
+
+		// Get current accordion data and folder names based on course type
+		const accordion_data = is_video_course ? $scope.video_course_accordion_data : $scope.e_library_accordion_inner_data;
+		const folder_names = is_video_course ? $scope.video_courses_deatils[$scope.current_vdco_id][0] : $scope.e_library_course_details_accordion_data[$scope.current_ebco_id][0];
+		const has_folders = is_video_course ? $scope.total_folder_in_vdco > 0 : $scope.total_folder_in_ebco > 0;
+		const new_folders_order = [];
+		const is_single_folder = Object.keys(accordion_data).length === 1;
+		// Loop through all folders
+		for (const folder_id in accordion_data) {
+			const folder_items = accordion_data[folder_id];
+			const folder_name = !is_single_folder && has_folders && folder_names[folder_id] ? folder_names[folder_id].toLowerCase() : '';
+			let matched_items = [];
+
+			// Case 1: Folder name matches
+			const is_folder_name_matched = has_folders && folder_name.includes(search);
+			// Case 2: Check for matching items
+			matched_items = folder_items.filter(item => {
+				const title = item[1];
+				return title && typeof title === 'string' && title.toLowerCase().includes(search);
+			});
+
+			// Case 3: Show folder if either folder name or items matched
+			if (is_folder_name_matched || matched_items.length > 0) {
+				// If item(s) matched, filter them; else show all items (folder name matched only)
+				filtered_result[folder_id] = matched_items.length > 0 ? matched_items : folder_items;
+
+				// Maintain order
+				if (is_video_course) new_folders_order.push(folder_id);
+
+				// Open folder only if item(s) matched
+				if (matched_items.length > 0) {
+					matched_accordion_ids.push(folder_id);
+				}
+			}
+		}
+
+		// Store which accordions should be opened
+		$scope.open_matched_accordions = matched_accordion_ids;
+		// Show 'no result' message if no matches found
+		$scope.no_search_match_found = Object.keys(filtered_result).length === 0;
+		// Assign filtered result back to scope variables based on course type
+		if (is_video_course) {
+			$scope.filtered_video_course_accordion_data = filtered_result;
+			$scope.filtered_folders_order = new_folders_order.length > 0 ? new_folders_order : [null];
+		} else {
+			$scope.e_library_accordion_filter_inner_data = filtered_result;
+		}
+	}
+
+	$scope.toggleAccordion = function (accordion_id) {
+		if (!$scope.open_matched_accordions) $scope.open_matched_accordions = [];
+		const index = $scope.open_matched_accordions.indexOf(accordion_id);
+		if (index > -1) {
+			// collapse the accordion
+			$scope.open_matched_accordions.splice(index, 1);
+		} else {
+			// expand the accordion
+			$scope.open_matched_accordions.push(accordion_id);
+		}
+	};
+
+
+	$scope.isAccordionOpen = function (accordion_id) {
+		// If only one subject or it's included in matched accordion list or it's 'null', open accodion it
+		if (
+			($scope.current_product_in_modal === 'lcco' && $scope.total_subject_in_lcco === 1) ||
+			($scope.current_product_in_modal === 'vdco' && $scope.total_folder_in_vdco === 1) ||
+			($scope.current_product_in_modal === 'ebco' && $scope.total_folder_in_ebco === 1) ||
+			accordion_id === 'null' || accordion_id == null
+		) {
+			return true;
+		}
+
+		return ($scope.open_matched_accordions && $scope.open_matched_accordions.includes(accordion_id));
+	};
+
 	$scope.addCommaInCurrency = function (price) {
 		if(price === undefined){
 			return;
