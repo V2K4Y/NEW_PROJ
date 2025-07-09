@@ -631,7 +631,7 @@
 							</div>
 						</div>
 						<div class="col-xs-8 col-sm-8 col-md-8 col-lg-8 modal_slider_right">
-							<div class="live_class_free_live_class" ng-if="free_live_class_data.length && !lcco_purchased && current_product_in_modal === 'lcco'" ng-bind="vernacularStaticTextContent['model_class_text'][11]"></div>
+							<div id="eg_free_live_class_heading" class="live_class_free_live_class" ng-if="free_live_class_data.length && !lcco_purchased && current_product_in_modal === 'lcco'" ng-bind="vernacularStaticTextContent['model_class_text'][11]"></div>
 							<div class="row on_going_class_card_modal" ng-if="!lcco_purchased && current_product_in_modal === 'lcco'" ng-repeat="free_live_class_detail in free_live_class_data">
 								<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 live_class_card_container">
 									<div class="row modal_live_class_btns_row" ng-class="free_live_class_detail[9] ? '' : 'live_class_add_hover_card_top'">
@@ -677,11 +677,25 @@
 								</div>
 							</div>
 							<div class="live_class_modal_line_line" ng-if="free_live_class_data.length && !lcco_purchased && current_product_in_modal === 'lcco'"></div>
+							<div class="row search_parent_container">
+								<div class="col-7 col-md-7 col-lg-5 col-xl-5">
+									<div class="search_container">
+										<div class="search_icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24"><g transform="rotate(-90 12 12)"><path fill="rgb(167, 18, 18)" d="M11 2a9 9 0 1 1-5.898 15.854l-3.478 3.479a1 1 0 0 1-1.414-1.415l3.479-3.478A9 9 0 0 1 11 2Zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"></path></g></svg></div>
+										<input id="eg_search_input" type="text" class="search_input" ng-model="searchQuery" ng-change ="filterDataByKey(searchQuery)">
+									</div>
+								</div>
+							</div>
 							<!-- Accordion -->
-							<div ng-if="current_product_in_modal === 'lcco'" class="panel-group month_panel_group live_class_free_live_class">{{!lcco_have_subject ? vernacularStaticTextContent['accordion_text'][0] : vernacularStaticTextContent['accordion_text'][1]}}</div>
-							<div ng-if="current_product_in_modal === 'lcco'" class="panel panel-default month_panel" ng-init="showCaret = (total_subject_in_lcco === 1 ? true : false);" ng-repeat="(subject_id, paid_scheduled_class_list) in paid_scheduled_class_data">
+							<div ng-if="current_product_in_modal === 'lcco'" id="eg_lecture_or_subject_height" class="panel-group month_panel_group live_class_free_live_class">{{!lcco_have_subject ? vernacularStaticTextContent['accordion_text'][0] : vernacularStaticTextContent['accordion_text'][1]}}</div>
+							<div id="empty_search_container" ng-show="no_search_match_found" style="display: flex; align-items: center; justify-content: center;">
+								<div>
+									<img src="/static/images/l2_page/blank_search_exam.svg" height="300" alt="no_search_exam">
+									<div class="text-center" style="font-size: 0.8em; font-weight: 500; margin-top: 15px;" ng-bind="vernacularStaticTextContent['search_text'][6]"></div>
+								</div>
+							</div>
+							<div ng-if="current_product_in_modal === 'lcco'" class="panel panel-default month_panel" ng-repeat="(subject_id, paid_scheduled_class_list) in filtered_paid_scheduled_class_data">
 								<div ng-if="subject_id !== 'null'" ng-class="'live_class_subjects_card'" class="panel-heading" style="background: #FFFFFF; border-bottom: 0.2px solid #E5E5E5 !important; padding: 3px 15px !important;" role="tab">
-									<div class="panel-title month_tittle row" ng-click="showCaret = !showCaret">
+									<div class="panel-title month_tittle row" ng-click="toggleAccordion(subject_id)">
 										<a class="collapsed" role="button" class="accordion-toggle" data-toggle="collapse" href="#collapse{{!subject_id}}" aria-expanded="false" aria-controls="collapse{{!subject_id}}">
 											<div class="row" style="display: flex; align-items: center; margin: 0 0 !important;">
 												<div class="col-sm-10 col-md-10 col-lg-10" style="padding-top: 4px; padding-bottom: 4px;" ng-style="textDirectionCSS == 'rtl' ? {'padding-right':'20px'}:{'padding-left':'20px'}">
@@ -700,13 +714,13 @@
 													</div>
 												</div>
 												<div class="col-sm-2 col-md-2 col-lg-2" ng-style="textDirectionCSS == 'rtl' ? {'padding-left':'20px','text-align':'end'}:{'padding-right':'20px','text-align':'end'}">
-													<img style="width: 18px;" ng-class="showCaret ? '' : 'arrow_up_rotate'" src="/static/images/l2_page/accoprdion_arrow_up.png" alt="accoprdion_arrow">
+													<img style="width: 18px;" ng-class="isAccordionOpen(subject_id) ? '' : 'arrow_up_rotate'" src="/static/images/l2_page/accoprdion_arrow_up.png" alt="accoprdion_arrow">
 												</div>
 											</div>
 										</a>
 									</div>
 								</div>
-								<div id="collapse{{!subject_id}}" role="tabpanel" aria-labelledby="heading{{!subject_id}}" ng-class="{'panel-collapse collapse in' : subject_id !== 'null' && total_subject_in_lcco === 1, 'panel-collapse collapse' : subject_id !== 'null' && total_subject_in_lcco > 1  }">
+								<div id="collapse{{!subject_id}}" role="tabpanel" aria-labelledby="heading{{!subject_id}}" ng-class="{ 'panel-collapse collapse in':  isAccordionOpen(subject_id), 'panel-collapse collapse': !isAccordionOpen(subject_id) }">
 									<div class="panel-body" style="padding-top: 0px !important; padding-bottom: 0px !important;">
 										<div class="row" ng-repeat="paid_scheduled_class_details in paid_scheduled_class_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="lcco_vdo_idd{{!paid_scheduled_class_details[4]}}" style="display: none;" ng-class="($index === 0 && subject_id === 'null') ? 'tooltip_top_index_zero_live_class' : 'tooltip_top_index_not_zero'">
@@ -765,9 +779,9 @@
 								</div>
 							</div>
 							<!-- Video Courses Accordion -->
-							<div ng-if="current_product_in_modal === 'vdco'" class="panel panel-default month_panel" ng-init="showCaret = (total_folder_in_vdco === 1 ? true : false);" ng-repeat="folder_id in folders_order">
-								<div ng-if="folder_id !== null" ng-class="'live_class_subjects_card'" class="panel-heading" style="background: #FFFFFF; border-bottom: 0.2px solid #E5E5E5 !important; padding: 3px 15px !important;" role="tab">
-									<div class="panel-title month_tittle row" ng-click="showCaret = !showCaret">
+							<div ng-if="current_product_in_modal === 'vdco'" class="panel panel-default month_panel" style="margin-top: 12px;" ng-repeat="folder_id in filtered_folders_order">
+								<div ng-if="folder_id !== null && folder_id !== 'null'" ng-class="'live_class_subjects_card'" class="panel-heading" style="background: #FFFFFF; border-bottom: 0.2px solid #E5E5E5 !important; padding: 3px 15px !important;" role="tab">
+									<div class="panel-title month_tittle row" ng-click="toggleAccordion(folder_id)">
 										<a class="collapsed" ng-click="preventDefaultPropertyScrollTop($event)" role="button" class="accordion-toggle" data-toggle="collapse" href="#collapse{{!folder_id}}" aria-controls="collapse{{!folder_id}}" style="text-decoration: none;">
 											<div class="row" style="display: flex; align-items: center; margin: 0 0 !important; padding: 8px 0;">
 												<div class="col-sm-10 col-md-10 col-lg-10" style="padding-top: 4px; padding-bottom: 4px; display: flex; align-items: center;" ng-style="textDirectionCSS == 'rtl' ? {'padding-right':'20px'}:{'padding-left':'20px'}">
@@ -778,15 +792,15 @@
 													</div>
 												</div>
 												<div class="col-sm-2 col-md-2 col-lg-2" ng-style="textDirectionCSS == 'rtl' ? {'padding-left':'20px','text-align':'end'}:{'padding-right':'20px','text-align':'end'}">
-													<img style="width: 18px;" ng-class="showCaret ? '' : 'arrow_up_rotate'" src="/static/images/l2_page/accoprdion_arrow_up.png" alt="accoprdion_arrow">
+													<img style="width: 18px;" ng-class="isAccordionOpen(folder_id) ? '' : 'arrow_up_rotate'" src="/static/images/l2_page/accoprdion_arrow_up.png" alt="accoprdion_arrow">
 												</div>
 											</div>
 										</a>
 									</div>
 								</div>
-								<div id="collapse{{!folder_id}}" role="tabpanel" ng-class="{'panel-collapse collapse in' : folder_id !== null && total_folder_in_vdco === 1, 'panel-collapse collapse' : folder_id !== null && total_folder_in_vdco > 1  }" aria-labelledby="heading{{!folder_id}}">
+								<div id="collapse{{!folder_id}}" role="tabpanel" ng-class="{'panel-collapse collapse in' : isAccordionOpen(folder_id), 'panel-collapse collapse' : !isAccordionOpen(folder_id) }" aria-labelledby="heading{{!folder_id}}">
 									<div class="panel-body" style="padding-top: 0px !important; padding-bottom: 0px !important;">
-										<div class="row" ng-repeat="video_course_accordion_details in video_course_accordion_data[folder_id]" style="position: relative;">
+										<div class="row" ng-repeat="video_course_accordion_details in filtered_video_course_accordion_data[folder_id]" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="vdo_idd{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === null) ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
 													<div ng-bind="vernacularStaticTextContent['tooltip_text'][0]"></div>
@@ -826,9 +840,9 @@
 								</div>
 							</div>
 							<!-- E-Library Accordion -->
-							<div ng-if="current_product_in_modal === 'ebco'" class="panel panel-default month_panel" ng-init="showCaret = (total_folder_in_ebco === 1 ? true : false); total_free_ebook = getTotalFreeEbookInFolder(e_library_accordion_list);" ng-repeat="(folder_id,e_library_accordion_list) in e_library_accordion_inner_data">
+							<div ng-if="current_product_in_modal === 'ebco'" class="panel panel-default month_panel" style="margin-top: 12px;" ng-init="total_free_ebook = getTotalFreeEbookInFolder(e_library_accordion_list);" ng-repeat="(folder_id,e_library_accordion_list) in e_library_accordion_filter_inner_data">
 								<div ng-if="folder_id !== 'null'" ng-class="'live_class_subjects_card'" class="panel-heading" style="background: #FFFFFF; border-bottom: 0.2px solid #E5E5E5 !important; padding: 3px 15px !important;" role="tab">
-									<div class="panel-title month_tittle row" ng-click="show_amount_and_btn !== true && showCaret = !showCaret">
+									<div class="panel-title month_tittle row" ng-click="show_amount_and_btn !== true && toggleAccordion(folder_id)">
 										<a class="collapsed" ng-click="show_amount_and_btn !== true && preventDefaultPropertyScrollTop($event)" role="button" class="accordion-toggle" data-toggle="collapse" href="#collapse{{!folder_id}}" aria-controls="collapse{{!folder_id}}" style="text-decoration: none;">
 											<div class="row" style="display: flex; align-items: center; margin: 0 0 !important; padding: 8px 0;">
 												<div class="col-sm-10 col-md-10 col-lg-10" style="padding-top: 4px; padding-bottom: 4px; display: flex; align-items: center;" ng-style="textDirectionCSS=='rtl' ? {'padding-right':'20px'}:{'padding-left':'20px'}">
@@ -839,13 +853,13 @@
 													</div>
 												</div>
 												<div class="col-sm-2 col-md-2 col-lg-2" ng-style="textDirectionCSS == 'rtl' ? {'padding-left':'20px','text-align':'end'} : {'padding-right':'20px','text-align':'end'}">
-													<img style="width: 18px;" ng-class="showCaret ? '' : 'arrow_up_rotate'" src="/static/images/l2_page/accoprdion_arrow_up.png" alt="accoprdion_arrow">
+													<img style="width: 18px;" ng-class="isAccordionOpen(folder_id) ? '' : 'arrow_up_rotate'" src="/static/images/l2_page/accoprdion_arrow_up.png" alt="accoprdion_arrow">
 												</div>
 											</div>
 										</a>
 									</div>
 								</div>
-								<div id="collapse{{!folder_id}}" role="tabpanel" ng-class="{'panel-collapse collapse in' : folder_id !== 'null' && total_folder_in_ebco === 1, 'panel-collapse collapse' : folder_id !== 'null' && total_folder_in_ebco > 1 }" aria-labelledby="heading{{!folder_id}}">
+								<div id="collapse{{!folder_id}}" role="tabpanel" ng-class="{'panel-collapse collapse in' : isAccordionOpen(folder_id), 'panel-collapse collapse' : !isAccordionOpen(folder_id) }" aria-labelledby="heading{{!folder_id}}">
 									<div class="panel-body" style="padding-top: 0px !important; padding-bottom: 0px !important;">
 										<div class="row" ng-repeat="e_library_accordion_details in e_library_accordion_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="ebco_id{{!e_library_accordion_details[0].split(':')[1]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'ebco_tooltip_top_index_zero' : 'ebco_tooltip_top_index_not_zero'">

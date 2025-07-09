@@ -408,6 +408,34 @@ body {
   background-color: #ffeded;
   border-radius: 0.5rem;
 }
+/* Search Feature styles */
+.search_parent_container {
+  width: 100%;
+  display: flex;
+  justify-content: end;
+  margin: 0px !important;
+}
+.search_container {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  padding: 3px 10px;
+  position: relative;
+}
+.search_icon {
+  color: #888;
+  margin-right: 7px;
+  pointer-events: none
+}
+.search_input {
+  background: transparent;
+  border: none;
+  flex: 1 1;
+  font-size: 1.2rem;
+  outline: none;
+}
 /* Live Class css */
 .live_class_container {
   font-style: normal;
