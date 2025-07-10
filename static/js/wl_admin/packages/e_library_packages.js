@@ -124,7 +124,7 @@ function updateExistingCoursesCard(page_id) {
                 html_existing_courses = `
                     <div class="text-center">
                         <div class="text-muted">
-                            No course created
+                            Course Not Found.
                         </div>
                         <div>
                             <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
