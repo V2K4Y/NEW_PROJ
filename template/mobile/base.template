@@ -1205,6 +1205,9 @@
                 $('#signup_button div').css("padding-left", "8px");
                 $('.school_footer .eg_address_wrap .info').css({"display": "flex", "flex-direction": "row-reverse", "justify-content": "center"});
                 $('.school_footer .eg_address_wrap .info b').css({"margin-left": "5px", "margin-right": 0});
+                $('.eg_user_section').css({ 'display': 'flex', 'flex-direction': 'row-reverse' });
+                $('.tsN_username').css({ 'display': 'flex','justify-content': 'flex-end', 'margin-right': '12px' });
+                $('.tsN_Slide_Menu ul li a').css({ 'display': 'flex', "flex-direction": "row-reverse" });
             }
         }
 
