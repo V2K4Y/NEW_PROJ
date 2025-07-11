@@ -371,10 +371,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					// Allow to set position sticky of exam info section side bar.
 					$scope.is_about_us_section_sticky = true;
 					// Stop loader after all API calls succeed
-				if($scope.textDirectionCSS === 'rtl') changeStyleAccordingToLang();
-				$scope.ft_active_creator_mode = checkCreatorModeStatus();
-				$scope.content_exam_or_course = $scope.ft_active_creator_mode ? $scope.vernacularStaticTextContent['course_exam_text'][0] : $scope.vernacularStaticTextContent['course_exam_text'][1];
+					if($scope.textDirectionCSS === 'rtl') changeStyleAccordingToLang();
+					$scope.ft_active_creator_mode = checkCreatorModeStatus();
+					$scope.content_exam_or_course = $scope.ft_active_creator_mode ? $scope.vernacularStaticTextContent['course_exam_text'][0] : $scope.vernacularStaticTextContent['course_exam_text'][1];
 				}, 1000);
+				//  Display the footer after the initial view data is loaded.The footer is initially hidden to prevent layout shift (CLS) issues.
+				$('footer').css('display', 'block')
 				if ($scope.app_feature_status_data.ft_allow_video_course !== 0) {
 					$scope.video_course_heading = $scope.app_feature_status_data.ft_allow_video_course > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][1] : $scope.vernacularStaticTextContent["products_singular_heading"][1]
 					$scope.video_course_tagline = $scope.vernacularStaticTextContent["products_tagline"][1]
@@ -1680,7 +1682,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$timeout(function() {
 						$scope.main_min_height = ($(".snaks_sidebar_fixed").height() + 30) + 'px';
 					}, 500);
-					angular.element('footer').slideDown(500);
 				}
 				else {
 					let index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
