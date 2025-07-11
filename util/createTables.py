@@ -1430,6 +1430,15 @@ Currently listed configurations:
     
     • product_bundle_key_coupon_group_codes
         This key contains the coupon group codes for Type A, Type B, all L2 Packages, and the Premium Package. It is used to identify and access the relevant coupon groups during product bundle key allocation.
+    
+    • inapp_secret_key
+        This key exist to store secret key of inapp_puchage as json
+        {
+            "app_store_connect_api_key_id" : string data,
+            "app_store_connect_api_key_data" : string data,
+            "issuer_id" : string data
+        }
+        
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (

@@ -2,19 +2,24 @@ import os, hashlib, asyncio, threading, json
 from collections import OrderedDict
 from uuid import uuid4
 from datetime import datetime, timezone, timedelta
-from base64 import b64decode, b64encode
+from base64 import b64decode
 # from .generate_jwt_token import getWebApiJWTToken
 import jwt, aiohttp,asyncpg
 import logging
-from dotenv import load_dotenv
-with open("util/single_run_script_changes/AuthKey_3L5QR48589.p8", "rb") as f:
-    key_data = b64encode(f.read()).decode('utf-8')
-APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG = {
-    "app_store_connect_api_key_id": "3L5QR48589",
-    # Below key holds the base64 encoded version of the binary data of secret file. Its done to follow the same convention as used in "shaman"
-    "app_store_connect_api_key_data": key_data,
-    "issuer_id": "7b88dc06-4e91-4826-b9c5-9dc63138483a"
+
+# Below values taken from function "getAppleTierClosestValue" of file "settings.py" defined in project "shaman"
+APPLE_PRICE_TIERS = {
+    'IND': [9, 29, 89, 89, 179, 179, 269, 269, 349, 349, 449, 449, 549, 599, 699, 799, 899, 999, 1099, 1199, 1249, 1299, 1399, 1499, 1599, 1699, 1799, 1899, 1949, 1999, 2099, 2199, 2299, 2399, 2499, 2599, 2699, 2749, 2799, 2899, 2999, 3099, 3199, 3249, 3299, 3399, 3499, 3599, 3699, 3799, 3899, 3999, 4099, 4199, 4299, 4399, 4499, 4999, 5200, 5500, 5900, 6500, 6900, 7500, 7900, 8500, 8900, 9900, 10500, 10900, 11900, 12500, 12900, 13900, 14900, 15500, 15900, 16900, 17900, 18900, 19900, 20900, 21500, 21900, 27900, 29900, 34900, 39900, 44900, 54900, 59900, 69900, 79900, 89900],
+    'USA': [0.29, 2.99, 5, 7.99, 10, 12.99, 15, 17.99, 20, 22.99, 25, 27.99, 30, 32.99, 35, 37.99, 40, 42.99, 45, 47.99, 50, 52.99, 55, 57.99, 60, 62.99, 65, 67.99, 70, 72.99, 75, 77.99, 80, 82.99, 85, 87.99, 90, 92.99, 95, 97.99, 100, 102.99, 105.99, 108.99, 111.99, 114.99, 117.99, 120.99, 123.99, 126.99, 128.99, 131.99, 134.99, 137.99, 140.99, 143.99, 146.99, 149.99, 150, 152.99, 155.99, 158.99, 161.99, 164.99, 167.99, 170.99, 173.99, 176.99, 179.99, 182.99, 185.99, 188.99, 190, 192.99, 195.99, 198.99, 200, 204.99, 209.99, 214.99, 219.99, 224.99, 229.99, 234.99, 239.99, 244.99, 249.99, 250, 254.99, 259.99, 264.99, 269.99, 274.99, 279.99, 284.99, 289.99, 290, 294.99, 299.99, 300, 304.99, 309.99, 314.99, 319.99, 324.99, 329.99, 334.99, 339.99, 344.99, 349.99, 350, 354.99, 359.99, 364.99, 369.99, 374.99, 379.99, 384.99, 389.99, 390, 394.99, 399.99, 400, 404.99, 409.99, 414.99, 419.99, 424.99, 429.99, 434.99, 439.99, 444.99, 449.99, 450, 454.99, 459.99, 464.99, 469.99, 474.99, 479.99, 484.99, 489.99, 490, 494.99, 499.99, 500, 509.99, 519.99, 529.99, 539.99, 549.99, 559.99, 569.99, 579.99, 589.99, 590, 599.99, 600, 609.99, 619.99, 629.99, 639.99, 649.99, 659.99, 669.99, 679.99, 689.99, 690, 699.99, 700, 709.99, 719.99, 729.99, 739.99, 749.99, 759.99, 769.99, 779.99, 789.99, 790, 799.99, 800, 809.99, 819.99, 829.99, 839.99, 849.99, 859.99, 869.99, 879.99, 889.99, 890, 899.99, 900, 909.99, 919.99, 929.99, 939.99, 949.99, 959.99, 969.99, 979.99, 989.99, 990, 999.99, 1000],
+    'GBR': [0.29, 2.99, 5, 7.99, 10, 12.99, 15, 17.99, 20, 22.99, 25, 27.99, 30, 32.99, 35, 37.99, 40, 42.99, 45, 47.99, 50, 52.99, 55, 57.99, 60, 62.99, 65, 67.99, 70, 72.99, 75, 77.99, 80, 82.99, 85, 87.99, 90, 92.99, 95, 97.99, 100, 102.99, 105.99, 108.99, 111.99, 114.99, 117.99, 120.99, 123.99, 126.99, 128.99, 131.99, 134.99, 137.99, 140.99, 143.99, 146.99, 149.99, 150, 152.99, 155.99, 158.99, 161.99, 164.99, 167.99, 170.99, 173.99, 176.99, 179.99, 182.99, 185.99, 188.99, 190, 192.99, 195.99, 198.99, 200, 204.99, 209.99, 214.99, 219.99, 224.99, 229.99, 234.99, 239.99, 244.99, 249.99, 250, 254.99, 259.99, 264.99, 269.99, 274.99, 279.99, 284.99, 289.99, 290, 294.99, 299.99, 300, 304.99, 309.99, 314.99, 319.99, 324.99, 329.99, 334.99, 339.99, 344.99, 349.99, 354.99, 359.99, 364.99, 369.99, 374.99, 379.99, 384.99, 389.99, 390, 394.99, 399.99, 400, 404.99, 409.99, 414.99, 419.99, 424.99, 429.99, 434.99, 439.99, 444.99, 449.99, 454.99, 459.99, 464.99, 469.99, 474.99, 479.99, 484.99, 489.99, 490, 494.99, 499.99, 500, 509.99, 519.99, 529.99, 539.99, 549.99, 559.99, 569.99, 579.99, 589.99, 590, 599.99, 600, 609.99, 619.99, 629.99, 639.99, 649.99, 659.99, 669.99, 679.99, 689.99, 690, 699.99, 700, 709.99, 719.99, 729.99, 739.99, 749.99, 759.99, 769.99, 779.99, 789.99, 790, 799.99, 800, 809.99, 819.99, 829.99, 839.99, 849.99, 859.99, 869.99, 879.99, 889.99, 890, 899.99, 900, 909.99, 919.99, 929.99, 939.99, 949.99, 959.99, 969.99, 979.99, 989.99, 990, 999.99, 1000, 1099.99, 1199.99],
+    'ARE': [0.99, 3.99, 7.99, 10, 12.99, 15, 17.99, 20, 22.99, 25, 27.99, 30, 32.99, 35, 37.99, 40, 42.99, 45, 47.99, 50, 52.99, 55, 57.99, 60, 62.99, 65, 67.99, 70, 72.99, 75, 77.99, 80, 82.99, 85, 87.99, 90, 92.99, 95, 97.99, 100, 102.99, 105.99, 108.99, 111.99, 114.99, 117.99, 120.99, 123.99, 126.99, 128.99, 131.99, 134.99, 137.99, 140.99, 143.99, 146.99, 149.99, 152.99, 155.99, 158.99, 161.99, 164.99, 167.99, 170.99, 173.99, 176.99, 179.99, 182.99, 185.99, 188.99, 192.99, 195.99, 198.99, 204.99, 209.99, 214.99, 219.99, 224.99, 229.99, 234.99, 239.99, 244.99, 249.99, 254.99, 259.99, 264.99, 269.99, 274.99, 279.99, 284.99, 289.99, 294.99, 299.99, 304.99, 309.99, 314.99, 319.99, 324.99, 329.99, 334.99, 339.99, 344.99, 349.99, 354.99, 359.99, 364.99, 369.99, 374.99, 379.99, 384.99, 389.99, 394.99, 399.99, 404.99, 409.99, 414.99, 419.99, 424.99, 429.99, 434.99, 439.99, 444.99, 449.99, 454.99, 459.99, 464.99, 469.99, 474.99, 479.99, 484.99, 489.99, 494.99, 499.99, 509.99, 519.99, 529.99, 539.99, 549.99, 559.99, 569.99, 579.99, 589.99, 599.99, 609.99, 619.99, 629.99, 639.99, 649.99, 659.99, 669.99, 679.99, 689.99, 699.99, 709.99, 719.99, 729.99, 739.99, 749.99, 759.99, 769.99, 779.99, 789.99, 799.99, 809.99, 819.99, 829.99, 839.99, 849.99, 859.99, 869.99, 879.99, 889.99, 899.99, 909.99, 919.99, 929.99, 939.99, 949.99, 959.99, 969.99, 979.99, 989.99, 999.99, 1009.99, 1019.99, 1029.99, 1039.99, 1049.99, 1059.99, 1069.99, 1079.99, 1089.99, 1099.99, 1109.99, 1119.99, 1129.99, 1139.99, 1149.99, 1159.99, 1169.99, 1179.99, 1189.99, 1199.99, 1209.99, 1219.99, 1229.99, 1239.99, 1249.99, 1259.99, 1269.99, 1279.99, 1289.99, 1299.99, 1309.99, 1319.99, 1329.99, 1339.99, 1349.99, 1359.99, 1369.99, 1379.99, 1389.99, 1399.99, 1409.99, 1419.99, 1429.99, 1439.99, 1449.99, 1459.99, 1469.99, 1479.99, 1489.99, 1499.99, 1509.99, 1519.99, 1529.99, 1539.99, 1549.99, 1559.99, 1569.99, 1579.99, 1589.99, 1599.99, 1609.99, 1619.99, 1629.99, 1639.99, 1649.99, 1659.99, 1669.99, 1679.99, 1689.99, 1699.99, 1709.99, 1719.99, 1729.99, 1739.99, 1749.99, 1759.99, 1769.99, 1779.99, 1789.99, 1799.99, 1809.99, 1819.99, 1829.99, 1839.99, 1849.99, 1859.99, 1869.99, 1879.99, 1889.99, 1899.99, 1909.99, 1919.99, 1929.99, 1939.99, 1949.99, 1959.99, 1969.99, 1979.99, 1989.99, 1999.99, 2049.99, 2099.99, 2149.99, 2199.99, 2249.99, 2299.99, 2349.99, 2399.99, 2449.99, 2499.99, 2549.99, 2599.99, 2649.99, 2699.99, 2749.99, 2799.99, 2849.99, 2899.99, 2949.99, 2999.99, 3049.99, 3099.99, 3149.99, 3199.99, 3249.99, 3299.99, 3349.99, 3399.99, 3449.99, 3499.99, 3549.99, 3599.99, 3649.99, 3699.99, 3749.99, 3799.99, 3849.99, 3899.99, 3949.99, 3999.99]
 }
+
+#global variables
+APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG = dict()
+IAP_ID_VALUE_MAPPING_FILE_PATH, IAP_IDS_VALUE_MAPPING = "local_dumped_ids_value_mapping.json", dict()
+
+IAP_IDS_VALUE_MAPPING_LOCK = threading.Lock()
 
 def getWebApiJWTToken():
     # Have token with 5 minutes expiry for security
@@ -48,27 +53,12 @@ logging.basicConfig(
     ]
 )
 
-#connection
-dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
-load_dotenv(dotenv_path)
-
-PG_CONFIG = {
-    'user': os.getenv('DB_USER'),
-    'pass': os.getenv('DB_PASS'),
-    'host': os.getenv('DB_HOST'),
-    'database': os.getenv('DB_NAME'),
-    'port': os.getenv('DB_PORT')
-}
-PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
-
-# APPLE_INAPP_REVIEW_SCREENSHOT =os.path.join(os.path.dirname(__file__), '../../../static\images\inapp-purchase-review-screenshot.png')
 APPLE_INAPP_REVIEW_SCREENSHOT = os.path.abspath(
     os.path.join(os.path.dirname(__file__), '..', 'static', 'images', 'inapp-purchase-review-screenshot.png')
 )
 
 ######################### IAP IDS MAPPING MANAGER ###############################
-async def dumpDBCreatedIAPs():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+async def dumpDBCreatedIAPs(pool):
     async with pool.acquire() as connection:
         q = "SELECT product_iap_id, price::FLOAT FROM eg_apple_inapp_purchase_products;"
         db_result_rows = await connection.fetch(q)
@@ -80,8 +70,6 @@ async def dumpDBCreatedIAPs():
         f.write(json.dumps(ids_value_mapping))
     return ids_value_mapping
 
-IAP_ID_VALUE_MAPPING_FILE_PATH, IAP_IDS_VALUE_MAPPING = "local_dumped_ids_value_mapping.json", dict()
-IAP_IDS_VALUE_MAPPING_LOCK = threading.Lock()
 
 def addIAPIDValueMapping(inapp_product_id, inapp_product_price):
     global IAP_IDS_VALUE_MAPPING_LOCK, IAP_IDS_VALUE_MAPPING
@@ -93,13 +81,6 @@ def addIAPIDValueMapping(inapp_product_id, inapp_product_price):
 ##################################################################################
 
 
-# Below values taken from function "getAppleTierClosestValue" of file "settings.py" defined in project "shaman"
-APPLE_PRICE_TIERS = {
-    'IND': [9, 29, 89, 89, 179, 179, 269, 269, 349, 349, 449, 449, 549, 599, 699, 799, 899, 999, 1099, 1199, 1249, 1299, 1399, 1499, 1599, 1699, 1799, 1899, 1949, 1999, 2099, 2199, 2299, 2399, 2499, 2599, 2699, 2749, 2799, 2899, 2999, 3099, 3199, 3249, 3299, 3399, 3499, 3599, 3699, 3799, 3899, 3999, 4099, 4199, 4299, 4399, 4499, 4999, 5200, 5500, 5900, 6500, 6900, 7500, 7900, 8500, 8900, 9900, 10500, 10900, 11900, 12500, 12900, 13900, 14900, 15500, 15900, 16900, 17900, 18900, 19900, 20900, 21500, 21900, 27900, 29900, 34900, 39900, 44900, 54900, 59900, 69900, 79900, 89900],
-    'USA': [0.29, 2.99, 5, 7.99, 10, 12.99, 15, 17.99, 20, 22.99, 25, 27.99, 30, 32.99, 35, 37.99, 40, 42.99, 45, 47.99, 50, 52.99, 55, 57.99, 60, 62.99, 65, 67.99, 70, 72.99, 75, 77.99, 80, 82.99, 85, 87.99, 90, 92.99, 95, 97.99, 100, 102.99, 105.99, 108.99, 111.99, 114.99, 117.99, 120.99, 123.99, 126.99, 128.99, 131.99, 134.99, 137.99, 140.99, 143.99, 146.99, 149.99, 150, 152.99, 155.99, 158.99, 161.99, 164.99, 167.99, 170.99, 173.99, 176.99, 179.99, 182.99, 185.99, 188.99, 190, 192.99, 195.99, 198.99, 200, 204.99, 209.99, 214.99, 219.99, 224.99, 229.99, 234.99, 239.99, 244.99, 249.99, 250, 254.99, 259.99, 264.99, 269.99, 274.99, 279.99, 284.99, 289.99, 290, 294.99, 299.99, 300, 304.99, 309.99, 314.99, 319.99, 324.99, 329.99, 334.99, 339.99, 344.99, 349.99, 350, 354.99, 359.99, 364.99, 369.99, 374.99, 379.99, 384.99, 389.99, 390, 394.99, 399.99, 400, 404.99, 409.99, 414.99, 419.99, 424.99, 429.99, 434.99, 439.99, 444.99, 449.99, 450, 454.99, 459.99, 464.99, 469.99, 474.99, 479.99, 484.99, 489.99, 490, 494.99, 499.99, 500, 509.99, 519.99, 529.99, 539.99, 549.99, 559.99, 569.99, 579.99, 589.99, 590, 599.99, 600, 609.99, 619.99, 629.99, 639.99, 649.99, 659.99, 669.99, 679.99, 689.99, 690, 699.99, 700, 709.99, 719.99, 729.99, 739.99, 749.99, 759.99, 769.99, 779.99, 789.99, 790, 799.99, 800, 809.99, 819.99, 829.99, 839.99, 849.99, 859.99, 869.99, 879.99, 889.99, 890, 899.99, 900, 909.99, 919.99, 929.99, 939.99, 949.99, 959.99, 969.99, 979.99, 989.99, 990, 999.99, 1000],
-    'GBR': [0.29, 2.99, 5, 7.99, 10, 12.99, 15, 17.99, 20, 22.99, 25, 27.99, 30, 32.99, 35, 37.99, 40, 42.99, 45, 47.99, 50, 52.99, 55, 57.99, 60, 62.99, 65, 67.99, 70, 72.99, 75, 77.99, 80, 82.99, 85, 87.99, 90, 92.99, 95, 97.99, 100, 102.99, 105.99, 108.99, 111.99, 114.99, 117.99, 120.99, 123.99, 126.99, 128.99, 131.99, 134.99, 137.99, 140.99, 143.99, 146.99, 149.99, 150, 152.99, 155.99, 158.99, 161.99, 164.99, 167.99, 170.99, 173.99, 176.99, 179.99, 182.99, 185.99, 188.99, 190, 192.99, 195.99, 198.99, 200, 204.99, 209.99, 214.99, 219.99, 224.99, 229.99, 234.99, 239.99, 244.99, 249.99, 250, 254.99, 259.99, 264.99, 269.99, 274.99, 279.99, 284.99, 289.99, 290, 294.99, 299.99, 300, 304.99, 309.99, 314.99, 319.99, 324.99, 329.99, 334.99, 339.99, 344.99, 349.99, 354.99, 359.99, 364.99, 369.99, 374.99, 379.99, 384.99, 389.99, 390, 394.99, 399.99, 400, 404.99, 409.99, 414.99, 419.99, 424.99, 429.99, 434.99, 439.99, 444.99, 449.99, 454.99, 459.99, 464.99, 469.99, 474.99, 479.99, 484.99, 489.99, 490, 494.99, 499.99, 500, 509.99, 519.99, 529.99, 539.99, 549.99, 559.99, 569.99, 579.99, 589.99, 590, 599.99, 600, 609.99, 619.99, 629.99, 639.99, 649.99, 659.99, 669.99, 679.99, 689.99, 690, 699.99, 700, 709.99, 719.99, 729.99, 739.99, 749.99, 759.99, 769.99, 779.99, 789.99, 790, 799.99, 800, 809.99, 819.99, 829.99, 839.99, 849.99, 859.99, 869.99, 879.99, 889.99, 890, 899.99, 900, 909.99, 919.99, 929.99, 939.99, 949.99, 959.99, 969.99, 979.99, 989.99, 990, 999.99, 1000, 1099.99, 1199.99],
-    'ARE': [0.99, 3.99, 7.99, 10, 12.99, 15, 17.99, 20, 22.99, 25, 27.99, 30, 32.99, 35, 37.99, 40, 42.99, 45, 47.99, 50, 52.99, 55, 57.99, 60, 62.99, 65, 67.99, 70, 72.99, 75, 77.99, 80, 82.99, 85, 87.99, 90, 92.99, 95, 97.99, 100, 102.99, 105.99, 108.99, 111.99, 114.99, 117.99, 120.99, 123.99, 126.99, 128.99, 131.99, 134.99, 137.99, 140.99, 143.99, 146.99, 149.99, 152.99, 155.99, 158.99, 161.99, 164.99, 167.99, 170.99, 173.99, 176.99, 179.99, 182.99, 185.99, 188.99, 192.99, 195.99, 198.99, 204.99, 209.99, 214.99, 219.99, 224.99, 229.99, 234.99, 239.99, 244.99, 249.99, 254.99, 259.99, 264.99, 269.99, 274.99, 279.99, 284.99, 289.99, 294.99, 299.99, 304.99, 309.99, 314.99, 319.99, 324.99, 329.99, 334.99, 339.99, 344.99, 349.99, 354.99, 359.99, 364.99, 369.99, 374.99, 379.99, 384.99, 389.99, 394.99, 399.99, 404.99, 409.99, 414.99, 419.99, 424.99, 429.99, 434.99, 439.99, 444.99, 449.99, 454.99, 459.99, 464.99, 469.99, 474.99, 479.99, 484.99, 489.99, 494.99, 499.99, 509.99, 519.99, 529.99, 539.99, 549.99, 559.99, 569.99, 579.99, 589.99, 599.99, 609.99, 619.99, 629.99, 639.99, 649.99, 659.99, 669.99, 679.99, 689.99, 699.99, 709.99, 719.99, 729.99, 739.99, 749.99, 759.99, 769.99, 779.99, 789.99, 799.99, 809.99, 819.99, 829.99, 839.99, 849.99, 859.99, 869.99, 879.99, 889.99, 899.99, 909.99, 919.99, 929.99, 939.99, 949.99, 959.99, 969.99, 979.99, 989.99, 999.99, 1009.99, 1019.99, 1029.99, 1039.99, 1049.99, 1059.99, 1069.99, 1079.99, 1089.99, 1099.99, 1109.99, 1119.99, 1129.99, 1139.99, 1149.99, 1159.99, 1169.99, 1179.99, 1189.99, 1199.99, 1209.99, 1219.99, 1229.99, 1239.99, 1249.99, 1259.99, 1269.99, 1279.99, 1289.99, 1299.99, 1309.99, 1319.99, 1329.99, 1339.99, 1349.99, 1359.99, 1369.99, 1379.99, 1389.99, 1399.99, 1409.99, 1419.99, 1429.99, 1439.99, 1449.99, 1459.99, 1469.99, 1479.99, 1489.99, 1499.99, 1509.99, 1519.99, 1529.99, 1539.99, 1549.99, 1559.99, 1569.99, 1579.99, 1589.99, 1599.99, 1609.99, 1619.99, 1629.99, 1639.99, 1649.99, 1659.99, 1669.99, 1679.99, 1689.99, 1699.99, 1709.99, 1719.99, 1729.99, 1739.99, 1749.99, 1759.99, 1769.99, 1779.99, 1789.99, 1799.99, 1809.99, 1819.99, 1829.99, 1839.99, 1849.99, 1859.99, 1869.99, 1879.99, 1889.99, 1899.99, 1909.99, 1919.99, 1929.99, 1939.99, 1949.99, 1959.99, 1969.99, 1979.99, 1989.99, 1999.99, 2049.99, 2099.99, 2149.99, 2199.99, 2249.99, 2299.99, 2349.99, 2399.99, 2449.99, 2499.99, 2549.99, 2599.99, 2649.99, 2699.99, 2749.99, 2799.99, 2849.99, 2899.99, 2949.99, 2999.99, 3049.99, 3099.99, 3149.99, 3199.99, 3249.99, 3299.99, 3349.99, 3399.99, 3449.99, 3499.99, 3549.99, 3599.99, 3649.99, 3699.99, 3749.99, 3799.99, 3849.99, 3899.99, 3949.99, 3999.99]
-}
 
 
 def getPackageSuffixFromPrice(country_code, price):
@@ -148,7 +129,7 @@ async def recreateIAPLocalizationDueToRejection(jwt_token, inapp_id, territory_c
             pass
 
 
-async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code,IAP_IDS_VALUE_MAPPING,pool):
+async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code, IAP_IDS_VALUE_MAPPING, pool):
     # Query app store to gather data of already created IAPs
     iap_status_product_mapping, is_any_iap_live = OrderedDict(), False
     jwt_token = getWebApiJWTToken()
@@ -205,7 +186,7 @@ async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code,IAP_IDS_V
                         raise Exception
                     else:
                         # Update localization because name is present in the localization as well.
-                        await recreateIAPLocalizationDueToRejection(jwt_token, product_ds['iap_id'], territory_code,IAP_IDS_VALUE_MAPPING)
+                        await recreateIAPLocalizationDueToRejection(jwt_token, product_ds['iap_id'], territory_code, IAP_IDS_VALUE_MAPPING)
                         await createReviewSubmission(jwt_token, product_ds['iap_id'], None)
                         async with pool.acquire() as connection:
                             async with connection.transaction():
@@ -221,7 +202,7 @@ async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code,IAP_IDS_V
     return existing_created_prices, is_any_iap_live
 
 
-async def getBundleDetailsFromAppID(ios_app_id,server_base_url,display_name,pool):  
+async def getBundleDetailsFromAppID(ios_app_id, server_base_url, display_name, pool):  
     # Query App store for getting bundle-id from "ios_app_id"
     logging.info('Querying AppStore to get iOS app details from App ID: %s', ios_app_id)
     async with pool.acquire() as connection:
@@ -1255,7 +1236,7 @@ async def createReviewSubmission(jwt_token, inapp_product_id, review_upload_id, 
             raise Exception("In app product couldn't be sent for review")
 
 
-async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country_code, name_brand, final_price, is_any_iap_live,pool):
+async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country_code, name_brand, final_price, is_any_iap_live, pool):
     jwt_token = getWebApiJWTToken()
     # Step 1: Generating base product
     logging.info('Generating base product for price: %s', final_price)
@@ -1301,24 +1282,26 @@ async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country
     addIAPIDValueMapping(inapp_product_id, final_price)
 
 
-async def mainTask(ios_app_id, territory_code, server_base_url, display_name,apple_price_tiers_start_point,apple_price_tiers_last_point):
-    
-    if os.path.exists(IAP_ID_VALUE_MAPPING_FILE_PATH):
-                     
+async def mainTask(ios_app_id, territory_code, server_base_url, display_name, apple_price_tiers_start_point, apple_price_tiers_last_point, pool):
+    global APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG
+
+    async with pool.acquire() as connection:
+        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+        raw_data_key = await connection.fetchval(q, 'inapp_secret_key')
+    if not raw_data_key:
+        return self.write_api_response("Secret Key Not Found!")
+    APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG = json.loads(raw_data_key)
+
+    if os.path.exists(IAP_ID_VALUE_MAPPING_FILE_PATH):          
         with open(IAP_ID_VALUE_MAPPING_FILE_PATH, 'r', encoding='utf-8') as f:
             IAP_IDS_VALUE_MAPPING = json.loads(f.read())
     else:
-        
-        IAP_IDS_VALUE_MAPPING = await dumpDBCreatedIAPs()
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+        IAP_IDS_VALUE_MAPPING = await dumpDBCreatedIAPs(pool)
     if not all((ios_app_id, territory_code)):
-        
         raise Exception("Invalid value of basic required variables")
-
     # Get bundle details from "ios_app_id"
     try:
-        current_bundle_details = await getBundleDetailsFromAppID(ios_app_id,server_base_url,display_name,pool)
-    
+        current_bundle_details = await getBundleDetailsFromAppID(ios_app_id, server_base_url, display_name,pool)
     except KeyError:
         logging.error("Bundle not found in Xcode file")
         return
@@ -1327,7 +1310,7 @@ async def mainTask(ios_app_id, territory_code, server_base_url, display_name,app
         return
 
     # Get data of already created IAP products, and also whether if any single IAP is live or not.
-    already_created_iap_products_price, is_any_iap_live = await getAlreadyCreatedIAPs(ios_app_id, display_name, territory_code,IAP_IDS_VALUE_MAPPING,pool)
+    already_created_iap_products_price, is_any_iap_live = await getAlreadyCreatedIAPs(ios_app_id, display_name, territory_code, IAP_IDS_VALUE_MAPPING, pool)
 
     # We are using "set" because "APPLE_PRICE_TIERS" has duplicate values as its directly copied from "shaman"
     # Initially we create only 55 IAPs due to app rejection. We acn edit the count as per our requirement. To create all IAP, pass empty array.
