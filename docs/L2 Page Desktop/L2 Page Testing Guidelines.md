@@ -37,7 +37,7 @@ Whenever a new feature is added or a bug fix is made to the **Desktop L2 Page**,
 - 🔹 **Only Test Series**  
   - **L2 ID:** `217`  
   - **Course:** *Fahad Oct 1*  
-  - **URL:** [https://stgwhitelabeltestseries.edugorilla.com/tests/217/fahad-oct-1](https://stgwhitelabeltestseries.edugorilla.com/tests/217/fahad-oct-1)
+  - **URL:** [https://stgwhitelabeltestseries.edugorilla.com/tests/1974/fahad-oct-1](https://stgwhitelabeltestseries.edugorilla.com/tests/1974/fahad-oct-1)
 
 ---
 
@@ -51,7 +51,7 @@ Whenever a new feature is added or a bug fix is made to the **Desktop L2 Page**,
 - 🔹 **E-Library + Test Series**  
   - **L2 ID:** `188`  
   - **Course:** *PFRDA Officer Grade A*  
- - **URL:** [https://stgwhitelabeltestseries.edugorilla.com/tests/188/pfrda-officer-grade-a](https://stgwhitelabeltestseries.edugorilla.com/tests/188/pfrda-officer-grade-a)
+ - **URL:** [https://stgwhitelabeltestseries.edugorilla.com/tests/1870/pfrda-officer-grade-a](https://stgwhitelabeltestseries.edugorilla.com/tests/1870/pfrda-officer-grade-a)
 
 ---
 
@@ -69,7 +69,7 @@ Whenever a new feature is added or a bug fix is made to the **Desktop L2 Page**,
 - 🔹 **Live Class + Video Course + E-Library + Test Series**  
   - **L2 ID:** `1992`  
   - **Course:** *SSC CGL*  
-  - **URL:** [https://stgtestseries.edugorilla.com/tests/1992/ssc-cgl](https://stgtestseries.edugorilla.com/tests/1992/ssc-cgl)
+  - **URL:** [https://stgtestseries.edugorilla.com/tests/83/ssc-cgl](https://stgtestseries.edugorilla.com/tests/83/ssc-cgl)
 
 
 #### 📝 Notes
