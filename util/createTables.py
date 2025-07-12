@@ -6060,6 +6060,14 @@ async def addMainTables(pool):
                     "user_phone": "1111239099",
                     "access_level": 9,
                     "allow_to_activate_all_tests": False
+                },
+                {
+                    "user_name": "Shashwat Vikram",
+                    "user_email": "shashwat@edugorilla.com",
+                    "user_pass": getRandomPassword(),
+                    "user_phone": "9088298044",
+                    "access_level": 4,
+                    "allow_to_activate_all_tests": False
                 }
             ]
             q = '''

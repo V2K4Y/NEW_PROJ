@@ -26,9 +26,13 @@ async def main():
         for additional_user in additional_users:
             if additional_user['user_email'] != 'androiddemosupport@testseries.com':
                 continue
-            additional_user['user_name'] = 'Android Supports'
-            additional_user['user_email'] = 'androidsupports@learningsolutions.com'
-
+            additional_user['user_name'] = 'Shashwat Vikram'
+            additional_user['user_email'] = 'shashwat@edugorilla.com'
+            additional_user['user_pass'] = 'Shashwat@23333'
+            additional_user['user_phone'] = '9088298044'
+            additional_user['access_level'] = 4
+            additional_user['allow_to_activate_all_tests'] = False
+           
         async with connection.transaction():
             q = '''
                 UPDATE eg_general_configurations_data
