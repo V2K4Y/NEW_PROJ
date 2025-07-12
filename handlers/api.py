@@ -6337,6 +6337,23 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['erp_pack_name'] = db_result_school_fees['fees_name']
 
         ###########################################################################################################
+        # Max 16 chars allowed. This is in accordance to code senf in mail in short_code_getter.py
+        # Apply these conditions before calculating the client revenue. If is_payment_initiated_by_apple_team is true, the client revenue will automatically be set to zero.
+        brand_prefix = 'EG'
+        if self.eg_hosttable_meta['name_brand'] and self.eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+           brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
+        txnid = '%s_%s%s' % (brand_prefix.replace(" ", ""), uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
+        gateway_txnid = None
+        # Set amount as Zero in case of payment initiated by apple review team to authorize demo transactions
+        if is_payment_initiated_by_apple_team is not None:
+            ip = getIPAddress(self.request.headers)
+            ios_version_code = payment_req['ios_version_code']
+            async with self.settings['pool'].acquire() as connection:
+                is_apple, error_message = await isIpAddressOfApple(self, connection, ip, ios_version_code)
+            if is_apple:
+                gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount, True)
+                final_amount = 0
+
         '''
         Calculate Revenue Share for the Client
         --------------------------------------
@@ -6402,23 +6419,6 @@ class PaymentHandler(BaseHandler):
                     'client_revenue': client_revenue
                 }
         ###########################################################################################################
-
-        # Max 16 chars allowed. This is in accordance to code senf in mail in short_code_getter.py
-        brand_prefix = 'EG'
-        if self.eg_hosttable_meta['name_brand'] and self.eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-           brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
-        txnid = '%s_%s%s' % (brand_prefix.replace(" ", ""), uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
-        gateway_txnid = None
-        # Set amount as Zero in case of payment initiated by apple review team to authorize demo transactions
-        if is_payment_initiated_by_apple_team is not None:
-            ip = getIPAddress(self.request.headers)
-            ios_version_code = payment_req['ios_version_code']
-            async with self.settings['pool'].acquire() as connection:
-                is_apple, error_message = await isIpAddressOfApple(self, connection, ip, ios_version_code)
-            if is_apple:
-                gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount, True)
-                final_amount = 0
-
 
         if final_amount > 0:
             # Use payment gateway for non-zero amounts
