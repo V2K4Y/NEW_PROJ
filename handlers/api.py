@@ -21,7 +21,7 @@ from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 from urllib.parse import urlparse
 
-from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
+from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging, getDefaultUsers,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
                       checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, 
                       getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights, evaluateSubmittedTest, externalServices, updateTransactioAndRevenueEarning)
@@ -681,14 +681,16 @@ class EC_L0(BaseHandler):
                 total_tests = sum(total_tests.values())
             else:
                 total_tests = 0
-            
+
+            # Extract user emails
+            default_user_email = await getDefaultUsers(self)
+    
             q = '''
                 SELECT x1.total_exams, x2.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
-                    (SELECT COUNT(1) AS total_users FROM eg_%s_users) AS x2;
+                    (SELECT COUNT(1) AS total_users FROM eg_%s_users WHERE NOT user_email = ANY($1::TEXT[])) AS x2;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-
-            stats = await connection.fetchrow(q)
+            stats = await connection.fetchrow(q, default_user_email)
 
         # Preparing data from standard L1 format
         data = {
