@@ -172,6 +172,15 @@ function init() {
                 "image": "certificate_generation.svg",
                 "key_name": "ft_allow_certificate_generation",
                 "add_on_type": 13
+            },
+            {
+                "title": "Academic Assistant",
+                "current_price": "₹4,999/-",
+                "actual_price": "₹7,999/-",
+                "description": "An Academic Assistant is a text and image input-based tool designed to support students, teachers, and researchers in academic tasks.",
+                "image": "chat_gpt_icon.svg",
+                "key_name": "ft_allow_chatgpt",
+                "add_on_type": 18
             }
         ],
         reserved_add_ons_cards_data: [
