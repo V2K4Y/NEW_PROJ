@@ -11486,7 +11486,7 @@ class PurchaseAddOn(BaseHandler):
             return self.render('wl_admin/purchase_add_on.html',  rdata=self.eg_hosttable_meta)
         
         elif action == 'get_enabled_features':
-            new_features_list = ['ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_allow_coupon_menu', 'ft_dynamic_test_creation', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_online_tests', 'ft_allow_e_library', 'ft_refer_and_earn', 'ft_homepage_exam_vertical_data', 'ft_allow_signup_customisation', 'ft_allow_app_theme_customisation', 'ft_allow_erp', 'ft_allow_sms_provider', 'ft_test_security_mechanisms', 'ft_exam_calendar', 'ft_allow_bulk_signup', 'ft_allow_certificate_generation', 'ft_allow_DIY_kit']
+            new_features_list = ['ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_allow_coupon_menu', 'ft_dynamic_test_creation', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_online_tests', 'ft_allow_e_library', 'ft_refer_and_earn', 'ft_homepage_exam_vertical_data', 'ft_allow_signup_customisation', 'ft_allow_app_theme_customisation', 'ft_allow_erp', 'ft_allow_sms_provider', 'ft_test_security_mechanisms', 'ft_exam_calendar', 'ft_allow_bulk_signup', 'ft_allow_certificate_generation', 'ft_allow_DIY_kit', "ft_allow_chatgpt"]
             enabled_features = []
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
