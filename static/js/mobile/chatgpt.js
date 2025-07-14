@@ -33,7 +33,6 @@ if (document.cookie.includes("pextn=1") || (navigator.userAgent.includes("Androi
     if (!API_KEY || API_KEY == 1) return $("#chatgpt_section").remove();
     $("#chatgpt_section").show();
   }
-  $("#chatgpt_section").show();
   // Append Message to CHAT_BOX
   function appendMessage(text, type, isHTML = true) {
     const li = document.createElement('li');
