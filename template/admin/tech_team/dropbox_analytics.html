@@ -153,7 +153,9 @@
                             <th scope="col">#</th>
                             <th scope="col">Client Id</th>
                             <th scope="col">Course Wise Data</th>
+                            <th scope="col">Course Wise Play Count</th>
                             <th scope="col">Total</th>
+                            <th scope="col">Total Play Count</th>
                           </tr>
                         </thead>
                         <tbody id="data_table_container">
@@ -188,8 +190,8 @@
     $(document).ready(function () {
         $('#dropbox_client, #dropbox_courses').select2({ theme: 'bootstrap' });
         fetchClientData();
-        fetchDropboxAnalytics();
         initializeDateRangePicker();        // Initialize daterangepicker
+        fetchDropboxAnalytics();
         initializeSelectPicker();           // Initialize selectpicker
     });
 
@@ -516,48 +518,64 @@ function clearDateFilter() {
 function showClientProductDataTable(data) {
     let table_html = '';
     let count = 1;
-    let total_consumed_size = 0;
     let client_course_storage_mapping = {};
-    for (const [key, records] of Object.entries(data)) {
-        for (const [client_id, domain, value] of records) {
+
+    for (const [course_key, records] of Object.entries(data)) {
+        for (const [client_id, domain, size, open_count] of records) {
             if (!client_course_storage_mapping[client_id]) {
-                client_course_storage_mapping[client_id] = {};
+                client_course_storage_mapping[client_id] = {
+                    domain: domain
+                };
             }
-            if (!client_course_storage_mapping[client_id][key]) {
-                client_course_storage_mapping[client_id][key] = [];
-            }
-            client_course_storage_mapping[client_id][key].push(value);
-            client_course_storage_mapping[client_id]['domain'] = domain;
+            // Store size and open count as a pair
+            client_course_storage_mapping[client_id][course_key] = [size, open_count];
         }
     }
     let key_course_name_map = {
         'video_course_data_consumption': 'Video Course',
         'ebook_data_consumption': 'E-Book Course',
         'live_class_data_consumption': 'Live Class Course'
-    }
+    };
+
     let table_rows = [];
     for (const [client_id, course_storage] of Object.entries(client_course_storage_mapping)) {
         let client_domain = course_storage.domain;
         delete course_storage.domain;
-        const total_size_gb = Number((calculateTotalSize(Object.values(course_storage)) / 1024).toFixed(2));
-        let course_details_html = '';
-        for (const [course_name, size] of Object.entries(course_storage)) {
-            course_details_html += `<div>${key_course_name_map[course_name]}: ${Number((calculateTotalSize([size]) / 1024).toFixed(2))} GB</div>`;
+        let total_size_mb = 0;
+        let total_open_count = 0;
+        let storage_html = '';
+        let open_count_html = '';
+
+        for (const [course_key, [size_mb, open_count]] of Object.entries(course_storage)) {
+            const course_name = key_course_name_map[course_key] || course_key;
+            const size_gb = Number((size_mb / 1024).toFixed(2));
+            total_size_mb += size_mb;
+            total_open_count += open_count;
+
+            storage_html += `<div>${course_name}: ${size_gb} GB</div>`;
+            open_count_html += `<div>${course_name}: ${open_count}</div>`;
         }
-        table_rows.push([client_id, client_domain, course_details_html, total_size_gb]);
+
+        const total_size_gb = Number((total_size_mb / 1024).toFixed(2));
+
+        table_rows.push([client_id, client_domain, storage_html, open_count_html, total_size_gb, total_open_count]);
     }
-    // Sort the rows in descending order of total size and limit to top 10 clients only
-    table_rows = table_rows.sort((a, b) => b[3] - a[3]).slice(0, 10);
-    let row_html = ''
+    // Sort and limit to top 10 by total size
+    table_rows = table_rows.sort((a, b) => b[4] - a[4]).slice(0, 10);
+    // Build HTML
+    let row_html = '';
     table_rows.forEach((row, index) => {
-        const [client_id, client_domain, course_details_html, total_size_gb] = row;
+        const [client_id, client_domain, storage_html, open_count_html, total_size_gb, total_open_count] = row;
         row_html += `<tr>
             <td>${index + 1}</td>
             <td>${client_id} (${client_domain})</td>
-            <td>${course_details_html}</td>
+            <td>${storage_html}</td>
+            <td>${open_count_html}</td>
             <td>${total_size_gb} GB</td>
+            <td>${total_open_count}</td>
         </tr>`;
     });
+    // Add to the container
     $('#data_table_container').html(row_html);
 }
 
