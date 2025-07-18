@@ -437,6 +437,8 @@ function notification_init() {
             console.error("Invalid response format. Missing result.data");
             return;
         }
+        $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
+        $(`#render_email_template`).addClass('active');
         let message_template_data = parseJSONResponseIntoMessageGroups(resp);
         renderMessage(message_template_data);  // Render singles
         if (!$('#existing_messages').html().trim()) {
@@ -495,7 +497,7 @@ function renderMessage(grp_single) {
         }
         catch (error) {
             // Handle any error
-            console.warn(error);
+            console.log("error while rendering message: ", error);
         }
     });
     if (html) {
