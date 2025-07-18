@@ -93,6 +93,10 @@
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 <!-- Unlayer Editor -->
 <script src="https://editor.unlayer.com/embed.js"></script>
+<script>
+    // This constant variable is used to check that current client is priviledged client or not.
+    const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if rdata.get('whitelabel_priviledge_client') else 'false'}};
+</script>
 <!-- Local script -->
 <script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
 {% end %}

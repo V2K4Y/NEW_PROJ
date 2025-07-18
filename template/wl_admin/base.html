@@ -663,6 +663,11 @@
                                     <i class="nav-icon fa fa-mobile" style="font-size:20px;"></i>App Customization
                                 </a>
                             </li>
+                            <li class="nav-item tab-option d-none" id="email_template">
+                                <a class="nav-link" id="customize_homepage" href="/wl_admin/customize_website/customize_web_pages?action=render_email_template">
+                                    <i class="nav-icon fa fa-envelope-o" style="font-size:16px;"></i>Email Templates
+                                </a>
+                            </li>
                             <li class="nav-item tab-option" id="li_current_affair" style="display: none;">
                                 <a class="nav-link" href="/api/v1/wl_admin/ajax_current_affairs">
                                     <i class="nav-icon fa fa-newspaper-o"></i>Current Affairs
@@ -871,10 +876,6 @@
         </div>
         {% end %}
     </footer>
-    <script>
-        // This constant variable is used to check that current client is priviledged client or not.
-        const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if rdata.get('whitelabel_priviledge_client') else 'false'}};
-    </script>
     <!-- CoreUI and necessary plugins-->
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
     <!-- Added Jquery UI for reordering in ebooks and video courses since it needs to be added before bootstrap JS -->
@@ -886,6 +887,13 @@
     <!-- Plugins and scripts required by this view-->
     <script src="{{ static_url('js/wl_admin/common.js') }}"></script>
     <script data-pace-options='{"eventLag": false, "restartOnRequestAfter":true}' src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
+    <script>
+        // This constant variable is used to check that current client is priviledged client or not.
+        const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if rdata.get('whitelabel_priviledge_client') else 'false'}};
+        if(!WHITELABEL_PRIVILEDGE_CLIENT) {
+            $("#email_template").removeClass("d-none");
+        }
+    </script>
     <script>
         const sidebar_links = $('.sidebar-nav a');
         sidebar_links.addClass('d-flex align-items-center');
