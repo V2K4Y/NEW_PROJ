@@ -14778,7 +14778,59 @@ class CustomizeWebPages(BaseHandler):
         
         elif action == 'render_app_customization_page':
             return self.render("wl_admin/customize_website/app_customization.html", rdata=self.eg_hosttable_meta)
+        
+        elif action == 'render_email_template':
+            return self.render("wl_admin/customize_website/email_template.html", rdata=self.eg_hosttable_meta)
+        
+        elif action == 'api_get_existing_messages':
+            # Get all exiting notification messages
+            async with self.settings['pool'].acquire() as connection:
+                #-- Get one message per event/audience, preferring origin_wl_id = $1 over default (1)
+                q = '''
+                    SELECT DISTINCT ON (EN.event_name, EN.audience_name)
+                    ENM.id AS msg_id, EN.event_name, EN.allowed_shortcodes, ENM.origin_wl_id, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled, ENM.notification_id, EN.description
+                    FROM eg_notification_messages ENM
+                    JOIN eg_notifications EN ON EN.id = ENM.notification_id
+                    WHERE (ENM.origin_wl_id = $1 OR (ENM.origin_wl_id = 1 AND ENM.enabled IS TRUE)) AND (EN.event_name != 'GENERIC_MAIL' AND EN.audience_name = 'USER')
+                    ORDER BY EN.event_name, EN.audience_name,
+                    CASE WHEN ENM.origin_wl_id = $1 THEN 1 ELSE 2 END,
+                    ENM.id;
+                    '''
+                db_result_email_templates_detail = await connection.fetch(q,self.eg_hosttable_prefix)
+                   
+            data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled'] if self.eg_hosttable_prefix == _["origin_wl_id"] else None, _['notification_id'], _["origin_wl_id"],_['allowed_shortcodes'], _['description']) for _ in db_result_email_templates_detail]
+            return self.write_api_response(data)
 
+        elif action == 'api_get_notifications':
+            # Get all the notifications defined
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT * 
+                    FROM eg_notifications 
+                    ORDER BY ID;
+                    '''
+                db_result_email_notification_detail = await connection.fetch(q)
+            data = [(_['id'], _['event_name'], _['audience_name'], _['allowed_shortcodes'], _['description'], _['enabled']) for _ in db_result_email_notification_detail]
+            self.write_api_response(data)
+
+        elif action == 'api_get_msg_by_id':
+            # Get single notification message using the message id
+            msg_id = int(self.get_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT id, subject, message, json_design, notification_id 
+                    FROM eg_notification_messages 
+                    WHERE ID=$1;
+                    '''
+                db_result_email_message_template = await connection.fetchrow(q, msg_id)
+            data = {
+                'msg_id': db_result_email_message_template['id'],
+                'subject': db_result_email_message_template['subject'],
+                'message': db_result_email_message_template['message'],
+                'json_design': db_result_email_message_template['json_design'],
+                'notification_id': db_result_email_message_template['notification_id']
+            }
+            self.write_api_response(data)
 
         ##################### Customize Exampage #####################
         if action == "customize_exampage":
@@ -15815,6 +15867,81 @@ class CustomizeWebPages(BaseHandler):
                             await connection.execute(q, escape.json_encode(signup_form_fields_json), self.eg_hosttable_prefix, 'signup_form_fields')
                 return self.write_api_response("", True, "Signup form field deleted successfully")
         
+        elif action == 'api_test_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            # Get 'event_name' & 'audience_name' as they are necessary to instantiate "Mail_Notification" class
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EN.event_name, EN.audience_name
+                    FROM eg_notification_messages AS ENM
+                    INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
+                    WHERE ENM.id=$1;
+                    '''
+                db_result_msg_data = await connection.fetchrow(q, msg_id)
+                
+                q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                user_email = await connection.fetchval(q, self.current_user)
+                 
+            # test mail DS strictly follows the ones as described in "Mail_Notification"
+            test_mail = {
+                'test_msg_id': msg_id,
+                'send_to_name': self.current_user_name,
+                'send_to_email': user_email
+            }
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, db_result_msg_data['event_name'], db_result_msg_data['audience_name'], "", test_mail)
+            return self.write_api_response(1)
+        
+        elif action == 'api_enable_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            enable_status = self.get_argument('enable_condition', None)    
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_notification_messages SET enabled = $1 WHERE ID = $2;"
+                    await connection.execute(q, True if enable_status else False, msg_id)
+            return self.write_api_response(1)
+    
+        elif action == 'api_email_msg_edit':
+            data = escape.json_decode(self.request.body)
+            subject = data.get('html_subject').strip()
+            message = data.get('html_message').strip()
+            json_design = data.get('json_design')
+            notification_id = int(data.get('notification_id'))
+            if not subject or not message:
+                return self.write_api_response("", False, "Invalid Input!")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Step 1: Check if a row already exists
+                    q = '''
+                        SELECT id FROM eg_notification_messages
+                        WHERE origin_wl_id = $1 AND notification_id = $2;
+                        '''
+                    db_result_existing = await connection.fetchrow(q, self.eg_hosttable_prefix, notification_id)
+
+                    if db_result_existing:
+                        q = '''
+                            UPDATE eg_notification_messages
+                            SET subject = $1, message = $2, json_design = $3, enabled = $4
+                            WHERE origin_wl_id = $5 AND notification_id = $6;
+                            '''
+                        await connection.execute(q, subject, message, json_design, True, self.eg_hosttable_prefix, notification_id)
+                    else:
+                         q = '''
+                             INSERT INTO eg_notification_messages (subject, message, json_design, origin_wl_id, notification_id, enabled)
+                             VALUES ($1, $2, $3, $4, $5, $6);
+                             '''
+                         await connection.execute(q, subject, message, json_design, self.eg_hosttable_prefix, notification_id, True)
+
+            self.write_api_response(1)
+
+        elif action == 'api_del_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_notification_messages WHERE ID = $1 AND origin_wl_id <> 1;"
+                    await connection.execute(q, msg_id)
+            return self.write_api_response(1)
+
         elif action == 'image_upload':
             template = self.get_argument('template')
             saved_images_path = saveImageFileUsingFileHandle('homepage_template_%s_images' % template, self.eg_hosttable_prefix, self.request.files['binary_image_file'][0])

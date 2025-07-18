@@ -759,7 +759,7 @@ class NotificationHome(BaseHandler):
 
         elif action == 'msg_add':
             # HTML render for adding new notification message
-            self.render("admin/notifications/add_message.html")
+            self.render("admin/notifications/add_message.html", rdata=self.eg_hosttable_meta)
 
         elif action == 'msg_existing':
             # HTML render for editing existing messages
