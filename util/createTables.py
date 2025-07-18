@@ -2837,16 +2837,6 @@ COLUMN DETAILS:
 Optional key added in table:
     • logo_android_app
         Used to save the android app logo url which can be utilized for both Instant and Native Android App
-    • url_disclaimer
-        Used to save the URL of disclaimer page.
-    • url_terms_and_conditions
-        Used to save the URL of terms and conditions page.
-    • url_privacy_policy
-        Used to save the URL of privacy policy page.
-    • url_refund_policy
-        Used to save the URL of refund policy page.
-    • url_sitemap
-        Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
     • homepage_template_{template}_json
@@ -2865,6 +2855,24 @@ Optional key added in table:
         This meta key stores the last date an email was sent to the client regarding invalid email service provider credentials.
         This key prevents multiple emails from being sent to the client during each portal signup.
         Value will be a date string with format YYYY-MM-DD
+    
+    • In case of 'Customize Extra Pages' different keys are stores according to pages.
+        • url_about_us
+            Used to save the URL of about us page.
+        • url_contact_us
+            Used to save the URL of contact us page.
+        • url_disclaimer
+            Used to save the URL of disclaimer page.
+        • url_terms_and_conditions
+            Used to save the URL of terms and conditions page.
+        • url_privacy_policy
+            Used to save the URL of privacy policy page.
+        • url_refund_policy
+            Used to save the URL of refund policy page.
+        • url_sitemap
+            Used to save the URL of sitemap page.
+        
+        NOTE: In case of HTML, a '.json' file is also generated at the following location:/static/media/wl_client/<client_id + 251994>/custom_html_pages/
         
 • homepage_meta_desc:
     This key holds the meta description of homepage.
