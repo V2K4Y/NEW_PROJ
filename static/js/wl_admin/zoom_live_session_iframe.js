@@ -132,11 +132,15 @@ function zoomJoinMeet() {
                 setInterval(() => {
                     egHostPingService("update_host_last_ping");
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
-                if (ZOOM_URL_DS.recording_enabled_at_website_level) {   // Add a button to start recording for free zoom accounts
-                    addStartRecordingButton();
-                    if (ZOOM_URL_DS.recording_enabled) {
-                        autoRecording();
-                    }
+                // checking auto recording is enabled or not.
+                if (ZOOM_URL_DS.recording_enabled) {
+                    addPauseResumeRecording();
+                    startRecording();
+                } else {
+                    // Adding 'onClick' functionality on record button in web
+                    setTimeout(() => {
+                        $('button[aria-label="Record"]').attr('onClick', 'clickedOnstartRecordingBtn()');
+                    }, 500);
                 }
             } else if (ZOOM_URL_DS.role === "0") {
                 if (ZOOM_URL_DS.is_account_paid === true) {
@@ -152,24 +156,6 @@ function zoomJoinMeet() {
         error: (error) => {
         }
     })
-}
-
-/* 
-   We connot not start recording untill zoom connects with the audio device.
-   After the conncetion, window.eg_audio_stream gets populated. Hence we are checking for its value.
-   If its set then we start the recording.
- */
-function autoRecording() {
-    if (!window.eg_audio_stream) {
-        console.log("Audio stream is not available yet, please connect your audio device (Earphone/Headphone).");
-        setTimeout(() => {
-            autoRecording();
-            // Function to add onclick event to the pause/resume recording button
-            addPauseResumeRecording();
-        }, 300)
-   } else {
-        startRecording();
-   }
 }
 
 /**
@@ -375,15 +361,8 @@ function addOptionsInDropDown() {
                 <div class="common-ui-component__dropdown-divider2 whiteboard-in-dropdown"></div>`;
             $("#moreButton div.more-button__pop-menu").prepend(whiteborad_dropdown_html);
         }
-        // Add custom record button if Zoom account is not paid (This will be the case for Free Pools).
-        if (ZOOM_URL_DS.is_account_paid === false && !$('a[aria-label="Record"]').length && !$('button[aria-label="Record"]').length) {
-            let record_dropdown_html =`
-                <a tabindex="-1" aria-label="Record" aria-selected="false" data-rr-ui-dropdown-item="" class="dropdown-item dropdown_recording_button" role="button" href="#" onclick="startRecording()">Record</a>
-                <div class="common-ui-component__dropdown-divider2 whiteboard-in-dropdown"></div>`;
-            $("#moreButton div.more-button__pop-menu").prepend(record_dropdown_html);   // For mobile view attach the buttons
-        } else {
-            $('a[aria-label="Record"]').attr('onClick', 'clickedOnstartRecordingBtn()');
-        }
+        // Adding 'onClick' functionality on record button in case of mweb
+        $('a[aria-label="Record"]').attr('onClick', 'clickedOnstartRecordingBtn()');
     }, 10);
 }
 
@@ -501,27 +480,13 @@ function setUserNameInCanvas() {
 }
 
 function startRecording() {   
-        // For Desktop view
-    $('div[feature-type="record"]').hide();
-    $('button[aria-label="Resume Recording"]').attr('onClick', 'pauseRecording()');
-    $('div[feature-type="pasue-stop-record"]').show();
-    // For Mobile view
-    $('li.dropdown_recording_button a').html('Pause Recording').attr('onClick', 'pauseRecording()').attr('aria-label', 'Pause Recording');
-        /* For www.edu-diet.com, the client requests participant voice in recording; therefore, local recording is unnecessary as we'll retrieve it from Zoom Cloud for the client 
-        and for those clients using paid pools and enabled multi-res feature or having IOS app, we are migrating to the server side recordings instead of client side recording. 
-        This is the first step towards that migration. */
-        if (!(['www.edu-diet.com', 'student.thebschooler.com'].includes(window.location.hostname) || ZOOM_URL_DS.allow_only_cloud_recording)) {
-            let msg_parent = {
-                'if_action': 'start_recording_meeting'
-            };
-            parent.postMessage(msg_parent, '*');
-        } else {
-            $('button[aria-label="Record"]').prop('disabled', true)
-            let msg_parent = {
-                'if_action': 'enabled_only_cloud_recording'
-            };
-            parent.postMessage(msg_parent, '*');
-        }
+    /* For those clients using paid pools and enabled multi-res feature or having IOS app, we are migrating to the server side recordings instead of client side recording. 
+    This is the first step towards that migration. */
+    $('button[aria-label="Record"]').prop('disabled', true)
+    let msg_parent = {
+        'if_action': 'enabled_cloud_recording'
+    };
+    parent.postMessage(msg_parent, '*');
 
     // If recording is alredy enabled the we do not need to call this  post API for enable recording
     if (!ZOOM_URL_DS.recording_enabled) {
@@ -537,70 +502,6 @@ function startRecording() {
         }).fail(function () {
             generateAlert(false,  "Server side error");
         });
-    }
-}
-
-function pauseRecording() {
-    let resume_button_svg = `
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M4 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H4Zm11.375 10.65a.75.75 0 0 0 0-1.3l-5.25-3.03A.75.75 0 0 0 9 8.968v6.062a.75.75 0 0 0 1.125.65l5.25-3.031Z" fill="#fff" fill-opacity="0.62"></path>
-        </svg>`;
-    // For Desktop view
-    $('div[feature-type="pasue-stop-record"]').hide();
-    $('button[aria-label="Record"]').attr('onClick', 'startRecording()');
-    // After initiating the recording, we will resume recording other that start recording.
-    if ($('div[feature-type="record"] span.footer-button-base__button-label').text() === 'Record') {
-        $('div[feature-type="record"] svg').replaceWith(resume_button_svg);
-        $('div[feature-type="record"] span.footer-button-base__button-label').text('Resume')
-    }
-    $('div[feature-type="record"]').show();
-    // For Mobile view
-    $('li.dropdown_recording_button a').html('Resume').attr('onClick', 'startRecording()').attr('aria-label', 'Record');
-    let msg_parent = {
-        'if_action': 'pause_recording_meeting'
-    };
-    parent.postMessage(msg_parent, '*');
-}
-
-function addStartRecordingButton() {
-    if (ZOOM_URL_DS.is_account_paid === false) {    // Add custom record button if Zoom account is not paid (This will be the case for Free Pools).
-        let html = `
-            <div feature-type="record" style="position: relative; display: none;">
-                <div class="footer-record-button">
-                    <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Record" onclick=startRecording()>
-                        <div class="footer-button-base__img-layer">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd" clip-rule="evenodd" d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Zm1.5 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Zm-10 7a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z" fill="#fff" fill-opacity="0.62"></path>
-                            </svg>
-                        </div>
-                        <span class="footer-button-base__button-label">Record</span>
-                    </button>
-                </div>
-            </div>
-            <div feature-type="pasue-stop-record" style="position: relative; display: none;">
-                <div class="footer-button-pause-stop-recording">
-                    <button type="button" class="footer-button-base__button ax-outline" aria-label="Resume Recording">
-                        <div class="footer-button-base__img-layer">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd" clip-rule="evenodd" d="M4 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H4Zm4 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-7Zm6 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-7Z" fill="#fff" fill-opacity="0.62"></path>
-                            </svg>
-                        </div>
-                        <span class="footer-button-base__button-label">Pause</span>
-                    </button>
-                </div>
-            </div>`;
-
-        // Add onclick function to append record option in more button dropup. (Dropup options of more button render on click)
-        $('#moreButton button[aria-label="More meeting control"]').attr('onClick', 'addOptionsInDropDown()');
-
-        if ($('button[aria-label="Record"]')) {  // For desktop view if the button is present then attach the buttons
-            $('div[feature-type="chat"]').after(html);
-            $('div[feature-type="record"]').show();
-        }
-    } else {
-        setTimeout(() => {
-            $('button[aria-label="Record"]').attr('onClick', 'clickedOnstartRecordingBtn()');
-        }, 500);
     }
 }
 

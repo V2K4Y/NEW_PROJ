@@ -12493,12 +12493,20 @@ class LiveClasses(BaseHandler):
                             'zoom_account_password': str,              # Zoom account password
                             'zoom_sdk_client_id': str,                 # Zoom SDK client ID
                             'zoom_sdk_client_secret': str,             # Zoom SDK client secret
-                            'recording_enabled_at_website_level': bool,# Recording feature status at website level
                             'allow_only_cloud_recording': bool,        # Cloud recording requirement
                             'is_account_paid': bool                    # Whether the Zoom account is paid
                         }
             '''
             async with self.settings['pool'].acquire() as connection:
+                # Checking featured enabled for the client
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                is_live_class_account_paid = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_paid_zoom_account_live_class')
+                paid_zoom_account_participants = 100
+                # Default value is set to 1 because some clients, such as demo portals, use free accounts and therefore do not have the key 'ft_paid_zoom_account_live_class'.
+                no_of_allowed_live_classes = 1
+                if is_live_class_account_paid:
+                    paid_zoom_account_participants = max_participants_allowed
+                    no_of_allowed_live_classes = int(escape.json_decode(is_live_class_account_paid)[str(max_participants_allowed)])
                 # Return immediately if zoom account is already assaigned to the schedule.
                 # This can happen, when host might have exited the session by mistake and now trying to log back into it.
                 if schedule_id is not None:
@@ -12514,25 +12522,6 @@ class LiveClasses(BaseHandler):
                         return False, msg, None
 
                     q = '''
-                        SELECT meta_key, meta_value
-                        FROM eg_whitelabel_client_features
-                        WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                        '''
-                    db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_live_class_recording', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_paid_zoom_account_live_class'])
-                    recording_enabled_at_website_level, is_clients_multi_res_enabled_or_ios_app = False, False
-                    # Default value is set to 1 because some clients, such as demo portals, use free accounts and therefore do not have the key 'ft_paid_zoom_account_live_class'.
-                    no_of_allowed_live_classes = 1
-                    for client_enabled_feature in db_result_client_enabled_features:
-                        if client_enabled_feature['meta_key'] == 'ft_allow_live_class_recording':
-                            recording_enabled_at_website_level = True
-                        else:
-                            is_clients_multi_res_enabled_or_ios_app = True
-
-                        # Fetching max live classes allowed
-                        if client_enabled_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
-                            no_of_allowed_live_classes = int(escape.json_decode(client_enabled_feature['meta_value'])[str(max_participants_allowed)])
-
-                    q = '''
                         SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret, ZAP.is_account_paid
                         FROM eg_zoom_scheduled_live_classes AS SLC
@@ -12542,9 +12531,6 @@ class LiveClasses(BaseHandler):
                         '''
                     db_result_zoom_assigned_schedule_details = await connection.fetchrow(q, schedule_id, self.eg_hosttable_prefix)
                     if db_result_zoom_assigned_schedule_details:
-                        if not recording_enabled_at_website_level and db_result_zoom_assigned_schedule_details['recording_enabled']:
-                            msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
-                            return False, msg, None
 
                         meeting_details = {
                             'schedule_id': schedule_id,
@@ -12558,38 +12544,22 @@ class LiveClasses(BaseHandler):
                             'zoom_account_password': db_result_zoom_assigned_schedule_details['zoom_account_password'],
                             'zoom_sdk_client_id': db_result_zoom_assigned_schedule_details['zoom_sdk_client_id'],
                             'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret'],
-                            'recording_enabled_at_website_level': recording_enabled_at_website_level,
-                            'allow_only_cloud_recording': True if db_result_zoom_assigned_schedule_details['is_account_paid'] and is_clients_multi_res_enabled_or_ios_app else False,
-                            'is_account_paid': True if db_result_zoom_assigned_schedule_details['is_account_paid'] else False
+                            'is_account_paid': True if is_live_class_account_paid else False
                         }
                         return True, None, meeting_details
 
                 async with connection.transaction():
                     q = '''
-                        SELECT x1.total_active_schedules, x2.recording_enabled_at_website_level
-                        FROM (
-                            SELECT COUNT(1) AS total_active_schedules
-                            FROM eg_zoom_scheduled_live_classes AS SLC
-                            INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                            INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id AND ZAP.max_participants = $2
-                            WHERE LCC.origin_wl_id = $1 AND SLC.zoom_account_id IS NOT NULL
-                        ) AS x1, (
-                            SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
-                            FROM eg_whitelabel_client_features
-                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
-                        ) AS x2;
+                        SELECT COUNT(1) AS total_active_schedules
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id AND ZAP.max_participants = $2
+                        WHERE LCC.origin_wl_id = $1 AND SLC.zoom_account_id IS NOT NULL;
                         '''
                     db_result_live_class_client_config = await connection.fetchrow(q, self.eg_hosttable_prefix, max_participants_allowed)
-                    if db_result_live_class_client_config is None:
-                        # We get "None" only when the subquery "x2" has no rows due to which the overall query "q" returns "None"
-                        # The subquery "x1" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
-                        msg = "Live class is not enabled for your portal."
-                        return False, msg, None
+                    
                     if db_result_live_class_client_config['total_active_schedules'] >= no_of_allowed_live_classes:
                         msg = "Your plan allows having only %s active live class at a time. Contact your support representative to increase this quota." % no_of_allowed_live_classes
-                        return False, msg, None
-                    if not db_result_live_class_client_config['recording_enabled_at_website_level'] and recording_enabled:
-                        msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
                         return False, msg, None
 
                     # Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
@@ -12638,17 +12608,13 @@ class LiveClasses(BaseHandler):
                                 > When a client has been given access to paid account, allot only paid zoom account.
                                 > Also when picking up the paid account, pick the one as per the client's "max_participants" requirement.
                     '''
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                    db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_paid_zoom_account_live_class','ft_allow_multi_res_video', 'ft_ios_app_created'])
-                    paid_zoom_account_participants, is_clients_multi_res_enabled_or_ios_app = 100, False
-                    for client_feature in db_result_client_enabled_features:
-                        if client_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
-                            paid_zoom_account_participants = max_participants_allowed
-                        else:
-                            is_clients_multi_res_enabled_or_ios_app = True
-                    # By checking the key 'ft_allow_live_class_recording' in the condition below, we ensure that the client has either a paid Zoom pool account or a free pool account.
-                    if not db_result_live_class_client_config['recording_enabled_at_website_level']:
-                        # Control here implies that client is not configured to use paid account. Hence we pick one from the free accounts pool.
+                    if not is_live_class_account_paid:
+                        # Control here implies that client is configured to use free account.
+                        if recording_enabled:
+                            # Control here implies that auto recording is enabled for current scheduled class, but the client is configured to use free account.
+                            # In free account, recording is not allowed.
+                            return False, "Recording feature is not enabled for your website, but current schedule is marked to do recording.", None
+                        
                         q = '''
                             SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_sdk_client_id , zoom_sdk_client_secret, zoom_s2s_oauth_access_token
                             FROM eg_zoom_accounts_pool
@@ -12671,7 +12637,7 @@ class LiveClasses(BaseHandler):
                     if not db_result_zoom_account:
                         msg = "No active account available in the pool to schedule class"
                         return False, msg, None
-
+                    
                     q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
                     await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 
@@ -12796,9 +12762,7 @@ class LiveClasses(BaseHandler):
                 'zoom_account_password': db_result_zoom_account['zoom_account_password'],
                 'zoom_sdk_client_id': db_result_zoom_account['zoom_sdk_client_id'],
                 'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret'],
-                'recording_enabled_at_website_level': recording_enabled_at_website_level,
-                'allow_only_cloud_recording': True if paid_zoom_account_participants and is_clients_multi_res_enabled_or_ios_app else False,
-                'is_account_paid': True if paid_zoom_account_participants else False
+                'is_account_paid': True if is_live_class_account_paid else False
             }
 
             # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
@@ -12905,11 +12869,12 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
             max_participants_allowed = 100
+            auto_recording_enabled = None
             async with self.settings['pool'].acquire() as connection:
                 # Check the live class is already hosting
                 if live_class_schedule_id:
                     q = '''
-                        SELECT last_ping_from_host > NOW() - INTERVAL '10 SECONDS' AS last_ping, max_participants_allowed
+                        SELECT last_ping_from_host > NOW() - INTERVAL '10 SECONDS' AS last_ping, max_participants_allowed, recording_enabled
                         FROM eg_zoom_scheduled_live_classes
                         WHERE ID = $1;
                         '''
@@ -12920,6 +12885,7 @@ class LiveClasses(BaseHandler):
                     if db_result_scheduled_live_class['last_ping']:
                         return self.write_api_response("", False, "This live class is already in progress.")
                     max_participants_allowed = db_result_scheduled_live_class['max_participants_allowed'] if db_result_scheduled_live_class['max_participants_allowed'] else 100
+                    auto_recording_enabled = db_result_scheduled_live_class['recording_enabled'] if db_result_scheduled_live_class['recording_enabled'] is not None else None
                 
                 # Resetting the 'eg_user' cookie to extend its expiry.
                 q = '''
@@ -12937,14 +12903,14 @@ class LiveClasses(BaseHandler):
                 recording_enabled = self.get_body_argument("recording_enabled", None)
 
                 # Format procured data
-                recording_enabled = True if recording_enabled is not None else None
+                auto_recording_enabled = True if recording_enabled is not None else None
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, max_participants_allowed=max_participants_allowed)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled=auto_recording_enabled, max_participants_allowed=max_participants_allowed)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id, max_participants_allowed=max_participants_allowed)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id, recording_enabled=auto_recording_enabled, max_participants_allowed=max_participants_allowed)
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
@@ -12965,7 +12931,6 @@ class LiveClasses(BaseHandler):
                 'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
                 'role': role,
                 'user_name': self.current_user_name,
-                'recording_enabled_at_website_level': meeting_details.get('recording_enabled_at_website_level'),
                 'allow_only_cloud_recording': meeting_details.get('allow_only_cloud_recording'),
                 'is_account_paid': meeting_details.get('is_account_paid')
             }
