@@ -89,7 +89,7 @@ export default class LiveClassScheduleData extends Component {
                 <Card className={`${this.props.is_group_by_subject ? styles.live_class_accordion_card : styles.live_class_card}`} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem', backgroundColor: this.props.lecture_idx % 2 === 0 && this.props.is_group_by_subject ? "color(srgb 0.92 0.8878 0.8878 / 0.2)" : "white" }} onClick={() => { this.joinLiveClass(this.props.live_class_data[0], this.props.live_class_data[3], this.props.live_class_data[4]) }}>
                     <Card.Body className='d-flex align-items-center' style={{ padding: '1rem 0rem', maxHeight: '7rem' }}>
                         <div className='row w-100 m-0'>
-                            <div className='col-6 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0', paddingInlineStart: '12px' }}>
+                            <div className='col-5 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0', paddingInlineStart: '12px' }}>
                                 {this.is_live_class_started
                                     ? <span className={styles.live_class_started} style={{ marginBottom: '5px' }}>
                                         <span className={styles.live_class_text}></span>
@@ -107,7 +107,7 @@ export default class LiveClassScheduleData extends Component {
                                     : null
                                 }
                             </div>
-                            <div className='col-6 d-flex justify-content-end' style={{ padding: '0', paddingInlineEnd: '12px' }}>
+                            <div className='col-7 d-flex justify-content-end' style={{ padding: '0', paddingInlineEnd: '12px' }}>
                                 <div className='d-flex flex-column justify-content-center align-items-center'>
                                     {this.props.live_class_data[9]
                                         ? <>
@@ -115,7 +115,7 @@ export default class LiveClassScheduleData extends Component {
                                             <div style={{ marginTop: '5px' }}>
                                                 <div className="d-inline-block">
                                                     <AiOutlineClockCircle style={{ color: '#9f1d1d' }} />
-                                                    <span style={{ margin: '0px 2px', fontSize: '0.84rem' }}> {formatTimeWithLocalizedAMPM(this.props.live_class_data[5])}</span>
+                                                    <span style={{ fontSize: '0.80rem' }}> {formatTimeWithLocalizedAMPM(this.props.live_class_data[5])}</span>
                                                 </div>
                                                 <div className="d-inline-block">
                                                     <AiOutlineHourglass style={{ color: '#9f1d1d', marginInlineStart: '3px' }} />
