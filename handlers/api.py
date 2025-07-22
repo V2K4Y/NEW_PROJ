@@ -8139,7 +8139,10 @@ class PaymentWebhook(BaseHandler):
         setattr(self_replica, "write_api_response", self.write_api_response)
         setattr(self_replica, "redirect", self.redirect)
         if target_user == "user":
-            await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
+            # Execute 'awaitPaymentSuccess' in the background to prevent blocking and ensure the webhook responds within the 5-second limit set by the razorpay payment gateway.
+            loop = asyncio.get_event_loop()
+            loop.create_task(awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr)))
+            return self.write_api_response(1)
         elif target_user == "admin":
             await awaitCouponGroupPaymentSuccess(self, gateway_txnid)
         elif target_user == "post_sales_client":
@@ -8240,7 +8243,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     gateway_type, transaction_id = result['gateway_type'], result['id']
                 else:
                     # Return control as "gateway_txnid" is invalid
-                    return handler_api_response("", msg="Invalid transaction", code=204)
+                    if not called_by_webhook:
+                        return handler_api_response("", msg="Invalid transaction", code=204)
 
             # Delete the temp reference saved in webhook table
             if called_by_webhook:
@@ -8531,7 +8535,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
     # If its called by webhook then just create a default response and return control.
     # Its done because no genuine client is waiting based on "x_device_auth_mech" waiting for a response
     if called_by_webhook:
-        return handler_api_response(1)
+        return True
 
     # Write proper resposne to be sent to the client for non-webhook cases
     if gateway_type is not None:
