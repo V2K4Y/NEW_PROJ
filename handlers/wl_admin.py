@@ -16658,6 +16658,7 @@ class VideoCoursePackages(BaseHandler):
                       Therefore for such cases of explicit single video deleteion we rely on combination of "video_id" and "course_id" when deleting from table "eg_video_course_and_video_mapping".
                 '''
                 delete_video_ids_from_dropbox = set(videos_usage_insight[delete_course_id]['video_ids'])
+                video_delete_tracking_meta = {}
                 if skip_deleting_video_if_used_in_other_course:
                     video_ids_in_other_courses =  set()
                     for course_id, course_details in videos_usage_insight.items():
@@ -16714,6 +16715,24 @@ class VideoCoursePackages(BaseHandler):
                                 WHERE video_id = ANY($1::INT[]) AND origin_wl_id = $2;
                                 '''
                             await connection.execute(q, delete_video_ids_from_dropbox, self.eg_hosttable_prefix)
+
+                            video_delete_tracking_meta = {
+                                "course_name": videos_usage_insight[delete_course_id]['course_name'],
+                                "video_names": [],
+                                "total_videos_deleted": len(delete_video_ids_from_dropbox),
+                            }
+                            q = '''
+                                SELECT video_name
+                                FROM eg_video_courses_dropbox_videos
+                                WHERE ID = ANY($1::INT[]);                          
+                                '''
+                            db_result_video_names = await connection.fetch(q, delete_video_ids_from_dropbox)
+                            for row in db_result_video_names:
+                                video_delete_tracking_meta["video_names"].append(row['video_name'])
+                            
+                            q = "SELECT l2_id FROM eg_video_courses WHERE ID = $1;"
+                            video_delete_tracking_meta["l2_id"] = await connection.fetchval(q, delete_course_id)
+                            
                         else:
                             # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
                             # In the other case we can delete directly using "video_id". Also its ok that its not covered in the course delettion query covered in above "if".
@@ -16736,6 +16755,19 @@ class VideoCoursePackages(BaseHandler):
                                 WHERE video_id = $1 AND origin_wl_id = $2;
                                 '''
                             await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, self.eg_hosttable_prefix)
+
+                            video_delete_tracking_meta = {
+                                "course_id": delete_course_id,
+                                "course_name": videos_usage_insight[delete_course_id]['course_name'],
+                            }
+                            q = '''
+                                SELECT video_name
+                                FROM eg_video_courses_dropbox_videos
+                                WHERE ID = $1;
+                                '''
+                            video_name = await connection.fetchval(q, no_course_deletion_only_selected_video_id_to_delete)
+                            if video_name is not None:
+                                video_delete_tracking_meta["video_name"] = video_name
 
                         q = '''
                             DELETE FROM eg_video_id_global_question_tags_mapping
@@ -16779,7 +16811,17 @@ class VideoCoursePackages(BaseHandler):
                                     WHERE ID = $1;
                                     '''
                                 await connection.execute(q, no_course_deletion_only_selected_parent_id_to_delete)
-
+                        
+                        # 'event_code' 11 used for video and 12 used for video course.
+                        event_code = 11 if no_course_deletion_only_selected_video_id_to_delete is not None else 12
+                        # 'event_id' used to store the relevent course_id for video delete or the relevent l2_id for the course deletion.
+                        event_id = video_delete_tracking_meta.get('course_id') if no_course_deletion_only_selected_video_id_to_delete else video_delete_tracking_meta.get('l2_id')
+                        # Add tracking on delete video course and video.
+                        q = '''
+                            INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_meta, event_id)
+                            VALUES ($1, $2, $3, $4, $5);
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, event_code, escape.json_encode(video_delete_tracking_meta), event_id)
                 '''
                 STEP 2: Delete files from Dropbox if "db_result_array_dropbox_video_id_files_info" is not empty.
                         Also do filter out any videos that might be coming from live classes.
