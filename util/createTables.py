@@ -5609,12 +5609,16 @@ Columns:
         >> 8: For delete live class
         >> 9: For delete live class course
         >> 10: For delete allotted coupons from global user
+        >> 11: For deleting video 
+        >> 12: For deleting video course
             
     • event_id : Represents ID of current event.
         >> In the case of bulk import event_id will be 0 if we import all exams.
         >> In case of enabling T+2 event_id will be the id of the newly created relationship.
         >> In case of delete live class, event_id will be the relevent course_id
         >> In case of delete live class course, event_id will be the relevent l2_id
+        >> In case of delete video, event_id will be the relevent course_id
+        >> In case of delete video course, event_id will be the relevent l2_id
         >> In case of delete allotted coupons from global user, event_id will be the current batch_id
     • event_meta : It is a dictionary that will store additional information related to the event.
     • date_created : The time at which the user perform any activity at the test
