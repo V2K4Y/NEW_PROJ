@@ -135,6 +135,48 @@ th, td {
     }
 }
 
+/* Search Feature styles */
+.search_container {
+  width: 300px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddc1c1;
+  border-radius: 5px;
+  padding-inline-start: 10px;
+  overflow: hidden;
+}
+
+.search_input {
+  background: transparent;
+  padding: 3px 0;
+  border: none;
+  outline: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media screen and (max-width: 772px) {
+  .card_scheduled_classes_header {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    width: 100%;
+    margin: 10px 0;
+  }
+
+  .search_container {
+    width: 100%;
+    margin-top: 15px;
+  }
+
+  .search_main_container {
+    padding: 0px !important;
+  }
+}
+/* ************************ */
+
 .upload_btn_wrapper {
     position: relative;
     overflow: hidden;
