@@ -9,71 +9,96 @@ from collections import OrderedDict
 
 def main():
     error_log_fname = "../../tornado_error.log"
-    data = None
+    output_fname = "../../error_insight.txt"
     with open(error_log_fname, 'r') as f:
         data = f.read()
 
     insight = dict()
-    # We are using the last line signature of an error log entry to detectect when it ends
-    error_entries = re.finditer(r'\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d.\d\d\d\d\d\d: .+', data)
+
+    # Normalize traceback only for comparison (grouping), not for display
+    def normalize_traceback(trace):
+        trace = re.sub(r'File ".*?", line \d+, in \w+', 'File "<file>", line <line>, in <function>', trace)
+        trace = re.sub(r'Key \(.*?\)=\([^)]+\)', 'Key (...)=(...)', trace)
+        return trace.strip()
+
+    # Match log entries based on timestamp line
+    error_entries = re.finditer(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}: .+', data)
 
     prev_index = 0
     for curr_entry in error_entries:
         try:
             error_string = data[prev_index:curr_entry.span()[1]].strip()
+            # Match "Device: ..."
             device_match = re.search(r'Device: (.*)', error_string)
-            device_name = device_match.group(1)
+            device_name = device_match.group(1) if device_match else "unknown_device"
+
+            # Match request line: "METHOD /path HTTP/1.1", host: "domain"
             signature_match = re.search(r'\"\S+ (\S+) \S+\", host: \"(\S+)\"', error_string)
-            url = signature_match.group(1)
-            domain = signature_match.group(2)
-        except:
-            print(repr(error_string))
-            raise Exception
+            url = signature_match.group(1) if signature_match else "unknown_url"
+            domain = signature_match.group(2) if signature_match else "unknown_domain"
+
+            # Get the traceback part (before Device)
+            error_body = error_string[:device_match.span()[0]] if device_match else error_string
+
+            # Used for grouping
+            normalized_key = normalize_traceback(error_body)
+            line_hash = hash(normalized_key)
+
+            # Used for displaying original full traceback
+            original_error_display = error_body.strip()
+
+        except Exception as e:
+            print("Error parsing entry:\n", error_string)
+            raise e
+
         prev_index = curr_entry.span()[1]
 
-        # Clean the error line and update it in insight
-        cleaned_lines = error_string[:device_match.span()[0]]
-        # Using line hash will reduce the size of keys in dictionary
-        line_hash = hash(cleaned_lines)
-
+        # Insert new group if needed
         if line_hash not in insight:
             insight[line_hash] = OrderedDict((
-                ('error', cleaned_lines),
+                ('error', original_error_display),
                 ('url', url),
                 ('frequency', 0),
                 ('devices', dict()),
                 ('domains', dict())
             ))
-        # Update "frequency"
+
+        # Count frequency
         insight[line_hash]['frequency'] += 1
-        # Update "device_name"
+
+        # Count devices
         if device_name not in insight[line_hash]['devices']:
             insight[line_hash]['devices'][device_name] = 0
         insight[line_hash]['devices'][device_name] += 1
-        # Update "domains"
+
+        # Count domains
         if domain not in insight[line_hash]['domains']:
             insight[line_hash]['domains'][domain] = 0
         insight[line_hash]['domains'][domain] += 1
 
-
-    # Sort data in domain & devices, then keep the most expensive 3, and dump them as string
+    # Sort and limit domains/devices inside each error group
     for value in insight.values():
-        ordered_domains = OrderedDict(([('...', '...')] + sorted(value['domains'].items(), key=lambda x: x[1])[-3:]))
+        ordered_domains = OrderedDict([('...', '...')] + sorted(value['domains'].items(), key=lambda x: x[1])[-3:])
         value['domains'] = json.dumps(ordered_domains, indent=4)
-        ordered_devices = OrderedDict(([('...', '...')] + sorted(value['devices'].items(), key=lambda x: x[1])[-3:]))
+
+        ordered_devices = OrderedDict([('...', '...')] + sorted(value['devices'].items(), key=lambda x: x[1])[-3:])
         value['devices'] = json.dumps(ordered_devices, indent=4)
 
-    # Sort overall insight by frequency and dump insight data as string
-    ordered_data = OrderedDict(sorted(insight.items(), key=lambda x: x[1]['frequency']))
+    # Sort overall insights by descending frequency
+    ordered_data = OrderedDict(sorted(insight.items(), key=lambda x: x[1]['frequency'], reverse=True))
+
+    # Build final output
     insight_as_string = []
     for entry in ordered_data.values():
         temp_string = ["%s%s%s" % (key.upper(), '\n' if key == 'error' else ' : ', value) for key, value in entry.items()]
-        temp_string.append('='*50)
+        temp_string.append('=' * 50)
         insight_as_string.append('\n'.join(temp_string))
-    insight_as_string = '\n\n'.join(insight_as_string)
 
-    # Print. This can be later routed to file
-    print(insight_as_string)
+    final_output = '\n\n'.join(insight_as_string)
+
+    # Write final report
+    with open(output_fname, 'w') as f:
+        f.write(final_output)
 
 
 if __name__ == '__main__':
