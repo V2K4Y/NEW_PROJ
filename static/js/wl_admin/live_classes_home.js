@@ -1422,6 +1422,71 @@ function submitCourseDetails(btn_node) {
 
 }
 
+function updateExistingSchedulesCourseCard( course_id, encoded_course_name, page_id, allow_scheduling, is_reset_clicked, course_start_date , course_end_date , subjects_data , max_participants_allowed) {
+    // Search functionality on live schedules classes to perform searching
+    // Get search input value (trim whitespace)
+    let schedule_class_name = $("#card_scheduled_classes input[name='schedule_class_name']").val().trim();
+    if (is_reset_clicked) {
+        // Clear input if reset button was clicked
+        $("#card_scheduled_classes input[name='schedule_class_name']").val('');
+    }
+    let request_ds = {
+        'course_id': course_id,
+        'action': 'get_scheduled_classes_data',
+        'page_id': page_id
+    }
+    if (schedule_class_name) {
+        // Include search keyword in request ds if provided
+        request_ds['lecture_name'] = is_reset_clicked ? '' : schedule_class_name;
+    }
+    let url = "/wl_admin/live_classes";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let json_data = resp.result.data;
+            let schedule_class_html = '';
+            if (json_data['count'] > 0) {
+                // Generate scheduled class table HTML
+                schedule_class_html = getScheduledLiveClassesDataHTML(
+                    json_data['scheduled_live_classes_data'],
+                    page_id,
+                    course_id,
+                    resp.result.user.level,
+                    encoded_course_name,
+                    allow_scheduling,
+                    course_start_date,
+                    course_end_date,
+                    subjects_data,
+                    max_participants_allowed
+                );
+            } else {
+                schedule_class_html =
+                    `<div class="text-center my-4">
+                        <div class="text-muted">
+                            Search scheduled class not found.
+                        </div>
+                        <div>
+                            <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                        </div>
+                    </div>`
+            }
+            // Render the schedule class HTML in tabl
+            $("#table_scheduled_classes").html(schedule_class_html);
+            // Scroll to the updated section
+            document.getElementById('card_scheduled_classes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Toggle pagination visibility based on search input
+           if (is_reset_clicked || schedule_class_name === '') {
+                $('#card_scheduled_classes .card-footer').show();
+            } else {
+                $('#card_scheduled_classes .card-footer').hide();
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
 function updateExistingCoursesCard(page_id) {
     let selcted_l0_id = $(`#existing_courses_L0 option:selected`).val();
     let selcted_l1_id = $(`#existing_courses_L1 option:selected`).val();
@@ -2242,6 +2307,52 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.parent().parent().hide();
                 subject_node.html('').prop('required', false);;
             }
+
+            let subjects_data_str = JSON.stringify(subjects_data);
+
+            // Add click event listener for the search or reset schedule button
+            let card_scheduled_classes = $('#card_scheduled_classes button');
+            card_scheduled_classes ? card_scheduled_classes.attr(
+                'onclick',
+                `updateExistingSchedulesCourseCard(
+                    ${course_id},
+                    '${encoded_course_name}',
+                    ${page_id},
+                    ${true}, // allow scheduling
+                    ${false} , // reset search false
+                    ${course_start_date} ,
+                    ${course_end_date} ,
+                    ${subjects_data_str} ,
+                    ${json_data['max_participants_allowed']}
+                )`) : '';
+
+            let reset_schedule_search_btn = $('#reset_schedule_search_btn');
+            reset_schedule_search_btn ? reset_schedule_search_btn.attr(
+                'onclick',
+                `updateExistingSchedulesCourseCard(
+                    ${course_id},
+                    '${encoded_course_name}',
+                    ${page_id},
+                    ${true}, //allow scheduling
+                    ${true}, //reset search CASE
+                    ${course_start_date},
+                    ${course_end_date},
+                    ${subjects_data_str},
+                    ${json_data['max_participants_allowed']}
+                )`) : '';
+
+            // Bind keydown event to the search input field
+            $(document).on('keydown', 'input[name="schedule_class_name"]', function (e) {
+                // Check if the pressed key is Enter
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                    // Manually trigger click event on the search button
+                    $('#search_schedule_class_btn').click();
+                }
+            });
+            // Toggle the search container
+            toggleSearchContainer(json_data['count'] < 2)
+
             if (json_data['count'] > 0) {
                 schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data, json_data['max_participants_allowed']);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
@@ -2282,6 +2393,8 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             });
             window.onfocus = function () {
                 if (document.visibilityState === 'visible') {
+                    // Clear input if reset button was clicked
+                    $("#card_scheduled_classes input[name='schedule_class_name']").val('');
                     showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling, false);
                 }
             };
@@ -2298,6 +2411,17 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     if (auto_scroll) {
         $('.modal-body').animate({scrollTop: 0});
     }
+}
+
+function toggleSearchContainer(list_length) {
+    const eg_search_container = $('#eg_search_container');
+    setTimeout(() => {
+        if (list_length) {
+            eg_search_container.hide();
+        } else {
+            eg_search_container.show();
+        }
+    }, 100);
 }
 
 function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data=null, max_participant_allowed) {
@@ -3440,6 +3564,8 @@ function clearSchedules() {
     // Clear and append a single live class schedule html
     $(`#card_live_classes form`).html('');
     appendLiveClassScheduleHTML();
+    // Clear search input
+    $("#card_scheduled_classes input[name='schedule_class_name']").val('');
     // Restore subjects if it is already available in the live class modal.
     if (subject_node[0] && subject_node[0].children.length > 0) {
         $('select[name=subject_id]').html(subject_node.html()).prop('required', true);

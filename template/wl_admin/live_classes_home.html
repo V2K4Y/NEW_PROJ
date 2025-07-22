@@ -577,8 +577,23 @@
                 </div>
                 <div class="card" id="card_scheduled_classes" style="display: none;">
                     <div class="card-header">
-                        <i class="fa fa-align-justify"></i>
-                        <strong>Scheduled Classes</strong>
+                        <div class="row d-flex align-items-center card_scheduled_classes_header">
+                            <div class="col-12 col-md-4 col-lg-3 col-xl-3">
+                                <i class="fa fa-align-justify"></i>
+                                <strong>Scheduled Classes</strong>
+                            </div>
+                            <!-- Search Schedule class ui -->
+                            <div class="col-12  col-md-8 col-lg-9 col-xl-9 d-flex justify-content-end search_main_container">
+                                <div id="eg_search_container" class="search_container">
+                                    <input id="eg_search_input" type="text" placeholder="Search by lecture name" name="schedule_class_name" class="search_input">
+                                    <div class="d-flex">
+                                        <button id="search_schedule_class_btn" class="btn btn-default" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Search By lecture Name"><i class="fa fa-search"></i></button>
+                                        <div style="height: 100%; width: 1px;"></div>
+                                        <button id="reset_schedule_search_btn" class="btn btn-default" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Restore the table"><i class="fa fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="card-body row"  style="padding: 0 !important;">
                         <div class="col-12">

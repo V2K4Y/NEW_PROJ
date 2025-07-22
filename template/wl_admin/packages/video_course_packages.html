@@ -434,6 +434,33 @@
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
+                <div class="card" id="card_existing_videos">
+                    <div class="card-header">
+                        <div class="row d-flex align-items-center">
+                            <div class="col-12 col-md-4 col-lg-3 col-xl-3">
+                                <i class="fa fa-align-justify" style="margin-right: 0.5rem;"></i>
+                                <strong>Videos</strong>
+                            </div>
+                            <!-- Search in Videos list ui -->
+                            <div class="col-12 col-md-8 col-lg-9 col-xl-9 d-flex justify-content-end search_main_container">
+                                <div id="eg_search_container" class="search_container">
+                                    <input id="eg_search_input" type="text" placeholder="Search by video name" name="search_video_name" class="search_input">
+                                    <div class="d-flex">
+                                        <button id="search_video_btn" class="btn btn-default" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Search By video Name"><i class="fa fa-search"></i></button>
+                                        <div style="height: 100%; width: 1px;"></div>
+                                        <button id="reset_search_video_btn" class="btn btn-default" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Restore the table"><i class="fa fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body row"  style="padding: 0 !important;">
+                        <div class="col-12">
+                            <div id="table_existing_videos" style="width: 100%; overflow-x: auto;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

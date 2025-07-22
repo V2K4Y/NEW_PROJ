@@ -13135,9 +13135,16 @@ class LiveClasses(BaseHandler):
 
         elif action == "get_scheduled_classes_data":
             course_id = int(self.get_body_argument('course_id'))
+            lecture_name = self.get_body_argument('lecture_name', None) #only accept when search lecture_name
+            searching_lecture_name = ""
             page = int(self.get_argument('page_id', 1))
             max_rows_per_page = 20
             offset = (page - 1) * max_rows_per_page
+            limit_page = "LIMIT %s OFFSET %s" % (max_rows_per_page, offset)
+
+            if lecture_name:
+                searching_lecture_name = "AND SLC.lecture_name ILIKE '%%%s%%'" % lecture_name 
+
             '''
             DB query requirements: Deciding whether a schedule should be considered active
             ------------------------------------------------------------------------------
@@ -13169,11 +13176,10 @@ class LiveClasses(BaseHandler):
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $2
-                    ORDER BY meeting_scheduled_date DESC
-                    LIMIT $3 OFFSET $4;
-                    ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, course_id, max_rows_per_page, offset)
+                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $2 %s
+                    ORDER BY meeting_scheduled_date DESC %s;
+                    ''' % (self.eg_hosttable_prefix, searching_lecture_name, "" if lecture_name else limit_page)
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
                 
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                 max_participants_allowed =  await connection.fetchval(q , 'ft_paid_zoom_account_live_class', self.eg_hosttable_prefix)
@@ -16117,15 +16123,20 @@ class VideoCoursePackages(BaseHandler):
 
         elif action == "get_video_details_in_course":
             course_id = int(self.get_body_argument("course_id"))
+            video_name = self.get_body_argument("video_name", None) # Only accept when search video_name
             async with self.settings['pool'].acquire() as connection:
                 additional_q_select_column = ""
                 additional_q_joins = ""
+                searching_video_name = ""
+                response_ds = dict()
                 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                     additional_q_select_column = ", ARRAY_AGG(ROW(QTM.que_tag_id, EGQT.tag_name)) AS tags_data"
                     additional_q_joins = '''
                         LEFT JOIN eg_video_id_global_question_tags_mapping AS QTM ON QTM.video_id = CDV.ID
                         LEFT JOIN eg_global_question_tags AS EGQT ON EGQT.ID = QTM.que_tag_id
                         '''
+                if video_name:
+                    searching_video_name = "AND CDV.video_name ILIKE '%%%s%%'" % video_name 
                 q = '''
                     SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active %s
                     FROM eg_video_courses AS VC
@@ -16133,15 +16144,15 @@ class VideoCoursePackages(BaseHandler):
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
                     %s
-                    WHERE VC.origin_wl_id = $1 AND VC.ID = $2
+                    WHERE VC.origin_wl_id = $1 AND VC.ID = $2 %s
                     GROUP BY CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration, CDV.date_created, CVM.is_free, CDV.study_material, CDV.active, CVM.popularity, CVC.popularity
                     ORDER BY CVC.popularity = 0, CVC.popularity, CVM.popularity = 0, CVM.popularity, CDV.date_created;
-                    ''' % (additional_q_select_column, additional_q_joins)
+                    ''' % (additional_q_select_column, additional_q_joins, searching_video_name)
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
-                return self.write_api_response("", False, "Invalid Course ID")
+                response_ds['video_course_details'] = []
             else:
-                response_ds, folder_details, folder_ids = dict(), [], set()
+                folder_details, folder_ids = [], set()
                 # Create video course details with optional 'parent_id'
                 response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id'], row['tags_data'] if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] else None] for row in db_result_videos]
                 # Create folder_details
@@ -16153,7 +16164,7 @@ class VideoCoursePackages(BaseHandler):
                             folder_details.append([row['parent_id'], row['parent_name']])
                     # Add key 'folder_details' if folders are present
                     response_ds['folder_details'] = folder_details
-                return self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
 
         elif action == "get_play_video_data_by_id":
             video_id = int(self.get_body_argument("video_id"))
@@ -17769,6 +17780,11 @@ class ELibraryPackages(BaseHandler):
 
         elif action == "get_ebook_details_in_course":
             course_id = int(self.get_body_argument("course_id"))
+            ebook_name = self.get_body_argument("ebook_name", None) # Only accept when search ebook_name
+            search_ebook_name = ""
+            response_ds = dict()
+            if ebook_name:
+                search_ebook_name = "AND CDEB.ebook_name ILIKE '%%%s%%'" % ebook_name 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active, CDEB.share_with_other_domains, CDEB.dropbox_ebook_file_id
@@ -17776,14 +17792,14 @@ class ELibraryPackages(BaseHandler):
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
                     LEFT JOIN eg_ebook_course_classification AS CEBC ON CEBC.id = CEBM.parent_id
-                    WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2
+                    WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2 %s
                     ORDER BY CEBM.popularity, CDEB.date_created;
-                    '''
+                    ''' % search_ebook_name
                 db_result_ebooks = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_ebooks) == 0:
-                return self.write_api_response("", False, "Invalid course id")
+                response_ds['ebook_course_details'] = []
             else:
-                response_ds, folder_details = dict(), dict()
+                folder_details = dict()
                 response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id'], True if row['share_with_other_domains'] and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] else False, row['dropbox_ebook_file_id']] for row in db_result_ebooks]
                 # Create folder_details
                 if db_result_ebooks[0]['parent_id'] is not None:
@@ -17792,7 +17808,7 @@ class ELibraryPackages(BaseHandler):
                         folder_details[row['parent_id']] = row['parent_name']
                     # Add key 'folder_details' if folders are present
                     response_ds['folder_details'] = folder_details
-                return self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
 
         elif action == 'get_temp_dropbox_upload_config':
             async with self.settings['pool'].acquire() as connection:

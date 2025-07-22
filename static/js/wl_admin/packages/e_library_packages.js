@@ -821,8 +821,8 @@ function appendEbookUploadHTML(existing_course_getting_edited, folder_index=null
             if (NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE === true) {
                 // When new slide is added in existing course ebook modal and overall height becomes more than modal, then scrolling down is needed in most of the cases to improve UI experience.
                 // This concern is not there when new slide is added in newly wly created course ebook list. Hence we make decision based on that.
-                $("#modal_existing_ebook_in_selected_course .modal-body").animate({
-                    scrollTop: $("#modal_existing_ebook_in_selected_course .modal-body").height()
+                $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").animate({
+                    scrollTop: $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").height()
                 }, "slow");
             }
         });
@@ -1400,6 +1400,9 @@ function saveEditedCourseDetails(btn_node, course_id) {
 
 function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_course, encoded_course_name, folder_id=null) {
     $(html_btn_node).tooltip("hide");
+    // Clear input if reset button was clicked
+    $("#eg_search_container input[name='search_by_ebook_name']").val('');
+
     function showFoldersInSelectedCourse(ebook_course_details, folder_id_to_name_mapping) {
         `
         "row" DS is an array having below indexes:
@@ -1436,7 +1439,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
             html += `
                 <div class="my-2 col-md-3 col-6 text-center folder_object eg_ebook_parent_folder justify-content-center">
                     <div class="border border-secondary pt-1" style="width: 90%; border-radius: 0.3rem"> 
-                        <div onclick="showEbooksInFolder(${folder_details['folder_id']})">
+                        <div onclick="showEbooksInFolder(${folder_details['folder_id']}, ${total_ebooks_in_course}, '${encoded_course_name}')">
                             <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
                         </div>
                         <div class="row justify-content-center edit-folder-name-input">
@@ -1457,7 +1460,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                 </div>`;
         });
         FOLDERS = folders;
-        return `<div class="row">${html}</div>
+        return `<div class="row m-0">${html}</div>
             <div class="row justify-content-center">
                 <div class="row justify-content-center" id="folders"></div>
                 <button class="btn btn-sm btn-warning mt-3 mr-2" title="Add A New Folder" type="button" style="button:hover{cursor: pointer;}" onclick="addNewFolderInEbookCourse()">
@@ -1469,42 +1472,56 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
     if (total_ebooks_in_course === 0) {
         // When there are no ebooks in a course, we can directly open without making any API call.
         $("#modal_existing_ebook_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
-        $("#modal_existing_ebook_in_selected_course .modal-body").html(getEbooksListHTML([], course_id, encoded_course_name, 0));
+        $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(getEbooksListHTML([], course_id, encoded_course_name, 0));
         $("#modal_existing_ebook_in_selected_course").modal("show");    // Show the modal
         return;
     }
 
     toggleLoadAnimation(html_btn_node, "on");
+    $('#add_loader').css('display', 'flex');
     let url = "/wl_admin/packages/e_library_packages";
     let request_ds = {
         'action': 'get_ebook_details_in_course',
         'course_id': course_id
     };
     $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            $("#modal_existing_ebook_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
-            if (resp.result.data.folder_details) {
-                $("#modal_existing_ebook_in_selected_course .modal-body").html(showFoldersInSelectedCourse(resp.result.data.ebook_course_details, resp.result.data.folder_details));
-                if (folder_id !== null) {
-                    showEbooksInFolder(folder_id)
+        $('#add_loader').hide('fade', () => {
+            if (resp.status) {
+                $("#modal_existing_ebook_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
+                if (resp.result.data.folder_details) {
+                    // Hide searching on folder
+                    $('#eg_search_container').hide();
+                    $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(showFoldersInSelectedCourse(resp.result.data.ebook_course_details, resp.result.data.folder_details));
+                    if (folder_id !== null) {
+                        showEbooksInFolder(folder_id)
+                    }
+                } else {
+                    $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(getEbooksListHTML(resp.result.data.ebook_course_details, course_id, encoded_course_name, total_ebooks_in_course));
+                    if (resp.result.data.ebook_course_details.length < 2) {
+                        $('#eg_search_container').hide();
+                    } else {
+                        $('#eg_search_container').show();
+                    }
                 }
+                 // Add click events on search and reset button
+                setSearchAndResetHandlers(course_id, encoded_course_name, total_ebooks_in_course);
+                $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
+                $("#modal_existing_ebook_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0});    // Show the modal and scroll to the top of the modal's body
             } else {
-                $("#modal_existing_ebook_in_selected_course .modal-body").html(getEbooksListHTML(resp.result.data.ebook_course_details, course_id, encoded_course_name, total_ebooks_in_course));
+                alert(resp.msg);
             }
-            $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
-            $("#modal_existing_ebook_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0});    // Show the modal and scroll to the top of the modal's body
-        } else {
-            alert(resp.msg);
-        }
+        });
     }).fail(function () {
-        alert("Server side error");
+        $('#add_loader').hide('fade', () => {
+            alert("Server side error");
+        });
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
     })
 }
 
 function addNewFolderInEbookCourse() {  // Add folder on the front end
-    let folder_index = $(`#modal_existing_ebook_in_selected_course .modal-body .row .eg_ebook_parent_folder`).length;
+    let folder_index = $(`#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks .row .eg_ebook_parent_folder`).length;
     let html = `
         <div class="my-2 col-md-3 col-6 text-center folder_object eg_ebook_parent_folder">
             <div onclick="showEbooksInFolder(${folder_index})">
@@ -1545,8 +1562,84 @@ function addFolderNameInEbookCourse() {    // Opens a modal to add folder name o
             <input type="submit" hidden>
         </form>`;
     $("#modal_existing_ebook_in_selected_course .modal-title").html('New Folder');
-    $("#modal_existing_ebook_in_selected_course .modal-body").html(html);
+    $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(html);
     $("#modal_existing_ebook_in_selected_course").modal("show");
+}
+
+function setSearchAndResetHandlers(course_id, encoded_course_name, total_ebooks_in_course, folder_id) {
+    // Add click events 
+    let search_ebook_btn = $('#search_ebook_btn');
+    if (search_ebook_btn.length) {
+        search_ebook_btn.attr(
+            'onclick',
+            `filterExistingEbooksCard(
+                ${course_id},
+                '${encoded_course_name}',
+                ${total_ebooks_in_course},
+                ${folder_id},
+                false
+            )`
+        );
+    }
+
+    let reset_search_video_btn = $('#reset_search_ebook_btn');
+    if (reset_search_video_btn.length) {
+        reset_search_video_btn.attr(
+            'onclick',
+            `filterExistingEbooksCard(
+                ${course_id},
+                '${encoded_course_name}',
+                ${total_ebooks_in_course},
+                ${folder_id},
+                true
+            )`
+        );
+    }
+
+    // Bind keydown event to the search input field
+    $(document).on('keydown', 'input[name="search_by_ebook_name"]', function (e) {
+        // Check if the pressed key is Enter
+        if (e.key === 'Enter' || e.keyCode === 13) {
+            e.preventDefault();
+            // Manually trigger click event on the search button
+            search_ebook_btn.click();
+        }
+    });
+}
+
+function filterExistingEbooksCard(course_id, encoded_course_name, total_ebooks_in_course, folder_id=null, is_reset_clicked) {
+    let search_by_ebook_name_input = $("#eg_search_container input[name='search_by_ebook_name']").val().trim();
+    if (is_reset_clicked) {
+        // Clear input if reset button was clicked
+        $("#eg_search_container input[name='search_by_ebook_name']").val('');
+    }
+    let request_ds = {
+        'course_id': course_id,
+        'action': 'get_ebook_details_in_course',
+    }
+
+    if (search_by_ebook_name_input) {
+        request_ds['ebook_name'] = is_reset_clicked ? '' : search_by_ebook_name_input;
+    }
+
+    let url = "/wl_admin/packages/e_library_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            // Render video list filtered UI based on whether folders are present or not
+            if (resp.result.data.folder_details) {
+                const total_ebooks = resp.result.data.ebook_course_details;
+                let filtered_ebooks_data = total_ebooks.filter(ebook => ebook[5] === folder_id);
+                $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(getEbooksListHTML(filtered_ebooks_data, course_id, encoded_course_name, total_ebooks_in_course, folder_id, true));
+                $(".go_back_button_in_folder").show();
+            } else {
+                $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(getEbooksListHTML(resp.result.data.ebook_course_details, course_id, encoded_course_name, total_ebooks_in_course, null, true));
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
 }
 
 function showModalToUploadEbookInFolder(course_id, encoded_course_name) {
@@ -1568,7 +1661,7 @@ function showModalToUploadEbookInFolder(course_id, encoded_course_name) {
         </div>`;
 
     $("#modal_existing_ebook_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
-    $("#modal_existing_ebook_in_selected_course .modal-body").html(html);
+    $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(html);
     $("#modal_existing_ebook_in_selected_course").modal("show");
     appendEbookUploadHTML(true); 
 }
@@ -1602,7 +1695,7 @@ function changeEbookVisibilityStatus(element, course_id, ebook_id) {
     }
 }
 
-function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks_in_course, folder_id=null) {
+function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks_in_course, folder_id=null, is_search_or_reset_case=false) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -1627,7 +1720,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
             html += `
                 <tr class="existing_ebook_row_in_ebook_modal">
                     <td>${idx + 1}</td>
-                    <td>
+                    <td style="min-width: 150px;">
                         <input class="form-control" type="text" name="ebook_title" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
                         <input name="course_ebook_hidden_id" type="text" value="${row[0]}" hidden>
                     </td>
@@ -1666,15 +1759,23 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                 <tbody>${html}</tbody>
             </table>`;
     } else {
-        html = `
-            <div class="text-center mb-4">
-                <div class="text-muted">
-                    No ebooks added
-                </div>
-                <div>
-                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                </div>
-            </div>`;
+        if (!is_search_or_reset_case) {
+            $('#eg_search_container').hide();
+        } else {
+            $('#eg_search_container').show();
+        }
+        !is_search_or_reset_case ?
+            html = `
+                <div class="text-center my-4">
+                    <div class="text-muted">No ebooks added</div>
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                </div>`
+                : 
+                html = `
+                <div class="text-center my-4">
+                    <div class="text-muted">Search Ebook is not found.</div>
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                </div>`
     }
 
     let reordering_btn = `
@@ -1688,8 +1789,8 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
     html += `
         <div id="add_ebook_in_existing_course_ebooks_modal">
         </div>
-        <div class="text-center">
-            <button class="btn btn-sm btn-primary mr-2 go_back_button_in_folder" type="button" onclick="showEbooksInSelectedCourse(${$("#add_ebook_in_existing_course_ebooks_modal")[0]}, ${course_id}, 1, '${encoded_course_name}')" style="display: none;">
+        <div class="text-center" style="margin-bottom: 1rem;">
+            <button class="btn btn-sm btn-primary mr-2 go_back_button_in_folder" type="button" onclick="showEbooksInSelectedCourse(this, ${course_id}, 1, '${encoded_course_name}')" style="display: none;">
                 <i class="fa fa-arrow-left"></i>&nbsp;&nbsp;<span>Back</span>
             </button>
             <button class="btn btn-sm btn-warning" id="btn_add_ebook_in_existing_course_ebooks_modal_add_new" type="button" onclick="appendEbookUploadHTML(true)">
@@ -1703,15 +1804,22 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
     return html;
 }
 
-function showEbooksInFolder(folder_id) {
+function showEbooksInFolder(folder_id, total_ebooks_in_course, encoded_course_name) {
     $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
         if (folder_details['folder_id'] === folder_id) {
-            $("#modal_existing_ebook_in_selected_course .modal-body").html(getEbooksListHTML(folder_details['ebook_details'], FOLDERS['course_id'], FOLDERS['encoded_course_name'], folder_details['ebook_details'].length, folder_details['folder_id']));
+            if (folder_details['ebook_details'].length < 2) {
+                $('#eg_search_container').hide();
+            } else {
+                $('#eg_search_container').show();
+            }
+            $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").html(getEbooksListHTML(folder_details['ebook_details'], FOLDERS['course_id'], FOLDERS['encoded_course_name'], folder_details['ebook_details'].length, folder_details['folder_id']));
             $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
             $(".go_back_button_in_folder").show();
             return;
         }
     });
+    // Add click events on search and reset button
+    setSearchAndResetHandlers(FOLDERS['course_id'], encoded_course_name, total_ebooks_in_course, folder_id)
 }
 
 function editSelectedFolderName(edit_folder_name_icon) {
