@@ -227,8 +227,6 @@ class HomePage(BaseHandler):
                 return self.render('cdi_iprep/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
-            elif self.eg_hosttable_prefix == 4328:
-                return self.render('cdi_happylearning/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template in ['2', '3', '4', '5', '6']:
                     return self.render('mobile/homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
@@ -239,8 +237,6 @@ class HomePage(BaseHandler):
                 return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
-            elif self.eg_hosttable_prefix == 4328:
-                return self.render('cdi_happylearning/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template in ['2', '3', '4', '5', '6']:
                     return self.render('homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
@@ -280,9 +276,7 @@ class ECatalog_L0Single(BaseHandler):
 
             if self.isMobile():
                 # L0 page is currently not supported by React so if it is opened, we need to show header and footer as there could be a 'pextn' cookie that hides these elements
-                if self.eg_hosttable_prefix == 4328:
-                    self.render('cdi_happylearning/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
-                elif self.eg_hosttable_prefix == 3071:
+                if self.eg_hosttable_prefix == 3071:
                     self.render('cdi_xseedclasses/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
                 else:
                     r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
@@ -290,8 +284,6 @@ class ECatalog_L0Single(BaseHandler):
             else:
                 if self.eg_hosttable_prefix == 369:
                     self.render('cdi_iprep/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
-                elif self.eg_hosttable_prefix == 4328:
-                    self.render('cdi_happylearning/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
                 elif self.eg_hosttable_prefix == 3071:
                     self.render('cdi_xseedclasses/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
                 else:
@@ -336,8 +328,6 @@ class ECatalog_L1Single(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
-            elif self.eg_hosttable_prefix == 4328:
-                self.render('cdi_happylearning/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 3071:
                 self.render('cdi_xseedclasses/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
@@ -347,8 +337,6 @@ class ECatalog_L1Single(BaseHandler):
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
-            elif self.eg_hosttable_prefix == 4328:
-                self.render('cdi_happylearning/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 3071:
                 self.render('cdi_xseedclasses/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
@@ -414,8 +402,6 @@ class ECatalog_L2Single(BaseHandler):
                 self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 self.render('cdi_zaossa/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
-            elif self.eg_hosttable_prefix == 4328:
-                self.render('cdi_happylearning/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 # If 'old_mweb_page' argument is present in the url, then render the mWeb URL else render the React code for iOS mWeb
                 if self.get_argument('old_mweb_page', None):
@@ -427,8 +413,6 @@ class ECatalog_L2Single(BaseHandler):
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 self.render('cdi_zaossa/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
-            elif self.eg_hosttable_prefix == 4328:
-                self.render('cdi_happylearning/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
