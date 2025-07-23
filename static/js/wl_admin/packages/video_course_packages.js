@@ -2162,10 +2162,10 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
  
         $.each(folders['folder_details'], (folder_index, folder_details) => {
             html += `
-                <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder justify-content-center"  data-value="${folder_details['folder_id']}">
-                    <div class="border border-secondary pt-1" style="width: 90%; border-radius: 0.3rem">
+                <div class="my-2 col-xl-2 col-lg-3 col-md-3 col-6 text-center folder_object eg_video_parent_folder justify-content-center" data-value="${folder_details['folder_id']}">
+                    <div class="border border-secondary pt-1" style="border-radius: 0.3rem">
                         <div class="folder_icon" onclick="showVideosInFolder(${folder_details['folder_id']}, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}')">
-                            <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
+                            <i class="fa fa-folder-open" style="font-size: 60px; margin: 4px 0;"></i>
                         </div>
                         <div class="row justify-content-center edit-folder-name-input">
                             <input class="text-center w-75 ellipsis-text" value="${scapeSequence(folder_details['folder_name'])}" required disabled>
@@ -2185,7 +2185,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 </div>`;
         });
         FOLDERS = folders;
-        return `<div class="row m-0" id="parent_folder">${html}</div>
+        return `<div class="row m-0" id="parent_folder" style="padding: 10px 14px 0 14px;">${html}</div>
             <div class="row justify-content-center">
                 <div class="row justify-content-center" id="folders"></div>
                 <button class="btn btn-sm btn-warning my-3 mr-2" id="add_new_folder_in_existed_video_course" title="Add A New Folder" type="button" style="button:hover{cursor: pointer;}" onclick="addNewFolderInVideoCourse()">
