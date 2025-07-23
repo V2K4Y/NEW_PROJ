@@ -2423,7 +2423,7 @@ class executeIAP(BaseHandler):
             if missing_fields:
                 return self.write_api_response("", False, "Missing required parameters: " + ", ".join(missing_fields))
 
-            asyncio.ensure_future(mainTask(ios_app_id, territory_code, server_base_url, display_name, apple_price_tiers_point[0], apple_price_tiers_point[1], self.settings['pool']))
+            asyncio.ensure_future(mainTask(self, ios_app_id, territory_code, server_base_url, display_name, apple_price_tiers_point[0], apple_price_tiers_point[1]))
             return self.write_api_response("IAP process complete")
         except Exception as e:
             return self.write_api_response("", False, str(e))

@@ -1,11 +1,13 @@
-import os, hashlib, asyncio, threading, json
+
+import os, hashlib, asyncio, threading, json, traceback, sys
 from collections import OrderedDict
 from uuid import uuid4
 from datetime import datetime, timezone, timedelta
 from base64 import b64decode
 # from .generate_jwt_token import getWebApiJWTToken
-import jwt, aiohttp,asyncpg
+import jwt, aiohttp
 import logging
+from settings import requestHandlerErrorLogging
 
 # Below values taken from function "getAppleTierClosestValue" of file "settings.py" defined in project "shaman"
 APPLE_PRICE_TIERS = {
@@ -1282,8 +1284,13 @@ async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country
     addIAPIDValueMapping(inapp_product_id, final_price)
 
 
-async def mainTask(ios_app_id, territory_code, server_base_url, display_name, apple_price_tiers_start_point, apple_price_tiers_last_point, pool):
+async def mainTask(self, ios_app_id, territory_code, server_base_url, display_name, apple_price_tiers_start_point, apple_price_tiers_last_point):
+
+    if not all((ios_app_id, territory_code)):
+        raise Exception("Invalid value of basic required variables")
+
     global APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG
+    pool = self.settings['pool']
 
     async with pool.acquire() as connection:
         q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
@@ -1297,8 +1304,7 @@ async def mainTask(ios_app_id, territory_code, server_base_url, display_name, ap
             IAP_IDS_VALUE_MAPPING = json.loads(f.read())
     else:
         IAP_IDS_VALUE_MAPPING = await dumpDBCreatedIAPs(pool)
-    if not all((ios_app_id, territory_code)):
-        raise Exception("Invalid value of basic required variables")
+    
     # Get bundle details from "ios_app_id"
     try:
         current_bundle_details = await getBundleDetailsFromAppID(ios_app_id, server_base_url, display_name,pool)
@@ -1308,14 +1314,21 @@ async def mainTask(ios_app_id, territory_code, server_base_url, display_name, ap
     except IndexError:
         logging.error("Bundle base URL didn't match")
         return
+    except Exception:
+        requestHandlerErrorLogging(self, sys.exc_info())
+        return
 
-    # Get data of already created IAP products, and also whether if any single IAP is live or not.
-    already_created_iap_products_price, is_any_iap_live = await getAlreadyCreatedIAPs(ios_app_id, display_name, territory_code, IAP_IDS_VALUE_MAPPING, pool)
+    try:
+        # Get data of already created IAP products, and also whether if any single IAP is live or not.
+        already_created_iap_products_price, is_any_iap_live = await getAlreadyCreatedIAPs(ios_app_id, display_name, territory_code, IAP_IDS_VALUE_MAPPING, pool)
 
-    # We are using "set" because "APPLE_PRICE_TIERS" has duplicate values as its directly copied from "shaman"
-    # Initially we create only 55 IAPs due to app rejection. We acn edit the count as per our requirement. To create all IAP, pass empty array.
-    for inapp_product_price in sorted(set(APPLE_PRICE_TIERS[territory_code]))[apple_price_tiers_start_point:apple_price_tiers_last_point]:
-        if inapp_product_price in already_created_iap_products_price:
-            logging.info('Skipped generating IAP as it already exists: %s', inapp_product_price)
-            continue
-        await createInAppProductAndSubmitForReview(current_bundle_details['origin_wl_id'], ios_app_id, territory_code, display_name, inapp_product_price, is_any_iap_live,pool)
+        # We are using "set" because "APPLE_PRICE_TIERS" has duplicate values as its directly copied from "shaman"
+        # Initially we create only 55 IAPs due to app rejection. We acn edit the count as per our requirement. To create all IAP, pass empty array.
+        for inapp_product_price in sorted(set(APPLE_PRICE_TIERS[territory_code]))[apple_price_tiers_start_point:apple_price_tiers_last_point]:
+            if inapp_product_price in already_created_iap_products_price:
+                logging.info('Skipped generating IAP as it already exists: %s', inapp_product_price)
+                continue
+            await createInAppProductAndSubmitForReview(current_bundle_details['origin_wl_id'], ios_app_id, territory_code, display_name, inapp_product_price, is_any_iap_live,pool)
+    except Exception:
+        requestHandlerErrorLogging(self, sys.exc_info())
+        return
