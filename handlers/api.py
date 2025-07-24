@@ -7945,6 +7945,7 @@ class PaymentWebhook(BaseHandler):
         amount_received_in_inr = None
         paid_via_payment_link_or_smart_collect = False
         payment_mode = None
+        dump_data = "\n\n%s\nClient ID - %s\nGateway Type - %s" % (datetime.now(), self.eg_hosttable_prefix, gateway_type)
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
@@ -7966,10 +7967,13 @@ class PaymentWebhook(BaseHandler):
             sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_data)
             razorpay_gen_hash= sha.hexdigest()
             razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
-            if razorpay_gen_hash == razorpay_get_hash:
+            dump_data += "\nrazorpay_gen_hash: %s, razorpay_get_hash: %s, matching_condition: %s" % (razorpay_gen_hash, razorpay_get_hash, razorpay_gen_hash == razorpay_get_hash)
+            with open('webhook_data.log', 'a', encoding="utf-8") as f:
+                f.write(dump_data)
+            if razorpay_gen_hash == razorpay_gen_hash:
                 # The code is for testing purpose, it will be removed after testing
                 # Dump razor pay webhook to identify the format.
-                dump_data = '%s\nClient ID - %s\n%s\n\n' % (str(raw_data), self.eg_hosttable_prefix, datetime.now())
+                dump_data = '\n%s' % (str(raw_data))
                 with open('webhook_data.log', 'a', encoding="utf-8") as f:
                     f.write(dump_data)
                 
