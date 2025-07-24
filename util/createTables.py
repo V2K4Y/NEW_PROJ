@@ -1061,6 +1061,8 @@ Columns details:
         This column stores the maximum number of participants allowed in a scheduled live class. Currently, two pool sizes are allowed: 100 and 500 and this column holds
         'NULL' for 100 and same value for other than 100.
     • recording_time_stats : This column stores the recording time statistics of the live class.
+
+    • resolution                : It stores the highest resolution among the uploaded versions of the video and its multi-quality versions 
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -1095,6 +1097,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     xda_device_id INTEGER,
     dropbox_file_size NUMERIC(8, 2),
     recording_time_stats TEXT DEFAULT NULL,
+    resolution INTEGER,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID),
@@ -1900,6 +1903,8 @@ Column details:
                                         ],
                                     ]
     • dropbox_file_size       : This column is used to store the size of the video file uploaded on dropbox. It is stored in MB.
+
+    • resolution                : It stores the highest resolution among the uploaded versions of the video and its multi-quality versions.  
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1924,6 +1929,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     study_material TEXT,
     multi_quality_data TEXT,
     dropbox_file_size NUMERIC(8, 2),
+    resolution INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),

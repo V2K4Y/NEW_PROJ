@@ -23,7 +23,7 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             # Alter eg_video_courses to have an extra column validity
-            q = "ALTER TABLE eg_zoom_scheduled_live_classes ADD COLUMN resolution INTEGER;"
+            q = "ALTER TABLE eg_video_courses_dropbox_videos ADD COLUMN resolution INTEGER;"
             await connection.execute(q)
 
     print('Column added (resolution) in eg_zoom_scheduled_live_classes.')
