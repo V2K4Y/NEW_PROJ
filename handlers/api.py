@@ -9909,7 +9909,7 @@ class CryptCBCLogin(BaseHandler):
             if user_phone[:3] != '000':
                 user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
 
-            is_android_webview_testengine = redirect_url.startswith("/testapp") and logged_in_user_token is not None
+            is_android_webview_testengine = (redirect_url.startswith("/testapp") or redirect_url.startswith("/?app_homepage=1")) and logged_in_user_token is not None
 
             if logged_in_user_token:
                 async with self.settings['pool'].acquire() as connection:
