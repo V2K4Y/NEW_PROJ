@@ -12,7 +12,7 @@ from hashlib import sha256
 import dns.resolver
 import asyncio
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers, getWhitelabelClientMediaLocation
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers, getWhitelabelClientMediaLocation, getDropboxAppsBasePaths
 
 def getLeadSquaredReporteeEmailsList(user_email):
     # returns a list of the emails of the users who are under the current user from the leadsquared_user_hierarchy_reportee_array.json file
@@ -2201,6 +2201,35 @@ class Clients(GlobalUser_BaseHandler):
                                         video_course_names += "%s. %s\n" % (index + 1, name)
                                 if video_course_names :
                                     return self.write_api_response("", False, "The following courses \n%s cannot be deleted because they have been purchased by users." % (video_course_names))
+                                # Get video ids owned by client in duplicated
+                                q = '''
+                                    SELECT ARRAY_AGG(CVM.course_id) AS course_ids, CVM.video_id, DV.dropbox_video_path, DV.dropbox_video_thumbnail_path, DV.linked_live_class_schedule_id, DV.multi_quality_data
+                                        FROM eg_video_course_and_video_mapping AS CVM
+                                        INNER JOIN eg_video_courses_dropbox_videos AS DV ON DV.ID = CVM.video_id
+                                        WHERE video_id IN ( 
+                                            SELECT CVM.video_id
+                                            FROM eg_video_course_and_video_mapping AS CVM
+                                            INNER JOIN eg_video_courses_dropbox_videos AS DV ON CVM.video_id = DV.ID
+                                            WHERE DV.origin_wl_id = $1 AND CVM.course_id = ANY($2::INT[])
+                                        )                                   
+                                        GROUP BY (CVM.video_id, DV.dropbox_video_path, DV.dropbox_video_thumbnail_path, DV.linked_live_class_schedule_id, DV.multi_quality_data);
+                                    '''
+                                db_result_course_ids_against_owned_video_id = await connection.fetch(q, client_id, client_video_course_ids)
+                                owned_video_ids_to_delete = list()
+                                if db_result_course_ids_against_owned_video_id:
+                                    for row in db_result_course_ids_against_owned_video_id:
+                                        # check if all course ids exists in the client_video_course_ids
+                                        if all(cid in client_video_course_ids for cid in row['course_ids']):
+                                            owned_video_ids_to_delete.append({'video_id' : row['video_id'], 'dropbox_video_path' : row['dropbox_video_path'], 'dropbox_video_thumbnail_path' : row['dropbox_video_thumbnail_path'], 'linked_live_class_schedule_id' : row['linked_live_class_schedule_id'], 'multi_quality_data' : row['multi_quality_data']})
+                                    if owned_video_ids_to_delete:
+                                        q = '''
+                                            SELECT meta_value
+                                            FROM eg_general_configurations_data
+                                            WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                                            '''
+                                        dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                                        if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                                            return self.write_api_response("", False, "Dropbox configuration not set")
                                 # Delete video courses data from mapping
                                 q = '''
                                     DELETE FROM eg_video_course_and_video_mapping 
@@ -2223,6 +2252,46 @@ class Clients(GlobalUser_BaseHandler):
                                     course_image = course_image.lstrip("/")
                                     if os.path.exists(course_image):
                                         os.remove(course_image)
+                                if owned_video_ids_to_delete:
+                                    db_result_dropdox_videos_file_info = list(filter(lambda db_row: db_row['linked_live_class_schedule_id'] is None, owned_video_ids_to_delete))
+                                    if len(db_result_dropdox_videos_file_info):
+                                        dropbox_files_to_delete, dropbox_path_config = set(), await getDropboxAppsBasePaths(self.settings['pool'])
+                                        for db_row in db_result_dropdox_videos_file_info:
+                                            dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_path'])
+                                            dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
+                                            if db_row['multi_quality_data'] is not None:
+                                                # Delete multiple quality videos from dropbox as well if available
+                                                multi_quality_data = escape.json_decode(db_row["multi_quality_data"])
+                                                for video_data in multi_quality_data:
+                                                    dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
+                                        
+                                        # Delete video files and thumbnails from dropbox
+                                        async with aiohttp.ClientSession() as session:
+                                            url = "https://api.dropboxapi.com/2/files/delete_batch"
+                                            req_headers = {
+                                                'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                                            }
+                                            data = {
+                                                "entries": [
+                                                    {
+                                                        "path": file_path
+                                                    }
+                                                    for file_path in dropbox_files_to_delete
+                                                ]
+                                            }
+                                            resp = await session.post(url, json=data, headers=req_headers)
+                                            resp_json = await resp.json()
+                                            if "error" in resp_json:
+                                                return self.write_api_response("", False, "Error deleting video files from Dropbox: %s" % resp_json.get("error", {}).get(".tag", "Unknown error"))
+                                            
+                                        if resp.status == 200:
+                                            video_ids_to_delete = [item['video_id'] for item in owned_video_ids_to_delete]
+                                            q = '''
+                                                DELETE FROM eg_video_courses_dropbox_videos
+                                                WHERE ID = ANY($1::INT[]);
+                                                '''
+                                            db_result_dropdox_videos_file_info = await connection.fetch(q, video_ids_to_delete)
+                                    
                     else:
                         new_added_courses = new_video_course_ids
                             
