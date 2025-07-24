@@ -4,6 +4,8 @@ import asyncpg, asyncio, aiohttp
 from tornado import escape
 from functools import reduce
 
+table_name = ["eg_zoom_scheduled_live_classes", "eg_video_courses_dropbox_videos"]
+table_column_name = ["dropbox_recorded_video_path", "dropbox_video_path"]
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -46,17 +48,21 @@ async def getFileSizeFromFilePath(filePath, dropbox_base_path_live_folder, dropb
     # Size in MB and video resolution
     return resp_json.get("size", 0) / 1024 / 1024, resp_json.get("media_info", {}).get("metadata", {}).get("dimensions", {}).get("height", 0)
 
-async def main():
+
+async def main(): 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    choice = int(input("Enter choice 1 for live classes and 2 for Video Course: "))
+    table_name_choice = table_name[choice - 1]
+    table_column_name_choice = table_column_name[choice - 1]
 
     async with pool.acquire() as connection:
         # Get the data of live class recording those have uploaded about to 1 month past.
         q = '''
-            SELECT ID, dropbox_recorded_video_path, multi_quality_data, dropbox_file_size
-            FROM eg_zoom_scheduled_live_classes
-            WHERE dropbox_recorded_video_path IS NOT NULL AND multi_quality_data IS NOT NULL AND resolution IS NULL
+            SELECT ID, %s, multi_quality_data, dropbox_file_size
+            FROM %s
+            WHERE %s IS NOT NULL AND multi_quality_data IS NOT NULL AND resolution IS NULL
             ORDER BY ID DESC;
-            '''
+            ''' %(table_column_name_choice, table_name_choice, table_column_name_choice)
         db_result_live_class_recording_data = await connection.fetch(q)
 
         q = '''
@@ -76,23 +82,23 @@ async def main():
     
     update_recording_files_data, update_recording_resolution_data, dropbox_files_to_delete, total_size_to_be_free = [], [], [], 0
     for recording_data in db_result_live_class_recording_data:
-        print("processing live class id : %s" % recording_data['id'])
+        print("processing %s id : %s" % ("live classes" if table_name == "eg_zoom_scheduled_live_classes" else "video course", recording_data['id'],))
         try:
             multi_quality_data = escape.json_decode(recording_data['multi_quality_data'])
             max_quality_video_data = reduce(lambda x, y: x if x[0] > y[0] else y, multi_quality_data)
             # Skip it if main video already replaced with hight quality data
-            if max_quality_video_data[2] == recording_data['dropbox_recorded_video_path']:
+            if max_quality_video_data[2] == recording_data[table_column_name_choice]:
                 continue
-            new_file_size, new_file_resolution = await getFileSizeFromFilePath(recording_data['dropbox_recorded_video_path'], dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token)
+            new_file_size, new_file_resolution = await getFileSizeFromFilePath(recording_data[table_column_name_choice], dropbox_base_path_live_folder, dropbox_move_data_from_temp_to_live_video_folder_access_token)
             if new_file_resolution != 0:
                 if new_file_resolution == max_quality_video_data[0]:
-                    dropbox_files_to_delete.append(dropbox_base_path_live_folder + recording_data['dropbox_recorded_video_path'])
+                    dropbox_files_to_delete.append(dropbox_base_path_live_folder + recording_data[table_column_name_choice])
                     update_recording_files_data.append((max_quality_video_data[2], new_file_size if new_file_size is not None and new_file_size != 0 else recording_data['dropbox_file_size'], new_file_resolution, recording_data['id']))
                     total_size_to_be_free += recording_data['dropbox_file_size'] if recording_data['dropbox_file_size'] is not None else 0
                 else:
                     update_recording_resolution_data.append((new_file_resolution, recording_data['id']))
         except Exception as e:
-            print("Error (%s) with the live class ID %s and URL %s" % (str(e), recording_data['id'], recording_data['dropbox_recorded_video_path']))
+            print("Error (%s) with the %s ID %s and URL %s" % ( str(e), "live classes" if table_name == "eg_zoom_scheduled_live_classes" else "video course", recording_data['id'], recording_data[table_column_name_choice]))
             continue
 
     async with pool.acquire() as connection:
@@ -100,10 +106,10 @@ async def main():
         if update_recording_resolution_data:
             async with connection.transaction():
                 q = '''
-                    UPDATE eg_zoom_scheduled_live_classes
+                    UPDATE %s
                     SET resolution = $1
                     WHERE ID = $2;
-                    '''
+                    ''' %(table_name_choice)
                 await connection.executemany(q, update_recording_resolution_data)
 
             print(">>> Recording video resolution data updated successfully.")
@@ -140,13 +146,13 @@ async def main():
             # Update delete recoding path, file size and resolution
             async with connection.transaction():
                 q = '''
-                    UPDATE eg_zoom_scheduled_live_classes
-                    SET dropbox_recorded_video_path = $1, dropbox_file_size = $2, resolution = $3
+                    UPDATE %s
+                    SET %s = $1, dropbox_file_size = $2, resolution = $3
                     WHERE ID = $4;
-                    '''
+                    ''' % (table_name, table_column_name_choice)
                 await connection.execute(q, *update_recording_files_data[recording_index])
 
-            print("Live class main recording successfully for the ID : %s" % update_recording_files_data[recording_index][3])
+            print("%s recording successfully for the ID : %s" % ("live classes" if table_name == "eg_zoom_scheduled_live_classes" else "video course", update_recording_files_data[recording_index][3]))
 
 
 
