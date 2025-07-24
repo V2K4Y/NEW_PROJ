@@ -682,14 +682,13 @@ class EC_L0(BaseHandler):
             else:
                 total_tests = 0
 
-    
             q = '''
                 SELECT x1.total_exams, x2.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
-                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x2;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            stats = await connection.fetchrow(q)
-
+                    (SELECT COALESCE((SELECT key_value::INT FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2), 0) AS total_users) AS x2;
+                ''' % self.eg_hosttable_prefix
+            stats = await connection.fetchrow(q, self.eg_hosttable_prefix, "total_users_count")
+            
         # Preparing data from standard L1 format
         data = {
             'users_month': '',

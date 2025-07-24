@@ -1512,6 +1512,15 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
                 await connection.execute(q, new_user_data['id'], user_batch)
             if referrer_code:
                 await allotCouponsByReferralCode(self, connection, custom_fields_data['referrer_code'], new_user_data['id'])
+            
+            q = '''
+                INSERT INTO eg_cached_data_per_portal (key_name, key_value, origin_wl_id, last_update_date)
+                VALUES ($1, '1', $2, $3)
+                ON CONFLICT (key_name, origin_wl_id)
+                DO UPDATE SET key_value = (eg_cached_data_per_portal.key_value::INT + 1)::TEXT, last_update_date =$3;
+                '''
+            await connection.execute(q, 'total_users_count', self.eg_hosttable_prefix, datetime.utcnow())
+            
     if send_password_via_mail_after_social_signup:                      # In case of social sign up send a notification to let the users know their password via mail
         userdetails_ds = {
             'user_id': new_user_data['id'],
