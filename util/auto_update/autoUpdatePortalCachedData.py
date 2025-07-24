@@ -122,6 +122,15 @@ async def main(client_id = None):
         q = "SELECT ID, domain FROM eg_whitelabel_clients %s ORDER BY ID;" % where_condition
         wl_clients = await connection.fetch(q)
 
+        # Fetching Additional account 
+        q = '''
+            SELECT meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = $1;
+            '''
+        additional_users_data = await connection.fetchval(q, 'additional_users')
+        additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+
     CRON_ID = None
     cron_start_date = datetime.now().replace(tzinfo=tz.gettz('UTC'))
 
@@ -446,6 +455,17 @@ async def main(client_id = None):
                     # INSERT / UPDATE values in database
                     current_update_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     db_insert_update_data = [(wlc['id'], key_name, key_value, current_update_time) for key_name, key_value in db_keys_data.items()]
+                    
+                    # Fetching total users from the eg_%s_users table excluding additional accounts.
+                    q = '''
+                        SELECT COUNT(1) AS total_users 
+                        FROM eg_%s_users 
+                        WHERE NOT user_email = ANY($1::TEXT[]);
+                        ''' % client_id
+                    total_users = await connection.fetchval(q, additional_users)
+
+                    db_insert_update_data.append((client_id, 'total_users_count', str(total_users), datetime.utcnow()))
+  
                     q = '''
                         INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value, last_update_date)
                         VALUES($1, $2, $3, $4)

@@ -7583,8 +7583,8 @@ class HomePage(BaseHandler):
                 total_tests = await connection.fetchval(q, self.eg_hosttable_prefix)
                 if total_tests:
                     exam_count = sum(escape.json_decode(total_tests).values())
-                q = "SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'" % self.eg_hosttable_prefix
-                user_count = await connection.fetchval(q)
+                q = "SELECT COALESCE((SELECT key_value::INT FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2), 0);"
+                user_count = await connection.fetchval(q, self.eg_hosttable_prefix, "total_users_count")
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
@@ -7620,9 +7620,8 @@ class HomePage(BaseHandler):
                 
                     response_ds['ft_allow_affiliated_dashboard'] = feature_data['ft_allow_affiliated_dashboard']
                     response_ds['remaining_allotment'] = int(feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
-            # Remove Additional user on total user count for sync wl dashboard and signup.
-            additional_users =  await getDefaultUsers(self)
-            response_ds['user_count'] = user_count - len(additional_users)
+
+            response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
             if sub_action == 'get_product_wise_graph_data':
                 datetime_end = datetime_end.replace(hour=23, minute=59, second=59)

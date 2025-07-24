@@ -3750,6 +3750,10 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
 
     • check_duplicate_que_proc_count : It store count of running processes for check duplicate question by test
     • duplicate_current_affairs_secret_key : It stores the secret key for duplicate current affairs
+
+    • total_users_count
+      This key stores the total number of users for each client, excluding additional default accounts. 
+        
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
