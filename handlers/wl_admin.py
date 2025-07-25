@@ -16743,6 +16743,10 @@ class VideoCoursePackages(BaseHandler):
                             
                             q = "SELECT l2_id FROM eg_video_courses WHERE ID = $1;"
                             video_delete_tracking_meta["l2_id"] = await connection.fetchval(q, delete_course_id)
+
+                            if no_course_deletion_only_selected_parent_id_to_delete:
+                                q = "SELECT parent_name FROM eg_course_videos_classification WHERE ID = $1"
+                                video_delete_tracking_meta["folder_name"] = await connection.fetchval(q, no_course_deletion_only_selected_parent_id_to_delete)
                             
                         else:
                             # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
