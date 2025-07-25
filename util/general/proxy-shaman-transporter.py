@@ -1,25 +1,28 @@
 import os, shutil, re
 
 SHAMAN_PROJECT_PATH = "../.."
-PROXY_SHAMAN_PROJECT_PATH = "/home/shahfahad/Downloads/work/proxy-shaman-happylearning"
-CURR_CLIENT_IDENTIFIER = "cdi_happylearning"
+PROXY_SHAMAN_PROJECT_PATH = "/home/shahfahad/Downloads/work/proxy-shaman-xseedclasses"
+CURR_CLIENT_IDENTIFIER = "cdi_xseedclasses"
 
 
 RDATA_MAPPINGS = {
     'Exam Sarathi': "{{ r_data['name_brand'] }}",
     'Happy Learning': "{{ r_data['name_brand'] }}",
     'I Prep': "{{ r_data['name_brand'] }}",
+    'XSEED CLASSES': "{{ r_data['name_brand'] }}",
     # ------------------------------------------------
     # L1 page relevant keys (When page is opened for L1 page URL: /ecatalog/59/bank-po-clerical)
     '521': "{{ data['L0_id'] }}",
     'Banking': "{{ data['L0_name'] }}",
-    '/exams/banking': "{{ data['L0_url'] }}",
+    '/exams/banking': "/exams/{{ data['L0_url'] }}",
     '59': "{{ data['L1_id'] }}",
     'Bank PO/Clerical': "{{ data['L1_name'] }}",
+    'https://xseedclasses.in': "{{ r_data['fqdn'] }}",
     # ------------------------------------------------
     'info@examsarathi.in': "{{ r_data['contact_email'] }}",
     'support@happylearning.in': "{{ r_data['contact_email'] }}",
     'com.app.testseries.examsarathi': "{{ r_data['android_main_app_url'] }}",
+    'com.app.testseries.xseedclasses': "{{ r_data['android_main_app_url'] }}",
     '1719183202280048': "{{ r_data['seo_facebook_pixel_id'] }}",
     'G-7FC5R4TRB5': "{{ r_data['seo_google_analytics_id'] }}",
     'GTM-WKSF7GCV': "{{ r_data['seo_gtm_code'] }}",
