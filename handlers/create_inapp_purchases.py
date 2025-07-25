@@ -184,8 +184,7 @@ async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code, IAP_IDS_
                 async with session.patch(url, headers=req_headers, json=payload) as resp:
                     if resp.status != 200:
                         error_state = (await resp.json())['errors']
-                        logging.error('Error: %s (%s)', error_state[0]['status'], error_state[0]['code'])
-                        raise Exception
+                        raise Exception('Error: %s (%s)', error_state[0]['status'], error_state[0]['code'])
                     else:
                         # Update localization because name is present in the localization as well.
                         await recreateIAPLocalizationDueToRejection(jwt_token, product_ds['iap_id'], territory_code, IAP_IDS_VALUE_MAPPING)
@@ -1286,39 +1285,34 @@ async def createInAppProductAndSubmitForReview(origin_wl_id, ios_app_id, country
 
 async def mainTask(self, ios_app_id, territory_code, server_base_url, display_name, apple_price_tiers_start_point, apple_price_tiers_last_point):
 
-    if not all((ios_app_id, territory_code)):
-        raise Exception("Invalid value of basic required variables")
-
-    global APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG
-    pool = self.settings['pool']
-
-    async with pool.acquire() as connection:
-        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
-        raw_data_key = await connection.fetchval(q, 'inapp_secret_key')
-    if not raw_data_key:
-        return self.write_api_response("Secret Key Not Found!")
-    APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG = json.loads(raw_data_key)
-
-    if os.path.exists(IAP_ID_VALUE_MAPPING_FILE_PATH):          
-        with open(IAP_ID_VALUE_MAPPING_FILE_PATH, 'r', encoding='utf-8') as f:
-            IAP_IDS_VALUE_MAPPING = json.loads(f.read())
-    else:
-        IAP_IDS_VALUE_MAPPING = await dumpDBCreatedIAPs(pool)
-    
-    # Get bundle details from "ios_app_id"
     try:
-        current_bundle_details = await getBundleDetailsFromAppID(ios_app_id, server_base_url, display_name,pool)
-    except KeyError:
-        logging.error("Bundle not found in Xcode file")
-        return
-    except IndexError:
-        logging.error("Bundle base URL didn't match")
-        return
-    except Exception:
-        requestHandlerErrorLogging(self, sys.exc_info())
-        return
+        if not all((ios_app_id, territory_code)):
+            raise Exception("Invalid value of basic required variables")
 
-    try:
+        global APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG
+        pool = self.settings['pool']
+
+        async with pool.acquire() as connection:
+            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+            raw_data_key = await connection.fetchval(q, 'inapp_secret_key')
+        if not raw_data_key:
+            return self.write_api_response("Secret Key Not Found!")
+        APPLE_APPSTORE_ADMIN_ACCOUNT_CONFIG = json.loads(raw_data_key)
+
+        if os.path.exists(IAP_ID_VALUE_MAPPING_FILE_PATH):          
+            with open(IAP_ID_VALUE_MAPPING_FILE_PATH, 'r', encoding='utf-8') as f:
+                IAP_IDS_VALUE_MAPPING = json.loads(f.read())
+        else:
+            IAP_IDS_VALUE_MAPPING = await dumpDBCreatedIAPs(pool)
+        
+        # Get bundle details from "ios_app_id"
+        try:
+            current_bundle_details = await getBundleDetailsFromAppID(ios_app_id, server_base_url, display_name,pool)
+        except KeyError:
+            raise Exception("Bundle not found in Xcode file")
+        except IndexError:
+            raise Exception("Bundle base URL didn't match")
+
         # Get data of already created IAP products, and also whether if any single IAP is live or not.
         already_created_iap_products_price, is_any_iap_live = await getAlreadyCreatedIAPs(ios_app_id, display_name, territory_code, IAP_IDS_VALUE_MAPPING, pool)
 
