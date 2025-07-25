@@ -16744,7 +16744,7 @@ class VideoCoursePackages(BaseHandler):
                             video_delete_tracking_meta["l2_id"] = await connection.fetchval(q, delete_course_id)
 
                             if no_course_deletion_only_selected_parent_id_to_delete:
-                                q = "SELECT parent_name FROM eg_course_videos_classification WHERE ID = $1"
+                                q = "SELECT parent_name FROM eg_course_videos_classification WHERE ID = $1;"
                                 video_delete_tracking_meta["folder_name"] = await connection.fetchval(q, no_course_deletion_only_selected_parent_id_to_delete)
                             
                         else:
@@ -18144,6 +18144,18 @@ class ELibraryPackages(BaseHandler):
                         if dropbox_move_data_from_temp_to_live_ebook_folder_access_token is None:
                             return self.write_api_response("", False, "Dropbox delete configuration not set")
                         
+                        ebook_delete_tracking_meta = {
+                            "course_name": ebook_usage_insight[delete_course_id]['course_name'],
+                        }
+                        q = '''
+                            SELECT ebook_name
+                            FROM eg_ebook_courses_dropbox_ebooks
+                            WHERE ID = ANY($1::INT[]);                          
+                            '''
+                        db_result_ebook_names = await connection.fetch(q, delete_ebook_ids_from_dropbox)
+                        q = "SELECT l2_id FROM eg_ebook_courses WHERE ID = $1;"
+                        l2_id = await connection.fetchval(q, delete_course_id)
+
                         if no_course_deletion_only_selected_ebook_id_to_delete:
                             # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
                             # In the other case we can delete directly using "ebook_id". Also its ok that its not covered in the course delettion query covered in above "if".
@@ -18153,6 +18165,10 @@ class ELibraryPackages(BaseHandler):
                             else:
                                 q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1;"
                                 await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete)
+                            
+                            ebook_delete_tracking_meta["course_id"] = delete_course_id
+                            q = "SELECT ebook_name FROM eg_ebook_courses_dropbox_ebooks WHERE ID = $1;"
+                            ebook_delete_tracking_meta["ebook_name"] = await connection.fetchval(q, no_course_deletion_only_selected_ebook_id_to_delete)
                         elif no_course_deletion_only_selected_parent_id_to_delete:
                             '''
                             In the below query we have intentionally used "parent_id" and "ebook_id" for following reasons:
@@ -18164,6 +18180,12 @@ class ELibraryPackages(BaseHandler):
                             '''
                             q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = ANY($1::INT[]) OR parent_id = $2;"
                             await connection.execute(q, delete_ebook_ids_from_dropbox, no_course_deletion_only_selected_parent_id_to_delete)
+                            ebook_delete_tracking_meta["ebook_names"] = [row['ebook_name'] for row in db_result_ebook_names]
+                            ebook_delete_tracking_meta["total_ebooks_deleted"] = len(delete_ebook_ids_from_dropbox)
+                            ebook_delete_tracking_meta["l2_id"] = l2_id
+                            q = "SELECT parent_name FROM eg_ebook_course_classification WHERE ID = $1;"
+                            ebook_delete_tracking_meta["folder_name"] = await connection.fetchval(q, no_course_deletion_only_selected_parent_id_to_delete)
+
                         # When "no_course_deletion_only_selected_ebook_id_to_delete" and no_course_deletion_only_selected_parent_id_to_delete is None , it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
                         else:
                             '''
@@ -18176,6 +18198,9 @@ class ELibraryPackages(BaseHandler):
                             '''
                             q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = ANY($1::INT[]) OR course_id = $2;"
                             await connection.execute(q, delete_ebook_ids_from_dropbox, delete_course_id)
+                            ebook_delete_tracking_meta["ebook_names"] = [row['ebook_name'] for row in db_result_ebook_names]
+                            ebook_delete_tracking_meta["total_ebook_deleted"] = len(delete_ebook_ids_from_dropbox)
+                            ebook_delete_tracking_meta["l2_id"] = l2_id
                         # In the below queries, we can directly reference using "delete_ebook_ids_from_dropbox"
                         # Deleting ebook from 'eg_dropbox_ebook_analytics' table
                         q = "DELETE FROM eg_dropbox_ebook_analytics WHERE ebook_id = ANY($1::INT[]);"
@@ -18211,6 +18236,16 @@ class ELibraryPackages(BaseHandler):
                                     WHERE ID = $1;
                                     '''
                                 await connection.execute(q, no_course_deletion_only_selected_parent_id_to_delete)
+                        # 'event_code' 13 used for ebook and 14 used for ebook course.
+                        event_code = 13 if no_course_deletion_only_selected_ebook_id_to_delete is not None else 14
+                        # 'event_id' used to store the relevent course_id for ebook delete or the relevent l2_id for the course deletion.
+                        event_id = ebook_delete_tracking_meta.get('course_id') if no_course_deletion_only_selected_ebook_id_to_delete else ebook_delete_tracking_meta.get('l2_id')
+                        # Add tracking on delete ebook course and ebook.
+                        q = '''
+                            INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_meta, event_id)
+                            VALUES ($1, $2, $3, $4, $5);
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, event_code, escape.json_encode(ebook_delete_tracking_meta), event_id)
 
                 '''
                 STEP 2: Delete files from Dropbox if "db_result_array_dropbox_ebook_id_files_info" is not empty.
