@@ -27,7 +27,7 @@
 
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="image" />
-    <meta property="og:url" content="https://xseedclasses.in" />
+    <meta property="og:url" content="{{ r_data['fqdn'] }}" />
     <meta property="og:image" content="/static/cdi_xseedclasses/images/logo.png" />
     <meta property="og:description"
         content="{{ r_data['name_brand'] }}'s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
@@ -348,7 +348,7 @@
                         Millions of practice questions at your fingertips
                     </p>
                     <p class="mt-5">
-                        <a href="https://play.google.com/store/apps/details?id=com.app.testseries.xseedclasses" target="_blank">
+                        <a href="https://play.google.com/store/apps/details?id={{ r_data['android_main_app_url'] }}" target="_blank">
                             <img src="/static/cdi_xseedclasses/images/google_play.png">
                         </a>
                         <a href="https://apps.apple.com/us/app/xseed-classes/id6465207234" target="_blank">
@@ -470,7 +470,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="https://api.whatsapp.com/send?phone=9956566713&text=Hello, I need more details of XSEED CLASSES."
+                                    <a href="https://api.whatsapp.com/send?phone=9956566713&text=Hello, I need more details of {{ r_data['name_brand'] }}."
                                         class="d-block" target="_blank">
                                         <i class='bx bxl-whatsapp'></i>
                                     </a>
@@ -478,7 +478,7 @@
                             </ul>
                             <ul class="social-link">
                                 <li>
-                                    <a href="https://play.google.com/store/apps/details?id=com.app.testseries.xseedclasses" class="d-block" - target="_blank">
+                                    <a href="https://play.google.com/store/apps/details?id={{ r_data['android_main_app_url'] }}" class="d-block" - target="_blank">
                                         <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="/static/cdi_xseedclasses/images/playstore.png">
                                     </a>
                                 </li>
