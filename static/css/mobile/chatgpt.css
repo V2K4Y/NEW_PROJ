@@ -211,6 +211,7 @@ h5 {
   gap: 5px;
   position: absolute;
   bottom: 0;
+  min-height: 62px;
   width: 100%;
   background: #fff;
   padding: 3px 20px;
@@ -219,7 +220,7 @@ h5 {
 
 .chat-input textarea {
   height: 55px;
-  width: 100%;
+  width: 70%;
   border: none;
   outline: none;
   resize: none;
@@ -227,6 +228,9 @@ h5 {
   padding: 15px 15px 15px 0;
   font-size: 14px;
   overflow: hidden;
+  position: absolute;
+  left: 72px;
+  bottom: 5px;
 }
 
 .chat-input span {
@@ -238,7 +242,8 @@ h5 {
   align-items: center;
   font-size: 25px;
   margin-bottom: 2px;
-
+  position: absolute;
+  right: 17px;
 }
 
 .chat-input textarea:valid~span {
@@ -281,5 +286,31 @@ h5 {
 
 .image-upload-btn img {
   height: 30px;
-  margin: 0px 18px 5px 0px;
+  position: absolute;
+  bottom: 20px;
+  left: 18px;
+}
+
+#imagePreviewContainer {
+  display: none; 
+  margin: 0 0 70px 0;
+  width: 160px; 
+  border-radius: 10px; 
+  overflow: hidden; 
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  height: 160px;
+}
+
+#removeImageBtn {
+  position: absolute;
+  top: 11px;
+  left: 152px;
+  background-color: rgba(8, 8, 8, 0.6);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 17px;
+  color: white;
 }

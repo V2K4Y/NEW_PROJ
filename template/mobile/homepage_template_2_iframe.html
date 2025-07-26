@@ -169,6 +169,10 @@
 				</li>
             </ul>
             <div class="chat-input">
+                <div id="imagePreviewContainer">
+                    <img id="imagePreview" src="" style="display: block; object-fit: cover;" />
+                    <button id="removeImageBtn" title="Remove image" class="close-btn material-symbols-outlined">close</button>
+                </div>
                 <input type="file" id="imageInput" accept="image/*" style="display: none;">
                 <button onclick="document.getElementById('imageInput').click()" class="image-upload-btn"><img src="{{ static_url('images/image_input.png') }}" alt=""></button>
                 <textarea id="chat_gpt_text_input" spellcheck="false" required></textarea>
