@@ -203,10 +203,25 @@
                 if (e.data.if_action == 'redirect_url') {
                     if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
                         // Control here implies homepage is opened in iOS app
-                        // Defined function to check if it's an external URL by checking if it is starting with 'http://' or 'https://'', and the domain name does not contain the current host (window.location.host)
-                        const isExternalUrl = (url) => url.match(`^https?:\/\/(?!${window.location.host.replace(/\./g, '\\.')})([\\w.-]+)`);
+                        // Defined function to check if it's an external URL by checking 
+                        const isExternalOrL0L1Url = (url) => {
+                            // If it is starting with 'http://' or 'https://'', and the domain name does not contain the current host (window.location.host)
+                            const hostPattern = window.location.host.replace(/\./g, '\\.');
+                            const externalRegex = new RegExp(`^https?:\/\/(?!${hostPattern})([\\w.-]+)`);
+                            const is_external_url = externalRegex.test(url);
+                            // Parse the input URL to safely extract its pathname
+                            const parsed = new URL(url, window.location.origin);
+                            const path = parsed.pathname;
+                            // Check if the path matches an L0 exam URL, e.g., /exams/railway/527
+                            const matches_L0_url = /^\/exams\/[a-zA-Z0-9_-]+\/\d+$/.test(path);
+                            // Check if the path matches an L1 ecatalog URL, e.g., /ecatalog/68/railway-board
+                            const matches_L1_url = /^\/ecatalog\/\d+\/[a-zA-Z0-9_-]+$/.test(path);
+
+                            return is_external_url || matches_L0_url || matches_L1_url;
+                        };
+
                         // If external URL then send message to open the page outside app
-                        if (isExternalUrl(e.data.redirect_url)) {
+                        if (isExternalOrL0L1Url(e.data.redirect_url)) {
                             let msg_parent = {
                                 'if_action': 'open_url_outside_app',
                                 'if_data': e.data.redirect_url

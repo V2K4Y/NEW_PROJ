@@ -28,6 +28,35 @@ function renderJsonData(data, template) {
     }
 }
 
+function transformCustomCodeAnchors(html) {
+    const temp_div = document.createElement('div');
+    temp_div.innerHTML = html;
+
+    temp_div.querySelectorAll('a[href]').forEach(anchor => {
+        const href = anchor.getAttribute('href');
+        const inner = anchor.innerHTML;
+        const new_anchor = document.createElement('a');
+        // Add required class and onclick
+        new_anchor.setAttribute('onclick', `EG_GR_HELPER.redirectToL2Url('${href}')`);
+        // Preserve all other original attributes except href and target
+        for (const attr of anchor.attributes) {
+            if (attr.name !== 'href' && attr.name !== 'target') {
+                new_anchor.setAttribute(attr.name, attr.value);
+            }
+        }
+        new_anchor.innerHTML = inner;
+        anchor.replaceWith(new_anchor);
+    });
+
+    return temp_div.innerHTML;
+}
+
+function getCookie(key) {
+    // Function to get the cookie value
+    let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+    return key_value ? key_value[2].replace(/"/g, '') : null;
+}
+
 function appendExportedData(data){
     let overall_elements = [];
     function grapejsJsonToHTML(json) {
@@ -86,6 +115,9 @@ function appendExportedData(data){
                     if (component.components) {
                         // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
                         child_element.innerHTML = grapejsJsonToHTML(component);
+                        if (getCookie("pextn") === '1') {
+                            child_element.innerHTML = transformCustomCodeAnchors(child_element.innerHTML);
+                        }
                         Array.from(child_element.querySelectorAll("div")).forEach( div => {
                             div.style.wordBreak = "break-word";
                         })
