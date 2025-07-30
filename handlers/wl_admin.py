@@ -2898,8 +2898,8 @@ class TaxonomyCreateL5(BaseHandler):
                             return self.write(res_data["msg"])
                         self.redirect("/wl_admin/content/add_test?mode=test_by_question_topic")
                     else:
-                        with open('response_output.txt', 'wb') as f:
-                            f.write('%s \n %s' % (dynamic_test_creation_url, body_arguments))
+                        with open('response_output.txt', 'w') as f:
+                            f.write('URL:\n%s\n\nBody Arguments (JSON):\n%s\n' % (dynamic_test_creation_url, escape.json_encode(body_arguments)))
                         return self.write("<h1>Something went wrong while creating test, please try again later.</h1>")
 
         else:
