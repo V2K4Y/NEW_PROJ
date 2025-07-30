@@ -68,24 +68,29 @@ def paymentGatewayTypeReadable(gateway_type):
     else:
         return gateway_type
 
-def convertJSONPackDescriptionTOHTML(pack_descr):
+def convertJSONPackDescriptionTOHTML(pack_descr, product_type):
     """
     Convert the JSON "pack_descr" in exam_package_wl_client to HTML
     The JSON will have the below 2 keys:
         'descendents': JSON of 3 levels data
         'description': Simple line description complementing the above
     """
-    pack_descr = json.loads(pack_descr)
-    descendents = pack_descr['descendents']
-    jas = ""
-    for JA, JBs in descendents.items():
-        jbs = ""
-        for JB, JCs in JBs.items():
-            if len(JCs) == 1:
-                jbs += "<li>%s</li>" % JB
-            else:
-                jcs = ''.join(["<li>%s</li>" % _ for _ in JCs])
-                jbs += "<li>%s<ul>%s</ul></li>" % (JB, jcs)
-        jas += "<li>%s<ul>%s</ul></li>" % (JA, jbs)
-    html = "%s %s" % (pack_descr['description'], jas)
+    html = ""
+    if pack_descr:
+        pack_descr = json.loads(pack_descr)
+        if product_type == "package":
+            descendents = pack_descr['descendents']
+            jas = ""
+            for JA, JBs in descendents.items():
+                jbs = ""
+                for JB, JCs in JBs.items():
+                    if len(JCs) == 1:
+                        jbs += "<li>%s</li>" % JB
+                    else:
+                        jcs = ''.join(["<li>%s</li>" % _ for _ in JCs])
+                        jbs += "<li>%s<ul>%s</ul></li>" % (JB, jcs)
+                jas += "<li>%s<ul>%s</ul></li>" % (JA, jbs)
+            html = "%s %s" % (pack_descr['description'], jas)
+        else:
+            html = pack_descr.get('description', '')
     return html

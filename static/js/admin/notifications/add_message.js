@@ -54,6 +54,7 @@ SHORTCODES_FRIENDLY_NAME =  {
     "pack_final_amount_paid": "Package Final Amount",
     "pack_client_earning": "Client Earning",
     "l5_test_count": "Tests Count in Package",
+    "product_type": "Product Type",
     "purchase_datetime": "Purchase Datetime",
     "payment_gateway_type": "Payment Gateway",
     "local_transaction_id": "Local Transaction ID",
