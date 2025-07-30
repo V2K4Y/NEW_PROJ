@@ -2892,12 +2892,15 @@ class TaxonomyCreateL5(BaseHandler):
                 cookie = {"eg_user": self.get_cookie("eg_user")}
                 async with aiohttp.ClientSession(cookies=cookie) as session:
                     resp = await session.post(dynamic_test_creation_url, data=body_arguments, allow_redirects=False)
+                    content = await resp.read()
                     if resp.status == 200:
                         res_data = await resp.json()
                         if res_data["status"] == False:
                             return self.write(res_data["msg"])
                         self.redirect("/wl_admin/content/add_test?mode=test_by_question_topic")
                     else:
+                        with open('response_output.txt', 'wb') as f:
+                            f.write(content)
                         return self.write("<h1>Something went wrong while creating test, please try again later.</h1>")
 
         else:
