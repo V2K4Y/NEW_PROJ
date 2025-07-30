@@ -136,7 +136,8 @@ function getCookie(cookie_name) {
         // Removing whitespace at the beginning of the cookie name and compare it with the given string
         if(cookie_name == cookie_pair[0].trim()) {
             // Decode the cookie value and return
-            return decodeURIComponent(cookie_pair[1]);
+            // If the cookie may contain '=' characters in its value (e.g., 'website_features_status'), rejoin all parts after the first one to reconstruct the full value
+            return decodeURIComponent(cookie_pair.slice(1).join("="));
         }
     }
     // Return null if not found
