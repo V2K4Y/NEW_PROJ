@@ -41,12 +41,6 @@
     margin-bottom: 1.5em !important;
 }
 
-.content-html div.ca_html_content p:first-letter {
-    font-size: 1.4em;
-    font-style: italic;
-    font-weight: bold;
-}
-
 .faded-active {
     background-color: #8eb7de !important;
 }
