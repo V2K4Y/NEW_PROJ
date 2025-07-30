@@ -189,7 +189,25 @@ export default class L2Sidebar extends Component {
         handleSidebarUrls(mail_url);
     }
 
-    generateSidebarUrlAndOpenModal(heading_name) {
+    async openPreferredContactMethod(contact_no, contact_email) {
+        // API call to check the whatsup is enabled or not
+        let url = '/api/v1/generic_handler';
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_website_features_status',
+            }
+        }
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
+        if (resp.result.data.show_whatsapp_contact) {
+            // Open WhatsApp chat
+            window.open(`https://wa.me/${contact_no}?text=`, '_blank');
+        } else {
+            let contact_data = contact_no ? `tel:${contact_no}` : `mailto:${contact_email}`;
+            window.location.href = contact_data;
+        }
+    }
+
+    async generateSidebarUrlAndOpenModal(heading_name) {
         if (heading_name === "Rate us on App Store") {
             // Send message to Swift to open App Store for review or rating.
             handleSidebarUrls(`${this.state.app_url}?action=write-review`);
@@ -199,8 +217,7 @@ export default class L2Sidebar extends Component {
         } else if (heading_name === "Contact Us") {
             if (isIosMwebOpened() || isPWAApp()) {
                 const { contact_no, contact_email } = this.props.app_features_data;
-                let contact_data = contact_no ? `tel:${contact_no}` : `mailto:${contact_email}`;
-                window.location.href = contact_data;
+                await this.openPreferredContactMethod(contact_no, contact_email);
                 return;
             }
             // Open the contact modal
