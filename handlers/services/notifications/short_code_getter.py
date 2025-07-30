@@ -217,7 +217,7 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
     
     return  {
         'pack_name': product_details['pack_name'] if purchased_product['package_id'] else product_details['course_name'],
-        'pack_validity': "%s days" % product_details['validity'] if product_details['validity'] else "No expiry" if purchased_product['package_id'] or purchased_product['video_course_id'] else "No expiry",
+        'pack_validity': "%s days" % product_details['validity'] if dict(product_details).get('validity', None) else "No expiry",
         'pack_description': convertJSONPackDescriptionTOHTML(product_details['pack_descr'] if purchased_product['package_id'] else getattr(product_details, 'description', ''), "package" if purchased_product['package_id'] else "course"),
         'pack_curr_price': '%s %s' % (currency_symbol, product_details['pack_curr_price'] if purchased_product['package_id'] else product_details['curr_price']),
         'pack_orig_price': '%s %s' % (currency_symbol, product_details['pack_orig_price'] if purchased_product['package_id'] else product_details['orig_price']),
