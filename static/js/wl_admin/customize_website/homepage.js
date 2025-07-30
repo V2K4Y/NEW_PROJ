@@ -1681,29 +1681,22 @@ function initializeGJEditor() {
                     // getting current time to make image name unique
                     const now = new Date();
                     const timestamp = now.getFullYear().toString() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0');
-                    const formData = new FormData();
-                    formData.append("binary_image_file", base64ToBlob(get_selected_component.attributes.src), `homepage_image_${timestamp}.png`);
-                    // here we getting the template id from the active tab so that we can save the image in the correct template folder.
-                    let template = getActiveHomepageTemplateTab();
-                    if(template !== '1') {
-                        let url = `/wl_admin/customize_website/customize_web_pages?action=image_upload&template=${template}`
-                        fetch(url, {
-                            method: "POST",
-                            body: formData
-                        })
-                        .then(resp => resp.json())
-                        .then(resp => {
-                            if (resp.status) {
-                                let image_url = resp.result.data;
-                                // Replace the base64 src with a new image URL
-                                gJeditor.AssetManager.add(image_url)
-                            } else {
-                                console.error('Image upload failed');
-                            }
+                    const size_in_kB = getBase64ImageSizeKB(img_src);
+                    if (size_in_kB / 1024 > 5) {
+                        // compress if over 5MB
+                        compressBase64Image(img_src).then(compressed_base_64 => {
+                            const compressed_blob = base64ToBlob(compressed_base_64, 'image/jpeg');
+                            const form_data = new FormData();
+                            form_data.append("binary_image_file", compressed_blob, `homepage_image_${timestamp}.jpg`);
+                            convertImageToUrlAndAddToAssets(form_data, timestamp);
                         });
+                    } else {
+                        // If under 5MB, upload directly
+                        const form_data = new FormData();
+                        form_data.append("binary_image_file", base64ToBlob(img_src), `homepage_image_${timestamp}.png`);
+                        convertImageToUrlAndAddToAssets(form_data, timestamp);
                     }
                 }
-                
             }
 
             if (get_selected_component.attributes.type !== 'video' && get_selected_component.attributes.type !== 'map' && get_selected_component.attributes.type !== 'link') {
@@ -1919,6 +1912,76 @@ function initializeGJEditor() {
 
     // $('#template_2_non_customizable_iframe').hide();
     hideShowpurchaseButtons();
+}
+
+function convertImageToUrlAndAddToAssets(form_data, timestamp) {
+    // This is converting images into URLs and adding them to the GrapesJS asset manager
+    const template = getActiveHomepageTemplateTab();
+    if (template !== '1') {
+        const url = `/wl_admin/customize_website/customize_web_pages?action=image_upload&template=${template}`;
+        fetch(url, {
+            method: "POST",
+            body: form_data
+        })
+        .then(resp => resp.json())
+        .then(resp => {
+            if (resp.status) {
+                const image_url = resp.result.data;
+                gJeditor.AssetManager.add(image_url);
+            } else {
+                console.error(`Image upload failed at ${timestamp}`);
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+        });
+    }
+}
+
+function compressBase64Image(base_64_string) {
+    // base_64_string - The base64-encoded image string.
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        // Resize only if the image width exceeds 1920px, since our banner dimensions are typically 1920×300.
+        const max_width = 1920;
+        // Compression quality (between 0 and 1). Lower means more compression.
+        const quality = 0.9;
+        // When the image is successfully loaded
+        img.onload = function () {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            // Resize proportionally if the image is wider than max_width
+            if (width > max_width) {
+                height = height * (max_width / width);
+                width = max_width;
+            }
+            // Set the canvas dimensions to the resized values
+            canvas.width = width;
+            canvas.height = height;
+            // Draw the original image into the canvas with the new dimension
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            // Get the compressed base64 image in JPEG format with specified quality
+            const compressed_base_64 = canvas.toDataURL('image/jpeg', quality);
+            // Resolve the promise with the compressed base64 string
+            resolve(compressed_base_64);
+        };
+        // Handle image load error
+        img.onerror = function (err) {
+            reject(err);
+        };
+        // Start loading the image
+        img.src = base_64_string;
+    });
+}
+
+function getBase64ImageSizeKB(base_64_string) {
+    // Get Image size in KB
+    let base_64_length = base_64_string.length - (base_64_string.indexOf(',') + 1);
+    let padding = (base_64_string.charAt(base_64_string.length - 2) === '=') ? 2 : (base_64_string.charAt(base_64_string.length - 1) === '=') ? 1 : 0;
+    let in_bytes = (base_64_length * 3 / 4) - padding;
+    return in_bytes / 1024;
 }
 
 function showHideEmailField() {
