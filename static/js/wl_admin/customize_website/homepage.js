@@ -976,6 +976,9 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         }
         gJeditor.Modal.close();
     } else if (mode === 7) {
+        if (!confirm("Are you sure you want to remove all components from the editor template?")) {
+            return;
+        }
         // Hiding toolbar that is not hiding on clearing the complete content.
         // Clear all components
         gJeditor.DomComponents.clear();
