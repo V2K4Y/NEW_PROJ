@@ -158,18 +158,53 @@ async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report
 async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
     """ Get `PACK_PURCHASE` event shortcodes using `payment_transaction_id` """
     q = '''
-        SELECT EPWC.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.amount, PT.client_earning::FLOAT
-        FROM eg_%s_payment_transactions AS PT
-        INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.id = PT.package_id
-        INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
-        WHERE PT.ID=$1;
-        ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-    res = await connection.fetchrow(q, payment_transaction_id)
+        SELECT package_id, video_course_id, ebook_course_id, live_class_course_id, date_created, gateway_type, txnid, gateway_txnid, amount, client_earning::FLOAT
+        FROM eg_%s_payment_transactions
+        WHERE ID = $1;
+        ''' % eg_hosttable_prefix
+    purchased_product = await connection.fetchrow(q, payment_transaction_id)
+    product_type = None
+    if purchased_product and purchased_product['package_id']:
+        q = '''
+            SELECT EPWC.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count
+            FROM  eg_%s_exam_package_wl_client AS EPWC
+            LEFT JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
+            WHERE EPWC.ID = $1;
+            ''' % (eg_hosttable_prefix)
+        product_details = await connection.fetchrow(q, purchased_product['package_id'])
+        product_type = "Test"
+        
+    elif purchased_product and purchased_product['video_course_id']:
+        q = '''
+            SELECT VC.course_name, VC.validity, VC.description, VC.orig_price, VC.curr_price
+            FROM eg_video_courses AS VC
+            WHERE VC.ID = $1;
+            '''
+        product_details = await connection.fetchrow(q, purchased_product['video_course_id'])
+        product_type = "Video Course"
 
+    elif purchased_product and purchased_product['ebook_course_id']:
+        q = '''
+            SELECT EBC.course_name, EBC.description, EBC.orig_price, EBC.curr_price
+            FROM eg_ebook_courses AS EBC
+            WHERE EBC.ID = $1;
+            '''
+        product_details = await connection.fetchrow(q, purchased_product['ebook_course_id'])
+        product_type = "Ebook Course"
+
+    elif purchased_product and purchased_product['live_class_course_id']:
+        q = '''
+            SELECT LCC.course_name, LCC.description, LCC.orig_price, LCC.curr_price
+            FROM eg_live_class_courses AS LCC
+            WHERE LCC.ID = $1;
+            '''
+        product_details = await connection.fetchrow(q, purchased_product['live_class_course_id'])
+        product_type = "Live Class Course"
+    
     client_earning = None
-    if res['client_earning']:
-        service_charge_gst = round(res['client_earning']*0.00295, 2)
-        client_earning = round(res['client_earning'] - service_charge_gst, 2)
+    if purchased_product and purchased_product['client_earning']:
+        service_charge_gst = round(purchased_product['client_earning']*0.00295, 2)
+        client_earning = round(purchased_product['client_earning'] - service_charge_gst, 2)
 
     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
     currency_id = await connection.fetchval(q, 'ft_allow_international_currency', eg_hosttable_prefix )
@@ -180,19 +215,20 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         supported_currency = escape.json_decode(supported_currency_json)
         currency_symbol = supported_currency[currency_id]['symbol']
     
-    return {
-        'pack_name': res['pack_name'],
-        'pack_validity': "%s days" % res['validity'],
-        'pack_description': convertJSONPackDescriptionTOHTML(res['pack_descr']),
-        'pack_curr_price': '%s %s' % (currency_symbol, res['pack_curr_price']),
-        'pack_orig_price': '%s %s' % (currency_symbol, res['pack_orig_price']),
-        'pack_final_amount_paid': '%s %s' % (currency_symbol, res['amount']),
+    return  {
+        'pack_name': product_details['pack_name'] if purchased_product['package_id'] else product_details['course_name'],
+        'pack_validity': "%s days" % product_details['validity'] if product_details['validity'] else "No expiry" if purchased_product['package_id'] or purchased_product['video_course_id'] else "No expiry",
+        'pack_description': convertJSONPackDescriptionTOHTML(product_details['pack_descr'] if purchased_product['package_id'] else getattr(product_details, 'description', ''), "package" if purchased_product['package_id'] else "course"),
+        'pack_curr_price': '%s %s' % (currency_symbol, product_details['pack_curr_price'] if purchased_product['package_id'] else product_details['curr_price']),
+        'pack_orig_price': '%s %s' % (currency_symbol, product_details['pack_orig_price'] if purchased_product['package_id'] else product_details['orig_price']),
+        'pack_final_amount_paid': '%s %s' % (currency_symbol, purchased_product['amount']),
         'pack_client_earning': '%s %s' % (currency_symbol, client_earning),
-        'l5_test_count': str(res['l5_test_count']),
-        'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
-        'payment_gateway_type': paymentGatewayTypeReadable(res['gateway_type']),
-        'local_transaction_id': res['txnid'][:16],              # Max 16 chars allowed. This is in accordance to code generated in api.py
-        'payment_gateway_transaction_id': res['gateway_txnid']
+        'l5_test_count': str(product_details['l5_test_count'] if purchased_product['package_id'] else 1),
+        'product_type': product_type,
+        'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(purchased_product['date_created'])),
+        'payment_gateway_type': paymentGatewayTypeReadable(purchased_product['gateway_type']),
+        'local_transaction_id': purchased_product['txnid'][:16],              # Max 16 chars allowed. This is in accordance to code generated in api.py
+        'payment_gateway_transaction_id': purchased_product['gateway_txnid']
     }
 
 async def EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id(connection, eg_hosttable_prefix, user_id):

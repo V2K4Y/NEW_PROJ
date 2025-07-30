@@ -8286,7 +8286,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         await updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transaction_id, gateway_type, amount, extra_order_data, ts_package_id, initiated_client_earning, amount_received_in_inr)
 
     ############################################## NOTIFICATION ########################################################
-    if not payment_already_completed and ts_package_id or not payment_already_completed and combined_pack:
+    if not payment_already_completed and (ts_package_id or combined_pack or vdco_id or ebco_id or lcco_id):
+        
         # The below notitiation only make sense when the purchased package is of Testseries type, and is designed to work only for that.
         # Hence we do an extra check for "ts_package_id", so that when its None (can happen when PI or Book is purchased)
 
