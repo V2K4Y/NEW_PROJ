@@ -32,7 +32,7 @@ if (document.cookie.includes("pextn=1") || (navigator.userAgent.includes("Androi
   function initApi() {
     const key = JSON.parse(localStorage.getItem('client_features_status') || '{}');
     API_KEY = decryptAES(key['ft_allow_chatgpt']);
-    if (!API_KEY || API_KEY == 1) return $("#chatgpt_section").remove();
+    if (!API_KEY || API_KEY == 1 || !document.cookie.includes('eg_user=')) return $("#chatgpt_section").remove();
     $("#chatgpt_section").show();
   }
   // Append Message to CHAT_BOX
