@@ -185,6 +185,7 @@
                 $scope.sl = 1;
                 $scope.logedin = 0;
                 var f_data = {"username": $scope.username, "password": $scope.password};
+                localStorage.removeItem('client_features_status');
                 if ($scope.is_international) {
                     checkInternationalNumber();
                 }
