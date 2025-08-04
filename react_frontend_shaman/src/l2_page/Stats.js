@@ -39,8 +39,8 @@ export default class Stats extends Component {
 
     render() {
         return (
-            <div className="row justify-content-evenly" style={{ padding: '20px 10px', marginBottom: '1em', overflowX: 'auto', flexWrap: 'nowrap', minHeight: '144px', background: 'linear-gradient(180deg, #FEEBE7 0%, #FFF 100%)' }}>
-                {this.props.app_features_data.ft_allow_live_classes
+            <div className="row" style={{ padding: '20px 10px', marginBottom: '1em', overflowX: 'auto', flexWrap: 'nowrap', minHeight: '144px', background: 'linear-gradient(180deg, #FEEBE7 0%, #FFF 100%)' }}>
+                {this.props.app_features_data.ft_allow_live_classes && this.props.app_features_data.ft_allow_live_classes > 0
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_live_class.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
@@ -60,7 +60,7 @@ export default class Stats extends Component {
                     </div>
                     : null
                 }
-                {this.props.app_features_data.ft_allow_e_library
+                {this.props.app_features_data.ft_allow_e_library && this.props.app_features_data.ft_allow_e_library > 0
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_ebook.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
@@ -80,7 +80,7 @@ export default class Stats extends Component {
                     </div>
                     : null
                 }
-                {this.props.app_features_data.tests_available && this.props.l2_details_ds
+                {this.props.app_features_data.tests_available && this.props.l2_details_ds && this.props.l2_details_ds.tests_available > 0
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_test.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
@@ -90,7 +90,7 @@ export default class Stats extends Component {
                     </div>
                     : null
                 }
-                {this.props.app_features_data.tests_available && this.props.l2_details_ds
+                {this.props.app_features_data.tests_available && this.props.l2_details_ds && this.props.l2_details_ds.students > 0
                     ? <div className={`col-4 col-md-3 col-sm-3 text-center ${styles.stats_container}`}>
                         <div className={styles.stats_card}>
                             <img className={styles.stats_img} src={images['total_user.webp']} width={60} height={60} loading='lazy' alt="stats_img" />
