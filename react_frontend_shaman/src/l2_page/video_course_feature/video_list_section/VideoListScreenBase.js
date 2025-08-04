@@ -191,7 +191,15 @@ export default class VideosListScreenBase extends Component {
                     <div className='flex-grow-1' style={{ margin: '0.83em 0.7em' }}>
                         <div className='d-flex justify-content-between my-2 mx-1'>
                             <div className='' style={{ fontSize: '12px'}}><b>{this.props.translate('courses.video_course.modules_completed')}</b></div>
-                            <div style={{ fontWeight: '520', fontSize: '0.85em' }}>{Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length < 10 ? `0${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}` : `${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}`}</div>
+                            <div style={{ fontWeight: '520', fontSize: '0.85em' }}>
+                                {Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length < 10 
+                                    ? `${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length > 0 
+                                        ? `0${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}` 
+                                        : '0'
+                                    }` 
+                                    : `${Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}`
+                                }
+                            </div>
                         </div>
                         <div className='row' style={{ ...(this.state.search_filter_data?.length === 0 && { height: '90%' }) }}>
                             {this.props.video_course_api_response.video_course_details[6].length > 1 
