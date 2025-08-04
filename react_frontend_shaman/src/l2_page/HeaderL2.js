@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import styles from './HeaderL2.module.css';
 import { RiArrowDownSLine } from 'react-icons/ri';
 import { AiOutlineHome } from "react-icons/ai";
-import { BASE_URL, getAvailableLangauges, isAppOpenedByAppleUserLooseCheck, isIosAppOpened, isIosMwebOpened } from '../Constant';
+import { BASE_URL, DISABLE_HOMEPAGE_WEBVIEW, getAvailableLangauges, isAppOpenedByAppleUserLooseCheck, isIosAppOpened, isIosMwebOpened } from '../Constant';
 import Coi from '../course_of_interest/Coi';
 import Sidebar from './l2_sidebar/L2Sidebar'
 import LanguageSelector from './LanguageSelector';
@@ -43,7 +43,7 @@ export class HeaderL2 extends Component {
                     <div className={`d-flex ${styles.l2_header}`}>
                         <Sidebar translate={this.props.translate} app_language={this.props.app_language} pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} app_features_data={this.props.app_features_data} user_data={this.props.user_data} app_data={this.props.app_data} classroom_assistance_schedule_test_count={this.props.classroom_assistance_schedule_test_count} testAppToggleModal={this.props.testAppToggleModal} is_live_class_enabled={this.props.is_live_class_enabled} updateUserDataState={this.props.updateUserDataState} l2_id={this.props.l2_id} l2_name={this.props.l2_name} />
                         <div onClick={() => this.openCoiPage()} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
-                        {!isAppOpenedByAppleUserLooseCheck()
+                        {!isAppOpenedByAppleUserLooseCheck() && !DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)
                             ? <div className='d-flex' style={{ marginInlineEnd: isIosAppOpened() || this.available_languages_length <= 1 ? '10px' : '0' }} onClick={() => this.openHomepage()}>
                                 <div className='m-auto' style={{ width: '1.5em', height: '1.5em' }}>
                                     <AiOutlineHome style={{ fontSize: '1.4em' }} />
