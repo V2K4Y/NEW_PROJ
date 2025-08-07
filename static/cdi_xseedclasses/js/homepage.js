@@ -306,7 +306,7 @@ function generateCardHtmlForExam(exam_name, exam_url, image_url, sub_title_html)
     let html = `
     <div class="col-lg-3 col-sm-6 col-md-6">
         <div class="single-categories-box" style="min-height: 250px;">
-            <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="${image_url}" alt="image">
+            <img class="lazy_img_ks" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="${image_url}" alt="image" style="max-height: 261px !important;">
             <div class="content">
                 <h3>${exam_name}</h3>
                 ${sub_title_html}
