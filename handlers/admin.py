@@ -1,13 +1,13 @@
 import os, random, re, subprocess, sys
 from base64 import urlsafe_b64decode, urlsafe_b64encode
-from datetime import datetime
+from datetime import datetime, timedelta
 from dateutil import tz
 from hashlib import sha256
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 from pypandoc import convert_file
 from collections import OrderedDict
-import aiohttp, json
+import aiohttp, json, pytz
 import zipfile
 import shutil
 import tempfile
@@ -22,6 +22,7 @@ from settings import (broadcastUpdate, externalServices,
                       seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId, requestHandlerErrorLogging,
                       get_fcm_oauth_access_token, toggleFeature)
 
+from gsheet_utils import getSpreadsheetDetails, appendRows, createNewSpreadsheet, renameSheet, addSheet, appendRowForColorCoding, initService
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
                    userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager, userAccessByRole)
@@ -5000,6 +5001,10 @@ class TechTeam(BaseHandler):
             return self.render("admin/tech_team/execute_select_query.html")
         elif action == 'dropbox_analytics':
             return self.render("admin/tech_team/dropbox_analytics.html")
+        elif action == 'agenda_spreadsheet':
+            if self.eg_hosttable_meta['fqdn'] != 'http://localhost:8001':
+                return self.write_api_response("", False, "This feature only works on local server")
+            return self.render("admin/tech_team/create_update_agenda_sheet.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -5360,6 +5365,153 @@ class TechTeam(BaseHandler):
                 shutil.copytree(extracted_dir_path, DEPLOY_DIR)
 
             return self.write_api_response(1, True, "React build deployed successfully.")
+        
+        elif action == 'generate_agenda_sheet':
+            def getFirstCSVRow():
+                csv_list = []
+                for i in range(20):
+                    csv_list.append("Task %s" % (i//2 + 1)  if i % 2 else "")
+                return csv_list
+            
+            # prepairing row color coding sheet
+            def getProgressCodingSheetRow():
+                return [
+                    {"color": "yellow", "text": "In Progress"},
+                    {"color": "orange", "text": "Kept on hold due to context switch"},
+                    {"color": "light green 1", "text": "Completed*"}
+                ]
+            
+            # prepairing date in format like '1st', '2nd', '3rd', '4th'
+            def get_ordinal(n):
+                if 10 <= n % 100 <= 20:
+                    suffix = 'th'
+                else:
+                    suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+                return "{}{}".format(n, suffix)
+            
+            # prepairing row color coding sheet
+            def getProgressCodingSheetRow():
+                return [
+                    {"color": "yellow", "text": "In Progress"},
+                    {"color": "orange", "text": "Kept on hold due to context switch"},
+                    {"color": "light green 1", "text": "Completed*"}
+                ]
+            
+            # prepairing date in format like '1st', '2nd', '3rd', '4th'
+            def get_ordinal(n):
+                if 10 <= n % 100 <= 20:
+                    suffix = 'th'
+                else:
+                    suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+                return "{}{}".format(n, suffix)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value 
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'click_up_access_token';
+                    '''
+                click_up_access_token = await connection.fetchval(q)
+
+                req_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer %s' % click_up_access_token
+                }
+                agenda_sheet_task = dict()
+                user_email_list = ['shashwat@edugorilla.com', 'rajesh.kewat@edugorilla.org']
+                folder_with_zero_task_for_today = []
+                today = datetime.now(pytz.timezone('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+                tomorrow = today + timedelta(days=1)
+                # Convert to Unix time in milliseconds
+                today_ms = int(today.timestamp() * 1000)
+                tomorrow_ms = int(tomorrow.timestamp() * 1000)
+
+                # All folder name assotiated with their ids
+                #    Folder Name             Id
+                #    Tech              -     638680
+                #    Tech V2           -     109242635         
+                #    E-Commerce        -     5826593
+                #    CSM               -     3611153
+                #    Content - Tests   -     3611309
+                #    Design            -     638706
+                #    Sales             -     638711
+                #    Miscellaneous     -     638769
+                #    Competitor        -     641647
+                #    Client Onboarding -     3628080
+                #    Service Clients   -     3894954
+                #    Branding          -     3628682
+
+                for folder_id in ["638680"]:
+                    # Get all the list of categories present in Tech Folder.
+                    url = "https://api.clickup.com/api/v2/folder/%s/list" % folder_id
+                    async with aiohttp.ClientSession() as session:
+                        resp = await session.get(url, headers=req_headers)
+                        resp_json_list = await resp.json()
+                        for folder_inner_list in resp_json_list["lists"]:
+                            # Get all the tasks present in each list of categories.
+                            url = "https://api.clickup.com/api/v2/list/%s/task?reverse=true&subtasks=true&due_date_gt=%s&due_date_lt=%s" % (folder_inner_list["id"], today_ms, tomorrow_ms)
+                            resp = await session.get(url, headers=req_headers)
+                            resp_json = await resp.json()
+                            task_ids_having_subtasks = set()
+                            if len(resp_json["tasks"]):
+                                for task in resp_json["tasks"]:
+                                    if "top_level_parent" in task and task["top_level_parent"] is not None:
+                                        task_ids_having_subtasks.add(task["top_level_parent"])
+                                '''
+                                    Dict structure of agenda_sheet_task.
+                                    {
+                                        "Assignee Name" : [["Assignee Name","Task name 1","https://app.clickup.com/t/86czwxcbg",...]]
+                                    }
+                                '''
+                                for task in resp_json["tasks"]:
+                                    if task["id"] not in task_ids_having_subtasks:
+                                        if len(task["assignees"]):
+                                            assignee = task["assignees"][0]["username"]
+                                            if assignee not in agenda_sheet_task:
+                                                agenda_sheet_task[assignee] = [assignee]
+                                            agenda_sheet_task[assignee].extend([task["name"], task["url"]])
+                                            assignee_email = task["assignees"][0]["email"]
+                                            if assignee_email not in user_email_list:
+                                                user_email_list.append(assignee_email)
+                            else:
+                                folder_with_zero_task_for_today.append(folder_inner_list['name'])
+
+                '''
+                    Nasted list structure of spreadsheet_rows
+                    [   
+                        ['', 'Task 1', '', 'Task 2', '', 'Task 3', '', 'Task 4',.... ],  
+                        ["Assignee Name","Task name 1","https://app.clickup.com/t/86czwxcbg","Task name 2","https://app.clickup.com/t/86czwxcws",...]
+                    ]
+                '''
+                spreadsheet_rows = []
+                if len(agenda_sheet_task):
+                    spreadsheet_rows = sorted(list(agenda_sheet_task.values()), key=lambda x: x[0])
+                    spreadsheet_rows.insert(0, getFirstCSVRow())
+                
+                if len(spreadsheet_rows) > 1:
+                    today = datetime.now()
+                    day = get_ordinal(today.day)
+                    month = today.strftime("%B")
+                    year = today.year
+                    formatted_date = "{} {} {}".format(day, month, year)
+                    spreadsheet_title = "%s Agenda Sheet" % formatted_date
+                    initService()
+                    spreadsheet_id = createNewSpreadsheet(spreadsheet_title, user_email_list)
+                    addSheet(spreadsheet_id, "Progress Color Coding")
+                    spreadsheet_insight = getSpreadsheetDetails(spreadsheet_id)
+                    # prepairing Agenda sheet
+                    sheet_id = spreadsheet_insight['Sheet1']['sheet_id']
+                    color_coding_sheet_id = spreadsheet_insight['Progress Color Coding']['sheet_id']
+                    renameSheet(spreadsheet_id, sheet_id, "Agenda")
+                    appendRows(spreadsheet_id, sheet_id, spreadsheet_rows)
+                    # prepairing color coding progress sheet
+                    color_coding_rows = getProgressCodingSheetRow()
+                    appendRowForColorCoding(spreadsheet_id, color_coding_sheet_id, color_coding_rows)
+
+                if len(folder_with_zero_task_for_today):
+                    return self.write_api_response("", True, 'No tasks available in this/these %s categories for today.' % (",".join(folder_with_zero_task_for_today)))
+                else:
+                    return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")
