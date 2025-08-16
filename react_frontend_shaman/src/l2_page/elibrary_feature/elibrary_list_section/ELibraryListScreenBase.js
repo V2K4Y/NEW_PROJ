@@ -300,17 +300,16 @@ export class ELibraryCard extends Component {
                     this.setState({open_pdf_url_pwa: url});
                     return;
                 }
+                const ebook_pdf_data = is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
                 // Sending msg to Swift to open pdf
                 let msg_wv = {
                     'wv_action': 'open_ebook_pdf',
-                    'wv_data': is_video_pdf 
-                            ? ebook_data.dropbox_temp_link 
-                            : isAppUpdatedToLatestVersion(7.2) && isIosAppOpened()
+                    'wv_data': isAppUpdatedToLatestVersion(7.2) && isIosAppOpened()
                                 ? JSON.stringify({
-                                    'ebook_data': ebook_data,
+                                    'ebook_data': ebook_pdf_data,
                                     'ebook_id': dropbox_ebook_file_id
                                 })
-                                : ebook_data
+                                : ebook_pdf_data
                 }
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             },
