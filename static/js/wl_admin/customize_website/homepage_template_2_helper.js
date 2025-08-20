@@ -115,6 +115,21 @@ function appendExportedData(data){
                     if (component.components) {
                         // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
                         child_element.innerHTML = grapejsJsonToHTML(component);
+                        if( tag_name === 'title') {
+                            const title_element = grapejsJsonToHTML(component);
+                            // Create a wrapper div to parse string into DOM
+                            const temp = document.createElement("div");
+                            temp.innerHTML = title_element.trim();
+                            // <title> element
+                            const title_node = temp.firstChild;
+
+                            // Remove old <title> if exists
+                            const oldTitle = document.head.querySelector("title");
+                            if (oldTitle) oldTitle.remove();
+
+                            // Append the new <title>
+                            document.head.appendChild(title_node);
+                        }
                         if (getCookie("pextn") === '1') {
                             child_element.innerHTML = transformCustomCodeAnchors(child_element.innerHTML);
                         }
@@ -131,7 +146,10 @@ function appendExportedData(data){
                             script_tag_new.appendChild(script_text);
                             script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
                         });
-                        parent_element.append(child_element)
+                        if(tag_name !== 'title') {
+                            // Don't add title tagname inside body div
+                            parent_element.append(child_element)
+                        }
                         // Remove the extra container tag that got created because it creates issue with native GrapeJS component like "row".
                         // Also for "replaceWith" to work, parent element needs to exists, and hence we can use it only after adding to parent element.
                         child_element.replaceWith(...child_element.childNodes);
