@@ -14,6 +14,7 @@ import os, json
 from datetime import datetime, timedelta
 from dateutil import tz
 from tornado.web import escape
+import time
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -146,6 +147,15 @@ async def main(client_id = None):
             print(">> Script not registered in eg_cron_services")
             # Return if the cron id is not valid
             return
+
+    async def updateData(connection, db_insert_update_data):
+        q = '''
+            INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value, last_update_date)
+            VALUES($1, $2, $3, $4)
+            ON CONFLICT (origin_wl_id, key_name)
+            DO UPDATE SET key_value=$3, last_update_date=$4;
+            '''
+        await connection.executemany(q, db_insert_update_data)
 
     batch_size = 50
     for st_idx in range(0, len(wl_clients), batch_size):
@@ -466,14 +476,16 @@ async def main(client_id = None):
                         total_users = await connection.fetchval(q, additional_users)
 
                         db_insert_update_data.append((client_id, 'total_users_count', str(total_users), datetime.utcnow()))
-    
-                        q = '''
-                            INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value, last_update_date)
-                            VALUES($1, $2, $3, $4)
-                            ON CONFLICT (origin_wl_id, key_name)
-                            DO UPDATE SET key_value=$3, last_update_date=$4;
-                            '''
-                        await connection.executemany(q, db_insert_update_data)
+
+                        '''
+                        Deadlocks sometimes happen in live. Since each DB query takes <10ms,
+                        we wait 100ms before retry so other transactions can finish and free locks.
+                        '''
+                        try:
+                            await updateData(connection, db_insert_update_data)
+                        except asyncpg.DeadlockDetectedError:
+                            await asyncio.sleep(0.1)
+                            await updateData(connection, db_insert_update_data)
                     except Exception:
                         with open('errors_log_during_creation.txt', 'a') as file:
                             file.write("Error:%sClient ID: %s\nDate:%s\n\n\n" % (traceback.format_exc(), wlc['id'], datetime.now()))
