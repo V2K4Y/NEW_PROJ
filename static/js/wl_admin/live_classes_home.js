@@ -18,6 +18,7 @@ let CHECK_YOUTUBE_LIVE_STREAM_ENABLED = false;
 let CHECK_RECORDING_FEATURE_ENABLED = false;
 let NETWORK_GRAPH = null;
 let CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED = false;
+let EXCEL_DATA = []; // store data globally for download
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -664,6 +665,7 @@ function getAttendeeStudentData(live_class_schedule_id, lecture_name, is_calenda
         if (response.status){
             let attendees_data = response.result.data;
             let html = "";
+            EXCEL_DATA = []
             if (attendees_data.length){
                 html = generateAttendeeStudentsTableHtml(attendees_data);
             } else {
@@ -758,6 +760,9 @@ function generateNetworkDataTableHtml(class_network_data) {
 
 function generateAttendeeStudentsTableHtml(attendees_data) {
     let table_html = ``;
+    EXCEL_DATA = [
+        ["#", "Name", "Email", "Joining Time"] // header row
+    ];
     $.each(attendees_data, function (index, attendee) {
         let joining_time = (new Date(getStandardDate(attendee[2]))).toLocaleTimeString([], {hour: 'numeric', minute: 'numeric', hour12: true});
         table_html += `
@@ -767,7 +772,15 @@ function generateAttendeeStudentsTableHtml(attendees_data) {
                 <td>${attendee[1]}</td>
                 <td>${joining_time}</td>
             </tr>`;
+
+        EXCEL_DATA.push([
+            index + 1,
+            attendee[0],  // Name
+            attendee[1],  // Email
+            joining_time
+        ]);
     });
+    // Return HTML table
     table_html = `
         <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
             <thead class="thead-light">
@@ -782,6 +795,32 @@ function generateAttendeeStudentsTableHtml(attendees_data) {
         </table>`;
     return table_html;
 }
+
+// Calculate column widths automatically
+function getAutoColWidth(data) {
+    return data[0].map((_, colIndex) => {
+        let maxLength = 0;
+        data.forEach(row => {
+            let cellValue = row[colIndex] ? row[colIndex].toString() : "";
+            maxLength = Math.max(maxLength, cellValue.length);
+        });
+        return { wch: maxLength + 2 }; // extra padding
+    });
+}
+
+// Handle click to download Excel
+document.getElementById("download_attendees_sheet").addEventListener("click", function () {
+    if (EXCEL_DATA.length > 1) {
+        const ws = XLSX.utils.aoa_to_sheet(EXCEL_DATA);
+        ws['!cols'] = getAutoColWidth(EXCEL_DATA); // set auto column width
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Attendees");
+        XLSX.writeFile(wb, "Attendance.xlsx");
+    } else {
+        generateAlert(true, "No data to download!");
+    }
+});
 
 function deleteRecordedVideo(element, schedule_id){
     if (confirm("Do you really want to delete this recording?")) {

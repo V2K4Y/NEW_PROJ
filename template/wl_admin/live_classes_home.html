@@ -8,6 +8,25 @@
     .custom-form-file {
         display: block;
     }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    #download_attendees_sheet {
+        --bs-btn-padding-y: .25rem; 
+        --bs-btn-padding-x: .5rem; 
+        --bs-btn-font-size: .75rem;
+        background: none;
+        border: none;
+        opacity: 0.5;
+        transition: 0.1 ease all;
+    }
+    #download_attendees_sheet:hover {
+        opacity: 1;
+    }
     .currency_box {
         width: 30px;
         text-align: center;
@@ -28,7 +47,7 @@
         -webkit-appearance: none;
         margin: 0;
     }
-
+ 
     /* Firefox */
     input[type=number] {
         -moz-appearance: textfield;
@@ -474,6 +493,20 @@
             <div class="modal-header">
                 <h4 class="modal-title"></h4>
                 <div style="text-align:right;">
+                   <button id = "download_attendees_sheet" data-toggle="tooltip" data-html="true" data-original-title="Download attendance as excel file" style="vertical-align: baseline;">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            style="position: relative;bottom: 2px;"
+                            width="14"
+                            height="14"
+                            fill="currentColor"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            class="bi bi-download"
+                            viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                        </svg>
+                    </button>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="showHideScheduleClassModal(true)">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -791,6 +824,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>const IS_ANDROID_WEBVIEW = {{'true' if rdata.get('android_webview') else 'false'}};</script>
 <script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
