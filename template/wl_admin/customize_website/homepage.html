@@ -2364,13 +2364,16 @@
                 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
                 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
                 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-                '/static/eg_dynamics_page/css/eg_template2.css'
+                '/static/eg_dynamics_page/css/eg_template2.css',
+                'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/css/intlTelInput.css'
             ],
             scripts: [
                 'https://code.jquery.com/jquery-3.6.0.min.js',
                 'https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js',
                 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js',
-                '/static/eg_dynamics_page/js/eg_template2_helper.js'
+                '/static/eg_dynamics_page/js/eg_template2_helper.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/intlTelInput.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js'
             ],
         },
         // Custom CSS styles for protected elements in GrpaJS. Define visual appearance for protected content.
@@ -3393,6 +3396,37 @@
                                     let eg_user_cookie = EG_GR_HELPER.getCookieValueByName('eg_user');
                                     const is_admin_page = window.location.href.includes('/wl_admin/');
                                     doc_script.parentElement.style.display = (eg_user_cookie === null || is_admin_page) ? 'block' : 'none';
+                                    // Update style as per rtl
+                                    EG_GR_HELPER.giveStyleToElement();
+                                    // Add International support to phone input
+                                    const input = doc_script.querySelector("#eg_phone_no");
+                                    const iti = window.intlTelInput(input, {
+                                        // Automatically detect the user's country
+                                        initialCountry: "auto",
+                                        // Disable placeholder text (plugin normally shows sample numbers)
+                                        placeholder: "off",
+                                        // Show country dial code separately next to the input
+                                        separateDialCode: true,
+                                        // Lookup user’s country based on their IP address
+                                        geoIpLookup: function (callback) {
+                                            // Make a request to ipinfo.io (returns country info)
+                                            $.get("https://ipinfo.io", function () {}, "jsonp").always(function (resp) {
+                                            // Extract country code (e.g., "US", "IN")
+                                            let country_code = (resp && resp.country) ? resp.country : "IN";
+                                            // Pass the country code back to the plugin(plugin will set this country as the initial selection)
+                                            callback(country_code);
+                                            });
+                                        },
+                                        // Load extra utility functions (e.g., number validation & formatting)
+                                        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+                                    });
+
+                                    if (input) {
+                                        input.addEventListener("focus", () => {
+                                            input.style.border = "";
+                                        });
+                                    }
+
                                     const submit_lead_form_btn = doc_script.querySelector('.submit_lead_form');
                                     submit_lead_form_btn.addEventListener('click', () => {
                                         if (!window.location.href.includes('/wl_admin/')) {
