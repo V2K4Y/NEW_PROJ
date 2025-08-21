@@ -671,6 +671,10 @@ EG_GR_HELPER = {
                 document.querySelectorAll('.batch_date').forEach((element) => {
                     element.style.display = 'flex';
                 })
+                // Lead form phone input as per rtl
+                $('.iti--allow-dropdown .iti__flag-container').css({"right": 0, "left": "auto"});
+                $('.iti__country-list').css("text-align", "right");
+                $('#phone_no').css({"padding-left": 0, "padding-right": "40px"});
             }, 800);
         }
     },
@@ -1262,7 +1266,7 @@ EG_GR_HELPER = {
         let form_data_object = {};
         let inputs = $(form_node).find('input');
         let selects = $(form_node).find('select');
-        let is_invalid = true
+        let is_invalid = true;
         inputs.each(function () {
             let $this = $(this);
             let name = $this.attr('name');
@@ -1284,12 +1288,18 @@ EG_GR_HELPER = {
                 }
             }
             if (type === "tel") {
-                let phone_regex = /^[0-9]{8,15}$/; // Allows only numbers with length between 8 to 15
-                if (!phone_regex.test(value)) {
-                    $(form_node)[0].reportValidity();
-                    alert("Invalid phone number.");
-                    is_invalid = false;
-                    return false;
+                const input = form_node[0].querySelector("input[type='tel']");
+                if (input) {
+                    // get existing instance
+                    const iti = window.intlTelInputGlobals.getInstance(input);
+                    const phone_val = input.value.trim();
+                    if (!phone_val || !iti.isValidNumber()) {
+                        $(form_node)[0].reportValidity();
+                        alert("Invalid phone number.");
+                        is_invalid = false;
+                        input.style.border = '1px solid red';
+                        return false;
+                    }
                 }
             }
             if (name && name !== 'email_field' && name !== 'phone_field') {
@@ -1318,6 +1328,7 @@ EG_GR_HELPER = {
         let url = '/api/v1/generic_handler';
         fetch(url, {
             "method": 'PUT',
+             "headers": { 'Content-Type': 'application/json' },
             "body": form_data
         })
         .then(response => {
