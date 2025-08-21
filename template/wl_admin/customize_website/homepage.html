@@ -3399,31 +3399,31 @@
                                     // Update style as per rtl
                                     EG_GR_HELPER.giveStyleToElement();
                                     // Add International support to phone input
-                                    const input = doc_script.querySelector("#eg_phone_no");
-                                    const iti = window.intlTelInput(input, {
-                                        // Automatically detect the user's country
-                                        initialCountry: "auto",
-                                        // Disable placeholder text (plugin normally shows sample numbers)
-                                        placeholder: "off",
-                                        // Show country dial code separately next to the input
-                                        separateDialCode: true,
-                                        // Lookup user’s country based on their IP address
-                                        geoIpLookup: function (callback) {
-                                            // Make a request to ipinfo.io (returns country info)
-                                            $.get("https://ipinfo.io", function () {}, "jsonp").always(function (resp) {
-                                            // Extract country code (e.g., "US", "IN")
-                                            let country_code = (resp && resp.country) ? resp.country : "IN";
-                                            // Pass the country code back to the plugin(plugin will set this country as the initial selection)
-                                            callback(country_code);
-                                            });
-                                        },
-                                        // Load extra utility functions (e.g., number validation & formatting)
-                                        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
-                                    });
-
-                                    if (input) {
-                                        input.addEventListener("focus", () => {
-                                            input.style.border = "";
+                                    const eg_phone_no = doc_script.querySelector("#eg_phone_no");
+                                    if (eg_phone_no) {
+                                        const iti = window.intlTelInput(eg_phone_no, {
+                                            // Automatically detect the user's country
+                                            initialCountry: "auto",
+                                            // Disable placeholder text (plugin normally shows sample numbers)
+                                            placeholder: "off",
+                                            // Show country dial code separately next to the input
+                                            separateDialCode: true,
+                                            // Lookup user’s country based on their IP address
+                                            geoIpLookup: function (callback) {
+                                                // Make a request to ipinfo.io (returns country info)
+                                                $.get("https://ipinfo.io", function () {}, "jsonp").always(function (resp) {
+                                                // Extract country code (e.g., "US", "IN")
+                                                let country_code = (resp && resp.country) ? resp.country : "IN";
+                                                // Pass the country code back to the plugin(plugin will set this country as the initial selection)
+                                                callback(country_code);
+                                                });
+                                            },
+                                            // Load extra utility functions (e.g., number validation & formatting)
+                                            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+                                        });
+    
+                                        eg_phone_no.addEventListener("focus", () => {
+                                            eg_phone_no.style.border = "";
                                         });
                                     }
 
