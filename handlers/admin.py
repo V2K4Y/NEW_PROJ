@@ -2123,7 +2123,7 @@ class UpdateAjaxL2(BaseHandler):
 
 
 class UpdateAjaxL3(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L2_id = self.get_argument('L2_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -2145,7 +2145,7 @@ class UpdateAjaxL3(BaseHandler):
 
 
 class UpdateAjaxL4(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L3_id = self.get_argument('L3_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -2167,7 +2167,7 @@ class UpdateAjaxL4(BaseHandler):
 
 
 class UpdateAjaxL5(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L4_id = int(self.get_argument('L4_id'))
         headers = self.request.headers

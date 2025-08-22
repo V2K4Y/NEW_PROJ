@@ -109,6 +109,7 @@ function fillSearchTable(search_type = null) {
         let html = "";
         // Object to map access levels of users to respective Roles 
         let roles = {
+            12: 'Educator',
             11: 'Assistant',
             10: 'Live Class Instructor',
             9: 'User',
@@ -242,6 +243,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                     <option value="7">Teacher</option>
                     <option value="10">Live Class Instructor</option>
                     <option value="11">Assistant</option>
+                    <option value="12">Educator</option>
                     <option value="9">User ( Signed up user without any access )</option>
                     <option value="" selected="true" disabled style="display:none;"> </option>
                 </select>

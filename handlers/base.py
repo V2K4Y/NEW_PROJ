@@ -63,6 +63,27 @@ MULTIUSE_AUTH_MODES = {
 
 }
 
+USER_LEVEL_12 = {
+    'handlers.wl_admin': OrderedDict([
+        ('LiveClasses', {'get', 'post'}),
+        ('ClassroomAssistUsers', {'get', 'post'}),
+        ('ClassroomAssistGroups', {'get', 'post'}),
+        ('ajaxClassroomGroups', {'get', 'post'}),
+        ('ajaxClassroomCreateUser', {'get', 'post'}),
+        ('ClassroomAssistSchedules', {'get', 'post'}),
+        ('ClassroomAssistAddOpenTests', {'get', 'post'}),
+        ('SingleTestReport', {'get', 'post'}),
+    ]),
+    'handlers.admin': {
+        'UpdateAjaxL0': {'get'},
+        'UpdateAjaxL1': {'get'},
+        'UpdateAjaxL2': {'get'},
+        'UpdateAjaxL3': {'get'},
+        'UpdateAjaxL4': {'get'},
+        'UpdateAjaxL5': {'get'},
+    }
+}
+
 USER_LEVEL_11 = {
     'handlers.wl_admin': OrderedDict([
         ('SignupsAnalytics', {'get', 'post'}),
@@ -97,7 +118,10 @@ USER_LEVEL_8 = {
         ('CustomizeWebPages', {'get', 'post'})
     ], *list(USER_LEVEL_10['handlers.wl_admin'].items())]),
     'handlers.admin': {
-        **USER_LEVEL_10['handlers.admin']
+        **USER_LEVEL_10['handlers.admin'],
+        'UpdateAjaxL3': {'get'},
+        'UpdateAjaxL4': {'get'},
+        'UpdateAjaxL5': {'get'},
     },
     'handlers.api': {
         'AssetLinksHandlerAndroid': {'post'},
@@ -213,6 +237,8 @@ USER_ROLES = {
 
     # Level 10 - Live Classes
     # Level 11 - Assistant
+    # Level 12 - Educator
+    12 : {'allowed_modules': USER_LEVEL_12},
     11 : {'allowed_modules': USER_LEVEL_11},
     10 : {'allowed_modules': USER_LEVEL_10},
     8 : {'allowed_modules': USER_LEVEL_8},
@@ -899,7 +925,7 @@ def userAccessByRole(method):
                         return self.write_api_response("", False, "You have been logged out. Please go back to login.")       # Show error message during a live class if user has been logged out.
             self.redirect(url)
 
-        # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
+        # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10, 11, 12] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
         elif self.access_level != 9 and method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
                 get(self.__module__, dict()).\
                 get(self.__class__.__name__, set()):
