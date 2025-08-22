@@ -926,7 +926,7 @@ class ClassroomAssistEditUser(BaseHandler):
                             return self.write_api_response("", False, "Phone no is already used for another user!")
 
                     else:
-                        if access_level and int(access_level) not in [4, 7, 9, 10, 11]:
+                        if access_level and int(access_level) not in [4, 7, 9, 10, 11, 12]:
                             return self.write_api_response("", False, "Access level is not valid")
                         if not access_level:
                             access_level = details['access_level']
