@@ -3396,7 +3396,8 @@
                                     const doc_script = document.currentScript.previousElementSibling;
                                     let eg_user_cookie = EG_GR_HELPER.getCookieValueByName('eg_user');
                                     const is_admin_page = window.location.href.includes('/wl_admin/');
-                                    doc_script.parentElement.style.display = (eg_user_cookie === null || is_admin_page) ? 'block' : 'none';
+                                    const eg_hidden_input_field = doc_script.querySelector("#eg_hidden_input_field");
+                                    doc_script.parentElement.style.display = (eg_hidden_input_field || eg_user_cookie === null || is_admin_page) ? 'block' : 'none';
                                     // Update style as per rtl
                                     EG_GR_HELPER.giveStyleToElement();
                                     // Add International support to phone input
