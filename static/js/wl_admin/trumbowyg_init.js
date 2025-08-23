@@ -893,11 +893,46 @@ function getImprovedImage(base64_image_string) {
             alert('Something went wrong.');
         }
     }).fail(() => {
-        alert('Something went wrong.');
+        showErrorSteps();
     }).always(function () {
         $('#improved_image1').removeClass('img_loading_background');
         $('#improved_image2').removeClass('img_loading_background');
     });
+}
+
+
+function showErrorSteps() {
+    let html_string = `<style>
+                        ol {
+                            display:grid; 
+                            justify-content: center; 
+                            align-items: center;
+                            font-size:20px;
+                        }
+                        p {
+                            font-size:20px;
+                            margin-top:20px
+                        }
+                        img {
+                            margin-top: 10px;
+                        }
+                    </style>
+                    <h3 style="color: red; text-align:center;margin-top:50px">Please follow below mentioned steps!</h3>
+                    <ol>
+                        <li>
+                            <p>Click the Secured icon.</p>
+                            <img src="static/images/secure_icon.png">
+                        </li>
+                        <li>
+                            <p>Click On "Site settings" open in Popup.</p>
+                            <img src="static/images/site_setting.png">
+                        </li>
+                        <li>
+                            <p>Change "Insecure content" into Allow.</p>
+                            <img src="static/images/insecure_content.png">
+                        </li>
+                    </ol>`;
+    $('body').html(html_string).removeAttr('style');
 }
 
 $('#image_improvement_modal_container').on('hidden.bs.modal', function () {
