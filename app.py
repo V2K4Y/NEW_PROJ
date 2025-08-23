@@ -14,7 +14,6 @@ class Application(tornado.web.Application):
         routes = [
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
-            (r"/success", handlers.common.Success),
             (r"/daily_news", handlers.common.DailyNews),
             (r"/current_affairs", handlers.common.CurrentAffairs),
             (r"/current_affair/\d+", handlers.common.CurrentAffairSingle),

@@ -357,6 +357,43 @@ body {
 .eg_lead_form_right_part_container {
     flex-direction: column;
 }
+/* Lead Form submittion modal ui styles */
+.success-button {
+    display: inline-block;
+    text-decoration: none;
+    background: #28a745;
+    color: #fff;
+    padding: 12px 25px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 30px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.success-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+.tickmark-icon {
+    width: 100px;
+    height: 100px;
+    margin-bottom: 20px;
+    stroke: #4caf50;
+    stroke-width: 6;
+    fill: none;
+    stroke-dasharray: 0, 100;
+    animation: tickmarkAnimation 1.5s ease-in-out forwards;
+}
+/* Animation for tickmark icon */
+@keyframes tickmarkAnimation {
+    0% {
+        stroke-dasharray: 0, 100;
+    }
+
+    100% {
+        stroke-dasharray: 100, 0;
+    }
+}
 /* Base loader animation */
 #ajax_loading_base {
     display: flex;
@@ -407,7 +444,6 @@ body {
     .eg_gjs_about_us_description {
         margin-top: 1.5em;
     }
-    
 }
 @media screen and (max-width: 550px) {
     .offer_link {

@@ -1338,7 +1338,42 @@ EG_GR_HELPER = {
             return response.json();
         })
         .then(result => {
-            window.open('/success', '_parent');
+            // Lead form success modal
+            let lead_form_success_modal = $(`
+                <div class="modal fade" tabindex="-1">
+                    <div class="modal-dialog eg_form_succes_modal_dialog" style="max-width: 700px">
+                        <div class="modal-content">
+                            <div class="modal-body text-center">
+                                <div class="container">
+                                    <!-- Animated Tickmark Icon (SVG) -->
+                                    <svg class="tickmark-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#009933" /><path d="M25 50 l20 20 l30 -30" stroke="#fff" stroke-width="5" /></svg>
+                                    <h1>Success!</h1><br>
+                                    <h3>Your request has been submitted successfully</h3><br>
+                                    <h4>We will contact you shortly</h3>
+                                    <p>Feel free to explore the portal</p>
+                                    <button type="button" class="btn" data-bs-dismiss="modal"> <a href="/" class="success-button">OK</a></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
+            // Append to body
+            $('body').append(lead_form_success_modal);
+            // Get the vertical scroll position of the parent window
+            let scrolled_from_top = window.parent.scrollY || window.parent.document.documentElement.scrollTop;
+            // Position the success form modal at the vertical middle of the form container
+            document.querySelector('.eg_form_succes_modal_dialog').style.marginTop = scrolled_from_top + (document.querySelector('.eg_gjs_lead_form_parent').offsetHeight/1.5) + "px";
+            // Hide the scroller when open the modal
+            window.parent.document.body.style.overflow = "hidden";
+            let modal = new bootstrap.Modal(lead_form_success_modal[0]);
+            modal.show();
+            // Remove modal from DOM after hiding
+            lead_form_success_modal.on('hidden.bs.modal', function () {
+                lead_form_success_modal.remove();
+                // Show the scroller when open the modal
+                window.parent.document.body.style.overflow = "auto";
+            });
             inputs.each(function() {
                 $(this).val('');
             })
