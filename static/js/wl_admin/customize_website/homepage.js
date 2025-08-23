@@ -1462,7 +1462,13 @@ function initializeGJEditor() {
                     title: `<div style="font-size: 18px; font-weight: 600; margin-left: 12px; text-align: center;">Lead Form</div>`,
                     content: `<div style="overflow-y: auto; max-height: 500px;" id="eg_lead_form_modal_content">
                                 <div class="all_form_fields">
-                                    <p class="msg_info">Note: This form will be displayed only to logged-out users.</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <p class="msg_info mb-0">Note: This form will be displayed only to logged-out users.</p>
+                                        <div class="d-flex align-items-center" id="login_case_check_container">
+                                            <label for="login_case" style="margin-right: 8px; margin-bottom: 0px;">Show Form on Login</label>
+                                            <input type="checkbox" id="login_case" name="login_case" value="Lead Form on Login">
+                                        </div>
+                                    </div>
                                     <div class="row justify-content-center ml-0 mr-0" style="margin-top: 16px; border: 1px white solid;">
                                         <form class="col-12" id="lead_form">
                                             <div class="mb-2 mt-3">
@@ -1549,6 +1555,18 @@ function initializeGJEditor() {
                         $('#phone_field').remove();
                     }
                     $('.enable_field').removeClass('mb-2');
+                    // Handle hidden field value for login case
+                    let login_case_checkbox = document.getElementById("login_case");
+                    if (login_case_checkbox && login_case_checkbox.checked) {
+                        // If checked, make sure hidden input exists inside the form
+                        if ($('#lead_form input[name="login_case_hidden"]').length === 0) {
+                            $('#lead_form').append('<input id="eg_hidden_input_field" type="hidden" name="login_case_hidden">');
+                        }
+                    }
+                    // Remove login_case container after close
+                    if ($('#login_case_check_container').length) {
+                        $('#login_case_check_container').remove();
+                    }
                     // Find and update the GrapesJS component
                     let form_component = gJeditor.getWrapper().find('#eg_gjs_form_content_container')[0];
                     if (form_component) {

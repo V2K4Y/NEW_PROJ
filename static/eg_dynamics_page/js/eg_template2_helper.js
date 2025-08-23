@@ -1360,10 +1360,12 @@ EG_GR_HELPER = {
             `);
             // Append to body
             $('body').append(lead_form_success_modal);
-            // Get the vertical scroll position of the parent window
+            // Get how much the parent window has been scrolled from the top
             let scrolled_from_top = window.parent.scrollY || window.parent.document.documentElement.scrollTop;
-            // Position the success form modal at the vertical middle of the form container
-            document.querySelector('.eg_form_succes_modal_dialog').style.marginTop = scrolled_from_top + (document.querySelector('.eg_gjs_lead_form_parent').offsetHeight/1.5) + "px";
+            // Add extra offset to vertically center the modal relative to the parent viewport
+            // We do this because the iframe's scrollbar is hidden, and the modal needs to appear centered in the parent window
+            let extra_margin_to_scroller = EG_GR_HELPER.isMobile() ? 100 : 200;
+            document.querySelector('.eg_form_succes_modal_dialog').style.marginTop = scrolled_from_top + extra_margin_to_scroller + "px";
             // Hide the scroller when open the modal
             window.parent.document.body.style.overflow = "hidden";
             let modal = new bootstrap.Modal(lead_form_success_modal[0]);
