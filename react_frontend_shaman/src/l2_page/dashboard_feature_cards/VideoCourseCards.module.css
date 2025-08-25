@@ -37,6 +37,7 @@
     color: #000000;
     font-size: 14px;
     font-weight: 600;
+    word-break: break-all;
 }
 
 .video_course_validity {
