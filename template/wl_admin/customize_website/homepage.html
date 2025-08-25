@@ -3452,6 +3452,8 @@
             if (devices_panel) {
                 obs.disconnect();
                 gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
+                // Automatically hide the editor's dotted outline by simulating a click on the toggle button
+                document.querySelector('.gjs-pn-buttons .fa-square-o').click();
             }
         });
         observer.observe(document.body, {
