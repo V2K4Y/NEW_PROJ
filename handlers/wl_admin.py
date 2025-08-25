@@ -375,6 +375,11 @@ class ImportFromDoc(BaseHandler):
                 que_length = await connection.fetchval(q , [0,1])
 
             if que_length >= 100: # If check will be upadated the value of 'MAX_PLUGGABLE_IMPORT_PROCESSES' in upstream_broadcater.py file will also be updated. 
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        # Updating status of pending task to failed.
+                        q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE import_status = $3;"
+                        await connection.execute(q, 3,'-', 0)
                 return self.write_api_response("", False, "Server's task queue is full.Please try again later.")
 
             L0_id               = self.get_body_argument('L0')
