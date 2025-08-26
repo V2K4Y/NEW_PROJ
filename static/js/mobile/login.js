@@ -33,6 +33,11 @@
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
+            // Clear the input field on close modal
+            $('#email_non_priviledge_client').val('');
+            $('#forgot_phone_no').val('');
+            // Clear the error message on close modal
+            $scope.forgot_pwd_error_msg = ''; 
             $scope.setCountryCode();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
             getVernacularTextContent(getLanguageCode())
