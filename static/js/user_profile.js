@@ -191,6 +191,16 @@
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
+            $scope.resetInputFields();
+        }
+        $scope.resetInputFields = function () {
+            // Reset the input fields
+            const update_profile_input_fields =  document.querySelectorAll('.chngPswd_input input');
+            if (update_profile_input_fields) {
+                update_profile_input_fields.forEach(input_field => {
+                    input_field.value = "";
+                });
+            }
         }
         // Function to handle fetching activation key details
         $scope.getActivationKeyDetails = function() {
@@ -1429,6 +1439,8 @@
 				if (data.status) {
 					if (data.result.data == 1) {
         				$scope.passUpdateStr = $rootScope.vernacularStaticTextContent['alert_message'][0];
+						// Reset the input fields
+						$scope.resetInputFields();
 					}
 					else {
 						$scope.passUpdateStr = $rootScope.vernacularStaticTextContent['form_text'][10];
