@@ -69,8 +69,10 @@
 											<input type="text" ng-show="!is_international" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 										</div>
 										<div class="form-group ts_lg_seePass">
-											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder'][3]}}" title="{{!vernacularStaticTextContent['tooltip_text']}}" required>
+											<input type="{{! togglePass?'text':'password' }}" name="password" ng-model="password" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder'][3]}}" title="{{!vernacularStaticTextContent['tooltip_text']}}" required>
 											<span ng-click="togglePassword()" ng-style="textDirectionCSS === 'rtl' ? { 'left': '14px', 'right': 'auto' } : { 'right': '14px', 'left': 'auto' }"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+											<!-- Error validation for password field -->
+											<div id="eg_error_message" class="error_msg" style="display: none;" ng-if="password && password.length < 6" ng-bind="vernacularStaticTextContent['pass_error_msg']"></div>
 										</div>
 										<a ng-click="is_international ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
 										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>

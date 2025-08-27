@@ -29,6 +29,12 @@ body {
   color: #060814;
   font-weight: 700;
 }
+#eg_error_message {
+  color: red;
+  font-size: 0.9em;
+  margin-top: -18px;
+  text-align: start;
+}
 .listing {
     background-color: transparent;
 }

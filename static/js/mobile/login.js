@@ -186,6 +186,10 @@
             return "";
         }
         $scope.signin = function(formName) {
+            if ($scope.password.length < 6) {
+                $('#eg_error_message').css('display', 'block')
+                return;
+            }
             if($scope.sl == 0) {
                 $scope.sl = 1;
                 $scope.logedin = 0;
