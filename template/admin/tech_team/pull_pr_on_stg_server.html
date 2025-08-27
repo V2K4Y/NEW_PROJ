@@ -69,6 +69,16 @@
         font-size: 16px;
         transition: background-color 0.3s ease;
     }
+    #clear_staging_button {
+        background-color: #b82424;
+        color: white;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+    }
 
     button:hover {
         background-color: #0056b3;
@@ -105,12 +115,13 @@
         <h2>Pull PR</h2>
         <p>Enter Your PR Number</p>
         <form onsubmit="pullPR(event)">
-        <input name="pr_id" type="text" required>
-        <br><br>
-        <center>
-            <button type="submit"  id="pr_submit_button">Pull PR</button>
-        </center>
-    </form>
+            <input name="pr_id" type="text" required>
+            <br><br>
+            <center>
+                <button type="submit"  id="pr_submit_button">Pull PR</button>
+                <button type="button"  id="clear_staging_button" onclick="clearStaging()">Clear Staging</button>
+            </center>
+        </form>
     </div>
 
     <div class="form-box col-sm-12 col-lg-4">
@@ -236,6 +247,27 @@
         }).always(function () {
             $('button').prop('disabled', false);
             logs += '\n';
+        });
+    }
+
+    function clearStaging() {
+        event.preventDefault();
+        $('#clear_staging_button').prop('disabled', true);
+        let url = "/admin/tech_team"
+        let request_ds = {
+            'action': 'clear_staging_prs'
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                // Show message to user
+                alert(resp.msg);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function () {
+            $('#clear_staging_button').prop('disabled', false);
         });
     }
 </script>
