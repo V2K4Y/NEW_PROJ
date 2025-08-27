@@ -24,3 +24,4 @@ Pillow==7.0.0
 hyper==0.7.0
 Werkzeug==0.14.1
 dnspython==1.16.0
+selenium==3.141.0
