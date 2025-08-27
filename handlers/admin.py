@@ -5435,6 +5435,19 @@ class TechTeam(BaseHandler):
                     'Authorization': 'Bearer %s' % click_up_access_token
                 }
                 agenda_sheet_task = dict()
+                agenda_sheet_task = {
+                    'surajkumar@edugorilla.org': ["Suraj Kumar"],
+                    'abhishek.kumar@edugorilla.org': ["Abhishek Kumar"],
+                    'aman.shukla@edugorilla.org': ["Aman Shukla"],
+                    'bhupendra.singh@edugorilla.org': ["Bhupendra Singh"],
+                    'dayanand.khatik@edugorilla.org': ["Dayanand Khatik"],
+                    'dheeraj.kanojiya@edugorilla.org': ["Dheeraj Kanojiya"],
+                    'pulkit.verma@edugorilla.org': ["Pulkit Verma"],
+                    'shahfahad@edugorilla.org': ["Shah Fahad"],
+                    'shalinisingh@edugorilla.org': ["Shalini Singh"],
+                    'shiv.singh@edugorilla.org': ["Shiv Singh"],
+                    'vijaykumar@edugorilla.com': ["Vijay Kumar"]
+                }
                 user_email_list = ['shashwat@edugorilla.com', 'rajesh.kewat@edugorilla.org']
                 folder_with_zero_task_for_today = []
                 today = datetime.now(pytz.timezone('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -5487,9 +5500,6 @@ class TechTeam(BaseHandler):
                                             if assignee not in agenda_sheet_task:
                                                 agenda_sheet_task[assignee] = [assignee]
                                             agenda_sheet_task[assignee].extend([task["name"], task["url"]])
-                                            assignee_email = task["assignees"][0]["email"]
-                                            if assignee_email not in user_email_list:
-                                                user_email_list.append(assignee_email)
                             else:
                                 folder_with_zero_task_for_today.append(folder_inner_list['name'])
 
@@ -5501,29 +5511,29 @@ class TechTeam(BaseHandler):
                     ]
                 '''
                 spreadsheet_rows = []
+                user_email_list = list(agenda_sheet_task.keys())
                 if len(agenda_sheet_task):
                     spreadsheet_rows = sorted(list(agenda_sheet_task.values()), key=lambda x: x[0])
                     spreadsheet_rows.insert(0, getFirstCSVRow())
                 
-                if len(spreadsheet_rows) > 1:
-                    today = datetime.now()
-                    day = get_ordinal(today.day)
-                    month = today.strftime("%B")
-                    year = today.year
-                    formatted_date = "{} {} {}".format(day, month, year)
-                    spreadsheet_title = "%s Agenda Sheet" % formatted_date
-                    initService()
-                    spreadsheet_id = createNewSpreadsheet(spreadsheet_title, user_email_list)
-                    addSheet(spreadsheet_id, "Progress Color Coding")
-                    spreadsheet_insight = getSpreadsheetDetails(spreadsheet_id)
-                    # prepairing Agenda sheet
-                    sheet_id = spreadsheet_insight['Sheet1']['sheet_id']
-                    color_coding_sheet_id = spreadsheet_insight['Progress Color Coding']['sheet_id']
-                    renameSheet(spreadsheet_id, sheet_id, "Agenda")
-                    appendRows(spreadsheet_id, sheet_id, spreadsheet_rows)
-                    # prepairing color coding progress sheet
-                    color_coding_rows = getProgressCodingSheetRow()
-                    appendRowForColorCoding(spreadsheet_id, color_coding_sheet_id, color_coding_rows)
+                today = datetime.now()
+                day = get_ordinal(today.day)
+                month = today.strftime("%B")
+                year = today.year
+                formatted_date = "{} {} {}".format(day, month, year)
+                spreadsheet_title = "%s Agenda Sheet" % formatted_date
+                initService()
+                spreadsheet_id = createNewSpreadsheet(spreadsheet_title, user_email_list)
+                addSheet(spreadsheet_id, "Progress Color Coding")
+                spreadsheet_insight = getSpreadsheetDetails(spreadsheet_id)
+                # prepairing Agenda sheet
+                sheet_id = spreadsheet_insight['Sheet1']['sheet_id']
+                color_coding_sheet_id = spreadsheet_insight['Progress Color Coding']['sheet_id']
+                renameSheet(spreadsheet_id, sheet_id, "Agenda")
+                appendRows(spreadsheet_id, sheet_id, spreadsheet_rows)
+                # prepairing color coding progress sheet
+                color_coding_rows = getProgressCodingSheetRow()
+                appendRowForColorCoding(spreadsheet_id, color_coding_sheet_id, color_coding_rows)
 
                 if len(folder_with_zero_task_for_today):
                     return self.write_api_response("", True, 'No tasks available in this/these %s categories for today.' % (",".join(folder_with_zero_task_for_today)))
