@@ -154,6 +154,12 @@ button.sign_in_btn[disabled] {
   display: table;
   margin: 0 auto;
 }
+#eg_error_message {
+  color: red;
+  font-size: 0.9em;
+  margin-top: -18px;
+  text-align: start;
+}
 .section_first a {
   color: #a9a9a9;
   text-decoration: none;
