@@ -4555,16 +4555,24 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
             user_email = await self.sanitize_input(self.get_body_argument('email', '')) # user_email can be blank for truecaller
             user_phone = self.get_body_argument('user_phone', '')
             country_code = self.get_body_argument('country_code', '')
+            android_package_name = self.get_body_argument('android_app_package_name', None)
+            android_app_version = self.get_body_argument('android_app_version', None)
             # saving email in lower format
             user_email = user_email.lower()
+            android_package_ds = dict()
+            if android_package_name and android_app_version:
+                android_package_ds['device_name'] = 'android'
+                android_package_ds['android_app_package_name'] = android_package_name
+                android_package_ds['android_app_version'] = android_app_version
 
+            
             '''
             Extract FB & GOOGLE client credentials based on request origin device. If the request originates from:
                 1. Andorid  : Get the app package specific version of GOOGLE client id & FB app id and secret from table "eg_android_app_packages"
                 2. Web      : Get the website version of stored FB & GOOGLE credentials
             '''
             async with self.settings['pool'].acquire() as connection:
-                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile(), android_package_ds)
                 android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
                 ip_address =  getIPAddress(self.request.headers)
                 if android_package_version_id is not None:
