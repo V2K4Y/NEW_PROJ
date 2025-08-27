@@ -134,6 +134,30 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
 
     return new_l5_id
 
+def executeGitCommand(cmd, cmd_type=None):
+    try:
+        out = subprocess.run(cmd, check=True, shell=True, stderr=subprocess.PIPE, stdout=subprocess.PIPE)
+        output, err = out.stdout.decode('utf-8'), out.stderr.decode('utf-8')
+    except subprocess.CalledProcessError as e:
+        output, err = e.stdout.decode('utf-8'), e.stderr.decode('utf-8')
+    finally:
+        output_log = "########################################################\nOutput :\n %s \nError :\n %s\n########################################################\n" % (output, err)
+        with open("git_logs.log", 'a') as f:
+            f.write(output_log)
+
+        if cmd_type == 'checkout':
+            if "error" in err or "error" in output:
+                return False
+        elif cmd_type == 'pr_no_fetch':
+            if "fatal" in err or "fatal" in output:
+                return False
+        elif cmd_type == 'merge_pr':
+            if "CONFLICT" in err or "CONFLICT" in output:
+                return False
+        elif cmd_type == 'new_branch_checkout':
+            if "stash" in err or "stash" in output:
+                return False
+        return True
 
 class HomePage(BaseHandler):
     @privdomainauthenticated
@@ -5059,35 +5083,11 @@ class TechTeam(BaseHandler):
             else:
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
 
-        if action == 'pull_pr_on_stg_server':
+        elif action == 'pull_pr_on_stg_server':
             '''
             This action pull the PR and autoreload the STG server.
             Note: This feature working only on STG server not working on Live Server.
             '''
-            def executeGitCommand(cmd, cmd_type=None):
-                try:
-                    out = subprocess.run(cmd, check=True, shell=True, stderr=subprocess.PIPE, stdout=subprocess.PIPE)
-                    output, err = out.stdout.decode('utf-8'), out.stderr.decode('utf-8')
-                except subprocess.CalledProcessError as e:
-                    output, err = e.stdout.decode('utf-8'), e.stderr.decode('utf-8')
-                finally:
-                    output_log = "########################################################\nOutput :\n %s \nError :\n %s\n########################################################\n" % (output, err)
-                    with open("git_logs.log", 'a') as f:
-                        f.write(output_log)
-
-                    if cmd_type == 'checkout':
-                        if "error" in err or "error" in output:
-                            return False
-                    elif cmd_type == 'pr_no_fetch':
-                        if "fatal" in err or "fatal" in output:
-                            return False
-                    elif cmd_type == 'merge_pr':
-                        if "CONFLICT" in err or "CONFLICT" in output:
-                            return False
-                    elif cmd_type == 'new_branch_checkout':
-                        if "stash" in err or "stash" in output:
-                            return False
-                    return True
 
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")
@@ -5149,6 +5149,23 @@ class TechTeam(BaseHandler):
                 return self.write_api_response(out.decode('utf-8').strip())
             else:
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+        
+        elif action == 'clear_staging_prs':
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+                return self.write_api_response("", False, "This feature only works on STG server")
+            
+            master_branch_name = "whitelabel"
+            local_branch = "local_%s" % master_branch_name
+            remote_name = "shaman-mirror-ssh"
+
+            executeGitCommand('git merge --abort')
+            executeGitCommand('git stash')
+            executeGitCommand('git checkout %s' % master_branch_name)
+            executeGitCommand('git branch -D  %s' % local_branch)
+            executeGitCommand('git checkout -b %s -t %s/%s' % (local_branch, remote_name, master_branch_name))
+            executeGitCommand('git pull %s %s' % (remote_name, master_branch_name))
+            executeGitCommand('git stash pop')
+            return self.write_api_response(1, True, "All existing PRs from staging have been removed.")
 
         elif action == 'execute_select_query':
             def addQueryLimit(query):
@@ -5196,7 +5213,7 @@ class TechTeam(BaseHandler):
                     return self.write_api_response("", False, err_msg)
 
         # Drop Box Analyticvs data
-        if action == "dropbox_analytics":
+        elif action == "dropbox_analytics":
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
             sub_action = self.get_argument('sub_action', None)
