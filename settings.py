@@ -1307,7 +1307,7 @@ def getFormattedXDAHeaders(self):
     return xda[:255]
 
 
-async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_headers, is_mobile):
+async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_headers, is_mobile, android_package_ds=None):
     '''
     This function provides "xda_device_id" and "android_app_package_version_id" ids of the device from database
     using XDA Headers (X-Device-Accept, X-Device-App-Version, X-Device-App-package-name) and "User-Agent" Headers present in the incoming request.
@@ -1330,16 +1330,24 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
             4.  sso                 : Single Sign-On
             5.  unknown_device      : If no device is specified
     '''
-
-    device_name = request_headers.get('X-Device-Accept', None)
+    if android_package_ds:
+        device_name = android_package_ds.get('device_name', None)
+    else:
+        device_name = request_headers.get('X-Device-Accept', None)
     android_app_package, android_app_version = None, None
 
     if device_name == "android":
-        android_app_version = request_headers.get('X-Device-App-Version', None)            # Get "android_app_version" from headers
+        if android_package_ds:
+            android_app_version = android_package_ds.get('android_app_version', None)
+        else:
+            android_app_version = request_headers.get('X-Device-App-Version', None)            # Get "android_app_version" from headers
         if android_app_version is None:
             device_name = "unknown_device"
         else:
-            android_app_package = request_headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
+            if android_package_ds:
+                android_app_package = android_package_ds.get('android_app_package_name', None)
+            else:
+                android_app_package = request_headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
             android_app_version = int(android_app_version)                                 # Change "android_app_version" to int if it is not None
     else:
         if is_mobile:
