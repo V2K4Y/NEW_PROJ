@@ -449,6 +449,11 @@ body {
     .offer_link {
         height: 50vw;
     }
+    .eg_gjs_change_text_color_on_hover {
+        font-size: 11px;
+        text-align: center;
+        padding: 0 3px;
+    }
 }
 @media screen and (max-width: 992px) {
     #ajax_loading_base img  {
