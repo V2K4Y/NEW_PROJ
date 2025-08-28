@@ -7952,7 +7952,9 @@ class PaymentWebhook(BaseHandler):
         amount_received_in_inr = None
         paid_via_payment_link_or_smart_collect = False
         payment_mode = None
-        dump_data = "\n\n%s\nClient ID - %s\nGateway Type - %s" % (datetime.now(), self.eg_hosttable_prefix, gateway_type)
+        dump_data = "\n\n\nURL - %s\nDate - %s\nClient ID - %s\nGateway Type - %s" % (self.request.uri, datetime.now(), self.eg_hosttable_prefix, gateway_type)
+        with open('webhook_data.log', 'a', encoding="utf-8") as f:
+            f.write("%s" % dump_data)
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
