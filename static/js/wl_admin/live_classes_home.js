@@ -1052,9 +1052,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         if (resp.status) {
             $(btn_node).prop("disabled", false);
             showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
-            appendLiveClassScheduleHTML();
-            // Empty the pre-filled fields
-            form_node.html('');
+            appendLiveClassScheduleHTML(form_node);
             // Smoothly scrolls to the element with ID 'card_scheduled_classes' on form successfully submit
             document.getElementById('card_scheduled_classes').scrollIntoView({ behavior: 'smooth' });
             // When pagination will not be available below line will become NaN
@@ -3425,7 +3423,7 @@ function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id
     }
 }
 
-function appendLiveClassScheduleHTML() {
+function appendLiveClassScheduleHTML(previous_form_node=null) {
     let live_class_cards_count = $('#card_live_classes .callout.callout-info').length;
     let live_class_card_index = 0;
     let form_node = $("#card_live_classes form");
@@ -3529,6 +3527,11 @@ function appendLiveClassScheduleHTML() {
             </div>
             <input type="submit" hidden>
         </div>`;
+    // Here we are making empty previous schedule form node html
+    if (previous_form_node) {
+        // Empty the pre-filled fields
+        previous_form_node.html('');
+    }
     $(`#card_live_classes form`).append(html);
     addMaxParticipantOptions()
     // Initiating the selectpicker for weekly schedule options.
