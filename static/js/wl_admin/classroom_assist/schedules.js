@@ -175,10 +175,28 @@ function generateReport(sch_id, test_id, download_pdf=false, download_csv=false)
     $.getJSON(url, function(resp) {
         let raw_data = resp.result.data;
         let html = "";
-        let sections_header_keys = []
+        let sections_header_keys = [];
         if(Object.keys(raw_data.users).length) {
             let data = sortAccMarkScored(raw_data.users);
             let html_sec_th = "";
+            // Extract total sections ids and name to create section headers
+            data.forEach((student, index) => {                
+                // The section data is in the 4th element (index 3) as a JSON string        
+                try {
+                    const section_data = JSON.parse(student[4]);
+                    // Extract each section's data
+                    Object.keys(section_data).forEach(section_key => {                
+                        // Add section name and id only if it's not already exists
+                        if (!sections_header_keys.includes(section_key)) {
+                            sections_header_keys.push(section_key);
+                            html_sec_th +=`<th class="align-middle">${section_data[section_key].sec_name}</th>`;
+                        }
+                    });
+                } catch (error) {
+                    console.error(`Error parsing JSON for student ${index}:`, error);
+                }
+            });
+            
             let html_clg_name_th = "";
             let count = 1;
             $.each(data, function(key, dt) {
@@ -190,14 +208,14 @@ function generateReport(sch_id, test_id, download_pdf=false, download_csv=false)
                 // This loop is used to fill number of sections with names and sectional marks specifically
                 $.each(section_data, function(idx, insight) {
                     total_marks +=insight['total_marks'];
-                    if(count==1) {
-                        sections_header_keys.push(idx);
-                        html_sec_th +=`<th class="align-middle">${insight['sec_name']}</th>`;
-                    }
                 });
                 // Used to add students data as per sections name in table
                 $.each(sections_header_keys, function(idx, key) {
-                    html_sec_td +=`<td class="align-middle">${parseFloat(section_data[key]['marks_scored']).toFixed(2)} / ${section_data[key]['total_marks']}</td>`;
+                    if (key in section_data) {                        
+                        html_sec_td +=`<td class="align-middle">${parseFloat(section_data[key]['marks_scored']).toFixed(2)} / ${section_data[key]['total_marks']}</td>`;
+                    } else {
+                        html_sec_td +=`<td class="align-middle"> - </td>`;
+                    }
                 })
                 
                 if(dt[6]){
