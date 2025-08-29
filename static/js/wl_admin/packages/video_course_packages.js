@@ -2114,7 +2114,7 @@ function getVideosListHTML(dataset, course_id, total_videos_in_course, encoded_c
                 ? `<button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}', ${folder_id}, ${true})" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>`
-                : `<button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS['course_id']}, ${total_videos_in_course}, '${encoded_course_name}', ${folder_id}, ${true})" style="display: none;">
+                : `<button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS['course_id']}, ${total_videos_in_course}, '${FOLDERS['encoded_course_name']}', ${folder_id}, ${true})" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>`
             }
