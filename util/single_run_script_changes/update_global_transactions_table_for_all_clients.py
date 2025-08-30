@@ -51,14 +51,19 @@ async def updateTransactions(pool):
                 additional_query = ''
                 if wlc['id'] == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
                     additional_query += ' AND amount > 0'
+                '''
+                Below query fetches payment transactions that are not from additional emails and are not yet synced in all_wl_client_payment_transactions.
+                '''
                 q = '''
                     SELECT PT.ID, PT.amount, PT.gateway_type, PT.date_created, PT.extra_order_data, PT.settlement_date
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                    WHERE NOT EU.user_email = ANY($1::TEXT[]) AND PT.ID > COALESCE((
-                        SELECT MAX(local_primary_key)
-                        FROM all_wl_client_payment_transactions
-                        WHERE origin_wl_id = $2), 0) %s;
+                    WHERE NOT EU.user_email = ANY($1::TEXT[]) AND NOT EXISTS (
+                        SELECT 1
+                        FROM all_wl_client_payment_transactions AS WCPT
+                        WHERE WCPT.local_primary_key = PT.ID
+                            AND WCPT.origin_wl_id = $2
+                    ) %s;
                     ''' % (wlc['id'], wlc['id'], additional_query)
                 db_result_transaction_data = await connection.fetch(q, additional_users, wlc['id'])
 
@@ -92,7 +97,8 @@ async def updateTransactions(pool):
                                 local_primary_key, origin_wl_id, sale_amount, date_created, ts_amount,
                                 pi_amount, book_amount, vdco_amount, ebco_amount, lcco_amount, erpsf_amount, is_settled
                                 )
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                            ON CONFLICT (local_primary_key, origin_wl_id) DO NOTHING;
                             '''
                         await connection.executemany(q, updated_transaction_data)
 
