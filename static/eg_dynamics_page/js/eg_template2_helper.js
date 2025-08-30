@@ -1328,7 +1328,6 @@ EG_GR_HELPER = {
         let url = '/api/v1/generic_handler';
         fetch(url, {
             "method": 'PUT',
-             "headers": { 'Content-Type': 'application/json' },
             "body": form_data
         })
         .then(response => {
