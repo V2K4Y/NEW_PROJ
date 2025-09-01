@@ -2238,7 +2238,8 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     setSearchAndResetHandlers(course_id, total_videos_in_course, encoded_course_name);
                 }
                 $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
-                $("#modal_existing_video_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0}).data({'course_id': course_id});    // Show the modal and scroll to the top of the modal's body
+                // Used .find() to scroll and animate .modal-body, and again to insert course_id into #table_existing_videos.
+                $("#modal_existing_video_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0}).find('#table_existing_videos').data({'course_id': course_id});    // Show the modal and scroll to the top of the modal's body
             } else {
                 alert(resp.msg);
             }
