@@ -2901,10 +2901,7 @@ async def updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transacti
             WHERE origin_wl_id = $1 and currently_active IS TRUE;
             '''
         db_result = await connection.fetchrow(q, eg_hosttable_prefix)
-        if not db_result:
-            return
-        revenue_relationship_model_code = db_result['revenue_relationship_model_code']
-        revenue_relationship_breakdown = db_result['revenue_relationship_breakdown']
+        revenue_relationship_model_code = db_result['revenue_relationship_model_code'] if db_result else None 
         # 4. Calculate Earnings
         unaccounted_sales, client_earning, edugorilla_earning_without_gst = None, None, None
         sales_amount = amount
@@ -2924,7 +2921,7 @@ async def updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transacti
                 if ts_package_detail:
                     pack_type, validity = ts_package_detail['ts_package_type'], ts_package_detail['validity']
 
-            revenue_relationship_breakdown = escape.json_decode(revenue_relationship_breakdown)
+            revenue_relationship_breakdown = escape.json_decode(db_result['revenue_relationship_breakdown'])
             if gateway_type == 'razor':
                 payment_gateway_charge = 0.02 * sales_amount
             elif gateway_type == 'stripe':
