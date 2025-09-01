@@ -1105,7 +1105,7 @@ class L2Page extends Component {
                     ? ({
                         'current_affairs' : <CurrentAffairs translate={this.props.t} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => this.concatNewCurrentAffairPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
                         'daily_news'      : <DailyNews translate={this.props.t} dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => this.concatDailyNewsPageData(page_no)} hide_ca_mini_list={true} mweb_page={this.state.mweb_page} />,
-                        'my_profile'      : <L2Sidebar translate={this.props.t} app_language={this.props.i18n.language} user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} mweb_page={this.state.mweb_page} updateUserDataState={(email, name, level, profile_image_url) => this.updateUserDataState(email, name, level, profile_image_url)}/>,
+                        'my_profile'      : <L2Sidebar translate={this.props.t} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} app_language={this.props.i18n.language} user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} mweb_page={this.state.mweb_page} updateUserDataState={(email, name, level, profile_image_url) => this.updateUserDataState(email, name, level, profile_image_url)}/>,
                         'homepage'        : <OpenHomepageModal resetMwebPageState={() => this.setState({ mweb_page: null })} user_data={this.state.user_data} app_data={this.state.app_data} toggleLoginModal={() => { this.toggleLoginModal() }} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} />,
                         'cart_page'       : <CartPage translate={this.props.t} ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) }} mweb_page={this.state.mweb_page} />,
                         'test_or_quiz_app': <TestQuizOrReportModal translate={this.props.t} iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} mweb_page={this.state.mweb_page} />
@@ -1186,12 +1186,12 @@ class L2Page extends Component {
                                 </Modal.Body>
                                 <BottomNavigation translate={this.props.t} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} app_features_data={this.state.app_features_data} />
                             </Modal>
-                            {this.state.iframe_url_test_app !== null
-                                ? <TestQuizOrReportModal translate={this.props.t} iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} />
-                                : null
-                            }
                             {this.state.iframe_url_cart_page ? <CartPage translate={this.props.t} ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
                         </div>
+                }
+                {this.state.iframe_url_test_app !== null
+                    ? <TestQuizOrReportModal translate={this.props.t} iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} />
+                    : null
                 }
                 <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>
                     {this.state.show_loader_login ? <Loader /> : null}
