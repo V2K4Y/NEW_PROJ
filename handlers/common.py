@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated, escape
 
-from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrentTime, checkTestReportAccessRestrictionByOtherUser, evaluateSubmittedTest
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrentTime, checkTestReportAccessRestrictionByOtherUser, evaluateSubmittedTest, getDeviceIdsUsingXDAHeaders
 
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
@@ -66,7 +66,32 @@ class Login(BaseHandler):
                     async with self.settings['pool'].acquire() as connection:
                         q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
                         ft_ios_google_login = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_google_login')
-                    r_data = {**self.eg_hosttable_meta, 'ft_ios_google_login': ft_ios_google_login}
+                    r_data.update({'ft_ios_google_login': ft_ios_google_login})
+                
+                if self.isMobile() == 'android':
+                    android_package_data = self.get_cookie('android_package_ds', None)
+                    android_package_ds = dict()
+                    if android_package_data:
+                        android_package_data = escape.json_decode(android_package_data)
+                        android_package_ds['device_name'] = 'android'
+                        android_package_ds['android_app_package_name'] = android_package_data[0]
+                        android_package_ds['android_app_version'] = android_package_data[1]
+                        async with self.settings['pool'].acquire() as connection:
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile(), android_package_ds)
+                            android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
+                            if android_package_version_id is not None:
+                                q = '''
+                                    SELECT social_signin_credentials
+                                    FROM eg_android_app_packages AS EAAP
+                                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                                    WHERE EAAPV.ID=$1;
+                                    '''
+                                social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                            if social_signin_credentials_raw:
+                                social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+                            if social_signin_credentials.get('google_client_id'):
+                                r_data.update({'ft_android_google_login': social_signin_credentials['google_client_id']})
+
                 if self.get_argument("pwa", None):
                     '''
                     Temporary solution to hide header & footer when login page is opened.
@@ -115,7 +140,32 @@ class Signup(BaseHandler):
                     async with self.settings['pool'].acquire() as connection:
                         q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
                         ft_ios_google_login = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_google_login')
-                    r_data = {**self.eg_hosttable_meta, 'ft_ios_google_login': ft_ios_google_login}
+                    r_data.update({'ft_ios_google_login': ft_ios_google_login})
+                    
+                if self.isMobile() == 'android':
+                    android_package_data = self.get_cookie('android_package_ds', None)
+                    android_package_ds = dict()
+                    if android_package_data:
+                        android_package_data = escape.json_decode(android_package_data)
+                        android_package_ds['device_name'] = 'android'
+                        android_package_ds['android_app_package_name'] = android_package_data[0]
+                        android_package_ds['android_app_version'] = android_package_data[1]
+
+                        async with self.settings['pool'].acquire() as connection:
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile(), android_package_ds)
+                            android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
+                            if android_package_version_id is not None:
+                                q = '''
+                                    SELECT social_signin_credentials
+                                    FROM eg_android_app_packages AS EAAP
+                                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                                    WHERE EAAPV.ID=$1;
+                                    '''
+                                social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                                if social_signin_credentials_raw:
+                                    social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+                                if social_signin_credentials.get('google_client_id'):
+                                    r_data.update({'ft_android_google_login': social_signin_credentials['google_client_id']})
                 self.render("mobile/signup.html", r_data=r_data)
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
