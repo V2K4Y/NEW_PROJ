@@ -4553,17 +4553,17 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
             social_login_idToken = self.get_body_argument('idToken')
             user_name = await self.sanitize_input(self.get_body_argument('name'))
             user_email = await self.sanitize_input(self.get_body_argument('email', '')) # user_email can be blank for truecaller
-            user_phone = self.get_body_argument('user_phone', '')
-            country_code = self.get_body_argument('country_code', '')
-            android_package_name = self.get_body_argument('android_app_package_name', None)
-            android_app_version = self.get_body_argument('android_app_version', None)
             # saving email in lower format
             user_email = user_email.lower()
+            user_phone = self.get_body_argument('user_phone', '')
+            country_code = self.get_body_argument('country_code', '')
+            android_package_data = self.get_cookie('android_package_ds', None)
             android_package_ds = dict()
-            if android_package_name and android_app_version:
+            if android_package_data:
+                android_package_data = escape.json_decode(android_package_data)
                 android_package_ds['device_name'] = 'android'
-                android_package_ds['android_app_package_name'] = android_package_name
-                android_package_ds['android_app_version'] = android_app_version
+                android_package_ds['android_app_package_name'] = android_package_data[0]
+                android_package_ds['android_app_version'] = android_package_data[1]
 
             
             '''
@@ -4581,7 +4581,7 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                         SELECT social_signin_credentials
                         FROM eg_android_app_packages AS EAAP
                         INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
-                        WHERE EAAPV.ID=$1
+                        WHERE EAAPV.ID=$1;
                         '''
                     social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
                     if social_signin_credentials_raw:
