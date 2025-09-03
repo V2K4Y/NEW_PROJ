@@ -134,8 +134,6 @@ async def delLevel(connection, wl_clients, level, lid):
         await connection.execute(q, L5_ids)
         q = "DELETE FROM eg_freshdesk_ticket_insight WHERE l5_id = ANY($1::int[]);"
         await connection.execute(q, L5_ids)
-        q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = ANY($1::int[]);"
-        await connection.execute(q, L5_ids)
         q = "DELETE FROM eg_test_meta WHERE ID = ANY($1::int[]);"
         await connection.execute(q, L5_ids)
         q = "DELETE FROM eg_tests WHERE ID = ANY($1::int[]);"
