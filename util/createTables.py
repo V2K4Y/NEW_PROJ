@@ -4087,22 +4087,6 @@ CREATE INDEX ON eg_l3_tag_name_mapping(l3_id);
 '''
 
 '''
-Holds the updated test data combined with passage and q_string whose passage was splited in original eg_test table.
-    • qdata:  updated qdata where passage is combined with q_string
-    • answer: updated answer where sol_passage is combined with answer_string
-'''
-eg_temp_test_to_solve_passage_conflict = '''
-CREATE TABLE eg_temp_test_to_solve_passage_conflict (
-    ID INTEGER NOT NULL,
-    qdata TEXT NOT NULL,
-    answer TEXT,
-    PRIMARY KEY(ID),
-    FOREIGN KEY(ID) REFERENCES eg_tests(ID)
-);
-CREATE INDEX ON eg_temp_test_to_solve_passage_conflict(ID);
-'''
-
-'''
 Holds all topic tags.
     • tag_name                      : Topic/Tag name
     • passage_required_in_question  : If the value is true then it denotes that the question must have passage
@@ -5140,7 +5124,6 @@ Used to store cron script data
          5. autoUpdateColumnQueSignature.py
          6. duplicateCurrentAffairsL3L4L5.py
          7. autoUpdateL2ArticleOverview.py
-         8. mergePassageWithQuestionStringAccordingL2Id.py
          9. autoFreeZoomAccountsPool.py
         10. autoRenewLiveZoomMeetingIDNearExpiry.py
         11. autoUpdateZoomS2SOAuthAccessToken.py
@@ -5865,7 +5848,6 @@ async def addMainTables(pool):
             await connection.execute(eg_firebase_android_activity)
             await connection.execute(eg_firebase_notification_data)
             await connection.execute(eg_firebase_notification_log)
-            await connection.execute(eg_temp_test_to_solve_passage_conflict)
             await connection.execute(eg_global_question_tags)
             await connection.execute(eg_tracking_global_question_tags_article)
             await connection.execute(eg_l2_id_global_question_tags_mapping)

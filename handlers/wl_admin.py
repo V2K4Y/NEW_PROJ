@@ -186,8 +186,6 @@ async def deleteL5(pool, current_user, l5_ids_array, client_id, is_priviledged_c
                 q = "DELETE FROM eg_freshdesk_ticket_insight WHERE l5_id = ANY($1::INT[]);"
                 await connection.execute(q, l5_ids_array)
 
-            q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = ANY($1::INT[]);"
-            await connection.execute(q, l5_ids_array)
             q = "DELETE FROM eg_all_imports WHERE l5_id = ANY($1::INT[]);"
             await connection.execute(q, l5_ids_array)
             q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = ANY($1::INT[]);"
