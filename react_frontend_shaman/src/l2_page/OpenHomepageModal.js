@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import { Modal } from 'react-bootstrap';
-import { apn_data, BASE_URL, custom_modal_styles, getAvailableLangauges, getIframeEventHandler, handleShareApp, handleSidebarUrls, IS_HOMEPAGE_LOADED, isAppUpdatedToLatestVersion, isIosAppOpened, logoutUser, randString, sendMessageToOpenOfflineView } from '../Constant';
+import { apn_data, BASE_URL, custom_modal_styles, getAvailableLangauges, getIframeEventHandler, handleShareApp, handleSidebarUrls, IS_HOMEPAGE_LOADED, isAppUpdatedToLatestVersion, isIosOrAndroidOpened, logoutUser, randString, sendMessageToOpenOfflineView } from '../Constant';
 import HomepageShimmerLoader from '../general_components/loader/HomepageShimmerLoader';
 
 export default class OpenHomepageModal extends Component {
@@ -18,7 +18,7 @@ export default class OpenHomepageModal extends Component {
         // Get available languages if present, will give language chocie option on settings if more than 1 langauge is present
         this.languages_available = getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1;
         // To show settings on homepage sidebar
-        this.show_settings = (apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) || (isIosAppOpened() && isAppUpdatedToLatestVersion(6.9) && this.languages_available);
+        this.show_settings = (apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) || (isIosOrAndroidOpened() && isAppUpdatedToLatestVersion(6.9) && this.languages_available);
         // Prepare homepage url
         this.homepage_url = `${BASE_URL}?app_homepage=true&show_settings=${this.show_settings}&show_live_class_admin=${this.show_live_class_admin}&show_my_downloads=${isAppUpdatedToLatestVersion(5.0)}`
     }

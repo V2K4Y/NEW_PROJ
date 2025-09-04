@@ -130,7 +130,7 @@ function appendExportedData(data){
                             // Append the new <title>
                             document.head.appendChild(title_node);
                         }
-                        if (getCookie("pextn") === '1') {
+                        if (getCookie("pextn") === '1' || getCookie("pextn") === '3') {
                             child_element.innerHTML = transformCustomCodeAnchors(child_element.innerHTML);
                         }
                         Array.from(child_element.querySelectorAll("div")).forEach( div => {

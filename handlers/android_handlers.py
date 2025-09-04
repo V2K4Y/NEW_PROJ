@@ -438,7 +438,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active;
                     '''
-                if self.isMobile() == 'ios' or self.isMobile() == 'ios_web_mobile' or get_features_count:
+                if self.isMobile() == 'ios' or self.isMobile() == 'android' or self.isMobile() == 'ios_web_mobile' or get_features_count:
                     response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix)
                 else:
                     response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0
@@ -1043,7 +1043,7 @@ class GenericHandler(BaseHandler):
                     if not all_live_class_course_purchased and not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"] and self.access_level > 7:
                         return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
                         
-                    if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios':
+                    if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios' or self.isMobile() == 'android':
                         # Control here implies that request came from android app
                         response_ds = await getZoomSDKCredentials(db_result_data['zoom_meeting_id'], db_result_data['zoom_meeting_password'], db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
                         return self.write_api_response(response_ds)

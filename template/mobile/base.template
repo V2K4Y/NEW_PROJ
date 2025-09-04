@@ -96,13 +96,10 @@
         </script>
         <!-- To Add Loader -->
         <script>
+            const is_wv_app_opened = getCookieValueByName("pextn") === '1' || getCookieValueByName("pextn") === '3';
             function showBaseLoader() {
-                function getCookie(key) {
-                    let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-                    return keyValue ? keyValue[2].replace(/"/g, '') : null;
-                }
-                // Show loader in mobile when the device is not an iPhone
-                if (getCookie("pextn") !== 1) {
+                // Show loader in mobile when the device is not an iPhone/android
+                if (!is_wv_app_opened) {
                     // Add display flex for loader horizontal and vertically center
                     $('#ajax_loading_base_mobile').css('display', 'flex');
                     // Disable scrolling when loader is showing
@@ -114,7 +111,7 @@
                     // Enable scrolling when loader is hidden
                     $('body').css('overflow-y', 'auto');
                 });
-                if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
+                if (is_wv_app_opened && (new URLSearchParams(window.location.search)).get('app_homepage')) {
                     // Control here implies that homepage opened in iOS app
                     // As 'removeBaseLoader' function is getting called from multiple places so we are aslo checking the query argument to amke sure that it only send the event when homepage is opened in iOS app
                     // This function is used by theme 1 homepage to remove loader, hence sending message from here
@@ -827,7 +824,7 @@
             observer.observe();
             $(".tsN_rgt_List").css('display', 'inline-block');
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
-            if (getCookieValueByName('pextn') !== '1') $("#admin_li").css('display', 'block');
+            if (getCookieValueByName('pextn') !== '1' && getCookieValueByName('pextn') !== '3') $("#admin_li").css('display', 'block');
             $(window).click(function(event) {
                 if (event.target.id == "menu_overlay") {
                     closeNav();
@@ -977,7 +974,7 @@
                 console.log("Server side error");
             });
 
-            if (getCookieValueByName('pextn') === '1') {
+            if (getCookieValueByName('pextn') === '1' || getCookieValueByName('pextn') === '3') {
                 window.addEventListener('message', function (e) {
                     // Event to set app logo and name in case of iOS
                     if (e.data.if_action === 'set_app_logo_and_name') {
@@ -1578,8 +1575,8 @@
 
             const is_whatsapp_contact_enabled = JSON.parse(localStorage.getItem("client_features_status"))['show_whatsapp_contact'];
             const contact_url = is_whatsapp_contact_enabled ? `https://wa.me/${phone_no}` : `tel:${phone_no}`;
-
-            if (getCookieValueByName('pextn') === '1') {
+            const is_wv_app_opened = getCookieValueByName('pextn') === '1' || getCookieValueByName('pextn') === '3';
+            if (is_wv_app_opened) {
                 // If opened in iOS app, then send event message to React
                 sendEventToReactForSidebarOptions('call_support_team', contact_url);
             } else {
@@ -1590,7 +1587,8 @@
         function openMail(mail_id) {
             // Funtion to open mail app either from iOS app or from mWeb
             const mail_url = `mailto:${mail_id}`;
-            if (getCookieValueByName('pextn') === '1') {
+            const is_wv_app_opened = getCookieValueByName('pextn') === '1' || getCookieValueByName('pextn') === '3';
+            if (is_wv_app_opened) {
                 sendEventToReactForSidebarOptions("email_support_team", mail_url);
                 return;
             }
@@ -1610,7 +1608,7 @@
         Moengage.add_user_attribute("dashboard", window.location.href);
 
         // Inject UI fixes style tags relevant for iPhone
-        if (getCookieValueByName("pextn") === '1') {
+        if (getCookieValueByName("pextn") === '1' || getCookieValueByName("pextn") === '3') {
             document.head.insertAdjacentHTML("beforeend", '<style>::-webkit-scrollbar { display: none; } * { overscroll-behavior-y: none; } *:not(input):not(textarea):not(select):not(button) { -webkit-user-select: none; -webkit-touch-callout: none; }</style>');
         }
 
@@ -1631,21 +1629,23 @@
         $('#tsN_sidebar ul ul li:first-child').hide();
         let q_args = new URLSearchParams(window.location.search);
         const cookie_for_iphone = getCookieValueByName("pextn");
+        const is_wv_app_opened = cookie_for_iphone === '1' || cookie_for_iphone === '3';
         // Hide footer and nav menu icon when 'Homepage' is opened in apps
         if (q_args.get('app_homepage')) {
             // If not opened in iOS app, then hide the menu bar icon
             if (cookie_for_iphone === null) $(".tsN_openTab").hide();
-            $("footer, #activation_key, #admin_li").hide();
+            $("footer, #admin_li").hide();
+            if (cookie_for_iphone === '1') $("#activation_key").hide();
             // Show my downloads in case of iOS app
-            if (cookie_for_iphone === '1' && q_args.get('show_my_downloads') === "true") {
+            if (is_wv_app_opened && q_args.get('show_my_downloads') === "true") {
                 $("#my_downloads").show();
             }
             // Show settings option incase of iOS app
-            if (cookie_for_iphone === '1' && q_args.get('show_settings') === "true") {
+            if (is_wv_app_opened && q_args.get('show_settings') === "true") {
                 $("#app_settings").show();
             }
             // Show live class admin option incase of iOS app
-            if (cookie_for_iphone === '1' && q_args.get('show_live_class_admin') === "true") {
+            if (is_wv_app_opened && q_args.get('show_live_class_admin') === "true") {
                 $('#live_class_admin').show();
             }
         }

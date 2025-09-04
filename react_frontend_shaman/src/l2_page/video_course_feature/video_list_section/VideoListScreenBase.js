@@ -298,10 +298,12 @@ class VideoListCard extends Component {
     }
 
     async handleVideoClick(video_id, is_video_free, video_duration) {
+        // Getting cookie key to fetch the 'start_time' if available
+        let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
+        // Start time
+        let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
+
         const openVideoPlayer = (video_url, video_id, video_duration) => {
-            // Getting cookie key to fetch the 'start_time' if available
-            let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
-            let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
             let start_time = 0;
             if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
                 start_time = current_video_cookie_key_value[0];
@@ -341,16 +343,8 @@ class VideoListCard extends Component {
             return;
         }
 
-        // Show video if it is free to play or user purchase the video course package
-        if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
-            /* 
-            We are checking the version cookie for the time being new update has not been pushed 
-            to all the apps, so that old app will not break when we release this version.
-            */
-            if (this.cookie_for_iphone_version_4 !== null) {
-                // To show the loader
-                this.props.updateLoaderState(true);
-                let opt_req_parameters = {
+        const callVideoPlayerApi = async (successCallback, hideLoader) => {
+            let opt_req_parameters = {
                     data: {
                         'action': 'get_video_course_selected_video_play_url',
                         'course_id': this.props.video_course_api_response.video_course_details[0],
@@ -358,17 +352,36 @@ class VideoListCard extends Component {
                     },
                     method: 'POST'
                 };
+                // Pass 'start_time' only when it is relevant
+                if (current_video_cookie_key_value !== undefined) {
+                    opt_req_parameters['data']['start_time'] = current_video_cookie_key_value[0];
+                }
                 // Get url of video player
                 let url = '/api/v1/android/generic_handler';
                 // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
                 let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
-                if (resp.status) {
-                    openVideoPlayer(resp.result.data, video_id, video_duration);
-                } else {
+                if (resp.status) successCallback(resp.result.data);
+                else {
                     // Show error message and hide loader.
                     this.props.errorStateHandler(resp.msg);
-                    this.props.updateLoaderState(false);
+                    hideLoader();
                 }
+        }
+
+        // Show video if it is free to play or user purchase the video course package
+        if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
+            /* 
+            We are checking the version cookie for the time being new update has not been pushed 
+            to all the apps, so that old app will not break when we release this version.
+            */
+           // Getting cookie key to fetch the 'start_time' if available
+            if (this.cookie_for_iphone_version_4 !== null) {
+                // To show the loader
+                this.props.updateLoaderState(true);
+                await callVideoPlayerApi(
+                    (resp_data) => openVideoPlayer(resp_data, video_id, video_duration),
+                    () => this.props.updateLoaderState(false)
+                );
             } else {
                 // Change the screen orientation to landscape when clicked on video
                 let msg_wv = {
@@ -378,74 +391,53 @@ class VideoListCard extends Component {
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                 // To show the video player loader and modal
                 this.props.updateIframeVideoPlayerStates(true, true)
-                // Getting cookie key to fetch the 'start_time' if available
-                let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
-                let start_time = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
-                let opt_req_parameters = {
-                    data: {
-                        'action': 'get_video_course_selected_video_play_url',
-                        'course_id': this.props.video_course_api_response.video_course_details[0],
-                        'video_id': video_id
-                    },
-                    method: 'POST'
-                };
-                // Pass 'start_time' only when it is relevant
-                if (start_time !== undefined) {
-                    opt_req_parameters['data']['start_time'] = start_time[0];
-                }
-                // Get url of video player
-                let url = '/api/v1/android/generic_handler';
-                // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
-                let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
-                // Set video URL so that modal will show
-                if (resp.status) {
-                    this.props.updateIframeVideoPlayerStates(true, true, resp.result.data, () => {
-                        // Set iframe event listener
-                        const ev_sign = randString(); this.props.refs.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
-                        getIframeEventHandler(this.props.refs.ref_modal_video_player, this.props.refs.ref_iframe_video_player, ev_sign, async (e) => {
-                            if (e.data.if_action === 'close_video_player') {
-                                // Change the screen orientation back to portrait when video closed
-                                let msg_wv = {
-                                    'wv_action': 'change_screen_orientation',
-                                    'wv_data': 'portrait'
-                                }
-                                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                                if (e.data.if_data !== undefined) {
-                                    // As we are receiving this event in two cases
-                                    // Get the data from the cookie if present and append new data
-                                    let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                                    if (play_resume_cookie_value !== null) {
-                                        play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
-                                    } else {
-                                        play_resume_cookie_value = {};
+                await callVideoPlayerApi(
+                    (resp_data) => {
+                        this.props.updateIframeVideoPlayerStates(true, true, resp_data, () => {
+                            // Set iframe event listener
+                            const ev_sign = randString(); this.props.refs.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
+                            getIframeEventHandler(this.props.refs.ref_modal_video_player, this.props.refs.ref_iframe_video_player, ev_sign, async (e) => {
+                                if (e.data.if_action === 'close_video_player') {
+                                    // Change the screen orientation back to portrait when video closed
+                                    let msg_wv = {
+                                        'wv_action': 'change_screen_orientation',
+                                        'wv_data': 'portrait'
                                     }
-                                    play_resume_cookie_value[current_video_cookie_key_name] = e.data.if_data;
-                                    // Set the cookie for storing video player resume time
-                                    // Cookie value is set as json object - {<cousre_id>_<video_id>: resume_time}
-                                    setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                                    this.props.updateVideoCoursePlayResumeCookieData();
+                                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                                    if (e.data.if_data !== undefined) {
+                                        // As we are receiving this event in two cases
+                                        // Get the data from the cookie if present and append new data
+                                        let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                                        if (play_resume_cookie_value !== null) {
+                                            play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                                        } else {
+                                            play_resume_cookie_value = {};
+                                        }
+                                        play_resume_cookie_value[current_video_cookie_key_name] = e.data.if_data;
+                                        // Set the cookie for storing video player resume time
+                                        // Cookie value is set as json object - {<cousre_id>_<video_id>: resume_time}
+                                        setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                                        this.props.updateVideoCoursePlayResumeCookieData();
+                                    }
+                                    // Reset all the states of iframe video player
+                                    this.props.updateIframeVideoPlayerStates(false, false);
+                                } else if (e.data.if_action === 'video_playing') {
+                                    // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
+                                    // So delay of 2 seconds will hide the 'JS Player' behind loader
+                                    // Here we are only hiding the loader so arguments for all other parameters are passed as before
+                                    setTimeout(() => {
+                                        this.props.updateIframeVideoPlayerStates(false, true, resp_data)
+                                    }, 2000)
+                                } else if (e.data.if_action === 'webm_video_format') {
+                                    let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2);
+                                    // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                                    this.props.showVideoPlayerErrorDialogMsg(conversion_waiting_time);
                                 }
-                                // Reset all the states of iframe video player
-                                this.props.updateIframeVideoPlayerStates(false, false);
-                            } else if (e.data.if_action === 'video_playing') {
-                                // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
-                                // So delay of 2 seconds will hide the 'JS Player' behind loader
-                                // Here we are only hiding the loader so arguments for all other parameters are passed as before
-                                setTimeout(() => {
-                                    this.props.updateIframeVideoPlayerStates(false, true, resp.result.data)
-                                }, 2000)
-                            } else if (e.data.if_action === 'webm_video_format') {
-                                let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2);
-                                // Open the 'webm' alert modal while video getting converted to 'mp4' format
-                                this.props.showVideoPlayerErrorDialogMsg(conversion_waiting_time);
-                            }
+                            });
                         });
-                    });
-                } else {
-                    // Show error message and hide loader and video player modal
-                    this.props.errorStateHandler(resp.msg);
-                    this.props.updateIframeVideoPlayerStates(false, false);
-                }
+                    },
+                    () => this.props.updateIframeVideoPlayerStates(false, false)
+                );
             }
         } else {
             // If video is not free then open the cart page

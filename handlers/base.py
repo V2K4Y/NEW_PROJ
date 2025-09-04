@@ -297,7 +297,7 @@ class BaseHandler(RequestHandler):
                 raise HTTPError(403, "Host not authenticated")
 
         # Mobile version of homepage is a special case and should continue to show header & footer even when opened for "ios_web_mobile" or "iOS"
-        if (self.isMobile() == 'ios' or self.isMobile() == 'ios_web_mobile') and self.request.path != '/':
+        if (self.isMobile() == 'ios' or self.isMobile() == 'android' or self.isMobile() == 'ios_web_mobile') and self.request.path != '/':
             # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app or mobile web powered by iOS react code
             self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
         else:
@@ -447,7 +447,7 @@ class BaseHandler(RequestHandler):
         else:
             expires_days = MULTIUSE_AUTH_MODES[mode]['lifetime']
             # Here we want to increase the lifetime of logged in auth cookie for 20x for the iOs app
-            if self.isMobile() == 'ios' and mode == 1:
+            if (self.isMobile() == 'ios' or self.isMobile() == 'android') and mode == 1:
                 expires_days = expires_days * 20
             self.set_secure_cookie(auth_mech_value, auth_data_raw, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=expires_days)
 
@@ -502,6 +502,8 @@ class BaseHandler(RequestHandler):
             return 'ios'
         elif pextn == '2':
             return 'ios_web_mobile'
+        elif pextn == '3':
+            return 'android'
 
         UA = self.request.headers.get('User-Agent')
         if UA:

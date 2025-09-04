@@ -63,9 +63,9 @@
                             // Will show Apple Login only if app is updated and 'hide_apple_login_for_client' value is false.
                             $scope.is_apple_login_allowed = e.data.if_data.is_app_updated && !hide_apple_login_for_client;
 							// Will show google login only either if client id stored in DB and client id configured in XCode are same or if priviledged client.
-                            const ios_gcid = e.data.if_data.eg_google_client_id;
-                            const eg_gcid = $('.ios_google_client_id').text().trim();
-                            $scope.is_google_login_allowed = (ios_gcid && eg_gcid && ios_gcid === eg_gcid) || WHITELABEL_PRIVILEDGE_CLIENT;
+                            const gcid = e.data.if_data.eg_google_client_id;
+                            const db_gcid = $('.db_google_client_id').text().trim();
+                            $scope.is_google_login_allowed = (gcid && db_gcid && gcid === db_gcid) || WHITELABEL_PRIVILEDGE_CLIENT;
                         });
 						// Send msg to parent that login page laoded.
 						let msg_parent = {

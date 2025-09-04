@@ -6,8 +6,8 @@ const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
 const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 // For iOS mWeb, the cookie value will be '2'. 
-// Setting it to null to distinguish between iOS mobile web and iOS app cases.
-const COOKIE_FOR_IPHONE = getCookie("pextn") === '1' ? '1' : null;
+// Setting it to null to distinguish between iOS mobile web and iOS/android app cases.
+const COOKIE_FOR_IPHONE = getCookie("pextn") === '1' || getCookie("pextn") === '3' ? '1' : null;
 
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;

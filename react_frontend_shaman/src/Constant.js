@@ -6,9 +6,9 @@ const EG_ENVIRON = 'LIVE';
 export const BASE_URL = EG_ENVIRON === 'LIVE' ? window.location.origin : `${window.location.origin.replace('3000', '8001')}`;
 export const HOSTED_URL = EG_ENVIRON === 'LIVE' ? `${package_json.homepage}/index.html` : '';
 // Array containing clients domain who don't want homepage webview
-export const DISABLE_HOMEPAGE_WEBVIEW = ["https://competetoday.in", "https://persistclasses.com", "https://a7securityhunters.in"];
+export const DISABLE_HOMEPAGE_WEBVIEW = ["https://competetoday.in", "https://persistclasses.com", "https://upwalamaster.in.net", "https://akshayclasseskota.com", "https://galnganexam.com", "https://realwayinstitute.in", "https://empowermentacademy.live", "https://skillhubb.in", "https://a7securityhunters.in"];
 // Array containing clients domain who don't want slider layout
-export const DISABLE_SLIDER_LAYOUT = ["https://bnttrading.in", "https://thrivevibes.in"];
+export const DISABLE_SLIDER_LAYOUT = ["https://bnttrading.in", "https://thrivevibes.in", "https://learn.eduvision.website", "https://profitpilot.org.in"];
 
 export let apn_data = {
     apn_device_token: null,
@@ -340,10 +340,10 @@ export function fetchVideoData(video_player_url, error_callback, start_time = 0,
     // Function to fetch video data and send message to Swift.
     // Extracting query parameter data from video url.
     let video_url = video_player_url;
-    if (video_player_url.includes('https://') || video_player_url.includes('http://')) {
+    if ((video_player_url.includes('https://') || video_player_url.includes('http://')) && !isAndroidAppOpened()) {
         const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(video_player_url).search).get('digest')));
         // If multi_temp_links_ds is not available and video is of webm format then run the callback function which shows the alert modal and return.
-        if (api_response_data.multi_temp_links_ds === undefined && api_response_data.container_format === 'webm') {
+        if (isIosAppOpened() && api_response_data.multi_temp_links_ds === undefined && api_response_data.container_format === 'webm') {
             error_callback();
             return;
         }
@@ -636,11 +636,14 @@ export function getAPNDeviceTokenAndKeyID() {
         let opt_req_parameters = {
             data: {
                 'fcm_token': apn_device_token,
-                'fcm_project_id': apn_key_id,
-                'ios_bundle_id': bundle_id
+                'fcm_project_id': apn_key_id
             },
             method: 'POST'
         };
+        if (bundle_id) {
+            // Bundle id will be available and required only in case of iOS
+            opt_req_parameters['data']['ios_bundle_id'] = bundle_id;
+        }
         let url = '/api/v1/generic_handler?action=save_user_fcm_token';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
@@ -672,22 +675,29 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
     let url = '/api/v2/android/generic_handler';
     egAPICall(url, (eg_this, resp) => {
         if (resp.status) {
+            const resp_data = resp.result.data
             if (isPWAApp() && pwa_callback) {
-                pwa_callback(resp.result.data);
+                pwa_callback(resp_data);
                 return;
+            }
+            const meeting_data = {
+                "username": username,
+                "meeting_id": zoom_meeting_id !== null ? zoom_meeting_id : resp_data.meeting_id,
+                "meeting_password": zoom_meeting_password !== null ? zoom_meeting_password : resp_data.meeting_password,
+                "jwt_token": resp_data.jwt_token
+            }
+            if (isAndroidAppOpened()) {
+                meeting_data["live_class_schedule_id"] = live_class_schedule_id;
+                meeting_data["zoom_android_sdk_key"] = resp_data.zoom_android_sdk_key;
+                meeting_data["zoom_android_sdk_secret"] = resp_data.zoom_android_sdk_secret;
             }
             // Sending event to Swift with zoom credentials
             // Response varies based on whether the request comes from an app or a browser. If the request originates from a browser, the response will include only the live class URL. Otherwise, the response data will be in dictionary format.
             let msg_wv = {
                 'wv_action': 'join_zoom_meeting',
                 'wv_data': !isIosMwebOpened()
-                        ? JSON.stringify({
-                            "username": username,
-                            "meeting_id": zoom_meeting_id !== null ? zoom_meeting_id : resp.result.data.meeting_id,
-                            "meeting_password": zoom_meeting_password !== null ? zoom_meeting_password : resp.result.data.meeting_password,
-                            "jwt_token": resp.result.data.jwt_token
-                        })
-                        : resp.result.data
+                        ? JSON.stringify(meeting_data)
+                        : resp_data
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
@@ -834,6 +844,15 @@ export function isIosAppOrPwaOpened() {
 export function isIosAppOpened() {
     // To check if iOS app is opened.
     return getCookie('pextn') === '1' && !isPWAApp();
+}
+
+export function isIosOrAndroidOpened() {
+    return getCookie('pextn') === '1' || getCookie('pextn') === '3';
+}
+
+export function isAndroidAppOpened() {
+    // Check if the current device is running Android and has the Android interface available
+    return getCookie('pextn') === '3';
 }
 
 export async function doASCheckOfIPAndUpdateInLocalStorage(callback = null) {
