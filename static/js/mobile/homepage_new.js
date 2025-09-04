@@ -63,6 +63,7 @@
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
         $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
         $scope.hide_homepage_stats = false;
+        const is_app_opened = getCookie('pextn') === '1' || getCookie('pextn') === '3';
         let is_rtl = $scope.textDirectionCSS === 'rtl' ? true : false;
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
@@ -296,7 +297,7 @@
             if (url === '') {
                 return false;
             }
-            if (branding_offer_or_package_based_offer === 1 && url_all_params.get('app_homepage') && getCookie('pextn') === '1') {
+            if (branding_offer_or_package_based_offer === 1 && url_all_params.get('app_homepage') && is_app_opened) {
                 // Send message to React to open page outside app if clicked on branding offer
                 openURLOutsideApp(url);
                 return;
@@ -383,7 +384,7 @@
         }
 
         $scope.handleClickForAppOrWeb = function(url, is_know_more_option = true) {
-            if (url_all_params.get('app_homepage') && getCookie('pextn') === '1') {
+            if (url_all_params.get('app_homepage') && is_app_opened) {
                 // Send message to React to open page outside app
                 openURLOutsideApp(url);
             } else  {
@@ -622,7 +623,7 @@
         // Set '_top' in a tag when the site is accessed from iframe
         function modifyAtagForIframe() {
             // Return if opened in iOS app
-            if (getCookie('pextn') === '1' && url_all_params.get('app_homepage')) {
+            if (is_app_opened && url_all_params.get('app_homepage')) {
                 return;
             }
             function inIframe() {

@@ -4,7 +4,7 @@ import { MdOutlineLanguage } from "react-icons/md";
 import { Dropdown, DropdownButton, Modal } from "react-bootstrap";
 import styles from "./LanguageSelector.module.css";
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
-import { getAvailableLangauges, isIosAppOpened, setCookie } from "../Constant";
+import { getAvailableLangauges, isIosOrAndroidOpened, setCookie } from "../Constant";
 
 const LanguageSelector = ({ updateTestPageLangauge, setLanguageCallback, show_back_arrow }) => {
 
@@ -15,7 +15,7 @@ const LanguageSelector = ({ updateTestPageLangauge, setLanguageCallback, show_ba
     const changeLanguage = (code) => {
         // Function to change language.
         if (available_languages[code]) {
-            if (isIosAppOpened()) {
+            if (isIosOrAndroidOpened()) {
                 // Send message to swift regarding language change
                 let msg_wv = {
                     'wv_action': 'update_app_language',
@@ -38,7 +38,7 @@ const LanguageSelector = ({ updateTestPageLangauge, setLanguageCallback, show_ba
     };
 
     return (
-        isIosAppOpened()
+        isIosOrAndroidOpened()
             ? <Modal show={true} fullscreen={true}>
                 <Modal.Header className={`${styles.select_language} ${show_back_arrow ? styles.style_with_back_arrow : ''}`}>
                     {show_back_arrow ? <MdArrowBackIosNew className={styles.back_arrow} onClick={() => setLanguageCallback()} /> : null}

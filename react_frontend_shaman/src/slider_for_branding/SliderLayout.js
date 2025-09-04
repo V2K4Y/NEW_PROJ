@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { doASCheckOfIPAndUpdateInLocalStorage, HOSTED_URL, isAppOpenedByAppleUserHardCheck, isAppUpdatedToLatestVersion, isIosAppOpened, isPWAApp, removeCookie, setCookie, DISABLE_SLIDER_LAYOUT, BASE_URL, getAvailableLangauges } from './../Constant';
+import { doASCheckOfIPAndUpdateInLocalStorage, HOSTED_URL, isAppOpenedByAppleUserHardCheck, isAppUpdatedToLatestVersion, isIosAppOpened, isPWAApp, removeCookie, setCookie, DISABLE_SLIDER_LAYOUT, BASE_URL, getAvailableLangauges, isIosOrAndroidOpened } from './../Constant';
 import LanguageSelector from '../l2_page/LanguageSelector';
 import { useTranslation } from "react-i18next";
 
@@ -122,7 +122,7 @@ function SliderLayout(props) {
                     navigate(`${HOSTED_URL}/l2_page`);
                 }
             } else {
-                if (isIosAppOpened() && isAppUpdatedToLatestVersion(6.9) && getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1) {
+                if (isIosOrAndroidOpened() && isAppUpdatedToLatestVersion(6.9) && getAvailableLangauges() !== null && Object.entries(getAvailableLangauges()).length > 1) {
                     setShowLanguageSelector(true);
                 } else {
                     setShowSliders(true);

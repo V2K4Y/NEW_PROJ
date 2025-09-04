@@ -9009,7 +9009,8 @@ class TakeFeedBack_FromUsers(BaseHandler):
             if user_result:
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
-                subject = "Android ('%s')" % sub
+                if self.isMobile() == 'android':
+                    subject = "Android ('%s')" % sub
                 if self.isMobile() == 'ios':
                     subject = "iOS ('%s')" % sub
                 ticket = {
@@ -11509,8 +11510,8 @@ class GenericHandler(BaseHandler):
             # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
             current_fcm_token = self.get_body_argument('fcm_token')
             fcm_project_id = self.get_body_argument('fcm_project_id')
-            if self.isMobile() == 'ios':
-                ios_bundle_id = self.get_body_argument('ios_bundle_id')
+            ios_bundle_id = self.get_body_argument('ios_bundle_id', None)
+            if ios_bundle_id:
                 current_fcm_token = '%s;%s' % (current_fcm_token, ios_bundle_id)
 
             async with self.settings['pool'].acquire() as connection:

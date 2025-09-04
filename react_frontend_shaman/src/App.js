@@ -2,13 +2,13 @@ import './App.css';
 import L2Page from './l2_page/L2Page';
 import SliderLayout from './slider_for_branding/SliderLayout';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, getAvailableLangauges, getCookie, isAppUpdatedToLatestVersion, isIosAppOpened, isIosAppOrPwaOpened, isPWAApp, setAvailableLangauges, setCookie } from './Constant';
+import { BASE_URL, HOSTED_URL, LIVE_APP, egAPICall, isAndroidAppOpened, getAvailableLangauges, getCookie, isAppUpdatedToLatestVersion, isIosOrAndroidOpened, isIosAppOrPwaOpened, isPWAApp, setAvailableLangauges, setCookie } from './Constant';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 function App() {
     // To open the react app in mobile browser.
-    if (!window.webkit || !window.webkit.messageHandlers.eg_bridge) {
+    if ((!window.webkit || !window.webkit.messageHandlers.eg_bridge) && !isAndroidAppOpened()) {
         // Save the original window.open function so that we can still use it within your custom implementation
         const original_window_open = window.open;
         // Overwrite the window.open function
@@ -124,7 +124,7 @@ function App() {
     const {i18n} = useTranslation();
 
     useEffect(() => {
-        if (isIosAppOpened()) {
+        if (isIosOrAndroidOpened()) {
             window.getAppLiveStatus = (status) => {
                 LIVE_APP.status = status;
             }
@@ -171,7 +171,7 @@ function App() {
                 return acc;
             }, {});
             setAvailableLangauges(languages);
-            if (isIosAppOpened()) setIsLanguageSet(true);
+            if (isIosOrAndroidOpened()) setIsLanguageSet(true);
 
             const changeLanguage = (lang_id) => {
                // Mapping of language IDs to i18n language codes
@@ -197,7 +197,7 @@ function App() {
                 if (get_available_lang_obj !== null) {
                     // Set the language that is available
                     const get_available_languages_array = Object.entries(get_available_lang_obj);
-                    if (isIosAppOpened()) {
+                    if (isIosOrAndroidOpened()) {
                         window.setAppLanguage = (lang_code) => {
                             changeLanguage(get_available_lang_obj[lang_code]['id']);
                         }
@@ -225,9 +225,9 @@ function App() {
                     localStorage.setItem('client_meta_data', api_response_data);
                     updateAvailableLanguagesAndChangeLanguage(api_response_data);
                 } else {
-                    if (isIosAppOpened()) setIsLanguageSet(true);
+                    if (isIosOrAndroidOpened()) setIsLanguageSet(true);
                 }
-            }, this, {}, () =>  {if (isIosAppOpened()) setIsLanguageSet(true)}, false, false);
+            }, this, {}, () =>  {if (isIosOrAndroidOpened()) setIsLanguageSet(true)}, false, false);
         }
 
         // To set the direction of text i.e. ltr or rtl

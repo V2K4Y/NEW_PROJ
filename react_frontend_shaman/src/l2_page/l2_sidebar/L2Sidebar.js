@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, isIosAppOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, deleteAPNDeviceToken, logoutUser, sendMessageToOpenOfflineView } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, isIosOrAndroidOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, deleteAPNDeviceToken, logoutUser, sendMessageToOpenOfflineView, isIosAppOpened } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -792,14 +792,14 @@ export default class L2Sidebar extends Component {
                                     </div>
                                     : null
                                 }
-                                {this.props.user_data.email !== null && this.props.app_features_data.ft_refer_and_earn && isIosMwebOpened()
+                                {this.props.user_data.email !== null && this.props.app_features_data.ft_refer_and_earn && (!isIosAppOpened())
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Refer And Get Rewarded")}>
                                         <div className="sidebar_icons"><BsGiftFill /></div>
                                         <div className="sidebar_text">{this.props.translate('courses.sidebar.refer_and_get_rewarded')}</div>
                                     </div>
                                     : null
                                 }
-                                {this.props.user_data.email !== null && (isPWAApp() || isIosMwebOpened())
+                                {this.props.user_data.email !== null && (!isIosAppOpened())
                                     ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Activation Key")}>
                                         <div className="sidebar_icons"><RiShieldKeyholeLine /></div>
                                         <div className="sidebar_text">{this.props.translate('courses.sidebar.activation_key')}</div>
@@ -835,7 +835,7 @@ export default class L2Sidebar extends Component {
                             </>
                             : null
                         }
-                        {(apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) || (isIosAppOpened() && isAppUpdatedToLatestVersion(6.9) && this.show_available_languages)
+                        {(apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) || (isIosOrAndroidOpened() && isAppUpdatedToLatestVersion(6.9) && this.show_available_languages)
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Settings")}>
                                 <div className="sidebar_icons"><IoIosSettings /></div>
                                 <div className="sidebar_text"> {this.props.translate('courses.sidebar.settings')} </div>

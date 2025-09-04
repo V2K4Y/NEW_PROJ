@@ -1353,6 +1353,8 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
         if is_mobile:
             if is_mobile == 'ios':
                 device_name = 'ios'
+            elif is_mobile == 'android':
+                device_name = 'android'
             else:
                 device_name = 'web_mobile'
         else:

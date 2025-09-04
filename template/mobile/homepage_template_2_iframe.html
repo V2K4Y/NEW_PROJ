@@ -201,7 +201,8 @@
                     adjustIframeHeight();
                 }
                 if (e.data.if_action == 'redirect_url') {
-                    if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
+                    const is_app_opened = (getCookieValueByName("pextn") === '1' || getCookieValueByName("pextn") === '3') && (new URLSearchParams(window.location.search)).get('app_homepage');
+                    if (is_app_opened) {
                         // Control here implies homepage is opened in iOS app
                         // Defined function to check if it's an external URL by checking 
                         const isExternalOrL0L1Url = (url) => {
@@ -375,7 +376,8 @@
                         let targetElement = iframeDoc.getElementById('iframe_data_loaded');
                         if (targetElement) {
                             adjustIframeHeight();
-                            if (getCookieValueByName("pextn") === '1' && (new URLSearchParams(window.location.search)).get('app_homepage')) {
+                            const is_app_opened = (getCookieValueByName("pextn") === '1' || getCookieValueByName("pextn") === '3') && (new URLSearchParams(window.location.search)).get('app_homepage');
+                            if (is_app_opened) {
                                 // Control here implies homepage is opened in iOS app
                                 let msg_parent = {
                                     'if_action': 'homepage_loaded'

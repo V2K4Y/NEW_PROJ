@@ -1434,7 +1434,7 @@
 	}
 
 	function joinClass(schedule_id) {
-		if (getCookieValueByName("pextn") === '1') {
+		if (getCookieValueByName("pextn") === '1' || getCookieValueByName("pextn") === '3') {
 			let msg_parent = {
 				'if_action': 'join_live_class',
 				'if_data': schedule_id

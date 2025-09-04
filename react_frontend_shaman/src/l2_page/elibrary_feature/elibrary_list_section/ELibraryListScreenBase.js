@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload, overflow_multiline_text_style, isIosAppOpened } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion, isIosMwebOpened, isSafariBrowser, getL2IdAndNameFromCOICookie, getParamValueOrPathNameFromMwebURL, removeAllQueryParameterFromURL, isPWAApp, getL2CourseAndItemNameForDownload, overflow_multiline_text_style, isIosOrAndroidOpened } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -280,7 +280,7 @@ export class ELibraryCard extends Component {
             // If ebook id present, then open from downloade storage
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
-                'wv_data': isAppUpdatedToLatestVersion(7.2) && isIosAppOpened()
+                'wv_data': isAppUpdatedToLatestVersion(7.2) && isIosOrAndroidOpened()
                         ? JSON.stringify({
                             'ebook_data': this.props.downloaded_ebook_data[dropbox_ebook_file_id][1],
                             'ebook_id': dropbox_ebook_file_id
@@ -304,7 +304,7 @@ export class ELibraryCard extends Component {
                 // Sending msg to Swift to open pdf
                 let msg_wv = {
                     'wv_action': 'open_ebook_pdf',
-                    'wv_data': isAppUpdatedToLatestVersion(7.2) && isIosAppOpened()
+                    'wv_data': isAppUpdatedToLatestVersion(7.2) && isIosOrAndroidOpened()
                                 ? JSON.stringify({
                                     'ebook_data': ebook_pdf_data,
                                     'ebook_id': dropbox_ebook_file_id
