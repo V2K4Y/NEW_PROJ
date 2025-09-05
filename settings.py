@@ -137,6 +137,8 @@ async def getDropboxTempLink(eg_hosttable_prefix, access_token, dropbox_file_pat
                 '''
                 if resp.status == 409 and (resp_json.get('error') and resp_json['error'].get('.tag') and resp_json['error']['.tag'] == 'not_allowed'):
                     try_proxy_dropbox_server = True
+                elif resp.status == 409 and resp_json.get('error').get('path').get('.tag') == "not_found":
+                    return "not_found"
                 else:
                     return False if resp.status != 200 else resp_json['link']
 

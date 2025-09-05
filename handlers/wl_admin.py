@@ -13554,7 +13554,8 @@ class LiveClasses(BaseHandler):
                 dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
                 if not dropbox_temp_link:
                     return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
-
+                elif dropbox_temp_link == "not_found":
+                    return self.write_api_response('', False, 'File does not exist')
                 async with self.settings['pool'].acquire() as connection:
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                     async with connection.transaction():
@@ -13586,6 +13587,8 @@ class LiveClasses(BaseHandler):
                             dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not dropbox_temp_link:
                                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+                            elif dropbox_temp_link == "not_found":
+                                return self.write_api_response('', False, 'File does not exist')
                             response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 return self.write_api_response(response_ds)
 
@@ -14550,7 +14553,8 @@ class LiveClasses(BaseHandler):
             dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
-
+            elif dropbox_temp_link == "not_found":
+                return self.write_api_response('', False, 'File does not exist')
             response_ds = {
                 'duration_seconds': demo_video_file_data[1],
                 'container_format': db_row_dropbox_data['dropbox_demo_video_file_path'].rsplit(".", 1)[1],
@@ -14643,6 +14647,8 @@ class LiveClasses(BaseHandler):
             dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+            elif dropbox_temp_link == "not_found":
+                return self.write_api_response('', False, 'File does not exist')
             return self.write_api_response(dropbox_temp_link)
         
         elif action == "add_live_class_study_material_files":
@@ -16231,6 +16237,8 @@ class VideoCoursePackages(BaseHandler):
             dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+            elif dropbox_temp_link == "not_found":
+                return self.write_api_response('', False, 'File does not exist')
 
             async with self.settings['pool'].acquire() as connection:
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
@@ -16261,6 +16269,8 @@ class VideoCoursePackages(BaseHandler):
                         dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not dropbox_temp_link:
                             return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+                        elif dropbox_temp_link == "not_found":
+                            return self.write_api_response('', False, 'File does not exist')
                         response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
             return self.write_api_response(response_ds)
 
@@ -17228,6 +17238,8 @@ class VideoCoursePackages(BaseHandler):
             dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+            elif dropbox_temp_link == "not_found":
+                return self.write_api_response('', False, 'File does not exist')
             return self.write_api_response(dropbox_temp_link)
 
         elif action == 'delete_study_material_file':
@@ -18456,6 +18468,8 @@ class ELibraryPackages(BaseHandler):
             dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'An issue with our third-party vendors is causing this problem. Our team is actively working to resolve it')
+            elif dropbox_temp_link == "not_found":
+                return self.write_api_response('', False, 'File does not exist')
             return self.write_api_response(dropbox_temp_link)
         
         elif action == 'update_folder_details':
