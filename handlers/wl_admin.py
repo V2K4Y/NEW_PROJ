@@ -11,7 +11,7 @@ from dateutil import tz, parser
 from tornado.web import HTTPError, escape
 from tornado.ioloop import IOLoop
 from bs4 import BeautifulSoup
-
+from bs4.element import Tag, NavigableString
 from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename,
@@ -1240,6 +1240,31 @@ class AddQuestion(BaseHandler):
 
     @userAccessByRole
     async def post(self):
+        def clean_answer(val):
+            # Removing all html tag from string
+            if val is None:
+                return ""
+            try:
+                soup = BeautifulSoup(str(val), "html.parser")
+                # Get only text, strip whitespace
+                return soup.get_text(" ", strip=True)
+            except Exception:
+                return str(val)
+
+        def contains_latex(val):
+            if not val or not isinstance(val, str):
+                return False
+            clean_text = BeautifulSoup(val, "html.parser").get_text()
+            # Regex patterns for LaTeX commands, inline math, and environments
+            latex_pattern = re.compile(
+                                        r"(\\[a-zA-Z]+(\{.*?\})*|"   # \command or \command{arg}
+                                        r"\$.*?\$|"                  # $...$
+                                        r"\$\$.*?\$\$|"              # $$...$$
+                                        r"\\\(|\\\)|\\\[|\\\]|"      # \( \), \[ \]
+                                        r"\\begin\{.*?\}.*?\\end\{.*?\})",  # environments
+                                        re.DOTALL
+                                    )
+            return bool(latex_pattern.search(clean_text))
         # Question level data
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
@@ -1329,7 +1354,11 @@ class AddQuestion(BaseHandler):
             q_answer_array.append(min_ans)
             q_answer_array.append(max_ans)
         elif qa_template == 5:
-            q_answer_array.append(self.get_body_argument('ans'))
+            answer = clean_answer (self.get_body_argument('ans'))
+            if contains_latex(answer):
+                return self.write("<h1>You answer has latex format please remove before submiting</h1>")
+            q_answer_array.append(answer)
+
         # Determine question signature fate
         if follows_previous == "1": follows_previous = True
         else:                       follows_previous = False
