@@ -1139,6 +1139,12 @@ EG_GR_HELPER = {
             ajax_base_loading_element.style.width = "0%";
             ajax_base_loading_element.style.height = "0%";
         }
+        // L0 scroller set to left when go on next tab
+        const lo_scrollbar_style = document.querySelector(".lo_scrollbar_style");
+        lo_scrollbar_style.scrollTo({
+            left: 0,
+            behavior: "instant"
+        });
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
         // The last step of the multi-step process is product data associated with the L1 getting populated.
         node_tab_clicked.parentElement.classList.add("eg_disabled");

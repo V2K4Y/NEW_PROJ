@@ -438,6 +438,9 @@ body {
     .gjs-cell {
         height: auto !important;
     }
+    .lo_scrollbar_style {
+        overflow-x: auto !important;
+    }
     .offer_link {
         height: 280px;
     }
