@@ -96,7 +96,11 @@
         </script>
         <!-- To Add Loader -->
         <script>
-            const is_wv_app_opened = getCookieValueByName("pextn") === '1' || getCookieValueByName("pextn") === '3';
+            function getCookie(key) {
+                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                return keyValue ? keyValue[2].replace(/"/g, '') : null;
+            }
+            const is_wv_app_opened = getCookie("pextn") === '1' || getCookie("pextn") === '3';
             function showBaseLoader() {
                 // Show loader in mobile when the device is not an iPhone/android
                 if (!is_wv_app_opened) {
