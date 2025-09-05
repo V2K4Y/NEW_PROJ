@@ -3245,6 +3245,7 @@ class ContentEditTestProperties(BaseHandler):
                     sec_name = {ls: self.get_body_argument('sec_name_%s%s_%s' % (search_key, ls, sec_id)) for ls in lang_supported}
                     sec_time = int(self.get_body_argument('sec_time_%s%s' % (search_key, sec_id))) if enable_sec_timing else None
                     shuffling = not(self.get_body_argument('disable_shuffling_%s%s' % (search_key, sec_id), None) == '1')
+                    non_comp = self.get_body_argument('non_compulsory_%s%s' % (search_key, sec_id), None)
                     mx_que_attempt = int(self.get_body_argument('mx_que_attempt_%s%s' % (search_key, sec_id))) if enable_optional_section_in_que and self.get_body_argument('mx_que_attempt_%s%s' % (search_key, sec_id)) else None
                     try:
                         slug_pos_list = []
@@ -3275,7 +3276,8 @@ class ContentEditTestProperties(BaseHandler):
                         }
                         if sec_time:
                             temp_section["sec_time"] = sec_time
-                        
+                        if non_comp:
+                            temp_section["non_comp"] = non_comp
                         # Updating anwer data
                         qdata["sec_details"].append(temp_section)
                         # Updating answer dict
@@ -3294,7 +3296,7 @@ class ContentEditTestProperties(BaseHandler):
                             sect_data[temp_section['sec_id']]['mx_que_attempt'] = mx_que_attempt
                         new_sections_list.append(temp_section)
                     else:
-                        user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list, mx_que_attempt]
+                        user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list, mx_que_attempt, non_comp]
                 search_key_index += 1
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
@@ -3328,6 +3330,7 @@ class ContentEditTestProperties(BaseHandler):
                 if sec_data['sec_id'] in user_aggregated_sec_dataset:
                     sec_data['sec_name'] = user_aggregated_sec_dataset[sec_data['sec_id']][0]
                     sec_data['shuffling'] = user_aggregated_sec_dataset[sec_data['sec_id']][1]
+                    sec_data['non_comp'] = user_aggregated_sec_dataset[sec_data['sec_id']][6]
                     if user_aggregated_sec_dataset[sec_data['sec_id']][5]:
                         sect_data[sec_data['sec_id']]['mx_que_attempt'] = min(user_aggregated_sec_dataset[sec_data['sec_id']][5],len(sec_data['sec_questions']))
                         sect_data[sec_data['sec_id']]['max_marks'] = sect_data[sec_data['sec_id']]['slug_pos'][0] * sect_data[sec_data['sec_id']]['mx_que_attempt']

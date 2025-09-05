@@ -118,6 +118,12 @@ function addSection() {
             <input class="pull-left-md" type="checkbox" name="disable_shuffling_new_${new_index}" value="1">
         </div>
     </div>
+    <div class="form-group row" style="display: none">
+        <label class="col-md-3 col-form-label" for="non_compulsory_${new_index}">Mark as Non-Compulsory <sup class="optional">optional</sup></label>
+        <div class="col-md-9">
+            <input class="pull-left-md" type="checkbox" id="non_compulsory_${new_index}" name="non_compulsory_${new_index}" value="1">
+        </div>
+    </div>
     <div class="form-group row sec_timing" style="display: none">
         <label class="col-md-3 col-form-label">Section Time</label>
         <div class="col-md-9">
@@ -150,6 +156,9 @@ function addSection() {
     }
     if(!$('#remove_section_btn:visible').length) {
         $('#remove_section_btn').show();
+    }
+    if ($('input[name="enable_optional_sec"]').prop("checked")) {
+        $(`#non_compulsory_${new_index}`).parent().parent().show();
     }
 }
 
@@ -205,6 +214,14 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
                     <input class="pull-left-md" type="checkbox" name="disable_shuffling_${node.sec_id}" value="1" ${checked}>
                 </div>
             </div>`;
+        let checked_non_comp = node.non_comp ? 'checked' : '';
+        html += `
+            <div class="form-group row" style="display: none">
+                <label class="col-md-3 col-form-label">Mark as Non-Compulsory <sup class="optional">optional</sup></label>
+                <div class="col-md-9">
+                    <input class="pull-left-md" type="checkbox" id="non_compulsory_${node.sec_id}" name="non_compulsory_${node.sec_id}" value="1" ${checked_non_comp}>
+                </div>
+            </div>`
 
         // Section time (optional)
         html += `
@@ -283,6 +300,7 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
         // Check if optional section in enabled then show min and max non compulsory
         $('input[name="enable_optional_sec"]').prop('checked', true);
         $('#min_non_comp_sec, #max_non_comp_sec').show();
+        $("label:contains('Mark as Non-Compulsory')").closest(".form-group.row").show()
     }
 
     if(qdata.mn_non_comp){
@@ -360,15 +378,17 @@ function submitCheck() {
         return;
     }
 
-    let section_count = $('#enable_opt_sec').data('section_count');
     let mn_non_comp = $('input[name="min_non_comp"]').val();
     let mx_non_comp = $('input[name="max_non_comp"]').val();
-    if(mn_non_comp > section_count) {
+    let total_sections = $('.sec_details_card').length;
+    let non_compulsory_section_count = $("label:contains('Mark as Non-Compulsory')").closest(".form-group.row").find("input[type='checkbox']:checked").length;
+    
+    if(mn_non_comp > total_sections) {
         generateAlert(false, "Minimum non compulsory sections can not exceed total sections");
         $('#mn_non_comp').focus();
         return;
     }
-    if(mx_non_comp > section_count) {
+    if(mx_non_comp > total_sections) {
         generateAlert(false, "Maximum non compulsory sections can not exceed total sections");
         $('#mx_non_comp').focus();
         return;
@@ -376,6 +396,14 @@ function submitCheck() {
     if(mn_non_comp > mx_non_comp) {
         generateAlert(false, "Maximum non compulsory sections can not exceed minimum non compulsory sections");
         $('#mx_non_comp').focus();
+        return;
+    }
+    if (non_compulsory_section_count < mn_non_comp) {
+        generateAlert(false, `You have to add minimum ${mn_non_comp} section${mn_non_comp>1?'s':''} as non compulsory`);
+        return;
+    }
+    if (non_compulsory_section_count > mx_non_comp) {
+        generateAlert(false, `You have to add maximum ${mx_non_comp} section${mx_non_comp>1?'s':''} as non compulsory`);
         return;
     }
 
@@ -478,6 +506,12 @@ function getUrlArgument(arg) {
 function toggleOptionalSection() {
     $('#min_non_comp, #max_non_comp').parent().parent().toggle(600, function() {});
     $('#min_non_comp, #max_non_comp').val('');
+    if ($('input[name="enable_optional_sec"]').prop("checked")) {
+        $("label:contains('Mark as Non-Compulsory')").closest(".form-group.row").show()
+    } else {
+        $("label:contains('Mark as Non-Compulsory')").closest(".form-group.row").find("input[type='checkbox']:checked").prop("checked", false);
+        $("label:contains('Mark as Non-Compulsory')").closest(".form-group.row").hide()
+    }
  }
 
 function toggleOptionalQuestion() {
