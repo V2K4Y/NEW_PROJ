@@ -164,8 +164,8 @@ class Signup(BaseHandler):
                                 social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
                                 if social_signin_credentials_raw:
                                     social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
-                                if social_signin_credentials.get('google_client_id'):
-                                    r_data.update({'ft_android_google_login': social_signin_credentials['google_client_id']})
+                                    if social_signin_credentials.get('google_client_id'):
+                                        r_data.update({'ft_android_google_login': social_signin_credentials['google_client_id']})
                 self.render("mobile/signup.html", r_data=r_data)
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
