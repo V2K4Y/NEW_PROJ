@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, time, base64, html, shutil
+import os, re, sys, subprocess, time, base64, html, shutil, traceback
 import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -513,8 +513,19 @@ class ImportFromDoc(BaseHandler):
 
             # This url is used here to convert doc file in json
             agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
-            await externalServices(self.settings['log'], agent_url, data)
-            self.write_api_response(1)
+            try:
+                await externalServices(self.settings['log'], agent_url, data)
+                # Return on success to prevent existing flow
+                self.write_api_response(1)
+            except Exception as e:
+                # Track error on failued request to upstream server
+                base_dir = os.path.dirname(os.path.dirname(p=os.path.abspath(__file__)))
+                csv_path = os.path.join(base_dir, "import_docx_error.log")
+
+                error_traceback = traceback.format_exc()
+                lines = "%s%s\n%s\n\n" % (error_traceback, "import id : %s" % import_id, '-'*100)
+                with open(csv_path, 'a') as f:
+                    f.write(lines)
 
         elif action == "delete_failed_and_pending_import":
             request_body = escape.json_decode(self.request.body)
