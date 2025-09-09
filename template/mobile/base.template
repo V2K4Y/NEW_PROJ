@@ -962,7 +962,8 @@
                         $.ajax('/api/v1/classroomAssistance', opt_req_parameters)
                         .done(function(resp) {
                             if (resp.status) {
-                                let count = resp.result.data.length;
+                                const active_classroom_assistance_schedule_data = resp.result.data.filter(data => new Date(data.sch_end) >= new Date());
+                                const count = active_classroom_assistance_schedule_data.length;
                                 // Show schedule tests only when there is exam
                                 if (count) $("#eg_scheduled_tests, .class_schedule_indicator").show();
                                 document.querySelector('.classroom_assistance_schedule_test_count').style.display = `${count > 0 ? 'inline-flex' : 'none'}`;
