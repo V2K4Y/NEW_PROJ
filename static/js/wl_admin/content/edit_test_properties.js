@@ -402,10 +402,6 @@ function submitCheck() {
         generateAlert(false, `You have to add minimum ${mn_non_comp} section${mn_non_comp>1?'s':''} as non compulsory`);
         return;
     }
-    if (non_compulsory_section_count > mx_non_comp) {
-        generateAlert(false, `You have to add maximum ${mx_non_comp} section${mx_non_comp>1?'s':''} as non compulsory`);
-        return;
-    }
 
     let old_marks_deleted = false;
     let max_optional_ques_count_exceed_than_que_count_sections = [];
