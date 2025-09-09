@@ -68,7 +68,7 @@
                         const hide_apple_login_for_client = ["studententrance.com"].includes(window.location.host);
                         $scope.$apply(() => {
                             // Will show Apple Login only if app is updated and 'hide_apple_login_for_client' value is false.
-                            $scope.is_apple_login_allowed = e.data.if_data.is_app_updated && !hide_apple_login_for_client;
+                            $scope.is_apple_login_allowed = $scope.cookie_for_iPhone === '1' && e.data.if_data.is_app_updated && !hide_apple_login_for_client;
                             // Will show google login only either if client id stored in DB and client id configured in XCode are same or if priviledged client.
                             const gcid = e.data.if_data.eg_google_client_id;
                             const db_gcid = $('.db_google_client_id').text().trim();
