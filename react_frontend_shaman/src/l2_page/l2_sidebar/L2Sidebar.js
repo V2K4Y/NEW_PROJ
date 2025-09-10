@@ -582,6 +582,12 @@ export default class L2Sidebar extends Component {
                         joinZoomMeeting(null, null, e.data.if_data, this.props.user_data.name, (error_msg) => {
                             this.errorStateHandler(error_msg);
                         })
+                    } else if (e.data.if_action === 'show_bought_packages') {
+                        if (this.state.sidebar_header_heading === 'Activation Key') {
+                            this.setState({ show_modal_sidebar: false}, () => {
+                                this.generateSidebarUrlAndOpenModal("My Packages");
+                            })
+                        }
                     }
                 });
             }
