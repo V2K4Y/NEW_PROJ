@@ -87,6 +87,7 @@ function getImportStatus(){
                 import_id = all_import_response[i].import_id;
                 import_type = all_import_response[i].import_type;
                 import_status = all_import_response[i].import_status;
+                import_test_name = all_import_response[i].test_name ? all_import_response[i].test_name : "-";
                 import_date = localDatetimeString(all_import_response[i].import_date);
                 msg = all_import_response[i].msg == "" ? "-" : all_import_response[i].msg;
                 test_url = all_import_response[i].test_url;
@@ -108,17 +109,19 @@ function getImportStatus(){
                                     <td><span class="badge badge-${status_class}">${import_status}</span></td>
                                     <td style="min-width: 8em;">${msg}</td>
                                     <td style="min-width: 8em;">${import_date}</td>
+                                    <td style="min-width: 8em;">${import_test_name}</td>
                                     ${test_url_tag}
                                     ${delete_btn_for_failed_import}
                                 </tr>`;
             }
-            htmlRendor = `<table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
+            htmlRendor = `<table class="table table-responsive-sm table-bordered text-center" style="margin-bottom: -0.4rem;">
                             <thead>
                                 <tr>
                                     <th>Import Id</th>
                                     <th>Import Status</th>
                                     <th>Message</th>
                                     <th>Import Date</th>
+                                    <th>Test Name</th>
                                     <th>Test URL</th>
                                     <th>Action</th>
                                 </tr>

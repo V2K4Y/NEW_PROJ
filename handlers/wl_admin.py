@@ -292,7 +292,13 @@ class ImportFromDoc(BaseHandler):
             self.render("wl_admin/content/import_from_doc.html", rdata=self.eg_hosttable_meta)
         elif action == "get_import_list":
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT id, import_type, import_status, msg, import_date, L5_id FROM eg_all_imports WHERE origin_wl_id=$1 ORDER BY ID DESC;"
+                q = '''
+                    SELECT EAI.id, EAI.import_type, EAI.import_status, EAI.msg, EAI.import_date, EAI.L5_id, ET.test_name
+                    FROM eg_all_imports AS EAI
+                    LEFT JOIN eg_tests AS ET ON ET.id = EAI.l5_id
+                    WHERE origin_wl_id=$1
+                    ORDER BY EAI.ID DESC;
+                    '''
                 imports = await connection.fetch(q , (self.eg_hosttable_prefix))
             all_imports = []
             import_status_arr = {
@@ -311,6 +317,7 @@ class ImportFromDoc(BaseHandler):
                 import_date = str(import_date_utc.date())
                 import_prefix = int(int(import_date.replace("-" , "")) / 9)
                 temp_dict['id'] = str( import_prefix ) + str( import_id )
+                temp_dict['test_name'] = record['test_name']
                 temp_dict['import_id'] = import_id
                 temp_dict['import_type'] = str(record['import_type'])
                 temp_dict['import_status'] = import_status
