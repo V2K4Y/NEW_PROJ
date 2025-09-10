@@ -70,28 +70,28 @@
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group has-error" ng-show="default_fields['full_name']">
 											<input ng-init="setWidth()" type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="{{!vernacularStaticTextContent[default_fields['full_name'][0]]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" oninput="this.setCustomValidity('')" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
+											<span class="help-block text-right text-danger" style="margin-top: 0px;" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
 										<div class="form-group has-error" id="email_field" ng-show="default_fields['email']">
 											<input type="email" name="email" ng-model="$parent.email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="{{!vernacularStaticTextContent[default_fields['email'][0]]}}{{!default_fields['email'][3] ? '*' : ''}}" ng-required="default_fields['email'][3]">
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
+											<span class="help-block text-right text-danger" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['phone']">
 											<input type="text"  id="phone_no" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="{{!vernacularStaticTextContent[default_fields['phone'][0]]}}{{!default_fields['phone'][3] ? '*' : ''}}" ng-required="default_fields['phone'][3]"  ng-keyup="phoneValidate()">
-											<span id="error-msg" style="color: red; float: right;" ng-bind="invalid_phone_msg"></span>
-											<span class="help-block text-right text-danger remove_margin_top"
+											<span id="error-msg" class="help-block text-right text-danger" style="margin-top: 0px;" ng-bind="invalid_phone_msg"></span>
+											<span class="help-block text-right text-danger"
 												ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern"
 												ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
 										</div>
 										<div class="form-group has-error ts_lg_seePass" ng-show="default_fields['password']">
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="{{!vernacularStaticTextContent[default_fields['password'][0]]}}{{!default_fields['password'][3] ? '*' : ''}}" ng-required="default_fields['password'][3]">
 											<span ng-click="togglePassword()"  ng-style="textDirectionCSS === 'rtl' ? { 'left': '14px', 'right': 'auto' } : { 'right': '14px', 'left': 'auto' }"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
-											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][3]"></div>
+											<div class="help-block text-right text-danger" style="margin-top: 0px;" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][3]"></div>
 										</div>
 										<div class="form-group has-error ts_lg_seePass" ng-show="default_fields['password']">
 											<input type="{{! toggle_confirm_pass?'text':'password' }}" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="{{!vernacularStaticTextContent['confirm_password']}}{{!default_fields['password'][3] ? '*' : ''}}" ng-required="default_fields['password'][3]">
 											<span ng-click="toggleConfirmPassword()"  ng-style="textDirectionCSS === 'rtl' ? { 'left': '14px', 'right': 'auto' } : { 'right': '14px', 'left': 'auto' }"><i ng-class="toggle_confirm_pass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
-											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></div>
+											<div class="help-block text-right text-danger" style="margin-top: 0px;" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></div>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['country']">
 											<select class="form-control" name="{{!default_fields['country'][0]}}" ng-model="country" ng-required="default_fields['country'][3]" ng-options="country.text for country in allCountries">
@@ -118,13 +118,13 @@
 												<input id="{{!signup_field[0]}}" type="text" ng-if="signup_field[2] === 'text'" name="{{!signup_field[0]}}" ng-model="signup_ng_model_mapping[signup_field[0]]" class="form-control" placeholder="{{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}"  ng-required="signup_field[3]"/>
 												<input id="{{!signup_field[0]}}_text" type="text" ng-if="signup_field[2] === 'date'" class="box form-control" name="{{!signup_field[0]}}" ng-style="{'max-width' : {{!text_element_width}}}" placeholder="{{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}">
 												<input id= "{{!signup_field[0]}}" type="date" name="{{!signup_field[0]}}" ng-if="signup_field[2] === 'date'" class="stack-top form-control" ng-style="{'min-width' : {{!element_width}}, 'opacity': '0'}" onclick="(this.showPicker())" oninput="setDateValue(this.id, this.value)" ng-model="signup_ng_model_mapping[signup_field[0]]"  class="box form-control"  ng-required="signup_field[3]">
-												<select id="{{!signup_field[0]}}" class="form-control testing_select" ng-if="signup_field[2] === 'dropdown' || signup_field[2] === 'default_dropdown'" name="{{!signup_field[0]}}" ng-model="signup_ng_model_mapping[signup_field[0]]" ng-change="signup_field[2] === 'dropdown' ? addOtherField('{{!signup_field[0]}}', signup_ng_model_mapping[signup_field[0]], '{{!signup_field[1]}}') : '' " ng-required="signup_field[3]">
+												<select id="{{!signup_field[0]}}" class="form-control form-group dropdown_select" ng-if="signup_field[2] === 'dropdown' || signup_field[2] === 'default_dropdown'" name="{{!signup_field[0]}}" ng-model="signup_ng_model_mapping[signup_field[0]]" ng-change="signup_field[2] === 'dropdown' ? addOtherField('{{!signup_field[0]}}', signup_ng_model_mapping[signup_field[0]], '{{!signup_field[1]}}') : '' " ng-required="signup_field[3]">
 													<option value="" disabled selected>{{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}</option>
 													<option value="{{!option}}" ng-repeat="option in signup_field[4]" ng-if="signup_field[2] === 'dropdown'">
 														{{!option === 'option_other_as_text_field' ? 'Other' : option}}
 													</option>
 												</select>
-												<div id="custom_div_{{!signup_field[0]}}" class="form-group has-error" ng-if="signup_field[4].indexOf('option_other_as_text_field') && signup_ng_model_mapping[signup_field[0]] === 'option_other_as_text_field'">
+												<div id="custom_div_{{!signup_field[0]}}" class="form-group has-error other_option_div" ng-if="signup_field[4].indexOf('option_other_as_text_field') && signup_ng_model_mapping[signup_field[0]] === 'option_other_as_text_field'">
 													<input id="custom_{{!signup_field[0]}}" type="text"  name="custom_{{!signup_field[0]}}" ng-model="custom_[signup_field[0]]" class="form-control" placeholder="Enter {{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}"  ng-required="signup_field[3]"/>
 												</div>
 											</div>
@@ -132,10 +132,10 @@
 									
 										<div class="form-group has-error" ng-if="show_refer_and_earn && cookie_for_iPhone !== '1'">
 											<div class="referral_code_btn">
-												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="{{!vernacularStaticTextContent['referral_code']}} ({{!vernacularStaticTextContent['optional']}})"/>
+												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="{{!vernacularStaticTextContent['referral_code']}} ({{!vernacularStaticTextContent['optional']}})" ng-change="clearErrorText()"/>
 												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="{{!vernacularStaticTextContent['apply']}}"/>
 											</div>
-											<p id="referral_code_message"></p>
+											<p id="referral_code_message" class="text-danger"></p>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
 											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="{{!vernacularStaticTextContent['referral_code']}} ({{!vernacularStaticTextContent['optional']}})" />

@@ -718,6 +718,9 @@ width: 19px;
 	right: 10px;
 	top: 10px;
 }
+.ts_lg_seePass input.form-control {
+  padding-right: 40px;
+}
 .ts_log_btn {
 	display: block;
 	width: 100%;
