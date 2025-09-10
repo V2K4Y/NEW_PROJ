@@ -123,6 +123,8 @@ export class AddMoreExamsScreen1 extends Component {
         // Get selected L2 name and ID
         let l2_id = parseInt(this.state.popular_exams_data[this.last_selected_popular_card_index].url.split('/')[2]);
         let l2_name = this.state.popular_exams_data[this.last_selected_popular_card_index].name;
+        // Reset mweb page state if opened from URL else unable to open L2 as component is not get mounted in that case.
+        if (this.props.mweb_page && this.props.resetMwebPageState) this.props.resetMwebPageState();
         // Open the L2 page
         this.openL2PageCommonScreen1Screen2(l2_id, l2_name);
     }
@@ -130,6 +132,27 @@ export class AddMoreExamsScreen1 extends Component {
     showHideSearchModal(is_show_search_component) {
         // To show or hide the search modal.
         this.setState({ show_search_component: is_show_search_component });
+    }
+
+    componentDidMount() {
+        if (this.props.mweb_page) {
+            // Get path from current browser URL
+            const path = window.location.pathname;
+            // e.g. "/exams/defence-police/517"
+            const match = path.match(/\/exams\/([^/]+)\/(\d+)$/);
+
+            if (match) {
+                const slug = match[1];
+                const id = match[2];
+                // Convert slug → Title Case
+                const name = slug
+                    .split("-")
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(" ");
+
+                this.openAddMoreExamsPage2(name, `/api/v1/ecatalog/L1/${id}`);
+            }
+        }
     }
 
     render() {

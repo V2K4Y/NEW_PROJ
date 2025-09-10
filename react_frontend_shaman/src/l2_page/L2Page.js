@@ -87,7 +87,8 @@ class L2Page extends Component {
             // Page needs to open in mWeb
             mweb_page: null,
             l2_details_ds: null,
-            is_live_class_enabled: false
+            is_live_class_enabled: false,
+            show_add_more_exams: false
         }
         this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
@@ -646,6 +647,12 @@ class L2Page extends Component {
                             });
                             removeAllQueryParameterFromURL();
                             return;
+                        } else if (mweb_url.match(/\/exams\/(?:[^/]+\/)?(\d+)$/)) {
+                            // Handle L0 url
+                            this.setState({ mweb_page: 'add_more_exams' }, () => {
+                                this.ref_add_more_exam_page1.current.toggleModal();
+                            });
+                            return;
                         } else if (mweb_url.match(/\/tests\/(\d+)\/[\S]+/)) {
                             // Matched url pattern like this - "/tests/71/rrb-ntpc"
                             // Unlike the cases above where we remove the query parameter, here we keep it because it is not fully consumed yet and is needed for further decisions. We will remove the query parameter once it has been fully used and is no longer needed.
@@ -667,7 +674,9 @@ class L2Page extends Component {
                                 this.setState({ is_eg_coi_set: false }, () => {
                                     // Open AddMoreExamsPageif opened in mweb or homepage webview is disabled
                                     if (isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL) || isAppOpenedByAppleUserLooseCheck()) {
-                                        this.ref_add_more_exam_page1.current.toggleModal();
+                                        this.setState({ show_add_more_exams: true }, () => {
+                                            this.ref_add_more_exam_page1.current.toggleModal();
+                                        })
                                     }
                                 });
                             }
@@ -1108,12 +1117,13 @@ class L2Page extends Component {
                         'my_profile'      : <L2Sidebar translate={this.props.t} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} app_language={this.props.i18n.language} user_data={this.state.user_data} app_data={this.state.app_data} app_features_data={this.state.app_features_data} mweb_page={this.state.mweb_page} updateUserDataState={(email, name, level, profile_image_url) => this.updateUserDataState(email, name, level, profile_image_url)}/>,
                         'homepage'        : <OpenHomepageModal resetMwebPageState={() => this.setState({ mweb_page: null })} user_data={this.state.user_data} app_data={this.state.app_data} toggleLoginModal={() => { this.toggleLoginModal() }} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} />,
                         'cart_page'       : <CartPage translate={this.props.t} ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) }} mweb_page={this.state.mweb_page} />,
-                        'test_or_quiz_app': <TestQuizOrReportModal translate={this.props.t} iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} mweb_page={this.state.mweb_page} />
+                        'test_or_quiz_app': <TestQuizOrReportModal translate={this.props.t} iframe_url={this.state.iframe_url_test_app} hideTestAppModal={() => this.setState({ iframe_url_test_app: null })} mweb_page={this.state.mweb_page} />,
+                        'add_more_exams': <AddMoreExamsScreen1 translate={this.props.t} app_language={this.props.i18n.language} ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} user_data={this.state.user_data} mweb_page={this.state.mweb_page} resetMwebPageState={() => this.setState({ mweb_page: null })} />
                     }[this.state.mweb_page])
                     : !this.state.is_eg_coi_set
                         // User login check is crucial because the initially `coi` state is set to `false`, which causes the homepage component to load directly. However, since the user is not logged in, the login modal will open i.e login modal is the top modal. We only listen iframe events for the top modal to prevent side effects, that means the iframe events of the homepage are not being monitored, so loader will not hide when the user logs in, because the message is sent already but not received by the homepage component
                         // Also when the app is launched, hoempage might appear for sometime before login page gets loaded
-                        ? isIosMwebOpened() || DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL) || isAppOpenedByAppleUserLooseCheck()
+                        ? this.state.show_add_more_exams
                             ? <AddMoreExamsScreen1 translate={this.props.t} app_language={this.props.i18n.language} ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} user_data={this.state.user_data} />
                             : this.state.user_data.email !== null
                                 ? <OpenHomepageModal 

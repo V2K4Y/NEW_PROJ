@@ -329,8 +329,7 @@ class ECatalog_L0Single(BaseHandler):
                 if self.eg_hosttable_prefix == 3071:
                     self.render('cdi_xseedclasses/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
                 else:
-                    r_data = {**self.eg_hosttable_meta, **{'hide_header_menu_and_popup': False, 'hide_footer': False}}
-                    self.render('mobile/ecatalog_L0Single.html', data=data, r_data=r_data)
+                    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 if self.eg_hosttable_prefix == 369:
                     self.render('cdi_iprep/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
