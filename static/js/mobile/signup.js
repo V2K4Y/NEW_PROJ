@@ -589,7 +589,6 @@
 			if (referrer_code.length != 10){
 				$('#apply_referral_code').prop('disabled', false);
 				$("#referral_code_message").text('Invalid Referral Code!');
-				$("#referral_code_message").css('color', 'red');
 				return false;
 			}
 			let data = {
@@ -605,6 +604,12 @@
 				$('#apply_referral_code').prop('disabled', false);
 				alert("Server side error");
 			});
+		}
+
+		$scope.clearErrorText = function() {
+			if ($("input[name=referrer_code]").val().length === 0) {
+				$("#referral_code_message").text('');
+			}
 		}
 
 		// function to decode and get query argument in url based on key, if present
@@ -670,6 +675,11 @@
 					enable_signup = false;
 				}
 			});
+			$('.dropdown_select[required]:visible').each(function(){
+				if($(this).val() !== "option_other_as_text_field") {
+					$('.other_option_div').css('display', 'none');
+				}
+			})
 			return enable_signup;
 		}
 
