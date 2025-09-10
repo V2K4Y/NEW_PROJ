@@ -111,7 +111,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
                 updateLoaderCounterState(false);
             }
             if (error_callback) {
-                error_callback(`Something went wrong. Please try again later. \n Error Status: ${error_request.status}`);
+                error_callback();
             }
         },
         ...opt_req_parameters
@@ -965,7 +965,7 @@ export function deleteAPNDeviceToken(callback = null) {
             console.log(resp.msg)
         }
         if (callback) { callback(); }
-    }, this, opt_req_parameters)
+    }, this, opt_req_parameters, callback);
 }
 
 export function logoutUser(callback = null) {
