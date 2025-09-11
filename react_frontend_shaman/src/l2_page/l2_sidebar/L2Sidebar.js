@@ -508,6 +508,8 @@ export default class L2Sidebar extends Component {
                         this.setState({ show_loader_result_modal: true });
                     } else if (e.data.if_action === 'test_exit') {
                         this.showResultsToggleModal();
+                    } else if (e.data.if_action === "unauthorized_back_button_clicked") {
+                        this.showResultsToggleModal();
                     }
                 });
             }

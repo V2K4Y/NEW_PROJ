@@ -64,5 +64,12 @@
                 window.location.href = `mailto:${mail_id}`;
             }
         }
+
+        $scope.handleBack = function() {
+            let msg_parent = {
+                'if_action': 'unauthorized_back_button_clicked'
+            }
+            parent.postMessage(msg_parent, "*");
+        }
     }]);
 })(angular);

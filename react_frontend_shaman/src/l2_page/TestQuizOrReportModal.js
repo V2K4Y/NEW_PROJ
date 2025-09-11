@@ -60,6 +60,8 @@ export default class TestQuizOrReportModal extends Component {
                         this.hideModalOrOpenHomepage();
                     } else if (e.data.if_action === 'open_quiz_report') {
                         this.setState({ show_loader: true });
+                    } else if (e.data.if_action === "unauthorized_back_button_clicked") {
+                        this.toggleModal();
                     }
                 });
             } else {
