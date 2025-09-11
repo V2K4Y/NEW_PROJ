@@ -523,7 +523,7 @@ async def main():
     COUPON_GRP_CODES_TO_UPDATE = ['1008']                           # "1008" is by default added as it covers all the packages
     REDUCE_JSON_DATA_OF_COUPON_GRP_IDS = [178, 208]
     EXCLUDE_COUPON_GRP_CODES = ['1098']                             # 1098 Group code is belongs to All Products Key coupon group which is excluded because its JSON is very heavy in size and it is not required.
-    flavours = [(visibility, 30, 198, 99), (visibility, 90, 398, 199), (visibility, 365, 798, 399)]                       # [visibility, validity, original_price, current_price]
+    flavours = [(visibility, 30, 198, 49), (visibility, 90, 398, 99), (visibility, 365, 798, 299)]                       # [visibility, validity, original_price, current_price] change because base price is updated
     ################################################################################
     PACKAGE_NAME = None                                             # When left None, the 1st exam_id name will be taken
     ################################################################################
