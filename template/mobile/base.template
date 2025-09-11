@@ -243,7 +243,8 @@
                         <div class="eg_user_section" style="border-bottom: 0.2px solid #fff;">
                             <img class="img-responsive eg_user_img lozad" data-src="{{ static_url('images/user_profile.png') }}" alt="Profileimage"> 
                             <div class="eg_user_info_wrapper" style="margin-left: 14px;"> 
-                                <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
+                                <span ng-bind="root_user_data"></span>
+                                <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.email:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
                                     <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Log In</a> 
                                     <span id="signup_button">
@@ -1635,6 +1636,11 @@
         $('#tsN_sidebar ul ul li:first-child').hide();
         let q_args = new URLSearchParams(window.location.search);
         const cookie_for_iphone = getCookieValueByName("pextn");
+        const android_package_ds = getCookieValueByName("android_package_ds");
+        let android_package_ds_data = '';
+        if (cookie_for_iphone === '3' && android_package_ds !== null) {
+            android_package_ds_data = android_package_ds.split(',');
+        }
         const is_wv_app_opened = cookie_for_iphone === '1' || cookie_for_iphone === '3';
         // Hide footer and nav menu icon when 'Homepage' is opened in apps
         if (q_args.get('app_homepage')) {
@@ -1651,7 +1657,7 @@
                 $("#app_settings").show();
             }
             // Show live class admin option incase of iOS app
-            if (is_wv_app_opened && q_args.get('show_live_class_admin') === "true") {
+            if ((cookie_for_iphone === '1' || android_package_ds_data[2].includes("true")) && q_args.get('show_live_class_admin') === "true") {
                 $('#live_class_admin').show();
             }
         }

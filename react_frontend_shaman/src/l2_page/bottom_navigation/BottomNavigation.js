@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
-import { importAllImages } from '../../Constant';
+import { importAllImages, isAndroidAppLiveBuild, isIosAppOpened } from '../../Constant';
 
 const images = importAllImages(require.context('../../assests', false, /\.(gif|jpe?g|svg)$/));
 
@@ -56,7 +56,7 @@ export class BottomNavigation extends Component {
                                 </div>
                                 : null
                             }
-                            {this.props.app_features_data.ft_allow_live_classes
+                            {this.props.app_features_data.ft_allow_live_classes && (isAndroidAppLiveBuild() || isIosAppOpened())
                                 ? <div className="col text-center" ref={this.navigation_tabs[4]} style={this.style_bottom_tab.inactive_tab}>
                                     <div onClick={() => this.props.tabSwitchL2Page(4)}>
                                         <img className={styles.icons} src={this.state.active_tab === 4 ? images['live_active.svg'] : images['live.svg']} alt="home" />
