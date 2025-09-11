@@ -49,6 +49,7 @@
             var otp_data = '';
             $scope.msg = '';
             $scope.username = $scope.password = "";
+            $('#wrong_input_message').text("");
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
@@ -237,6 +238,23 @@
             }
         }
         
+        $scope.checkInputFormat = function () {
+            let value = $scope.verification_data || "";
+            if ($scope.enabled_mobile_otp) {
+                if (!/^[0-9]{10}$/.test(value)) {
+                    $('#wrong_input_message').text($scope.vernacularStaticTextContent['wrong_input_msg'][0]);
+                } else {
+                    $('#wrong_input_message').text("");
+                }
+            } else {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                    $('#wrong_input_message').text($scope.vernacularStaticTextContent['wrong_input_msg'][1]);
+                } else{
+                    $('#wrong_input_message').text("");
+                }
+            }
+        };
+
         $scope.send_otp = function (){
             $scope.forgot_pwd_error_msg = ''; 
             phone = $scope.phone_no;
