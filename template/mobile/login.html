@@ -144,9 +144,10 @@
 						</center>
 						<form>
 							<div class="form-group">
-								<input id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][4]}}">
-								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][5]}}">
+								<input id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][4]}}" ng-keyup="checkInputFormat()">
+								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][5]}}" ng-keyup="checkInputFormat()">
 							</div>
+							<p id="wrong_input_message" class="text-danger" style="margin-top: -10px;"></p>
 							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && is_international && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && !is_international && verification_data.length !== 10)) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
