@@ -11,7 +11,7 @@ import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { CgNotes } from "react-icons/cg";
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, isIosOrAndroidOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, deleteAPNDeviceToken, logoutUser, sendMessageToOpenOfflineView, isIosAppOpened } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, isAppleUserLoggedInAsGuest, isIosOrAndroidOpened, getAvailableLangauges, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, deleteAPNDeviceToken, logoutUser, sendMessageToOpenOfflineView, isIosAppOpened, isAndroidAppLiveBuild } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -737,7 +737,7 @@ export default class L2Sidebar extends Component {
                             </div>
                             : null
                         }
-                        {isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10) && !isIosMwebOpened() && this.props.user_data.email !== null
+                        {isAppUpdatedToLatestVersion(4.2) && (this.props.user_data.level <= 7 || this.props.user_data.level === 10) && !isIosMwebOpened() && this.props.user_data.email !== null && (isAndroidAppLiveBuild() || isIosAppOpened())
                             ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
                                 <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
                                 <div className="sidebar_text"> {this.props.translate('courses.sidebar.live_class_admin')} </div>

@@ -998,3 +998,12 @@ export function sendMessageToOpenOfflineView() {
     }
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 }
+
+export function isAndroidAppLiveBuild() {
+    const android_package_ds = getCookie('android_package_ds');
+    if (isAndroidAppOpened() && android_package_ds !== null) {
+        const android_package_ds_data = android_package_ds.split(',');
+        return android_package_ds_data[2].includes("true");
+    }
+    return false;
+}
