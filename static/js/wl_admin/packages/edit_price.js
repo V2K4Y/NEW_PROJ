@@ -280,8 +280,12 @@ function bundleNewNameSubmit(bundle_id) {
     var card_header = $(`#${bundle_id}`).parent().find('.card-header');
     var new_bundle_name = card_header.find('.bundle_name_edit_input input').val();
     if(!new_bundle_name.trim()) {
-        console.log(">> Invalid form");
         card_header.find(':submit').click();
+        return false;
+    }
+    // razorpay do not allow spacial character in package name thats why we will accept only alphanumeric and spaces
+    if(!/^[a-zA-Z0-9 ]+$/.test(new_bundle_name.trim())) {
+        alert("Only letters, numbers, and spaces are allowed in package name.");
         return false;
     }
     var url = "/api/v1/wl_admin/ajax_packages?action=update_bundle_name";
