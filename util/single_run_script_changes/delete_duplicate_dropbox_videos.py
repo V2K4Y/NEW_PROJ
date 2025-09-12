@@ -88,68 +88,79 @@ async def main():
     dropbox_token = dropbox_data['dropbox_move_data_from_temp_to_live_video_folder_access_token']
     base_path = dropbox_data['dropbox_base_path_live_folder']
 
-    print(">> Fetching video course data...")
     async with pool.acquire() as connection:
         q = '''
-            SELECT id, video_name, dropbox_video_path, duration, dropbox_file_size
-            FROM eg_video_courses_dropbox_videos
-            WHERE dropbox_video_path IS NOT NULL;
+            SELECT WC.ID FROM eg_whitelabel_clients AS WC
+            INNER JOIN eg_whitelabel_client_features AS WCF ON WC.ID = WCF.client_id
+            WHERE WCF.meta_key = 'ft_allow_video_course'
+            ORDER BY WC.ID;
             '''
-        db_result_video_course_data = await connection.fetch(q)
+        db_result_clients = await connection.fetch(q)
 
-    print(">> Processing data and identifying duplicates...")
-    groups = dict()
-    for row in db_result_video_course_data:
-        db_size = row["dropbox_file_size"]
-        duration = row["duration"]
-        path = ""
-        if row["dropbox_video_path"]:
-            path = row["dropbox_video_path"]
-            if not db_size:
-                meta = await fetch_dropbox_metadata(base_path + path, dropbox_token)
-                if meta and "size" in meta:
-                    db_size = round(meta["size"] / (1024.0 * 1024.0), 2)
+    for row in db_result_clients:
 
-            if db_size and duration:
-                key = (str(db_size), str(duration))
-                if key not in groups:
-                    groups[key] = []
-                groups[key].append(
-                    {"id": row["id"], "name": row["video_name"], "path": path}
-                )
+        print(">>\n\n Fetching video course data for client ID: ", row["id"])
+        async with pool.acquire() as connection:
+            q = '''
+                SELECT ID, video_name, dropbox_video_path, duration, dropbox_file_size
+                FROM eg_video_courses_dropbox_videos
+                WHERE origin_wl_id = $1 AND dropbox_video_path IS NOT NULL;
+                '''
+            db_result_video_course_data = await connection.fetch(q, row["id"])
 
-    print(">> Deleting duplicates and generating report...")
-    with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(
-            ["GroupKey(SizeMB,DurationSec)", "ID", "VideoName", "DropboxPath", "Action"]
-        )
-        index = 1
-        for key, files in groups.items():
-            if len(files) > 1:
-                original = files[0]
-                for dup in files[1:]:
-                    action = ""
-                    if dup["path"] == original["path"]:
-                        continue
-                    else:
-                        deleted = await delete_dropbox_file(base_path + dup["path"], dropbox_token)
-                        if deleted:
-                            async with pool.acquire() as connection:
-                                async with connection.transaction():
-                                    q = '''
-                                        UPDATE eg_video_courses_dropbox_videos
-                                        SET dropbox_video_path = $1
-                                        WHERE id = $2;
-                                        '''
-                                    await connection.execute(q, original["path"], dup["id"])
-                            action = "Deleted Dropbox + Updated DB"
+        print(">> Processing data and identifying duplicates...")
+        groups = dict()
+        for row in db_result_video_course_data:
+            db_size = row["dropbox_file_size"]
+            duration = row["duration"]
+            path = ""
+            if row["dropbox_video_path"]:
+                path = row["dropbox_video_path"]
+                if not db_size:
+                    meta = await fetch_dropbox_metadata(base_path + path, dropbox_token)
+                    if meta and "size" in meta:
+                        db_size = round(meta["size"] / (1024.0 * 1024.0), 2)
+
+                if db_size and duration:
+                    key = (str(db_size), str(duration))
+                    if key not in groups:
+                        groups[key] = []
+                    groups[key].append(
+                        {"id": row["id"], "name": row["video_name"], "path": path}
+                    )
+
+        print(">> Deleting duplicates and generating report...")
+        with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(
+                ["GroupKey(SizeMB,DurationSec)", "ID", "VideoName", "DropboxPath", "Action"]
+            )
+            index = 1
+            for key, files in groups.items():
+                if len(files) > 1:
+                    original = files[0]
+                    for dup in files[1:]:
+                        action = ""
+                        if dup["path"] == original["path"]:
+                            continue
                         else:
-                            action = "Failed delete, skipped DB update"
+                            deleted = await delete_dropbox_file(base_path + dup["path"], dropbox_token)
+                            if deleted:
+                                async with pool.acquire() as connection:
+                                    async with connection.transaction():
+                                        q = '''
+                                            UPDATE eg_video_courses_dropbox_videos
+                                            SET dropbox_video_path = $1
+                                            WHERE id = $2;
+                                            '''
+                                        await connection.execute(q, original["path"], dup["id"])
+                                action = "Deleted Dropbox + Updated DB"
+                            else:
+                                action = "Failed delete, skipped DB update"
 
-                    writer.writerow([key, dup["id"], dup["name"], dup["path"], action])
-            print(">> %s Groups deleted  out of %s, contains file %s" % (index, len(groups.keys()), len(files)))
-            index += 1
+                        writer.writerow([key, dup["id"], dup["name"], dup["path"], action])
+                print(">> %s Groups deleted  out of %s, contains file %s" % (index, len(groups.keys()), len(files)))
+                index += 1
 
     print("\nReport saved to:", OUTPUT_CSV)
     print(">> Execution completed.")
