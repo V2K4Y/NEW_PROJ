@@ -2881,7 +2881,7 @@ async def updateTransactioAndRevenueEarning(pool, eg_hosttable_prefix, transacti
     settlement_date = None
     packages_price = {}
 
-    if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')) and amount <= 0:
+    if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')) and float(amount) <= 0:
         return
     # 1. Handle Apple settlement logic
     if gateway_type == 'apple':
