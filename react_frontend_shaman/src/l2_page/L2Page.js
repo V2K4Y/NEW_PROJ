@@ -514,7 +514,9 @@ class L2Page extends Component {
             // Control here implies that the app is being opened for the first time.
             //  Hence we navigate to login page directly if not opened by Apple user else open the exam selection screen.
             if (isAppOpenedByAppleUserLooseCheck()) {
-                this.ref_add_more_exam_page1.current.toggleModal();
+                this.setState({ show_add_more_exams: true }, () => {
+                    this.ref_add_more_exam_page1.current.toggleModal();
+                })
             } else {
                 nonLoggedInCallback();
             }
