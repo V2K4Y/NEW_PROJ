@@ -442,6 +442,10 @@ if __name__ == '__main__':
     config = tornado.ioloop.IOLoop.current().run_sync(init)
     # Start application
     application = Application(config, args.port)
+
+    # Print after server is ready
+    print("Server started on port {}".format(args.port))
+    
     # Start eventloop
     try:
         tornado.ioloop.IOLoop.current().start()
