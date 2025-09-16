@@ -31,7 +31,8 @@ export class CartPage extends Component {
         // We created a separate function to hide loader in order to prevent repeating the logic to reset the state of "loader_text", when we are closing the loader.
         this.setState({
             show_loader: false,
-            loader_text: null
+            loader_text: null,
+            is_hide_paytm_back_btn: false
         });
     }
 
@@ -62,6 +63,8 @@ export class CartPage extends Component {
                         this.setState({ hide_header: false });
                     } else if (e.data.if_action === 'razorpay_payment_response_handler_called') {
                         this.setState({ show_loader: true });
+                    } else if (e.data.if_action === 'paytm_case_iframe') {
+                        this.setState({ is_hide_paytm_back_btn: true });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_1') {
                         this.setState({
                             show_loader: true,
@@ -310,6 +313,11 @@ export class CartPage extends Component {
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>{this.props.translate('courses.cart_page.confirm_purchase')}</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 <iframe ref={this.ref_iframe} src={this.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                                {/* Overlay to hide header/back button of paytm UI */}
+                                {this.state.is_hide_paytm_back_btn
+                                    ? <div style={{ position: "absolute", top: 0, left: 0, height: "45px", width: "100%", background: "#f5f8fa", zIndex: 1990}} />
+                                    : null
+                                }
                             </Modal.Body>
                         </Modal>
                         <Modal show={this.state.alert_modal.show} centered={true}>

@@ -705,6 +705,11 @@
 							<input type="hidden" name="CHECKSUMHASH" value="${payment_data.CHECKSUMHASH}" />
 						</form>
 						`;
+						// Send message to parent to hide the paytm back button to iOS mweb and Android web view case
+						let msg_parent = {
+							'if_action': 'paytm_case_iframe'
+						}
+						parent.postMessage(msg_parent, "*");
 					}
 					else if(gateway_type == 'mobik') {
 						payment_form_html = `
