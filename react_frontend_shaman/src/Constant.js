@@ -173,7 +173,7 @@ export function getIframeEventHandler(ref_modal, ref_iframe, ev_sign, handler, h
                     let msg_child = {
                         'if_action': 'ios_app_build_version_and_google_config_client_id',
                         'if_data': {
-                            is_app_updated: true,
+                            is_app_updated: !isAppUpdatedToLatestVersion(7.3),
                             eg_google_client_id: google_client_id.replace('.apps.googleusercontent.com', '')
                         }
                     }
