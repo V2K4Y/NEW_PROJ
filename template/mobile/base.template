@@ -243,8 +243,7 @@
                         <div class="eg_user_section" style="border-bottom: 0.2px solid #fff;">
                             <img class="img-responsive eg_user_img lozad" data-src="{{ static_url('images/user_profile.png') }}" alt="Profileimage"> 
                             <div class="eg_user_info_wrapper" style="margin-left: 14px;"> 
-                                <span ng-bind="root_user_data"></span>
-                                <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.email:'Welcome!'"></span> 
+                                <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
                                     <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Log In</a> 
                                     <span id="signup_button">
