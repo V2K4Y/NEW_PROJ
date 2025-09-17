@@ -53,7 +53,7 @@
 						<div class="tS_Form_Scroll">
 							<div class="Ts_loginPage">
 								<div style="text-align: center;">
-									<div class="tsN_headLogo" style="width: 36%; height: 60px;" ng-show="cookie_for_iPhone">
+									<div class="tsN_headLogo" style="width: 36%; height: 60px;" ng-show="cookie_for_iPhone && cookie_for_iPhone !== '2'">
 										<img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%; object-fit: contain;">
 									</div>
 									<div class="ts_lgText_section" style="margin-top: 10px;">
@@ -77,8 +77,8 @@
 										<a ng-click="is_international ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
 										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span ng-if="!cookie_for_iPhone" ng-hide="remove_login_portion_for_client" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
-									<span ng-if="cookie_for_iPhone" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-click="signupIphone()"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
+									<span ng-if="!cookie_for_iPhone || cookie_for_iPhone === '2'" ng-hide="remove_login_portion_for_client" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
+									<span ng-if="cookie_for_iPhone && cookie_for_iPhone !== '2'" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-click="signupIphone()"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
 								{% if not r_data.get('whitelabel_priviledge_client') %}
 								<div ng-if="!cookie_for_iPhone || cookie_for_iPhone === '2'" class="ts_lgSepratorText logPage_seprator sso_block">
