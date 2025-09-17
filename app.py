@@ -7,6 +7,10 @@ import tornado.web
 
 import handlers
 import settings
+import signal
+import asyncio
+
+_original_execute = tornado.web.RequestHandler._execute
 
 
 class Application(tornado.web.Application):
@@ -416,6 +420,11 @@ class Application(tornado.web.Application):
         # Set "xheaders" as true. Currently we are using this so that the over-write behaviour on "remote_ip" can be done
         # using the request headers present "X-Real-Ip" / "X-Forwarded-For". This is important as in our architecture Tornado sits behind a proxy server
         http_server.xheaders = True
+        self.http_server_instance = http_server
+        self.shutdown_flag = False
+        self.active_count = 0
+        self.thread_lock = asyncio.Lock()
+        patchHttpServer(self)
 
 
 async def init():
@@ -433,6 +442,68 @@ async def init():
     return config
 
 
+async def _patchedExecute(self, *args, **kwargs):
+    async with self.application.thread_lock:
+        self.application.active_count += 1
+    try:
+        result = await _original_execute(self, *args, **kwargs)
+        return result
+    finally:
+        async with self.application.thread_lock:
+            self.application.active_count -= 1
+
+
+# Reject new connections after shutdown signal
+def patchHttpServer(self):
+    original_handle_connection = self.http_server_instance._handle_connection
+    def newHandleConnection(*args, **kwargs):
+        if self.shutdown_flag:
+            print("Ignoring new connections during shutdown.")
+            return
+        return original_handle_connection(*args, **kwargs)
+    self.http_server_instance._handle_connection = newHandleConnection
+
+
+async def shutDown(app):
+    app.shutdown_flag = True
+
+    io_loop = tornado.ioloop.IOLoop.current()
+
+    if app.http_server_instance:
+        print("Stopping HTTP server from accepting new connections...")
+        app.http_server_instance.stop()
+
+    # Show active requests count once
+    async with app.thread_lock:
+        if app.active_count > 0:
+            print("Currently active requests: %s" % app.active_count)
+        else:
+            print("No active requests running.")
+
+    # Wait up to 60s for active requests
+    deadline = io_loop.time() + 60
+    while io_loop.time() < deadline:
+        async with app.thread_lock:
+            if app.active_count == 0:
+                break
+        await asyncio.sleep(1)
+
+    async with app.thread_lock:
+        if app.active_count > 0:
+            print("Warning: %s requests still active after timeout." % app.active_count)
+        else:
+            print("All active requests completed.")
+
+    io_loop.stop()
+
+
+def makeSigHandler(app):
+    def sigHandler(signum, frame):
+        io_loop = tornado.ioloop.IOLoop.instance()
+        io_loop.add_callback_from_signal(shutDown, app)
+    return sigHandler
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('-p', '--port', type=int, default=8001)
@@ -445,6 +516,12 @@ if __name__ == '__main__':
 
     # Print after server is ready
     print("Server started on port {}".format(args.port))
+
+    tornado.web.RequestHandler._execute = lambda self, *a, **kw: asyncio.ensure_future(_patchedExecute(self, *a, **kw))
+
+    # Register signal handlers
+    signal.signal(signal.SIGINT, makeSigHandler(application))
+    signal.signal(signal.SIGTERM, makeSigHandler(application))
     
     # Start eventloop
     try:
