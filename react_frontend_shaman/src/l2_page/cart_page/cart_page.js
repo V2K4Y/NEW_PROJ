@@ -20,7 +20,8 @@ export class CartPage extends Component {
             hide_header: false,
             show_cancel_button: false,
             show_modal_user_login_choice: false,
-            show_guest_login_loader: false
+            show_guest_login_loader: false,
+            is_hide_paytm_back_btn: false
         }
         this.ref_iframe = createRef();
         this.ref_modal = createRef();
