@@ -504,6 +504,10 @@ def makeSigHandler(app):
     return sigHandler
 
 
+def _patchedExecute_wrapper(self, *args, **kwargs):
+    return asyncio.ensure_future(_patchedExecute(self, *args, **kwargs))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('-p', '--port', type=int, default=8001)
@@ -517,7 +521,7 @@ if __name__ == '__main__':
     # Print after server is ready
     print("Server started on port {}".format(args.port))
 
-    tornado.web.RequestHandler._execute = lambda self, *a, **kw: asyncio.ensure_future(_patchedExecute(self, *a, **kw))
+    tornado.web.RequestHandler._execute = _patchedExecute_wrapper
 
     # Register signal handlers
     signal.signal(signal.SIGINT, makeSigHandler(application))
