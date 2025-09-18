@@ -6616,6 +6616,21 @@ async def stripePrePayment(self, txnid, final_package_name, final_amount, user, 
                 return payintent['id'], ''
 
 
+def replaceSpecialCharacters(text):
+    """
+    Identify and replace all special characters with blank spaces.
+    
+    Args:
+        text (str): Input string containing special characters
+        
+    Returns:
+        str: String with special characters replaced by spaces
+    """
+    # Replace non-alphanumeric characters (excluding spaces) with spaces
+    cleaned_text = re.sub(r'[^a-zA-Z0-9\s]', ' ', text)
+    return cleaned_text
+
+
 async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds):
     '''
     Compliances for payment gateway handler:
@@ -6639,8 +6654,9 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
     params["currency"] = "INR"
     params["receipt"] = txnid
     params["payment_capture"] = 1
+    # Special characters need to be removed from notes, as Razorpay does not accept them.
     params["notes"] =  {
-        "brand_name": self.eg_hosttable_meta['name_brand']
+        "brand_name": replaceSpecialCharacters(self.eg_hosttable_meta['name_brand'])
         }
 
     async with self.settings['pool'].acquire() as connection:
@@ -6688,12 +6704,13 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
             if 'error' in response_data:
                 return None, response_data['error']
             else:
+                # Special characters need to be removed from notes and description, as Razorpay does not accept them.
                 data = {
                     'key': razorpay_api_key,
                     'amount': params["amount"],
                     'txnid': txnid,
                     'name': self.eg_hosttable_meta['name_registered'],
-                    'description': final_package_name,
+                    'description': replaceSpecialCharacters(final_package_name),
                     'prefil': {
                         'name': user['user_name'],
                         'email': user['user_email'],
@@ -6701,7 +6718,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
                     },
                     'order_id': response_data['id'],
                     'notes': {
-                        'brand_name': self.eg_hosttable_meta['name_brand']
+                        'brand_name': replaceSpecialCharacters(self.eg_hosttable_meta['name_brand'])
                     }
                 }
                 self.write_api_response(data)
