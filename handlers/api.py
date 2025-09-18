@@ -6626,6 +6626,9 @@ def replaceSpecialCharacters(text):
     Returns:
         str: String with special characters replaced by spaces
     """
+    # handle None case if any
+    if not text:
+        return ""
     # Replace non-alphanumeric characters (excluding spaces) with spaces
     cleaned_text = re.sub(r'[^a-zA-Z0-9\s]', ' ', text)
     return cleaned_text
@@ -6704,12 +6707,12 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
             if 'error' in response_data:
                 return None, response_data['error']
             else:
-                # Special characters need to be removed from notes and description, as Razorpay does not accept them.
+                # Special characters need to be removed from name, notes and description, as Razorpay does not accept them.
                 data = {
                     'key': razorpay_api_key,
                     'amount': params["amount"],
                     'txnid': txnid,
-                    'name': self.eg_hosttable_meta['name_registered'],
+                    'name': replaceSpecialCharacters(self.eg_hosttable_meta['name_registered']),
                     'description': replaceSpecialCharacters(final_package_name),
                     'prefil': {
                         'name': user['user_name'],
