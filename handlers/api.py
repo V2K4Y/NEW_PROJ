@@ -7544,12 +7544,20 @@ class PayTMPostPayment(BaseHandler):
             res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
             if res:
                 res_data = await res.json()
+                furl = "/cart/exam_package/0?source=exam&%s" % extra_params
                 if res_data['STATUS'] == 'TXN_SUCCESS':
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
                 else:
-                    if res_data['RESPCODE'] == '810':
-                        self.redirect("/cart/exam_package/0?source=exam&%s" % extra_params) 
-                    return self.write_api_response("", False, "paytm error")
+                    # In case of transaction failed it will redirect to cart page
+                    if res_data['RESPCODE'] == '810' and self.x_device_auth_mech != 'header_based':
+                        self.redirect(furl)
+                    else:
+                        if self.x_device_auth_mech == 'header_based':
+                            # sending error response to the android device
+                            return self.write_api_response("", False, "paytm error")
+                        else:
+                            # Redirect to back to cart in case of payment failure
+                            self.write("<h1>The payment failed! ""<a href='%s'>Click here to try again</a></h1>." % furl)
 
 class MobiKwikPostPayment(BaseHandler):
     async def post(self):
