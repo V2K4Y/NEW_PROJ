@@ -995,13 +995,11 @@ class PromotionalLandingPage(BaseHandler):
 # Payment
 
 class PaymentSuccess(BaseHandler):
-    @authenticated
     def get(self):
         self.render("payment_success.html", r_data=self.eg_hosttable_meta)
 
 
 class PaymentFailure(BaseHandler):
-    @authenticated
     def post(self):
         furl_digest = self.get_argument('digest', None)
         self.write("<h1>The payment failed! <a href='%s'>Click here to try again</a></h1>." % urlsafe_b64decode(furl_digest).decode())
