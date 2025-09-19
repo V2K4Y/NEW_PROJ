@@ -807,7 +807,7 @@ class L2Page extends Component {
             if (resp.status) {
                 // API call to get the exam data.
                 let url = `/static/json/l2_single_pages/${resp.result.data[0][2]}/${l2_id}.json`;
-                let about_exam_resp = await egAPICall(url, null);
+                let about_exam_resp = await egAPICall(url, null, null, {}, null, false, false);
                 if (about_exam_resp) {
                     this.setState({ article_exam_page_data: about_exam_resp.page_data });
                 }
