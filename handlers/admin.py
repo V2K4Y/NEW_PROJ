@@ -15,6 +15,7 @@ import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
 from uuid import uuid4
+from urllib.parse import urlparse
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
@@ -2096,14 +2097,18 @@ class GenericHandler(BaseHandler):
 class UpdateAjaxL0(BaseHandler):
     @userAccessByRole
     async def get(self):
+        header_path = self.request.headers.get("Referer")
+        joining_type = "INNER"
+        if '/admin/taxonomy' in urlparse(header_path).path:
+            joining_type = "LEFT"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
                 FROM eg_exams AS EE
-                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                %s JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                 WHERE EE.level=0
                 ORDER BY EES.popularity;
-                ''' % self.eg_hosttable_prefix
+                ''' % (joining_type, self.eg_hosttable_prefix)
             res = await connection.fetch(q)
             self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL0 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
@@ -2114,14 +2119,18 @@ class UpdateAjaxL1(BaseHandler):
     @userAccessByRole
     async def get(self):
         L0_id = self.get_argument('L0_id')
+        header_path = self.request.headers.get("Referer")
+        joining_type = "INNER"
+        if '/admin/taxonomy' in urlparse(header_path).path:
+            joining_type = "LEFT"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
                 FROM eg_exams AS EE
-                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                %s JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                 WHERE EE.parent_id=$1 AND EE.level=1
                 ORDER BY EES.popularity;
-                ''' % self.eg_hosttable_prefix
+                ''' % (joining_type, self.eg_hosttable_prefix)
             res = await connection.fetch(q, int(L0_id))
             self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
@@ -2132,14 +2141,18 @@ class UpdateAjaxL2(BaseHandler):
     @userAccessByRole
     async def get(self):
         L1_id = self.get_argument('L1_id')
+        header_path = self.request.headers.get("Referer")
+        joining_type = "INNER"
+        if '/admin/taxonomy' in urlparse(header_path).path:
+            joining_type = "LEFT"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
                 FROM eg_exams AS EE
-                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                %s JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                 WHERE EE.parent_id=$1 AND EE.level=2
                 ORDER BY EES.popularity;
-                ''' % self.eg_hosttable_prefix
+                ''' % (joining_type, self.eg_hosttable_prefix)
             res = await connection.fetch(q, int(L1_id))
             self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
@@ -2150,6 +2163,10 @@ class UpdateAjaxL3(BaseHandler):
     @userAccessByRole
     async def get(self):
         L2_id = self.get_argument('L2_id')
+        header_path = self.request.headers.get("Referer")
+        joining_type = "INNER"
+        if '/admin/taxonomy' in urlparse(header_path).path:
+            joining_type = "LEFT"
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -2158,10 +2175,10 @@ class UpdateAjaxL3(BaseHandler):
                 q = '''
                     SELECT ES.ID, COALESCE(ESS.section_name, ES.section_name) AS section_name
                     FROM eg_sections AS ES
-                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    %s JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     WHERE ES.exam_id=$1 AND ES.level=3 AND ES.origin_wl_id = ANY($2::int[])
                     ORDER BY ESS.popularity;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (joining_type, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, int(L2_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
@@ -2172,6 +2189,10 @@ class UpdateAjaxL4(BaseHandler):
     @userAccessByRole
     async def get(self):
         L3_id = self.get_argument('L3_id')
+        header_path = self.request.headers.get("Referer")
+        joining_type = "INNER"
+        if '/admin/taxonomy' in urlparse(header_path).path:
+            joining_type = "LEFT"
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -2180,10 +2201,10 @@ class UpdateAjaxL4(BaseHandler):
                 q = '''
                     SELECT ES.ID, COALESCE(ESS.section_name, ES.section_name) AS section_name
                     FROM eg_sections AS ES
-                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    %s JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     WHERE ES.parent_id=$1 AND ES.origin_wl_id = ANY($2::int[])
                     ORDER BY ESS.popularity;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (joining_type, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, int(L3_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
