@@ -5040,8 +5040,8 @@ class TechTeam(BaseHandler):
         elif action == 'pull_pr_on_stg_server':
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")
-            return self.render("admin/tech_team/pull_pr_on_stg_server.html")
-        
+            can_clear_staging = self.current_user is not None and str(self.current_user) in ['2758633', '2759039', '2759250']
+            return self.render("admin/tech_team/pull_pr_on_stg_server.html", can_clear_staging=can_clear_staging)
         elif action == 'execute_select_query':
             return self.render("admin/tech_team/execute_select_query.html")
         elif action == 'dropbox_analytics':
@@ -5174,7 +5174,8 @@ class TechTeam(BaseHandler):
         elif action == 'clear_staging_prs':
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
                 return self.write_api_response("", False, "This feature only works on STG server")
-            
+            if not (self.current_user is not None and str(self.current_user) in ['2758633', '2759039', '2759250']):
+                return self.write_api_response("", False, "You don't have permission to clear staging PRs")
             master_branch_name = "whitelabel"
             local_branch = "local_%s" % master_branch_name
             remote_name = "shaman-mirror-ssh"
