@@ -1,51 +1,36 @@
-import { Component, createRef } from 'react';
+import { useState } from 'react';
 import styles from './DailyNewsAndCurrentAffairs.module.css'
 import { error_dialog_button, importAllImages } from '../Constant';
 import { Modal } from 'react-bootstrap';
 import CurrentAffairs from './current_affairs/CurrentAffairs';
 import DailyNews from './daily_news/DailyNews';
+import { useTranslation } from 'react-i18next';
 
 const images = importAllImages(require.context('./l2_assets/da_ca_assets', false, /\.(gif|jpe?g|svg|webp)$/));
 
-export class DailyNewsAndCurrentAffairs extends Component {
-    constructor(props) {
-        super(props)
-        this.ref_current_affair = createRef();
-        this.daily_news_ref = createRef();
-        this.state = {
-            dn_ca_error_dialog_msg: null,
-            dn_data: []
-        };
-    }
+const DailyNewsAndCurrentAffairs = () => {
+    const {t, i18n} = useTranslation();
+    const [error_msg, setErrorMsg] = useState(null);
+    const [show_full_ca_list, setFullCaList] = useState(false);
+    const [show_da_list, setDaList] = useState(false);
 
-    showDailyNewsCurrentAffairsErrorDialog(feature_name) {
+    const showDailyNewsCurrentAffairsErrorDialog = (feature_name) => {
         // To show the message dialog if no daily news or current affairs available
-        this.setState({ dn_ca_error_dialog_msg: feature_name });
+        setErrorMsg(feature_name);
+        // Resetting the DA/CA list state as we don't need to mount it if data not available
+        setDaList(false);
+        setFullCaList(false);
     }
 
-    async openDailyNewsPage() {
-        await this.props.concatDailyNewsPageData(1, (data) => {
-            this.setState({
-                dn_data: this.state.dn_data.concat(data)
-            }, () => {
-                if (this.state.dn_data.length === 0) {
-                    this.showDailyNewsCurrentAffairsErrorDialog('daily news');
-                    return;
-                }
-                this.daily_news_ref.current.toggleDailyNewsModal();
-            });
-        });
+    const toggleDailyNewsPage = () => {
+        setDaList(!show_da_list);
     }
 
-    openCaListPage() {
-        if (this.props.ca_list_data.length === 0) {
-            this.showDailyNewsCurrentAffairsErrorDialog('current affairs');
-            return;
-        }
-        this.ref_current_affair.current.toggleCurrentAffairListModal();
+    const toggleCaListPage = () => {
+        setFullCaList(!show_full_ca_list);
     }
 
-    getImage(lang_code, image_idx) {
+    const getImage = (lang_code, image_idx) => {
         // Return the image based on language
         const images_dict = {
             "en": [images['daily_news.webp'], images['current_affairs.webp']],
@@ -56,33 +41,45 @@ export class DailyNewsAndCurrentAffairs extends Component {
         return images_dict[lang_code][image_idx];
     }
 
-    render() {
-        return (
-            <>
-                <div className={styles.dn_ca_heading}> {this.props.translate('courses.dn_ca.title')} </div>
-                <div className={`row flex-nowrap overflow-auto ${styles.daily_news_current_affairs_container}`} style={{ minHeight: '100px'}}>
-                    <div className="col-11 col-md-6 col-sm-6 text-center">
-                        <div onClick={() => this.openDailyNewsPage()}>
-                            <img className={styles.image} src={this.getImage(this.props.app_language, 0)} width="100%" height="100%" loading='lazy' alt="daily_news" ></img>
-                        </div>
-                    </div>
-                    <div className="col-11 col-md-6 col-sm-6 text-center" onClick={() => this.openCaListPage()} >
-                        <div>
-                            <img className={styles.image} width="100%" height="100%" src={this.getImage(this.props.app_language, 1)} loading='lazy' alt="current_affairs"></img>
-                        </div>
+    return (
+        <>
+            <div className={styles.dn_ca_heading}> {t('courses.dn_ca.title')} </div>
+            <div className={`row flex-nowrap overflow-auto ${styles.daily_news_current_affairs_container}`} style={{ minHeight: '100px'}}>
+                <div className="col-11 col-md-6 col-sm-6 text-center">
+                    <div onClick={toggleDailyNewsPage}>
+                        <img className={styles.image} src={getImage(i18n.language, 0)} width="100%" height="100%" loading='lazy' alt="daily_news" ></img>
                     </div>
                 </div>
-                <CurrentAffairs translate={this.props.translate} ref={this.ref_current_affair} ca_list_data={this.props.ca_list_data} concatNewCurrentAffairPageData={this.props.concatNewCurrentAffairPageData} hide_ca_mini_list={true} />
-                <DailyNews translate={this.props.translate} ref={this.daily_news_ref} dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.props.concatDailyNewsPageData(page_no) }} hide_ca_mini_list={true} />
-                <Modal show={this.state.dn_ca_error_dialog_msg !== null} centered={true}>
-                    <Modal.Body style={{ textAlign: 'center' }}>No {this.state.dn_ca_error_dialog_msg} are available currently. Please check back later.</Modal.Body>
-                    <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
-                        <button style={error_dialog_button} onClick={() => { this.setState({ dn_ca_error_dialog_msg: null }) }}>OK</button>
-                    </Modal.Footer>
-                </Modal>
-            </>
-        )
-    }
+                <div className="col-11 col-md-6 col-sm-6 text-center" onClick={toggleCaListPage} >
+                    <div>
+                        <img className={styles.image} width="100%" height="100%" src={getImage(i18n.language, 1)} loading='lazy' alt="current_affairs"></img>
+                    </div>
+                </div>
+            </div>
+            {show_full_ca_list &&
+                <CurrentAffairs 
+                    hide_ca_mini_list={true}
+                    show_full_ca_list={show_full_ca_list}
+                    resetShowFullCaList={toggleCaListPage}
+                    showErrorDialog={(feature_name) => showDailyNewsCurrentAffairsErrorDialog(feature_name)}
+                />
+            }
+            {show_da_list && 
+                <DailyNews 
+                    show_da_list={show_da_list}
+                    resetShowDaList={toggleDailyNewsPage}
+                    showErrorDialog={(feature_name) => showDailyNewsCurrentAffairsErrorDialog(feature_name)}
+                />
+            }
+            <Modal show={error_msg !== null} centered={true}>
+                <Modal.Body style={{ textAlign: 'center' }}>No {error_msg} are available currently. Please check back later.</Modal.Body>
+                <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
+                    <button style={error_dialog_button} onClick={() => setErrorMsg(null) }>OK</button>
+                </Modal.Footer>
+            </Modal>
+        </>
+    )
+
 }
 
 export default DailyNewsAndCurrentAffairs

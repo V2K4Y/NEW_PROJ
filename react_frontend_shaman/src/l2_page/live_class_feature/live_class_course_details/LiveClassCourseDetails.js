@@ -37,7 +37,6 @@ export default class LiveClassCourseDetails extends Component {
         this.description_max_height = this.description_collapsed_height;
         this.course_data = null;
         this.ref_course_description = createRef();
-        this.ref_cart_page = createRef();
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
         this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
@@ -153,9 +152,7 @@ export default class LiveClassCourseDetails extends Component {
     }
 
     buyCourse = () => {
-        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_data[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}` }, () => {
-            this.ref_cart_page.current.cartPageToggleModal();
-        });
+        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_data[0]}&l2_id=${getL2IdAndNameFromCOICookie()[0]}` });
     }
 
     playVideo = async (live_class_schedule_id = null, video_duration = null) => {
@@ -447,7 +444,7 @@ export default class LiveClassCourseDetails extends Component {
                         <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
-                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null

@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from './EGBackArrow';
 import { Loader } from './loader/Loader';
-import { ELibraryCard } from '../l2_page/elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
+import { ELibraryCard } from '../l2_page/elibrary_feature/elibrary_list_section/ELibraryCard';
 import { custom_modal_styles } from '../Constant';
 import ErrorHandling from './ErrorHandling';
 
@@ -37,13 +37,16 @@ export default class ShowStudyMaterialModal extends Component {
                         }
                         <div style={{ margin: '13px 11px' }}>
                             <ELibraryCard
-                                course_api_response={this.props.course_api_response}
-                                data={this.props.study_material_data}
-                                video_pdf={this.props.is_video_pdf ? 'video_course_pdf' : 'live_class_pdf'}
-                                updateLoaderState={(loader_state) => this.setState({ show_loader_pdf_viewer: loader_state })}
-                                errorStateHandler={this.errorStateHandler}
-                                translate={this.props.translate}
-                                app_language={this.props.app_language}
+                                state={{
+                                    course_api_response: this.props.course_api_response,
+                                    data: this.props.study_material_data,
+                                    video_pdf: this.props.is_video_pdf ? 'video_course_pdf' : 'live_class_pdf'
+                                }}
+                                handlers={{
+                                    updateLoaderState: (loader_state) => this.setState({ show_loader_pdf_viewer: loader_state }),
+                                    errorStateHandler: this.errorStateHandler,
+
+                                }}
                             />
                         </div>
                     </Modal.Body>

@@ -33,8 +33,10 @@ export class BottomNavigation extends Component {
             this.navigation_tabs[this.last_active_tab].current.style.fontWeight = this.style_bottom_tab.inactive_tab.fontWeight;
         }
         // Activate passed tab index
-        this.navigation_tabs[idx_tab].current.style.color = this.style_bottom_tab.active_tab.color;
-        this.navigation_tabs[idx_tab].current.style.fontWeight = this.style_bottom_tab.active_tab.fontWeight;
+        if (this.navigation_tabs[idx_tab].current !== null) {
+            this.navigation_tabs[idx_tab].current.style.color = this.style_bottom_tab.active_tab.color;
+            this.navigation_tabs[idx_tab].current.style.fontWeight = this.style_bottom_tab.active_tab.fontWeight;
+        }
         // Update last index
         this.last_active_tab = idx_tab;
         // Update active tab

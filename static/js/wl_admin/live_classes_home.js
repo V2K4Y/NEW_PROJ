@@ -73,6 +73,10 @@ function init() {
 
         // Adding class on parent to apply the necessary css on the it's targeted child if opened in iPhone.
         $('#card_live_classes, #table_scheduled_classes, #table_existing_classes, #form_create_live_class_course').addClass('opened_in_iphone');
+        let msg_parent = {
+            'if_action': 'page_loaded_live_class'
+        }
+        parent.postMessage(msg_parent, "*");
     }
 }
 
