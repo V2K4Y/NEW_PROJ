@@ -758,7 +758,7 @@ def techTeam(method):
             # 5994451   - Rajesh Kewat
             user_ids = [1, 4771721, 5994451, 4893497]
             if self.request.host == 'stgtestseries.edugorilla.com':
-                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2759110, 2758564, 2758994, 2759166, 2758566])
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2759110, 2758564, 2758994, 2759166, 2758566, 2759250])
             if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")

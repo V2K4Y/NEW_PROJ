@@ -72,6 +72,7 @@
     #clear_staging_button {
         background-color: #b82424;
         color: white;
+        display: none;
         padding: 10px 16px;
         border: none;
         border-radius: 6px;
@@ -158,6 +159,12 @@
 
 {% block footer %}
 <script>
+    let can_clear_staging = "{{ can_clear_staging }}";
+    if (can_clear_staging.toLowerCase() === 'true'){
+        $('#clear_staging_button').show();
+    } else {
+        $('#clear_staging_button').hide();
+    }
     /* ---------------------- Functions ------------------- */
     function pullPR() {
         event.preventDefault();
