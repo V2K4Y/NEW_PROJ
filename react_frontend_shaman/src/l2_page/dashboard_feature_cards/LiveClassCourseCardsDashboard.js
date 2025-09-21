@@ -1,12 +1,13 @@
-import { Component } from 'react';
+import { useState } from 'react';
 import { Card } from 'react-bootstrap';
 import styles from './LiveClassCourseCardsDashboard.module.css';
 import CountIcon from './assets/class_count_icon.svg'
 import CardImages from '../../general_components/CardImage.js';
 import { BASE_URL, overflow_multiline_text_style } from '../../Constant.js';
 import LiveClassCourseDetails from '../live_class_feature/live_class_course_details/LiveClassCourseDetails.js';
+import { useTranslation } from 'react-i18next';
 
-export default class LiveClassCourseCardsDashboard extends Component {
+const LiveClassCourseCardsDashboard =({ state, handlers }) => {
     /*
         This class is defined to show the live class course cards
         Props received by this class- 
@@ -24,65 +25,65 @@ export default class LiveClassCourseCardsDashboard extends Component {
                 11. -live_course_purchased
                 12. -live_course_free_status
             2. language_json
+            3. currency
+            4. username
     */
 
-   constructor(props) {
-        super(props);
+    const {t, i18n} = useTranslation();
+    const [live_class_course_data, setLiveClassCourseData] = useState(null);
 
-        this.state = {
-            live_class_course_data: null
-        };
-    }
+    const {username, language_json, live_class_course_cards_data, currency} = state;
+    const {paymentSuccessCallback} = handlers;
 
-    render() {
-        return (
-            <>
-                {this.props.live_class_course_cards_data !== null
-                    ?
-                    <div className='mb-3'>
-                        <div className='row'>
-                            <div className='col-12'>
-                                <div className={styles.course_heading}>{this.props.translate('courses.live_class.title')}</div>
-                                <div className={styles.course_sub_heading}>{this.props.translate('courses.live_class.sub_title')}</div>
-                            </div>
-                        </div>
-                        <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em', minHeight: '200px' }}>
-                            {this.props.live_class_course_cards_data.map((data, index) => {
-                                return (
-                                    <div className='col-5 col-sm-4 col-md-3 p-0 d-flex align-items-stretch' key={data[0]}>
-                                        <Card className={styles.custom_live_class_card} onClick={() => { this.setState({ live_class_course_data: data }) }}>
-                                            <Card.Body className='d-flex flex-column align-items-center' style={{ padding: '1em 0.8em' }}>
-                                                <div className='position-relative text-center' style={{ height: '4em', width: '100%' }}>
-                                                    <CardImages image_src={`${BASE_URL}${data[4]}`} />
-                                                </div>
-                                                <div className='d-flex align-items-center justify-content-center' style={{ minHeight: '40px', margin: '12px 3px 0' }}>
-                                                    <div className={styles.course_name} style={overflow_multiline_text_style}>{data[1]}</div>
-                                                </div>
-                                                <div className='w-100 d-flex justify-content-center' style={{ margin: '2px 0 4px 0' }}>
-                                                    <div className={`${styles.total_videos} d-flex align-items-center justify-content-center `} style={{ padding: '3px', marginInlineEnd: '3px' }}>
-                                                        <img src={CountIcon} width={12} height={10} loading='lazy' alt="icon" />
-                                                        <span className={styles.total_videos_count}>{data[12]}</span>
-                                                        <span className={styles.class_heading}>{data[12] > 1 ? this.props.translate('courses.live_class.classes') : this.props.translate('courses.live_class.class')}</span>
-                                                    </div>
-                                                    <div className={`${styles.live_class_language} d-flex align-items-center justify-content-center ml-2`}>
-                                                        {this.props.language_json[parseInt(data[3])].lang_code}
-                                                    </div>
-                                                </div>
-                                                <div className={styles.view_course_btn}>{this.props.translate('courses.common_btn_txt.view_course')}</div>
-                                            </Card.Body>
-                                        </Card>
-                                    </div>
-                                )
-                            })}
+    return (
+        <>
+            {live_class_course_cards_data !== null
+                ?
+                <div className='mb-3'>
+                    <div className='row'>
+                        <div className='col-12'>
+                            <div className={styles.course_heading}>{t('courses.live_class.title')}</div>
+                            <div className={styles.course_sub_heading}>{t('courses.live_class.sub_title')}</div>
                         </div>
                     </div>
-                    : null
-                }
-                {this.state.live_class_course_data !== null
-                    ? <LiveClassCourseDetails translate={this.props.translate} app_language={this.props.app_language} course_data={this.state.live_class_course_data} language_json={this.props.language_json} currency={this.props.currency} paymentSuccessCallback={this.props.paymentSuccessCallback} username={this.props.username} hideCourseDetailsScreen={() => this.setState({ live_class_course_data: null })}/>
-                    : null
-                }
-            </>
-        )
-    }
+                    <div className='row m-0' style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '0.5em', minHeight: '200px' }}>
+                        {live_class_course_cards_data.map((data, index) => {
+                            return (
+                                <div className='col-5 col-sm-4 col-md-3 p-0 d-flex align-items-stretch' key={data[0]}>
+                                    <Card className={styles.custom_live_class_card} onClick={() => setLiveClassCourseData(data)}>
+                                        <Card.Body className='d-flex flex-column align-items-center' style={{ padding: '1em 0.8em' }}>
+                                            <div className='position-relative text-center' style={{ height: '4em', width: '100%' }}>
+                                                <CardImages image_src={`${BASE_URL}${data[4]}`} />
+                                            </div>
+                                            <div className='d-flex align-items-center justify-content-center' style={{ minHeight: '40px', margin: '12px 3px 0' }}>
+                                                <div className={styles.course_name} style={overflow_multiline_text_style}>{data[1]}</div>
+                                            </div>
+                                            <div className='w-100 d-flex justify-content-center' style={{ margin: '2px 0 4px 0' }}>
+                                                <div className={`${styles.total_videos} d-flex align-items-center justify-content-center `} style={{ padding: '3px', marginInlineEnd: '3px' }}>
+                                                    <img src={CountIcon} width={12} height={10} loading='lazy' alt="icon" />
+                                                    <span className={styles.total_videos_count}>{data[12]}</span>
+                                                    <span className={styles.class_heading}>{data[12] > 1 ? t('courses.live_class.classes') : t('courses.live_class.class')}</span>
+                                                </div>
+                                                <div className={`${styles.live_class_language} d-flex align-items-center justify-content-center ml-2`}>
+                                                    {language_json[parseInt(data[3])].lang_code}
+                                                </div>
+                                            </div>
+                                            <div className={styles.view_course_btn}>{t('courses.common_btn_txt.view_course')}</div>
+                                        </Card.Body>
+                                    </Card>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+                : null
+            }
+            {live_class_course_data !== null
+                ? <LiveClassCourseDetails translate={t} app_language={i18n.language} course_data={live_class_course_data} language_json={language_json} currency={currency} paymentSuccessCallback={paymentSuccessCallback} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)}/>
+                : null
+            }
+        </>
+    )
 }
+
+export default LiveClassCourseCardsDashboard;

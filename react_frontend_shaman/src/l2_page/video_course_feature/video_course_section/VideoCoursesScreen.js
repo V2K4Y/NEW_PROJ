@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { egAPICall, getParamValueOrPathNameFromMwebURL } from '../../../Constant';
+import { getParamValueOrPathNameFromMwebURL } from '../../../Constant';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
 import ShowParentOrListScreenModal from '../../../general_components/ShowParentOrListScreen';
@@ -15,28 +15,6 @@ export default class VideoCoursesScreen extends Component {
         this.video_course_id = null;
     }
 
-    load(video_course_ids_array, callback) {
-        // Get data of video courses and update state "video_courses_data"
-        let opt_req_parameters = {
-            data: {
-                'action': 'get_video_course_details_for_multi_course_dashboard_ui',
-                'course_ids': JSON.stringify(video_course_ids_array)
-            },
-            method: 'POST',
-        };
-        let url = '/api/v2/android/generic_handler';
-        egAPICall(url, (eg_this, resp) => {
-            if (resp.status) {
-                callback(resp.result.data);
-                // This code is written to check whether we need to open the list screen or not. This case implies that user navigates here from homepage.
-                const course_id = getParamValueOrPathNameFromMwebURL('vdco_id');
-                if (course_id) {
-                    this.toggleNextModal(course_id);
-                }
-            } 
-        }, this, opt_req_parameters);
-    }
-
     toggleNextModal = (video_course_id) => {
         // Checking sameness of "video_course_id" will prevent extra API call when the same video course is being opened twice consecutively
         if (this.video_course_id === video_course_id) {
@@ -46,11 +24,19 @@ export default class VideoCoursesScreen extends Component {
             return;
         }
         this.video_course_id = video_course_id;
-        this.props.updateVideoCourseDataInState(true, video_course_id, () => {
+        this.props.updateVideoCourseDataInState(video_course_id, () => {
             this.setState({
                 show_next_modal: true
             });
         });
+    }
+
+    componentDidMount() {
+        // This code is written to check whether we need to open the list screen or not. This case implies that user navigates here from homepage.
+        const course_id = getParamValueOrPathNameFromMwebURL('vdco_id');
+        if (course_id) {
+            this.toggleNextModal(course_id);
+        }
     }
 
     render() {

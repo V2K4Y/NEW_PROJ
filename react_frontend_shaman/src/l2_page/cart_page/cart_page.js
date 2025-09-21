@@ -248,6 +248,7 @@ export class CartPage extends Component {
                 if (!isIosMwebOpened() && this.props.mweb_page === 'cart_page') {
                     window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
                 }
+                if (this.props.resetCartPageModalState) this.props.resetCartPageModalState();
             }
         });
     }
@@ -301,6 +302,10 @@ export class CartPage extends Component {
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             });
         }
+    }
+
+    componentDidMount() {
+        this.cartPageToggleModal();
     }
 
     render() {

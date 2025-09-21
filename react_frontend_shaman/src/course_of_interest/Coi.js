@@ -1,4 +1,4 @@
-import { Component, createRef } from 'react';
+import { Component } from 'react';
 import styles from './Coi.module.css';
 import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
@@ -12,17 +12,17 @@ export class Coi extends Component {
 
         this.state = {
             myprofile_data: [],
-            show: false
+            show: false,
+            toggle_add_more_exam: false
         }
-        this.ref_add_more_exam_page1 = createRef();
     }
 
-    openAddMoreExamsPage() {
-        this.ref_add_more_exam_page1.current.toggleModal();
+    openAddMoreExamsPage(show_add_more_exams = true) {
+        this.setState({ toggle_add_more_exam: show_add_more_exams });
     }
 
     openl2page(l2_id, l2_name) {
-        this.props.toggleL2Modal(l2_id, l2_name);
+        this.props.toggleL2Modal(l2_id, l2_name, true);
         this.toggleModal();
     }
 
@@ -118,7 +118,10 @@ export class Coi extends Component {
                             <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ {this.props.translate('courses.coi.add_more_exam_button')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword(true)}`)}</Button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen1 translate={this.props.translate} app_language={this.props.app_language} ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={this.state.myprofile_data.length ? () => { this.toggleModal() } : null } show_back_arrow={true} user_data={this.props.user_data}></AddMoreExamsScreen1>
+                    { this.state.toggle_add_more_exam
+                        ?  <AddMoreExamsScreen1 translate={this.props.translate} app_language={this.props.app_language} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={this.state.myprofile_data.length ? () => { this.toggleModal() } : null } show_back_arrow={true} user_data={this.props.user_data} hideAddMoreExams={() => this.openAddMoreExamsPage(false)}></AddMoreExamsScreen1>
+                        : null
+                    }
                 </div>
             </div>
         )
