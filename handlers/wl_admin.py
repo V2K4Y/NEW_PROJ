@@ -1523,16 +1523,12 @@ class AddQuestion(BaseHandler):
                                                 current_que_group_code = update_question_l5_sec_node['sec_questions'][update_question_l5_que_index]['order_sign'][1]
                                                 follows_previous_for_duplicate_question = previous_que_group_code == current_que_group_code
 
-                                            async with self.settings['pool'].acquire() as connection:
-                                                q = 'SELECT que_topic_id FROM eg_global_question_tag_mapping WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;'
-                                                update_question_l5_qa_topic_id = await connection.fetchval(q, update_question_l5_id, update_question_l5_sec_id, update_question_l5_q_id)
-
                                             curr_qd_id = update_question_l5_que_node['qd_id'] if 'qd_id' in update_question_l5_que_node else qa_difficulty_id
                                             curr_qa_template = update_question_l5_que_node['qtmpl'] if 'qtmpl' in update_question_l5_que_node else qa_template
                                             curr_que_pos_marks = update_question_l5_que_node['max_marks']
                                             curr_que_neg_marks = update_question_l5_que_node['neg_marks']
 
-                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous_for_duplicate_question, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, update_question_l5_qa_topic_id, curr_qd_id, sol_passage, short_explanation)
+                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous_for_duplicate_question, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, qa_topic_id, curr_qd_id, sol_passage, short_explanation)
                 else:
                     # For current question without the update_question_list
                     resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation, insert_que_at)
