@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
-import { importAllImages, isAndroidAppLiveBuild, isIosAppOpened } from '../../Constant';
+import { importAllImages } from '../../Constant';
 
 const images = importAllImages(require.context('../../assests', false, /\.(gif|jpe?g|svg)$/));
 
