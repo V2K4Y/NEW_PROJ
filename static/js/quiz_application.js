@@ -15,6 +15,7 @@
         $scope.sectData = {};
         $scope.availableLanguages = [];
         $scope.allQuestions = [];
+        $scope.question_attempt_by_user = [];
         $scope.singleQuestion = {};
         $scope.visiableLanguage = null;
         $scope.visiableLanguageFullName = null;
@@ -89,13 +90,23 @@
                 }, 300);
             }
         };
-
+        
+        $scope.alreadyAttemptQuestion = function (index) {
+            return $scope.question_attempt_by_user.some(function (item) {
+                return item[0] === index;
+            });
+        };
         /**
          * Go to next question
          * For last question show submit quiz confimation modal
          */
         $scope.nextQuestion = function() {
             let index = $scope.currentQuestionIndex + 1;
+            // If user not attempt the question then it mark to 0
+            if(!$scope.alreadyAttemptQuestion(index)) {
+                $scope.question_attempt_by_user.push([index, 0])
+            }
+
             if ($scope.allQuestions.length > index && index >= 0) {
                 $scope.currentAnimateClass = fadeOutRight;
                 $timeout(function() {
@@ -110,10 +121,30 @@
                 $scope.submitQuizConfirmation();
             }
         };
-
+        
+        // Check if question is attempted
+        $scope.isAttempted = function (index) {
+            return $scope.question_attempt_by_user.some(function (item) {
+                return item[0] === index && item[1] === 1;
+            });
+        };
         // Save the answer data
         $scope.saveAnswerAndNext = function(selected_answer_index) {
             let index = $scope.currentQuestionIndex + 1;
+            if(!$scope.alreadyAttemptQuestion(index)) {
+                $scope.question_attempt_by_user.push([index, 1, selected_answer_index])
+            }
+            else {
+                if($scope.question_attempt_by_user[index - 1][2] == selected_answer_index) {
+                    $scope.question_attempt_by_user[index - 1][1] = 0
+                    $scope.question_attempt_by_user[index - 1][2] = null
+                }
+                else {
+                    $scope.question_attempt_by_user[index - 1][1] = 1 
+                    $scope.question_attempt_by_user[index - 1][2] = selected_answer_index
+                }
+            }
+
             if ($scope.allQuestions.length >= index && index >= 0) {
                 var currentQuestionId = $scope.allQuestions[$scope.currentQuestionIndex].qid;
                 var stayOnCurrentQuestion = saveAnswer(currentQuestionId, selected_answer_index=selected_answer_index);
@@ -132,6 +163,19 @@
 
         // Show submit quiz confirmation modal
         $scope.submitQuizConfirmation = function() {
+            let html = "";
+            for (let queIndex = 1; queIndex <= $scope.quizData.sec_details[0].sec_questions.length; queIndex++) {
+                let background;
+                if ($scope.isAttempted(queIndex)) {
+                    background = "#90c57a"
+                } else {
+                    background = "#ffef9a"
+                }
+                html += `<div id="attempt_bubble" style="background:${background}">
+                            ${queIndex}
+                        </div>`;
+            }
+            $('#review_question_attempt').html(html);
             angular.element('#submitTestModal').modal('show');
         };
 
