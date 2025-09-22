@@ -12,6 +12,43 @@
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
+	<style>
+		#review_question_attempt {
+			max-height: 200px;   /* enough height for scrolling */
+			overflow-y: scroll; /* force scrollbar always visible */
+			border: 1px solid #fffafa;
+			-webkit-overflow-scrolling: touch;
+			margin: 10px;
+			display: flex;
+			flex-wrap: wrap;
+		}
+		#attempt_bubble{
+			width:50px;
+			height:50px;
+			line-height:25px;
+			text-align:center;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			margin:3px;
+			border-radius:50%;
+			color:#1b1b1b;
+		}
+
+		#review_question_attempt::-webkit-scrollbar {
+			height: 12px;    /* horizontal scrollbar height */
+		}
+		#review_question_attempt::-webkit-scrollbar-thumb {
+			background: rgb(63, 59, 59);
+			border-radius: 6px;
+		}
+
+		/* Firefox */
+		#review_question_attempt {
+			scrollbar-width: thin;
+			scrollbar-color: rgb(75, 72, 72) rgba(0,0,0,0.08);
+		}
+	</style>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
@@ -126,6 +163,17 @@
 				<div class="modal-header" style="border: unset;">
 					<h4 ng-bind="vernacularStaticTextContent['btn_text'][3]"></h4>
 				</div>
+				<!-- Review the question whether the user is attempt it or not -->
+				<div class="d-flex flex-wrap justify-content-start m-4" id="review_question_attempt">
+				</div>
+				<br>
+				<div>
+					<h5 style="display: inline;margin-left: 14px;">Attempted</h5> 
+					<span style="width: 30px;height: 10px;background-color: #90c57a;display: inline-block;"></span> 
+					<h5 style="display: inline;margin-left: 14px;">Not Attempted</h5> 
+					<span style="width: 30px;height: 10px;display: inline-block;background-color: #ffef9a;"></span>
+				</div>
+				<br>
 				<div class="modal-footer">
 					<button type="button" class="btn btn-default"  ng-bind="vernacularStaticTextContent['btn_text'][5]" data-dismiss="modal"></button>
 					<button type="button" class="btn btn-success"  ng-bind="vernacularStaticTextContent['btn_text'][4]" ng-click="submitQuiz()"></button>
