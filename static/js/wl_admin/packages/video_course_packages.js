@@ -1979,7 +1979,7 @@ function getVideosListHTML(dataset, course_id, total_videos_in_course, encoded_c
             let html_img = row[2] 
                 ? `<div class="video-thumbnail-container" onclick="playRecordedVideo(this.querySelector('img.thumbnail'), ${row[0]}, '${encodeDataToString(row[1])}', false, true)">
                     <img class="thumbnail" src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" thumbnail_video_id="${row[0]}" onload="this.nextElementSibling.style.display = 'flex';" />
-                    <i class="fas fa-play play-icon" style="display: none;"></i>
+                    <i class="fa fa-play play-icon" style="display: none;"></i>
                 </div>`
                 : '';
 
