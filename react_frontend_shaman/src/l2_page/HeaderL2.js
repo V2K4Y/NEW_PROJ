@@ -9,13 +9,16 @@ import LanguageSelector from './LanguageSelector';
 
 export class HeaderL2 extends Component {
     constructor(props) {
-        super(props)
+        super(props);
+        this.state = {
+            show_coi: false
+        };
         this.coi_ref = createRef();
         this.available_languages_length = getAvailableLangauges() !== null ? Object.entries(getAvailableLangauges()).length : 0;
     }
 
-    openCoiPage() {
-        this.coi_ref.current.toggleModal();
+    toggleCoiModal(toggle_state) {
+        this.setState({ show_coi: toggle_state });
     }
 
     openHomepage() {
@@ -42,7 +45,7 @@ export class HeaderL2 extends Component {
                 <div className="col-12">
                     <div className={`d-flex ${styles.l2_header}`}>
                         <Sidebar translate={this.props.translate} app_language={this.props.app_language} pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} app_features_data={this.props.app_features_data} user_data={this.props.user_data} app_data={this.props.app_data} testAppToggleModal={this.props.testAppToggleModal} is_live_class_enabled={this.props.is_live_class_enabled} updateUserDataState={this.props.updateUserDataState} l2_id={this.props.l2_id} l2_name={this.props.l2_name} />
-                        <div onClick={() => this.openCoiPage()} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
+                        <div onClick={() => this.toggleCoiModal(true)} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
                         {!isAppOpenedByAppleUserLooseCheck() && !DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)
                             ? <div className='d-flex' style={{ marginInlineEnd: isIosOrAndroidOpened() || this.available_languages_length <= 1 ? '10px' : '0' }} onClick={() => this.openHomepage()}>
                                 <div className='m-auto' style={{ width: '1.5em', height: '1.5em' }}>
@@ -53,7 +56,10 @@ export class HeaderL2 extends Component {
                         }
                         {isIosMwebOpened() && this.available_languages_length > 1 ? <LanguageSelector updateTestPageLangauge={this.props.updateTestPageLangauge} /> : null}
                     </div>
-                    <Coi translate={this.props.translate} app_language={this.props.app_language} ref={this.coi_ref} toggleL2Modal={this.props.toggleL2Modal} l2_id={this.props.l2_id} user_data={this.props.user_data}></Coi>
+                    {this.state.show_coi 
+                        ? <Coi toggleL2Modal={this.props.toggleL2Modal} l2_id={this.props.l2_id} user_data={this.props.user_data} toggleCoiModal={() => this.toggleCoiModal(false)}></Coi>
+                        : null
+                    }
                 </div>
             </div>
         )
