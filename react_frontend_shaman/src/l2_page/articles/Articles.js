@@ -1,50 +1,47 @@
-import { Component, createRef } from 'react';
+import { useRef, useState } from 'react';
 import styles from "./Articles.module.css";
 import ArticleImg from "../l2_assets/exam_updates.webp";
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
 import { randString, getIframeEventHandler, getCourseOrExamKeyword, overflow_multiline_text_style } from '../../Constant';
+import { useTranslation } from 'react-i18next';
 
-export default class Articles extends Component {
-    constructor(props) {
-        super(props)
+const Articles = ({ article_url, article_data, l2_name }) => {
+    const { t } = useTranslation();
+    const [show, setShow] = useState(false);
+    const [show_loader, setShowLoader] = useState(false);
+    const ref_article_iframe = useRef(null);
+    const ref_article_modal = useRef(null);
 
-        this.state = {
-            show: false
-        }
-        this.ref_article_iframe = createRef();
-        this.ref_article_modal = createRef();
-    }
+    const toggleModal = () => {
+        setShow((prev) => {
+            const new_show = !prev;
 
-    toggleModal() {
-        this.setState({
-            show: !this.state.show,
-        }, () => {
-            if (this.state.show && this.props.article_url !== null) {
-                // Show loader as the modal is opened
-                this.setState({ show_loader: true });
-                // Add the event listener to iframe
-                const ev_sign = randString(); this.ref_article_iframe.current.setAttribute('ev_sign', ev_sign);
-                getIframeEventHandler(this.ref_article_modal, this.ref_article_iframe, ev_sign, (e) => {
+            if (new_show && article_url !== null) {
+                setShowLoader(true);
+
+                const ev_sign = randString(); ref_article_iframe.current.setAttribute('ev_sign', ev_sign);
+                getIframeEventHandler(ref_article_modal, ref_article_iframe, ev_sign, (e) => {
                     if (e.data.if_action === 'page_loaded') {
-                        this.setState({ show_loader: false });
-                    }
-                    else if (e.data.if_action === 'article_link_clicked') {
-                        let msg_wv = {
-                            'wv_action': 'open_branding_offer_url',
-                            'wv_data': e.data.if_data
-                        }
+                        setShowLoader(false);
+                    } else if (e.data.if_action === 'article_link_clicked') {
+                        const msg_wv = {
+                            wv_action: 'open_branding_offer_url',
+                            wv_data: e.data.if_data,
+                        };
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                     }
                 });
             }
+
+            return new_show;
         });
     }
 
-    modalOnEnteredCallback() {
+    const modalOnEnteredCallback = () => {
         // Target all the anchor elements to enable click event on it.
-        let anchor_array = this.ref_article_modal.current.dialog.getElementsByClassName('modal-body')[0].getElementsByTagName('a');
+        let anchor_array = ref_article_modal.current.dialog.getElementsByClassName('modal-body')[0].getElementsByTagName('a');
         for (const node of anchor_array) {
             let href = node.href;
             // To check relative url
@@ -71,43 +68,40 @@ export default class Articles extends Component {
         };
     }
 
-    render() {
-        return (
-            <div className="row">
-                {(() => {
-                    return (
-                        <div className="col-12">
-                            <div className={styles.articles_heading}> {this.props.translate('courses.articles.about')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`).toUpperCase()}</div>
-                            <div className={`row m-0 ${styles.artciles_section_container}`}>
-                                <div className="col-2 col-md-1 col-sm-1 align-self-center" style={{ padding: "0" }}>
-                                    <img className={styles.articles_img} src={ArticleImg} alt="exam_update_img" />
-                                </div>
-                                <div className={`col-7 col-md-9 col-sm-9 align-self-center ${styles.artciles_name}`} style={overflow_multiline_text_style}>{this.props.l2_name}</div>
-                                <div className="col-3 col-md-2 col-sm-2 align-self-center" style={{ textAlign: 'right' }}><button className={styles.get_articles_detail_button} onClick={() => this.toggleModal()}> {this.props.translate('courses.articles.details')} </button></div>
+    return (
+        <div className="row">
+            <div className="col-12">
+                <div className={styles.articles_heading}> {t('courses.articles.about')} {t(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`).toUpperCase()}</div>
+                <div className={`row m-0 ${styles.artciles_section_container}`}>
+                    <div className="col-2 col-md-1 col-sm-1 align-self-center" style={{ padding: "0" }}>
+                        <img className={styles.articles_img} src={ArticleImg} alt="exam_update_img" />
+                    </div>
+                    <div className={`col-7 col-md-9 col-sm-9 align-self-center ${styles.artciles_name}`} style={overflow_multiline_text_style}>{l2_name}</div>
+                    <div className="col-3 col-md-2 col-sm-2 align-self-center" style={{ textAlign: 'right' }}><button className={styles.get_articles_detail_button} onClick={() => toggleModal()}> {t('courses.articles.details')} </button></div>
+                </div>
+                <Modal ref={ref_article_modal} show={show} fullscreen={true} onHide={() => toggleModal()} onEntered={() => { modalOnEnteredCallback() }}>
+                    {show_loader ? <Loader /> : null}
+                    <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => toggleModal()}></MdArrowBackIosNew>{t('courses.articles.about')} {t(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`).toUpperCase()} </Modal.Header>
+                    <Modal.Body style={{ padding: "0", height: "100%" }}>
+                        {article_url !== null
+                            ? <iframe ref={ref_article_iframe} src={article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                            : <div>
+                                {article_data.map((data, idx) => {
+                                    return (
+                                        <div key={idx} style={{ margin: '0 12px' }}>
+                                            <div style={{ fontSize: '30px', color: 'rgb(184, 30, 30)', marginTop: '5px' }}>{data.card_title}</div>
+                                            <div dangerouslySetInnerHTML={{ __html: data.card_desc }} style={{ backgroundColor: 'rgba(200, 200, 200, 0.18)', padding: '8px', fontFamily: 'poppins' }} ></div>
+                                        </div>
+                                    )
+                                })}
                             </div>
-                            <Modal ref={this.ref_article_modal} show={this.state.show} fullscreen={true} onHide={() => this.toggleModal} onEntered={() => { this.modalOnEnteredCallback() }}>
-                                {this.state.show_loader ? <Loader /> : null}
-                                <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.props.translate('courses.articles.about')} {this.props.translate(`courses.course_or_exam_keyword.${getCourseOrExamKeyword()}`).toUpperCase()} </Modal.Header>
-                                <Modal.Body style={{ padding: "0", height: "100%" }}>
-                                {this.props.article_url !== null
-                                    ? <iframe ref={this.ref_article_iframe} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
-                                    : <div>
-                                        {this.props.article_data.map((data, idx) => {
-                                            return (
-                                                <div key={idx} style={{ margin: '0 12px' }}>
-                                                    <div style={{ fontSize: '30px', color: 'rgb(184, 30, 30)', marginTop: '5px' }}>{data.card_title}</div>
-                                                    <div dangerouslySetInnerHTML={{ __html: data.card_desc }} style={{ backgroundColor: 'rgba(200, 200, 200, 0.18)', padding: '8px', fontFamily: 'poppins' }} ></div>
-                                                </div>
-                                            )
-                                        })}
-                                    </div>
-                                }
-                                </Modal.Body>
-                            </Modal>
-                        </div>
-                    )
-                })()}
+                        }
+                    </Modal.Body>
+                </Modal>
             </div>
-        )
-    }
+        </div>
+    )
+
 }
+
+export default Articles;
