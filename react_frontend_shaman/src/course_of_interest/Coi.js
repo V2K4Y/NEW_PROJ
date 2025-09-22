@@ -5,7 +5,7 @@ import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import minus_icon from '../assests/minus_icon.jpg';
 import CardImages from '../general_components/CardImage';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const Coi = ({ toggleL2Modal, user_data, l2_id, toggleCoiModal }) => {
     const { t } = useTranslation();
@@ -13,11 +13,11 @@ const Coi = ({ toggleL2Modal, user_data, l2_id, toggleCoiModal }) => {
     const [myprofile_data, setMyProfileData] = useState([]);
     const [toggle_add_more_exam, setToggleAddMoreExams] = useState(false);
 
-    const openAddMoreExamsPage = (show_add_more_exams = true) => {
+    const openAddMoreExamsPage = useCallback((show_add_more_exams = true) => {
         setToggleAddMoreExams(show_add_more_exams);
         // When hiding add more exams page, hide coi modal as well
         if (!show_add_more_exams) toggleCoiModal();
-    }
+    }, [toggleCoiModal])
 
     const openl2page = (l2_id, l2_name) => {
         toggleL2Modal(l2_id, l2_name, true);
@@ -81,7 +81,7 @@ const Coi = ({ toggleL2Modal, user_data, l2_id, toggleCoiModal }) => {
         }
 
         toggleModal();
-    }, [l2_id, user_data.email])
+    }, [l2_id, user_data.email, openAddMoreExamsPage])
 
     return (
         <div className="row">
