@@ -135,7 +135,6 @@ export function Dashboard({ state, handlers }) {
             {/* Article Section */}
             {(article_exam_page_data.length > 0 || article_url) && (
                 <Articles
-                    translate={t}
                     article_url={article_url}
                     l2_name={l2_name}
                     article_data={article_exam_page_data}
