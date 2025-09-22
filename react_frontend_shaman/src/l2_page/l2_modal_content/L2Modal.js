@@ -17,7 +17,7 @@ import useTestSeriesData from '../../hooks/useTestSeriesData';
 import useLanguagesJSON from '../../hooks/useLanguageJson';
 
 const L2Modal = ({ state, handlers, preserve_modal_show_state }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const {l2_id, l2_name, app_features_data, user_data, is_live_class_enabled, app_data} = state;
     const {toggleModal, updateUserDataState, toggleLoginModal, testAppToggleModal} = handlers
     const currency = app_features_data.currency !== undefined ? app_features_data.currency : '₹';
@@ -68,19 +68,21 @@ const L2Modal = ({ state, handlers, preserve_modal_show_state }) => {
                     : null
                 }
                 <Header
-                    translate={t}
-                    app_language={i18n.language}
-                    updateTestPageLangauge={(lang_id) => updateTestPageLangauge(lang_id)}
-                    l2_name={l2_name}
-                    l2_id={l2_id}
-                    toggleL2Modal={toggleModal}
-                    toggleLoginModal={toggleLoginModal}
-                    user_data={user_data}
-                    testAppToggleModal={testAppToggleModal}
-                    app_features_data={app_features_data}
-                    app_data={app_data}
-                    is_live_class_enabled={is_live_class_enabled}
-                    updateUserDataState={updateUserDataState} 
+                    state={{
+                        l2_id,
+                        l2_name,
+                        user_data,
+                        app_features_data,
+                        app_data,
+                        is_live_class_enabled
+                    }}
+                    handlers={{
+                        updateTestPageLangauge: (lang_id) => updateTestPageLangauge(lang_id),
+                        toggleL2Modal: toggleModal,
+                        toggleLoginModal: toggleLoginModal,
+                        testAppToggleModal: testAppToggleModal,
+                        updateUserDataState: updateUserDataState
+                    }}
                 />
                 <Modal.Body style={custom_modal_styles.modal_body}>
                     <div ref={ref_bottom_navigation_tabs[0]} className="container" style={{ display: 'none' }}>

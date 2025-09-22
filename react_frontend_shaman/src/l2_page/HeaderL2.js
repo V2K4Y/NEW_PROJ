@@ -1,4 +1,4 @@
-import { Component, createRef } from 'react';
+import { useState } from 'react';
 import styles from './HeaderL2.module.css';
 import { RiArrowDownSLine } from 'react-icons/ri';
 import { AiOutlineHome } from "react-icons/ai";
@@ -6,22 +6,21 @@ import { BASE_URL, DISABLE_HOMEPAGE_WEBVIEW, getAvailableLangauges, isAppOpenedB
 import Coi from '../course_of_interest/Coi';
 import Sidebar from './l2_sidebar/L2Sidebar'
 import LanguageSelector from './LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
-export class HeaderL2 extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            show_coi: false
-        };
-        this.coi_ref = createRef();
-        this.available_languages_length = getAvailableLangauges() !== null ? Object.entries(getAvailableLangauges()).length : 0;
+const HeaderL2 = ({ state, handlers }) => {
+    const {t, i18n} = useTranslation();
+    const [show_coi, setShowCoi] = useState(false);
+
+    const available_languages_length = getAvailableLangauges() !== null ? Object.entries(getAvailableLangauges()).length : 0;
+    const {l2_id, l2_name, user_data, app_features_data, app_data, is_live_class_enabled} = state;
+    const {updateTestPageLangauge, toggleL2Modal, toggleLoginModal, testAppToggleModal, updateUserDataState} = handlers;
+
+    const toggleCoiModal = (toggle_state) => {
+        setShowCoi(toggle_state)
     }
 
-    toggleCoiModal(toggle_state) {
-        this.setState({ show_coi: toggle_state });
-    }
-
-    openHomepage() {
+    const openHomepage = () => {
         if (!isIosMwebOpened()) {
             window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true);
             return;
@@ -39,31 +38,29 @@ export class HeaderL2 extends Component {
         }
     }
 
-    render() {
-        return (
-            <div className="row">
-                <div className="col-12">
-                    <div className={`d-flex ${styles.l2_header}`}>
-                        <Sidebar translate={this.props.translate} app_language={this.props.app_language} pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} app_features_data={this.props.app_features_data} user_data={this.props.user_data} app_data={this.props.app_data} testAppToggleModal={this.props.testAppToggleModal} is_live_class_enabled={this.props.is_live_class_enabled} updateUserDataState={this.props.updateUserDataState} l2_id={this.props.l2_id} l2_name={this.props.l2_name} />
-                        <div onClick={() => this.toggleCoiModal(true)} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
-                        {!isAppOpenedByAppleUserLooseCheck() && !DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)
-                            ? <div className='d-flex' style={{ marginInlineEnd: isIosOrAndroidOpened() || this.available_languages_length <= 1 ? '10px' : '0' }} onClick={() => this.openHomepage()}>
-                                <div className='m-auto' style={{ width: '1.5em', height: '1.5em' }}>
-                                    <AiOutlineHome style={{ fontSize: '1.4em' }} />
-                                </div>
+    return (
+        <div className="row">
+            <div className="col-12">
+                <div className={`d-flex ${styles.l2_header}`}>
+                    <Sidebar translate={t} app_language={i18n.language} pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={toggleLoginModal} toggleL2Modal={toggleL2Modal} app_features_data={app_features_data} user_data={user_data} app_data={app_data} testAppToggleModal={testAppToggleModal} is_live_class_enabled={is_live_class_enabled} updateUserDataState={updateUserDataState} l2_id={l2_id} l2_name={l2_name} />
+                    <div onClick={() => toggleCoiModal(true)} className={styles.l2_name}> {l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
+                    {!isAppOpenedByAppleUserLooseCheck() && !DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)
+                        ? <div className='d-flex' style={{ marginInlineEnd: isIosOrAndroidOpened() || available_languages_length <= 1 ? '10px' : '0' }} onClick={() => openHomepage()}>
+                            <div className='m-auto' style={{ width: '1.5em', height: '1.5em' }}>
+                                <AiOutlineHome style={{ fontSize: '1.4em' }} />
                             </div>
-                            : null
-                        }
-                        {isIosMwebOpened() && this.available_languages_length > 1 ? <LanguageSelector updateTestPageLangauge={this.props.updateTestPageLangauge} /> : null}
-                    </div>
-                    {this.state.show_coi 
-                        ? <Coi toggleL2Modal={this.props.toggleL2Modal} l2_id={this.props.l2_id} user_data={this.props.user_data} toggleCoiModal={() => this.toggleCoiModal(false)}></Coi>
+                        </div>
                         : null
                     }
+                    {isIosMwebOpened() && available_languages_length > 1 ? <LanguageSelector updateTestPageLangauge={updateTestPageLangauge} /> : null}
                 </div>
+                {show_coi 
+                    ? <Coi toggleL2Modal={toggleL2Modal} l2_id={l2_id} user_data={user_data} toggleCoiModal={() => toggleCoiModal(false)}></Coi>
+                    : null
+                }
             </div>
-        )
-    }
+        </div>
+    )
 }
 
 export default HeaderL2
