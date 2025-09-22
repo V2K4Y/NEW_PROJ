@@ -11273,6 +11273,32 @@ class WebinarToolkit(BaseHandler):
 class Notification(BaseHandler):
     @userAccessByRole
     async def get(self):
+        action = self.get_argument('action', None)
+        if action == "get_notification_already_send":
+            page_no = int(self.get_argument('page_change', None))
+            limit = 10
+            total_count = 0
+            offset = (page_no - 1) * 10
+            async with self.settings['pool'].acquire() as connection:
+                # Sent Notification details.
+                q = '''
+                    SELECT event_meta , date_created::TEXT, COUNT(*) OVER() AS total_count
+                    FROM eg_generic_event_tracking
+                    WHERE origin_wl_id = $1 AND event_code = $2 
+                    ORDER BY date_created DESC LIMIT $3 OFFSET $4;
+                    '''
+                db_record_notification_details = await connection.fetch(q, self.eg_hosttable_prefix, 15, limit, offset)
+                
+            if db_record_notification_details:
+                total_count = db_record_notification_details[0]["total_count"]
+            else:
+                total_count = 0
+
+            no_of_pages = (total_count + 10 - 1) // 10
+            # Remove total_count from each row
+            records = [{k: v for k, v in dict(row).items() if k != "total_count"} for row in db_record_notification_details]
+            return self.write_api_response({ "records": records, "no_of_pages": no_of_pages})
+
         return self.render('wl_admin/notification.html', rdata=self.eg_hosttable_meta)
     
     @userAccessByRole
@@ -11291,6 +11317,22 @@ class Notification(BaseHandler):
                     INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id;
                     ''' % self.eg_hosttable_prefix
                 db_result_total_user = await connection.fetchval(q)
+            
+                event_meta = {  
+                    "notification_title": notification_title, 
+                    "notification_body": notification_body,
+                    "db_result_total_user": db_result_total_user,
+                    "user_name": self.current_user_name
+                }
+                
+                async with connection.transaction():
+                    # Tracking detail of notification sent.
+                    q = '''
+                        INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta)
+                        VALUES($1, $2, $3, $4, $5);
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 15, 4,  escape.json_encode(event_meta))
+
             async def slave():
                 # eg_activity_code "4" corresponds to the generic notification activity in the Android app
                 await sendNotificationToClassroom(self.settings['pool'], self.eg_hosttable_prefix, notification_title, notification_body, "4")

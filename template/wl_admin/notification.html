@@ -3,25 +3,34 @@
 {% block resources_header %} 
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
 <style>
-.tooltip-inner {
-    max-width: 400px !important;
-    width: 400px !important;
-    height: auto !important;
-    padding: 10px;
-    background-color: #333; 
-    color: #fff; 
-    text-align: center;
-    border-radius: 5px;
-    font-size: 14px;
-    line-height: 1.5;
-    white-space: normal;
-}
-/* If tooltip contains an image, set custom width */
-.tooltip-inner img {
-    max-width: 100%; 
-    height: auto;
-    border-radius: 5px;
-}
+    .tooltip-inner {
+        max-width: 400px !important;
+        width: 400px !important;
+        height: auto !important;
+        padding: 10px;
+        background-color: #333; 
+        color: #fff; 
+        text-align: center;
+        border-radius: 5px;
+        font-size: 14px;
+        line-height: 1.5;
+        white-space: normal;
+    }
+    /* If tooltip contains an image, set custom width */
+    .tooltip-inner img {
+        max-width: 100%; 
+        height: auto;
+        border-radius: 5px;
+    }
+    #notification_details table {
+            border-collapse: collapse;
+            box-sizing: border-box;
+            margin-top: 10px 0px;
+        }
+    th, td {
+            border: 1.7px solid #e4e6e9;
+            padding: 15px;
+        }
 </style>
 {% end %}
 
@@ -79,6 +88,33 @@
         </div>
     </div>
 </div>
+
+<!-- Notifications Send Details Section -->
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col col-md-10">
+                <i class="fa fa-align-justify"></i>
+                <b id="notification_devices">Notifications Send Details</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body" id="notification_details" style=" overflow-x: auto;width: 100%;display: none;"></div>
+    <div class="container d-flex justify-content-center">
+        <nav>
+            <ul id="pagination" class="pagination"></ul>
+        </nav>
+    </div>
+    
+    <div id="notification_content_sent" style="display: none;">
+        <div class="card-body">
+            <div class="form-group row justify-content-center">
+                <strong class="text-center text-danger">You do not have sent any Notification.</strong>
+            </div>
+        </div>
+    </div>
+</div>
 {% end %}
 
 {% block resources_footer %}
@@ -87,6 +123,7 @@
     function init() {
         $('[data-toggle="tooltip"]').tooltip();                      // Enable the tooltip present in the HTML
         getDevices();
+        showNotificationAlreadySend();
     }
     function generateAlert(status, msg) {
         $('.egAlertTop div').removeClass('alert-success');
@@ -197,6 +234,7 @@
                     $('input[name="notification_title"]').val("");
                     $('textarea[name="notification_body"]').val("");
                     generateAlert(true, `This notification will be sent to ${resp.result.data} users shortly.`);
+                    showNotificationAlreadySend();
                 } else {
                     generateAlert(false, resp.msg);
                 }
@@ -207,6 +245,118 @@
         }).always(() => {
             $(btn).prop('disabled', false);
         });
+    }
+
+    // Fetching already sent notification details.
+    function showNotificationAlreadySend(page_no = 1) {
+        let url = "/wl_admin/notification";
+        let request_ds = {
+            action: 'get_notification_already_send',
+            page_change: page_no
+        };
+        $.getJSON(url, request_ds, function(response) {
+            if (response.status) {
+                if(response.result.data.records) { 
+                    serial_no = page_no == 1 ? 1: (page_no - 1) * 10 + 1;
+                    html = ``;
+                    page_html = ``;
+                    no_of_page = response.result.data.no_of_pages;
+                    if (no_of_page > 1 ) {
+                        renderPagination(no_of_page, page_no);
+                    }
+                    response.result.data.records.forEach((element, index, arr) => {
+                        if (index === arr.length - 1) return; 
+                        const meta = JSON.parse(element.event_meta);
+                        html += `<tr>
+                                    <td>${serial_no}</td>
+                                    <td>${meta.user_name}</td>
+                                    <td>${meta.notification_title}</td>
+                                    <td style="word-break: break-word;">${meta.notification_body}</td>
+                                    <td>${meta.db_result_total_user}</td>
+                                    <td>${formatDate(element.date_created)}</td>
+                                </tr>`;
+                        serial_no += 1;
+                    });
+
+                    html =  `<table border="1" class="text-center" style="box-sizing:border-box;width:100%;border-collapse:collapse;">
+                                <thead>
+                                    <tr style="background-color: #f2f4f7;">
+                                        <th style="text-align:center; width:5%; padding:10px;">#</th>
+                                        <th style="text-align:center; width:10%; padding:10px;">User Name</th>
+                                        <th style="text-align:center; width:20%; padding:10px;">Subject</th>
+                                        <th style="text-align:center; max-width:40%; padding:10px;">Notification Body</th>
+                                        <th style="text-align:center; width:15%; padding:10px;">Number of Users</th>
+                                        <th style="text-align:center; width:10%; padding:10px;">Date Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${html}
+                                </tbody>
+                            </table>`;
+                    
+                    $("#notification_details").html(html);
+                    $("#notification_details").show();
+                    $("#notification_content_sent").hide();
+                } else {
+                    $("#notification_details").hide();
+                    $("#notification_content_sent").hide();
+                }
+                
+            } else {
+                generateAlert(false, response.msg);
+            }
+        }).fail(function(){
+            alert("Server side error");
+        })
+    }
+
+    function formatDate(isoString) {
+        if (!isoString) return "";
+        const date = new Date(isoString);
+
+        const options = {
+            year: "numeric",
+            month: "short", // "Sep"
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+        };
+        return date.toLocaleString("en-US", options);
+    }
+    
+    function renderPagination(totalPages, currentPage) {
+        const pagination = document.getElementById("pagination");
+        pagination.innerHTML = "";
+        const maxVisible = 5;
+        let start = Math.max(1, currentPage - 2);
+        let end = Math.min(totalPages, currentPage + 2);
+
+        if (currentPage <= 3) end = Math.min(totalPages, maxVisible);
+        if (currentPage > totalPages - 2) start = Math.max(1, totalPages - (maxVisible - 1));
+
+        function createPageItem(page, isActive = false, isDisabled = false, text = null) {
+            return `
+                <li class="page-item ${isActive ? "active" : ""} ${isDisabled ? "disabled" : ""}">
+                    <a class="page-link" href="javascript:void(0)" onclick="showNotificationAlreadySend(${page})">
+                        ${text || page}
+                    </a>
+                </li>`;
+        }
+
+        if (start > 1) {
+            pagination.innerHTML += createPageItem(1);
+            if (start > 2) pagination.innerHTML += createPageItem(null, false, true, ". . . .");
+        }
+
+        for (let i = start; i <= end; i++) {
+            pagination.innerHTML += createPageItem(i, i === currentPage);
+        }
+
+        if (end < totalPages) {
+            if (end < totalPages - 1) pagination.innerHTML += createPageItem(null, false, true, ". . . .");
+            pagination.innerHTML += createPageItem(totalPages);
+        }
     }
 </script>
 {% end %}
