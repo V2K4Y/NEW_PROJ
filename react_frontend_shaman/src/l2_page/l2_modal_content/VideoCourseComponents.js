@@ -12,8 +12,6 @@ const VideoCourseComponents = ({ state, handlers, video_ref }) => {
         <>
             {app_features_data.video_course_ids?.length > 1 
             ? <VideoCoursesScreen
-                    translate={t}
-                    app_language={i18n.language}
                     paymentSuccessCallback={toggleModal}
                     video_courses_data={video_courses_data}
                     updateVideoCourseDataInState={updateVideoCourseDataInState}
