@@ -70,6 +70,7 @@ export const useELibraryListScreenBase = ({ elibrary_course_api_response }) => {
         search_filter_data,
         childRef,
         show_api_call_error_msg,
+        setIframeUrlCartPage,
         errorStateHandler,
         updateLoaderState,
         openCartPage,

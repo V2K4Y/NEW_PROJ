@@ -70,6 +70,7 @@ const useOfferBannerData = ({ l2_id }) => {
     return {
         offer_banner_data,
         iframe_url_cart_page,
+        setIframeUrlCartPage,
         generateOfferUrlAndOpenModal,
         openBrandingOfferUrl
     }

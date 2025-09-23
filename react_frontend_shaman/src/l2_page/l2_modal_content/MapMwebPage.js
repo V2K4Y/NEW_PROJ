@@ -28,7 +28,8 @@ export default function MapMwebPage({ state, handlers }) {
         paymentSuccessCallback,
         hideTestAppModal,
         testAppToggleModal,
-        updateUserDataState
+        updateUserDataState,
+        resetCartPageModalState
     } = handlers
 
     const map_component = {
@@ -70,6 +71,7 @@ export default function MapMwebPage({ state, handlers }) {
                 iframe_url_cart_page={iframe_url_cart_page}
                 paymentSuccessCallback={paymentSuccessCallback}
                 mweb_page={mweb_page}
+                resetCartPageModalState={resetCartPageModalState}
             />
         ),
         test_or_quiz_app: (

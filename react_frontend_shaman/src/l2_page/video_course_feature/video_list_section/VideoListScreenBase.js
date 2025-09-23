@@ -250,7 +250,7 @@ export default class VideosListScreenBase extends Component {
                     ? <ShowStudyMaterialModal app_language={this.props.app_language} course_api_response={this.props.video_course_api_response.video_course_details} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={true} />
                     : null
                 }
-                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} resetCartPageModalState={() => this.openCartPage(null)}/> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
