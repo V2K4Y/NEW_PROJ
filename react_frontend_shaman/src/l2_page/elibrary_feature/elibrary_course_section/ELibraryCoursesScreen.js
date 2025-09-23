@@ -37,7 +37,7 @@ export const ELibraryCoursesScreen = ({ state, handlers }) => {
         <div className="row h-100">
             <div className="col-12">
                 <CourseBanners banner_data={elibrary_courses_data} bannerClickHandler={toggleModalELibraryScreen} />
-                <CoursesScreen courses_data={elibrary_courses_data} course_feature={t('courses.elibrary.ebook')} courseClickHandler={toggleModalELibraryScreen} translate={t} app_language={i18n.language}/>
+                <CoursesScreen courses_data={elibrary_courses_data} course_feature={t('courses.elibrary.ebook')} courseClickHandler={toggleModalELibraryScreen} />
             </div>
             {show_next_modal
                 ? <ShowParentOrListScreenModal translate={t} app_language={i18n.language} paymentSuccessCallback={paymentSuccessCallback} course_api_response={elibrary_course_api_response} hideModal={() => setShowNextModal(false)} is_elib={true} />

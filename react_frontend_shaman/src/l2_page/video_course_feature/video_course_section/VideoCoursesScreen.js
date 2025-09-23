@@ -35,7 +35,7 @@ const VideoCoursesScreen = ({ updateVideoCourseDataInState, video_courses_data, 
             {video_courses_data !== null && video_courses_data.length > 0
                 ? <div className="col-12">
                     <CourseBanners banner_data={video_courses_data} bannerClickHandler={toggleNextModal} />
-                    <CoursesScreen courses_data={video_courses_data} course_feature={t('courses.video_course.video')} courseClickHandler={toggleNextModal} translate={t} app_language={i18n.language} />
+                    <CoursesScreen courses_data={video_courses_data} course_feature={t('courses.video_course.video')} courseClickHandler={toggleNextModal} />
                 </div>
                 : null
             }
