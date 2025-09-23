@@ -8,7 +8,7 @@ import useOfferBannerData from '../../hooks/useOfferBannerData';
 const OfferBanner = ({ paymentSuccessCallback, l2_id }) => {
 
     const {t} = useTranslation();
-    const { offer_banner_data, iframe_url_cart_page, generateOfferUrlAndOpenModal, openBrandingOfferUrl } = useOfferBannerData({ l2_id });
+    const { offer_banner_data, iframe_url_cart_page, setIframeUrlCartPage, generateOfferUrlAndOpenModal, openBrandingOfferUrl } = useOfferBannerData({ l2_id });
 
     return (
         offer_banner_data.length > 0
@@ -30,7 +30,7 @@ const OfferBanner = ({ paymentSuccessCallback, l2_id }) => {
                             );
                         })}
                     </Carousel>
-                    {iframe_url_cart_page ? <CartPage translate={t} iframe_url_cart_page={iframe_url_cart_page} paymentSuccessCallback={paymentSuccessCallback} /> : null}
+                    {iframe_url_cart_page ? <CartPage translate={t} iframe_url_cart_page={iframe_url_cart_page} paymentSuccessCallback={paymentSuccessCallback} resetCartPageModalState={() => setIframeUrlCartPage(null)}/> : null}
                 </div>
             </div>
             : null

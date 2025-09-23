@@ -444,7 +444,7 @@ export default class LiveClassCourseDetails extends Component {
                         <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
-                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage translate={this.props.translate} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} resetCartPageModalState={() => this.setState({ iframe_url_cart_page: null })}/> : null}
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null

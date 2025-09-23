@@ -17,6 +17,7 @@ const ELibraryListScreenBase = ({ elibrary_course_api_response, folder_id, allow
         downloaded_ebook_data,
         loader_text, search_filter_data,
         childRef,show_api_call_error_msg,
+        setIframeUrlCartPage,
         errorStateHandler, updateLoaderState, 
         openCartPage, setSearchFilterData,
         updateLoaderText,
@@ -71,7 +72,7 @@ const ELibraryListScreenBase = ({ elibrary_course_api_response, folder_id, allow
                 </div>
                 : null
             }
-            {iframe_url_cart_page ? <CartPage translate={t} iframe_url_cart_page={iframe_url_cart_page} paymentSuccessCallback={paymentSuccessCallback} /> : null}
+            {iframe_url_cart_page ? <CartPage translate={t} iframe_url_cart_page={iframe_url_cart_page} paymentSuccessCallback={paymentSuccessCallback} resetCartPageModalState={() => setIframeUrlCartPage(null)} /> : null}
             {show_api_call_error_msg !== null
                 ? <ErrorHandling errorStateHandler={errorStateHandler} />
                 : null

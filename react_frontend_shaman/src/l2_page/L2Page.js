@@ -543,7 +543,8 @@ class L2Page extends Component {
                                 paymentSuccessCallback: () => { window.redirectToPassedURLOrOpenL2AsPerCOICookie(null, true) },
                                 hideTestAppModal: () => this.setState({ iframe_url_test_app: null }),
                                 testAppToggleModal: this.testAppToggleModal,
-                                updateUserDataState: this.updateUserDataState
+                                updateUserDataState: this.updateUserDataState,
+                                resetCartPageModalState: this.setState({ iframe_url_cart_page: null })
                             }}
                         />
                     : !this.state.is_eg_coi_set
