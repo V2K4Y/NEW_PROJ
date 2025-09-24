@@ -191,7 +191,7 @@ export default class LiveClassScheduleData extends Component {
                 </Card>
                 {/* Modal for study material pdfs */}
                 {this.state.study_material_data !== null
-                    ? <ShowStudyMaterialModal translate={this.props.translate} app_language={this.props.app_language} course_api_response={this.props.course_data} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={false} />
+                    ? <ShowStudyMaterialModal course_api_response={this.props.course_data} study_material_data={this.state.study_material_data} hideStudyMaterialModal={() => this.setState({ study_material_data: null })} is_video_pdf={false} />
                     : null
                 }
             </>

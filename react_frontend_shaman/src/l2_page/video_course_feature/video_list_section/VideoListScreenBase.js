@@ -221,7 +221,7 @@ const VideosListScreenBase = forwardRef(({ video_course_api_response, folder_id,
             </Modal>
             {/* Modal for study material pdfs */}
             {study_material_data !== null
-                ? <ShowStudyMaterialModal app_language={i18n.language} course_api_response={video_course_api_response.video_course_details} study_material_data={study_material_data} hideStudyMaterialModal={() => setStudyMaterialData(null)} is_video_pdf={true} />
+                ? <ShowStudyMaterialModal course_api_response={video_course_api_response.video_course_details} study_material_data={study_material_data} hideStudyMaterialModal={() => setStudyMaterialData(null)} is_video_pdf={true} />
                 : null
             }
             {iframe_url_cart_page ? <CartPage translate={t} iframe_url_cart_page={iframe_url_cart_page} paymentSuccessCallback={paymentSuccessCallback} resetCartPageModalState={() => openCartPage(null)} /> : null}
