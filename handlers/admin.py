@@ -2191,7 +2191,7 @@ class UpdateAjaxL4(BaseHandler):
         L3_id = self.get_argument('L3_id')
         header_path = self.request.headers.get("Referer")
         joining_type = "INNER"
-        if '/admin/taxonomy' in urlparse(header_path).path:
+        if header_path and '/admin/taxonomy' in urlparse(header_path).path:
             joining_type = "LEFT"
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
