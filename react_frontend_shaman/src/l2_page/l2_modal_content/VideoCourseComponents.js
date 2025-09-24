@@ -27,8 +27,6 @@ const VideoCourseComponents = ({ state, handlers, video_ref }) => {
                         is_video_course={true}
                     />
                     : <VideosListScreenBase
-                        translate={t}
-                        app_language={i18n.language}
                         ref={video_ref}
                         paymentSuccessCallback={toggleModal}
                         video_course_api_response={video_course_api_response}
