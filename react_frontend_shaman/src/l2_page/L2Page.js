@@ -497,7 +497,7 @@ class L2Page extends Component {
                 eg_this.verifyLoginAndOpenNext();
             }
         }, this, {}, (eg_this) => eg_this.verifyLoginAndOpenNext(), true, false);
-
+        
         // Instead of adding broadcast channel in "constructor" we have choosen to add it here, because if its added in constructor then it was getting called 2 times.
         // Currently this channel, is being used exclusively to communicate logout cases.
         const bd_case_channel = getInternalBroadcastChannel();
@@ -544,7 +544,7 @@ class L2Page extends Component {
                                 hideTestAppModal: () => this.setState({ iframe_url_test_app: null }),
                                 testAppToggleModal: this.testAppToggleModal,
                                 updateUserDataState: this.updateUserDataState,
-                                resetCartPageModalState: this.setState({ iframe_url_cart_page: null })
+                                resetCartPageModalState: () => this.setState({ iframe_url_cart_page: null })
                             }}
                         />
                     : !this.state.is_eg_coi_set
