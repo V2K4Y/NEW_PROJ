@@ -9,7 +9,7 @@ export const ELibraryCoursesScreen = ({ state, handlers }) => {
 
     const {elibrary_courses_data, elibrary_course_api_response} = state;
     const {paymentSuccessCallback, updateELibraryCourseDataInState} = handlers;
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const [show_next_modal, setShowNextModal] = useState(false);
     const ref_elibrary_course_id = useRef();
 
@@ -40,7 +40,7 @@ export const ELibraryCoursesScreen = ({ state, handlers }) => {
                 <CoursesScreen courses_data={elibrary_courses_data} course_feature={t('courses.elibrary.ebook')} courseClickHandler={toggleModalELibraryScreen} />
             </div>
             {show_next_modal
-                ? <ShowParentOrListScreenModal translate={t} app_language={i18n.language} paymentSuccessCallback={paymentSuccessCallback} course_api_response={elibrary_course_api_response} hideModal={() => setShowNextModal(false)} is_elib={true} />
+                ? <ShowParentOrListScreenModal paymentSuccessCallback={paymentSuccessCallback} course_api_response={elibrary_course_api_response} hideModal={() => setShowNextModal(false)} is_elib={true} />
                 : null
             }
         </div>

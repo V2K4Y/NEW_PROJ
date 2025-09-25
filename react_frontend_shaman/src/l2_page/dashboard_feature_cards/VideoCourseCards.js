@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 const VideoCourseCards = ({ state, handlers }) => {
 
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const [show_next_modal, setShowNextModal] = useState(false);
     const video_course_id_ref = useRef(null);
     const {video_courses_data, video_course_api_response} = state;
@@ -81,7 +81,7 @@ const VideoCourseCards = ({ state, handlers }) => {
                 : null
             }
             {show_next_modal
-                ? <ShowParentOrListScreenModal translate={t} app_language={i18n.language} paymentSuccessCallback={paymentSuccessCallback} course_api_response={video_course_api_response} hideModal={() => setShowNextModal(false)} is_video_course={true} />
+                ? <ShowParentOrListScreenModal paymentSuccessCallback={paymentSuccessCallback} course_api_response={video_course_api_response} hideModal={() => setShowNextModal(false)} is_video_course={true} />
                 : null
             }
         </>

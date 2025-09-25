@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 const ELibraryCourseCards = ({ state, handlers }) => {
 
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [show_next_modal, setShowNextModal] = useState(false);
     const elibrary_course_id_ref = useRef(null);
     const {l2_id, elibrary_courses_data, elibrary_course_api_response} = state;
@@ -66,7 +66,7 @@ const ELibraryCourseCards = ({ state, handlers }) => {
                 : null
             }
             {show_next_modal
-                ? <ShowParentOrListScreenModal translate={t} app_language={i18n.language} l2_id={l2_id} paymentSuccessCallback={paymentSuccessCallback} course_api_response={elibrary_course_api_response} hideModal={() => setShowNextModal(false)} />
+                ? <ShowParentOrListScreenModal l2_id={l2_id} paymentSuccessCallback={paymentSuccessCallback} course_api_response={elibrary_course_api_response} hideModal={() => setShowNextModal(false)} />
                 : null
             }
         </>
