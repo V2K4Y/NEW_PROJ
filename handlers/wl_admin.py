@@ -1528,7 +1528,30 @@ class AddQuestion(BaseHandler):
                                             curr_que_pos_marks = update_question_l5_que_node['max_marks']
                                             curr_que_neg_marks = update_question_l5_que_node['neg_marks']
 
-                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous_for_duplicate_question, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, qa_topic_id, curr_qd_id, sol_passage, short_explanation)
+                                            async with self.settings['pool'].acquire() as connection:
+
+                                                q = '''
+                                                    SELECT l4.exam_id AS l2_id
+                                                    FROM eg_tests AS l5
+                                                    INNER JOIN eg_sections AS l4 ON l5.section_id = l4.id
+                                                    WHERE l5.id = $1;
+                                                    '''
+                                                l2_id_for_qa_topic = await connection.fetchval(q, update_question_l5_id) 
+
+                                                q = '''
+                                                    SELECT ARRAY_AGG(EGQT.ID) 
+                                                    FROM eg_global_question_tags AS EGQT 
+                                                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID 
+                                                    WHERE QTM.l2_id = $1;
+                                                    '''
+                                                all_topic_tag_id_for_l2 = await connection.fetchval(q, l2_id_for_qa_topic)
+                                                
+                                            if qa_topic_id in all_topic_tag_id_for_l2:
+                                                update_question_l5_qa_topic_id = qa_topic_id
+                                            else:
+                                                update_question_l5_qa_topic_id = None
+
+                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous_for_duplicate_question, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, update_question_l5_qa_topic_id, curr_qd_id, sol_passage, short_explanation)
                 else:
                     # For current question without the update_question_list
                     resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation, insert_que_at)
