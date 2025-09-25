@@ -4,7 +4,7 @@ import ParentFolderScreen from '../../general_components/parent_folder_screen/Pa
 import ELibraryListScreenBase from '../elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 
 const ElibraryCourseComponent = ({ state, handlers, elibrary_ref }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const { app_features_data, elibrary_courses_data, elibrary_course_api_response } = state;
     const { toggleModal, updateELibraryCourseDataInState } = handlers;
 
@@ -24,8 +24,6 @@ const ElibraryCourseComponent = ({ state, handlers, elibrary_ref }) => {
                 : elibrary_course_api_response !== null
                     ? elibrary_course_api_response.folder_details !== undefined
                         ? <ParentFolderScreen 
-                            translate={t}
-                            app_language={i18n.language}
                             paymentSuccessCallback={toggleModal}
                             course_api_response={elibrary_course_api_response}
                             is_video_course={false}
