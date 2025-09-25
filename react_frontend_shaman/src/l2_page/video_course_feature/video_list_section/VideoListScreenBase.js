@@ -74,7 +74,7 @@ const VideosListScreenBase = forwardRef(({ video_course_api_response, folder_id,
         return currently_relevant_videos_data;
     }
 
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [show_video_player_error_dialog, setShowVideoPlayerErrorDialog] = useState(null);
     const [vc_play_resume_cookie_data, setVcPlayResumeCookieData] = useState(getLatestVideoPlayDataFromCookies());
     const [search_filter_data, setSearchFilterData] = useState(video_course_api_response.video_course_details[6]);
