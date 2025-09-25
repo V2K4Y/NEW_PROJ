@@ -6,7 +6,7 @@ import ShowParentOrListScreenModal from '../../../general_components/ShowParentO
 import { useTranslation } from 'react-i18next';
 
 const VideoCoursesScreen = ({ updateVideoCourseDataInState, video_courses_data, paymentSuccessCallback, video_course_api_response }) => {
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const [show_next_modal, setShowNextModal] = useState(false);
     const video_course_id = useRef(null);
 
@@ -40,7 +40,7 @@ const VideoCoursesScreen = ({ updateVideoCourseDataInState, video_courses_data, 
                 : null
             }
             {show_next_modal
-                ? <ShowParentOrListScreenModal translate={t} app_language={i18n.language} paymentSuccessCallback={paymentSuccessCallback} course_api_response={video_course_api_response} hideModal={() => setShowNextModal(false)} is_video_course={true} />
+                ? <ShowParentOrListScreenModal paymentSuccessCallback={paymentSuccessCallback} course_api_response={video_course_api_response} hideModal={() => setShowNextModal(false)} is_video_course={true} />
                 : null
             }
         </div>
