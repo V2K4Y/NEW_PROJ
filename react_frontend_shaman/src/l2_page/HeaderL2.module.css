@@ -16,7 +16,8 @@
     font-family: poppins;
     font-weight: 500;
     padding: 1.25em;
-    width: 100%
+    width: 100%;
+    margin-inline-end: 5px; 
 }
 
 .classroom_assistance_schedule_test_count {
