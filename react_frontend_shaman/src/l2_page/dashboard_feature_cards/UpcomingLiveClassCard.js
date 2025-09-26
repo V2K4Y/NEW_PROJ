@@ -8,7 +8,7 @@ import LiveClassCourseDetails from '../live_class_feature/live_class_course_deta
 import { useTranslation } from 'react-i18next';
 
 const UpcomingLiveClassCard = ({ state, handlers }) => {
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const [live_class_course_data, setLiveClassCourseData] = useState(null);
 
     const {username, upcoming_live_class_card_data, language_json, live_class_course_cards_data, currency} = state;
@@ -109,7 +109,7 @@ const UpcomingLiveClassCard = ({ state, handlers }) => {
                 : null
             }
             {live_class_course_data !== null
-                ? <LiveClassCourseDetails translate={t} app_language={i18n.language} course_data={live_class_course_data} language_json={language_json} currency={currency} paymentSuccessCallback={paymentSuccessCallback} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)}/>
+                ? <LiveClassCourseDetails course_data={live_class_course_data} language_json={language_json} currency={currency} paymentSuccessCallback={paymentSuccessCallback} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)}/>
                 : null
             }
         </div>
