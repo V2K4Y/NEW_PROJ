@@ -10,6 +10,8 @@ const CONST_MIN = CONST_SEC*60;
 const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
+
+let BULK_DELETE_USER_ID = [];
 //#########################################
 
 var SEARCH_FIELDS = ['user_info', 'xda_device', 'android_device', 'exam_name'];
@@ -398,10 +400,13 @@ function generateTableHTML(filter_data, page_id = 1, all_custom_signup_fields, r
                     </button>
                 </td>
                 <td>
-                    ${!WHITELABEL_PRIVILEDGE_CLIENT ? edit_button : ''}
-                    <button class="btn btn-sm btn-danger m-1" id="delete_button_${data[6]}" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
-                        <i class="fa fa-trash"></i>
-                    </button>
+                    <div class="d-flex justify-content-center align-items-center " style="height:auto">
+                        ${!WHITELABEL_PRIVILEDGE_CLIENT ? edit_button : ''}
+                        <button class="btn btn-sm btn-danger m-1 delete_button" id="delete_button_${data[6]}" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                        <input style="display:none;transform: scale(1.5);" class="form-check-input bulk_delete_checkbox m-1" id="bulk_delete_checkbox${data[6]}" onclick="selectBulkIDForDelete(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="select box for delete" type="checkbox" >
+                    </div>
                 </td>
             </tr>`;
     });
@@ -519,17 +524,32 @@ function applyFilters() {
     loadGraphData();
 }
 
-function deleteUser(user_id) {
-    if (confirm('On confirmation all the data (test report, purchased packages, etc.) related to this user will be deleted.')) {
+function deleteUser(user_id = null) {
+    let idsToDelete = [];
+
+    if (user_id) {
+        // Single delete
+        idsToDelete.push(user_id);
+    } else {
+        // Bulk delete
+        toggleBulkMode(false);
+        idsToDelete = BULK_DELETE_USER_ID;
+        $("#confirm_bulk_delete").prop("disabled", true);
+    }
+
+    if (confirm('On confirmation all the data (test report, purchased packages, etc.) related to selected users will be deleted.')) {
         $('.signups_loader').css('display', 'flex');
         $('body').css('overflow','hidden');
-        let data = {'user_id' : user_id};
+
+        // Important: match backend param naming
+        let data = {'user_id[]': idsToDelete};  
         let url = ` /api/v1/generic_handler?action=delete_user&sub_action=admin_request`;
         $.post(url, data).done(function (response) {
             if (response.status) {
-                let delete_event = true
+                let delete_event = true;
                 let page_id = parseInt($('.pagination .active a').text());
                 loadTableData(page_id, delete_event);
+                BULK_DELETE_USER_ID = []; // reset after bulk delete
             } else {
                 $('.signups_loader').css('display', 'none');
                 $('body').css('overflow','auto');
@@ -541,7 +561,10 @@ function deleteUser(user_id) {
             generateAlert(false, "Something went wrong");
         });
     }
-    $('.tooltip').not($(`#delete_button_${user_id}`)).hide();
+    
+    if (user_id) {
+        $('.tooltip').not($(`#delete_button_${user_id}`)).hide();
+    }
 }
 
 function resetFilters() {
@@ -928,6 +951,52 @@ function getNiceName(word) {
         return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
     });
     return word;
+}
+
+function toggleBulkMode(isBulk) {
+    $("#bulk_delete_checkbox").prop("checked", false);
+    $("#bulk_delete_actions_buttons").css("display", isBulk ? "block" : "none");
+    $("#bulk_delete_checkbox_sec").css("display", isBulk ? "none" : "block");
+
+    $(".delete_button").css("display", isBulk ? "none" : "block");
+    $(".bulk_delete_checkbox").css("display", isBulk ? "block" : "none");
+}
+
+// Bulk delete toggle
+$("#bulk_delete_checkbox").on("change", function () {
+    toggleBulkMode($(this).prop("checked"));
+});
+
+// Cancel delete
+$("#cancel_bulk_delete").on("click", function () {
+    toggleBulkMode(false);
+    // Uncheck all individual user checkboxes
+    $(".bulk_delete_checkbox").prop("checked", false);
+
+    // Reset the array that stores selected IDs
+    BULK_DELETE_USER_ID = [];
+    $("#confirm_bulk_delete").prop("disabled", true);
+});
+
+function selectBulkIDForDelete(id) {
+    let $checkbox = $(`#bulk_delete_checkbox${id}`);
+
+    if ($checkbox.prop("checked")) {
+        // Add ID if not already in array
+        if (!BULK_DELETE_USER_ID.includes(id)) {  
+            if (BULK_DELETE_USER_ID.length < 15) {
+                BULK_DELETE_USER_ID.push(id);
+            } else {
+                // Limit reached: uncheck and warn
+                $checkbox.prop("checked", false);
+                generateAlert(false, "You cannot delete more than 15 users at a time.");
+            }
+        }
+    } else {
+        // Remove ID if unchecked
+        BULK_DELETE_USER_ID = BULK_DELETE_USER_ID.filter(item => item !== id);
+    }
+    $("#confirm_bulk_delete").prop("disabled", BULK_DELETE_USER_ID.length === 0);
 }
 
 //#######################################################################################
