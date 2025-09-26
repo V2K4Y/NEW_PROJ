@@ -1802,5 +1802,27 @@
             $('body').css('overflow-y', 'auto');    // Enable scrolling
             [$scope.show_l2, $scope.show_prep, $scope.show_l2_div, $scope.addRemCOI] = [false, false, false, []];
         });
+        $scope.copyTestUrl = (test_id) => {
+            navigator.clipboard.writeText(location.host + '/testapp/' + test_id)
+			.then(() => {
+				$scope.generateAlert(true, "Test URL copied to clipboard.");
+			})
+			.catch(err => {
+				$scope.generateAlert(false, "Failed to copy");
+			});
+        }
+
+        $scope.generateAlert = (status, msg) => {
+            $('.egAlertTop div').removeClass('alert-success');
+            $('.egAlertTop div').removeClass('alert-danger');
+            if (status) {
+                $('.egAlertTop div').addClass('alert-success');
+                $('.egAlertTop div strong').html(msg);
+            } else {
+                $('.egAlertTop div').addClass('alert-danger');
+                $('.egAlertTop div strong').html(msg);
+            }
+            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+        }
     }]);
 })(angular);
