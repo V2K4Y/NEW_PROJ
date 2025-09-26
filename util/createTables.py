@@ -5607,6 +5607,7 @@ Columns:
         >> 13: For deleting ebook
         >> 14: For deleting ebook course
         >> 15: For notification tracking
+        >> 16: Disable homepage theme or editor
             
     • event_id : Represents ID of current event.
         >> In the case of bulk import event_id will be 0 if we import all exams.
