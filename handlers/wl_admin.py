@@ -17744,9 +17744,17 @@ class ELibraryPackages(BaseHandler):
     @userAccessByRole
     async def post(self):
         action = self.get_body_argument('action')
-
         if action == "get_uploaded_ebooks":
+            course_id = self.get_body_argument('course_id', None)
             page = int(self.get_body_argument('page_id', 1))
+            exclude_already_included_ebook = '''
+                                              AND NOT EXISTS (
+                                                 SELECT 1 
+                                                 FROM eg_ebook_course_and_ebook_mapping AS ECVM2
+                                                 WHERE ECVM2.ebook_id = CDEB.ID
+                                                 AND ECVM2.course_id = %s
+                                              )
+                                              ''' % course_id
             max_rows_per_page = 15
             offset = (page - 1) * max_rows_per_page
             # Get exam filter args
@@ -17783,11 +17791,11 @@ class ELibraryPackages(BaseHandler):
                     LEFT JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
                     LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE EBC.origin_wl_id = $1 %s
+                    WHERE EBC.origin_wl_id = $1 %s %s
                     GROUP BY CDEB.ID
                     ORDER BY CDEB.date_created DESC
                     LIMIT $2 OFFSET $3;
-                    ''' % mod_optional_q
+                    ''' % (exclude_already_included_ebook, mod_optional_q)
                 db_result_ebooks = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
