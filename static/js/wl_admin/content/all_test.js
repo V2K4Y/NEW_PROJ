@@ -297,6 +297,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                         <div class="dropdown-menu dropleft">
                             ${render_test_report_page_html}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render Test Application</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="copyTestUrl(${da[5]})">Copy test link to clipboard</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
@@ -958,4 +959,14 @@ function generateAlert(status, msg) {
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
 });
+
+function copyTestUrl(test_id) {
+    navigator.clipboard.writeText(location.host + '/testapp/' + test_id)
+    .then(() => {
+        generateAlert(true, "Test URL copied to clipboard.");
+    })
+    .catch(err => {
+        generateAlert(false, "Failed to copy");
+    });
+}
 // ####################################################################################################

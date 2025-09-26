@@ -42,10 +42,27 @@
 	}
 </style>
 {% end %}
+<style>
+	/* CSS to make the alert boxes */
+    .egAlertTop {
+        position: fixed;
+        top: 120px;
+        z-index: 999999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
 {% end %}
 
 {% block body %}
-
+<div class="egAlertTop justify-content-center" style="display: none;">
+  <div class="alert alert-dismissible fade in" role="alert">
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+    <strong></strong>
+  </div>
+</div>
 <div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()" dir="{{!textDirectionCSS}}">
 	<div ng-show="ajaxLoading" class="update_loading internal_Loader">
 		<img src="{{ static_url('images/gif/loading.gif') }}" />
@@ -287,6 +304,7 @@
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
 													<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink" ng-style="exams[4] === null ? {'pointer-events': 'none'} : {'pointer-events': 'auto'}"
 														ng-bind="exams[4] == null ? vernacularStaticTextContent['TS_AttemptTests'][7] : vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+														<button class="tsMt_startLink" style="color: #4e9cd5;border: 1px solid #4e9cd5;background: none;" ng-click='copyTestUrl(exams[5])' data-toggle="tooltip" data-placement="top" title="{{!vernacularStaticTextContent['copy_url_msg'][1]}}"><i class="fa fa-copy"></i> <span ng-bind="vernacularStaticTextContent['copy_url_msg'][0]"></span></button>
 												</div>
 											</div>
 											<div id="load_more_test" ng-show="toLoad.test"><a href=""

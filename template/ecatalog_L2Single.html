@@ -100,9 +100,27 @@
 		
 	</style>
 {% end %}
+<style>
+	/* CSS to make the alert boxes */
+    .egAlertTop {
+        position: fixed;
+        top: 120px;
+        z-index: 999999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
 {% end %}
 
 {% block body %}
+<div class="egAlertTop justify-content-center" style="display: none;">
+  <div class="alert alert-dismissible fade in" role="alert">
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+    <strong></strong>
+  </div>
+</div>
 <div id="ng_cotroller_div" class="exam_course_pattern" ng-controller="TestDetailsCtrl" ng-init="load()"  dir="{{!textDirectionCSS}}">
 	<div ng-show="ajaxLoading" class="update_loading l3Loading">
 		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
@@ -1232,7 +1250,7 @@
 													<p><span ng-bind="paper[1]"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
 												</div>
 												<div class="exam_course_test_paper_start" ng-if="paper[5]">
-													<p class="lang_style">
+													<p class="lang_style mt-2">
 														<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 													</p>
 													{% if r_data.get('whitelabel_priviledge_client') %}
@@ -1242,6 +1260,7 @@
 													<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
 													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='startTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
 													{% end %}
+													<button id="test_link_copy"  ng-click='copyTestUrl(paper[5])' data-toggle="tooltip" data-placement="top" title="{{!vernacularStaticTextContent['Copy_button_tool_tip']}}"><i class="fa fa-copy"></i> </button>	
 												</div>
 												<div class="exam_course_test_paper_start test_paper_unlock" ng-if="!paper[5]">
 													<p class="lang_style">

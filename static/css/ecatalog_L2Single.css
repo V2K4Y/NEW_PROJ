@@ -2061,9 +2061,8 @@ body {
   color: #bd4e4a;
 }
 .lang_style {
-  margin: 0 0px 20px 40%;
+  margin: 0 6px 15px 40%;
   font-size: 15px;
-  text-align: center;
 }
 :dir(rtl).lang_style {
   margin: 0 40% 20px 0;
@@ -3794,4 +3793,14 @@ footer {
   body {
       display: none !important;
   }
+}
+
+.exam_course_test_paper_start #test_link_copy {
+    border: 1px solid #2ab381;
+    background: fff;
+    border-radius: 85px;
+    color: hsl(158, 62%, 43%);
+    margin-left: 3px;
+    padding: 6px 15px;
+    font-size: 15px;
 }

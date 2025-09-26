@@ -2820,6 +2820,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			location.href = $(event.target)[0].href;
 		}
 	}
+
+	$scope.copyTestUrl = (test_id) => {
+		navigator.clipboard.writeText(location.origin + test_id)
+		.then(() => {
+			$scope.generateAlert(true, "Test URL copied to clipboard.");
+		})
+		.catch(err => {
+			$scope.generateAlert(false, "Failed to copy");
+		});
+	}
 	
 	// Moengage event to send re-attempt test info
 	$scope.re_attemptTestMoengageEvent = function (test_details, event) {
@@ -3047,6 +3057,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
             $('body').css('overflow-y', 'auto')
         });
         removeBaseLoader();
+    }
+	
+	$scope.generateAlert = (status, msg) => {
+        $('.egAlertTop div').removeClass('alert-success');
+        $('.egAlertTop div').removeClass('alert-danger');
+        if (status) {
+            $('.egAlertTop div').addClass('alert-success');
+            $('.egAlertTop div strong').html(msg);
+        } else {
+            $('.egAlertTop div').addClass('alert-danger');
+            $('.egAlertTop div strong').html(msg);
+        }
+        $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
     }
 }]);
 })(angular);
