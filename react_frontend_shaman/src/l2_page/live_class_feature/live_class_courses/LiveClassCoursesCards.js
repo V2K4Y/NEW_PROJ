@@ -51,7 +51,7 @@ import { useTranslation } from 'react-i18next';
                 </Card.Body>
             </Card>
             {live_class_course_data !== null && language_json !== null
-                ? <LiveClassCourseDetails translate={t} app_language={i18n.language} paymentSuccessCallback={paymentSuccessCallback} course_data={live_class_course_data} language_json={language_json} currency={currency} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)}/>
+                ? <LiveClassCourseDetails paymentSuccessCallback={paymentSuccessCallback} course_data={live_class_course_data} language_json={language_json} currency={currency} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)}/>
                 : null
             }
         </>

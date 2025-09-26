@@ -9,7 +9,7 @@ const LiveClassCoursesScreen = ({ state, handlers }) => {
     const { currency, username, live_class_course_cards_data, language_json } = state;
     const { paymentSuccessCallback } = handlers;
 
-    const {t,i18n} = useTranslation();
+    const {t} = useTranslation();
     const [live_class_course_data, setLiveClassCourseData] = useState(null);
     const [search_filter_data, setSearchFilterData] = useState(live_class_course_cards_data);
 
@@ -43,7 +43,7 @@ const LiveClassCoursesScreen = ({ state, handlers }) => {
                     </div>
                 </div>
                 {live_class_course_data !== null
-                    ? <LiveClassCourseDetails translate={t} app_language={i18n.language} paymentSuccessCallback={paymentSuccessCallback} course_data={live_class_course_data} language_json={language_json} currency={currency} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)} />
+                    ? <LiveClassCourseDetails paymentSuccessCallback={paymentSuccessCallback} course_data={live_class_course_data} language_json={language_json} currency={currency} username={username} hideCourseDetailsScreen={() => setLiveClassCourseData(null)} />
                     : null
                 }
             </>
