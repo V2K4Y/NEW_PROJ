@@ -11413,59 +11413,75 @@ class GenericHandler(BaseHandler):
 
     @authenticated
     async def post(self, version):
-        async def deleteUserFromDB(connection, target_user_id, sub_action, target_user_details=None):
+        async def deleteUserFromDB(connection, target_user_ids, sub_action, target_user_details_list=None):
             async with connection.transaction():
-                q = "DELETE FROM eg_%s_question_input_analytics WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_test_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_ranker WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_user_report WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
+                q = "DELETE FROM eg_%s_question_input_analytics WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_test_session WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_ranker WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_user_report WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
                 q = '''
                     DELETE FROM eg_%s_quiz_ranker
                     WHERE report_id IN (
                         SELECT ID
                         FROM eg_%s_quiz_report
-                        WHERE user_id = $1
+                        WHERE user_id = ANY($1::int[])
                     );
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_quiz_report WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_user_fcm_token_mapping WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_quiz_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_payment_temp_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM  eg_%s_user_id_package_map  WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q,target_user_id)
-                
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_quiz_report WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_user_fcm_token_mapping WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_quiz_session WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_payment_temp_session WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_user_id_package_map WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
                 if sub_action == 'admin_request':
-                    q = "UPDATE eg_%s_payment_transactions SET user_id = $1 WHERE user_id = $2;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user, target_user_id)
+                    q = "UPDATE eg_%s_payment_transactions SET user_id = $1 WHERE user_id = ANY($2::int[]);" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user, target_user_ids)
                 else:
-                    q = "DELETE FROM eg_%s_payment_transactions WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, target_user_id)
+                    q = "DELETE FROM eg_%s_payment_transactions WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                    await connection.execute(q, target_user_ids)
 
-                q = "UPDATE eg_%s_coupons SET alloted_user_id = NULL WHERE alloted_user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_report_question WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_group_user_map WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_usermeta WHERE user_id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                q = "DELETE FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
-                await connection.execute(q, target_user_id)
-                if target_user_details is not None:
-                    q = "INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta) VALUES ($1, $2, $3, $4, $5);"
-                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 4, target_user_id, escape.json_encode({'user_name': target_user_details['user_name'],'user_email': target_user_details['user_email'], 'phone' : target_user_details['user_phone'], 'date_of_joining': datetime.strftime(target_user_details['date_created'], '%Y-%m-%d %H:%M:%S.%f%z'), 'action': 'admin_request' if sub_action == 'admin_request' else 'self_request'}))
+                q = "UPDATE eg_%s_coupons SET alloted_user_id = NULL WHERE alloted_user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
 
+                q = "DELETE FROM eg_%s_report_question WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_group_user_map WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_login_session WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_usermeta WHERE user_id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                q = "DELETE FROM eg_%s_users WHERE id = ANY($1::int[]);" % self.eg_hosttable_prefix
+                await connection.execute(q, target_user_ids)
+
+                # Insert audit logs for each deleted user if details provided
+                if target_user_details_list:
+                    for target_user_details in target_user_details_list:
+                        q = "INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES ($1, $2, $3, $4, $5);"
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 4, target_user_details['id'], escape.json_encode({'user_name': target_user_details['user_name'],'user_email': target_user_details['user_email'], 'phone' : target_user_details['user_phone'], 'date_of_joining': datetime.strftime(target_user_details['date_created'], '%Y-%m-%d %H:%M:%S.%f%z'), 'action': 'admin_request' if sub_action == 'admin_request' else 'self_request'}))
         action = self.get_argument('action', None)
 
         if action == "save_book_shipping_info" :
@@ -11695,28 +11711,42 @@ class GenericHandler(BaseHandler):
 
         elif action == 'delete_user':
             sub_action = self.get_argument('sub_action', None)
-            target_user_id = self.current_user
+            target_user_ids = [self.current_user]  # default to current user
             if sub_action == 'admin_request':
                 if self.access_level > 4:
                     return self.write_api_response("", False, "You are not authorized to delete an account")
                 else:
-                    target_user_id = int(self.get_argument('user_id', None))
-
+                    # Accept multiple IDs for bulk delete
+                    target_user_ids = [int(uid) for uid in self.get_body_arguments('user_id[]')]
             # Currently its only being called from iPhone and is very limited in covering the number of tables. Its was created just to bypass the compliance regulations of the iphone in minimal way.
             # TODO: Handle payment table deletions properly to prevent accounting issues later.
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT user_name, date_created, user_email, user_phone, access_level FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
-                target_user_details = await connection.fetchrow(q, target_user_id)
+                # Fetch details for all target users
+                q = '''
+                    SELECT id, user_name, date_created, user_email, user_phone, access_level
+                    FROM eg_%s_users
+                    WHERE id = ANY($1::int[]);
+                    '''% self.eg_hosttable_prefix
+                target_user_details_list = await connection.fetch(q, target_user_ids)
 
+                # Restrict delete if question_analytics exists (only if single-user mode applies)
                 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                    q = "SELECT COUNT(1) FROM eg_%s_question_input_analytics WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    question_analtyics = await connection.fetchval(q, target_user_id)
-                    if question_analtyics:
-                        return self.write_api_response("", False, "This user can't be deleted because question input anaytics table holds the data associated with this user.")
+                    q = '''
+                        SELECT COUNT(1) 
+                        FROM eg_%s_question_input_analytics 
+                        WHERE user_id = ANY($1::int[]);
+                        ''' % self.eg_hosttable_prefix
+                    question_analytics = await connection.fetchval(q, target_user_ids)
+                    if question_analytics:
+                        return self.write_api_response("", False, "Some users can't be deleted because question input analytics table holds their data.")
 
-                if sub_action == 'admin_request' and target_user_details and target_user_details['access_level'] != 9:
-                    return self.write_api_response("", False, "Admin account can't be deleted")
-                await deleteUserFromDB(connection, target_user_id, sub_action, target_user_details)
+                # Prevent deleting Admin accounts (bulk safe)
+                if sub_action == 'admin_request' and target_user_details_list:
+                    for details in target_user_details_list:
+                        if details['access_level'] != 9:
+                            return self.write_api_response("", False, "Admin account can't be deleted")
+
+                await deleteUserFromDB(connection, target_user_ids, sub_action, target_user_details_list)
             return self.write_api_response(1)
 
         elif action == 'multi_test_creation_from_tibet':
@@ -11852,7 +11882,7 @@ class GenericHandler(BaseHandler):
                 if not guest_user_id:
                     return self.write_api_response("", False, "No purchase has been made from this device.")
                 # Passing 'admin_request' within the function ensures that the transactions from guest_user_id are transferred to the current user.
-                await deleteUserFromDB(connection, guest_user_id, 'admin_request')
+                await deleteUserFromDB(connection, [guest_user_id], 'admin_request')
             return self.write_api_response(1)
 
         else:

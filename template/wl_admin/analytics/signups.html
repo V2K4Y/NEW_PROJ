@@ -55,6 +55,16 @@
                     <strong>Students</strong>
                 </div>
                 <div class="pull-right-md">
+                    <div class="btn  btn-sm margin-top-sm">
+                        <label for="bulk_delete_checkbox" style="margin: 0;" id="bulk_delete_checkbox_sec">
+                            <input type="checkbox" id="bulk_delete_checkbox" style="vertical-align: middle">
+                            <span>Bulk Users Delete</span>
+                        </label>
+                        <div id="bulk_delete_actions_buttons" style="display:none; margin-top:0;position: fixed;bottom: 10vh;left: 50%;z-index: 9999999999999;right: 50%;transform: translateX(-50%);">
+                            <button id="confirm_bulk_delete" type="button" class="btn btn-info" style="background-color: #20a8d8;color: white;" onclick="deleteUser()" disabled>Confirm</button>
+                            <button id="cancel_bulk_delete" type="button" class="btn btn-danger " style="background-color: #b00;">Cancel</button>
+                        </div>
+                    </div>
                     <select id="report_dropdown" class="btn btn-secondary btn-sm margin-top-sm" onchange="getSignupReport()">
                         <option value="" selected>Signup Report Options</option>
                         <option value="this_week">This Week</option>
