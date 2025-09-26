@@ -532,14 +532,14 @@ function uploadNewEbook(slide_index, trigger_file_select) {
     }
 }
 
-function useEbookFromGallery() {
-    $("#modal_add_ebook_from_gallery").modal("show");
+function useEbookFromGallery(course_id, folder_index) {
+    $("#modal_add_ebook_from_gallery").modal("show").find('.modal-body').data({'course_id' : course_id, 'folder_index' : folder_index});
 }
 
-function resetSearchGalleryEbookFilters() {
+function resetSearchGalleryEbookFilters(called_by_button_click=false, course_id) {
     updateNextTaxonomyDropdownLevels("search_ebook", -1, null);
     $("#modal_add_ebook_from_gallery input[name='ebook_name']").val("");
-    applySearchEbookFromGalleryFilters(1, true);
+    applySearchEbookFromGalleryFilters(1, true, course_id);
 }
 
 function resetExistingCoursesFilters() {
@@ -550,7 +550,7 @@ function resetExistingCoursesFilters() {
 
 //################################### UTILITY FUNCTIONS ###############################################
 
-function applySearchEbookFromGalleryFilters(page_id, reset = false) {
+function applySearchEbookFromGalleryFilters(page_id, reset = false, course_id = null) {
     function getExamTaggedEbookDataHTML(dataset, max_entries_per_page, current_selected_page) {
         let html = "";
         if (dataset.length > 0) {
@@ -593,6 +593,10 @@ function applySearchEbookFromGalleryFilters(page_id, reset = false) {
         'action': 'get_uploaded_ebooks',
         'page_id': page_id,
     };
+    course_id = $("#modal_add_ebook_from_gallery .modal-body").data('course_id');
+    if (course_id) {
+        request_ds['course_id'] = course_id;
+    }
 
     if(!reset) {
         let selcted_l0_id = $(`#search_ebook_L0 option:selected`).val();
@@ -791,7 +795,7 @@ function appendEbookUploadHTML(existing_course_getting_edited, folder_index=null
                 <div class="row form-group justify-content-center row_ebook_source">
                     <label class="col-md-3 col-form-label">Ebook Source <sup class="red">*</sup></label>
                     <div class="col-md-6">
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useEbookFromGallery()">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useEbookFromGallery(${NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE ? $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").data('course_id') : null}, ${!NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE ? $("#modal_existing_ebook_in_selected_course .modal-body #table_existing_ebooks").data('folder_index') : null})">
                             <i class="fa fa-folder-open"></i>&nbsp;<span>My Uploaded Ebooks</span>
                         </button>
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="uploadNewEbook(${slide_index}, true)">
@@ -1505,8 +1509,9 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                 }
                  // Add click events on search and reset button
                 setSearchAndResetHandlers(course_id, encoded_course_name, total_ebooks_in_course);
-                $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
-                $("#modal_existing_ebook_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0});    // Show the modal and scroll to the top of the modal's body
+                $('[data-toggle="tooltip"]').tooltip();   
+                // Enable the tooltip present in the HTML
+                $("#modal_existing_ebook_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0}).find('#table_existing_ebooks').data({'course_id': course_id});    // Show the modal and scroll to the top of the modal's body
             } else {
                 alert(resp.msg);
             }
@@ -2473,10 +2478,12 @@ function addCustomHighlights(editing = false) {
 
 // Attach event listener to get existing ebooks when modal is getting opened/closed
 $('#modal_add_ebook_from_gallery').on('show.bs.modal', function (e) {
-    if (NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE) {
+    setTimeout(() => {
+        if (NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE) {
         $("#modal_existing_ebook_in_selected_course").modal("hide");
     }
-    resetSearchGalleryEbookFilters();
+    resetSearchGalleryEbookFilters(true, $("#modal_add_video_from_gallery .modal-body").data('course_id'));
+    }, 100)
 });
 $('#modal_add_ebook_from_gallery').on('hide.bs.modal', function (e) {
     if (NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE) {
