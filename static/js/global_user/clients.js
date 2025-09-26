@@ -742,8 +742,11 @@ function showPreviewUIFormFields() {
 
 function createTemplatePreviewUI(json_data="") {
     let table_data = '';
-    let customization_data = ""
+    let customization_data = "";
     let options_html = "";
+    let disable_options_html = ``;
+    let no_of_theme = 0;
+    let is_editor_available = 0;
     // ads theme in the dropdown from here
     let themes = [["2", "- Educator"], ["3", "- Createor"], ["4", "- Yoga"], ["5", "- Music"], ["6", "- K5"]];
     customization_data =  json_data['ui_customization_data'];
@@ -765,10 +768,16 @@ function createTemplatePreviewUI(json_data="") {
             let purchased_product = '';
             if (element[3] == 7) {
                 purchased_product = template_transaction_type_mappng[element[0]['template']]
+                disable_options_html += `<option value="[${element[0]['template']}, 7]">${purchased_product}</option>`;
+                no_of_theme += 1;
             } else if (element[3] == 8) {
                 purchased_product = 'Live Editor';
+                disable_options_html += `<option value="[-1, 8]">${purchased_product}</option>`;
+                is_editor_available = 1;    
             } else if (element[3] === 9) {
                 purchased_product = `${template_transaction_type_mappng[element[0]['template']]} + Live Editor`;
+                disable_options_html += `<option value="[${element[0]['template']}, 9]">${purchased_product}</option>`;
+                is_editor_available = 1;
             }
 
             table_data += `
@@ -841,7 +850,27 @@ function createTemplatePreviewUI(json_data="") {
             </button>
         </div>
         <input type="submit" style="display: none;">` : ''}
-    `;
+        ${ disable_options_html.length ? `<div class="ui_preview_field form-group row align-items-center">
+            <label class="col-md-3 text-center">
+                <b>Disable Selected Themes</b>
+            </label>
+            <div class="col-md-8">
+                <input type="checkbox" id="disable_option" onclick="disableOptionTheme()">
+            </div>
+        </div>` : ''}
+
+        <div class="ui_preview_field form-group row align-items-center d-none" id="disable_option_container">
+            <label class="col-md-3 text-center">
+                <b>Select Themes For Disable</b>
+            </label>
+            <div class="col-md-9">
+                <select id="disabletemplates" name="disabletemplates" class="form-control" style="width: 100% !important; height: 36px !important;" required>
+                    ${disable_options_html}
+                </select>
+            </div>
+            <div class="text-center w-100 mt-2"><button class="btn btn-danger" type="button" onclick="disableThemeHomepage(this, ${no_of_theme}, ${is_editor_available})"> Disable </button></div>
+        </div>
+        `;
     
     if (json_data) {
         $('#home_page_customozation').html(html);
@@ -3780,4 +3809,48 @@ function configureSSL(btn_node) {
     });
 }
 
+function disableThemeHomepage(btn, no_of_theme, is_editor_available){
+    let confirmation = "";
+    let select_option = JSON.parse($("#disabletemplates").val());
+    if(select_option[1] == 9 || (no_of_theme == 1 && is_editor_available == 1 && select_option[1] != 8)){
+       confirmation += "Deleting it will disable the Live Editor, though you can enable it again later.";
+    }
+    if(confirm(`Are you sure you want to delete this ${select_option[1] == 8 ? "live editor": "theme"}?\n${confirmation}`)){
+        let url = `/api/v1/global_user/ajax_clients?action=disable_selected_theme`;
+        let data = {
+            'theme': select_option[0],
+            'client_id': parseInt(getCurrentClientId()),
+            'transaction_type': select_option[1],
+        }
+        $(btn).prop('disabled', true);
+        $.post(url, data, function(resp) {
+            if(resp.status) {
+                generateAlert(true, resp.msg);
+                let url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${parseInt(getCurrentClientId())}`;
+                $.getJSON(url, function(resp) {
+                    if(resp.status) {
+                        let json_data = resp.result.data;
+                        createTemplatePreviewUI(json_data);
+                    }
+                });
+            } 
+            else {
+                generateAlert(false, resp.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        }).always(function() {
+            $(btn).prop('disabled', false);
+        });
+    }
+}
+
+function disableOptionTheme(){
+    if($("#disable_option").prop("checked")){
+        $("#disable_option_container").removeClass("d-none").addClass("d-flex").show();
+    }
+    else{
+        $("#disable_option_container").removeClass("d-flex").addClass("d-none").hide(); 
+    }
+}
 // ####################################################################################################

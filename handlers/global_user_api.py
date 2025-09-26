@@ -1045,6 +1045,73 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, escape.json_encode(json_data_dict), 'json_owner_details', client_id)
             self.write_api_response(1)
 
+        elif action == 'disable_selected_theme':
+            client_id = int(self.get_argument('client_id'))
+            theme_selcted = self.get_argument('theme')
+            transaction_type = int(self.get_argument('transaction_type')) # 7: only theme, 8: live editor, 9: theme + editor
+            event_meta = ""
+            if transaction_type == 7:
+                event_meta = "template : %s" % theme_selcted
+            elif transaction_type == 8:
+                event_meta = "live editor"
+            else:
+                 event_meta = "template : %s with editor" % theme_selcted
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value 
+                    FROM eg_whitelabel_client_features 
+                    WHERE meta_key = 'ft_allow_homepage_customization' AND client_id= $1;
+                    '''
+                theme_available_data = await connection.fetchval(q, client_id)
+                parsed_theme_available_data = escape.json_decode(theme_available_data)
+          
+                is_delete_editor = ""
+                # Check whether we delete last theme or not.
+                if len(parsed_theme_available_data[1]) == 2 and transaction_type == 7:
+                    is_delete_editor = "OR transaction_type = 8"
+
+                async with connection.transaction():
+                    if transaction_type == 7:
+                        # Only theme disable.
+                        q = '''
+                            DELETE FROM eg_global_user_transaction
+                            WHERE origin_wl_id = $1 AND ((transaction_type = $2 AND transaction_meta::jsonb ->> 'template' = $3) %s);
+                            ''' % is_delete_editor
+                        await connection.execute(q, client_id, transaction_type, theme_selcted)
+                    else:
+                        # Only live editor or theme + editor disable according to transaction_type.
+                        q = '''
+                            DELETE FROM eg_global_user_transaction
+                            WHERE transaction_type = $1 AND origin_wl_id = $2;
+                            '''
+                        await connection.execute(q, transaction_type, client_id)
+                        parsed_theme_available_data.pop()
+                    
+                    if transaction_type in [7,9]:
+                        # The theme we are disabling is already in use, so we need to switch to another one.
+                        if theme_selcted == parsed_theme_available_data[0]:
+                            parsed_theme_available_data[0] = "1"
+                        parsed_theme_available_data[1].remove(theme_selcted)
+                    
+                    if len(parsed_theme_available_data[1]) > 1:
+                        q = '''
+                            UPDATE eg_whitelabel_client_features 
+                            SET meta_value = $1
+                            WHERE client_id = $2 AND meta_key = 'ft_allow_homepage_customization';
+                            '''
+                        await connection.execute(q, escape.json_encode(parsed_theme_available_data), client_id)
+                    else:
+                        q = '''
+                            DELETE FROM eg_whitelabel_client_features 
+                            WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';
+                            '''
+                        await connection.execute(q, client_id)
+                    q = "INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta) VALUES ($1, $2, $3, $4, $5);"
+                    await connection.execute(q, client_id, self.current_user, 16, self.current_user, event_meta)
+                        
+            return self.write_api_response("", True, "Selected Theme is disable successfully")
+                    
         elif action == 'enable_client_t_plus_2': 
             json_data = escape.json_decode(self.request.body.decode())
             origin_wl_id = json_data['client_id']
