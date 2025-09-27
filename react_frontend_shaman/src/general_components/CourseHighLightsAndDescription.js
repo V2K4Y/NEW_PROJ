@@ -1,9 +1,10 @@
-import React, { Component, createRef } from 'react';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
 import start_icon from '../assests/star_icon.png';
 import $ from 'jquery';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-export default class CourseHighLightsAndDescription extends Component {
+const CourseHighLightsAndDescription = forwardRef(({ course_api_response, course_key }, ref) => {
     /*
         This class is defined to show course description & highlights.
         Props received by this class-
@@ -22,89 +23,91 @@ export default class CourseHighLightsAndDescription extends Component {
                 10. - course highlights list for video
     */
 
-    constructor(props) {
-        super(props);
-        this.state = {
-            show_expand_collapse_arrow: false,
-            is_text_expanded: false
-        };
-        this.ref_course_description = createRef();
-        this.description_collapsed_height = "2.9rem";
-        this.description_max_height = 0;
-        // courses api response
-        this.description_index = this.props.course_key === "video_course_key" ? 9 : 8;
-        this.highlights_index = this.props.course_key === "video_course_key" ? 10 : 9;
-        this.parsed_data = JSON.parse(this.props.course_api_response[this.description_index]);
-        this.highlights_data = this.parsed_data && this.parsed_data.custom_highlights !== undefined ? this.parsed_data.custom_highlights : this.props.course_api_response[this.highlights_index];
-    }
+    const { t } = useTranslation();
+    const [show_expand_collapse_arrow, setShowExpandCollapseArrow] = useState(false);
+    const [is_text_expanded, setIsTextExpanded] = useState(false);
 
-    componentDidMount() {
-        this.calculateDescriptionHeight();
-    }
+    const ref_course_description = useRef(null);
+    const description_collapsed_height = "2.9rem";
+    const description_max_height = useRef(0);
+    const description_index = course_key === "video_course_key" ? 9 : 8;
+    const highlights_index = course_key === "video_course_key" ? 10 : 9;
+    const parsed_data = JSON.parse(course_api_response[description_index]);
+    const highlights_data = parsed_data && parsed_data.custom_highlights !== undefined ? parsed_data.custom_highlights : course_api_response[highlights_index];
 
-    // Function to calculate height of description
-    calculateDescriptionHeight = () => {
-        const description_element = $(this.ref_course_description.current);
+    const toggleDescription = () => {
+        setIsTextExpanded((prev) => {
+            const new_state = !prev;
+            const description_element = ref_course_description.current;
+            if (description_element) {
+                description_element.style.height = new_state
+                    ? `${description_max_height.current}px`
+                    : description_collapsed_height;
+            }
+
+            return new_state;
+        });
+    };
+
+    const calculateDescriptionHeight = useCallback(() => {
+        // Function to calculate height of description
+        const description_element = $(ref_course_description.current);
         // Temporarily remove the height to calculate the full height
         description_element.css("height", "auto");
-        this.description_max_height = description_element.height();
-        this.setState({ show_expand_collapse_arrow: false });
+        description_max_height.current = description_element.height();
+        setShowExpandCollapseArrow(false);
         // To set the height of description and show expand/collapse button accordingly
-        if (this.description_max_height > 48) {
-            $(this.ref_course_description.current).css("height", this.description_collapsed_height);
-            this.setState({
-                is_text_expanded: false,
-                show_expand_collapse_arrow: true
-            });
+        if (description_max_height.current > 48) {
+            $(ref_course_description.current).css("height", description_collapsed_height);
+            setIsTextExpanded(false);
+            setShowExpandCollapseArrow(true);
         }
-    }
+    }, [])
 
-    toggleDescription() {
-        this.setState(
-            (prev_state) => ({ is_text_expanded: !prev_state.is_text_expanded }),() => {
-                const description_element = this.ref_course_description.current;
-                if (description_element) {
-                    description_element.style.height = this.state.is_text_expanded ? `${this.description_max_height}px` : this.description_collapsed_height;
-                }
-            }
-        );
-    }
+    useImperativeHandle(ref, () => ({
+        // Expose methods to parent via ref
+        calculateDescriptionHeight: calculateDescriptionHeight
+    }));
 
-    render() {
-        return (
-            <div className="row" style={{ margin: '5px' }}>
-                <div style={{ padding: '0 12px', fontSize: '14px', fontWeight: '400' }}>
-                    {(this.props.course_api_response[this.highlights_index] || this.props.course_api_response[this.description_index]) ? <b>{this.props.translate('courses.highlights_and_description.about_course')}:</b> : null }
-                    <div>
-                        {(this.highlights_data)
-                            ? this.highlights_data.map((item, id) => (
-                                <div className="d-flex align-items-center" key={id}>
-                                    <img className="h-25" src={start_icon} alt="star icon" style={{ marginInlineEnd: '0.5em' }} />
-                                    <div>{item}</div>
-                                </div>
-                            ))
-                            : null
-                        }
-                    </div>
-                    {this.props.course_api_response[this.description_index]
-                        ? <>
-                            <div ref={this.ref_course_description} style={{ overflow: 'hidden', transition: 'height 0.5s ease'}}>
-                                {this.parsed_data.about}
+    useEffect(() => {
+        calculateDescriptionHeight();
+    }, [calculateDescriptionHeight]);
+
+    return (
+        <div className="row" style={{ margin: '5px' }}>
+            <div style={{ padding: '0 12px', fontSize: '14px', fontWeight: '400' }}>
+                {(course_api_response[highlights_index] || course_api_response[description_index]) ? <b>{t('courses.highlights_and_description.about_course')}:</b> : null}
+                <div>
+                    {(highlights_data)
+                        ? highlights_data.map((item, id) => (
+                            <div className="d-flex align-items-center" key={id}>
+                                <img className="h-25" src={start_icon} alt="star icon" style={{ marginInlineEnd: '0.5em' }} />
+                                <div>{item}</div>
                             </div>
-                            {this.state.show_expand_collapse_arrow
-                                ? <div className="d-flex justify-content-center" onClick={() => this.toggleDescription()}>
-                                    <button type="button" className="btn btn-danger btn-sm mt-2 mb-1 d-flex align-items-center justify-content-between" style={{ padding: '0 8px', boxShadow: 'none', fontSize: '12px', borderRadius: '12px' }} aria-expanded={this.state.is_text_expanded}>
-                                        {this.state.is_text_expanded ? this.props.translate('courses.highlights_and_description.show_less') + ' ' : this.props.translate('courses.highlights_and_description.show_more') + ' '}
-                                        {this.state.is_text_expanded ? <MdOutlineExpandLess style={{ marginInlineStart: '3px'}}/> : <MdOutlineExpandMore style={{ marginInlineStart: '3px'}}/>}
-                                    </button>
-                                </div>
-                                : null
-                            }
-                        </>
+                        ))
                         : null
                     }
                 </div>
+                {course_api_response[description_index]
+                    ? <>
+                        <div ref={ref_course_description} style={{ overflow: 'hidden', transition: 'height 0.5s ease' }}>
+                            {parsed_data.about}
+                        </div>
+                        {show_expand_collapse_arrow
+                            ? <div className="d-flex justify-content-center" onClick={() => toggleDescription()}>
+                                <button type="button" className="btn btn-danger btn-sm mt-2 mb-1 d-flex align-items-center justify-content-between" style={{ padding: '0 8px', boxShadow: 'none', fontSize: '12px', borderRadius: '12px' }} aria-expanded={is_text_expanded}>
+                                    {is_text_expanded ? t('courses.highlights_and_description.show_less') + ' ' : t('courses.highlights_and_description.show_more') + ' '}
+                                    {is_text_expanded ? <MdOutlineExpandLess style={{ marginInlineStart: '3px' }} /> : <MdOutlineExpandMore style={{ marginInlineStart: '3px' }} />}
+                                </button>
+                            </div>
+                            : null
+                        }
+                    </>
+                    : null
+                }
             </div>
-        );
-    }
-}
+        </div>
+    );
+})
+
+export default CourseHighLightsAndDescription

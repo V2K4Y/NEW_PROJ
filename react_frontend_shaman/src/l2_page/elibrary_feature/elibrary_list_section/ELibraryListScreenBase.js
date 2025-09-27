@@ -8,21 +8,38 @@ import Search from '../../../general_components/Search/Search';
 import { ELibraryCard } from './ELibraryCard';
 import { useELibraryListScreenBase } from '../../../hooks/useELibraryListScreenBase';
 import { useTranslation } from 'react-i18next';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-const ELibraryListScreenBase = ({ elibrary_course_api_response, folder_id, allow_e_books_download, paymentSuccessCallback }) => {
+const ELibraryListScreenBase = forwardRef(({ elibrary_course_api_response, folder_id, allow_e_books_download, paymentSuccessCallback }, ref) => {
 
-    const {t} = useTranslation();
-    const { 
+    const { t } = useTranslation();
+    const child_ref = useRef();
+
+    const {
         iframe_url_cart_page, api_call_data_loading,
         downloaded_ebook_data,
         loader_text, search_filter_data,
-        childRef,show_api_call_error_msg,
+        show_api_call_error_msg,
         setIframeUrlCartPage,
-        errorStateHandler, updateLoaderState, 
+        errorStateHandler, updateLoaderState,
         openCartPage, setSearchFilterData,
         updateLoaderText,
         updateDownloadedData
     } = useELibraryListScreenBase({ elibrary_course_api_response });
+
+    useImperativeHandle(ref, () => ({
+        calculateDescriptionHeight() {
+            if (child_ref.current?.calculateDescriptionHeight) {
+                child_ref.current.calculateDescriptionHeight();
+            }
+        }
+    }));
+
+    useEffect(() => {
+        if (child_ref.current?.calculateDescriptionHeight) {
+            child_ref.current.calculateDescriptionHeight();
+        }
+    }, []);
 
     return (
         <div className="row h-100">
@@ -36,13 +53,13 @@ const ELibraryListScreenBase = ({ elibrary_course_api_response, folder_id, allow
                         <CardImages image_src={`${BASE_URL}${elibrary_course_api_response[3]}`} />
                     </div>
                     {/*  
-                        1. - "ref={(ref) => this.childRef = ref}"" Pass reference to Parent Component
+                        1. - "ref={(ref) => this.child_ref = ref}"" Pass reference to Parent Component
                         2. - refrence = https://stackoverflow.com/questions/37647061/how-do-i-access-refs-of-a-child-component-in-the-parent-component#answer-46467721
                     */}
-                    <CourseHighLightsAndDescription translate={t} course_api_response= {elibrary_course_api_response} ref={childRef} />
+                    <CourseHighLightsAndDescription translate={t} course_api_response={elibrary_course_api_response} ref={child_ref} />
                     <div className='flex-grow-1' style={{ margin: '0.83em 0.7em' }}>
                         <div className={`row ${search_filter_data?.length === 0 ? 'h-100' : ''}`}>
-                            {elibrary_course_api_response[6].length > 1 
+                            {elibrary_course_api_response[6].length > 1
                                 ? <Search data_to_be_filtered={elibrary_course_api_response[6]} setFilteredData={(data) => setSearchFilterData(data)} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.ebook')} />
                                 : null
                             }
@@ -79,6 +96,6 @@ const ELibraryListScreenBase = ({ elibrary_course_api_response, folder_id, allow
             }
         </div>
     )
-}
+})
 
 export default ELibraryListScreenBase;
