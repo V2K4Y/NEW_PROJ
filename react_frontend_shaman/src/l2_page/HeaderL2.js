@@ -43,9 +43,15 @@ const HeaderL2 = ({ state, handlers }) => {
             <div className="col-12">
                 <div className={`d-flex ${styles.l2_header}`}>
                     <Sidebar translate={t} app_language={i18n.language} pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={toggleLoginModal} toggleL2Modal={toggleL2Modal} app_features_data={app_features_data} user_data={user_data} app_data={app_data} testAppToggleModal={testAppToggleModal} is_live_class_enabled={is_live_class_enabled} updateUserDataState={updateUserDataState} l2_id={l2_id} l2_name={l2_name} />
-                    <div onClick={() => toggleCoiModal(true)} className={styles.l2_name}> {l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
+                    <div onClick={() => toggleCoiModal(true)} className={styles.l2_name}> <span>{l2_name}</span> <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
                     {!isAppOpenedByAppleUserLooseCheck() && !DISABLE_HOMEPAGE_WEBVIEW.includes(BASE_URL)
-                        ? <div className='d-flex' style={{ marginInlineEnd: isIosOrAndroidOpened() || available_languages_length <= 1 ? '10px' : '0' }} onClick={() => openHomepage()}>
+                        ? <div className='d-flex' style={{ marginInlineEnd: isIosOrAndroidOpened() || available_languages_length <= 1 ? '10px' : '0' }}
+                                onClick={(e) => {
+                                    // prevents click from bubbling to parent or neighbor elements
+                                    e.stopPropagation();
+                                    openHomepage();
+                                }}
+                            >
                             <div className='m-auto' style={{ width: '1.5em', height: '1.5em' }}>
                                 <AiOutlineHome style={{ fontSize: '1.4em' }} />
                             </div>
