@@ -10,6 +10,7 @@ import ErrorHandling from '../../general_components/ErrorHandling';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import SettingsModal from './SettingsModal';
 import SidebarMenu from './SidebarMenu';
+import ConfirmationMessage from '../../general_components/ConfirmationMessage';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -28,6 +29,7 @@ export default class L2Sidebar extends Component {
             show_modal_result: false,
             show_profile_header_info_modal: false,
             show_modal_settings: false,
+            show_confirm_alert_on_logout: false,
             // Error message state
             show_api_call_error_msg: null,
             // Loader visibility state of each modal
@@ -612,6 +614,13 @@ export default class L2Sidebar extends Component {
         });
     }
 
+    handleLogoutConfirm = () => {
+        // If user confirms to log out, then call the logout functionality.
+        this.setState({ show_confirm_alert_on_logout: false}, () => {
+            this.logoutFunctionality();
+        })
+    }
+
     render() {
         return (
             <div className="row position-relative">
@@ -628,7 +637,7 @@ export default class L2Sidebar extends Component {
                         onOpen: () => this.setState({ show_sidebar_menu: true }),
                         onClose: () => this.setState({ show_sidebar_menu: false }),
                         generateSidebarUrlAndOpenModal: (data) => this.generateSidebarUrlAndOpenModal(data),
-                        logoutFunctionality: () => this.logoutFunctionality(),
+                        logoutFunctionality: () => this.setState({ show_confirm_alert_on_logout : true}),
                         showLoginModalAndHideL2Modal: () => this.showLoginModalAndHideL2Modal()
                     }}
                 />
@@ -710,6 +719,8 @@ export default class L2Sidebar extends Component {
                     />
                     : null
                 }
+                {/* On logout show a confirmation message to user  */}
+                <ConfirmationMessage show={this.state.show_confirm_alert_on_logout} onConfirm={this.handleLogoutConfirm} onClose={() => {this.setState({ show_confirm_alert_on_logout: false})}} />
             </div>
         )
     }
