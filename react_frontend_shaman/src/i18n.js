@@ -183,7 +183,9 @@ i18n
                             language: "Language",
                             current_lang: "Current language is",
                             refer_and_get_rewarded: "Refer And Get Rewarded",
-                            activation_key: "Activation Key"
+                            activation_key: "Activation Key",
+                            logout_confirmation_text: 'Do you really want to logout?',
+                            not_confirm: 'No',
                         },
                         highlights_and_description: {
                             about_course: "About Course",
@@ -427,7 +429,9 @@ i18n
                             language: "لغة",
                             current_lang: "اللغة الحالية هي",
                             refer_and_get_rewarded: "أحيل واحصل على المكافأة",
-                            activation_key: "مفتاح التنشيط"
+                            activation_key: "مفتاح التنشيط",
+                            logout_confirmation_text: 'هل تريد حقًا تسجيل الخروج؟',
+                            not_confirm: 'لا',
                         },
                         highlights_and_description: {
                             about_course: "حول الدورة",
@@ -671,7 +675,9 @@ i18n
                             language: "भाषा",
                             current_lang: "वर्तमान भाषा है",
                             refer_and_get_rewarded: "रेफर करें और पुरस्कार प्राप्त करें",
-                            activation_key: "सक्रियण कुंजी"
+                            activation_key: "सक्रियण कुंजी",
+                            logout_confirmation_text: 'क्या आप वाकई लॉगआउट करना चाहते हैं?',
+                            not_confirm: 'नहीं'
                         },
                         highlights_and_description: {
                             about_course: "कोर्स के बारे में",
@@ -915,7 +921,9 @@ i18n
                             language: "Idioma",
                             current_lang: "El idioma actual es",
                             refer_and_get_rewarded: "Refiere y obtén recompensas",
-                            activation_key: "Clave de activación"
+                            activation_key: "Clave de activación",
+                            logout_confirmation_text: '¿Realmente quieres cerrar sesión?',
+                            not_confirm: 'No'
                         },
                         highlights_and_description: {
                             about_course: "Acerca del curso",
