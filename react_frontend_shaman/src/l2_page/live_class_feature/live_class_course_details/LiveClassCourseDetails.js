@@ -33,7 +33,7 @@ const LiveClassCourseDetails = ({course_data, username, hideCourseDetailsScreen,
             13 - free_classes
     */
 
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const [api_call_data_loading, setApiCallDataLoading] = useState(false);
     const [iframe_url_cart_page, setIframeUrlCartPage] = useState(null);
     const [show_loader_video_player, setShowLoaderVideoPlayer] = useState(false);
@@ -302,8 +302,8 @@ const LiveClassCourseDetails = ({course_data, username, hideCourseDetailsScreen,
                     }
                     {live_class_purchased_course_details !== null || live_class_unpurchased_course_details.length !== 0
                         ? live_class_selected_course_data[10]
-                            ? <LiveClassPurchasedCourseScreen translate={t} app_language={i18n.language} live_class_purchased_course_details={live_class_purchased_course_details} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} downloadRecordedVideo={downloadRecordedVideo} downloaded_videos_data={downloaded_videos_data} course_data={course_data} updateDownloadedData={updateDownloadedData} />
-                            : <LiveClassUnpurchasedCourseScreen translate={t} app_language={i18n.language} live_class_unpurchased_course_details={live_class_unpurchased_course_details} updateUnPurchasedData={updateUnPurchasedData} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} />
+                            ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={live_class_purchased_course_details} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} downloadRecordedVideo={downloadRecordedVideo} downloaded_videos_data={downloaded_videos_data} course_data={course_data} updateDownloadedData={updateDownloadedData} />
+                            : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={live_class_unpurchased_course_details} updateUnPurchasedData={updateUnPurchasedData} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} />
                         : null
                     }
                 </Modal.Body>
