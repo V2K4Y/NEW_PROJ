@@ -4,7 +4,7 @@ import 'react-loading-skeleton/dist/skeleton.css';
 import './ShimmerLoaderStyle.css';
 
 const CourseListShimmerLoader = (props) => {
-    const { is_curved_header, is_test_section, is_coi_screen, show_hide_banner, is_add_more_screen2, is_bottom_nav } = props;
+    const { is_curved_header, is_test_section, is_coi_screen, show_hide_banner, is_add_more_screen2, is_bottom_nav, is_current_affairs } = props;
 
     return (
         <div className="parent_shimmer_style">
@@ -23,12 +23,21 @@ const CourseListShimmerLoader = (props) => {
                         </div>
                     </div>
                     : <div className="row">
+                        {is_current_affairs
+                            ?  <div className="col-2">
+                                    <Skeleton height={30} count={1} />
+                                </div>
+                            : null
+                        }
                         <div className={`col-10 d-flex ${is_coi_screen ? '' : 'order-2'}`}>
                             <Skeleton height={30} width={150} count={1} />
                         </div>
-                        <div className={`col-2 ${is_coi_screen ? '' : 'order-1'}`}>
-                            <Skeleton height={30} count={1} />
-                        </div>
+                        {!is_current_affairs
+                            ?  <div className={`col-2 ${is_coi_screen ? '' : 'order-1'}`}>
+                                    <Skeleton height={30} count={1} />
+                                </div>
+                            : null
+                        }
                     </div>
                 }
             </div>
@@ -48,12 +57,16 @@ const CourseListShimmerLoader = (props) => {
                                             <div className="col-3 col-md-2 text-start d-flex align-items-center">
                                                 <Skeleton height={50} width={70} />
                                             </div>
-                                            <div className={`col-7 col-md-8 d-flex flex-column justify-content-center ${is_coi_screen ? 'text-start' : ''}`}>
+                                            <div className={`${is_current_affairs ? 'col-9' : 'col-7'} d-flex flex-column justify-content-center ${is_coi_screen ? 'text-start' : ''}`}>
                                                 <Skeleton height={30} width="90%" count={is_coi_screen ? 1 : 2} style={{ marginLeft: '20px'}}/>
                                             </div>
-                                            <div className="col-2 col-md-1 d-flex align-items-center">
-                                                <Skeleton height={30} width={30} />
-                                            </div>
+                                            {!is_current_affairs
+                                                ? <div className="col-2 col-md-1 d-flex align-items-center">
+                                                        <Skeleton height={30} width={30} />
+                                                    </div>
+                                                : null
+                                            }
+
                                         </div>
                                         : <div className="row">
                                             <div className="col-10 d-flex">

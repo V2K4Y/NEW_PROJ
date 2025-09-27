@@ -17,7 +17,7 @@ const useDailyNews = (page) => {
             };
             const url = '/api/v1/currentNews';
             // Show global loader for page 1, and disable it for infinite scroll (page > 1)
-            const resp = await egAPICall(url, null, null, opt_req_parameters, null, page > 1 ? false : true);
+            const resp = await egAPICall(url, null, null, opt_req_parameters, null, page > 1 ? false : true, true, 8);
             if (resp.status) {
                 const resp_data = resp.result.data.data;
                 setDnData(resp_data);
