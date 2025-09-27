@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getDownloadedData, isAppUpdatedToLatestVersion, isIosMwebOpened } from "../Constant";
 
 export const useELibraryListScreenBase = ({ elibrary_course_api_response }) => {
@@ -8,15 +8,6 @@ export const useELibraryListScreenBase = ({ elibrary_course_api_response }) => {
     const [downloaded_ebook_data, setDownloadedEbookData] = useState(isIosMwebOpened() ? [] : null);
     const [loader_text, setLoaderText] = useState(null);
     const [search_filter_data, setSearchFilterData] = useState(elibrary_course_api_response[6]);
-
-    const childRef = useRef();
-
-    // Forward the 'calculateDescriptionHeight' function to the course highlight and description(child compoennt)
-    const calculateDescriptionHeight = () => {
-        if (childRef.current?.calculateDescriptionHeight) {
-            childRef.current.calculateDescriptionHeight();
-        }
-    };
 
     const updateDownloadedData = useCallback(() => {
         // Get the downloaded data and remove loader.
@@ -58,17 +49,12 @@ export const useELibraryListScreenBase = ({ elibrary_course_api_response }) => {
         }
     }, [updateDownloadedData])
 
-    useEffect(() => {
-        calculateDescriptionHeight();
-    }, []);
-
     return {
         iframe_url_cart_page,
         api_call_data_loading,
         downloaded_ebook_data,
         loader_text,
         search_filter_data,
-        childRef,
         show_api_call_error_msg,
         setIframeUrlCartPage,
         errorStateHandler,
