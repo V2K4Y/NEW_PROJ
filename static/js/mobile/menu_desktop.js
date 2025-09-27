@@ -182,7 +182,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'settings': 'Settings',
               'shareapp': 'Share App',
               'rateus': 'Rate us on App Store',
-              'mydownloads': 'My Downloads'
+              'mydownloads': 'My Downloads',
+              'logout_confirmation_text': 'Do you really want to logout?',
+              'not_confirm': 'No',
             },
             '2': {
                 'mail': 'मेल:',
@@ -247,7 +249,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'settings': 'सेटिंग्स',
                 'shareapp': 'ऐप साझा करें',
                 'rateus': 'ऐप स्टोर पर हमें रेटिंग दें',
-                'mydownloads': 'मेरे डाउनलोड'
+                'mydownloads': 'मेरे डाउनलोड',
+                'logout_confirmation_text': 'क्या आप वाकई लॉगआउट करना चाहते हैं?',
+                'not_confirm': 'नहीं',
            },
            '14' : {
                 'mail': 'Correo:',
@@ -312,7 +316,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'settings': 'Ajustes',
                 'shareapp': 'Compartir aplicación',
                 'rateus': 'Califícanos en la App Store',
-                'mydownloads': 'Mis descargas'
+                'mydownloads': 'Mis descargas',
+                'logout_confirmation_text': '¿Realmente quieres cerrar sesión?',
+                'not_confirm': 'No',
             },
             '15': {
                 'mail': ':بريد',
@@ -378,6 +384,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'shareapp': 'مشاركة التطبيق',
                 'rateus': 'قيمنا على متجر التطبيقات',
                 'mydownloads': "التنزيلات الخاصة بي",
+                'logout_confirmation_text': 'هل تريد حقًا تسجيل الخروج؟',
+                'not_confirm': 'لا',
             }
           };
         let lang = getCookie('lang') || getDefaultLang();
