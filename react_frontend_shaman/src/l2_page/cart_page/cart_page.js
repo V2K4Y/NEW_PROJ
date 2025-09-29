@@ -237,10 +237,11 @@ export class CartPage extends Component {
                     }else if (['open_l2_page', 'checkout_button_clicked'].includes(e.data.if_action)) {
                         this.setState({ show_loader: true });
                     } else if (e.data.if_action === 'ask_user_for_login_or_proceed_as_guest') {
-                        // Hide cart page modal
-                        this.cartPageToggleModal();
                         // Show optional login modal
-                        this.setState({ show_modal_user_login_choice: true });
+                        this.setState({ show_modal_user_login_choice: true }, () => {
+                            // Hide cart page modal
+                            this.setState({show_modal: false});
+                        });
                     }
                 });
             } else {
