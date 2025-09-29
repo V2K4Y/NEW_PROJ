@@ -191,8 +191,8 @@ const VideosListScreenBase = forwardRef(({ video_course_api_response, folder_id,
                                         }}
                                         showStudyMaterialModal={showStudyMaterialModal}
                                         refs={{
-                                            ref_iframe_video_player: ref_iframe_video_player.current,
-                                            ref_modal_video_player: ref_modal_video_player.current
+                                            ref_iframe_video_player: ref_iframe_video_player,
+                                            ref_modal_video_player: ref_modal_video_player
                                         }}
                                         errorStateHandler={errorStateHandler}
                                         downloaded_videos_data={downloaded_videos_data}
@@ -204,13 +204,13 @@ const VideosListScreenBase = forwardRef(({ video_course_api_response, folder_id,
                     </div>
                 </div>
             </div>
-            <Modal ref={ref_modal_video_player.current} show={show_iframe_modal_video_player} fullscreen={true}>
+            <Modal ref={ref_modal_video_player} show={show_iframe_modal_video_player} fullscreen={true}>
                 <Modal.Body style={{ padding: "0" }}>
                     {show_iframe_loader_video_player
                         ? <Loader />
                         : null
                     }
-                    <iframe src={iframe_video_player_url} ref={ref_iframe_video_player.current} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                    <iframe src={iframe_video_player_url} ref={ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                 </Modal.Body>
             </Modal>
             <Modal show={show_video_player_error_dialog !== null} centered={true}>
