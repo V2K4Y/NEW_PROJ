@@ -303,7 +303,7 @@ const LiveClassCourseDetails = ({course_data, username, hideCourseDetailsScreen,
                     {live_class_purchased_course_details !== null || live_class_unpurchased_course_details.length !== 0
                         ? live_class_selected_course_data[10]
                             ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={live_class_purchased_course_details} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} downloadRecordedVideo={downloadRecordedVideo} downloaded_videos_data={downloaded_videos_data} course_data={course_data} updateDownloadedData={updateDownloadedData} />
-                            : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={live_class_unpurchased_course_details} updateUnPurchasedData={updateUnPurchasedData} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} />
+                            : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={live_class_unpurchased_course_details} updateUnPurchasedData={updateUnPurchasedData} playVideo={playVideo} getZoomSDKCredentials={getZoomSDKCredentials} course_data={course_data}/>
                         : null
                     }
                 </Modal.Body>

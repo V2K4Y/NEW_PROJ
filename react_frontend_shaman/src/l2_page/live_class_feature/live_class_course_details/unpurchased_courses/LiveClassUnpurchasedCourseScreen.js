@@ -9,8 +9,11 @@ import LiveClassLectures from './LiveClassLectures';
 import CustomToggleAccordionButton from '../CustomToggleAccordionButton';
 import { useTranslation } from 'react-i18next';
 import useLiveClassUnpurchasedCourseScreen from '../../../../hooks/useLiveClassUnpurchasedCourseScreen';
+import show_study_material_icon from '../../../../assests/study_material.svg';
+import ShowStudyMaterialModal from '../../../../general_components/ShowStudyMaterialModal';
+import separator_img from '../../../../assests/separator.svg';
 
-const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_unpurchased_course_details, playVideo }) => {
+const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_unpurchased_course_details, playVideo, course_data }) => {
     /*
         DS of 'free live class course_data'-
             0 - subject_id
@@ -33,6 +36,7 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
 
     const { t, i18n } = useTranslation();
     const [show_loader_img, setShowLoaderImg] = useState(true);
+    const [study_material_data, setStudyMaterialData] = useState(null);
 
     const {subject_details, free_live_class_data} = useLiveClassUnpurchasedCourseScreen({live_class_unpurchased_course_details});
 
@@ -50,6 +54,12 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
         } else {
             await playVideo();
         }
+    }
+
+    const showStudyMaterialModal = (data, e) => {
+        e.stopPropagation();
+        // DS of data = [pdf_id, pdf_name, video_id, video_name]
+        setStudyMaterialData(data);
     }
 
     return (
@@ -82,7 +92,7 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
                             return (
                                 data.slice(-1)[0].map((lecture_data, lecture_idx) => {
                                     return (
-                                        <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => { lecture_data[7] ? playDemoOrRecordedVideo(lecture_data[4], lecture_data[3]) : joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9], lecture_data[4]) }}>
+                                        <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => { !lecture_data[7] && joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9], lecture_data[4]) }}>
                                             <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                 <div className='d-flex flex-column w-100'>
                                                     {lecture_data[5] !== null && lecture_data[6] !== null && lecture_data[9]
@@ -107,7 +117,7 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
                                                     {data[1] !== null && data[1][0] !== null ? <div className={`${styles.free_live_class_subject} ${styles.overflow_text}`}>{data[1][0]}</div> : null}
                                                     <div className={styles.free_live_class_lecture_name} style={overflow_multiline_text_style}>{lecture_data[0]}</div>
                                                     <div className='row' style={{ lineHeight: '1.2', marginTop: '6px' }}>
-                                                        <div className='col-9'>
+                                                        <div className='col-8 d-flex flex-column justify-content-center'>
                                                             {data[1] !== null && data[1][1] !== null
                                                                 ? <div className={styles.overflow_text} style={{ fontSize: '0.8rem' }}>{t('courses.live_class.by')} {data[1][1]}</div>
                                                                 : null
@@ -119,19 +129,29 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        {lecture_data[7]
-                                                            ? <div className='col-3 d-flex justify-content-end'>
-                                                                <AiFillPlayCircle style={{ color: 'rgb(182, 34, 34)', fontSize: '2.2rem' }} />
-                                                            </div>
-                                                            : lecture_data[12] && !lecture_data[7] && !lecture_data[9]
-                                                                ? (<div className='col-3 d-flex justify-content-end'>
-                                                                    <div className="d-flex flex-column">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="20" height="20" style={{ margin: 'auto' }}> <circle cx="25" cy="25" r="20" fill="none" stroke="#D1D5DB" strokeWidth="8"></circle> <circle cx="25" cy="25" r="20" fill="none" stroke="#EF4444" strokeWidth="8" strokeDasharray="125.6" stroke-dashoffset="62.8"> <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite" /> </circle> </svg>
-                                                                        <span style={{ fontSize: '8.5px', fontWeight: '600' }}>{t('courses.live_class.video_is_processing_text')}</span>
-                                                                    </div>
-                                                                </div>)
+                                                        <div className='col-4 d-flex justify-content-end align-items-center'>
+                                                            {lecture_data[7]
+                                                                    ? <AiFillPlayCircle style={{ color: 'rgb(182, 34, 34)', fontSize: '2.2rem' }} onClick={() => playDemoOrRecordedVideo(lecture_data[4], lecture_data[3])} />
+                                                                    : lecture_data[12] && !lecture_data[7] && !lecture_data[9]
+                                                                        ? (<div className='d-flex flex-column'>
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="20" height="20" style={{ margin: 'auto' }}> <circle cx="25" cy="25" r="20" fill="none" stroke="#D1D5DB" strokeWidth="8"></circle> <circle cx="25" cy="25" r="20" fill="none" stroke="#EF4444" strokeWidth="8" strokeDasharray="125.6" stroke-dashoffset="62.8"> <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite" /> </circle> </svg>
+                                                                            <span style={{ fontSize: '8.5px', fontWeight: '500', textAlign: 'center' }}>{t('courses.live_class.video_is_processing_text')}</span>
+                                                                        </div>)
+                                                                        : null
+                                                            }
+                                                            {/* Study Material Block */}
+                                                            {lecture_data[11]
+                                                                ? <>
+                                                                    {/* Show separator if lecture has a play button, OR lecture is still processing (and not playable or live */}
+                                                                    {lecture_data[7] || (lecture_data[12] && !lecture_data[7] && !lecture_data[9])
+                                                                        ? <img src={separator_img} alt='icon' style={{ margin: '0 7px 0 5px' }} />
+                                                                        : null
+                                                                    }
+                                                                    <img src={show_study_material_icon} alt='icon' onClick={(e) => showStudyMaterialModal([lecture_data[11][0][0], lecture_data[11][0][1], lecture_data[4], lecture_data[0], e])} width={25} height="auto" />
+                                                                </>
                                                                 : null
-                                                        }
+                                                            }
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </Card.Body>
@@ -140,6 +160,11 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
                                 })
                             )
                         })}
+                        {/* Modal for study material pdfs */}
+                        {study_material_data !== null
+                            ? <ShowStudyMaterialModal course_api_response={course_data} study_material_data={study_material_data} hideStudyMaterialModal={() => setStudyMaterialData(null)} is_video_pdf={false} />
+                            : null
+                        }
                     </div>
                 </>
                 : null
