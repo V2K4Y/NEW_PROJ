@@ -40,7 +40,7 @@ async def main():
     result = subprocess.run(["df", "-BG", "--output=avail", "/"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, check=True)
     lines = result.stdout.strip().splitlines()
     avail_str = lines[1].strip().replace("G", "")
-    avail_gb = int(avail_str)
+    avail_gb = float(avail_str)
 
     async with pool.acquire() as connection:
         q = '''
