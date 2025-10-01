@@ -147,7 +147,7 @@ const LiveClassUnpurchasedCourseScreen = ({ getZoomSDKCredentials, live_class_un
                                                                         ? <img src={separator_img} alt='icon' style={{ margin: '0 7px 0 5px' }} />
                                                                         : null
                                                                     }
-                                                                    <img src={show_study_material_icon} alt='icon' onClick={(e) => showStudyMaterialModal([lecture_data[11][0][0], lecture_data[11][0][1], lecture_data[4], lecture_data[0], e])} width={25} height="auto" />
+                                                                    <img src={show_study_material_icon} alt='icon' onClick={(e) => showStudyMaterialModal([lecture_data[11][0][0], lecture_data[11][0][1], lecture_data[4], lecture_data[0]], e)} width={25} height="auto" />
                                                                 </>
                                                                 : null
                                                             }
