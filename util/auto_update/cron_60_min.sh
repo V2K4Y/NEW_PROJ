@@ -8,3 +8,4 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python updateZoomCloudStorageUsageInZoomAccountsTable.py
 ~/Python/Python35/bin/python autoUpdateCheckCapLimit.py
 ~/Python/Python35/bin/python autoAlertMailOnDelayAutoPullZoomRecording.py
+~/Python/Python35/bin/python autoSendMailWhenDiskSizeThresholdBreaches.py
