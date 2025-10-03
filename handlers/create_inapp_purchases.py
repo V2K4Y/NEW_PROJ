@@ -131,6 +131,26 @@ async def recreateIAPLocalizationDueToRejection(jwt_token, inapp_id, territory_c
             pass
 
 
+async def deleteIapFromAppStore(app_id, inapp_product_id):
+    logging.error('Deleting IAPs due to error. IAP Id: %s', inapp_product_id)
+    jwt_token = getWebApiJWTToken()
+    headers = {
+        'Authorization': 'Bearer %s' % jwt_token
+    }
+    url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s" % inapp_product_id
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.delete(url, headers=headers) as response:
+                if response.status == 204:
+                    logging.info("Successfully deleted IAP ID: %s for App ID: %s", inapp_product_id, app_id)
+                    return True
+                else:
+                    logging.error("Failed to delete IAP ID %s for App ID %s. Status: %d, Response: %s", inapp_product_id, app_id, response.status, response.text)
+                    return False
+    except Exception as e:
+        raise Exception("Unexpected error while deleting IAP ID %s for App ID %s: %s", inapp_product_id, app_id, str(e))
+
+
 async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code, IAP_IDS_VALUE_MAPPING, pool):
     # Query app store to gather data of already created IAPs
     iap_status_product_mapping, is_any_iap_live = OrderedDict(), False
@@ -145,7 +165,13 @@ async def getAlreadyCreatedIAPs(ios_app_id, name_brand, territory_code, IAP_IDS_
                 resp_json = await resp.json()
                 # Read data from API
                 for data in resp_json['data']:
-                    price_float = IAP_IDS_VALUE_MAPPING[data['id']]
+                    price_float = IAP_IDS_VALUE_MAPPING.get(data['id'])
+                    if not price_float:
+                        logging.error("Missing ID %s in IAP_IDS_VALUE_MAPPING", data['id'])
+                        # Delete the IAP from App store if error occurred and then continue.
+                        await deleteIapFromAppStore(ios_app_id, data['id'])
+                        continue
+
                     if isinstance(price_float, float):
                         price_datatype_rectified = int(price_float) if price_float.is_integer() else price_float
                     elif isinstance(price_float, int):
