@@ -18,6 +18,15 @@
     cursor: auto;
 }
 
+/* CSS to make the alert boxes */
+.egAlertTop {
+  width: 80%;
+  position: fixed;
+  top: 0px;
+  z-index: 999999999999;
+  left: 50%;
+  transform: translateX(-50%);
+}
 
 .lead_scroll.nostyle:visited {
     text-decoration: inherit;
@@ -1330,16 +1339,25 @@ padding: 0 0 0 27px;
   align-items: end;
   text-align: right;
 }
+.exam_course_test_paper_start #test_link_copy {
+    border: 1px solid #2ab381;
+    background: #fff;
+    border-radius: 7px;
+    color: hsl(158, 62%, 43%);
+    margin-left: 3px;
+    padding: 3px 5px;
+    font-size: 8px;
+}
 .exam_course_test_paper_start a {
   background: #f0faf2;
-  color: #3d3d3f;
+  color: #2ab381;
   padding: 8px 13px;
   border-radius: 50px;
   font-weight: 700;
   text-decoration: none;
-  border: 1px solid #a7f0b8;
+  border: 1px solid #2ab381;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 10px;
 }
 .test_paper_unlock a {
   background: #efebea;
@@ -1580,7 +1598,7 @@ padding: 0 0 0 27px;
     font-size: 12px;
   }
   .exam_course_test_paper_start a {
-    padding: 5px;
+    padding: 3px 5px;
     font-family: 'Poppins-Medium';
     font-weight: normal;
   }
