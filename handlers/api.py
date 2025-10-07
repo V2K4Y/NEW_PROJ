@@ -7550,7 +7550,10 @@ class PayTMPostPayment(BaseHandler):
                 else:
                     # In case of transaction failed it will redirect to cart page
                     if res_data['RESPCODE'] == '810' and self.x_device_auth_mech != 'header_based':
-                        self.redirect(furl)
+                        if self.isMobile():
+                            self.render("payment_failure.html", furl=furl)
+                        else:
+                            self.redirect(furl)
                     else:
                         if self.x_device_auth_mech == 'header_based':
                             # sending error response to the android device

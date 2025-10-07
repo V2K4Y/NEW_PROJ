@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Payment Failure</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f4f4f4, #e0e0e0);
+            color: #333;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            margin: 10px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .alert-icon {
+            font-size: 48px;
+            color: #d32f2f;
+            margin-bottom: 15px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        h1 {
+            color: #d32f2f;
+            font-size: 20px;
+            margin: 0 0 15px;
+            line-height: 1.4;
+        }
+        p {
+            margin: 10px 0;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(90deg, #1976d2, #2196f3);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            touch-action: manipulation;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover, .btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .support-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #1976d2;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.2s;
+        }
+        .support-link:hover, .support-link:active {
+            color: #1565c0;
+            text-decoration: underline;
+        }
+        @media (max-width: 360px) {
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 18px;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+            .alert-icon {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container TS_payment_fail">
+        <i class="fas fa-exclamation-triangle alert-icon"></i>
+        <h1 class="failed_text"></h1>
+        <p class="failed_detail_text_1"></p>
+        <p class="failed_detail_text_2"></p>
+        <a href="{{ furl }}" class="btn try_again_text"></a>
+    </div>
+</body>
+<script>
+    let lang_code = 1;
+    applyDynamicText();
+    function applyDynamicText() {
+        lang_code = getCookie('lang') || 1;
+        let text_lang_map = {
+            1: {
+                'failed_text': 'Payment Failed',
+                'failed_detail_text_1': "Sorry, we couldn't process your payment at this time.",
+                'failed_detail_text_2': 'Please check your payment details or try a different payment method.',
+                'try_again_text': 'Try Again',
+            },
+            2: {
+                'failed_text': 'भुगतान विफल',
+                'failed_detail_text_1': 'क्षमा करें, हम इस समय आपका भुगतान संसाधित नहीं कर सके।',
+                'failed_detail_text_2': 'कृपया अपने भुगतान विवरण की जाँच करें या एक अलग भुगतान विधि आज़माएँ।',
+                'try_again_text': 'फिर से प्रयास करें',
+            },
+            14: {
+                'failed_text': 'Pago fallido',
+                'failed_detail_text_1': 'Lo sentimos, no pudimos procesar su pago en este momento.',
+                'failed_detail_text_2': 'Por favor, verifique los detalles de su pago o intente con un método de pago diferente.',
+                'try_again_text': 'Intentar de nuevo',
+            },
+            15: {
+                'failed_text': 'فشل الدفع',
+                'failed_detail_text_1': 'عذرًا، لم نتمكن من معالجة دفعتك في هذا الوقت.',
+                'failed_detail_text_2': 'يرجى التحقق من تفاصيل الدفع الخاصة بك أو تجربة طريقة دفع مختلفة.',
+                'try_again_text': 'حاول مرة أخرى'
+            }
+        }
+        if(lang_code === '15') {
+            $('.TS_payment_fail').attr('dir', 'rtl');
+        }
+        document.getElementsByClassName('failed_text')[0].textContent = text_lang_map[lang_code]['failed_text'];
+        document.getElementsByClassName('failed_detail_text_1')[0].textContent = text_lang_map[lang_code]['failed_detail_text_1'];
+        document.getElementsByClassName('failed_detail_text_2')[0].textContent = text_lang_map[lang_code]['failed_detail_text_2'];
+        document.getElementsByClassName('try_again_text')[0].textContent = text_lang_map[lang_code]['try_again_text'];
+        
+    }
+    function getCookie(key) {
+        let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return keyValue ? keyValue[2].replace(/"/g, '') : null;
+    }
+</script>
+</html>
