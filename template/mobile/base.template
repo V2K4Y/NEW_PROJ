@@ -46,19 +46,20 @@
         <meta name="googlebot" content="noindex,nofollow"/>
         {% end %}
         <!-- Preconnect to required origins -->
-        <link rel="preconnect" href="https://moengage.com">
-        <link rel="preconnect" href="https://cdn.moengage.com">
-        <link rel="preconnect" href="https://use.fontawesome.com">
-        <link rel="preconnect" href="https://www.googletagmanager.com">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://maxcdn.bootstrapcdn.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://moengage.com" crossorigin="anonymous">
+        <link rel="preconnect" href="https://cdn.moengage.com" crossorigin="anonymous">
+        <link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous">
+        <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin="anonymous">
+        <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+        <link rel="preconnect" href="https://maxcdn.bootstrapcdn.com" crossorigin="anonymous">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
 
         <!-- twitter meta end -->
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'" crossorigin="anonymous">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
+        <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" crossorigin="anonymous"> <!-- IGNORE -->
         <!-- Prelaod the assets, to reduce the lcp issue -->
         <link rel="preload" as="image" href="{{ r_data['logo_header'] }}">
         <link rel="preload" as="image" href="static/images/Edugorilla-app-logo1.png">
