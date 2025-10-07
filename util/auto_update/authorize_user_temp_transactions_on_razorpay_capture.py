@@ -64,7 +64,8 @@ def log_error(api_url, data, status, error):
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-    from_date_ist = datetime.strptime("01/07/2025", "%d/%m/%Y").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+    # this is temporary fixed, will be removed later once webhook issue is resolved
+    from_date_ist = datetime.now(tz=tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
     razorpay_api_key = os.getenv('RAZORPAY_API_KEY')
     razorpay_api_secret = os.getenv('RAZORPAY_API_SECRET')
     gateway_type = 'razor'
@@ -76,7 +77,6 @@ async def main():
         wl_clients_data = await connection.fetch(q)
 
         for client in wl_clients_data:
-            print("Check and updating pending payments for the client : %s" % client['fqdn'])
 
             q = '''
                 SELECT ARRAY_AGG(gateway_txnid)
@@ -157,9 +157,6 @@ async def main():
                                 log_error(payment_api_url, data, resp_json.get("status"), resp_json)
                 except Exception as e:
                     log_error(payment_api_url, data, "exception", str(e))
-
-    print("Total pending payments: %s" % overall_pending_payment)
-    print("Total pending payments which were approved: %s" % overall_pending_which_were_approved)
 
 
 if __name__ == '__main__':
