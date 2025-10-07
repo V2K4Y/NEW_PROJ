@@ -37,10 +37,11 @@ def getDropboxAvailableSpace(dropbox_move_data_from_temp_to_live_video_folder_ac
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-    result = subprocess.run(["df", "-BG", "--output=avail", "/"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, check=True)
+    result = subprocess.run(["df", "-BM", "--output=avail", "/"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, check=True)
     lines = result.stdout.strip().splitlines()
-    avail_str = lines[1].strip().replace("G", "")
-    avail_gb = float(avail_str)
+    avail_str = lines[1].strip().replace("M", "")
+    avail_mb = float(avail_str)
+    avail_gb = round(avail_mb / 1024, 2)
 
     async with pool.acquire() as connection:
         q = '''
