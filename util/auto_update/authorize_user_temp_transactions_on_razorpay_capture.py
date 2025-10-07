@@ -1,7 +1,7 @@
 import os, asyncio, asyncpg, aiohttp, hmac
 from dotenv import load_dotenv
 from tornado import escape
-from datetime import datetime
+from datetime import datetime, timedelta
 from tornado.ioloop import IOLoop
 from hashlib import sha256
 from dateutil import tz
@@ -65,7 +65,7 @@ def log_error(api_url, data, status, error):
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     # this is temporary fixed, will be removed later once webhook issue is resolved
-    from_date_ist = datetime.now(tz=tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+    from_date_ist = datetime.now(tz=tz.gettz('Asia/Kolkata')) - timedelta(hours=24)
     razorpay_api_key = os.getenv('RAZORPAY_API_KEY')
     razorpay_api_secret = os.getenv('RAZORPAY_API_SECRET')
     gateway_type = 'razor'
@@ -107,7 +107,6 @@ async def main():
                 razorpay_api_key = razorpay_cred.get('razorpay_api_key')
                 razorpay_api_secret = razorpay_cred.get('razorpay_api_secret')
                 if not razorpay_api_key or not razorpay_api_secret:
-                    print("clients custom razorpay credentials missing")
                     continue
                 user_payments = await get_razorpay_payments(from_date_ist, razorpay_api_key, razorpay_api_secret)
 
@@ -121,7 +120,6 @@ async def main():
                     continue
                 overall_pending_payment += 1
 
-                print("Processing payment for order_id: %s" % payment['order_id'])
                 raw_string = payment['order_id'] + "|" + payment['id']
                 razorpay_hash = lambda msg: hmac.new(bytes(razorpay_api_secret, 'utf-8'), msg, sha256)
                 sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
@@ -158,6 +156,8 @@ async def main():
                 except Exception as e:
                     log_error(payment_api_url, data, "exception", str(e))
 
+    print("Total pending payments: %s" % overall_pending_payment)
+    print("Total pending payments which were approved: %s" % overall_pending_which_were_approved)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
