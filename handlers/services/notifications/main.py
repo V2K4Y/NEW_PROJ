@@ -135,6 +135,8 @@ class Mail_Notification:
         if current_credentials is not None:
             meta_data['notif_delivery_agent'] = current_credentials.get("notif_delivery_agent")
             meta_data['notif_email'] = current_credentials.get("notif_email")
+            use_default_credentials = current_credentials.get("default_cred") if current_credentials.get("default_cred") else False
+
         else:
             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
             otp_delivery_method = await self.connection.fetchval(q, self.eg_hosttable_prefix, 'otp_delivery_method')
@@ -151,12 +153,15 @@ class Mail_Notification:
 
         # Finally decode the JSON data
         self.delivery_agent_info = json.loads(self.delivery_agent_info)
+        return use_default_credentials
 
-    async def send(self):
+    async def send(self, use_default_credentials=None):
         '''
         Final function to send mail
         '''
         DA = DELIVERY_AGENTS[self.delivery_agent_info['agent_code']]            # Get the correct delivery agent using the agent code
+        self.mail_data['client_id'] = self.eg_hosttable_prefix
+        self.mail_data['default_cred'] = use_default_credentials
         return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
     async def main(self, current_credentials=None):
@@ -168,8 +173,8 @@ class Mail_Notification:
                 # Until we detect why is that case, we are disabling sending any emails to these account. Anyway these accounts are hypothetical and used for android consoles, so no point of sending emails to it.
                 if self.mail_data['to']['email'].lower() in ['androiddemosupport@testseries.com', 'admin2@testseries.com', 'androidsupports@learningsolutions.com', 'educationdemo@education.com', 'smartlearning@learn.com', 'demoadvanceeducation@education.com', 'edusphere@sphere.com', 'learningera@learning.com', 'shikshasansthan@shiksha.com', 'studymate@study.com', 'galaxyeducation@galaxy.com', 'studentsolution@student.com', 'cosmiclearningcenter@cosmic.com', 'nexgeneducation@nexgen.com', 'educationmantra@mantra.com', 'edueducation@edu.com', 'insightbox@insight.com', 'visionbox@vision.com', 'wisdomvault@wisdom.com', 'claritycube@clarity.com', 'visionaryacademy@academy.com', 'learninggravity@gravitylearning.com', '928nFW@brainhubmedia.com', 'E73YK8@artofstudy.com']:
                     return
-                await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
-                status = await self.send()                                                  # Send mail
+                use_default_credentials = await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
+                status = await self.send(use_default_credentials)                                                  # Send mail
             else:
                 print('>> No active message associated with the notification: "%s" <--> "%s"' % (self.event_name, self.audience_name))
         else:

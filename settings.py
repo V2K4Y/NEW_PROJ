@@ -909,7 +909,8 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                 # Generating default_mail_credentials_ds to notify the clients of their email service failure and sending the mail with EduGorilla credentials as a fallback
                 default_mail_credentials_ds = {
                     "notif_delivery_agent" : getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'),
-                    "notif_email" : getenv('DEFAULT_NOTIFICATION_EMAIL')
+                    "notif_email" : getenv('DEFAULT_NOTIFICATION_EMAIL'),
+                    'default_cred' : True
                 }
                 # Sending the mail using EG credentials as a fallback
                 notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
