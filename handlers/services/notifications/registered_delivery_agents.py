@@ -87,6 +87,9 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
         if session:
             try:
                 session.quit()
+            except (smtplib.SMTPServerDisconnected, AttributeError):
+                # If connection is closed after failed login or error
+                pass
             except Exception as e:
                 logging.error("default_cred: %s\nError for Client Id : %s \n closing SMTP session:\n%s" % (mail_data['default_cred'], mail_data['client_id'], traceback.format_exc()))
         
