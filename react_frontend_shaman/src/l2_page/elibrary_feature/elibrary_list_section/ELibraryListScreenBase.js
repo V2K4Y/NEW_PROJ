@@ -22,7 +22,7 @@ const ELibraryListScreenBase = forwardRef(({ elibrary_course_api_response, folde
         show_api_call_error_msg,
         setIframeUrlCartPage,
         errorStateHandler, updateLoaderState,
-        openCartPage, setSearchFilterData,
+        openCartPage, handleSetFilteredData,
         updateLoaderText,
         updateDownloadedData
     } = useELibraryListScreenBase({ elibrary_course_api_response });
@@ -60,7 +60,7 @@ const ELibraryListScreenBase = forwardRef(({ elibrary_course_api_response, folde
                     <div className='flex-grow-1' style={{ margin: '0.83em 0.7em' }}>
                         <div className={`row ${search_filter_data?.length === 0 ? 'h-100' : ''}`}>
                             {elibrary_course_api_response[6].length > 1
-                                ? <Search data_to_be_filtered={elibrary_course_api_response[6]} setFilteredData={(data) => setSearchFilterData(data)} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.ebook')} />
+                                ? <Search data_to_be_filtered={elibrary_course_api_response[6]} setFilteredData={handleSetFilteredData} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.ebook')} />
                                 : null
                             }
                             {search_filter_data.filter(elib_ds => elib_ds[3] === folder_id).map((data, index) => {

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { BASE_URL, getCookie, banner_styles, error_dialog_button, formatDate, isAppUpdatedToLatestVersion } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Modal } from 'react-bootstrap';
@@ -101,6 +101,10 @@ const VideosListScreenBase = forwardRef(({ video_course_api_response, folder_id,
         setStudyMaterialData
     } = useVideosListScreenBase({ video_course_api_response, folder_id, paymentSuccessCallback });
 
+    const handleSetFilteredData = useCallback((data) => {
+        setSearchFilterData(data);
+    }, []);
+
     useImperativeHandle(ref, () => ({
         calculateDescriptionHeight() {
             if (child_ref.current?.calculateDescriptionHeight) {
@@ -165,7 +169,7 @@ const VideosListScreenBase = forwardRef(({ video_course_api_response, folder_id,
                     </div>
                     <div className='row' style={{ ...(search_filter_data?.length === 0 && { height: '90%' }) }}>
                         {video_course_api_response.video_course_details[6].length > 1
-                            ? <Search data_to_be_filtered={video_course_api_response.video_course_details[6]} setFilteredData={(data) => setSearchFilterData(data)} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.video')} />
+                            ? <Search data_to_be_filtered={video_course_api_response.video_course_details[6]} setFilteredData={handleSetFilteredData} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.video')} />
                             : null
                         }
                         {search_filter_data.filter(video_ds => video_ds[6] === folder_id).map((data, index) => {
