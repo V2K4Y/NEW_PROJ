@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import LiveClassCoursesCards from './LiveClassCoursesCards';
 import CourseBanners from '../../../general_components/CourseBanners';
 import LiveClassCourseDetails from '../live_class_course_details/LiveClassCourseDetails';
@@ -12,6 +12,10 @@ const LiveClassCoursesScreen = ({ state, handlers }) => {
     const {t} = useTranslation();
     const [live_class_course_data, setLiveClassCourseData] = useState(null);
     const [search_filter_data, setSearchFilterData] = useState(live_class_course_cards_data);
+
+    const handleSetFilteredData = useCallback((data) => {
+        setSearchFilterData(data);
+    }, []);
 
     useEffect(() => {
         // 'search_filter_data' is initialized only once from live_class_course_cards_data. 
@@ -28,7 +32,7 @@ const LiveClassCoursesScreen = ({ state, handlers }) => {
                             <CourseBanners banner_data={live_class_course_cards_data} bannerClickHandler={(course_data) => setLiveClassCourseData(course_data)} is_live_class_banner={true} />
                             <div className="row" style={{ ...(search_filter_data?.length === 0 && { flexGrow: 1, height: '68%', }) }}>
                                 {live_class_course_cards_data.length > 1
-                                    ? <Search data_to_be_filtered={live_class_course_cards_data} setFilteredData={(data) => setSearchFilterData(data)} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.course')} />
+                                    ? <Search data_to_be_filtered={live_class_course_cards_data} setFilteredData={handleSetFilteredData} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.course')} />
                                     : null
                                 }
                             </div >

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { BASE_URL, formatDate, overflow_multiline_text_style } from '../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './CoursesScreen.module.css';
@@ -8,14 +8,18 @@ import Search from './Search/Search';
 import { useTranslation } from 'react-i18next';
 
 const CoursesScreen = ({ courses_data, course_feature, courseClickHandler }) => {
-    const {t, i18n} = useTranslation();
-    const [search_filter_data, setSearchFilterData] = useState(courses_data)
+    const { t, i18n } = useTranslation();
+    const [search_filter_data, setSearchFilterData] = useState(courses_data);
+
+    const handleSetFilteredData = useCallback((data) => {
+        setSearchFilterData(data);
+    }, []);
 
     return (
         <>
             <div className='row' style={{ margin: '0 0.1em', height: search_filter_data?.length === 0 ? '65%' : '' }} >
-                {courses_data.length > 1 
-                    ? <Search data_to_be_filtered={courses_data} setFilteredData={(data) =>  setSearchFilterData(data)} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.course')}/>
+                {courses_data.length > 1
+                    ? <Search data_to_be_filtered={courses_data} setFilteredData={handleSetFilteredData} is_folder_screen={false} search_placeholder={t('courses.search_placeholder.course')} />
                     : null
                 }
                 {search_filter_data?.map((data) => {

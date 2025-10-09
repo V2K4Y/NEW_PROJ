@@ -40,6 +40,10 @@ export const useELibraryListScreenBase = ({ elibrary_course_api_response }) => {
         setIframeUrlCartPage(cart_page_url);
     }
 
+    const handleSetFilteredData = useCallback((data) => {
+        setSearchFilterData(data);
+    }, []);
+
     useEffect(() => {
         if (isAppUpdatedToLatestVersion(5.0) && !isIosMwebOpened()) {
             // Only get executed when app is updated.
@@ -60,7 +64,7 @@ export const useELibraryListScreenBase = ({ elibrary_course_api_response }) => {
         errorStateHandler,
         updateLoaderState,
         openCartPage,
-        setSearchFilterData,
+        handleSetFilteredData,
         updateLoaderText,
         updateDownloadedData
     }

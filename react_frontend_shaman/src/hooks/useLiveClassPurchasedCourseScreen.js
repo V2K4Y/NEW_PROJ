@@ -148,6 +148,10 @@ const useLiveClassPurchasedCourseScreen = (props) => {
         };
     }
 
+    const updateFilterData = useCallback((data) => {
+        updateSearchFilterData(data);
+    }, [])
+
     const getSearchProps = (state_data_key) => {
         // It return the props for Search component based on active and inactive state key.
         const state_data = state_data_key === "active_live_class_data"
@@ -155,7 +159,7 @@ const useLiveClassPurchasedCourseScreen = (props) => {
             : inactive_live_class_data;
         return {
             data_to_be_filtered: state_data,
-            setFilteredData: (data) => updateSearchFilterData(data, state_data_key === "active_live_class_data"),
+            setFilteredData: updateFilterData,
             is_folder_screen: false,
             index_to_be_filtered_on: 2,
             grouped_by_subject: subject_wise_sorting,

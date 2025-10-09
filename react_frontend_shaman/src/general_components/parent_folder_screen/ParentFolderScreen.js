@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { custom_modal_styles, getParamValueOrPathNameFromMwebURL, importAllImages, overflow_multiline_text_style } from '../../Constant';
 import { Card, Modal } from 'react-bootstrap';
 import styles from './ParentFolderScreen.module.css';
@@ -12,14 +12,14 @@ import { useTranslation } from 'react-i18next';
 const images = importAllImages(require.context('./assets', false, /\.(gif|jpe?g|svg)$/));
 
 const ParentFolderScreen = ({is_video_course, course_api_response, paymentSuccessCallback}) => {
-    const processFolderData = () => {
+    const processFolderData = useCallback(() => {
         const mapping_data = is_video_course ? course_api_response.folders_order : Object.entries(course_api_response.folder_details);
         // Process folder data for either video courses or eBooks
         return mapping_data.map((folder_data) => {
             const folder_ds = is_video_course ? [folder_data, course_api_response.folder_details[folder_data]] : folder_data;
             return { folder_ds };
         });
-    }
+    }, [course_api_response.folders_order, course_api_response.folder_details, is_video_course])
 
     const {t, i18n} = useTranslation();
     const [select_folder_ds, setSelectFolderDs] = useState(null);
@@ -29,9 +29,15 @@ const ParentFolderScreen = ({is_video_course, course_api_response, paymentSucces
     const course_feature_ui_name = is_video_course ? t('courses.video_course.video') : t('courses.elibrary.ebook');
     const course_details_key = is_video_course ? 'video_course_details' : 'ebook_course_details';
 
+    const folder_data = useMemo(() => processFolderData(), [processFolderData]);
+
     const toggleModalScreen = (folder_ds) => {
         setSelectFolderDs(folder_ds);
     }
+
+    const handleSetFilteredData = useCallback((data) => {
+        setSearchFilterData(data);
+    }, []);
 
     useEffect(() => {
         // This code is written to check whether we need to open the list screen and play video/open pdf. This case implies that user navigates here from URL
@@ -55,7 +61,7 @@ const ParentFolderScreen = ({is_video_course, course_api_response, paymentSucces
                     <div className={`row ${search_filter_data?.length === 0 ? 'h-100 flex-grow-1' : ''}`}
 style={{ margin: '0.7em 0.2em' }}>
                         {processFolderData().length > 1 
-                            ? <Search data_to_be_filtered={processFolderData()} setFilteredData={(data) => setSearchFilterData(data)} is_folder_screen={true} search_placeholder={t('courses.search_placeholder.folder')} />
+                            ? <Search data_to_be_filtered={folder_data} setFilteredData={handleSetFilteredData} is_folder_screen={true} search_placeholder={t('courses.search_placeholder.folder')} />
                             : null
                         }       
                         {search_filter_data.map(({folder_ds}) => {
