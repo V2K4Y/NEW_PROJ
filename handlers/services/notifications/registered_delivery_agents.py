@@ -78,6 +78,11 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
         r = session.sendmail(mail_data['from']['email'], to_addr, email_components.as_string())
         status = True
 
+    except smtplib.SMTPServerDisconnected as e:
+        # Skip logging only if it is the "Connection unexpectedly closed" error 
+        status = False
+        pass
+
     except Exception as e:
         full_trace = traceback.format_exc()
         logging.error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
