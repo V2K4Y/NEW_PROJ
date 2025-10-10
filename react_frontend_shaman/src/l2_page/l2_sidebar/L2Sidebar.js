@@ -3,7 +3,7 @@ import './L2Sidebar.css';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdMessage, MdEmail } from "react-icons/md";
 import { FaPhoneAlt } from 'react-icons/fa';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, logoutUser, sendMessageToOpenOfflineView } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, isAppUpdatedToLatestVersion, getCourseOrExamKeyword, isIosMwebOpened, joinZoomMeeting, isPWAApp, isAppOpenedByAppleUserLooseCheck, getCookie, removeAllQueryParameterFromURL, getParamValueOrPathNameFromMwebURL, handleShareApp, handleSidebarUrls, logoutUser, sendMessageToOpenOfflineView, isAppleUserLoggedInAsGuest } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -614,6 +614,16 @@ export default class L2Sidebar extends Component {
         });
     }
 
+    handleLogoutUser = () => {
+        if(isAppleUserLoggedInAsGuest()) {
+            // if apple user is logged in as guest, then no need to show the confirmation alert on logout, this case is for apple team review.
+            this.logoutFunctionality();
+        } else {
+            // Show the confirmation alert to user before logging out.
+            this.setState({ show_confirm_alert_on_logout : true});
+        }
+    }
+
     handleLogoutConfirm = () => {
         // If user confirms to log out, then call the logout functionality.
         this.setState({ show_confirm_alert_on_logout: false}, () => {
@@ -637,7 +647,7 @@ export default class L2Sidebar extends Component {
                         onOpen: () => this.setState({ show_sidebar_menu: true }),
                         onClose: () => this.setState({ show_sidebar_menu: false }),
                         generateSidebarUrlAndOpenModal: (data) => this.generateSidebarUrlAndOpenModal(data),
-                        logoutFunctionality: () => this.setState({ show_confirm_alert_on_logout : true}),
+                        logoutFunctionality: this.handleLogoutUser,
                         showLoginModalAndHideL2Modal: () => this.showLoginModalAndHideL2Modal()
                     }}
                 />
