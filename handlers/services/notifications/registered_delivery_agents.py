@@ -31,14 +31,17 @@ from email.utils import formataddr
 import logging
 import traceback
 import botocore
+from datetime import datetime
 
-
-logging.basicConfig(
-    filename='email_error.log',
-    level=logging.ERROR,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S'
-)
+def save_error(message):
+    timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    log_line = "\n%s - ERROR - %s\n" % (timestamp, message)
+    
+    f = open("email_error.log", "a")
+    try:
+        f.write(log_line)
+    finally:
+        f.close()
 
 
 def removeHTMLTags(html_string):
@@ -85,7 +88,7 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
 
     except Exception as e:
         full_trace = traceback.format_exc()
-        logging.error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
+        save_error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
         status = False
 
     finally:
@@ -96,7 +99,7 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
                 # If connection is closed after failed login or error
                 pass
             except Exception as e:
-                logging.error("default_cred: %s\nError for Client Id : %s \n closing SMTP session:\n%s" % (mail_data['default_cred'], mail_data['client_id'], traceback.format_exc()))
+                save_error("default_cred: %s\nError for Client Id : %s \n closing SMTP session:\n%s" % (mail_data['default_cred'], mail_data['client_id'], traceback.format_exc()))
         
         return status
 
@@ -159,7 +162,7 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
 
         except Exception:
             full_trace = traceback.format_exc()
-            logging.error("default_cred: %s\nError for Client Id : %s \n obtaining SendPulse access token:\n%s" % (mail_data['default_cred'], mail_data['client_id'], full_trace))
+            save_error("default_cred: %s\nError for Client Id : %s \n obtaining SendPulse access token:\n%s" % (mail_data['default_cred'], mail_data['client_id'], full_trace))
 
     async def send(auth_token, data):
         try:
@@ -175,7 +178,7 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
 
         except Exception:
             full_trace = traceback.format_exc()
-            logging.error("default_cred: %s\nError for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], full_trace))
+            save_error("default_cred: %s\nError for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], full_trace))
             return False
 
     try:
@@ -200,7 +203,7 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
 
     except Exception:
         full_trace = traceback.format_exc()
-        logging.error("default_cred: %s\nUnexpected error for Client Id : %s \n in sendpulse_email:\n%s" % (mail_data['default_cred'], mail_data['client_id'], full_trace))
+        save_error("default_cred: %s\nUnexpected error for Client Id : %s \n in sendpulse_email:\n%s" % (mail_data['default_cred'], mail_data['client_id'], full_trace))
         return False
 
 
@@ -222,16 +225,16 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
         except botocore.exceptions.ClientError as e:
             error_code = e.response['Error'].get('Code')
             error_message = e.response['Error'].get('Message')
-            logging.error("default_cred: %s\n[SES ERROR] Code for Client Id : %s \n: %s | Message: %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], error_code, error_message, traceback.format_exc()))
+            save_error("default_cred: %s\n[SES ERROR] Code for Client Id : %s \n: %s | Message: %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], error_code, error_message, traceback.format_exc()))
             status = False
 
         except botocore.exceptions.BotoCoreError as e:
             # Catch lower-level botocore exceptions (connection issues, timeouts, etc.)
-            logging.error("default_cred: %s\n[SES CORE ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
+            save_error("default_cred: %s\n[SES CORE ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
             status = False
 
         except Exception as e:
-            logging.error("default_cred: %s\n[UNEXPECTED ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
+            save_error("default_cred: %s\n[UNEXPECTED ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
             status = False
         
         finally:
@@ -275,5 +278,5 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
 
     except Exception as e:
         full_trace = traceback.format_exc()
-        logging.error("default_cred: %s\n Error for Client Id : %s \n sending email via SES to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], mail_data.get('to', {}).get('email', 'unknown'), full_trace))
+        save_error("default_cred: %s\n Error for Client Id : %s \n sending email via SES to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], mail_data.get('to', {}).get('email', 'unknown'), full_trace))
         return False
