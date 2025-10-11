@@ -79,17 +79,48 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
             session = smtplib.SMTP_SSL(hostname, port)
         r = session.login(GMAIL_USER, GMAIL_PASS)
         r = session.sendmail(mail_data['from']['email'], to_addr, email_components.as_string())
-        status = True
+        status = {'status': True}
+
+    except smtplib.SMTPDataError as e:
+        code, msg = e.smtp_code, e.smtp_error.decode() if isinstance(e.smtp_error, bytes) else str(e.smtp_error)
+        if "Daily sending quota exceeded" in msg or code == 550:
+            full_trace = traceback.format_exc()
+            save_error("default_cred: %s\nMail threshold breached for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
+            status = {
+                'status': False,
+                'error_msg' : "Your portal's email services have been temporarily paused as the daily sending limit has been reached."
+            }
+        else:
+            full_trace = traceback.format_exc()
+            save_error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
+            status = {
+                'status': False,
+                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+            }
+
+    except smtplib.SMTPAuthenticationError as e:
+        full_trace = traceback.format_exc()
+        save_error("default_cred: %s\nInvalid credentials for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
+        status = {
+            'status': False,
+            'error_msg' : "Your portal's email services have been temporarily suspended due to invalid credentials."
+        }
 
     except smtplib.SMTPServerDisconnected as e:
         # Skip logging only if it is the "Connection unexpectedly closed" error 
-        status = False
+        status = {
+            'status': False,
+            'error_msg' : "Your portal's email services have been temporarily suspended due to invalid credentials."
+        }
         pass
 
     except Exception as e:
         full_trace = traceback.format_exc()
         save_error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
-        status = False
+        status = {
+            'status': False,
+            'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+        }
 
     finally:
         if session:
@@ -170,16 +201,38 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
             data['html'] = mail_template
             send_url = 'https://api.sendpulse.com/smtp/emails'
             headers = {'Authorization': 'Bearer %s' % auth_token}
-            mail_data = {'email': json.dumps(data)}
+            payload = {'email': json.dumps(data)}
             async with aiohttp.ClientSession() as session:
-                resp = await session.post(send_url, data=mail_data, headers=headers)
-                resp.raise_for_status()  # Raise exception for non-2xx responses
-                return True
+                resp = await session.post(send_url, data=payload, headers=headers)
+                resp_json = await resp.json()
+
+                # Handle auth failure
+                if resp.status == 401 or ('error' in resp_json and 'token' in resp_json['error'].lower()):
+                    save_error("default_cred: %s\nInvalid credentials for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], resp_json))
+                    return {
+                        'status': False,
+                        'error_msg' : "Your portal's email services have been temporarily suspended due to invalid credentials."
+                    }
+
+                # Handle daily quota breach
+                if resp.status == 429 or ('error' in resp_json and 'quota' in resp_json['error'].lower()):
+                    save_error("default_cred: %s\nDaily email limit reached for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], resp_json))
+                    return {
+                        'status': False,
+                        'error_msg' : "Your portal's email services have been temporarily paused as the daily sending limit has been reached."
+                    }
+
+                # Raise for other HTTP errors
+                resp.raise_for_status()
+                return {'status': True}
 
         except Exception:
             full_trace = traceback.format_exc()
             save_error("default_cred: %s\nError for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], full_trace))
-            return False
+            return {
+                'status': False,
+                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+            }
 
     try:
         # Form data
@@ -204,7 +257,10 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
     except Exception:
         full_trace = traceback.format_exc()
         save_error("default_cred: %s\nUnexpected error for Client Id : %s \n in sendpulse_email:\n%s" % (mail_data['default_cred'], mail_data['client_id'], full_trace))
-        return False
+        return {
+            'status': False,
+            'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+        }
 
 
 async def delivery_awsSES(mail_data, delivery_agent_info):
@@ -224,19 +280,45 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
 
         except botocore.exceptions.ClientError as e:
             error_code = e.response['Error'].get('Code')
-            error_message = e.response['Error'].get('Message')
-            save_error("default_cred: %s\n[SES ERROR] Code for Client Id : %s \n: %s | Message: %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], error_code, error_message, traceback.format_exc()))
-            status = False
+
+            # Check for invalid credentials
+            if error_code in ['InvalidClientTokenId', 'AccessDenied']:
+                save_error("default_cred: %s\n[SES AUTH FAILED] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
+                status = {
+                    'status': False,
+                    'error_msg' : "Your portal's email services have been temporarily suspended due to invalid credentials."
+                }
+
+            # Check for sending quota breach
+            elif error_code in ['Throttling', 'AccountSendingPaused', 'MessageRejected']:
+                save_error("default_cred: %s\n[SES DAILY QUOTA BREACHED] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
+                status = {
+                    'status': False,
+                    'error_msg' : "Your portal's email services have been temporarily paused as the daily sending limit has been reached."
+                }
+
+            else:
+                # Other SES errors
+                save_error("default_cred: %s\n[SES UNEXPECTED ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
+                status = {
+                    'status': False,
+                    'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+                }
 
         except botocore.exceptions.BotoCoreError as e:
-            # Catch lower-level botocore exceptions (connection issues, timeouts, etc.)
             save_error("default_cred: %s\n[SES CORE ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
-            status = False
+            status = {
+                'status': False,
+                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+            }
 
         except Exception as e:
             save_error("default_cred: %s\n[UNEXPECTED ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
-            status = False
-        
+            status = {
+                'status': False,
+                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+            }
+
         finally:
             return status
 
@@ -278,5 +360,8 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
 
     except Exception as e:
         full_trace = traceback.format_exc()
-        save_error("default_cred: %s\n Error for Client Id : %s \n sending email via SES to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], mail_data.get('to', {}).get('email', 'unknown'), full_trace))
-        return False
+        save_error("default_cred: %s\n [SES Error] for Client Id : %s \n sending email via SES to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], mail_data.get('to', {}).get('email', 'unknown'), full_trace))
+        return {
+            'status': False,
+            'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
+        }

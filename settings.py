@@ -864,7 +864,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
-            if mail_sent == False:
+            if not mail_sent['status']:
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
@@ -879,10 +879,12 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                 invalid_cr_mail_sent_date = meta_data.get('invalid_cr_mail_sent_date')
                 today = datetime.now().strftime('%Y-%m-%d')
 
+                error = mail_sent.get('error_msg', "Your portal's email services have been temporarily suspended due to an API failure.")
+
                 mail_body = '''
                     <p>Dear %s,</p><br/>
                     <p>I hope this email finds you well.</p>
-                    <p>Your portal's email services have been temporarily suspended due to incorrect credentials. To restore these services, please update your credentials following these steps:</p>
+                    <p>%s To restore these services, please update your credentials following these steps. In the meantime, we are using EduGorilla's default credentials to continue sending emails.</p>
                     <ol>
                         <li>Log in to your account</li>
                         <li>Navigate to WL Admin</li>
@@ -904,8 +906,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                         <li>Email: <a href="mailto:support@edugorilla.com" style="text-decoration:none;">support@edugorilla.com</a></li>
                     </ul>
                     <br><p>Thank you for your cooperation.</p>
-                    ''' % owner_details['name']
-
+                    ''' % (owner_details['name'], error)
                 # Generating default_mail_credentials_ds to notify the clients of their email service failure and sending the mail with EduGorilla credentials as a fallback
                 default_mail_credentials_ds = {
                     "notif_delivery_agent" : getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'),
