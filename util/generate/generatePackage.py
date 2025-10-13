@@ -202,6 +202,24 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, DS, test_count, pack['pack_id'])
 
+async def updateMetaValueInGeneralConfigTable(connection, package_type, flavours):
+    pt_data = {str(fl[1]): fl[3] for fl in flavours}  # {validity: current_price}
+    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+    row = await connection.fetchrow(q, 'default_base_price_sharing_prices_map')
+    if not row:
+        return
+
+    meta_value = row['meta_value']
+    data = escape.json_decode(meta_value)
+    if 'model_breakdown' not in data:
+        return
+
+    if package_type not in data['model_breakdown']:
+        data['model_breakdown'][package_type] = pt_data
+
+        async with connection.transaction():
+            q = "UPDATE eg_general_configurations_data SET meta_value = $2 WHERE meta_key = $1;"
+            await connection.execute(q, 'default_base_price_sharing_prices_map', escape.json_encode(data))
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix, exclude_coupon_groups, reduce_json_data_of_coupon_grp_ids):
     additional_q = ""
@@ -550,6 +568,9 @@ async def main():
 
                 # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
                 await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package_on_clients_portal, EXCLUDE_COUPON_GRP_CODES, REDUCE_JSON_DATA_OF_COUPON_GRP_IDS)
+
+            # TASK 4: Update the meta value for the meta key 'default_base_price_sharing_prices_map' in the table 'eg_general_configurations_data'
+            await updateMetaValueInGeneralConfigTable(connection, PACKAGE_TYPE, flavours)
 
     print('Packages created:', all_packs_created)
     print(">>>> Important: Add the newly created packages to the 'autoRemoveNotOwnedPackages.py' script to prevent removal. Also execute the 'autoAssignBundleIdToPackages.py' script to assign bundle IDs to the new packages.")
