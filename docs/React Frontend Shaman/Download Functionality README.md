@@ -76,6 +76,28 @@ This section explains the common download function implemented in `Constant.js`,
 
 ---
 
+## Track Ongoing Download
+
+- Currently, only **one download** is allowed at a time. If the user tries to start another download while one is already in progress, an alert message will be displayed.  
+- A global variable, **`window.ongoing_download_data`**, is used to store information about the currently active download.  
+- When a user initiates a new download, the system first checks if `window.ongoing_download_data` already contains data.  
+  - If it does, a message is shown: `Please wait until the current download finishes.`
+- Once the download completes or encounters an error, `window.ongoing_download_data` is reset to ensure subsequent downloads are not affected.
+
+---
+
+## Resume Download
+
+- The download process runs in **Swift**, while the **UI updates** occur in **React**.  
+- This means if a user navigates away from the screen after initiating a download, the download continues in the background.  
+- However, when the user returns, the UI loses the download progress state due to a page refresh.  
+- To handle this, the same global variable **`window.ongoing_download_data`** is used to track ongoing downloads.  
+- When the user revisits the download screen, the system checks if the data in `window.ongoing_download_data` matches the currently opened item.  
+  - If it does, the **`downloadData`** function is invoked again, with the parameter **`override_function_definition_to_resume_download`** as `true`.  
+  - This ensures the function definition is restored for Swift callbacks — allowing the download to **resume visually** in the UI without re-initiating a new request.
+
+---
+
 ## Key Points
 
 1. There is a **single common function (`downloadData`)** used by **eLibrary**, **video**, and **live class** modules.  
