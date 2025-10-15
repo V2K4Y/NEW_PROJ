@@ -28,10 +28,28 @@ import re
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
-import logging
 import traceback
 import botocore
 from datetime import datetime
+from os import getenv
+
+
+async def send_mail_with_default_cred(mail_data):
+    DELIVERY_AGENTS = dict()
+    DELIVERY_AGENTS[0] = delivery_GMAIL
+    DELIVERY_AGENTS[1] = delivery_sendPulse
+    DELIVERY_AGENTS[2] = delivery_awsSES
+    DELIVERY_AGENTS[3] = delivery_EMAIL_SMTP_SSL
+    DELIVERY_AGENTS[4] = delivery_EMAIL_SMTP
+
+    mail_data['from']['email'] = getenv('DEFAULT_NOTIFICATION_EMAIL')
+    delivery_agent_info = json.loads(getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'))
+    DA = DELIVERY_AGENTS[delivery_agent_info['agent_code']]
+    mail_data['client_id'] = 1
+    mail_data['default_cred'] = True
+
+    await DA(mail_data, delivery_agent_info, fallback=True) 
+
 
 def save_error(message):
     timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -49,7 +67,7 @@ def removeHTMLTags(html_string):
 
 def generalBlockingCall(mail_data, delivery_agent_info, port):
     session = None
-    status = False
+    status = {'status': False}
     try:
         GMAIL_USER = delivery_agent_info['agent_data']['username']
         GMAIL_PASS = delivery_agent_info['agent_data']['password']
@@ -135,46 +153,59 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
         return status
 
 
-async def delivery_GMAIL(mail_data, delivery_agent_info):
+async def delivery_GMAIL(mail_data, delivery_agent_info, fallback=False):
     port = 465
     def blockingCall():
-        status = False
+        status = {'status': False}
         try:
             status = generalBlockingCall(mail_data, delivery_agent_info, port)
         except:
-            status = False
+            status = {'status': False}
         finally:
             return status
-    return await IOLoop.current().run_in_executor(None, blockingCall)
+    status = await IOLoop.current().run_in_executor(None, blockingCall)
+    if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
+        await send_mail_with_default_cred(mail_data)
+
+    return status
 
 
-async def delivery_EMAIL_SMTP_SSL(mail_data, delivery_agent_info):
+async def delivery_EMAIL_SMTP_SSL(mail_data, delivery_agent_info, fallback=False):
     port = 465
     def blockingCall():
-        status = False
+        status = {'status': False}
         try:
             status = generalBlockingCall(mail_data, delivery_agent_info, port)
         except Exception as e:
-            status = False
+            status = {'status': False}
         finally:
             return status
-    return await IOLoop.current().run_in_executor(None, blockingCall)
+
+    status = await IOLoop.current().run_in_executor(None, blockingCall)
+    if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
+        await send_mail_with_default_cred(mail_data)
+
+    return status
 
 
-async def delivery_EMAIL_SMTP(mail_data, delivery_agent_info):
+async def delivery_EMAIL_SMTP(mail_data, delivery_agent_info, fallback=False):
     port = 587
     def blockingCall():
-        status = False
+        status = {'status': False}
         try:
             status = generalBlockingCall(mail_data, delivery_agent_info, port)
         except Exception as e:
-            status = False
+            status = {'status': False}
         finally:
             return status
-    return await IOLoop.current().run_in_executor(None, blockingCall)
+    status = await IOLoop.current().run_in_executor(None, blockingCall)
+    if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
+        await send_mail_with_default_cred(mail_data)
+
+    return status
 
 
-async def delivery_sendPulse(mail_data, delivery_agent_info):
+async def delivery_sendPulse(mail_data, delivery_agent_info, fallback=False):
     '''
     Docs: https://sendpulse.com/integrations/api/smtp
     '''
@@ -209,6 +240,9 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
                 # Handle auth failure
                 if resp.status == 401 or ('error' in resp_json and 'token' in resp_json['error'].lower()):
                     save_error("default_cred: %s\nInvalid credentials for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], resp_json))
+                    if fallback == False and mail_data['test_mail'] is None:
+                        await send_mail_with_default_cred(mail_data)
+
                     return {
                         'status': False,
                         'error_msg' : "Your portal's email services have been temporarily suspended due to invalid credentials."
@@ -217,6 +251,9 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
                 # Handle daily quota breach
                 if resp.status == 429 or ('error' in resp_json and 'quota' in resp_json['error'].lower()):
                     save_error("default_cred: %s\nDaily email limit reached for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], resp_json))
+                    if fallback == False and mail_data['test_mail'] is None:
+                        await send_mail_with_default_cred(mail_data)
+
                     return {
                         'status': False,
                         'error_msg' : "Your portal's email services have been temporarily paused as the daily sending limit has been reached."
@@ -229,6 +266,9 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
         except Exception:
             full_trace = traceback.format_exc()
             save_error("default_cred: %s\nError for Client Id : %s \n sending email via SendPulse to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], [to['email'] for to in data['to']], full_trace))
+            if fallback == False and mail_data['test_mail'] is None:
+                await send_mail_with_default_cred(mail_data)
+
             return {
                 'status': False,
                 'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
@@ -257,26 +297,29 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
     except Exception:
         full_trace = traceback.format_exc()
         save_error("default_cred: %s\nUnexpected error for Client Id : %s \n in sendpulse_email:\n%s" % (mail_data['default_cred'], mail_data['client_id'], full_trace))
+        if fallback == False and mail_data['test_mail'] is None:
+            await send_mail_with_default_cred(mail_data)
+
         return {
             'status': False,
             'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
         }
 
 
-async def delivery_awsSES(mail_data, delivery_agent_info):
+async def delivery_awsSES(mail_data, delivery_agent_info, fallback=False):
     def removeHTMLTags(html_string):
         return re.sub('<.*?>', '', html_string)
 
     # doc:- https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ses.html#SES.Client.send_email
     # blocking call to send email using boto3
     def sendEmail(ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source):
-        status = False
+        status = {'status': False}
         try:
             # Create a new SES resource and specify a region.
             client = boto3.client('ses',aws_access_key_id=ACCESS_KEY,aws_secret_access_key=SECRET_KEY,region_name=AWS_REGION)
             # send mail
             client.send_email(Destination=destination,Message=body_html,Source=source)
-            status = True
+            status = {'status': True}
 
         except botocore.exceptions.ClientError as e:
             error_code = e.response['Error'].get('Code')
@@ -356,11 +399,18 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
                 'Data': removeHTMLTags(mail_data['subject'])
             }
         }
-        return await IOLoop.current().run_in_executor(None, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)
+        status = await IOLoop.current().run_in_executor(None, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)
+        if status['status'] and fallback == False and mail_data['test_mail'] is None:
+            await send_mail_with_default_cred(mail_data)
+
+        return status
 
     except Exception as e:
         full_trace = traceback.format_exc()
         save_error("default_cred: %s\n [SES Error] for Client Id : %s \n sending email via SES to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], mail_data.get('to', {}).get('email', 'unknown'), full_trace))
+        if fallback == False and mail_data['test_mail'] is None:
+                await send_mail_with_default_cred(mail_data)
+
         return {
             'status': False,
             'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."

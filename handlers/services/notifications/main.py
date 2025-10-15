@@ -162,6 +162,7 @@ class Mail_Notification:
         DA = DELIVERY_AGENTS[self.delivery_agent_info['agent_code']]            # Get the correct delivery agent using the agent code
         self.mail_data['client_id'] = self.eg_hosttable_prefix
         self.mail_data['default_cred'] = use_default_credentials
+        self.mail_data['test_mail'] = self.test_mail
         return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
     async def main(self, current_credentials=None):
