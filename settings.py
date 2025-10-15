@@ -864,7 +864,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
-            if not mail_sent['status']:
+            if not mail_sent['status'] and test_mail is None:
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
@@ -913,9 +913,6 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
                     "notif_email" : getenv('DEFAULT_NOTIFICATION_EMAIL'),
                     'default_cred' : True
                 }
-                # Sending the mail using EG credentials as a fallback
-                notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
-                await notification.main(default_mail_credentials_ds)
                 
                 if invalid_cr_mail_sent_date != today:
                     # Notifying the owners of their email service failure
