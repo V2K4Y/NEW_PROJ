@@ -864,7 +864,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
-            if not mail_sent['status'] and test_mail is None:
+            if mail_sent and not mail_sent['status'] and test_mail is None:
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
