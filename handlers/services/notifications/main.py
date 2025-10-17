@@ -170,6 +170,11 @@ class Mail_Notification:
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         status = {'status': False}
         log_line = "%s Request received to send mail\n" % timestamp
+        f = open("mail_request_error.log", "a")
+        try:
+            f.write(log_line)
+        finally:
+            f.close()
 
         if await self.isNotificationActive():                                   # Check if notification is active
             await self.updateMailData()                                         # Update mail_data
@@ -180,10 +185,16 @@ class Mail_Notification:
                     return
                 use_default_credentials = await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line += "%s Sending mail\n" % timestamp
+
+                log_line = "%s Sending mail\n" % timestamp
+                f = open("mail_request_error.log", "a")
+                try:
+                    f.write(log_line)
+                finally:
+                    f.close()
                 status = await self.send(use_default_credentials)                                                  # Send mail
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line += "%s mail sent %s\n\n" % (timestamp, str(status))
+                log_line = "%s mail sent %s\n\n" % (timestamp, str(status))
                 f = open("mail_request_error.log", "a")
                 try:
                     f.write(log_line)
