@@ -166,7 +166,7 @@ class Mail_Notification:
         return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
     async def main(self, current_credentials=None):
-        status = True
+        status = {'status': False}
         if await self.isNotificationActive():                                   # Check if notification is active
             await self.updateMailData()                                         # Update mail_data
             if self.mail_data:
