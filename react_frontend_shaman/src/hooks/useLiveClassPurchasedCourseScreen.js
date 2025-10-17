@@ -6,10 +6,11 @@ const useLiveClassPurchasedCourseScreen = (props) => {
     const [active_live_class_data, setActiveLiveClassData] = useState([]);
     const [inactive_live_class_data, setInactiveLiveClassData] = useState([]);
     const [is_active_live_class_tab, setIsActiveLiveClassTab] = useState(null);
-    const [subject_wise_sorting, setSubjectWiseSorting] = useState(false);
+    const [subject_wise_sorting, setSubjectWiseSorting] = useState(true);
     const [search_filter_data, setSearchFilterData] = useState({});
 
     const is_component_mounted = useRef(false);
+    const ref_is_active_for_search = useRef(false);
 
     const { live_class_purchased_course_details, playVideo, downloadRecordedVideo, downloaded_videos_data, course_data, updateDownloadedData, getZoomSDKCredentials } = props;
 
@@ -33,7 +34,7 @@ const useLiveClassPurchasedCourseScreen = (props) => {
         updateSearchFilterData(data, is_active_live_class_screen);
     }, [])
 
-    const preparePurchasedCourseSubjectsData = useCallback((group_by_subject = false) => {
+    const preparePurchasedCourseSubjectsData = useCallback((group_by_subject = true) => {
         let subject_details = Object.entries(JSON.parse(live_class_purchased_course_details.course_description).subjects);
         let live_class_data = live_class_purchased_course_details.scheduled_classes_in_course;
 
@@ -42,18 +43,25 @@ const useLiveClassPurchasedCourseScreen = (props) => {
             let filter_data = [];
             if (group_by_subject) {
                 filter_data = data.map(item => {
-                    return [item[0], item[1], item[2].filter(innerArray => innerArray[9] === is_active)
-                    ];
+                    return [item[0], item[1], item[2].filter(innerArray => innerArray[9] === is_active)];
                 });
             } else {
                 filter_data = data.filter(data => data[9] === is_active);
             }
             // Update search_filter_data based on subject-wise toggle (with or without subject grouping).
-            updateSearchFilterData(data, is_active)
+            updateSearchFilterData(filter_data, is_active)
             return filter_data;
         }
 
         if (subject_details.length > 0) {
+            // Here we are appending subject data into scheduled classes based on subject id
+            for (let i = 0; i < live_class_data.length; i++) {
+                for (let j = 0; j < subject_details.length; j++) {
+                    if (live_class_data[i][1] === subject_details[j][0]) {
+                        live_class_data[i].push(subject_details[j][1]);
+                    }
+                }
+            }
             // Mapping subjects data using subject id if subject available
             if (group_by_subject) {
                 let sub_data_indexes_to_remove = [];
@@ -72,15 +80,6 @@ const useLiveClassPurchasedCourseScreen = (props) => {
                     // Removes subject without lectures
                     subject_details.splice(data, 1);
                 });
-            } else {
-                // Here we are appending subject data into scheduled classes based on subject id
-                for (let i = 0; i < live_class_data.length; i++) {
-                    for (let j = 0; j < subject_details.length; j++) {
-                        if (live_class_data[i][1] === subject_details[j][0]) {
-                            live_class_data[i].push(subject_details[j][1]);
-                        }
-                    }
-                }
             }
         } else {
             // Appending 'undefined' if subject not available for consistency of final prepared DS. 
@@ -98,8 +97,14 @@ const useLiveClassPurchasedCourseScreen = (props) => {
         setInactiveLiveClassData(inactive);
 
         if (!is_component_mounted.current) {
-            if (active.length !== 0) {
-                toggleLiveClassScreen(true, active);
+            if (active.length) {
+                // By default we set it's value as true because when not grouped by subject, if 'active' has data, then that is ofactive live classes only.
+                let active_live_class_available = true
+                if (group_by_subject) {
+                    // If grouped by subject enabled, then we will check whenther any active data is present or not
+                    active_live_class_available = active.some(item => Array.isArray(item[2]) && item[2].length);
+                }
+                if (active_live_class_available) toggleLiveClassScreen(true, active);
             } else {
                 toggleLiveClassScreen(false, inactive);
             }
@@ -149,7 +154,7 @@ const useLiveClassPurchasedCourseScreen = (props) => {
     }
 
     const updateFilterData = useCallback((data) => {
-        updateSearchFilterData(data);
+        updateSearchFilterData(data, ref_is_active_for_search.current);
     }, [])
 
     const getSearchProps = (state_data_key) => {
@@ -157,6 +162,7 @@ const useLiveClassPurchasedCourseScreen = (props) => {
         const state_data = state_data_key === "active_live_class_data"
             ? active_live_class_data
             : inactive_live_class_data;
+        ref_is_active_for_search.current = state_data_key === "active_live_class_data";
         return {
             data_to_be_filtered: state_data,
             setFilteredData: updateFilterData,
