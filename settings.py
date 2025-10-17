@@ -861,6 +861,17 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
     TODO: Move it out of the event loop to an external task queue or to "services.py" file
     '''
     async def slave():
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        log_line = "\n%s - Received request - client id: %s, event_name: %s, audience_name: %s, data_id: %s, test_mail: %s, current_credentials: %s\n" % (
+            timestamp, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail, current_credentials
+        )
+        f = open("mail_request_error.log", "a")
+        try:
+            f.write(log_line)
+        finally:
+            f.close()
+
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
