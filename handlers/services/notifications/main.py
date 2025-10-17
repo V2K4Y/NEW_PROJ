@@ -177,12 +177,29 @@ class Mail_Notification:
             f.close()
 
         if await self.isNotificationActive():                                   # Check if notification is active
+            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            log_line = "%s Request completed - client id: %s isNotificationActive\n" % (timestamp, self.eg_hosttable_prefix)
+            f = open("mail_request_error.log", "a")
+            try:
+                f.write(log_line)
+            finally:
+                f.close()
+
             await self.updateMailData()                                         # Update mail_data
             if self.mail_data:
                 # Currently Amazon SES paused our account due to high bounce rate coming from emails being sent to "androiddemosupport@testseries.com" in large volumes.
                 # Until we detect why is that case, we are disabling sending any emails to these account. Anyway these accounts are hypothetical and used for android consoles, so no point of sending emails to it.
                 if self.mail_data['to']['email'].lower() in ['androiddemosupport@testseries.com', 'admin2@testseries.com', 'androidsupports@learningsolutions.com', 'educationdemo@education.com', 'smartlearning@learn.com', 'demoadvanceeducation@education.com', 'edusphere@sphere.com', 'learningera@learning.com', 'shikshasansthan@shiksha.com', 'studymate@study.com', 'galaxyeducation@galaxy.com', 'studentsolution@student.com', 'cosmiclearningcenter@cosmic.com', 'nexgeneducation@nexgen.com', 'educationmantra@mantra.com', 'edueducation@edu.com', 'insightbox@insight.com', 'visionbox@vision.com', 'wisdomvault@wisdom.com', 'claritycube@clarity.com', 'visionaryacademy@academy.com', 'learninggravity@gravitylearning.com', '928nFW@brainhubmedia.com', 'E73YK8@artofstudy.com']:
                     return
+                
+                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                log_line = "%s Request complated - client id: %s to updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
+                f = open("mail_request_error.log", "a")
+                try:
+                    f.write(log_line)
+                finally:
+                    f.close()
+                    
                 use_default_credentials = await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
