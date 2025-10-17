@@ -12,6 +12,7 @@ from .registered_delivery_agents import (
 
 from os import getenv
 import json
+from datetime import datetime
 
 ####################################################################################################################
 # Register all the notifications here
@@ -166,7 +167,10 @@ class Mail_Notification:
         return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
     async def main(self, current_credentials=None):
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         status = {'status': False}
+        log_line = "%s Request received to send mail\n" % timestamp
+
         if await self.isNotificationActive():                                   # Check if notification is active
             await self.updateMailData()                                         # Update mail_data
             if self.mail_data:
@@ -175,7 +179,16 @@ class Mail_Notification:
                 if self.mail_data['to']['email'].lower() in ['androiddemosupport@testseries.com', 'admin2@testseries.com', 'androidsupports@learningsolutions.com', 'educationdemo@education.com', 'smartlearning@learn.com', 'demoadvanceeducation@education.com', 'edusphere@sphere.com', 'learningera@learning.com', 'shikshasansthan@shiksha.com', 'studymate@study.com', 'galaxyeducation@galaxy.com', 'studentsolution@student.com', 'cosmiclearningcenter@cosmic.com', 'nexgeneducation@nexgen.com', 'educationmantra@mantra.com', 'edueducation@edu.com', 'insightbox@insight.com', 'visionbox@vision.com', 'wisdomvault@wisdom.com', 'claritycube@clarity.com', 'visionaryacademy@academy.com', 'learninggravity@gravitylearning.com', '928nFW@brainhubmedia.com', 'E73YK8@artofstudy.com']:
                     return
                 use_default_credentials = await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
+                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                log_line += "%s Sending mail\n" % timestamp
                 status = await self.send(use_default_credentials)                                                  # Send mail
+                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                log_line += "%s mail sent %s\n\n" % (timestamp, str(status))
+                f = open("mail_request_error.log", "a")
+                try:
+                    f.write(log_line)
+                finally:
+                    f.close()
             else:
                 print('>> No active message associated with the notification: "%s" <--> "%s"' % (self.event_name, self.audience_name))
         else:
