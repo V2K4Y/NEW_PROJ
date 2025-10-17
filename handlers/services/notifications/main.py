@@ -169,7 +169,7 @@ class Mail_Notification:
     async def main(self, current_credentials=None):
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         status = {'status': False}
-        log_line = "%s Request received to send mail\n" % timestamp
+        log_line = "%s Request received - client id: %s to send mail\n" % (timestamp, self.eg_hosttable_prefix)
         f = open("mail_request_error.log", "a")
         try:
             f.write(log_line)
@@ -186,7 +186,7 @@ class Mail_Notification:
                 use_default_credentials = await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-                log_line = "%s Sending mail\n" % timestamp
+                log_line = "%s Sending mail - client id: %s\n" % (timestamp, self.eg_hosttable_prefix)
                 f = open("mail_request_error.log", "a")
                 try:
                     f.write(log_line)
@@ -194,7 +194,7 @@ class Mail_Notification:
                     f.close()
                 status = await self.send(use_default_credentials)                                                  # Send mail
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line = "%s mail sent %s\n\n" % (timestamp, str(status))
+                log_line = "%s mail sent - client id: %s %s\n\n" % (timestamp, self.eg_hosttable_prefix, str(status))
                 f = open("mail_request_error.log", "a")
                 try:
                     f.write(log_line)
