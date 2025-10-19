@@ -113,30 +113,9 @@ class Mail_Notification:
         if notification_cls:
             notification = notification_cls(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id)
             if self.test_mail:
-                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line = "%s Request completed - client id: %s inside if updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
-                f = open("mail_request_error.log", "a")
-                try:
-                    f.write(log_line)
-                finally:
-                    f.close()
                 self.mail_data = await notification.getTestMailData(**self.test_mail)
             else:
-                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line = "%s Request completed - client id: %s inside else before updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
-                f = open("mail_request_error.log", "a")
-                try:
-                    f.write(log_line)
-                finally:
-                    f.close()
                 self.mail_data = await notification.getMailData()
-                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line = "%s Request completed - client id: %s inside else after updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
-                f = open("mail_request_error.log", "a")
-                try:
-                    f.write(log_line)
-                finally:
-                    f.close()
         else:
             print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
             raise Exception
@@ -188,6 +167,7 @@ class Mail_Notification:
         return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
     async def main(self, current_credentials=None):
+        status = {'status': False}
         if await self.isNotificationActive():                                   # Check if notification is active
             timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             log_line = "%s Request completed - client id: %s isNotificationActive\n" % (timestamp, self.eg_hosttable_prefix)
@@ -198,6 +178,13 @@ class Mail_Notification:
                 f.close()
 
             await self.updateMailData()                                         # Update mail_data
+            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            log_line = "%s Request completed - client id: %s mail data generated : %s\n" % (timestamp, self.eg_hosttable_prefix, self.mail_data['to'] if self.mail_data else self.mail_data)
+            f = open("mail_request_error.log", "a")
+            try:
+                f.write(log_line)
+            finally:
+                f.close()
             if self.mail_data:
                 # Currently Amazon SES paused our account due to high bounce rate coming from emails being sent to "androiddemosupport@testseries.com" in large volumes.
                 # Until we detect why is that case, we are disabling sending any emails to these account. Anyway these accounts are hypothetical and used for android consoles, so no point of sending emails to it.
