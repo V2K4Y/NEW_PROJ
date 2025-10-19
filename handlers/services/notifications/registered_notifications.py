@@ -30,7 +30,6 @@ from .short_code_getter import (
 )
 
 from .utils import preProcessor
-from datetime import datetime
 
 
 async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_hosttable_prefix, test_msg_id=None):
@@ -93,21 +92,7 @@ class NOTIFICATION:
 
     async def getMailData(self):
         await self.updateShortcodes()
-        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        log_line = "%s Request completed - client id: %s updateShortcodes\n" % (timestamp, self.eg_hosttable_prefix)
-        f = open("mail_request_error.log", "a")
-        try:
-            f.write(log_line)
-        finally:
-            f.close()
         await self.updateMailData()
-        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        log_line = "%s Request completed - client id: %s getMailSubjectMessage\n" % (timestamp, self.eg_hosttable_prefix)
-        f = open("mail_request_error.log", "a")
-        try:
-            f.write(log_line)
-        finally:
-            f.close()
         return self.mail_data
 
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
