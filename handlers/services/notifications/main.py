@@ -113,8 +113,22 @@ class Mail_Notification:
         if notification_cls:
             notification = notification_cls(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id)
             if self.test_mail:
+                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                log_line = "%s Request completed - client id: %s inside if updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
+                f = open("mail_request_error.log", "a")
+                try:
+                    f.write(log_line)
+                finally:
+                    f.close()
                 self.mail_data = await notification.getTestMailData(**self.test_mail)
             else:
+                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                log_line = "%s Request completed - client id: %s inside else updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
+                f = open("mail_request_error.log", "a")
+                try:
+                    f.write(log_line)
+                finally:
+                    f.close()
                 self.mail_data = await notification.getMailData()
         else:
             print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
@@ -167,15 +181,6 @@ class Mail_Notification:
         return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
     async def main(self, current_credentials=None):
-        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        status = {'status': False}
-        log_line = "%s Request received - client id: %s to send mail\n" % (timestamp, self.eg_hosttable_prefix)
-        f = open("mail_request_error.log", "a")
-        try:
-            f.write(log_line)
-        finally:
-            f.close()
-
         if await self.isNotificationActive():                                   # Check if notification is active
             timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             log_line = "%s Request completed - client id: %s isNotificationActive\n" % (timestamp, self.eg_hosttable_prefix)
