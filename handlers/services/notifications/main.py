@@ -123,13 +123,20 @@ class Mail_Notification:
                 self.mail_data = await notification.getTestMailData(**self.test_mail)
             else:
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                log_line = "%s Request completed - client id: %s inside else updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
+                log_line = "%s Request completed - client id: %s inside else before updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
                 f = open("mail_request_error.log", "a")
                 try:
                     f.write(log_line)
                 finally:
                     f.close()
                 self.mail_data = await notification.getMailData()
+                timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                log_line = "%s Request completed - client id: %s inside else after updateMailData\n" % (timestamp, self.eg_hosttable_prefix)
+                f = open("mail_request_error.log", "a")
+                try:
+                    f.write(log_line)
+                finally:
+                    f.close()
         else:
             print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
             raise Exception
