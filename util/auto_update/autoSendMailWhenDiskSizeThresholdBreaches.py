@@ -67,11 +67,12 @@ async def main():
         Send a mail notification to below mentioned team members when the disk size breaches the threshold'.
         1           - Shashwat Vikram
         5994451     - Rajesh Kewat
-        5205768     - Shah Fahad
+        6076501     - Manish Khuswaha
+        3176335     - Accounts EduGorilla
         '''
     
         to_user_ids = [5994451]
-        cc_user_ids = [1, 5205768]
+        cc_user_ids = [1, 6076501, 3176335]
         if avail_gb < 10:
             generic_mail_subject = "Alert: Server Disk Shortage Alert"
             generic_mail_body = "This is to inform you that the server disk usage has breached the defined threshold of 10 GB free space.<br>Currently, the server is left with only <b>%s GB</b> of available disk space.<br> <br> Kindly take immediate action to free up space or extend the storage capacity to prevent any potential service disruption." % avail_gb
