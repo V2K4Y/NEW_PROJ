@@ -32,6 +32,8 @@ import traceback
 import botocore
 from datetime import datetime
 from os import getenv
+from concurrent.futures import ThreadPoolExecutor
+executor = ThreadPoolExecutor(max_workers=20)
 
 
 async def send_mail_with_default_cred(mail_data):
@@ -163,7 +165,7 @@ async def delivery_GMAIL(mail_data, delivery_agent_info, fallback=False):
             status = {'status': False}
         finally:
             return status
-    status = await IOLoop.current().run_in_executor(None, blockingCall)
+    status = await IOLoop.current().run_in_executor(executor, blockingCall)
     if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
         await send_mail_with_default_cred(mail_data)
 
@@ -181,7 +183,7 @@ async def delivery_EMAIL_SMTP_SSL(mail_data, delivery_agent_info, fallback=False
         finally:
             return status
 
-    status = await IOLoop.current().run_in_executor(None, blockingCall)
+    status = await IOLoop.current().run_in_executor(executor, blockingCall)
     if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
         await send_mail_with_default_cred(mail_data)
 
@@ -198,7 +200,7 @@ async def delivery_EMAIL_SMTP(mail_data, delivery_agent_info, fallback=False):
             status = {'status': False}
         finally:
             return status
-    status = await IOLoop.current().run_in_executor(None, blockingCall)
+    status = await IOLoop.current().run_in_executor(executor, blockingCall)
     if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
         await send_mail_with_default_cred(mail_data)
 
@@ -399,7 +401,7 @@ async def delivery_awsSES(mail_data, delivery_agent_info, fallback=False):
                 'Data': removeHTMLTags(mail_data['subject'])
             }
         }
-        status = await IOLoop.current().run_in_executor(None, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)
+        status = await IOLoop.current().run_in_executor(executor, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)
         if status['status'] and fallback == False and mail_data['test_mail'] is None:
             await send_mail_with_default_cred(mail_data)
 
