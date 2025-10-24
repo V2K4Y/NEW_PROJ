@@ -113,10 +113,7 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
         else:
             full_trace = traceback.format_exc()
             save_error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
-            status = {
-                'status': False,
-                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-            }
+            status = None
 
     except smtplib.SMTPAuthenticationError as e:
         full_trace = traceback.format_exc()
@@ -134,10 +131,7 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
     except Exception as e:
         full_trace = traceback.format_exc()
         save_error("default_cred: %s\nError for Client Id : %s \n sending email with Agent code : %s to %s:\n%s" % (mail_data['default_cred'], mail_data['client_id'], delivery_agent_info['agent_code'], to_addr, full_trace))
-        status = {
-            'status': False,
-            'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-        }
+        status = None
 
     finally:
         if session:
@@ -268,10 +262,7 @@ async def delivery_sendPulse(mail_data, delivery_agent_info, fallback=False):
             if fallback == False and mail_data['test_mail'] is None:
                 await send_mail_with_default_cred(mail_data)
 
-            return {
-                'status': False,
-                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-            }
+            return None
 
     try:
         # Form data
@@ -299,10 +290,7 @@ async def delivery_sendPulse(mail_data, delivery_agent_info, fallback=False):
         if fallback == False and mail_data['test_mail'] is None:
             await send_mail_with_default_cred(mail_data)
 
-        return {
-            'status': False,
-            'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-        }
+        return None
 
 
 async def delivery_awsSES(mail_data, delivery_agent_info, fallback=False):
@@ -342,24 +330,15 @@ async def delivery_awsSES(mail_data, delivery_agent_info, fallback=False):
             else:
                 # Other SES errors
                 save_error("default_cred: %s\n[SES UNEXPECTED ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
-                status = {
-                    'status': False,
-                    'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-                }
+                status = None
 
         except botocore.exceptions.BotoCoreError as e:
             save_error("default_cred: %s\n[SES CORE ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
-            status = {
-                'status': False,
-                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-            }
+            status = None
 
         except Exception as e:
             save_error("default_cred: %s\n[UNEXPECTED ERROR] for Client Id : %s \n %s\n%s" % (mail_data['default_cred'], mail_data['client_id'], str(e), traceback.format_exc()))
-            status = {
-                'status': False,
-                'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-            }
+            status = None
 
         finally:
             return status
@@ -399,7 +378,7 @@ async def delivery_awsSES(mail_data, delivery_agent_info, fallback=False):
             }
         }
         status = await IOLoop.current().run_in_executor(executor, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)
-        if status['status'] and fallback == False and mail_data['test_mail'] is None:
+        if (not status or not status['status'])  and fallback == False and mail_data['test_mail'] is None:
             await send_mail_with_default_cred(mail_data)
 
         return status
@@ -410,7 +389,4 @@ async def delivery_awsSES(mail_data, delivery_agent_info, fallback=False):
         if fallback == False and mail_data['test_mail'] is None:
                 await send_mail_with_default_cred(mail_data)
 
-        return {
-            'status': False,
-            'error_msg' : "Your portal's email services have been temporarily suspended due to an API failure."
-        }
+        return None
