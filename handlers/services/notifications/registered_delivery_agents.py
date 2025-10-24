@@ -128,10 +128,7 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
 
     except smtplib.SMTPServerDisconnected as e:
         # Skip logging only if it is the "Connection unexpectedly closed" error 
-        status = {
-            'status': False,
-            'error_msg' : "Your portal's email services have been temporarily suspended due to invalid credentials."
-        }
+        status = None
         pass
 
     except Exception as e:
@@ -166,7 +163,7 @@ async def delivery_GMAIL(mail_data, delivery_agent_info, fallback=False):
         finally:
             return status
     status = await IOLoop.current().run_in_executor(executor, blockingCall)
-    if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
+    if fallback == False and (not status or not status['status']) and mail_data['test_mail'] is None:
         await send_mail_with_default_cred(mail_data)
 
     return status
@@ -184,7 +181,7 @@ async def delivery_EMAIL_SMTP_SSL(mail_data, delivery_agent_info, fallback=False
             return status
 
     status = await IOLoop.current().run_in_executor(executor, blockingCall)
-    if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
+    if fallback == False and (not status or not status['status'])  and mail_data['test_mail'] is None:
         await send_mail_with_default_cred(mail_data)
 
     return status
@@ -201,7 +198,7 @@ async def delivery_EMAIL_SMTP(mail_data, delivery_agent_info, fallback=False):
         finally:
             return status
     status = await IOLoop.current().run_in_executor(executor, blockingCall)
-    if fallback == False and  not status['status'] and mail_data['test_mail'] is None:
+    if fallback == False and (not status or not status['status'])  and mail_data['test_mail'] is None:
         await send_mail_with_default_cred(mail_data)
 
     return status
