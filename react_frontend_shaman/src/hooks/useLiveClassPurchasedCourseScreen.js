@@ -192,11 +192,11 @@ const useLiveClassPurchasedCourseScreen = (props) => {
         const has_subjects = subject_details.length > 0;
 
         // Disable subject-wise sorting if no subjects exist
-        if (!has_subjects && subject_wise_sorting) {
+        if (!has_subjects) {
             setSubjectWiseSorting(false);
         }
         preparePurchasedCourseSubjectsData(has_subjects);
-    }, [preparePurchasedCourseSubjectsData, live_class_purchased_course_details, subject_wise_sorting]);
+    }, [preparePurchasedCourseSubjectsData, live_class_purchased_course_details]);
 
     return {
         active_live_class_data,
