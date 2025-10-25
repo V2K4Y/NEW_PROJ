@@ -188,8 +188,15 @@ const useLiveClassPurchasedCourseScreen = (props) => {
     }
 
     useEffect(() => {
-        preparePurchasedCourseSubjectsData();
-    }, [preparePurchasedCourseSubjectsData]);
+        const subject_details = Object.entries(JSON.parse(live_class_purchased_course_details.course_description).subjects);
+        const has_subjects = subject_details.length > 0;
+
+        // Disable subject-wise sorting if no subjects exist
+        if (!has_subjects && subject_wise_sorting) {
+            setSubjectWiseSorting(false);
+        }
+        preparePurchasedCourseSubjectsData(has_subjects);
+    }, [preparePurchasedCourseSubjectsData, live_class_purchased_course_details, subject_wise_sorting]);
 
     return {
         active_live_class_data,
