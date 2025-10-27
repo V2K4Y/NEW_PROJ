@@ -863,7 +863,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
     async def slave():
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-        log_line = "\n%s - Received request - client id: %s, event_name: %s, audience_name: %s, data_id: %s, test_mail: %s, current_credentials: %s\n" % (
+        log_line = "\n\n%s - Received request - client id: %s, event_name: %s, audience_name: %s, data_id: %s, test_mail: %s, current_credentials: %s" % (
             timestamp, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail, current_credentials
         )
         f = open("mail_request_error.log", "a")
@@ -875,7 +875,7 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
-            if mail_sent and not mail_sent['status'] and test_mail is None:
+            if mail_sent and not mail_sent['status'] and test_mail is None and mail_sent.get('error_msg'):
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
