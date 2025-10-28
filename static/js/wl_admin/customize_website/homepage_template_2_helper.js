@@ -64,6 +64,27 @@ function appendExportedData(data){
         const components = editor.addComponents(json);
         return components.map(cmp => cmp.toHTML()).join('');
     }
+
+    // Helper function to recursively extract iframe src URLs along with their IDs
+    function getDeepSrc(component, results = []) {
+        // Check if the current component is an iframe (by type or tagName) and if it has a 'src' attribute (either directly or under 'attributes')
+        if ((component.src || component.attributes?.src) && (component.type === 'iframe' || component.tagName === 'iframe')) {
+            // Store the iframe's ID (if available) and its src URL in the results array
+            results.push({
+                id: component.attributes?.id || component.id || null,
+                src: component.src || component.attributes?.src
+            });
+        }
+        // Recursively traverse child components (if any) to find nested iframes
+        if (component.components && component.components.length > 0) {
+            for (const child of component.components) {
+                getDeepSrc(child, results);
+            }
+        }
+        // Return the collected iframe data (id and src)
+        return results;
+    }
+
     if (data === null || !data || data === '') {
         return;
     }
@@ -115,6 +136,23 @@ function appendExportedData(data){
                     if (component.components) {
                         // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
                         child_element.innerHTML = grapejsJsonToHTML(component);
+                        // Selectively update iframe src only when changed because updating a YouTube iframe URL inside a GrapesJS custom code block was not reflecting on the homepage.
+                        const deep_srcs = getDeepSrc(component);
+                        deep_srcs.forEach(deep_item => {
+                            // Skip if iframe doesn’t have an ID — we can’t target it reliably
+                            if (!deep_item.id) return;
+                            // Find the corresponding iframe in the rendered DOM using its ID
+                            const target_iframe = child_element.querySelector(`iframe#${deep_item.id}`);
+                            if (target_iframe) {
+                                const old_iframe_src = target_iframe.getAttribute('src');
+                                const new_iframe_src = deep_item.src;
+                                // Only update if the source URL actually changed
+                                if (old_iframe_src !== new_iframe_src) {
+                                    // Update only if iframe src is changed
+                                    target_iframe.setAttribute('src', new_iframe_src);
+                                }
+                            }
+                        });
                         if( tag_name === 'title') {
                             const title_element = grapejsJsonToHTML(component);
                             // Create a wrapper div to parse string into DOM
