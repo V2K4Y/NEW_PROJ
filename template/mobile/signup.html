@@ -196,7 +196,12 @@
 								{% if r_data.get('social_login_fb_app_id') %}
 								<div ng-if="!cookie_for_iPhone || cookie_for_iPhone === '2'" class="ts_lg_eduSign">
 									<div class="eduSignBtn">
-										<fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="40" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
+										<button class="fb-login-btn" onclick="fbLogin()">
+											<span class="fb-icon">
+												<i class="fab fa-facebook-f"></i>
+											</span>
+											Log in With Facebook
+										</button>
 									</div>
 								</div>
 								{% end %}
@@ -396,7 +401,7 @@
 		}
 	});
 
-	{% if r_data.get('social_login_google_cl_id') %}
+	{% if r_data.get('social_login_fb_app_id') %}
 	function fbLogin() {
 		document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
 		FB.getLoginStatus(function(response) {
