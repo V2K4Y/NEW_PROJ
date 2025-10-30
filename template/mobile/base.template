@@ -1461,6 +1461,36 @@
             return $.get("/api/v2/mytests/profilecard");
         }
 
+        function showErrorMessage(message) {
+            if (typeof angular !== 'undefined') {
+                let ctrl_element;
+                let vernacularStaticTextContentData;
+
+                if (angular.element('[ng-controller="loginCtrl"]').length > 0) {
+                    ctrl_element = angular.element('form[name="sign_in_user"] h4');
+                    vernacularStaticTextContentData = angular.element('[ng-controller="loginCtrl"]').scope().vernacularStaticTextContent;
+                } else if (angular.element('[ng-controller="signupCtrl"]').length > 0) {
+                    ctrl_element = angular.element('form[name="sign_up_user1"] h4');
+                    vernacularStaticTextContentData = angular.element('[ng-controller="signupCtrl"]').scope().vernacularStaticTextContent;
+                }
+
+                if (ctrl_element && ctrl_element.length > 0) {
+                    let scope = ctrl_element.scope();
+                    const applyFn = function () {
+                        scope.logedin = 2;
+                        if (message === 'email not found') {
+                            scope.error_msg = vernacularStaticTextContentData['email_not_found'];
+                        }
+                    };
+                    if (!scope.$$phase) {
+                        scope.$apply(applyFn);
+                    } else {
+                        applyFn();
+                    }
+                }
+            }
+        }
+
         function notify_mo_engage_user_login_signup(auth_type, source, event_success, error_msg='') {
             // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
             let next_link = getUrlArgument("next");

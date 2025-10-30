@@ -344,6 +344,7 @@
 							notify_mo_engage_user_login_signup(auth_type, "facebook", true);
 						}
 						else {
+							showErrorMessage(data.msg);
 							notify_mo_engage_user_login_signup(auth_type, "facebook", false, data.msg);
 						}
 					}
