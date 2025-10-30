@@ -167,6 +167,10 @@ body {
     display: flex;
     align-items: center;
 }
+/* Prevent image stretching when the content height is large, ensuring smaller images maintain their aspect ratio */
+.img_background_loader img {
+    height: auto;
+}
 /* bluring css */
 .img_container{
     position: relative;
