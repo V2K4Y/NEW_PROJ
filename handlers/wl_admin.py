@@ -14271,9 +14271,16 @@ class LiveClasses(BaseHandler):
                     course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
                     if not course_owned_by_domain:
                         return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
-                    # Make sure that no-user has purchased the course.
-                    q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
-                    course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) >= 1
+                    # Make sure that no user has purchased the course. To achieve this, first check whether the package has been purchased by any default users or by the iOS support team for testing purposes. The email address used by the iOS support team ends with "@com.gibbon.aaapvastram.appleios.com", so all emails with this domain should be excluded.
+                    default_users = await getDefaultUsers(self)
+                    q = '''
+                        SELECT ARRAY_AGG(ID)
+                        FROM eg_%s_users
+                        WHERE user_email = ANY($1::TEXT[]) OR user_email like $2;
+                        ''' % self.eg_hosttable_prefix
+                    default_user_ids = await connection.fetchval(q, default_users, '%@com.gibbon.aaapvastram.appleios.com')
+                    q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE live_class_course_id = $1 and user_id <> ALL($2::INT[]);" % self.eg_hosttable_prefix
+                    course_purchased_by_user = (await connection.fetchval(q, delete_course_id, default_user_ids)) >= 1
                     if course_purchased_by_user:
                         return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
 
@@ -14454,6 +14461,14 @@ class LiveClasses(BaseHandler):
                                     WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2);
                                 ''' % self.eg_hosttable_prefix
                             await connection.execute(q, delete_course_id, self.eg_hosttable_prefix)
+
+                            # The live class ID is set to null because it has already been verified in earlier steps that the live class was not purchased by any real user and was only purchased by default users. Therefore, it is safe to update the ID. Here, we are updating the record instead of deleting it to preserve the transaction history on the portal.
+                            q = '''
+                                UPDATE eg_%s_payment_transactions
+                                SET live_class_course_id = NULL
+                                WHERE live_class_course_id = $1;
+                                '''  % self.eg_hosttable_prefix
+                            await connection.execute(q, delete_course_id)
 
                             q = '''
                                 DELETE FROM eg_zoom_live_class_recorded_video_play_analytics as LCRVPA
