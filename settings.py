@@ -876,6 +876,12 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             mail_sent = await notification.main(current_credentials)
             if mail_sent and not mail_sent['status'] and test_mail is None and mail_sent.get('error_msg'):
+                # SMS service provider is checked to prevent the automated mails sent to the client if sms service provider is enabled.
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                ft_allow_sms_provider = await connection.fetchval(q, eg_hosttable_prefix, 'ft_allow_sms_provider')
+                if ft_allow_sms_provider:
+                    return mail_sent
+               
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
