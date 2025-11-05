@@ -197,10 +197,30 @@ async def L5Details(self, connection, L4_ids, package_bought, version):
         else:
             attempted = False
             report_id = None
+        
+        # We are creating a list and keep optional section id
+        q_data = escape.json_decode(lr['qdata'])
+        optional_sec_ids = []
+        for i in q_data["sec_details"]:
+            if i.get("non_comp"):
+                optional_sec_ids.append(i["sec_id"])
+
         # Caluctate total questions & marks
-        for val in sect_data.values():
-            questions += val.get('mx_que_attempt') or val['q_count']
-            marks += val['max_marks']
+        for key in sect_data:
+            val = sect_data[key]
+            # We are calulating only on optional section quation from list
+            if optional_sec_ids and key in optional_sec_ids:
+                optional_question = val.get('mx_que_attempt') or val['q_count']
+                optional_marks = val['max_marks']
+            else:
+                questions += val.get('mx_que_attempt') or val['q_count']
+                marks += val['max_marks']
+
+        # We are calculating total quations and mark by including only one optional section quastions
+        if optional_sec_ids:
+            questions += optional_question
+            marks += optional_marks
+        
         optional_section = 1 if 'optional_sec' in lr['qdata'] else 0
         # Generate test element and decide visibility
         if version and version == '2':
