@@ -208,6 +208,13 @@ function appendExportedData(data){
         }
         // Append overall elements to the 'main' element in the document
         document.getElementById('main').append(...overall_elements);
+        // Set all anchor tags inside #main to navigate in the parent, because the current page is inside an iframe.
+        document.querySelectorAll('#main a').forEach(anchor => {
+            const target = anchor.getAttribute('target');
+            if (!target || target === '_self') {
+                anchor.setAttribute('target', '_parent');
+            }
+        });
 }
 
 const is_wl_admin_iframe_case = (window.parent.location.href).includes('/wl_admin/');
