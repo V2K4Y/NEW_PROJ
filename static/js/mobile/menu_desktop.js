@@ -490,6 +490,12 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
         $scope.showNoDataInSearchResult = false;
+        // Hide footer section for client 'learn.noononline.net'
+        const hide_footer_section_for_clients = ['learn.noononline.net'].includes(location.host);
+        const footer = document.getElementsByTagName('footer')[0];
+        if (footer && hide_footer_section_for_clients) {
+            footer.style.display = 'none';
+        }
 
         // Menu URL & response
         let EXAM_MENU_URL = null;

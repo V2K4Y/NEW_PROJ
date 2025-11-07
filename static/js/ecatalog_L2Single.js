@@ -376,7 +376,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$scope.content_exam_or_course = $scope.ft_active_creator_mode ? $scope.vernacularStaticTextContent['course_exam_text'][0] : $scope.vernacularStaticTextContent['course_exam_text'][1];
 				}, 1000);
 				//  Display the footer after the initial view data is loaded.The footer is initially hidden to prevent layout shift (CLS) issues.
-				$('footer').css('display', 'block')
+				!window.HIDE_FOOTER_FOR_CLIENT ? $('footer').css('display', 'block') : '';
 				if ($scope.app_feature_status_data.ft_allow_video_course !== 0) {
 					$scope.video_course_heading = $scope.app_feature_status_data.ft_allow_video_course > 1 ? $scope.vernacularStaticTextContent["products_plural_heading"][1] : $scope.vernacularStaticTextContent["products_singular_heading"][1]
 					$scope.video_course_tagline = $scope.vernacularStaticTextContent["products_tagline"][1]
