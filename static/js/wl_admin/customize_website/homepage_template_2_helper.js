@@ -192,9 +192,11 @@ function appendExportedData(data){
                         // Also for "replaceWith" to work, parent element needs to exists, and hence we can use it only after adding to parent element.
                         child_element.replaceWith(...child_element.childNodes);
                     } else if (component.content) {
-                        // Otherwise, use the provided content
-                        child_element.style.wordBreak = "break-word";
-                        child_element.innerHTML = component.content;
+                        // Otherwise, use the provided content for non-comment components.
+                        if (component.type !== 'comment') {
+                            child_element.style.wordBreak = "break-word";
+                            child_element.innerHTML = component.content;
+                        }
                         parent_element.append(child_element)
                     }
                 }
