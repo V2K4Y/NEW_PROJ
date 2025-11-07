@@ -24,7 +24,7 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 				$scope.allData = data.result.data;
 				$rootScope.root_user_data = data.result.user;
 				removeBaseLoader();
-				angular.element('footer').slideDown(500);
+				!window.HIDE_FOOTER_FOR_CLIENT ? angular.element('footer').slideDown(500) : '';
 			}
 		},
 		function(error) {

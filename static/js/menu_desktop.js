@@ -381,6 +381,15 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
 
         var canceller = $q.defer();
         $scope.examSearchLoadingHead = false;
+        // Determine if footer should be hidden for specific clients
+        const hide_footer_section_for_clients = ['learn.noononline.net'].includes(location.host);
+        // Store this globally because it will be used in other controllers too
+        window.HIDE_FOOTER_FOR_CLIENT = hide_footer_section_for_clients;
+        // Hide footer if required
+        const footer = document.getElementsByTagName('footer')[0];
+        if (footer && hide_footer_section_for_clients) {
+            footer.style.display = 'none';
+        }
 
         $scope.header_init = function() {
             generateMenu();
