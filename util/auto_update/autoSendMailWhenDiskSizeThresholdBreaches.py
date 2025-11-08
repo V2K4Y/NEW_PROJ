@@ -73,7 +73,7 @@ async def main():
     
         to_user_ids = [5994451]
         cc_user_ids = [1, 6076501, 3176335]
-        if avail_gb < 10:
+        if avail_gb < 5:
             generic_mail_subject = "Alert: Server Disk Shortage Alert"
             generic_mail_body = "This is to inform you that the server disk usage has breached the defined threshold of 10 GB free space.<br>Currently, the server is left with only <b>%s GB</b> of available disk space.<br> <br> Kindly take immediate action to free up space or extend the storage capacity to prevent any potential service disruption." % avail_gb
             await sendGenericMailNotification(generic_mail_subject, generic_mail_body, to_user_ids, PRIVILEDGE_CLIENT_ID, generic_mail_access_key, cc_user_ids)
