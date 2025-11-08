@@ -10525,13 +10525,25 @@ class SignupsAnalytics(BaseHandler):
             page_max_row = 10
             offset = (page_no - 1) * page_max_row
             async with self.settings['pool'].acquire() as connection:
+                q = """
+                    SELECT meta_value 
+                    FROM eg_whitelabel_client_features 
+                    WHERE meta_key = $1 AND client_id = $2;
+                    """
+                global_ranking_enabled = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+
+                if global_ranking_enabled:
+                    ranker_table = "eg_whitelabel_client_user_global_ranking"
+                else:
+                    ranker_table = "eg_%s_ranker" % self.eg_hosttable_prefix
+
                 q = '''
                     SELECT COALESCE(LL0.exam_name, L0.exam_name) AS L0_name, COALESCE(LL1.exam_name, L1.exam_name) AS L1_name, COALESCE(LL2.exam_name, L2.exam_name) AS L2_name, COALESCE(LL3.section_name, L3.section_name) AS L3_name, COALESCE(LL4.section_name, L4.section_name) AS L4_name,
                            COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id, COUNT(1) OVER() AS total_row_count, MAX(ER.marks_scored)::FLOAT AS topper_score
                     FROM eg_%s_user_report AS UR
                     LEFT JOIN eg_tests AS L5 ON L5.id = UR.test_id
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                    LEFT JOIN eg_%s_ranker AS ER ON ER.test_id = L5.ID
+                    LEFT JOIN %s AS ER ON ER.test_id = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
@@ -10543,9 +10555,11 @@ class SignupsAnalytics(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     LEFT JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     WHERE UR.user_id = $1
-                    GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID, LL0.exam_name, LL1.exam_name, LL2.exam_name, LL3.section_name, LL4.section_name
+                    GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID, 
+                            LL0.exam_name, LL1.exam_name, LL2.exam_name, LL3.section_name, LL4.section_name
                     ORDER BY UR.date_submitted DESC LIMIT %s OFFSET $2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, ranker_table, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
+
                 res = await connection.fetch(q, user_id, offset)
 
             if not res:
