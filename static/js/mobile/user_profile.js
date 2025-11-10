@@ -729,14 +729,18 @@
             };
             reader.readAsDataURL(file);
         }
-        $scope.loadCities = function(state){
-            // console.log(state);
+        
+        $scope.loadCities = function(selected_state_id){
+            $scope.ajaxLoading = true;
             $scope.showCity = [];
             for (var i = 0; i < $scope.cityList.length; i++) {
-                if (state.id == $scope.cityList[i].state_id) {
+                if (selected_state_id) {
+                    if (selected_state_id == $scope.cityList[i].state_id) {
                     $scope.showCity.push($scope.cityList[i]);
                 }
             }
+        }
+            $scope.ajaxLoading = false;
         }
 
         // Get text data for different languages from json file to use on page

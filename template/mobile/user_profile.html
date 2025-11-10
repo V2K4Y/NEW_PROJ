@@ -848,22 +848,23 @@
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
-													<label
-														ng-bind="vernacularStaticTextContent['my_account'][10]"></label>
-													<!-- <h1 ng-bind="stateID"></h1>
-														<b ng-repeat="x in statesList" ng-bind="x.name" ng-if="stateID==x.name"></b> -->
-													<select ng-model="stateID" class="Userform_select"
-														ng-options="x.name for x in statesList"
-														ng-change="loadCities(stateID)">
-														<!-- <option ng-repeat="state in statesList" value="{{!state.name}}" ng-bind="state.name" ng-click="loadCities(state.id)"></option> -->
-													</select>
+													<label ng-bind="vernacularStaticTextContent['my_account'][10]"></label>
+													<select ng-model="stateID" class="Userform_select" ng-change="loadCities(stateID)" data-placeholder="Select State">
+														<option ng-if="!stateID" value=""></option>
+														<option ng-repeat="state in statesList"  value="{{!state.id}}">
+															{{!state.name}}
+														</option>
+                                                	</select>
 												</div>
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs  usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
 													<label ng-bind="vernacularStaticTextContent['my_account'][11]"></label>
-													<select ng-model="cityID" class="Userform_select">
-														<option ng-repeat="city in showCity" value="{{!city.name}}" ng-bind="city.name"></option>
+													<select ng-model="cityID" class="Userform_select" data-placeholder="Select City">
+														<option value=""></option>
+														<option ng-repeat="city in showCity" value="{{!city.name}}">
+															{{!city.name}}
+														</option>
 													</select>
 													<span class="text-danger" ng-show="city_required_msg" ng-bind="vernacularStaticTextContent['required_message']"></span>
 												</div>
@@ -1490,9 +1491,8 @@
 
 	//select 2
 	$(document).ready(function () {
-		$('.Userform_select').select2({
-			placeholder: `Add more ${checkCreatorModeStatus() ? "courses" : "exams"}...`
-		});
+		// Initialize select2 for userform_select class
+		$('.Userform_select').select2({});
 
 		let url_all_params = new URLSearchParams(window.location.search);
 		let bottom_tab_class_identifier = url_all_params.get("bottom_tab_class_identifier");
