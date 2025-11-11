@@ -894,7 +894,7 @@
                 if($scope.statesList.length > 0) {
                     for(let i = 0; i < $scope.statesList.length; i++) {
                         if(name == $scope.statesList[i].name) {
-                            return $scope.statesList[i];
+                            return $scope.statesList[i].id;
                         }
                     }
                     return name;
