@@ -390,7 +390,7 @@
                     for(var i = 0; i < $scope.statesList.length; i++) {
                        
                         if(name == $scope.statesList[i].name) {
-                            return $scope.statesList[i];
+                            return $scope.statesList[i].id;
                         }
                     }
                 }
