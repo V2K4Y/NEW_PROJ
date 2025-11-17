@@ -114,5 +114,5 @@ sequenceDiagram
     S-->>R: inAppPurchaseCallback(purchase_status, transaction_details)
     R-->>A: Update UI or trigger backend verification
 ```
-
-*** Swift Doc Link: https://gitlab.com/shashwat16/gibbon-ios-app/-/blob/main/docs/In%20App%20Purchase%20README.md?ref_type=heads ***
+### **Swift Code Documentation Link**
+[Click here to view the Swift Code Documentation](https://gitlab.com/shashwat16/gibbon-ios-app/-/blob/main/docs/In%20App%20Purchase%20README.md?ref_type=heads)
