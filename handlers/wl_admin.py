@@ -13091,9 +13091,15 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "schedule_new_meeting":
+            with open('schedule_mail.log', 'a') as f:
+                f.write("Scheduling New Meeting Request Received\n")
             course_id = int(self.get_body_argument('course_id'))
             scheduled_live_classes_data = escape.json_decode(self.get_body_argument('scheduled_live_classes_form_data'))
-
+            with open('schedule_mail.log', 'a') as f:
+                f.write("Scheduled Live Classes Data: %s\n" % str(scheduled_live_classes_data))
+                f.write("course_id: %s\n" % str(course_id))
+                f.write("------------------------------------------------------\n")
+                f.write("------------------------------------------------------\n")
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT description
@@ -13136,7 +13142,9 @@ class LiveClasses(BaseHandler):
                             next_schedule_date += timedelta(days=7)
                 else:
                     scheduled_live_classes_data_list.append(schedule_live_class_data)
-
+            with open('schedule_mail.log', 'a') as f:
+                f.write("Scheduled Live Classes Data List for DB Insertion: %s\n" % str(scheduled_live_classes_data_list))
+                f.write("------------------------------------------------------\n\n\n")
             # Update DB with scheduled classes
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -13151,6 +13159,11 @@ class LiveClasses(BaseHandler):
 
                 q = "SELECT active FROM eg_live_class_courses WHERE ID = $1;"
                 check_course_is_active = await connection.fetchval(q, course_id)
+
+            with open('schedule_mail.log', 'a') as f:
+                f.write("check_email_provider_configuration: %s\n" % str(check_email_provider_configuration))
+                f.write("check_course_is_active: %s\n" % str(check_course_is_active))
+                f.write("======================================================\n\n\n")
 
             if check_course_is_active:
                 # Mail and android notification is sent only when live class course is active.
@@ -13249,6 +13262,11 @@ class LiveClasses(BaseHandler):
                             'generic_mail_body': body,
                             'user_id': live_class_user_detail['user_id']
                         }
+                        with open('schedule_mail.log', 'a') as f:
+                            f.write("Scheduling Mail Content: %s\n" % body)
+                            f.write("------------------------------------------------------\n")
+                            f.write("ds_userdetails: %s\n" % str(ds_userdetails))
+                            f.write("======================================================\n")
                         await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
 
                 if len(scheduled_live_classes_data) == 1:
