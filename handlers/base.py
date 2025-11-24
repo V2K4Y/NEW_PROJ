@@ -755,9 +755,8 @@ def techTeam(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 4771721   - Rajat Yadav
-            # 5994451   - Rajesh Kewat
             # 6076501   - Manish Kushwaha
-            user_ids = [1, 4771721, 5994451, 4893497,6076501]
+            user_ids = [1, 4771721, 4893497,6076501]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2759110, 2758564, 2758994, 2759166, 2758566, 2759250])
             if self.current_user in user_ids:
@@ -789,9 +788,8 @@ def techManager(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 4771721   - Rajat Yadav
-            # 5994451   - Rajesh Kewat
             # 6076501   - Manish Kushwaha
-            user_ids = [1, 4771721, 5994451,6076501]
+            user_ids = [1, 4771721,6076501]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2759110, 2758564, 2758994, 2759166, 2759233])
             if self.current_user in user_ids:
@@ -830,9 +828,8 @@ def salesTeam(method):
             # 4853998   - Bhanu Pratap Singh
             # 5164526   - Alisha Verma
             # 5988442   - Rohit Kumar Yadav
-            # 5994451   - Rajesh Kewat
             # 6076501   - Manish Kushwaha
-            user_ids = [1, 120, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 5164526, 5988442, 5994451,6076501]
+            user_ids = [1, 120, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 5164526, 5988442,6076501]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2758564, 2758994, 2759166, 2759110, 2759233])
             if self.current_user in user_ids:
