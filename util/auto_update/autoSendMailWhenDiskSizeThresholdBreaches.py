@@ -66,12 +66,11 @@ async def main():
         '''
         Send a mail notification to below mentioned team members when the disk size breaches the threshold'.
         1           - Shashwat Vikram
-        5994451     - Rajesh Kewat
         6076501     - Manish Khuswaha
         3176335     - Accounts EduGorilla
         '''
     
-        to_user_ids = [5994451]
+        to_user_ids = [6076501]
         cc_user_ids = [1, 6076501, 3176335]
         if avail_gb < 5:
             generic_mail_subject = "Alert: Server Disk Shortage Alert"
