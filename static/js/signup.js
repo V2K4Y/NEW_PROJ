@@ -29,6 +29,8 @@
 			getVernacularTextContent(getLanguageCode());
 			$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
 		});
+		// Determine if footer should be hidden for specific clients
+		const hide_email_section_for_clients = ['resojhansi.com'].includes($scope.hostName);
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.login_signup_image_style = {}
@@ -199,6 +201,13 @@
 				$scope.get_states_cities_districts('states');
 			} else if ('country' in $scope.default_fields) {
 				$scope.get_states_cities_districts('countries');
+			}
+			// Hide email fields for client signup form on page laod time
+			if (hide_email_section_for_clients) {
+				const email_field = document.getElementById("email_field");
+				if (email_field) {
+					email_field.remove();
+				}
 			}
 		}
 
@@ -555,11 +564,17 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.default_fields['email'][3] && $scope.verificationType === 2) {
+				if ($scope.default_fields['email'][3] && $scope.verificationType === 2 && !hide_email_section_for_clients) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
 				} else {
+					// Disable email requirement
+					if ($scope.default_fields['email']) {
+						$scope.default_fields['email'][3] = false;
+					}
+					// Clear email model
+					$scope.email = "";
 					$scope.signupWithoutVerification().then(function () {
 						$scope.signup_ = 0;
 					});

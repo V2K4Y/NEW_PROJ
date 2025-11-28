@@ -17,6 +17,8 @@
 		$scope.country_code = '';
 		$scope.is_international = false;
 		$scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
+		// Determine if footer should be hidden for specific clients
+		const hide_email_section_for_clients = ['resojhansi.com'].includes($scope.hostName);
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function () {
@@ -248,6 +250,13 @@
 				$scope.get_states_cities_districts('states');
 			} else if ('country' in $scope.default_fields) {
 				$scope.get_states_cities_districts('countries');
+			}
+			// Hide email fields for client signup form on page laod time
+			if (hide_email_section_for_clients) {
+				const email_field = document.getElementById("email_field");
+				if (email_field) {
+					email_field.remove();
+				}
 			}
 		}
 
@@ -558,7 +567,7 @@
 					}
 				});
 			} else {
-				if ($scope.default_fields['email'][3] && $scope.verificationType === 2) {
+				if ($scope.default_fields['email'][3] && $scope.verificationType === 2 && !hide_email_section_for_clients) {
 					if ($scope.cookie_for_iPhone !== null) {
 						let msg_parent = {
 							'if_action': 'signup_otp_verification_page_loading'
@@ -575,6 +584,12 @@
 						}
 					});
 				} else {
+					// Disable email requirement
+					if ($scope.default_fields['email']) {
+						$scope.default_fields['email'][3] = false;
+					}
+					// Clear email model
+					$scope.email = "";
 					$scope.signupWithoutVerification().then(function () {
 						$scope.signup_ = 0;
 					});
