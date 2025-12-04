@@ -17802,14 +17802,16 @@ class ELibraryPackages(BaseHandler):
         if action == "get_uploaded_ebooks":
             course_id = self.get_body_argument('course_id', None)
             page = int(self.get_body_argument('page_id', 1))
-            exclude_already_included_ebook = '''
-                                              AND NOT EXISTS (
-                                                 SELECT 1 
-                                                 FROM eg_ebook_course_and_ebook_mapping AS ECVM2
-                                                 WHERE ECVM2.ebook_id = CDEB.ID
-                                                 AND ECVM2.course_id = %s
-                                              )
-                                              ''' % course_id
+            exclude_already_included_ebook = ''
+            if course_id is not None:
+                exclude_already_included_ebook = '''
+                                                AND NOT EXISTS (
+                                                    SELECT 1 
+                                                    FROM eg_ebook_course_and_ebook_mapping AS ECVM2
+                                                    WHERE ECVM2.ebook_id = CDEB.ID
+                                                    AND ECVM2.course_id = %s
+                                                )
+                                                ''' % course_id
             max_rows_per_page = 15
             offset = (page - 1) * max_rows_per_page
             # Get exam filter args
