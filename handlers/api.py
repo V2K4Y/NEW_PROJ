@@ -12212,6 +12212,7 @@ User-agent: *
 Allow: /
 Disallow: /testapp/
 Disallow: /wl_admin/
+Disallow: /tests/113/accenture
 Disallow: /admin/
 '''
         # Append specific Disallow rules for privileged client
