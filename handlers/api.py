@@ -12218,6 +12218,7 @@ Disallow: /admin/
         # Append specific Disallow rules for privileged client
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
             txt_data += 'Disallow: /global_user/\n'
+            txt_data += 'Disallow: /tests/113/accenture\n'
         
         # Add the sitemap location
         txt_data += '\n# Sitemap location\nsitemap: %s/sitemap.xml' % self.eg_hosttable_meta['fqdn']
