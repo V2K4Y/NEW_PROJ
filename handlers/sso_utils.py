@@ -385,7 +385,7 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=Non
     '''
     user_old_login, user_cookie = None, "eg_user"
     json_data = {
-        'gateway_type': '-'
+        'gateway_type': 'razor'
     }
 
     # Get coupon code corresponding to this coupon group and check if old user login session exists
