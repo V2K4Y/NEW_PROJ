@@ -10089,6 +10089,9 @@ class ajaxAllotActivationKey(BaseHandler):
                             status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=course_id)
                             if status:
                                 success_courses_ids.append(course_id)
+                            else:
+                                return self.write_api_response("", False, error_msg)
+                            
                         response_ds = await getCoursesName('eg_live_class_courses', success_courses_ids)
                         return self.write_api_response(response_ds)
                     elif video_course_id:
@@ -10096,6 +10099,9 @@ class ajaxAllotActivationKey(BaseHandler):
                             status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=course_id)
                             if status:
                                 success_courses_ids.append(course_id)
+                            else:
+                                return self.write_api_response("", False, error_msg)
+                            
                         response_ds = await getCoursesName('eg_video_courses', success_courses_ids)
                         return self.write_api_response(response_ds) 
                     elif ebook_course_id:
@@ -10103,6 +10109,9 @@ class ajaxAllotActivationKey(BaseHandler):
                             status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=course_id)
                             if status:
                                 success_courses_ids.append(course_id)
+                            else:
+                                return self.write_api_response("", False, error_msg)
+                            
                         response_ds = await getCoursesName('eg_ebook_courses', success_courses_ids)
                         return self.write_api_response(response_ds)
             else:
@@ -10123,6 +10132,9 @@ class ajaxAllotActivationKey(BaseHandler):
                             status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pk_id)
                             if status:
                                 success_ids.append(pk_id)
+                            else:
+                                return self.write_api_response("", False, error_msg)
+                            
                         async with self.settings['pool'].acquire() as connection:
                             q = '''
                                 SELECT pack_name
