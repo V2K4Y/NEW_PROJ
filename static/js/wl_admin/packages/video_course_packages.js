@@ -556,8 +556,17 @@ function uploadNewVideo(slide_index, trigger_file_select) {
     } else {
         // Check for video bitrate before upload and inform client with alert which doesn't have multi-quality feature.
         checkUploadingVideoBitRate(file_node, CHECK_MULTI_RES_VIDEO_FEATURE_ENABLED).then((message) => {
+            // Check if the returned message indicates a 'high_bitrate_video' then block the uploading video.
+            if (message === "high_bitrate_video") {
+                // Show alert message to user
+                generateAlert(false, "Upload failed: The video bitrate is too high. Please upload a lower-bitrate video.");
+                // Reset file input
+                file_node.val("");
+                return;
+            }
+
             // Handle the resolved promise
-            if (message == 1 || confirm(message)) {
+            if (message == 1) {
                 // Get handle to video file
                 let video_file_object = file_node[0].files[0];
                 // If a file is being uploaded then deny going back to previous step
