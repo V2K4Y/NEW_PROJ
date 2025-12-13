@@ -235,7 +235,7 @@ function checkUploadingVideoBitRate(inputField, isMultiQualityEnabled) {
   
         // Check if bitrate exceeds allowed limit and multi-quality is not enabled
         if (bitrate > allowedVideoBitRate && !isMultiQualityEnabled) {
-          resolve("The uploaded video's bitrate is high, which may cause buffering during playback. Do you wish to proceed with the upload?");
+          resolve("high_bitrate_video");
         } else {
           resolve(1);
         }
