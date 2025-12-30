@@ -1470,6 +1470,14 @@ class TestReport(BaseHandler):
         insight = escape.json_decode(res_user_report['report_insight'])
         # We need to sort using the section order index so that in report its ordered properly
         for sec_id, sec_data in sorted(insight.items(), key=lambda x: x[1]['sec_idx']):
+            if (
+                sec_data['total_questions'] == 0
+                and sec_data['total_marks'] == 0
+                and sec_data['correct'] == 0
+                and sec_data['wrong'] == 0
+            ):
+                continue
+
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['scorecard'].append(
                 [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id, sec_data.get('time_taken')]
@@ -1482,6 +1490,14 @@ class TestReport(BaseHandler):
         topper_insight = escape.json_decode(topper_report['report_insight'])
         DS['comparison']['topper_timing'] = int(topper_report['time_taken'])                # Because its datatype in schema in numeric
         for sec_id, sec_data in topper_insight.items():
+            if (
+                sec_data['total_questions'] == 0
+                and sec_data['total_marks'] == 0
+                and sec_data['correct'] == 0
+                and sec_data['wrong'] == 0
+            ):
+                continue
+            
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['comparison']['topper'].append(
                 [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id, sec_data.get('time_taken')]
