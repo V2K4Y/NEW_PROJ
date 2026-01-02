@@ -8,7 +8,6 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoUpdateL0L3PackageMap.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdateEgAnalyticsL2ExamRating.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdateSitemap.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
-~/Python/Python35/bin/python autoUpdateFreshdeskInsightTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1 &
 ~/Python/Python35/bin/python autoUpdateCurrentNews.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoCompressOfferSliderImages.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoUpdateUserCountPostgresCache.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
@@ -21,6 +20,8 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoUpdateCurrencyExchangeRates.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python autoSendLiveClassRenewalNotification.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 ~/Python/Python35/bin/python auto_update_exam_catalog_data_in_json_file.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+~/Python/Python35/bin/python autoUpdateAllQcCompletedInEgTestMetaTable.py
+~/Python/Python35/bin/python autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
 
 cd "google_play"
 ~/Python/Python35/bin/python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
