@@ -820,9 +820,11 @@ def salesTeam(method):
             # Check access level for logged in user
             # 1         - Shashwat
             # 120       - Rohit Manglik
+            # 41385     - Anusar Srivastava
+            # 1955      - Vipul Mishra
             # 5687953   - Meenakshi
             # 6076501   - Manish Kushwaha
-            user_ids = [1, 120,5687953,6076501]
+            user_ids = [1, 120, 41385, 1955, 5687953, 6076501]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2758564, 2758994, 2759166, 2759110, 2759233])
             if self.current_user in user_ids:
