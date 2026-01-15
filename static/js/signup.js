@@ -568,6 +568,10 @@
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
+				} else if ($scope.default_fields['email'][3] && $scope.verificationType === 3) {
+					$scope.signupWithoutVerification().then(function () {
+						$scope.signup_ = 0;
+					});
 				} else {
 					// Disable email requirement
 					if ($scope.default_fields['email']) {
