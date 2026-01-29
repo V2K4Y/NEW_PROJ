@@ -1645,14 +1645,12 @@ class Clients(GlobalUser_BaseHandler):
                     Send a mail notification to below mentioned team members when domain migrated.
                     1           - Shashwat Vikram           ("CC" for all categories)
                     6076501     - Manish Kushwaha                    ("CC" for all categories)
-                    5205768     - Fahad                     ("CC" if ERP exists)
                     4239327     - Ritik Dwivedi             ("CC" if Android app exists)
                     4853785     - Shalini Singh             ("CC" if iOS app exists)
-                    4853998     - Bhanu Pratap Singh        ("To" in all categories)
-                    5988442     - Rohit Kumar Yadav         ("CC" if ERP exists)
+
                     '''
-                    to_mail_recipient_members = 4853998
-                    cc_mail_recipient_members = [1, 6076501]
+                    to_mail_recipient_members = 6076501
+                    cc_mail_recipient_members = [1]
                     q = '''
                         SELECT meta_key
                         FROM eg_whitelabel_client_features
@@ -1660,7 +1658,7 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
                     if ft_allow_erp is not None:
-                        cc_mail_recipient_members.extend([5988442, 5205768])
+                        cc_mail_recipient_members.extend([6076501])
 
                     q = '''
                         SELECT meta_key
@@ -2108,7 +2106,7 @@ class Clients(GlobalUser_BaseHandler):
                     'generic_mail_subject': "Alert: ERP Disabled for Client (%s)" % client_id,
                     'generic_mail_body': email_body,
                     'user_id': 6076501,  # Manish
-                    'cc_user_ids': [1, 5205768]  # Shashwat, Shah
+                    'cc_user_ids': [1]  # Shashwat
                 }
 
                 await sendMailNotification(

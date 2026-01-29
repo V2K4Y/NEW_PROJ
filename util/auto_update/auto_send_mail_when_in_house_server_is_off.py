@@ -54,8 +54,8 @@ async def main():
                 6076501     - Manish Kushwaha
                 '''
                 server_name = 'Project Everest'
-                to_user_ids = [4893497]
-                cc_user_ids = [1, 6076501]
+                to_user_ids = [6076501]
+                cc_user_ids = [1]
 
             generic_mail_subject = "Alert: %s Server is Off" % server_name
             generic_mail_body = "%s Server is off, Please look into it.<br>Last Ping time is <b>%s</b>." % (server_name, last_ping_time.strftime('%d %B %Y %I:%M %p'))
