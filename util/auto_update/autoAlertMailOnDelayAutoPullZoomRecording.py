@@ -55,9 +55,10 @@ async def main():
             Send a mail notification to below mentioned team members when delay in auto pull live class recording.
             1           - Shashwat Vikram
             6076501     - Manish Kushwaha
+            41385       - Anusar Srivastava
             '''
             to_user_ids = [6076501]
-            cc_user_ids = [1]
+            cc_user_ids = [1,41385]
 
             generic_mail_subject = "Alert: Delayed Live Class Auto-Pulled Recording"
             table_body = ''

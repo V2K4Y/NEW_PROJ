@@ -1647,10 +1647,11 @@ class Clients(GlobalUser_BaseHandler):
                     6076501     - Manish Kushwaha                    ("CC" for all categories)
                     4239327     - Ritik Dwivedi             ("CC" if Android app exists)
                     4853785     - Shalini Singh             ("CC" if iOS app exists)
+                    41385    - Anusar Srivastav              ("To" for all categories)
 
                     '''
                     to_mail_recipient_members = 6076501
-                    cc_mail_recipient_members = [1]
+                    cc_mail_recipient_members = [1,41385]
                     q = '''
                         SELECT meta_key
                         FROM eg_whitelabel_client_features
@@ -1658,7 +1659,7 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
                     if ft_allow_erp is not None:
-                        cc_mail_recipient_members.extend([6076501])
+                        cc_mail_recipient_members.extend([6076501,41385])
 
                     q = '''
                         SELECT meta_key
@@ -2106,7 +2107,7 @@ class Clients(GlobalUser_BaseHandler):
                     'generic_mail_subject': "Alert: ERP Disabled for Client (%s)" % client_id,
                     'generic_mail_body': email_body,
                     'user_id': 6076501,  # Manish
-                    'cc_user_ids': [1]  # Shashwat
+                    'cc_user_ids': [1,41385]  # Shashwat , Anusar
                 }
 
                 await sendMailNotification(

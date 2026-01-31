@@ -756,7 +756,8 @@ def techTeam(method):
             # 1         - Shashwat
             # 4771721   - Rajat Yadav
             # 6076501   - Manish Kushwaha
-            user_ids = [1, 4771721, 4893497,6076501]
+            # 41385     - Anusar Srivastava
+            user_ids = [1, 4771721,6076501,41385]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2759110, 2758564, 2758994, 2759166, 2758566, 2759250])
             if self.current_user in user_ids:
@@ -789,7 +790,8 @@ def techManager(method):
             # 1         - Shashwat
             # 4771721   - Rajat Yadav
             # 6076501   - Manish Kushwaha
-            user_ids = [1, 4771721,6076501]
+            # 41385     - Anusar Srivastava
+            user_ids = [1, 4771721,6076501,41385]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541, 2758633, 2758644, 2759110, 2758564, 2758994, 2759166, 2759233])
             if self.current_user in user_ids:
