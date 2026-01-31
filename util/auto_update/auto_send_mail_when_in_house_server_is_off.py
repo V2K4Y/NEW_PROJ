@@ -43,19 +43,21 @@ async def main():
                 Send a mail notification to below mentioned team members when the multi-quality server is off'.
                 1           - Shashwat Vikram
                 6076501     - Manish Kushwaha
+                41385       - Anusar Srivastava
                 '''
                 server_name = 'Multi Quality'
                 to_user_ids = [6076501]
-                cc_user_ids = [1]
+                cc_user_ids = [1,41385]
             elif 'last_ping_project_everest_server' in meta_key:
                 '''
                 Send a mail notification to below mentioned team members when the project everest server is off'.
                 1           - Shashwat Vikram
                 6076501     - Manish Kushwaha
+                41385       - Anusar Srivastava
                 '''
                 server_name = 'Project Everest'
                 to_user_ids = [6076501]
-                cc_user_ids = [1]
+                cc_user_ids = [1,41385]
 
             generic_mail_subject = "Alert: %s Server is Off" % server_name
             generic_mail_body = "%s Server is off, Please look into it.<br>Last Ping time is <b>%s</b>." % (server_name, last_ping_time.strftime('%d %B %Y %I:%M %p'))

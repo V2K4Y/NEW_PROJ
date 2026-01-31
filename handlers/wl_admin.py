@@ -12881,12 +12881,13 @@ class LiveClasses(BaseHandler):
                     Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
                     1           - Shashwat Vikram
                     6076501     - Manish Kushwaha
+                    41385       - Anusar Srivastava
                     '''
                     ds_userdetails = {
                         'generic_mail_subject': "Alert: Error in hosting Live Class for account (%s)" % db_result_zoom_account['zoom_account_email'],
                         'generic_mail_body': email_body,
                         'user_id': 6076501,
-                        'cc_user_ids' : [1]
+                        'cc_user_ids' : [1,41385]
                     }
                     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
                     # If an error occurs with a Zoom account when starting a live class, re-run the function to allocate a different Zoom account
@@ -12932,6 +12933,7 @@ class LiveClasses(BaseHandler):
                 Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
                 1           - Shashwat Vikram
                 6076501     - Manish Kushwaha
+                41385       - Anusar Srivastava
                 '''
                 available_zoom_accounts = None
                 if paid_zoom_account_participants == 100 and db_zoom_accounts_data['available_zoom_accounts_100_participants'] <= zoom_pool_usage_mail_push_threshold:
@@ -12983,7 +12985,7 @@ class LiveClasses(BaseHandler):
                         'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in %s participants Pool" % (available_zoom_accounts, paid_zoom_account_participants),
                         'generic_mail_body': "<p>Only %s Paid Zoom Accounts Available in %s participants Pool. Please do the needful.</p>%s" % (available_zoom_accounts, paid_zoom_account_participants, active_accounts_table),
                         'user_id': 6076501,
-                        'cc_user_ids' : [1]
+                        'cc_user_ids' : [1,41385]
                     }
                     await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             return True, None, meeting_details
