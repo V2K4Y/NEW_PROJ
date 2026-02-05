@@ -386,6 +386,7 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['diy_kit_data'] = DIY_kit_enabled_data
             if "ft_allow_erp" in client_features_dict:
                 response_ds['ft_allow_erp'] = client_features_dict["ft_allow_erp"]
+            response_ds['current_global_user_id'] = self.current_user
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
