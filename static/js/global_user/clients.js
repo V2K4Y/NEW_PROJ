@@ -357,7 +357,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
 
         if ('live_class_subscription_data' in json_data && json_data['live_class_subscription_data'] != null)  {
             $('#live_class_title div').show();
-            showLiveClassEnableForm();
+            if (json_data['current_global_user_id'] === 433) {
+                showLiveClassEnableForm();
+            }
             $('#customer_live_class label i').remove();
             $('#customer_live_class label b').text('Add License');
             let live_class_subscription_data = json_data['live_class_subscription_data'];
@@ -421,19 +423,21 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 }
                 $('#youtube_live_stream_title, #youtube_live_stream_form').show();
             } else if (!live_class_days_left || live_class_days_left >= 0) {
-                let youtube_live_stream_enable_input_html = `
-                    <hr>
-                    <div class="form-group row align-items-center">
-                        <label class="col-md-3 text-center">
-                            <i class="fa fa-youtube-play"></i>
-                            <b class="d-block">YouTube Live Stream</b>
-                        </label>
-                        <div class="col-md-9">
-                            <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
+                if (json_data['current_global_user_id'] === 433) {
+                    let youtube_live_stream_enable_input_html = `
+                        <hr>
+                        <div class="form-group row align-items-center">
+                            <label class="col-md-3 text-center">
+                                <i class="fa fa-youtube-play"></i>
+                                <b class="d-block">YouTube Live Stream</b>
+                            </label>
+                            <div class="col-md-9">
+                                <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
+                            </div>
                         </div>
-                    </div>
-                `;
-                $('#customer_youtube_live_stream').html(youtube_live_stream_enable_input_html);
+                    `;
+                    $('#customer_youtube_live_stream').html(youtube_live_stream_enable_input_html);
+                }
                 $('#youtube_live_stream_title, #youtube_live_stream_form').show();
             } else {
                 $('#youtube_live_stream_title, #youtube_live_stream_form').hide();
@@ -441,7 +445,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         } else {
             $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button, #youtube_live_stream_title, #youtube_live_stream_form').hide();
             $('#live_class_title div').hide();
-            showLiveClassEnableForm();
+            if (json_data['current_global_user_id'] === 433) {
+                showLiveClassEnableForm();
+            }
         }
 
         if ('video_course_subscription_data' in json_data) {
@@ -449,39 +455,43 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             let customer_video_course_html = "";
             customer_video_course_html += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'video_course_feature_amount', video_course_subscription_data[1], "number");
             customer_video_course_html += genFormHTML(null, "Payment Date", 'video_course_payment_date', video_course_subscription_data[2], "date");
-            customer_video_course_html += `
-                <div class="row">
-                    <div class="col-md-3 text-center">
-                        <b>
-                            Duplicate Video Courses
-                            <div class="small text-muted">Update EduGorilla duplicated video courses</div>
-                        </b>
-                    </div>
-                    <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_video_courses">
-                        <input type="checkbox" onchange="toggleDulicateVideoCourseFeature(this)" ${video_course_subscription_data[0] ? 'checked' : ''}>
-                        <div><button class="btn btn-primary open_duplicate_video_course_modal" onclick="openSelectDuplicatedCoursesModal();" type="button" ${video_course_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
-                        <div id="toggle_duplicate_video_courses" style="display: none;">
-                            <button class="btn btn-primary" onclick="saveToggleDulicateVideoCourseFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
+            if (json_data['current_global_user_id'] === 433) {
+                customer_video_course_html += `
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <b>
+                                Duplicate Video Courses
+                                <div class="small text-muted">Update EduGorilla duplicated video courses</div>
+                            </b>
                         </div>
-                    </div>
-                </div>`;
+                        <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_video_courses">
+                            <input type="checkbox" onchange="toggleDulicateVideoCourseFeature(this)" ${video_course_subscription_data[0] ? 'checked' : ''}>
+                            <div><button class="btn btn-primary open_duplicate_video_course_modal" onclick="openSelectDuplicatedCoursesModal();" type="button" ${video_course_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
+                            <div id="toggle_duplicate_video_courses" style="display: none;">
+                                <button class="btn btn-primary" onclick="saveToggleDulicateVideoCourseFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
             $('#customer_video_course').html(customer_video_course_html);
             $('#enable_video_course_section').show();
         } else {
-            let video_course_enable_input_html = `
-                <div class="form-group row">
-                    <label class="col-md-3 text-center">
-                        <i class="nav-icon fa fa-video-camera"></i>
-                        <b class="d-block">Enable Video Course</b>
-                    </label>
-                    <div class="col-md-9">
-                        <input id="enable_video_courses" type="checkbox" onchange="openVideoCourseOptions()">
-                        <div class="text-muted small" style="vertical-align: top;"><b>Note:</b> The option to duplicate video courses will be visible after enabling the video course feature.</div>
+            if (json_data['current_global_user_id'] === 433) {
+                let video_course_enable_input_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <i class="nav-icon fa fa-video-camera"></i>
+                            <b class="d-block">Enable Video Course</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_video_courses" type="checkbox" onchange="openVideoCourseOptions()">
+                            <div class="text-muted small" style="vertical-align: top;"><b>Note:</b> The option to duplicate video courses will be visible after enabling the video course feature.</div>
+                        </div>
                     </div>
-                </div>
-            `;
-            $('#customer_video_course').html(video_course_enable_input_html);
-            $('#enable_video_course_section').hide();
+                `;
+                $('#customer_video_course').html(video_course_enable_input_html);
+                $('#enable_video_course_section').hide();
+            }
         }
 
         if ('e_library_subscription_data' in json_data) {
@@ -489,39 +499,43 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             let customer_e_library_html = "";
             customer_e_library_html += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'e_library_feature_amount', e_library_subscription_data[1], "number");
             customer_e_library_html += genFormHTML(null, "Payment Date", 'e_library_payment_date', e_library_subscription_data[2], "date");
-            customer_e_library_html += `
-                <div class="row">
-                    <div class="col-md-3 text-center">
-                        <b>
-                            Duplicate E-Libraries
-                            <div class="small text-muted">Update EduGorilla duplicated E-Libraries</div>
-                        </b>
-                    </div>
-                    <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_e_libraries">
-                        <input type="checkbox" onchange="toggleDulicateELibrariesFeature(this)" ${e_library_subscription_data[0] ? 'checked' : ''}>
-                        <div><button class="btn btn-primary open_duplicate_e_library_modal" onclick="openSelectDuplicatedCoursesModal('e_library');" type="button" ${e_library_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
-                        <div id="toggle_duplicate_e_libraries" style="display: none;">
-                            <button class="btn btn-primary" onclick="saveToggleDulicateELibraryFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
+            if (json_data['current_global_user_id'] === 433) {
+                customer_e_library_html += `
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <b>
+                                Duplicate E-Libraries
+                                <div class="small text-muted">Update EduGorilla duplicated E-Libraries</div>
+                            </b>
                         </div>
-                    </div>
-                </div>`;
+                        <div class="col-md-9 d-flex justify-content-between" id="update_duplicated_e_libraries">
+                            <input type="checkbox" onchange="toggleDulicateELibrariesFeature(this)" ${e_library_subscription_data[0] ? 'checked' : ''}>
+                            <div><button class="btn btn-primary open_duplicate_e_library_modal" onclick="openSelectDuplicatedCoursesModal('e_library');" type="button" ${e_library_subscription_data[0] ? '' : 'style="display: none;"'}><i class="nav-icon fa fa-edit"></i> Edit Duplicate Courses Selection</button></div>
+                            <div id="toggle_duplicate_e_libraries" style="display: none;">
+                                <button class="btn btn-primary" onclick="saveToggleDulicateELibraryFeatureChanges(this);" type="button"><i class="fa fa-dot-circle-o"></i> Save</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
             $('#customer_e_library').html(customer_e_library_html);
             $('#enable_e_library_section').show();
         } else {
-            let e_library_enable_input_html = `
-                <div class="form-group row">
-                    <label class="col-md-3 text-center">
-                        <i class="nav-icon fa fa-book"></i>
-                        <b class="d-block">Enable E-Library</b>
-                    </label>
-                    <div class="col-md-9">
-                        <input id="enable_e_library" type="checkbox" onchange="openELibraryOptions()">
-                        <div class="text-muted small" style="vertical-align: top;"><b>Note:</b> The option to duplicate E-Libraries will be visible after enabling the E-Library feature.</div>
+            if (json_data['current_global_user_id'] === 433) {
+                let e_library_enable_input_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <i class="nav-icon fa fa-book"></i>
+                            <b class="d-block">Enable E-Library</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_e_library" type="checkbox" onchange="openELibraryOptions()">
+                            <div class="text-muted small" style="vertical-align: top;"><b>Note:</b> The option to duplicate E-Libraries will be visible after enabling the E-Library feature.</div>
+                        </div>
                     </div>
-                </div>
-            `;
-            $('#customer_e_library').html(e_library_enable_input_html);
-            $('#enable_e_library_section').hide();
+                `;
+                $('#customer_e_library').html(e_library_enable_input_html);
+                $('#enable_e_library_section').hide();
+            }
         }
 
         if ($('#home_page_customozation').length) {
@@ -532,18 +546,21 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#enable_customization_btn').prop('checked', true).prop('disabled', true).show();
             createTemplatePreviewUI(json_data);
         } else {
-           let enable_ui_preview_html = `
-                <div class="form-group row align-items-center">
-                    <label class="col-md-3 text-center">
-                        <svg fill="#000000" style="width: 15px;" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512.002 512.002" xml:space="preserve" stroke="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M319.263,228.54l-35.661-35.662c-11.635-1.228-23.7,2.588-32.617,11.504c-22.81,22.81-10.871,40.363-39.5,79.443 c0,0,75.415-1.809,96.275-22.667C316.678,252.241,320.49,240.175,319.263,228.54z"></path> </g> </g> <g> <g> <path d="M509.907,2.094C491.6-16.214,369.982,90.06,315.06,144.982c0,0-6.567,8.321-13.69,18.443l47.201,47.202 c10.121-7.125,18.441-13.694,18.441-13.694C421.934,142.011,528.214,20.401,509.907,2.094z"></path> </g> </g> <g> <g> <path d="M462.548,221.286c-14.632-12.683-28.929-22.507-42.49-31.338c-11.018,11.822-21.114,22.276-29.434,30.595l-1.384,1.383 l-1.535,1.212c-0.372,0.294-9.223,7.271-20.019,14.867c-6.448,4.537-11.895,8.106-16.541,10.938 c-2.992,13.393-9.739,25.79-19.773,35.826c-14.267,14.267-38.054,23.355-74.859,28.602c-23.141,3.299-43.378,3.815-44.227,3.837 l-25.501,0.611c1.372,1.048,2.697,2.19,3.951,3.445c15.293,15.293,15.293,40.087,0,55.381c-15.293,15.293-40.087,15.293-55.381,0 s-15.293-40.087,0-55.381c4.067-4.067,8.81-7.041,13.863-8.945l35.33-48.226c11.021-15.045,13.759-24.687,16.929-35.852 c3.811-13.422,8.554-30.127,25.896-47.469c9.919-9.919,22.183-16.654,35.543-19.689c2.842-4.679,6.432-10.17,11.005-16.674 c7.619-10.839,14.632-19.74,14.927-20.113l1.214-1.538l1.386-1.386c8.125-8.125,18.616-18.254,30.606-29.422 c-8.831-13.564-18.656-27.862-31.34-42.495C236.59-12.987,141.397-16.863,82.449,41.049c-0.787,0.774-1.571,1.552-2.351,2.336 c-107.028,107.664-106.76,280.586,0.587,387.932s280.269,107.615,387.932,0.587c0.785-0.78,1.564-1.564,2.336-2.351 C528.864,370.604,524.99,275.411,462.548,221.286z M169.917,69.906c18.313-11.507,42.486-5.989,53.993,12.324 s5.989,42.486-12.324,53.993c-18.313,11.507-42.486,5.989-53.993-12.324S151.605,81.411,169.917,69.906z M113.306,258.252 c-21.492-2.422-36.951-21.807-34.529-43.299s21.807-36.951,43.298-34.529c21.492,2.422,36.951,21.807,34.529,43.299 C154.184,245.213,134.798,260.674,113.306,258.252z M297.047,433.223c-21.492,2.422-40.877-13.038-43.299-34.529 c-2.422-21.492,13.038-40.877,34.529-43.299c21.492-2.422,40.877,13.038,43.298,34.529 C333.998,411.416,318.539,430.802,297.047,433.223z M442.096,342.084c-11.507,18.313-35.68,23.83-53.993,12.324 c-18.313-11.507-23.83-35.68-12.324-53.993c11.507-18.313,35.68-23.83,53.993-12.324 C448.085,299.598,453.603,323.771,442.096,342.084z"></path> </g> </g> </g></svg>
-                        <b class="d-block">Enable Advance Themes</b>
-                    </label>
-                    <div class="col-md-9">
-                        <input id="enable_ui_preview_btn" type="checkbox" onclick="showHideUIPrivewForm()">
-                    </div>
-                </div>`;
-            $('#home_page_customozation').append(enable_ui_preview_html);
-            createTemplatePreviewUI();
+            if (json_data['current_global_user_id'] == '9') {
+                let enable_ui_preview_html = `
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-3 text-center">
+                            <svg fill="#000000" style="width: 15px;" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512.002 512.002" xml:space="preserve" stroke="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M319.263,228.54l-35.661-35.662c-11.635-1.228-23.7,2.588-32.617,11.504c-22.81,22.81-10.871,40.363-39.5,79.443 c0,0,75.415-1.809,96.275-22.667C316.678,252.241,320.49,240.175,319.263,228.54z"></path> </g> </g> <g> <g> <path d="M509.907,2.094C491.6-16.214,369.982,90.06,315.06,144.982c0,0-6.567,8.321-13.69,18.443l47.201,47.202 c10.121-7.125,18.441-13.694,18.441-13.694C421.934,142.011,528.214,20.401,509.907,2.094z"></path> </g> </g> <g> <g> <path d="M462.548,221.286c-14.632-12.683-28.929-22.507-42.49-31.338c-11.018,11.822-21.114,22.276-29.434,30.595l-1.384,1.383 l-1.535,1.212c-0.372,0.294-9.223,7.271-20.019,14.867c-6.448,4.537-11.895,8.106-16.541,10.938 c-2.992,13.393-9.739,25.79-19.773,35.826c-14.267,14.267-38.054,23.355-74.859,28.602c-23.141,3.299-43.378,3.815-44.227,3.837 l-25.501,0.611c1.372,1.048,2.697,2.19,3.951,3.445c15.293,15.293,15.293,40.087,0,55.381c-15.293,15.293-40.087,15.293-55.381,0 s-15.293-40.087,0-55.381c4.067-4.067,8.81-7.041,13.863-8.945l35.33-48.226c11.021-15.045,13.759-24.687,16.929-35.852 c3.811-13.422,8.554-30.127,25.896-47.469c9.919-9.919,22.183-16.654,35.543-19.689c2.842-4.679,6.432-10.17,11.005-16.674 c7.619-10.839,14.632-19.74,14.927-20.113l1.214-1.538l1.386-1.386c8.125-8.125,18.616-18.254,30.606-29.422 c-8.831-13.564-18.656-27.862-31.34-42.495C236.59-12.987,141.397-16.863,82.449,41.049c-0.787,0.774-1.571,1.552-2.351,2.336 c-107.028,107.664-106.76,280.586,0.587,387.932s280.269,107.615,387.932,0.587c0.785-0.78,1.564-1.564,2.336-2.351 C528.864,370.604,524.99,275.411,462.548,221.286z M169.917,69.906c18.313-11.507,42.486-5.989,53.993,12.324 s5.989,42.486-12.324,53.993c-18.313,11.507-42.486,5.989-53.993-12.324S151.605,81.411,169.917,69.906z M113.306,258.252 c-21.492-2.422-36.951-21.807-34.529-43.299s21.807-36.951,43.298-34.529c21.492,2.422,36.951,21.807,34.529,43.299 C154.184,245.213,134.798,260.674,113.306,258.252z M297.047,433.223c-21.492,2.422-40.877-13.038-43.299-34.529 c-2.422-21.492,13.038-40.877,34.529-43.299c21.492-2.422,40.877,13.038,43.298,34.529 C333.998,411.416,318.539,430.802,297.047,433.223z M442.096,342.084c-11.507,18.313-35.68,23.83-53.993,12.324 c-18.313-11.507-23.83-35.68-12.324-53.993c11.507-18.313,35.68-23.83,53.993-12.324 C448.085,299.598,453.603,323.771,442.096,342.084z"></path> </g> </g> </g></svg>
+                            <b class="d-block">Enable Advance Themes</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_ui_preview_btn" type="checkbox" onclick="showHideUIPrivewForm()">
+                        </div>
+                    </div>`;
+                $('#home_page_customozation').append(enable_ui_preview_html);
+                createTemplatePreviewUI();
+            }
+            
         }
 
         if ('diy_kit_data' in json_data) {
@@ -560,19 +577,21 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#diy_kit').html(diy_kit_html)
             $('#enable_diy_kit div').show();
         } else {
-            let diy_kit_html = `
-                <div class="form-group row align-items-center">
-                    <label class="col-md-3 text-center">
-                        <i class="nav-icon fa fa-pencil"></i>
-                        <b class="d-block">Ultimate Marketing Kit</b>
-                    </label>
-                    <div class="col-md-9">
-                        <input id="enable_DIY_kit_btn" type="checkbox" onclick="openDIYKitoptions(this)">
+            if (json_data['current_global_user_id'] === 433) {
+                let diy_kit_html = `
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-3 text-center">
+                            <i class="nav-icon fa fa-pencil"></i>
+                            <b class="d-block">Ultimate Marketing Kit</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_DIY_kit_btn" type="checkbox" onclick="openDIYKitoptions(this)">
+                        </div>
                     </div>
-                </div>
-            `;
-            $('#diy_kit').html(diy_kit_html);
-            $('#enable_diy_kit div').hide();
+                `;
+                $('#diy_kit').html(diy_kit_html);
+                $('#enable_diy_kit div').hide();
+            }
         }
         if ('ft_allow_erp' in json_data) {
             var erp_button =`<input id="erp_feature_btn" type="checkbox" checked onclick="erpFeatureDisable(this)">`
@@ -612,9 +631,11 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#certificate_generation_form, #enable_certificate_generation div').show();
             $('#disablecertificate').remove();
             $('#certificate_generation_form_submit_button').hide();
-            $("#certificate_generation_form").after(`<div class="text-center"><button class="btn btn-danger" id="disablecertificate" onclick="disableCertificateFeature(this)">Disable</button></div>`)
+            if (json_data['current_global_user_id'] === 433) {
+                $("#certificate_generation_form").after(`<div class="text-center"><button class="btn btn-danger" id="disablecertificate" onclick="disableCertificateFeature(this)">Disable</button></div>`)
+            }
         } else {
-            if (!$('#enable_certificate_generation_btn').length) {
+            if (!$('#enable_certificate_generation_btn').length && json_data['current_global_user_id'] === 433) {
                 let enable_certificate_generation_html = `
                     <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
@@ -648,20 +669,24 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('[name="chatgpt_amount"], [name="chatgpt_date"]').prop('disabled', true);
             $('[name="chatgpt_amount"], [name="chatgpt_date"]').parent().parent().show();
             $('#chatgpt_form').show();
-            $("#chatgptinfo").after(`<div class="text-center"><button class="btn btn-danger" id="disablechatgpt" onclick="disableChatgptFeature(this)">Disable</button></div>`)
+            if (json_data['current_global_user_id'] === 433) {
+                $("#chatgptinfo").after(`<div class="text-center"><button class="btn btn-danger" id="disablechatgpt" onclick="disableChatgptFeature(this)">Disable</button></div>`)
+            }
         } 
         else {
-            let chatgpt_generation = `
-                <div class="form-group row align-items-center enable_toggle">
-                    <label class="col-md-3 text-center">
-                        <svg height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="80" height="60" rx="10" fill="#D3D3D3" stroke="#000" stroke-width="2"/><circle cx="30" cy="45" r="6" fill="#000"/><circle cx="70" cy="45" r="6" fill="#000"/><rect x="35" y="65" width="30" height="6" rx="3" fill="#000"/><line x1="50" y1="10" x2="50" y2="20" stroke="#000" stroke-width="2"/> <circle cx="50" cy="10" r="4" fill="#000"/></svg>
-                        <b class="d-block"> Integrate Chatgpt</b>
-                    </label>
-                    <div class="col-md-9">
-                        <input id="chatgpt_btn" type="checkbox" onclick="chatgptGeneration()">
-                    </div>
-                </div>`;
-            $('#chatgpt_form').prepend(chatgpt_generation);
+            if (json_data['current_global_user_id'] === 433) {
+                let chatgpt_generation = `
+                    <div class="form-group row align-items-center enable_toggle">
+                        <label class="col-md-3 text-center">
+                            <svg height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="80" height="60" rx="10" fill="#D3D3D3" stroke="#000" stroke-width="2"/><circle cx="30" cy="45" r="6" fill="#000"/><circle cx="70" cy="45" r="6" fill="#000"/><rect x="35" y="65" width="30" height="6" rx="3" fill="#000"/><line x1="50" y1="10" x2="50" y2="20" stroke="#000" stroke-width="2"/> <circle cx="50" cy="10" r="4" fill="#000"/></svg>
+                            <b class="d-block"> Integrate Chatgpt</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="chatgpt_btn" type="checkbox" onclick="chatgptGeneration()">
+                        </div>
+                    </div>`;
+                $('#chatgpt_form').prepend(chatgpt_generation);
+            }
             $('#disablechatgpt').remove();
             $('#enable_chatgpt_generation div').hide();
             $('#chatgptinfo').hide();
@@ -676,23 +701,27 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
             $('[name="affiliate_dashboard_count"]').val(json_data['affiliate_dashboard_total_count']);
             $('[name="affiliate_dashboard_amount"]').val(json_data['affiliate_dashboard_amount']);
-            $('#coupon_affiliate_dashboard_edit_icon').parent().show();
+            if (json_data['current_global_user_id'] === 433) {
+                $('#coupon_affiliate_dashboard_edit_icon').parent().show();
+            }
         } else {
             $('#coupon_affiliate_dashboard_edit_icon').parent().hide();
             if (!$('#enable_coupon_affiliate_dashboard').length) {
-                let coupon_affiliate_dashboard_chk_html = `
-                    <div class="form-group row align-items-center">
-                        <label class="col-md-3 text-center">
-                            <i class="cui-credit-card"></i>
-                            <b class="d-block">Activation Key Affiliate</b>
-                        </label>
-                        <div class="col-md-9">
-                            <input id="enable_coupon_affiliate_dashboard" type="checkbox" onclick="displayCouponAffiliateForm()">
+                if (json_data['current_global_user_id'] === 433) {
+                    let coupon_affiliate_dashboard_chk_html = `
+                        <div class="form-group row align-items-center">
+                            <label class="col-md-3 text-center">
+                                <i class="cui-credit-card"></i>
+                                <b class="d-block">Activation Key Affiliate</b>
+                            </label>
+                            <div class="col-md-9">
+                                <input id="enable_coupon_affiliate_dashboard" type="checkbox" onclick="displayCouponAffiliateForm()">
+                            </div>
                         </div>
-                    </div>
-                `;
-                $(coupon_affiliate_dashboard_chk_html).insertBefore('#coupon_affiliate_dashboard');
-                $('#coupon_affiliate_dashboard_edit_icon').hide();
+                    `;
+                    $(coupon_affiliate_dashboard_chk_html).insertBefore('#coupon_affiliate_dashboard');
+                    $('#coupon_affiliate_dashboard_edit_icon').hide();
+                }
                 $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard).hide();
             }
         }
@@ -795,7 +824,7 @@ function createTemplatePreviewUI(json_data="") {
     }
     
     let html =  `
-        ${ options_html ? `<div class="ui_preview_field form-group row align-items-center" style="display:none;">
+        ${json_data['current_global_user_id'] === 433 && options_html ? `<div class="ui_preview_field form-group row align-items-center" style="display:none;">
             <label class="col-md-3 text-center">
                 <b>Select Themes</b>
             </label>
@@ -805,7 +834,7 @@ function createTemplatePreviewUI(json_data="") {
                 </select>
             </div>
         </div>` : ''}
-        ${!customization_data || (customization_data[0].length < 3 ||  customization_data[0][2] == false)? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
+        ${json_data['current_global_user_id'] === 433 && (!customization_data || (customization_data[0].length < 3 ||  customization_data[0][2] == false))? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
             <label class="col-md-3 text-center">
                 <b class="d-block">Enable Live Editor</b>
             </label>
@@ -850,7 +879,7 @@ function createTemplatePreviewUI(json_data="") {
             </button>
         </div>
         <input type="submit" style="display: none;">` : ''}
-        ${ disable_options_html.length ? `<div class="ui_preview_field form-group row align-items-center">
+        ${json_data['current_global_user_id'] === 433 && disable_options_html.length ? `<div class="ui_preview_field form-group row align-items-center">
             <label class="col-md-3 text-center">
                 <b>Disable Selected Themes</b>
             </label>
