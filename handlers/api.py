@@ -11158,6 +11158,67 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
+        elif action == 'dropbox_video_course_data_optimization':
+            sub_action = self.get_argument('sub_action')
+            access_key = self.get_argument("access_key", None)
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'multi_video_quality_helper_service_config'
+                    '''
+                multi_video_config = escape.json_decode(await connection.fetchval(q))
+            if access_key != multi_video_config['access_key']:
+                return self.write_api_response("", False, "Invalid key")
+            
+            elif sub_action == 'get_access_token_and_path_for_upload':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_key, meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = ANY($1::TEXT[]);
+                        '''
+                    db_result_dropbox_config = await connection.fetch(q, ['dropbox_base_path_live_folder', 'dropbox_move_data_from_temp_to_live_video_folder_access_token', 'dropbox_live_class_video_upload_access_token'])
+                    dropbox_config = {row['meta_key']: row['meta_value'] for row in db_result_dropbox_config}
+                return self.write_api_response(dropbox_config)
+            
+            elif sub_action == 'get_videos_for_reducing_bitrate':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ID, dropbox_video_path
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE 
+                            dropbox_video_path IS NOT NULL
+                            AND (
+                                dropbox_file_size IS NULL
+                                OR dropbox_file_size = 0
+                                OR (
+                                    duration > 0
+                                    AND ((dropbox_file_size * 1024 * 1024 * 8) / duration) / 1000 > 5000
+                                )
+                            )
+                        ORDER BY origin_wl_id, ID
+                        LIMIT 200;
+                        '''
+                    total_video_course_to_optimize = await connection.fetch(q)
+                    result_video_data = [dict(r) for r in total_video_course_to_optimize]
+                return self.write_api_response(result_video_data)
+                    
+            elif sub_action == 'update_video_course_optimized_data':
+                uploaded_file_id = self.get_argument('uploaded_file_id')
+                tuploaded_file_path_relative = self.get_argument('uploaded_file_path')
+                uploaded_file_size = self.get_argument('uploaded_file_size')
+                video_id = int(self.get_argument('video_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_video_courses_dropbox_videos
+                            SET dropbox_video_path = $1, dropbox_video_file_id = $2, dropbox_file_size = $3
+                            WHERE ID = $4;
+                            '''
+                        await connection.execute(q, tuploaded_file_path_relative, uploaded_file_id, uploaded_file_size, video_id)
+                return self.write_api_response(1)
+            
         elif action == 'get_taxonomy_data':
             if self.access_level != 9:
                 L5_id = self.get_argument('L5_id', None)
