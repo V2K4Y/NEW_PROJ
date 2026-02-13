@@ -2150,6 +2150,34 @@ class GenericHandler(BaseHandler):
                 if client_fqdn is None:
                     return self.write_api_response("", False, "Invalid client id")
                 return self.write_api_response(client_fqdn)
+            
+        elif action == 'get_client_info_with_org_code':
+            if self.x_device_auth_mech != 'header_based':
+                return self.write_api_response("", False, "Invalid request")
+
+            org_code = self.get_body_argument('org_code')
+            async with self.settings['pool'].acquire() as connection:
+                query = '''
+                        SELECT C.id AS client_id, C.fqdn AS client_base_url, M.meta_key, M.meta_value
+                        FROM eg_whitelabel_clients AS C
+                        LEFT JOIN eg_whitelabel_client_meta AS M ON M.client_id = C.id AND M.meta_key IN ('name_registered', 'logo_header')
+                        WHERE C.org_code = $1;
+                        '''
+                db_result_client_info = await connection.fetch(query, org_code)
+                if not db_result_client_info:
+                    return self.write_api_response("", False, "Invalid organization code")
+                
+                organization_data = {
+                    "client_id": db_result_client_info[0]["client_id"],
+                    "client_base_url": db_result_client_info[0]["client_base_url"] or ""
+                }
+                for data in db_result_client_info:
+                    if data['meta_key'] == 'logo_header':
+                        organization_data['client_app_logo'] = data['meta_value']
+                    else:
+                        organization_data['client_app_name'] = data['meta_value']
+
+                return self.write_api_response(organization_data)
 
         elif action == 'convert_webm_to_mp4':
             # Converting webm to mp4 as iOS is incapable of playing webm
