@@ -11194,7 +11194,7 @@ class GenericHandler(BaseHandler):
                                 OR dropbox_file_size = 0
                                 OR (
                                     duration > 0
-                                    AND ((dropbox_file_size * 1024 * 1024 * 8) / duration) / 1000 > 5000
+                                    AND ((dropbox_file_size * 1024 * 1024 * 8) / duration) / 1000 > 5300
                                 )
                             )
                         ORDER BY origin_wl_id, ID
