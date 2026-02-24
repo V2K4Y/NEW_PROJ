@@ -546,7 +546,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#enable_customization_btn').prop('checked', true).prop('disabled', true).show();
             createTemplatePreviewUI(json_data);
         } else {
-            if (json_data['current_global_user_id'] == '9') {
+            if (json_data['current_global_user_id'] === 433) {
                 let enable_ui_preview_html = `
                     <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
