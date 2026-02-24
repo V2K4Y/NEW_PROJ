@@ -8835,7 +8835,7 @@ async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, am
         # During testing we don't intend to send mails to other teams
         email_ds['cc_user_emails'] = [
             'gibbonaccounts@edugorilla.com',    # Accounts Team
-            'bhanupratap@edugorilla.org'        # Support Team
+            'meenakshi@edugorilla.org'        # Support Team
         ]
 
         ################### Send email to the deal owner's reporting manager too ###################
