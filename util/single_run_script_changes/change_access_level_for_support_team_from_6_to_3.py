@@ -29,7 +29,7 @@ async def main():
         'alishaverma@edugorilla.org',         # Alisha Verma       || 9363450155
         'anushikasaxena@edugorilla.org',      # Anushika Saxsena   || 8881008559
         'amankumar@edugorilla.org',           # Aman Singh         || 9696398137
-        'bhanupratap@edugorilla.org',         # Bhanu Pratap Singh || 8853263433
+        'meenakshi@edugorilla.org',           # Meenakshi Sagar || 7307048681
         'ritikdiwedi@edugorilla.org',         # Ritik Diwedi       || 8418914640
     )
 
