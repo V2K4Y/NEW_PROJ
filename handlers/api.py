@@ -11161,6 +11161,7 @@ class GenericHandler(BaseHandler):
         elif action == 'dropbox_video_course_data_optimization':
             sub_action = self.get_argument('sub_action')
             access_key = self.get_argument("access_key", None)
+            client_id = self.get_argument('client_id', None)
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_value
@@ -11187,8 +11188,9 @@ class GenericHandler(BaseHandler):
                     q = '''
                         SELECT ID, dropbox_video_path
                         FROM eg_video_courses_dropbox_videos
-                        WHERE 
-                            dropbox_video_path IS NOT NULL
+                        WHERE
+                            origin_wl_id = $1
+                            AND dropbox_video_path IS NOT NULL
                             AND (
                                 dropbox_file_size IS NULL
                                 OR dropbox_file_size = 0
@@ -11197,10 +11199,9 @@ class GenericHandler(BaseHandler):
                                     AND ((dropbox_file_size * 1024 * 1024 * 8) / duration) / 1000 > 5300
                                 )
                             )
-                        ORDER BY origin_wl_id, ID
-                        LIMIT 200;
+                        ORDER BY ID;
                         '''
-                    total_video_course_to_optimize = await connection.fetch(q)
+                    total_video_course_to_optimize = await connection.fetch(q, int(client_id))
                     result_video_data = [dict(r) for r in total_video_course_to_optimize]
                 return self.write_api_response(result_video_data)
                     
