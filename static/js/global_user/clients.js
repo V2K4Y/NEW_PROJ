@@ -776,6 +776,11 @@ function createTemplatePreviewUI(json_data="") {
     let disable_options_html = ``;
     let no_of_theme = 0;
     let is_editor_available = 0;
+    // Allow access if no user data is available or if the user is an admin (ID null or 433).
+    let skip_user_check = !json_data;
+    let is_admin = json_data?.current_global_user_id === null || json_data?.current_global_user_id === 433;
+    // Sets permission flag based on user validation and admin check.
+    let allow_by_user = skip_user_check || is_admin;
     // ads theme in the dropdown from here
     let themes = [["2", "- Educator"], ["3", "- Createor"], ["4", "- Yoga"], ["5", "- Music"], ["6", "- K5"]];
     customization_data =  json_data['ui_customization_data'];
@@ -822,9 +827,9 @@ function createTemplatePreviewUI(json_data="") {
             options_html += `<option value="${element[0]}">Theme ${element[0]} ${element[1]}</option>`;
         });
     }
-    
+
     let html =  `
-        ${json_data['current_global_user_id'] === 433 && options_html ? `<div class="ui_preview_field form-group row align-items-center" style="display:none;">
+        ${allow_by_user && options_html ? `<div class="ui_preview_field form-group row align-items-center" style="display:none;">
             <label class="col-md-3 text-center">
                 <b>Select Themes</b>
             </label>
@@ -834,7 +839,7 @@ function createTemplatePreviewUI(json_data="") {
                 </select>
             </div>
         </div>` : ''}
-        ${json_data['current_global_user_id'] === 433 && (!customization_data || (customization_data[0].length < 3 ||  customization_data[0][2] == false))? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
+        ${allow_by_user && (!customization_data || (customization_data[0].length < 3 ||  customization_data[0][2] == false))? `<div class="form-group row align-items-center ui_preview_field" style="display:none;">
             <label class="col-md-3 text-center">
                 <b class="d-block">Enable Live Editor</b>
             </label>
@@ -879,7 +884,7 @@ function createTemplatePreviewUI(json_data="") {
             </button>
         </div>
         <input type="submit" style="display: none;">` : ''}
-        ${json_data['current_global_user_id'] === 433 && disable_options_html.length ? `<div class="ui_preview_field form-group row align-items-center">
+        ${allow_by_user && disable_options_html.length ? `<div class="ui_preview_field form-group row align-items-center">
             <label class="col-md-3 text-center">
                 <b>Disable Selected Themes</b>
             </label>
