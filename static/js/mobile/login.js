@@ -3,7 +3,7 @@
         $scope.vernacularStaticTextContent = null;
         $scope.autofill = null;
         $scope.international_no = false;
-        $scope.remove_login_portion_for_client = ['assess.c2hire.com', 'exam.testseriespro.com'].includes(window.location.host);
+        $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $scope.is_international = false;
         $scope.textDirectionCSS = ['15'].includes(getLanguageCode()) ? 'rtl' : 'ltr';
         $('body').on('client_features_status_created', function() {
