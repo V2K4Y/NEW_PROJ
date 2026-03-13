@@ -2145,4 +2145,25 @@
 	}
 </script>
 {% end %}
+<script>
+(function () {
+  // Only run for this origin
+  const allowed_origin = "https://learn.guinett.com";
+  if (window.location.origin !== allowed_origin) {
+    return; // stop script if origin does not match
+  }
+  // Disable right-click context menu
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("keydown", e => {
+	// Block inspect shortcuts on Windows / Linux (F12, Ctrl + Shift + I/J/C, Ctrl + U)
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key)) || (e.ctrlKey && e.key === "U")) {
+      e.preventDefault();
+    }
+	// Block inspect shortcuts on macOS (Meta + Alt + I/J/C/U)
+    if (e.metaKey && e.altKey && ["KeyI", "KeyJ", "KeyC", "KeyU"].includes(e.code)) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
 {% end %}
