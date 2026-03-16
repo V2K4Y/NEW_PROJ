@@ -32,21 +32,12 @@ async def getOAuthClient(pool, eg_hosttable_prefix):
             result = await connection.fetchrow(q, eg_hosttable_prefix)
     if not result: 
         return None
-
-    # Default OAuth endpoints
-    authorize_url = OPENID_PROVIDER.AUTHORIZATION_ENDPOINT
-    access_token_url = OPENID_PROVIDER.ACCESS_TOKEN_ENDPOINT
-
-    # Mask only for this client
-    if eg_hosttable_prefix == 6096:
-        authorize_url = "https://exam.testseriespro.com/oauth/authorize"
-        access_token_url = "https://exam.testseriespro.com/oauth/token"
-
+    
     authlib_data_kwargs = {
         'client_id': result['client_id'],
         'client_secret': result['client_secret'],
-        'access_token_url': access_token_url,
-        'authorize_url': authorize_url,
+        'access_token_url': OPENID_PROVIDER.ACCESS_TOKEN_ENDPOINT,
+        'authorize_url': OPENID_PROVIDER.AUTHORIZATION_ENDPOINT,
         'client_kwargs': {
             'scope': ' '.join(escape.json_decode(result['scope']))
         }
@@ -119,12 +110,7 @@ class SSO_Auth_Callback(BaseHandler):
         #############################
         # Request 2 (Get User Info using the token)
         # Its data response is as documented in OIDC Provider setup.
-        userinfo_endpoint = OPENID_PROVIDER.USER_INFO_ENDPOINT
-
-        if self.eg_hosttable_prefix == 6096:
-            userinfo_endpoint = "https://exam.testseriespro.com/oauth/api/userinfo"
-
-        resp = auth_client.get(userinfo_endpoint, token=token)
+        resp = auth_client.get(OPENID_PROVIDER.USER_INFO_ENDPOINT, token=token)
         json_data = resp.json()
         # AUTO-LOGIN / AUTO-SIGNUP
         await autoLoginSignupSSO(self, json_data)
