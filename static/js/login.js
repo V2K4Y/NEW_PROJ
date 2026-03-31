@@ -36,7 +36,7 @@
                 $('.sso_block').show();
             }
         }
-        $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
+        $scope.remove_login_portion_for_client = ['assess.c2hire.com', 'exam.testseriespro.com'].includes(window.location.host);
         $scope.login_signup_image_style = {"width": "100%"}
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
