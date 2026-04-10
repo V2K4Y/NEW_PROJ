@@ -9741,7 +9741,7 @@ class CouponsStatus(BaseHandler):
                     WHERE CG.ID = ANY($1::INT[]) AND CG.purchasable = true
                     GROUP BY CG.group_name, CG.ID, CG.group_code;
                     ''' % (self.eg_hosttable_prefix)
-                result = await connection.fetch(q, coupon_groups_price_data.keys())
+                result = await connection.fetch(q, list(coupon_groups_price_data.keys()))
             data = [(dt['id'], dt['group_name'], dt['validity'], coupon_groups_price_data[dt['id']]) for dt in result ]
             self.write_api_response(data)
 
