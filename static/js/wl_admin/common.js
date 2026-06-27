@@ -258,6 +258,7 @@ function checkInternationalLanguages(lang_code) {
 
 // Escapes double quotes (") and single quotes (') to their HTML entities (&quot; and &#39;).
 function scapeSequence(str) {
+    if (str === null || str === undefined) return '';
     return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
