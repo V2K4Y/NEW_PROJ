@@ -1367,7 +1367,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>
-                        <input class="form-control" type="text" name="course_name" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
+                        <input class="form-control" type="text" name="course_name" value="${scapeSequence(row[1] ?? '')}" title="${scapeSequence(row[1] ?? '')}" required disabled>
                     </td>
                     <td>
                         <input class="form-control" type="number" name="orig_price" min="${VDCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
@@ -1506,7 +1506,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
     <div class="row form-group justify-content-center">
             <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
             <div class="col-md-6">
-                <input class="form-control" type="text" name="course_name" minlength="4" value="${scapeSequence(course_name)}" title="${scapeSequence(course_name)}" required>
+                <input class="form-control" type="text" name="course_name" minlength="4" value="${scapeSequence(course_name ?? '')}" title="${scapeSequence(course_name ?? '')}" required>
             </div>
         </div>
         <div class="row form-group justify-content-center">
@@ -2016,7 +2016,7 @@ function getVideosListHTML(dataset, course_id, total_videos_in_course, encoded_c
                 <tr class="existing_video_row_in_video_modal">
                     <td>${idx + 1}</td>
                     <td style="min-width: 200px;">
-                        <input class="form-control" type="text" name="video_title" value="${scapeSequence(row[1])}" title="${scapeSequence(row[1])}" required disabled>
+                        <input class="form-control" type="text" name="video_title" value="${scapeSequence(row[1] ?? '')}" title="${scapeSequence(row[1] ?? '')}" required disabled>
                         <input name="course_video_hidden_id" type="text" value="${row[0]}" hidden>
                     </td>
                     <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
@@ -2177,7 +2177,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <i class="fa fa-folder-open" style="font-size: 60px; margin: 4px 0;"></i>
                         </div>
                         <div class="row justify-content-center edit-folder-name-input">
-                            <input class="text-center w-75 ellipsis-text" value="${scapeSequence(folder_details['folder_name'])}" required disabled>
+                            <input class="text-center w-75 ellipsis-text" value="${scapeSequence(folder_details['folder_name'] ?? '')}" required disabled>
                         </div>
                         <div class="row justify-content-center py-2">
                             <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
@@ -3458,7 +3458,7 @@ function enableCustomHighlights() {
 
 function getHighlightsHtml(highlights) {
      return `<div class="d-flex flex-row justify-content-center mb-2 edit_course_highlight">
-                <input class="form-control" type="text" name="edit_custom_highlights" value="${scapeSequence(highlights)}" required="required" disabled>
+                <input class="form-control" type="text" name="edit_custom_highlights" value="${scapeSequence(highlights ?? '')}" required="required" disabled>
                 <button class="btn btn-sm btn-danger ml-2 my-auto edit_delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%; display: none;" onclick="removeCustomHighlight(this, true)">
                     <i class="fa fa-trash" aria-hidden="true"></i>
                 </button>
