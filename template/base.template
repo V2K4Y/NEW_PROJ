@@ -472,7 +472,7 @@
                                                 <ul class="sub_menu" id="android_app_download" style="display:none;">
                                                     <li>
                                                         <a target="_blank" itemprop="url" href="#">
-                                                            <img data-src="{{ static_url('images/google_play.png') }}" width="120" height="36" loading="lazy" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true" />
+                                                            <img data-src="{{ static_url('images/google_play.png') }}" width="120" height="36" loading="lazy" alt="{{ r_data['name_brand'] }}" class="GoogleApp_link lozad" data-was-processed="true" />
                                                         </a>
                                                     </li>
                                                 </ul>
