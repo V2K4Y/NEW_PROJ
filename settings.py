@@ -2048,7 +2048,7 @@ async def createMenuJson(pool, eg_hosttable_prefix):
 
 def getSmsTemplates(is_priviledge_client=False):
     template_ds = {
-        1 : 'Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone.',
+        1 : 'Dear %s user, your OTP for login is: %s. This code is valid for 2 minutes. OTP is confidential. Do not share it with anyone. - EDUMARC',
         2 : 'Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login',
         4 : "Use OTP %s to log in to your account. It's valid for 2 minutes. Protect it and avoid sharing. - By TEACHING COMPANY"
     }
