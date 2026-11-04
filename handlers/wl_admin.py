@@ -17498,6 +17498,503 @@ class VideoCoursePackages(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid action")
 
+class WLAdminContentExport(BaseHandler):
+    """SQL manifest -> one signed upload -> export-server response, in this request."""
+
+    MANIFEST_BATCH_ROWS = 500
+    MANIFEST_TEST_BATCH_ROWS = 20
+
+    DATASETS = {'users': 'Users', 'video_courses': 'Video Courses',
+                'live_classes': 'Live Class Recordings', 'e_library': 'E-Library',
+                'test_series': 'Test Series'}
+    FEATURES = {'users': (), 'video_courses': ('ft_allow_video_course',),
+                'live_classes': ('ft_allow_live_classes', 'ft_allow_live_class_recording'),
+                'e_library': ('ft_allow_e_library',), 'test_series': ()}
+
+    MEDIA_QUERIES = {
+        'video_courses': """SELECT VC.id AS course_id, VC.course_name AS folder_name,
+            CDV.id AS content_id, CDV.video_name AS file_name,
+            CDV.dropbox_video_path AS dropbox_file_path,
+            CDV.dropbox_video_file_id AS dropbox_file_id, CDV.dropbox_file_size,
+            CDV.duration, CDV.study_material, CDV.active, CDV.linked_live_class_schedule_id
+            FROM eg_video_courses VC
+            INNER JOIN eg_video_course_and_video_mapping CVM ON CVM.course_id=VC.id
+            INNER JOIN eg_video_courses_dropbox_videos CDV ON CDV.id=CVM.video_id
+            WHERE VC.origin_wl_id=$1
+            ORDER BY VC.course_name, CDV.video_name""",
+        'live_classes': """SELECT LCC.id AS course_id, LCC.course_name AS folder_name,
+            SLC.id AS schedule_id, SLC.lecture_name AS file_name,
+            SLC.meeting_scheduled_date, SLC.recording_enabled,
+            SLC.dropbox_recorded_video_path AS dropbox_file_path,
+            SLC.dropbox_recorded_video_id AS dropbox_file_id, SLC.dropbox_file_size
+            FROM eg_live_class_courses LCC
+            INNER JOIN eg_zoom_scheduled_live_classes SLC ON SLC.course_id=LCC.id
+            WHERE LCC.origin_wl_id=$1
+            AND SLC.dropbox_recorded_video_path IS NOT NULL
+            AND SLC.dropbox_recorded_video_id IS NOT NULL
+            ORDER BY LCC.course_name, SLC.meeting_scheduled_date""",
+        'e_library': """SELECT EBC.id AS course_id, EBC.course_name AS folder_name,
+            CDEB.id AS content_id, CDEB.ebook_name AS file_name,
+            CEBC.parent_name AS parent_folder_name,
+            CDEB.dropbox_ebook_path AS dropbox_file_path,
+            CDEB.dropbox_ebook_file_id AS dropbox_file_id,
+            CDEB.dropbox_file_size, CDEB.active, CEBM.is_free
+            FROM eg_ebook_courses EBC
+            INNER JOIN eg_ebook_course_and_ebook_mapping CEBM ON CEBM.course_id=EBC.id
+            INNER JOIN eg_ebook_courses_dropbox_ebooks CDEB ON CDEB.id=CEBM.ebook_id
+            LEFT JOIN eg_ebook_course_classification CEBC ON CEBC.id=CEBM.parent_id
+            WHERE EBC.origin_wl_id=$1
+            ORDER BY EBC.course_name, CDEB.ebook_name"""
+    }
+
+    class ExportError(ValueError):
+        def __init__(self, message, code='export_error', source='shaman', details=None):
+            super().__init__(message)
+            self.code = code
+            self.source = source
+            self.details = details if isinstance(details, dict) else {}
+
+    @staticmethod
+    def _failure_diagnostic(error, request_id, stage):
+        import re
+        code = getattr(error, 'code', None)
+        if not isinstance(code, str) or not re.fullmatch(r'[a-z0-9_]{1,64}', code):
+            if getattr(error, 'sqlstate', None):
+                code = 'database_error'
+            elif stage == 'manifest_query':
+                code = 'manifest_query_failed'
+            elif stage == 'manifest_save':
+                code = 'manifest_storage_failed'
+            elif stage == 'export_server_request':
+                code = 'export_server_request_failed'
+            else:
+                code = 'backend_error'
+        source = getattr(error, 'source', 'shaman')
+        if source not in ('shaman', 'export_server'):
+            source = 'shaman'
+        diagnostic = {'request_id': request_id, 'stage': stage, 'source': source, 'error_code': code}
+        diagnostic['error_type'] = type(error).__name__
+        sqlstate = getattr(error, 'sqlstate', None)
+        if isinstance(sqlstate, str) and re.fullmatch(r'[A-Z0-9]{5}', sqlstate):
+            diagnostic['sqlstate'] = sqlstate
+        # Do not return raw DB/HTTP exception text: it can contain SQL values,
+        # credentials, URLs or customer data. Expose actionable safe details.
+        reasons = {
+            '42P01': 'A table referenced by the export query does not exist.',
+            '42703': 'A column referenced by the export query does not exist.',
+            '42501': 'The database user lacks permission for the export query.',
+            '42601': 'The export SQL query contains a syntax error.',
+            '57014': 'The database query was cancelled or timed out.',
+            '53300': 'The database has too many connections.',
+            '53100': 'The database has insufficient disk space.',
+            '53200': 'The database reported insufficient memory.'
+        }
+        reason = reasons.get(sqlstate)
+        if isinstance(error, OSError):
+            import errno
+            number = getattr(error, 'errno', None)
+            if isinstance(number, int):
+                diagnostic['errno'] = number
+                reason = {
+                    errno.EACCES: 'Permission denied while accessing a required resource.',
+                    errno.ENOENT: 'A required file or directory does not exist.',
+                    errno.ENOSPC: 'Insufficient local disk space.',
+                    errno.ECONNREFUSED: 'The connection to the target service was refused.',
+                    errno.ETIMEDOUT: 'The connection timed out.'
+                }.get(number, reason)
+        if type(error).__name__ in ('TimeoutError', 'ServerTimeoutError'):
+            reason = 'The operation timed out.'
+        diagnostic['error_detail'] = reason or (
+            'The operation failed with %s; check server logs using the request_id.'
+            % type(error).__name__)
+        if error.__traceback__ is not None:
+            import os
+            import traceback
+            frame = traceback.extract_tb(error.__traceback__)[-1]
+            diagnostic['error_location'] = '%s:%s:%s' % (
+                os.path.basename(frame.filename), frame.lineno, frame.name)
+        details = getattr(error, 'details', {})
+        if isinstance(details, dict):
+            for key in ('export_server_stage', 'field', 'reason'):
+                value = details.get(key)
+                if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_]{1,64}', value):
+                    diagnostic[key] = value
+            value = details.get('record_index')
+            if type(value) is int and 0 <= value <= 1000000000:
+                diagnostic['record_index'] = value
+        diagnostic['error_message'] = str(error)[:2000]
+        return diagnostic
+
+    def _context(self):
+        client_id, requester_id, role = int(self.eg_hosttable_prefix), int(self.current_user), int(self.access_level)
+        if client_id < 0 or requester_id < 1 or role not in (0, 1, 2, 3, 4, 5):
+            raise self.ExportError('Export permission denied.', 'permission_denied')
+        return {'client_id': client_id, 'requester_id': requester_id,
+                'requester_name': str(self.current_user_name or '')[:255], 'requester_access_level': role}
+
+    async def _allowed_datasets(self, client_id):
+        import json
+        async with self.settings['pool'].acquire() as connection:
+            rows = await connection.fetch('SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id=$1', client_id)
+            total = await connection.fetchval("SELECT key_value FROM eg_cached_data_per_portal "
+                                             "WHERE origin_wl_id=$1 AND key_name='total_tests'", client_id)
+        enabled = {row['meta_key'] for row in rows}
+        has_tests = bool(total and sum(json.loads(total).values()) > 0)
+        return [key for key in self.DATASETS if all(flag in enabled for flag in self.FEATURES[key])
+                and (key != 'test_series' or has_tests)]
+
+    @staticmethod
+    def _structured_query(dataset, client_id):
+        if dataset == 'users':
+            return '''SELECT id AS user_id, user_name, user_email, user_phone,
+                      phone_verified, access_level, date_created
+                      FROM eg_%d_users ORDER BY id LIMIT 5000''' % int(client_id), []
+        return '''SELECT ET.id AS test_id, ET.test_name, ET.section_id, ET.qdata, ET.answer,
+            ET.sect_data, ET.sol_passage, ETM.custom_features, ETM.lang_supported,
+            ETM.has_passage, ETM.has_sol_passage, ETM.total_question_count,
+            ETM.visibility, ETM.date_created, ETM.origin_wl_id AS client_id
+            FROM eg_tests ET JOIN eg_test_meta ETM ON ETM.id=ET.id
+            WHERE ETM.origin_wl_id=$1 ORDER BY ET.id''', [client_id]
+
+    async def _build_manifest(self, dataset, client_id, request_id):
+        import hashlib
+        import os
+        handle, filename = self._open_manifest(request_id)
+        digest, count, size = hashlib.sha256(), 0, 0
+        batch = (self.MANIFEST_TEST_BATCH_ROWS if dataset == 'test_series'
+                 else self.MANIFEST_BATCH_ROWS)
+
+        def write(value):
+            handle.write(value)
+            digest.update(value)
+            return len(value)
+
+        try:
+            size += write(b'[')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction(isolation='serializable', readonly=True):
+                    if dataset in self.MEDIA_QUERIES:
+                        query, args = self.MEDIA_QUERIES[dataset], [client_id]
+                    else:
+                        query, args = self._structured_query(dataset, client_id)
+                    query = 'SELECT row_to_json(record)::text AS export_record FROM (' + query + ') record'
+                    # Cursor prefetch bounds result buffering; it does not limit total rows.
+                    async for row in connection.cursor(query, *args, prefetch=batch):
+                        if count:
+                            size += write(b',')
+                        size += write(row['export_record'].encode('utf-8'))
+                        count += 1
+            size += write(b']')
+            handle.flush()
+            os.fsync(handle.fileno())
+            handle.close()
+            os.replace(filename + '.part', filename)
+            return {'filename': filename, 'count': count, 'bytes': size,
+                    'sha256': digest.hexdigest()}
+        except BaseException:
+            handle.close()
+            try:
+                os.unlink(filename + '.part')
+            except FileNotFoundError:
+                pass
+            raise
+
+    @staticmethod
+    def _log_export_exception(request_id, stage, error):
+        """One private Linux log; clear under lock before exceeding 5 MiB."""
+        import logging
+        try:
+            import fcntl
+            import json
+            import os
+            import tempfile
+            import traceback
+            from datetime import datetime, timezone
+
+            max_bytes = 5 * 1024 * 1024
+            directory = os.path.join(tempfile.gettempdir(), 'shaman-export-errors')
+            os.makedirs(directory, mode=0o700, exist_ok=True)
+            if os.path.realpath(directory) != directory:
+                raise ValueError('Export log directory contains a symlink.')
+            entry = {
+                'timestamp': datetime.now(timezone.utc).isoformat(),
+                'request_id': request_id,
+                'stage': stage,
+                'process_id': os.getpid(),
+                'error_type': type(error).__name__,
+                'error_message': str(error),
+                'sqlstate': getattr(error, 'sqlstate', None),
+                'traceback': ''.join(traceback.format_exception(
+                    type(error), error, error.__traceback__))
+            }
+
+            def encode():
+                return (json.dumps(entry, ensure_ascii=False, default=str) + '\n').encode('utf-8')
+
+            payload = encode()
+            # Leave room for the reset marker even for one enormous exception.
+            if len(payload) > max_bytes - 1024:
+                entry['error_message'] = entry['error_message'][:8000]
+                entry['traceback'] = entry['traceback'][-64000:]
+                entry['truncated'] = True
+                payload = encode()
+
+            filename = os.path.join(directory, 'export-errors.log')
+            flags = os.O_RDWR | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0)
+            with os.fdopen(os.open(filename, flags, 0o600), 'r+b') as handle:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+                try:
+                    os.fchmod(handle.fileno(), 0o600)
+                    handle.seek(0, os.SEEK_END)
+                    if handle.tell() + len(payload) > max_bytes:
+                        entry['previous_entries_cleared'] = True
+                        payload = encode()
+                        handle.seek(0)
+                        handle.truncate(0)
+                    handle.write(payload)
+                    handle.flush()
+                finally:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        except Exception:
+            # Logging failures must not replace the API's original diagnostic.
+            logging.getLogger('shaman.export').error(
+                'Could not write export-errors.log; request_id=%s',
+                request_id, exc_info=True)
+
+    @staticmethod
+    def _event(event, **fields):
+        import json
+        import logging
+        allowed = {'request_id', 'export_id', 'client_id', 'dataset', 'stage', 'source', 'manifest_bytes',
+                   'record_count', 'manifest_sha256', 'manifest_file', 'http_status', 'error_code',
+                   'field', 'reason', 'record_index', 'error_type', 'sqlstate'}
+        fields = {key: value for key, value in fields.items() if key in allowed}
+        logging.getLogger('shaman.export').info('export_event %s', json.dumps(dict(fields, event=event), sort_keys=True))
+
+    @staticmethod
+    def _config():
+        import os
+        from urllib.parse import urlsplit
+        base = os.getenv('EXPORT_SERVICE_INTERNAL_URL', '').rstrip('/')
+        public = os.getenv('EXPORT_SERVICE_PUBLIC_URL', '').rstrip('/')
+        token, secret = os.getenv('EXPORT_INTERNAL_TOKEN', ''), os.getenv('EXPORT_HMAC_SECRET', '')
+        for url in (base, public):
+            value = urlsplit(url)
+            if (value.scheme != 'https' or not value.netloc or value.username or value.password
+                    or value.query or value.fragment or value.path not in ('', '/')):
+                raise ValueError('Export service URL is not configured.')
+        if len(token) < 32 or len(secret) < 32 or token == secret:
+            raise ValueError('Export service credentials are not configured.')
+        return base, public, token, secret
+
+    @staticmethod
+    def _open_manifest(request_id):
+        import os
+        import re
+        import tempfile
+        import time
+        directory = os.path.abspath(os.getenv('EXPORT_MANIFEST_ROOT') or os.getenv('EXPORT_PREPARATION_ROOT')
+                                    or os.path.join(tempfile.gettempdir(), 'shaman-export-manifests'))
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+        if os.path.islink(directory):
+            raise ValueError('Manifest directory must not be a symlink.')
+        for name in os.listdir(directory):
+            if re.fullmatch(r'[a-f0-9-]{36}\.(?:json|ndjson)', name):
+                old = os.path.join(directory, name)
+                try:
+                    if not os.path.islink(old) and os.path.getmtime(old) < time.time() - 72 * 3600:
+                        os.unlink(old)
+                except FileNotFoundError:
+                    pass  # Another Tornado process may have pruned the same file.
+        filename = os.path.join(directory, request_id + '.json')
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
+        return os.fdopen(os.open(filename + '.part', flags, 0o600), 'wb'), filename
+
+    async def _request(self, path, body, manifest=None):
+        import aiohttp
+        import base64
+        import hashlib
+        import hmac
+        import json
+        import re
+        from datetime import datetime, timezone
+        from uuid import uuid4
+        base, public, token, secret = self._config()
+        raw = json.dumps(body, ensure_ascii=False, separators=(',', ':'), default=str).encode('utf-8')
+        request_id = body.get('request_id') or str(uuid4())
+        timestamp, nonce = datetime.now(timezone.utc).isoformat(), str(uuid4())
+        digest = hmac.new(secret.encode('utf-8'), timestamp.encode() + b'.' + nonce.encode() + b'.' + raw, hashlib.sha256).hexdigest()
+        headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+                   'X-Request-Id': request_id, 'X-Internal-Export-Timestamp': timestamp,
+                   'X-Internal-Export-Nonce': nonce, 'X-Internal-Export-Signature': digest}
+        payload = raw
+        if manifest is not None:
+            # The body is the exact query-result JSON array. Existing signed
+            # metadata stays in this header; its hash binds the uploaded bytes.
+            headers['X-Export-Manifest'] = base64.urlsafe_b64encode(raw).decode('ascii').rstrip('=')
+            headers['Content-Length'] = str(body['manifest_bytes'])
+            payload = manifest
+        seconds = 1800 if manifest is not None else 45
+        options = ({'timeout': aiohttp.ClientTimeout(total=seconds, connect=5, sock_read=seconds)}
+                   if hasattr(aiohttp, 'ClientTimeout') else {'conn_timeout': 5, 'read_timeout': seconds})
+        self._event('api_request_started', request_id=request_id, stage=path.rsplit('/', 1)[-1])
+        async with aiohttp.ClientSession(**options) as session:
+            async with session.post(base + path, data=payload, headers=headers, allow_redirects=False) as response:
+                pieces, size = [], 0
+                while True:
+                    piece = await response.content.read(65536)
+                    if not piece:
+                        break
+                    size += len(piece)
+                    if size > 1048576:
+                        raise self.ExportError('Export server response is too large.',
+                                               'response_too_large', 'export_server')
+                    pieces.append(piece)
+                try:
+                    result = json.loads(b''.join(pieces).decode('utf-8'))
+                except (ValueError, UnicodeError):
+                    result = {}
+                if not isinstance(result, dict):
+                    result = {}
+                safe = lambda value: value if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_]{1,64}', value) else None
+                code = safe(result.get('error')) or 'upstream_http_%s' % response.status
+                upstream = result.get('diagnostic') if isinstance(result.get('diagnostic'), dict) else {}
+                upstream_stage = safe(upstream.get('stage')) or safe(result.get('stage'))
+                field = safe(upstream.get('field')) or safe(result.get('field'))
+                reason = safe(upstream.get('reason')) or safe(result.get('reason'))
+                row = upstream.get('record_index')
+                if type(row) is not int:
+                    row = result.get('recordIndex')
+                self._event('api_response', request_id=request_id, http_status=response.status,
+                            error_code=code if response.status >= 400 else None,
+                            stage=upstream_stage, field=field, reason=reason,
+                            record_index=row if type(row) is int else None)
+                if response.status >= 400:
+                    detail = '; '.join(value for value in (field, reason,
+                                                          'record %s' % row if type(row) is int else None) if value)
+                    diagnostics = {'export_server_stage': upstream_stage,
+                                   'field': field, 'reason': reason,
+                                   'record_index': row if type(row) is int else None}
+                    raise self.ExportError('Export server rejected the request (%s%s). Refresh status before retrying.' %
+                                           (code, '; ' + detail if detail else ''),
+                                           code, 'export_server', diagnostics)
+                if not result:
+                    raise self.ExportError('Invalid export server response.',
+                                           'invalid_export_server_response', 'export_server')
+                return result
+
+    @userAccessByRole
+    async def get(self):
+        from uuid import uuid4
+        self.set_header('Cache-Control', 'private, no-store')
+        request_id, stage = str(uuid4()), 'status_validation'
+        try:
+            context = self._context()
+            if self.get_argument('action', '') != 'get_status':
+                raise self.ExportError('Invalid export action.', 'invalid_action')
+            stage = 'export_server_status'
+            result = await self._request('/internal/exports/status', context)
+            stage = 'dataset_authorization'
+            result['allowed_datasets'] = await self._allowed_datasets(context['client_id'])
+            return self.write_api_response(result)
+        except Exception as error:
+            self._log_export_exception(request_id, stage, error)
+            diagnostic = self._failure_diagnostic(error, request_id, stage)
+            self._event('status_failed', request_id=request_id, stage=stage,
+                        source=diagnostic['source'], error_code=diagnostic['error_code'],
+                        error_type=type(error).__name__, sqlstate=getattr(error, 'sqlstate', None))
+            return self.write_api_response('', False, 'Unable to load export status. Please try again.',
+                                           diagnostic=diagnostic)
+            # return self.write_api_response('', False, str(error) if isinstance(error, self.ExportError) else 'Unable to load export status.')
+
+    @userAccessByRole
+    async def post(self):
+        import hashlib
+        import re
+        from datetime import datetime, timezone
+        from uuid import UUID, uuid4
+        self.set_header('Cache-Control', 'private, no-store')
+        request_id, stage = str(uuid4()), 'request_validation'
+        try:
+            context = self._context()
+            if self.request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+                raise self.ExportError('Invalid export request origin.', 'missing_ajax_header')
+            origin = self.request.headers.get('Origin')
+            if origin and origin != '%s://%s' % (self.request.protocol, self.request.host):
+                raise self.ExportError('Invalid export request origin.', 'origin_mismatch')
+            action = self.get_body_argument('action', '')
+            if action == 'create_export':
+                dataset = self.get_body_argument('dataset_key', '')
+                stage = 'dataset_authorization'
+                if dataset not in self.DATASETS or dataset not in await self._allowed_datasets(context['client_id']):
+                    raise self.ExportError('This export dataset is not enabled.', 'data_item_not_enabled')
+                if dataset == 'test_series':
+                    stage = 'test_support_check'
+                    async with self.settings['pool'].acquire() as connection:
+                        has_passages = await connection.fetchval(
+                            'SELECT EXISTS(SELECT 1 FROM eg_test_meta WHERE origin_wl_id=$1 '
+                            'AND (has_passage OR has_sol_passage))', context['client_id'])
+                    if has_passages:
+                        self._event('test_pdf_not_supported', request_id=request_id,
+                                    client_id=context['client_id'], reason='passage_tests_not_supported')
+                        raise self.ExportError('This client includes passage-based tests. The current PDF converter '
+                                               'does not support those tests yet; no export job was created.',
+                                               'passage_tests_not_supported')
+                stage = 'manifest_query'
+                self._event('manifest_started', request_id=request_id, client_id=context['client_id'], dataset=dataset)
+                manifest = await self._build_manifest(dataset, context['client_id'], request_id)
+                count = manifest['count']
+                if not count:
+                    import os
+                    os.unlink(manifest['filename'])
+                    self._event('manifest_empty', request_id=request_id, client_id=context['client_id'], dataset=dataset)
+                    raise self.ExportError('No records are available for %s in this client.' % self.DATASETS[dataset],
+                                           'no_records')
+                filename = manifest['filename']
+                digest = manifest['sha256']
+                self._event('manifest_ready', request_id=request_id, manifest_bytes=manifest['bytes'],
+                            record_count=count, manifest_sha256=digest, manifest_file=filename)
+                body = dict(context, request_id=request_id, requested_at=datetime.now(timezone.utc).isoformat(),
+                            dataset_key=dataset, manifest_bytes=manifest['bytes'], manifest_sha256=digest,
+                            source_record_count=count)
+                stage = 'export_server_request'
+                try:
+                    with open(filename, 'rb') as manifest_file:
+                        result = await self._request('/internal/exports/create-upload', body, manifest_file)
+                except self.ExportError:
+                    raise
+                except Exception as upstream_error:
+                    # aiohttp/asyncio transport errors identify the remote boundary,
+                    # while configuration and local serialization errors remain Shaman failures.
+                    module = type(upstream_error).__module__.split('.', 1)[0]
+                    if module in ('aiohttp', 'asyncio'):
+                        raise self.ExportError('Export server request failed.',
+                                               'export_server_unreachable', 'export_server')
+                    raise
+                self._event('export_response_received', request_id=request_id, export_id=result.get('job', {}).get('id'))
+                return self.write_api_response(result)
+            if action == 'get_download_url':
+                stage = 'download_authorization'
+                export_id = str(UUID(self.get_body_argument('export_id')))
+                part_id = str(UUID(self.get_body_argument('part_id')))
+                result = await self._request('/internal/exports/%s/download-ticket' % export_id,
+                                             dict(context, part_id=part_id))
+                ticket = result.get('ticket', '')
+                if not isinstance(ticket, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,4096}', ticket):
+                    raise self.ExportError('Invalid download ticket.', 'invalid_download_ticket', 'export_server')
+                return self.write_api_response({'url': self._config()[1] + '/api/v1/download/' + ticket})
+            raise self.ExportError('Invalid export action.', 'invalid_action')
+        except Exception as error:
+            self._log_export_exception(request_id, stage, error)
+            diagnostic = self._failure_diagnostic(error, request_id, stage)
+            self._event('export_request_failed', request_id=request_id, stage=stage,
+                        source=diagnostic['source'], error_code=diagnostic['error_code'],
+                        error_type=type(error).__name__, sqlstate=getattr(error, 'sqlstate', None))
+            message = ('Unable to download export. Please try again.'
+                       if self.get_body_argument('action', '') == 'get_download_url'
+                       else 'Unable to create export. Please try again.')
+            return self.write_api_response('', False, message, diagnostic=diagnostic)
+
 
 class ERP(BaseHandler):
     @userAccessByRole
