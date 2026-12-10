@@ -39,7 +39,7 @@ export function Dashboard({ state, handlers }) {
     } = handlers;
 
     const {article_url, article_exam_page_data} = useArticlesData({ l2_id, l2_single_allowed: app_features_data.ft_allow_l2_single });
-
+console.log('dashboard renders')
     const {
         l2_details_ds,
         l3_insight,

@@ -83,6 +83,7 @@ export default class TestQuizOrReportModal extends Component {
     }
 
     render() {
+        console.log("testquizreportmodal renders");
         return (
             <Modal ref={this.ref_modal} show={this.state.show_modal} fullscreen={true}>
                 {this.state.show_loader ? <Loader /> : null}

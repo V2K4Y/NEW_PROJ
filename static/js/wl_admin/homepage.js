@@ -48,6 +48,7 @@ function init() {
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
+    initWLAdminContentExports();
     $(window).scrollTop(0);
 }
 
@@ -1547,4 +1548,469 @@ function updateNotificationHeight(){
         let techAnnouncemntsElement = document.getElementById('tech_announcements');
         let announcementsElement = document.getElementById('announcements');
         techAnnouncemntsElement.style.maxHeight = announcementsElement.style.maxHeight = chatsElementHeight + 'px';
+}
+
+const WL_ADMIN_EXPORT_URL = '/wl_admin/content_export';
+const WL_ADMIN_EXPORT_POLL_MS = 5000;
+let wlAdminExportStatusTimer = null;
+let wlAdminExportRequestInFlight = false;
+let wlAdminExportCreating = false;
+let wlAdminExportCanCreate = false;
+let wlAdminExportFeatures = null;
+let wlAdminExportInitialized = false;
+let wlAdminExportAllowed = [];
+let wlAdminExportHistoryVisible = false;
+let wlAdminExportHasHistory = false;
+let wlAdminExportHasActiveJob = false;
+let wlAdminExportAvailableSignature = null;
+
+function updateWLAdminExportHistoryVisibility() {
+    const visible = wlAdminExportHistoryVisible && wlAdminExportHasHistory;
+
+    $('#wl_export_history_container').toggle(visible);
+    $('#wl_export_history_toggle')
+        .prop('disabled', !wlAdminExportHasHistory)
+        .attr('aria-expanded', visible ? 'true' : 'false');
+    $('#wl_export_history_toggle .wl-export-history-toggle-label')
+        .text(visible ? 'Hide previous exports' : 'Show previous exports');
+}
+
+function requestWLAdminExport(options) {
+    // Export polling must not trigger Pace's dashboard overlay or jQuery global loaders.
+    const send = () => $.ajax(Object.assign({}, options, { global: false }));
+    return window.Pace && typeof window.Pace.ignore === 'function'
+        ? window.Pace.ignore(send) : send();
+}
+
+function setWLAdminExportRefreshing(busy) {
+    $('#wl_export_refresh').toggle(wlAdminExportHasActiveJob || wlAdminExportCreating).prop('disabled', busy)
+        .attr('aria-label', busy ? 'Refreshing export status' : 'Refresh export status');
+    $('#wl_export_refresh .fa').toggleClass('fa-spin', busy);
+    $('#wl_admin_export_panel').attr('aria-busy', busy ? 'true' : 'false');
+}
+
+function traceWLAdminExport(event, details = {}) {
+    try {
+        if (window.sessionStorage.getItem('wlExportDebug') !== '1') return;
+    } catch (_) { return; }
+    // Callers supply only stages, opaque IDs, counts and status. Never log a URL/ticket or response body.
+    console.debug('[WL export]', new Date().toISOString(), event, details);
+}
+const wlAdminExportDatasets = {
+    users: ['Users', []],
+    video_courses: ['Video Courses', ['ft_allow_video_course']],
+    live_classes: ['Live Class Recordings', ['ft_allow_live_classes', 'ft_allow_live_class_recording']],
+    e_library: ['E-Library', ['ft_allow_e_library']],
+    test_series: ['Test Series', []]
+};
+
+function initWLAdminContentExports() {
+    if (!$('#wl_admin_export_panel').length || wlAdminExportInitialized) {
+        return;
+    }
+
+    wlAdminExportInitialized = true;
+
+    updateWLAdminExportHistoryVisibility();
+
+    $('#wl_export_history_toggle').on('click', function() {
+        if (!wlAdminExportHasHistory) return;
+
+        wlAdminExportHistoryVisible = !wlAdminExportHistoryVisible;
+        updateWLAdminExportHistoryVisibility();
+    });
+
+    $('.js-content-export').on('click', function() {
+        createWLAdminContentExport(this);
+    });
+    $('#wl_export_refresh').on('click', refreshWLAdminContentExportStatus);
+    $('#wl_export_dataset').on('change', updateWLAdminExportSelection);
+
+    requestWLAdminExport({ url: '/api/v1/generic_handler?action=get_website_features_status&sub_action=get_admin_features',
+        method: 'GET', dataType: 'json' })
+        .done(function(response) {
+            if (response.status && response.result) {
+                wlAdminExportFeatures = response.result.data;
+                if (!(wlAdminExportFeatures.allowed_urls || []).includes(WL_ADMIN_EXPORT_URL)) {
+                    $('#wl_admin_export_panel').hide();
+                    return;
+                }
+                refreshWLAdminContentExportStatus();
+            } else {
+                $('#wl_export_panel_message').text(response.msg || 'Unable to load export permissions.');
+            }
+        }).fail(function() {
+            $('#wl_export_panel_message').text('Unable to load export permissions. Refresh the page.');
+        });
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            stopWLAdminContentExportPolling();
+        } else if (wlAdminExportFeatures && (wlAdminExportFeatures.allowed_urls || []).includes(WL_ADMIN_EXPORT_URL)) {
+            refreshWLAdminContentExportStatus();
+        }
+    });
+    window.addEventListener('pagehide', stopWLAdminContentExportPolling);
+}
+
+function refreshWLAdminContentExportStatus(message) {
+    if (wlAdminExportRequestInFlight || wlAdminExportCreating || document.hidden) {
+        return;
+    }
+
+    wlAdminExportRequestInFlight = true;
+    setWLAdminExportRefreshing(true);
+    traceWLAdminExport('status_requested');
+
+    requestWLAdminExport({ url: `${WL_ADMIN_EXPORT_URL}?action=get_status`, method: 'GET', dataType: 'json', timeout: 15000 })
+    .done(function(response) {
+        const data = response && response.status && response.result ? response.result.data : null;
+
+        if (!data) {
+            wlAdminExportCanCreate = false;
+            traceWLAdminExport('status_rejected');
+            $('#wl_export_panel_message').text(
+                wlAdminExportHasActiveJob ? 'Unable to check export status. Retrying automatically…'
+                    : response && response.msg ? response.msg : 'Unable to load export status.'
+            );
+            return;
+        }
+
+        renderWLAdminContentExportStatus(data);
+        if (!wlAdminExportHasActiveJob && typeof message === 'string' && message) $('#wl_export_panel_message').text(message);
+        $('#wl_export_last_checked')
+            .text(wlAdminExportHasActiveJob ? 'Last checked: ' + new Date().toLocaleTimeString('en-IN', {
+                hour: '2-digit', minute: '2-digit', hour12: true
+            }) : '')
+            .toggle(wlAdminExportHasActiveJob);
+    }).fail(function(xhr) {
+        wlAdminExportCanCreate = false;
+        traceWLAdminExport('status_http_failed', { httpStatus: xhr.status });
+        $('#wl_export_panel_message').text(wlAdminExportHasActiveJob
+            ? 'Unable to check export status. Retrying automatically…' : 'Unable to load export status. Please refresh the page.');
+    }).always(function() {
+        wlAdminExportRequestInFlight = false;
+        setWLAdminExportRefreshing(false);
+        const selected = $('#wl_export_dataset').val();
+        $('.js-content-export').prop('disabled', !wlAdminExportCanCreate || wlAdminExportCreating || !wlAdminExportAllowed.includes(selected));
+    });
+}
+
+function createWLAdminContentExport(buttonElement) {
+    const $button = $(buttonElement);
+    const datasetKey = $('#wl_export_dataset').val();
+
+    if (!datasetKey || !wlAdminExportAllowed.includes(datasetKey) ||
+        $button.prop('disabled') || wlAdminExportCreating || wlAdminExportRequestInFlight) {
+        return;
+    }
+
+    // Immediate UI feedback. Tornado/database locking is the authoritative
+    // duplicate protection when several browser tabs submit together.
+    $('.js-content-export').prop('disabled', true);
+    $('#wl_export_dataset').prop('disabled', true);
+    wlAdminExportCreating = true;
+    traceWLAdminExport('create_requested', { dataset: datasetKey });
+    let submissionMessage = '';
+    setWLAdminExportRefreshing(true);
+    $('#wl_export_panel_message').text('Preparing export data and requesting the job...');
+
+    requestWLAdminExport({ url: WL_ADMIN_EXPORT_URL, method: 'POST', dataType: 'json', timeout: 1800000,
+        data: { action: 'create_export', dataset_key: datasetKey }
+    }).done(function(response) {
+        const data = response && response.status && response.result ? response.result.data : null;
+
+        if (!data) {
+            traceWLAdminExport('create_rejected');
+            submissionMessage = response && response.msg ? response.msg : 'Unable to create export job.';
+            return;
+        }
+
+        traceWLAdminExport('create_received', { exportId: data.job && data.job.id,
+            status: data.job && data.job.status, created: data.created });
+        submissionMessage = data.message || 'Export job requested.';
+        // Show the accepted job immediately, then reconcile once with status.
+        if (data.job && ['manifest_building', 'queued', 'downloading', 'packaging'].includes(data.job.status)) {
+            renderWLAdminContentExportStatus({ active_jobs: [data.job],
+                allowed_datasets: wlAdminExportAllowed, can_create_export: false });
+        }
+    }).fail(function(xhr) {
+        traceWLAdminExport('create_http_failed', { httpStatus: xhr.status });
+        submissionMessage = 'Export submission was interrupted. Status has been checked before retrying.';
+    }).always(function() {
+        wlAdminExportCreating = false;
+        setWLAdminExportRefreshing(false);
+        $('#wl_export_panel_message').text(submissionMessage);
+        refreshWLAdminContentExportStatus(submissionMessage);
+    });
+}
+
+function updateWLAdminExportSelection() {
+    const selected = $('#wl_export_dataset').val();
+    const enabled = wlAdminExportCanCreate && !wlAdminExportCreating && !wlAdminExportRequestInFlight && wlAdminExportAllowed.includes(selected);
+    $('.js-content-export').prop('disabled', !enabled);
+    if (wlAdminExportCanCreate && !wlAdminExportCreating) {
+        let message = 'Select the data you’d like to download.';
+        if (enabled) {
+            message = selected === 'test_series' ? 'Download rendered questions, answers, images, and equations as HTML files.'
+                : 'Create a secure export of your selected client data.';
+        }
+        $('#wl_export_panel_message').text(message);
+    }
+}
+
+function renderWLAdminContentExportStatus(data) {
+    const activeJobs = data.active_jobs || [];
+    wlAdminExportHasActiveJob = activeJobs.length > 0;
+    $('#wl_export_refresh').toggle(wlAdminExportHasActiveJob || wlAdminExportCreating);
+    $('#wl_export_last_checked').toggle(wlAdminExportHasActiveJob);
+    if (!wlAdminExportHasActiveJob) $('#wl_export_last_checked').empty();
+    const previousExports = data.previous_exports || [];
+    traceWLAdminExport('status_received', { canCreate: Boolean(data.can_create_export),
+        active: activeJobs.map(job => ({ exportId: job.id, status: job.status,
+            fileCount: job.file_count, downloadedCount: job.downloaded_count })),
+        historyCount: previousExports.length });
+    const selected = $('#wl_export_dataset').val();
+    // Intersect server permissions with the data items currently offered by the UI.
+    const allowed = (data.allowed_datasets || []).filter(key => Boolean(wlAdminExportDatasets[key]));
+    wlAdminExportAllowed = allowed;
+    const available = allowed;
+    const $select = $('#wl_export_dataset').empty();
+    $select.append($('<option>').val('').text('Select data item...').prop('disabled', true));
+    allowed.forEach(key => $select.append($('<option>').val(key)
+        .text(wlAdminExportDatasets[key][0])));
+    $select.val(available.includes(selected) ? selected : '');
+    const canCreateExport = Boolean(data.can_create_export) && available.length > 0 && !wlAdminExportCreating;
+    wlAdminExportCanCreate = Boolean(data.can_create_export) && available.length > 0;
+    $select.prop('disabled', !canCreateExport);
+
+    updateWLAdminExportSelection();
+
+    if (!canCreateExport) {
+        $('#wl_export_panel_message').text(
+            wlAdminExportCreating ? 'Preparing export data and requesting the job...'
+                : activeJobs[0]?.status === 'queued' ? 'Export requested. Your export is in the queue.'
+                : data.disabled_reason || (!available.length ? 'No data items are available for export.' : activeJobs.length ? 'An export is already in progress.': 'Export is currently unavailable. Please try again later.')
+        );
+    }
+
+    if (activeJobs.length) {
+        const job = activeJobs[0];
+        const progress = Math.max(0, Math.min(100, parseInt(job.progress_percent || 0, 10)));
+
+        $('#wl_export_active_job').show();
+        const title = `${job.dataset_label}: ${formatWLAdminExportStatus(job.status, job.dataset_key)}`;
+        const $title = $('#wl_export_active_title');
+        if ($title.text() !== title) $title.text(title);
+        $('#wl_export_active_progress')
+            .css('width', `${progress}%`)
+            .attr('aria-valuenow', progress);
+        const eta = job.estimated_remaining_seconds;
+        const preparing = ['preparing', 'submitting', 'submission_pending', 'manifest_building'].includes(job.status);
+        const preparedFiles = job.dataset_key === 'test_series' ? Number(job.file_count) : 0;
+        const remainingMinutes = Number.isFinite(Number(eta)) && Number(eta) > 0
+            ? Math.ceil(Number(eta) / 60) : null;
+        const remainingTime = remainingMinutes == null ? null : remainingMinutes >= 60
+            ? `${Math.ceil(remainingMinutes / 60)} hour${Math.ceil(remainingMinutes / 60) === 1 ? '' : 's'}`
+            : `${remainingMinutes} minute${remainingMinutes === 1 ? '' : 's'}`;
+        const availability = remainingTime
+            ? `Your download link should be available in about ${remainingTime}.`
+            : 'Your download link is being prepared.';
+        $('#wl_export_active_text').text(job.status === 'queued'
+            ? 'Processing will start automatically when it’s your turn.'
+            : preparing ? (preparedFiles > 0 ? `${preparedFiles} HTML files prepared so far.` : 'This panel updates automatically.')
+                : job.status === 'packaging' ? `${progress}% complete · Creating your download link.`
+                    : `${progress}% complete · ${availability}`);
+
+        $('#wl_export_latest').hide();
+        startWLAdminContentExportPolling();
+    } else {
+        $('#wl_export_active_job').hide();
+        stopWLAdminContentExportPolling();
+    }
+
+    if (Array.isArray(data.previous_exports)) {
+        const latestDownloads = new Map();
+        // Status returns newest jobs first. Skip failed or expired attempts so
+        // a still-valid download for the same dataset stays accessible.
+        previousExports.forEach(job => {
+            if (!latestDownloads.has(job.dataset_key) && getWLAdminExportDownloadableParts(job).length) {
+                latestDownloads.set(job.dataset_key, job);
+            }
+        });
+        const availableDownloads = Array.from(latestDownloads.values());
+        const pinnedIds = new Set(availableDownloads.map(job => job.id));
+        renderWLAdminExportAvailableDownloads(availableDownloads);
+
+        const newest = previousExports[0];
+        const latest = !wlAdminExportHasActiveJob && newest && !pinnedIds.has(newest.id) ? newest : null;
+        const $latestResult = $('#wl_export_latest_result').empty();
+        $('#wl_export_latest').toggle(Boolean(latest));
+        if (latest) $latestResult.append(buildWLAdminExportResult(latest));
+        if (latest) pinnedIds.add(latest.id);
+        renderWLAdminContentExportHistory(previousExports.filter(job => !pinnedIds.has(job.id)));
+    }
+}
+
+function renderWLAdminExportAvailableDownloads(jobs) {
+    // Keep the same buttons in place during polling when availability hasn't changed.
+    const signature = JSON.stringify(jobs.map(job => [job.id, job.status,
+        getWLAdminExportDownloadableParts(job).map(part => part.id)]));
+    if (signature === wlAdminExportAvailableSignature) return;
+    wlAdminExportAvailableSignature = signature;
+    const $list = $('#wl_export_available_downloads').empty();
+    jobs.forEach(job => $list.append(buildWLAdminExportResult(job).attr('role', 'listitem')));
+    $('#wl_export_available').toggle(jobs.length > 0);
+}
+
+function renderWLAdminContentExportHistory(exportsData) {
+    const $body = $('#wl_export_history');
+    $body.empty();
+
+    wlAdminExportHasHistory = exportsData.length > 0;
+
+    if (!wlAdminExportHasHistory) {
+        updateWLAdminExportHistoryVisibility();
+        return;
+    }
+    exportsData.forEach(job => $body.append(buildWLAdminExportResult(job).attr('role', 'listitem')));
+    updateWLAdminExportHistoryVisibility();
+}
+
+function isWLAdminExportReady(job) {
+    return ['completed', 'completed_with_warnings'].includes(job.status);
+}
+
+function isWLAdminExportExpired(job) {
+    return job.status === 'expired' || (isWLAdminExportReady(job) && job.expires_at &&
+        new Date(job.expires_at).getTime() <= Date.now());
+}
+
+function getWLAdminExportDownloadableParts(job) {
+    return isWLAdminExportReady(job) && !job.failure_reason && !isWLAdminExportExpired(job)
+        ? (job.parts || []).filter(part => part.can_download) : [];
+}
+
+function buildWLAdminExportResult(job) {
+    const $row = $('<div>').addClass('wl-export-history-item');
+    const failed = job.status === 'failed' || Boolean(job.failure_reason);
+    const $name = $('<div>').addClass('font-weight-bold wl-export-history-name');
+    $name.append($('<span>').addClass('wl-export-history-dot' + (failed ? ' is-failed' : ''))
+        .attr('aria-hidden', 'true'), $('<span>').text(job.dataset_label));
+    $row.append($name);
+    const ready = isWLAdminExportReady(job);
+    const expired = isWLAdminExportExpired(job);
+    const downloadableParts = getWLAdminExportDownloadableParts(job);
+    const $parts = $('<div>').addClass('wl-export-history-downloads');
+    downloadableParts.forEach(function(part) {
+        const $download = $('<button>').attr('type', 'button')
+            .addClass('btn btn-outline-primary btn-sm')
+            .text(job.parts.length === 1 ? 'Download' : `Download part ${part.part_number}`);
+        $download.on('click', function() {
+            if ($download.prop('disabled')) return;
+            $download.prop('disabled', true);
+            const title = $download.text();
+            $download.text('Preparing download...');
+            // Mint a fresh ticket on every click; cached status URLs may have expired.
+            requestWLAdminExport({ url: WL_ADMIN_EXPORT_URL, method: 'POST', dataType: 'json',
+                data: { action: 'get_download_url', export_id: job.id, part_id: part.id }
+            }).done(function(response) {
+                const data = response && response.status && response.result ? response.result.data : null;
+                if (data && typeof data.url === 'string' && data.url.startsWith('https://')) {
+                    window.location.assign(data.url);
+                } else {
+                    $('#wl_export_panel_message').text('Unable to download export. Please try again.');
+                }
+            }).fail(function() {
+                $('#wl_export_panel_message').text('Unable to download export. Please try again.');
+            }).always(function() { $download.text(title).prop('disabled', !part.can_download); });
+        });
+        $parts.append($download);
+    });
+    if (failed) {
+        $row.append($('<div>').addClass('wl-export-history-status text-danger').text('Unable to complete export'));
+        if (job.id) $row.append($('<div>').addClass('wl-export-history-date').text(`Export ID: ${job.id}`));
+    } else if (expired) {
+        $row.append($('<div>').addClass('wl-export-history-status text-muted').text('Download expired'));
+    } else if (downloadableParts.length) {
+        $row.append($('<div>').addClass('wl-export-history-status')
+            .text(formatWLAdminExportStatus(job.status, job.dataset_key)), $parts);
+    } else {
+        $row.append($('<div>').addClass('wl-export-history-status text-muted')
+            .text(ready ? 'Download unavailable' : formatWLAdminExportStatus(job.status, job.dataset_key)));
+    }
+    // The API provides export completion/creation times, not download history.
+    const timestamp = job.completed_at || job.created_at;
+    const dateLabel = job.completed_at ? 'Exported' : 'Requested';
+    const formattedDate = formatWLAdminExportHistoryDate(timestamp);
+    if (formattedDate) {
+        $row.append($('<div>').addClass('wl-export-history-date')
+            .text(`${dateLabel} ${formattedDate}`));
+    }
+
+    return $row;
+}
+
+function formatWLAdminExportHistoryDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true
+    });
+}
+
+function startWLAdminContentExportPolling() {
+    if (wlAdminExportStatusTimer !== null || document.hidden) return;
+    wlAdminExportStatusTimer = window.setInterval(refreshWLAdminContentExportStatus, WL_ADMIN_EXPORT_POLL_MS);
+}
+
+function stopWLAdminContentExportPolling() {
+    if (wlAdminExportStatusTimer === null) {
+        return;
+    }
+
+    window.clearInterval(wlAdminExportStatusTimer);
+    wlAdminExportStatusTimer = null;
+    traceWLAdminExport('polling_stopped');
+}
+
+function formatWLAdminExportStatus(status, datasetKey) {
+    if (status === 'downloading' && datasetKey === 'users') return 'Preparing user data';
+    if (status === 'downloading' && datasetKey === 'test_series') return 'Preparing test files';
+    if (status === 'manifest_building' && datasetKey === 'test_series') return 'Preparing test data';
+    const labels = {
+        preparing: 'Preparing your export',
+        submitting: 'Requesting your export',
+        submission_pending: 'Checking export request',
+        queued: 'Export queued',
+        manifest_building: 'Preparing your files',
+        submitted_to_worker: 'Waiting to start',
+        waiting_for_worker: 'Waiting to start',
+        downloading: 'Preparing your files',
+        packaging: 'Creating your ZIP files',
+        completed: 'Ready to download',
+        completed_with_warnings: 'Ready to download with notes',
+        failed: 'Export unsuccessful',
+        cancelled: 'Export cancelled',
+        expired: 'Download expired'
+    };
+
+    return labels[status] || 'Checking export status';
+}
+
+function formatWLAdminExportSize(bytes) {
+    return `${(Number(bytes) / 1073741824).toFixed(2)} GiB`;
+}
+
+function formatWLAdminExportDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
 }

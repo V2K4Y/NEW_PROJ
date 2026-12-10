@@ -27,6 +27,12 @@ from werkzeug.security import gen_salt
 from google.oauth2 import service_account
 import google.auth.transport.requests
 
+class EgStaticFileHandler(StaticFileHandler):
+   def set_default_headers(self):
+       self.set_header("Access-Control-Allow-Origin", "http://localhost:3000")
+       self.set_header("Access-Control-Allow-Credentials", "true")
+
+
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
                     datefmt='%H:%M:%S',
@@ -247,7 +253,8 @@ async def get_config():
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
-        'grm_haat_secret_key': grm_haat_secret_key
+        'grm_haat_secret_key': grm_haat_secret_key,
+        'debug': True
     }
     if getenv('DB_HOST') == 'ts-staging.c6xeo6e0wsc5.ap-south-1.rds.amazonaws.com':
         config_dict['autoreload'] = True

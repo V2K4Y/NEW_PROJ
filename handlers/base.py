@@ -201,6 +201,7 @@ USER_LEVEL_6 = {
 USER_LEVEL_5 = {
     'handlers.wl_admin': OrderedDict([*[
         ('HomePage', {'get'}),
+        ('WLAdminContentExport', {'get', 'post'}),
         ('AllotActivationKey', {'get'}),
         ('UpdateSiteInfo', {'get'}),
         ('CustomizeExtraPages', {'get', 'post'}),
@@ -270,6 +271,9 @@ class BaseHandler(RequestHandler):
         )
 
     async def prepare(self):
+        self.set_header("Access-Control-Allow-Origin", "http://localhost:3000")
+        self.set_header("Access-Control-Allow-Credentials", "true")
+
         '''
         Overriding prepare() for acheieving 2 objectives
             1. Host Authentication: For whitelabelling
@@ -529,7 +533,7 @@ class BaseHandler(RequestHandler):
     def isAndroidOrIos(self):
         return self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios'
 
-    def write_api_response(self, data, status=True, msg="", code=None):
+    def write_api_response(self, data, status=True, msg="", code=None, diagnostic=None):
         '''
         Function to generate a standard response for API calls
 
@@ -549,6 +553,8 @@ class BaseHandler(RequestHandler):
                           As per current design, it will have following keys:
                             > user
                             > data
+            • diagnostic: Optional safe troubleshooting context. It must never
+                          contain credentials, source paths, SQL or exception text.
 
         Rules:
             1. `user` key in `result` will be None, for non-logged in users
@@ -563,6 +569,8 @@ class BaseHandler(RequestHandler):
             "msg": msg,
             "result": {'user': None, 'data': data} if status else None
         }
+        if diagnostic is not None:
+            resp['diagnostic'] = diagnostic
         # Update user data if logged in
         if status and self.current_user:
             resp['result']['user'] = {

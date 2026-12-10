@@ -69,8 +69,13 @@ function init() {
     zoomInitialize();
 }
 
-// Initializes the Zoom Meeting SDK and configures join behavior.
+// Initializes the Zoom Meeting SDK 6.10.0 Client View and configures join behavior.
 function zoomInitialize() {
+    ZoomMtg.setZoomJSLib(
+        'https://source.zoom.us/6.10.0/lib',
+        '/av'
+    );
+
     ZoomMtg.preLoadWasm();
     /* 
     As per the changelog documentation: https://developers.zoom.us/changelog/meeting-sdk/web/3.0.0
@@ -78,34 +83,37 @@ function zoomInitialize() {
     Must call ZoomMtg.i18n.load before ZoomMtg.init to make internationalization and localization (i18n) work. 
     */
     ZoomMtg.prepareWebSDK();
-    ZoomMtg.i18n.load();    
+
     if (ZOOM_URL_DS.role === "1") {
         // Check system requirements and alert the host accordingly.
         checkSystemRequirements(ZoomMtg.checkFeatureRequirements().supportFeatures);
     }
 
-    ZoomMtg.init({
-        leaveUrl: "/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe",
-        isSupportAV: true,
-        disablePreview: true,
-        enableHD: true,      // Used to allow HD video quality in live class. Documentation - https://marketplacefront.zoom.us/sdk/meeting/web/modules.html#InMeetingEvent:~:text=Optional-,enableHD,-%3F%3A%20boolean
-        disableZoomLogo: true,      // Used to hide zoom logo in a meetig. Documentation - https://developers.zoom.us/changelog/meeting-sdk/web/3.7.0/
-        success: (success) => {
-            zoomJoinMeet();
-        },
-        error: (error) => {
-            console.log(error)
-        }
+    ZoomMtg.i18n.load('en-US');
+
+    ZoomMtg.i18n.onLoad(function () {
+        ZoomMtg.init({
+            leaveUrl: '/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe',
+            disableCORP: !window.crossOriginIsolated,
+            isSupportAV: true,
+            disablePreview: true,
+            enableHD: true,
+            success: function () {
+                zoomJoinMeet();
+            },
+            error: function (error) {
+                console.error('Zoom SDK initialization failed', error);
+            }
+        });
     });
 }
 
 // Joins the Zoom meeting and configures session-specific features.
 function zoomJoinMeet() {
-    ZoomMtg.join({
+    let join_options = {
         signature: ZOOM_URL_DS.signature,
         meetingNumber: ZOOM_URL_DS.zoom_meeting_id,
         userName: ZOOM_URL_DS.user_name,
-        sdkKey: ZOOM_URL_DS.zoom_sdk_client_id,
         passWord: ZOOM_URL_DS.zoom_meeting_password,
         success: (success) => {
             // Send user name to be set in the canvas
@@ -154,8 +162,13 @@ function zoomJoinMeet() {
             }
         },
         error: (error) => {
+            console.error('Zoom meeting join failed', error);
         }
-    })
+    };
+    if (ZOOM_URL_DS.zak) {
+        join_options.zak = ZOOM_URL_DS.zak;
+    }
+    ZoomMtg.join(join_options);
 }
 
 /**

@@ -1,0 +1,36 @@
+[Unit]
+Description=Shaman export queue worker
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+RequiresMountsFor=/data/exports
+
+[Service]
+Type=simple
+User=exportsrv
+Group=export-download
+WorkingDirectory=/opt/export-service
+EnvironmentFile=/etc/export-service/export.env
+ExecStart=/opt/node/bin/node src/worker.js
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=300
+KillSignal=SIGTERM
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+ReadWritePaths=/data/exports /var/log/export-service
+LimitNOFILE=65536
+MemoryMax=2G
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

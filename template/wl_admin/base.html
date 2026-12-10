@@ -23,6 +23,8 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" crossorigin="anonymous"/>
     {% block resources_header %}
     {% end %}
+    {# Show the notice on every WL Admin dashboard page. #}
+    {% set WL_ADMIN_NOTICE_ENABLED = True %}
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
 
@@ -276,10 +278,257 @@
         *[dir="rtl"] #help_video_div {
             float: inline-start !important;
         }
+        /* WL Admin notice ticker and announcement. */
+        :root {
+            --admin-notice-height: 60px;
+            --admin-header-height: 55px;
+        }
+        .admin-notice-enabled .app-body {
+            margin-top: var(--admin-header-height);
+            overflow-x: clip;
+            overflow-y: visible;
+        }
+        .admin-notice-row {
+            position: sticky;
+            top: var(--admin-header-height);
+            z-index: 1018;
+            display: flex;
+            width: 100%;
+            min-height: var(--admin-notice-height);
+            background: #ffffff;
+        }
+        .admin-notice-ticker {
+            position: relative;
+            display: flex;
+            width: calc(100% - 15px);
+            min-height: var(--admin-notice-height);
+            padding: 0;
+            overflow: hidden;
+            color: #ffffff;
+            text-align: left;
+            background: #111827;
+            border: 0;
+            cursor: pointer;
+        }
+        @media (min-width: 768px) {
+            .admin-notice-ticker {
+                width: calc(75% - 15px);
+            }
+        }
+        .admin-notice-ticker:focus-visible {
+            outline: 3px solid #fbbf24;
+            outline-offset: -3px;
+        }
+        .admin-notice-ticker__label {
+            z-index: 1;
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 8px;
+            padding: 0 20px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .02em;
+            background: #e11d48;
+        }
+        .admin-notice-ticker__label .fa {
+            font-size: 17px;
+        }
+        .admin-notice-ticker__message {
+            display: flex;
+            flex: 1 1 auto;
+            align-items: center;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .admin-notice-ticker__message-inner {
+            display: flex;
+            flex: 0 0 auto;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .admin-notice-ticker__message-inner.is-looping {
+            animation: admin-notice-scroll var(--admin-notice-scroll-duration) linear infinite;
+        }
+        .admin-notice-ticker__message-inner > span {
+            flex: 0 0 auto;
+            padding-inline: 2.5rem;
+        }
+        .admin-notice-ticker:hover .admin-notice-ticker__message-inner,
+        .admin-notice-ticker:focus-visible .admin-notice-ticker__message-inner {
+            animation-play-state: paused;
+        }
+        .admin-notice-ticker__timer {
+            z-index: 1;
+            display: flex;
+            flex: 0 0 70px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: var(--admin-notice-height);
+            color: #4a7ebb;
+            background: #ffffff;
+            box-shadow: -8px 0 16px rgba(0, 0, 0, .2);
+        }
+        .admin-notice-ticker__timer-label {
+            width: 100%;
+            padding: 2px;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            background: #4a7ebb;
+        }
+        .admin-notice-ticker__timer-value {
+            padding-top: 0;
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        @keyframes admin-notice-scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+        @media (max-width: 991.98px) {
+            :root {
+                --admin-notice-height: 56px;
+            }
+            .admin-notice-ticker__label {
+                padding: 0 10px;
+                font-size: 12px;
+            }
+            .admin-notice-ticker__message-inner {
+                font-size: 12px;
+            }
+            .admin-notice-ticker__timer {
+                flex-basis: 58px;
+            }
+            .admin-notice-ticker__timer-value {
+                font-size: 26px;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .admin-notice-ticker__message-inner {
+                flex: 1 1 auto;
+                min-width: 0;
+                white-space: normal;
+            }
+            .admin-notice-ticker__message-inner.is-looping {
+                animation: none;
+            }
+            .admin-notice-ticker__message-inner > span {
+                flex: 1 1 auto;
+                padding: 8px 12px;
+            }
+            .admin-notice-ticker__message-inner > [aria-hidden="true"] {
+                display: none;
+            }
+        }
+        #adminNoticeModal .modal-dialog {
+            display: flex;
+            margin: 1rem auto;
+            width: calc(100% - 2rem);
+            min-height: calc(100vh - 2rem);
+            min-height: calc(100dvh - 2rem);
+            align-items: center;
+        }
+        #adminNoticeModal .modal-content {
+            max-height: calc(100vh - 2rem);
+            max-height: calc(100dvh - 2rem);
+            overflow: hidden;
+            border: 0;
+            border-radius: .75rem;
+        }
+        #adminNoticeModal .modal-header {
+            padding: 1rem 1.25rem;
+            color: #fff;
+            background: #111827;
+            border-bottom: 3px solid #e11d48;
+        }
+        #adminNoticeModal .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        #adminNoticeModal .close {
+            color: inherit;
+            opacity: 1;
+        }
+        #adminNoticeModal .modal-body {
+            min-height: 0;
+            padding: 1.25rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            color: #1f2937;
+            line-height: 1.65;
+        }
+        #adminNoticeModal h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        #adminNoticeModal #adminNoticeKeyInfo,
+        #adminNoticeModal #adminNoticeFaqHeading {
+            margin-bottom: .875rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .admin-notice-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .75rem;
+        }
+        .admin-notice-info section,
+        .admin-notice-action {
+            padding: .875rem 1rem;
+            border-radius: .5rem;
+        }
+        .admin-notice-info section {
+            background: #f3f6fa;
+        }
+        .admin-notice-action {
+            margin: 1rem 0;
+            background: #fff5df;
+            border-left: 4px solid #b45309;
+        }
+        .admin-notice-info p,
+        .admin-notice-action ul {
+            margin-bottom: 0;
+        }
+        .admin-notice-faq-jump {
+            padding: 0;
+            color: #174b84;
+            font: inherit;
+            text-decoration: underline;
+            background: none;
+            border: 0;
+            cursor: pointer;
+        }
+        .admin-notice-faq {
+            margin-top: 2rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #dce2ea;
+        }
+        .admin-notice-faq details {
+            border-top: 1px solid #dce2ea;
+        }
+        .admin-notice-faq summary {
+            padding: .75rem .25rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .admin-notice-faq details p {
+            margin: 0 .25rem .875rem;
+        }
+        @media (max-width: 575.98px) {
+            .admin-notice-info {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
-<body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show">
+<body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show {% if WL_ADMIN_NOTICE_ENABLED and not rdata.get('hide_header_footer_sidebar') %}admin-notice-enabled{% end %}">
     <header class="app-header navbar {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
         <button class="navbar-toggler sidebar-toggler d-lg-none mr-auto" type="button" data-toggle="sidebar-show">
             <span class="navbar-toggler-icon"></span>
@@ -852,6 +1101,18 @@
             <button class="sidebar-minimizer brand-minimizer" type="button" onclick="toggleSidebarAnchorDisplayFlex();"></button>
         </div>
         <main class="main {% if rdata.get('hide_header_footer_sidebar') %}ml-0{% end %}">
+            {% if WL_ADMIN_NOTICE_ENABLED and not rdata.get('hide_header_footer_sidebar') %}
+        <div class="admin-notice-row">
+            <button type="button" class="admin-notice-ticker" data-toggle="modal" data-target="#adminNoticeModal" aria-haspopup="dialog" aria-controls="adminNoticeModal" aria-describedby="adminNoticeTickerMessage" aria-label="Open administrator notice">
+                <span class="admin-notice-ticker__label"><i class="fa fa-bullhorn" aria-hidden="true"></i> NOTICE</span>
+                <span class="admin-notice-ticker__message" id="adminNoticeTickerMessage"><span class="admin-notice-ticker__message-inner"><span>We are discontinuing our platform and services. Please download your data before the shutdown date: 31st Dec, 2026.</span></span></span>
+                <span class="admin-notice-ticker__timer" aria-label="Days remaining">
+                    <span class="admin-notice-ticker__timer-label">DAYS LEFT</span>
+                    <span class="admin-notice-ticker__timer-value" id="adminNoticeDaysLeft">0</span>
+                </span>
+            </button>
+        </div>
+        {% end %}
             <br>
             <div class="container-fluid">
                 <div class="animated fadeIn">
@@ -861,6 +1122,9 @@
             </div>
         </main>
     </div>
+    {% if WL_ADMIN_NOTICE_ENABLED and not rdata.get('hide_header_footer_sidebar') %}
+    {% include "admin_notice.html" %}
+    {% end %}
     <div id="add_loader" class="update_loading">
         <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img">
     </div>
@@ -890,6 +1154,86 @@
         if(!WHITELABEL_PRIVILEDGE_CLIENT) {
             $("#email_template").removeClass("d-none");
         }
+    </script>
+    <script>
+        {% if WL_ADMIN_NOTICE_ENABLED and not rdata.get('hide_header_footer_sidebar') %}
+        $(function showAdminNoticeOnFirstVisit() {
+            // A new display version lets browsers that saw the previous notice see it once again.
+            const noticeKey = 'wlAdminSunsetNoticeSeen:2026-12-31:v2';
+            try {
+                if (window.localStorage.getItem(noticeKey) === '1') return;
+            } catch (_) {
+                try { if (window.sessionStorage.getItem(noticeKey) === '1') return; } catch (_) {}
+            }
+
+            $('#adminNoticeModal')
+                .one('shown.bs.modal', function () {
+                    try {
+                        window.localStorage.setItem(noticeKey, '1');
+                    } catch (_) {
+                        try { window.sessionStorage.setItem(noticeKey, '1'); } catch (_) {}
+                    }
+                })
+                .one('hidden.bs.modal', function () {
+                    document.querySelector('.admin-notice-ticker').focus();
+                })
+                .modal('show');
+        });
+
+        (function initialiseAdminNotice() {
+            const daysLeft = document.getElementById('adminNoticeDaysLeft');
+            const ticker = document.querySelector('.admin-notice-ticker');
+            const deadlineTimestamp = Date.parse('2026-12-31T23:59:59+05:30');
+            const millisecondsInDay = 24 * 60 * 60 * 1000;
+            const message = document.getElementById('adminNoticeTickerMessage');
+            const track = message.firstElementChild;
+            const original = track.firstElementChild;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let lastLoopKey;
+
+            function refreshTickerLoop() {
+                const itemWidth = original.getBoundingClientRect().width;
+                if (reducedMotion.matches || !itemWidth || !message.clientWidth) return;
+                const copies = Math.max(1, Math.ceil(message.clientWidth / itemWidth));
+                const key = copies + ':' + itemWidth;
+                if (lastLoopKey === key) return;
+                lastLoopKey = key;
+                track.classList.remove('is-looping');
+                while (original.nextElementSibling) original.nextElementSibling.remove();
+                for (let i = 1; i < copies * 2; i++) {
+                    const copy = original.cloneNode(true);
+                    copy.setAttribute('aria-hidden', 'true');
+                    track.appendChild(copy);
+                }
+                track.style.setProperty('--admin-notice-scroll-duration', (copies * itemWidth / 100) + 's');
+                track.classList.add('is-looping');
+            }
+
+            refreshTickerLoop();
+            window.addEventListener('resize', refreshTickerLoop);
+            if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', refreshTickerLoop);
+            if (document.fonts) document.fonts.ready.then(refreshTickerLoop);
+
+            document.getElementById('adminNoticeFaqJump').addEventListener('click', function () {
+                const heading = document.getElementById('adminNoticeFaqHeading');
+                const modalBody = heading.closest('.modal-body');
+                heading.focus({ preventScroll: true });
+                modalBody.scrollTop += heading.getBoundingClientRect().top - modalBody.getBoundingClientRect().top;
+            });
+
+            function refreshCountdown() {
+                const remainingDays = Number.isFinite(deadlineTimestamp)
+                    ? Math.max(0, Math.ceil((deadlineTimestamp - Date.now()) / millisecondsInDay))
+                    : 0;
+                daysLeft.textContent = remainingDays;
+                daysLeft.parentElement.setAttribute('aria-label', remainingDays + ' days left');
+                ticker.setAttribute('aria-label', 'Open administrator notice. ' + remainingDays + ' days left.');
+            }
+
+            refreshCountdown();
+            window.setInterval(refreshCountdown, 60 * 1000);
+        }());
+        {% end %}
     </script>
     <script>
         const sidebar_links = $('.sidebar-nav a');

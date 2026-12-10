@@ -7,7 +7,7 @@ const ElibraryCourseComponent = ({ state, handlers, elibrary_ref }) => {
     const { t } = useTranslation();
     const { app_features_data, elibrary_courses_data, elibrary_course_api_response } = state;
     const { toggleModal, updateELibraryCourseDataInState } = handlers;
-
+console.log("elib renders");
     return (
         <>
             {app_features_data.ft_allow_e_library && elibrary_courses_data !== null && elibrary_courses_data.length > 1

@@ -11,7 +11,7 @@ export default function MapMwebPage({ state, handlers }) {
     // This component opens the required page based on the mweb_page state value
 
     const {t, i18n} = useTranslation();
-
+console.log("mapmwebpage renders");
     const {
         mweb_page,
         user_data,

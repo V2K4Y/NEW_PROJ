@@ -12590,16 +12590,18 @@ class LiveClasses(BaseHandler):
 
     @userAccessByRole
     async def post(self):
-        def getSignature(api_key, api_secret, meeting_id, role):
+        def getSignature(client_id, client_secret, meeting_id, role):
+            issued_at = round(datetime.utcnow().timestamp()) - 30
+            expires_at = issued_at + 24*60*60
             payload = {
-                'sdkKey': api_key,
-                'appKey': api_key,
+                'appKey': client_id,
                 'mn': meeting_id,
-                'role': role,
-                "iat": round(datetime.utcnow().timestamp()),
-                "exp": round(datetime.utcnow().timestamp()) + 24*60*60
+                'role': int(role),
+                'iat': issued_at,
+                'exp': expires_at,
+                'tokenExp': expires_at
             }
-            return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
+            return jwt.encode(payload, client_secret, algorithm='HS256').decode(encoding="utf-8")
 
         async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, max_participants_allowed=100):
             '''
@@ -13059,9 +13061,13 @@ class LiveClasses(BaseHandler):
             # Encode details and send back in URL for desktop browsers, as they it will be conducetd from the browser itself.
             role = "1"                      # 1 stands for "Host"
             signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_sdk_client_id'], meeting_details['zoom_sdk_client_secret'], meeting_details['meeting_id'], role)
+            zoom_start_url_query = urllib.parse.urlparse(meeting_details.get('start_url') or '').query
+            zoom_start_url_params = urllib.parse.parse_qs(zoom_start_url_query)
+            zak = zoom_start_url_params.get('zak', [None])[0]
             url_info = {
                 'zoom_sdk_client_id': meeting_details['zoom_sdk_client_id'],
                 'signature': signature,
+                'zak': zak,
                 'zoom_meeting_id': meeting_details['meeting_id'],
                 'user_name': self.current_user_name,
                 'zoom_meeting_password': meeting_details['password'],
@@ -17499,10 +17505,11 @@ class VideoCoursePackages(BaseHandler):
             return self.write_api_response("", False, "Invalid action")
 
 class WLAdminContentExport(BaseHandler):
-    """SQL manifest -> one signed upload -> export-server response, in this request."""
+    """Submit client data exports to the export server."""
 
     MANIFEST_BATCH_ROWS = 500
     MANIFEST_TEST_BATCH_ROWS = 20
+    TEST_SERIES_CHUNK_BYTES = 8 * 1024 * 1024
 
     DATASETS = {'users': 'Users', 'video_courses': 'Video Courses',
                 'live_classes': 'Live Class Recordings', 'e_library': 'E-Library',
@@ -17518,9 +17525,18 @@ class WLAdminContentExport(BaseHandler):
             CDV.dropbox_video_file_id AS dropbox_file_id, CDV.dropbox_file_size,
             CDV.duration, CDV.study_material, CDV.active, CDV.linked_live_class_schedule_id
             FROM eg_video_courses VC
+            INNER JOIN eg_exams L2 ON L2.id=VC.l2_id
+            INNER JOIN eg_%s_exam_subscription LL2 ON LL2.id=L2.id
+            INNER JOIN eg_exams L1 ON L1.id=L2.parent_id
+            INNER JOIN eg_exams L0 ON L0.id=L1.parent_id
             INNER JOIN eg_video_course_and_video_mapping CVM ON CVM.course_id=VC.id
             INNER JOIN eg_video_courses_dropbox_videos CDV ON CDV.id=CVM.video_id
             WHERE VC.origin_wl_id=$1
+            AND VC.id != (
+                SELECT meta_value::bigint
+                FROM eg_general_configurations_data
+                WHERE meta_key='all_video_courses_id'
+            )
             ORDER BY VC.course_name, CDV.video_name""",
         'live_classes': """SELECT LCC.id AS course_id, LCC.course_name AS folder_name,
             SLC.id AS schedule_id, SLC.lecture_name AS file_name,
@@ -17622,8 +17638,26 @@ class WLAdminContentExport(BaseHandler):
             value = details.get('record_index')
             if type(value) is int and 0 <= value <= 1000000000:
                 diagnostic['record_index'] = value
-        diagnostic['error_message'] = str(error)[:2000]
+            for key in ('chunk_sequence', 'test_id'):
+                value = details.get(key)
+                if type(value) is int and 0 <= value <= 1000000000:
+                    diagnostic[key] = value
         return diagnostic
+
+    @staticmethod
+    def _client_export_job(job):
+        """Return only fields used by the WL Admin export tile."""
+        fields = ('id', 'dataset_key', 'dataset_label', 'status', 'created_at',
+                  'completed_at', 'expires_at', 'progress_percent',
+                  'estimated_remaining_seconds', 'file_count')
+        public = {key: job.get(key) for key in fields if key in job}
+        public['parts'] = [
+            {key: part.get(key) for key in ('id', 'part_number', 'can_download') if key in part}
+            for part in job.get('parts', []) if isinstance(part, dict)
+        ]
+        public['failure_reason'] = ('Export processing failed. Contact support with the export ID.'
+                                    if job.get('status') == 'failed' else None)
+        return public
 
     def _context(self):
         client_id, requester_id, role = int(self.eg_hosttable_prefix), int(self.current_user), int(self.access_level)
@@ -17648,13 +17682,26 @@ class WLAdminContentExport(BaseHandler):
         if dataset == 'users':
             return '''SELECT id AS user_id, user_name, user_email, user_phone,
                       phone_verified, access_level, date_created
-                      FROM eg_%d_users ORDER BY id LIMIT 5000''' % int(client_id), []
+                       FROM eg_%d_users ORDER BY id''' % int(client_id), []
         return '''SELECT ET.id AS test_id, ET.test_name, ET.section_id, ET.qdata, ET.answer,
             ET.sect_data, ET.sol_passage, ETM.custom_features, ETM.lang_supported,
             ETM.has_passage, ETM.has_sol_passage, ETM.total_question_count,
-            ETM.visibility, ETM.date_created, ETM.origin_wl_id AS client_id
-            FROM eg_tests ET JOIN eg_test_meta ETM ON ETM.id=ET.id
-            WHERE ETM.origin_wl_id=$1 ORDER BY ET.id''', [client_id]
+            ETM.visibility, ETM.date_created, ETM.origin_wl_id AS client_id,
+            NULLIF(BTRIM(L0.exam_name), '') AS category_name,
+            NULLIF(BTRIM(L1.exam_name), '') AS exam_group_name,
+            NULLIF(BTRIM(L2.exam_name), '') AS exam_name,
+            NULLIF(BTRIM(L3.section_name), '') AS section_group_name,
+            NULLIF(BTRIM(L4.section_name), '') AS section_name
+            FROM eg_tests ET
+            JOIN eg_test_meta ETM ON ETM.id=ET.id
+            LEFT JOIN eg_sections L4 ON L4.id=ET.section_id
+            LEFT JOIN eg_sections L3 ON L3.id=L4.parent_id
+            LEFT JOIN eg_exams L2 ON L2.id=COALESCE(L3.exam_id, L4.exam_id)
+            LEFT JOIN eg_exams L1 ON L1.id=L2.parent_id
+            LEFT JOIN eg_exams L0 ON L0.id=L1.parent_id
+            WHERE ETM.origin_wl_id=$1
+            ORDER BY L0.exam_name, L1.exam_name, L2.exam_name,
+                      L3.section_name, L4.section_name, ET.test_name, ET.id''', [client_id]
 
     async def _build_manifest(self, dataset, client_id, request_id):
         import hashlib
@@ -17674,7 +17721,12 @@ class WLAdminContentExport(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction(isolation='serializable', readonly=True):
                     if dataset in self.MEDIA_QUERIES:
-                        query, args = self.MEDIA_QUERIES[dataset], [client_id]
+                        query = self.MEDIA_QUERIES[dataset]
+                        if dataset == 'video_courses':
+                            query = query % client_id
+                            args = [client_id]
+                        else:
+                            args = [client_id]
                     else:
                         query, args = self._structured_query(dataset, client_id)
                     query = 'SELECT row_to_json(record)::text AS export_record FROM (' + query + ') record'
@@ -17698,6 +17750,146 @@ class WLAdminContentExport(BaseHandler):
             except FileNotFoundError:
                 pass
             raise
+
+    async def _test_series_request(self, path, body, chunk=None):
+        import aiohttp
+        import asyncio
+
+        for attempt in range(3):
+            try:
+                return await self._request(path, body, chunk)
+            except self.ExportError as error:
+                if attempt == 2 or error.code not in (
+                        'upstream_http_502', 'upstream_http_503', 'upstream_http_504', 'service_unavailable'):
+                    raise
+            except (aiohttp.ClientError, asyncio.TimeoutError) as error:
+                if attempt == 2:
+                    raise self.ExportError('Could not reach the export server.',
+                                           'export_server_unreachable', 'export_server') from error
+            await asyncio.sleep(2 ** attempt)
+
+    async def _reserve_test_series_export(self, body):
+        try:
+            return await self._test_series_request('/internal/exports/test-series-create', dict(body, files=[]))
+        except self.ExportError as error:
+            if error.code.lower() in ('upstream_http_404', 'fst_err_not_found', 'not_found'):
+                raise self.ExportError('The export server needs the Test Series chunk-upload update.',
+                                       'test_series_upload_unsupported', 'export_server') from error
+            raise
+
+    async def _transfer_test_series(self, body, export_id):
+        import asyncio
+        import hashlib
+        import json
+
+        batches = asyncio.Queue(maxsize=1)
+        request_id = body.get('request_id')
+
+        async def read_batches():
+            query, args = self._structured_query('test_series', body['client_id'])
+            query = 'SELECT row_to_json(record)::text AS export_record FROM (' + query + ') record'
+            rows, size = [], 2
+            self._event('test_series_query_started', request_id=request_id,
+                        client_id=body['client_id'])
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction(isolation='serializable', readonly=True):
+                    async for row in connection.cursor(query, *args, prefetch=self.MANIFEST_TEST_BATCH_ROWS):
+                        encoded = row['export_record'].encode('utf-8')
+                        if rows and size + 1 + len(encoded) > self.TEST_SERIES_CHUNK_BYTES:
+                            await batches.put(rows)
+                            rows, size = [], 2
+                        size += len(encoded) + (1 if rows else 0)
+                        rows.append(encoded)
+                        if len(rows) == self.MANIFEST_TEST_BATCH_ROWS or size >= self.TEST_SERIES_CHUNK_BYTES:
+                            await batches.put(rows)
+                            rows, size = [], 2
+            if rows:
+                await batches.put(rows)
+            await batches.put(None)
+            self._event('test_series_query_completed', request_id=request_id)
+
+        async def upload_batches():
+            sequence = 0
+            while True:
+                rows = await batches.get()
+                if rows is None:
+                    return sequence
+                chunk = b'[' + b','.join(rows) + b']'
+                self._event('test_series_chunk_ready', request_id=request_id,
+                            export_id=export_id, sequence=sequence,
+                            record_count=len(rows), manifest_bytes=len(chunk))
+                try:
+                    result = await self._test_series_request('/internal/exports/test-series-chunk',
+                        dict(body, export_id=export_id, sequence=sequence, source_record_count=len(rows),
+                             manifest_bytes=len(chunk), manifest_sha256=hashlib.sha256(chunk).hexdigest()), chunk)
+                except self.ExportError as error:
+                    details = dict(error.details)
+                    details['chunk_sequence'] = sequence
+                    index = details.get('record_index')
+                    if type(index) is int and 1 <= index <= len(rows):
+                        try:
+                            record = json.loads(rows[index - 1].decode('utf-8'))
+                            test_id = record.get('test_id') if isinstance(record, dict) else None
+                            if type(test_id) is int and 0 <= test_id <= 1000000000:
+                                details['test_id'] = test_id
+                        except (ValueError, UnicodeError):
+                            pass
+                    error.details = details
+                    raise
+                if result.get('accepted') is not True:
+                    raise self.ExportError('Export server did not accept the Test Series batch.',
+                                           'invalid_export_server_response', 'export_server')
+                self._event('test_series_chunk_accepted', request_id=request_id,
+                            export_id=export_id, sequence=sequence,
+                            record_count=len(rows), manifest_bytes=len(chunk))
+                sequence += 1
+
+        tasks = [asyncio.ensure_future(read_batches()), asyncio.ensure_future(upload_batches())]
+        try:
+            _, chunk_count = await asyncio.gather(*tasks)
+        finally:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+        if not chunk_count:
+            raise self.ExportError('No Test Series records are available for this client.', 'no_records')
+        self._event('test_series_finalize_started', request_id=request_id,
+                    export_id=export_id, chunk_count=chunk_count)
+        result = await self._test_series_request('/internal/exports/%s/finalize' % export_id,
+                                                 dict(body, chunk_count=chunk_count))
+        self._event('test_series_finalized', request_id=request_id,
+                    export_id=export_id, chunk_count=chunk_count)
+        return result
+
+    async def _run_test_series_export(self, body, export_id):
+        request_id = body['request_id']
+        try:
+            await self._transfer_test_series(body, export_id)
+        except Exception as error:
+            diagnostic = self._failure_diagnostic(error, request_id, 'test_series_transfer')
+            phase = diagnostic.get('export_server_stage') or 'test_series_transfer'
+            if diagnostic.get('sqlstate') or diagnostic['error_code'] == 'no_records':
+                phase = 'manifest_query'
+            self._event('test_series_transfer_failed', request_id=request_id, export_id=export_id,
+                        source=diagnostic['source'], stage=phase, error_code=diagnostic['error_code'],
+                        error_type=diagnostic['error_type'], sqlstate=diagnostic.get('sqlstate'),
+                        field=diagnostic.get('field'), reason=diagnostic.get('reason'),
+                        record_index=diagnostic.get('record_index'),
+                        chunk_sequence=diagnostic.get('chunk_sequence'), test_id=diagnostic.get('test_id'))
+            self._log_export_exception(request_id, phase, error)
+            try:
+                failure = dict(source=diagnostic['source'], stage=phase, code=diagnostic['error_code'])
+                for key in ('field', 'reason', 'record_index', 'chunk_sequence', 'test_id'):
+                    if diagnostic.get(key) is not None:
+                        failure[key] = diagnostic[key]
+                await self._test_series_request('/internal/exports/%s/abort' % export_id,
+                                                dict(body, transfer_failure=failure))
+            except Exception as abort_error:
+                self._log_export_exception(request_id, 'test_series_abort', abort_error)
+
+    def _schedule_test_series_export(self, body, export_id):
+        IOLoop.current().add_callback(self._run_test_series_export, body, export_id)
 
     @staticmethod
     def _log_export_exception(request_id, stage, error):
@@ -17755,11 +17947,11 @@ class WLAdminContentExport(BaseHandler):
                     handle.flush()
                 finally:
                     fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-        except Exception:
-            # Logging failures must not replace the API's original diagnostic.
+        except Exception as log_error:
+            # Logging failures must not replace the original export error.
             logging.getLogger('shaman.export').error(
-                'Could not write export-errors.log; request_id=%s',
-                request_id, exc_info=True)
+                'Could not write export-errors.log; request_id=%s; error_type=%s',
+                request_id, type(log_error).__name__)
 
     @staticmethod
     def _event(event, **fields):
@@ -17896,16 +18088,22 @@ class WLAdminContentExport(BaseHandler):
             result = await self._request('/internal/exports/status', context)
             stage = 'dataset_authorization'
             result['allowed_datasets'] = await self._allowed_datasets(context['client_id'])
-            return self.write_api_response(result)
+            public = {
+                'active_jobs': [self._client_export_job(job) for job in result.get('active_jobs', [])],
+                'previous_exports': [self._client_export_job(job) for job in result.get('previous_exports', [])],
+                'can_create_export': bool(result.get('can_create_export')),
+                'disabled_reason': ('An export is already in progress.'
+                                    if not result.get('can_create_export') else None),
+                'allowed_datasets': result['allowed_datasets']
+            }
+            return self.write_api_response(public)
         except Exception as error:
             self._log_export_exception(request_id, stage, error)
             diagnostic = self._failure_diagnostic(error, request_id, stage)
             self._event('status_failed', request_id=request_id, stage=stage,
                         source=diagnostic['source'], error_code=diagnostic['error_code'],
                         error_type=type(error).__name__, sqlstate=getattr(error, 'sqlstate', None))
-            return self.write_api_response('', False, 'Unable to load export status. Please try again.',
-                                           diagnostic=diagnostic)
-            # return self.write_api_response('', False, str(error) if isinstance(error, self.ExportError) else 'Unable to load export status.')
+            return self.write_api_response('', False, 'Unable to load export status. Please try again.')
 
     @userAccessByRole
     async def post(self):
@@ -17929,17 +18127,23 @@ class WLAdminContentExport(BaseHandler):
                 if dataset not in self.DATASETS or dataset not in await self._allowed_datasets(context['client_id']):
                     raise self.ExportError('This export dataset is not enabled.', 'data_item_not_enabled')
                 if dataset == 'test_series':
-                    stage = 'test_support_check'
-                    async with self.settings['pool'].acquire() as connection:
-                        has_passages = await connection.fetchval(
-                            'SELECT EXISTS(SELECT 1 FROM eg_test_meta WHERE origin_wl_id=$1 '
-                            'AND (has_passage OR has_sol_passage))', context['client_id'])
-                    if has_passages:
-                        self._event('test_pdf_not_supported', request_id=request_id,
-                                    client_id=context['client_id'], reason='passage_tests_not_supported')
-                        raise self.ExportError('This client includes passage-based tests. The current PDF converter '
-                                               'does not support those tests yet; no export job was created.',
-                                               'passage_tests_not_supported')
+                    stage = 'export_server_request'
+                    body = dict(context, request_id=request_id, requested_at=datetime.now(timezone.utc).isoformat(),
+                                dataset_key=dataset)
+                    result = await self._reserve_test_series_export(body)
+                    job = result.get('job')
+                    if not isinstance(job, dict) or not job.get('id'):
+                        raise self.ExportError('Invalid export server response.',
+                                               'invalid_export_server_response', 'export_server')
+                    if result.get('created') and job.get('status') == 'manifest_building':
+                        export_id = str(UUID(job['id']))
+                        self._schedule_test_series_export(body, export_id)
+                        self.set_status(202)
+                    return self.write_api_response({
+                        'created': bool(result.get('created')),
+                        'job': self._client_export_job(job),
+                        'message': 'Export requested.' if result.get('created') else 'An export is already in progress.'
+                    })
                 stage = 'manifest_query'
                 self._event('manifest_started', request_id=request_id, client_id=context['client_id'], dataset=dataset)
                 manifest = await self._build_manifest(dataset, context['client_id'], request_id)
@@ -17972,7 +18176,11 @@ class WLAdminContentExport(BaseHandler):
                                                'export_server_unreachable', 'export_server')
                     raise
                 self._event('export_response_received', request_id=request_id, export_id=result.get('job', {}).get('id'))
-                return self.write_api_response(result)
+                return self.write_api_response({
+                    'created': bool(result.get('created')),
+                    'job': self._client_export_job(result['job']),
+                    'message': 'Export requested.' if result.get('created') else 'An export is already in progress.'
+                })
             if action == 'get_download_url':
                 stage = 'download_authorization'
                 export_id = str(UUID(self.get_body_argument('export_id')))
@@ -17993,7 +18201,7 @@ class WLAdminContentExport(BaseHandler):
             message = ('Unable to download export. Please try again.'
                        if self.get_body_argument('action', '') == 'get_download_url'
                        else 'Unable to create export. Please try again.')
-            return self.write_api_response('', False, message, diagnostic=diagnostic)
+            return self.write_api_response('', False, message)
 
 
 class ERP(BaseHandler):

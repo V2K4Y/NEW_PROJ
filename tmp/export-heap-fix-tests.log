@@ -1,0 +1,351 @@
+TAP version 13
+# Subtest: real Fastify auth/parser/ticket flow rejects cross-tenant parts and expires tickets
+ok 1 - real Fastify auth/parser/ticket flow rejects cross-tenant parts and expires tickets
+  ---
+  duration_ms: 553.5733
+  ...
+# Subtest: standalone client script signs the manifest, polls its job and GETs the ZIP with a fresh ticket
+not ok 2 - standalone client script signs the manifest, polls its job and GETs the ZIP with a fresh ticket
+  ---
+  duration_ms: 140.0002
+  location: 'D:\\VKY\\Projects\\shaman\\export-service\\test\\client-export-script.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: "EPERM: operation not permitted, rename 'C:\\Users\\Vivek Yadav\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{714a6962-f18b-4042-8621-bac5af1e39fc}\\Temp\\client-script-rropJC\\output\\export-61508c43-a0fd-4615-a180-cd80cdf9a830-part-1.zip.part' -> 'C:\\Users\\Vivek Yadav\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{714a6962-f18b-4042-8621-bac5af1e39fc}\\Temp\\client-script-rropJC\\output\\export-61508c43-a0fd-4615-a180-cd80cdf9a830-part-1.zip'"
+  code: 'EPERM'
+  stack: |-
+    async Object.rename (node:internal/fs/promises:777:10)
+    async main (file:///D:/VKY/Projects/shaman/export-service/scripts/test-client-export.js:137:7)
+    async TestContext.<anonymous> (file:///D:/VKY/Projects/shaman/export-service/test/client-export-script.test.js:54:5)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: diagnostic preserves Dropbox error tags while excluding secrets and source references
+ok 3 - diagnostic preserves Dropbox error tags while excluding secrets and source references
+  ---
+  duration_ms: 3.5912
+  ...
+# Subtest: path success detects stale stored ID and revision without revealing download URL
+ok 4 - path success detects stale stored ID and revision without revealing download URL
+  ---
+  duration_ms: 1.5057
+  ...
+# Subtest: diagnostic distinguishes folders and temporary-link permission failure
+ok 5 - diagnostic distinguishes folders and temporary-link permission failure
+  ---
+  duration_ms: 0.6029
+  ...
+# Subtest: access token alone configures the SDK without refresh/app credentials or OAuth calls
+ok 6 - access token alone configures the SDK without refresh/app credentials or OAuth calls
+  ---
+  duration_ms: 231.7523
+  ...
+# Subtest: refresh credentials cannot replace a missing access token
+ok 7 - refresh credentials cannot replace a missing access token
+  ---
+  duration_ms: 0.8908
+  ...
+# Subtest: missing token and malformed token fail without exposing credentials
+ok 8 - missing token and malformed token fail without exposing credentials
+  ---
+  duration_ms: 0.6873
+  ...
+# Subtest: metadata and link requests use the exact path despite a stale or absent source ID
+ok 9 - metadata and link requests use the exact path despite a stale or absent source ID
+  ---
+  duration_ms: 4.8774
+  ...
+# Subtest: path replacement, revision changes and byte-size changes are rejected before streaming
+ok 10 - path replacement, revision changes and byte-size changes are rejected before streaming
+  ---
+  duration_ms: 1.4554
+  ...
+# Subtest: path mode rejects unsafe references and non-Dropbox temporary URLs
+ok 11 - path mode rejects unsafe references and non-Dropbox temporary URLs
+  ---
+  duration_ms: 1.3915
+  ...
+# Subtest: ZIP entry names omit internal IDs and add numeric suffixes on collisions
+ok 12 - ZIP entry names omit internal IDs and add numeric suffixes on collisions
+  ---
+  duration_ms: 2.7447
+  ...
+# Subtest: actual ZIP64 archives split oversized media and preserve duplicate filenames
+not ok 13 - actual ZIP64 archives split oversized media and preserve duplicate filenames
+  ---
+  duration_ms: 229.3921
+  location: 'D:\\VKY\\Projects\\shaman\\export-service\\test\\packaging.test.js:18:1'
+  failureType: 'testCodeFailure'
+  error: "EPERM: operation not permitted, rename 'C:\\Users\\Vivek Yadav\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{714a6962-f18b-4042-8621-bac5af1e39fc}\\Temp\\export-zip-L6HZo3\\123\\6b4ae0fe-5d19-4b1a-a888-a685b2372a65\\parts\\export-video_courses-6b4ae0fe-5d19-4b1a-a888-a685b2372a65-part-00001.zip.part' -> 'C:\\Users\\Vivek Yadav\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{714a6962-f18b-4042-8621-bac5af1e39fc}\\Temp\\export-zip-L6HZo3\\123\\6b4ae0fe-5d19-4b1a-a888-a685b2372a65\\parts\\export-video_courses-6b4ae0fe-5d19-4b1a-a888-a685b2372a65-part-00001.zip'"
+  code: 'EPERM'
+  stack: |-
+    async Object.rename (node:internal/fs/promises:777:10)
+    async closePart (file:///D:/VKY/Projects/shaman/export-service/src/packaging.js:72:5)
+    async packageFiles (file:///D:/VKY/Projects/shaman/export-service/src/packaging.js:89:52)
+    async TestContext.<anonymous> (file:///D:/VKY/Projects/shaman/export-service/test/packaging.test.js:37:19)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# READINESS HTTP 200 release=v3 worker=v3
+# CLIENT 1: 1 active export(s); can_create_export=false
+# ACTIVE video-job video_courses downloading ready=246/7461 failed=49
+# TEST SERIES ROUTE HTTP 400 code=invalid_test_series_reservation
+# PASS: Test Series v3 route is listening; no export job was created.
+# READINESS HTTP 200 release=unknown worker=unknown
+# CLIENT 1: 0 active export(s); can_create_export=undefined
+# TEST SERIES ROUTE HTTP 404 code=none
+# Subtest: client probe checks v3 routing without a valid reservation
+ok 14 - client probe checks v3 routing without a valid reservation
+  ---
+  duration_ms: 15.1749
+  ...
+# Subtest: client probe identifies an undeployed v3 route
+ok 15 - client probe identifies an undeployed v3 route
+  ---
+  duration_ms: 2.3191
+  ...
+# Subtest: SQL-row array streams across buffers and rejects incomplete or malformed JSON
+ok 16 - SQL-row array streams across buffers and rejects incomplete or malformed JSON
+  ---
+  duration_ms: 88.7694
+  ...
+# Subtest: all three media datasets map exact paths and ignore stored IDs
+ok 17 - all three media datasets map exact paths and ignore stored IDs
+  ---
+  duration_ms: 8.7856
+  ...
+# Subtest: null and blank paths are skipped while manifest counts, bytes and record indices remain correct
+ok 18 - null and blank paths are skipped while manifest counts, bytes and record indices remain correct
+  ---
+  duration_ms: 78.561
+  ...
+# Subtest: signed JSON upload exceeds ordinary API cap and imports through the real repository
+ok 19 - signed JSON upload exceeds ordinary API cap and imports through the real repository
+  ---
+  duration_ms: 626.8093
+  ...
+# Subtest: ZIP filenames use actual source extensions while preserving incoming rows
+ok 20 - ZIP filenames use actual source extensions while preserving incoming rows
+  ---
+  duration_ms: 1.1998
+  ...
+# Subtest: worker diagnostics retain safe codes without exposing exception text or paths
+ok 21 - worker diagnostics retain safe codes without exposing exception text or paths
+  ---
+  duration_ms: 2.4749
+  ...
+# Subtest: valid signature is accepted once; Redis replay guard rejects reuse
+ok 22 - valid signature is accepted once; Redis replay guard rejects reuse
+  ---
+  duration_ms: 6.6358
+  ...
+# Subtest: body tampering, wrong bearer, old/future timestamps and non-UUID nonce are rejected
+ok 23 - body tampering, wrong bearer, old/future timestamps and non-UUID nonce are rejected
+  ---
+  duration_ms: 1.9635
+  ...
+# Subtest: current and previous independent bearer/HMAC keys support rotation
+ok 24 - current and previous independent bearer/HMAC keys support rotation
+  ---
+  duration_ms: 0.6082
+  ...
+# Subtest: tickets bind tenant, export, part, TTL and signature; previous ticket key works
+ok 25 - tickets bind tenant, export, part, TTL and signature; previous ticket key works
+  ---
+  duration_ms: 1.9816
+  ...
+# Subtest: only explicit export roles and safe server tenant integers are accepted
+ok 26 - only explicit export roles and safe server tenant integers are accepted
+  ---
+  duration_ms: 0.5734
+  ...
+# Subtest: traversal, Windows paths and unsafe names cannot escape the root
+ok 27 - traversal, Windows paths and unsafe names cannot escape the root
+  ---
+  duration_ms: 1.7792
+  ...
+# Subtest: manifest rejects malformed Dropbox paths, IDs, byte sizes and folder arrays
+ok 28 - manifest rejects malformed Dropbox paths, IDs, byte sizes and folder arrays
+  ---
+  duration_ms: 0.9566
+  ...
+# Subtest: SQL rows preserve strings, escapes and UTF-8 across stream boundaries
+ok 29 - SQL rows preserve strings, escapes and UTF-8 across stream boundaries
+  ---
+  duration_ms: 127.6288
+  ...
+# Subtest: a 50 MB single SQL row parses with a 256 MiB V8 heap
+ok 30 - a 50 MB single SQL row parses with a 256 MiB V8 heap
+  ---
+  duration_ms: 2081.2202
+  ...
+# node:internal/modules/esm/resolve:873
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'exceljs' imported from D:\\VKY\\Projects\\shaman\\export-service\\src\\users-xlsx.js
+#     at packageResolve (node:internal/modules/esm/resolve:873:9)
+#     at moduleResolve (node:internal/modules/esm/resolve:946:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:168:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v20.20.0
+# Subtest: D:\\VKY\\Projects\\shaman\\export-service\\test\\storage-streaming.test.js
+not ok 11 - D:\\VKY\\Projects\\shaman\\export-service\\test\\storage-streaming.test.js
+  ---
+  duration_ms: 714.376
+  location: 'D:\\VKY\\Projects\\shaman\\export-service\\test\\storage-streaming.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: test normalization matches answers by section/qid and reports declared-count mismatch
+ok 32 - test normalization matches answers by section/qid and reports declared-count mismatch
+  ---
+  duration_ms: 3.245
+  ...
+# Subtest: test folders preserve available taxonomy and omit missing levels
+ok 33 - test folders preserve available taxonomy and omit missing levels
+  ---
+  duration_ms: 0.3445
+  ...
+# Subtest: legacy option answers may omit trailing false flags without changing the rendered answer
+ok 34 - legacy option answers may omit trailing false flags without changing the rendered answer
+  ---
+  duration_ms: 11.1766
+  ...
+# Subtest: missing or malformed legacy options do not abort or add customer-facing metadata
+ok 35 - missing or malformed legacy options do not abort or add customer-facing metadata
+  ---
+  duration_ms: 3.3057
+  ...
+# Subtest: test HTML does not expose internal warning banners
+ok 36 - test HTML does not expose internal warning banners
+  ---
+  duration_ms: 6.2135
+  ...
+# Subtest: PDF HTML strips scripts/event handlers and regenerates TeX/MathML as SVG
+ok 37 - PDF HTML strips scripts/event handlers and regenerates TeX/MathML as SVG
+  ---
+  duration_ms: 42.8447
+  ...
+# Subtest: PDF prints every template in section order and resolves shared content for the selected language
+ok 38 - PDF prints every template in section order and resolves shared content for the selected language
+  ---
+  duration_ms: 23.6274
+  ...
+# Subtest: test HTML embeds attached passage content, preserves content, and removes unsafe markup
+ok 39 - test HTML embeds attached passage content, preserves content, and removes unsafe markup
+  ---
+  duration_ms: 18.0165
+  ...
+# Subtest: test HTML omits the Solutions section when no explanation or solution passage exists
+ok 40 - test HTML omits the Solutions section when no explanation or solution passage exists
+  ---
+  duration_ms: 2.9248
+  ...
+# Subtest: JSON test upload stores one sized HTML document per language and counts source rows separately
+ok 41 - JSON test upload stores one sized HTML document per language and counts source rows separately
+  ---
+  duration_ms: 64.0354
+  ...
+# Subtest: Test Series batches commit HTML documents in order, replay safely, and queue only after finalization
+ok 42 - Test Series batches commit HTML documents in order, replay safely, and queue only after finalization
+  ---
+  duration_ms: 25.5477
+  ...
+# Subtest: empty Test Series records are skipped while the chunk record count remains complete
+ok 43 - empty Test Series records are skipped while the chunk record count remains complete
+  ---
+  duration_ms: 12.5611
+  ...
+# Subtest: invalid Test Series question IDs are registered and the following HTML remains importable
+ok 44 - invalid Test Series question IDs are registered and the following HTML remains importable
+  ---
+  duration_ms: 9.8545
+  ...
+# Subtest: ownership proof counts only tenant-asserted Test Series records
+ok 45 - ownership proof counts only tenant-asserted Test Series records
+  ---
+  duration_ms: 0.5094
+  ...
+# node:internal/modules/esm/resolve:873
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'exceljs' imported from D:\\VKY\\Projects\\shaman\\export-service\\src\\users-xlsx.js
+#     at packageResolve (node:internal/modules/esm/resolve:873:9)
+#     at moduleResolve (node:internal/modules/esm/resolve:946:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:168:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v20.20.0
+# Subtest: D:\\VKY\\Projects\\shaman\\export-service\\test\\upload-diagnostics.test.js
+not ok 13 - D:\\VKY\\Projects\\shaman\\export-service\\test\\upload-diagnostics.test.js
+  ---
+  duration_ms: 765.0811
+  location: 'D:\\VKY\\Projects\\shaman\\export-service\\test\\upload-diagnostics.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: single authenticated upload exceeds legacy body limit, verifies hash and removes spool
+ok 47 - single authenticated upload exceeds legacy body limit, verifies hash and removes spool
+  ---
+  duration_ms: 859.4274
+  ...
+# Subtest: signed Test Series batch uploads stream JSON beyond the normal body limit
+ok 48 - signed Test Series batch uploads stream JSON beyond the normal body limit
+  ---
+  duration_ms: 47.1331
+  ...
+# Subtest: the Test Series reservation route only reserves an empty Test Series job
+ok 49 - the Test Series reservation route only reserves an empty Test Series job
+  ---
+  duration_ms: 16.5825
+  ...
+# Subtest: atomic manifest import rolls back count mismatch and verifies retry digest
+ok 50 - atomic manifest import rolls back count mismatch and verifies retry digest
+  ---
+  duration_ms: 17.9569
+  ...
+# Subtest: status ETA uses current attempt samples and hides estimates until enough data
+ok 51 - status ETA uses current attempt samples and hides estimates until enough data
+  ---
+  duration_ms: 1.0058
+  ...
+# Subtest: failed status includes the worker stage and grouped file failure causes
+ok 52 - failed status includes the worker stage and grouped file failure causes
+  ---
+  duration_ms: 0.6165
+  ...
+# Subtest: a Test Series abort preserves the transfer failure in job status
+ok 53 - a Test Series abort preserves the transfer failure in job status
+  ---
+  duration_ms: 0.9834
+  ...
+# Subtest: structured fragments preserve bytes across UTF-8/JSON boundaries, including empty datasets
+ok 54 - structured fragments preserve bytes across UTF-8/JSON boundaries, including empty datasets
+  ---
+  duration_ms: 23.7077
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 50
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4396.2357

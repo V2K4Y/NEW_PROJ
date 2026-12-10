@@ -1,0 +1,138 @@
+\documentclass[letterpaper,10pt]{article}
+
+% ---------- ATS-safe packages ----------
+\usepackage{iftex}
+\usepackage[T1]{fontenc}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[letterpaper,top=0.34in,bottom=0.34in,left=0.46in,right=0.46in]{geometry}
+\usepackage{charter}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% Ensure PDF text is searchable and machine-readable.
+% XeTeX/LuaTeX emit Unicode text natively; pdfLaTeX needs this mapping.
+\ifPDFTeX
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\definecolor{accent}{HTML}{0E6E55}
+\definecolor{rulecolor}{HTML}{A16F0B}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\urlstyle{same}
+
+\hypersetup{
+  pdftitle={Vivek Kumar Yadav - Full Stack Developer},
+  pdfauthor={Vivek Kumar Yadav},
+  pdfsubject={Software Engineering Resume}
+}
+
+% ---------- Compact, ATS-friendly formatting ----------
+\titleformat{\section}
+  {\large\bfseries\color{accent}}
+  {}{0pt}{}
+  [\vspace{-3pt}\color{rulecolor}\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{5pt}
+
+\newcommand{\resumeSubheading}[4]{
+  \textbf{#1}\hfill\textbf{#2}\\[-1pt]
+  \textit{#3}\hfill\textit{#4}\\[-5pt]
+}
+
+% Education uses paragraph breaks instead of compressed job-heading spacing,
+% preventing adjacent entries from overlapping.
+\newcommand{\educationEntry}[4]{
+  \noindent\textbf{#1}\hfill\textbf{#2}\par
+  \noindent\textit{#3}\hfill\textit{#4}\par
+  \vspace{2pt}
+}
+
+\newenvironment{resumeList}{
+  \begin{itemize}[leftmargin=18pt,itemsep=0pt,topsep=2pt,parsep=0pt,partopsep=0pt]
+}{
+  \end{itemize}\vspace{1pt}
+}
+
+\begin{document}
+
+% ---------- Header ----------
+\begin{center}
+  {\fontsize{25}{27}\selectfont\bfseries\color{accent} Vivek Kumar Yadav}\\[3pt]
+  \small
+  \href{tel:7350454114}{7350454114} \;|\;
+  \href{mailto:vivekkumar024y@gmail.com}{vivekkumar024y@gmail.com} \;|\;
+  \href{https://linkedin.com/in/vivekkumar024/}{linkedin.com/in/vivekkumar024} \;|\;
+  \href{https://github.com/V2K4Y}{github.com/V2K4Y} \;|\;
+  \href{https://vivek24.netlify.app}{Portfolio}
+\end{center}
+\vspace{-7pt}
+
+% ---------- Professional Summary ----------
+\section{Professional Summary}
+Full Stack Software Engineer with 3+ years of experience building scalable web applications and backend services using React.js, Next.js, Node.js, TypeScript, Python, REST APIs, and relational databases. Experienced in performance optimization, asynchronous processing, microservices, secure data workflows, and maintainable production systems.
+
+% ---------- Education ----------
+\section{Education}
+
+\educationEntry{Ajay Kumar Garg Engineering College}{2018 -- 2022}{Bachelor of Technology in Computer Science Engineering}{Ghaziabad, UP}
+\educationEntry{KV Southern Command}{2016 -- 2017}{Intermediate, CBSE}{}
+\vspace{-4pt}
+
+% ---------- Experience ----------
+\section{Professional Experience}
+
+\resumeSubheading{Infobay.ai}{Jan 2026 -- Present}{Application Developer}{Lucknow, UP}
+\begin{resumeList}
+  \item Built and optimized scalable React.js and Next.js applications, improving page-load performance by 30\% through server-side rendering, code splitting, and lazy loading.
+  \item Architected a secure, asynchronous export service with chunked transfers, parallel workers, resumable jobs, and client-scoped authorization for non-blocking delivery of terabyte-scale media and structured datasets.
+  \item Maintained native iOS applications in Swift, reducing crash rates by 20\% through robust error handling and memory-management improvements.
+  \item Delivered end-to-end frontend and backend features, accelerating delivery by 35\% through reusable components, REST API optimization, and cross-functional collaboration.
+\end{resumeList}
+
+\resumeSubheading{Egisedge Technologies Pvt. Ltd.}{Jan 2025 -- Dec 2025}{Associate Developer}{Gurugram, Haryana}
+\begin{resumeList}
+  \item Developed a React.js vendor portal for profile, invoice, and transaction management, improving vendor self-service efficiency by 70\%.
+  \item Optimized PolicyBazaar dashboards and API integrations, reducing report load times by 40\% while improving data accuracy and usability.
+  \item Built interactive Oracle BI Publisher and OTBI reports to support stakeholder analytics and business intelligence.
+\end{resumeList}
+
+\resumeSubheading{Avataar Skincare Technologies}{Oct 2023 -- Nov 2024}{Full Stack Developer}{Okhla, New Delhi}
+\begin{resumeList}
+  \item Developed customer-facing portals and internal dashboards using Node.js, Express.js, Nest.js, REST APIs, and MySQL, improving data-processing speed by 20\%.
+  \item Built a real-time client and therapist monitoring dashboard, improving booking-management efficiency by 30\% and enabling faster, data-driven support.
+  \item Engineered dynamic booking-slot logic using therapist expertise, machine availability, and client preferences, increasing scheduling efficiency by 25\%.
+\end{resumeList}
+
+\resumeSubheading{Vidya Mantra EduSystems Pvt. Ltd.}{Aug 2022 -- Sep 2022}{Front-End Developer}{NSEZ, Noida}
+\begin{resumeList}
+  \item Developed responsive web applications using JavaScript, HTML5, CSS3, Vue.js, and Tailwind CSS.
+  \item Optimized application interfaces for consistent, accessible, cross-browser user experiences.
+\end{resumeList}
+
+% ---------- Selected Project ----------
+\section{Selected Project}
+
+\resumeSubheading{\href{https://github.com/V2K4Y/Paytm-project}{Payment Wallet Service}}{Apr 2023 -- Present}{Next.js, Node.js, Express.js, Prisma, PostgreSQL, Turborepo}{}
+\begin{resumeList}
+  \item Developed a full-stack payment wallet application with secure registration and token-based authentication using NextAuth.
+  \item Integrated Prisma ORM with PostgreSQL and organized the codebase as a scalable Turborepo monorepo.
+\end{resumeList}
+
+% ---------- Skills ----------
+\section{Technical Skills}
+\textbf{Languages:} JavaScript, TypeScript, Python, SQL, HTML5, CSS3\\
+\textbf{Frontend:} React.js, Next.js, Redux Toolkit, Vue.js, Tailwind CSS, Responsive Design\\
+\textbf{Backend and APIs:} Node.js, Express.js, Nest.js, Tornado, REST APIs, Microservices, Async Processing\\
+\textbf{Databases and ORM:} PostgreSQL, MySQL, MongoDB, Prisma ORM\\
+\textbf{DevOps and Delivery:} Docker, Kubernetes, CI/CD, GitHub Actions, Nginx, Linux\\
+\textbf{Architecture and Engineering:} System Design, Distributed Systems, Background Jobs, API Security, Design Patterns, OOP, DSA, Git, Postman, Agile
+
+\end{document}

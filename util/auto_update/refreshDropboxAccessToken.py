@@ -53,6 +53,7 @@ async def main():
     for db_result_row in db_result_refresh_configs:
         refresh_config = json.loads(db_result_row['meta_value'])
         auth_headers = base64.b64encode(("%s:%s" % (refresh_config['app_key'], refresh_config['app_secret'])).encode("utf-8")).decode("utf-8")
+        print('App_key: %s, App_Secret: %s' % (refresh_config['app_key'], refresh_config['app_secret']))
         req_headers = {
             'Authorization': 'Basic %s' % auth_headers,
             'Content-Type': 'application/x-www-form-urlencoded'

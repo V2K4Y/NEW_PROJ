@@ -1,0 +1,11 @@
+
+
+2026-02-05 13:42:19 - Received request - client id: 1, event_name: SIGNUP_EMAIL_SEND_OTP, audience_name: USER, data_id: 530478, test_mail: None, current_credentials: None
+
+2026-02-05 13:57:25 - Received request - client id: 1, event_name: SIGNUP_EMAIL_SEND_OTP, audience_name: USER, data_id: 530479, test_mail: None, current_credentials: None
+
+2026-02-24 12:11:42 - Received request - client id: 161, event_name: SIGNUP_EMAIL_SEND_OTP, audience_name: USER, data_id: 967, test_mail: None, current_credentials: None
+
+2026-09-18 17:40:13 - Received request - client id: 1, event_name: SIGNUP_EMAIL_SEND_OTP, audience_name: USER, data_id: 530480, test_mail: None, current_credentials: None
+
+2026-09-21 12:03:03 - Received request - client id: 1, event_name: SIGNUP_EMAIL_SEND_OTP, audience_name: USER, data_id: 530481, test_mail: None, current_credentials: None

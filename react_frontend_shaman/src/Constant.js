@@ -2,7 +2,7 @@ import $ from 'jquery';
 import package_json from '../package.json'
 import i18n from "./i18n";
 
-const EG_ENVIRON = 'LIVE';
+const EG_ENVIRON = '';
 export const BASE_URL = EG_ENVIRON === 'LIVE' ? window.location.origin : `${window.location.origin.replace('3000', '8001')}`;
 export const HOSTED_URL = EG_ENVIRON === 'LIVE' ? `${package_json.homepage}/index.html` : '';
 // Array containing clients domain who don't want homepage webview

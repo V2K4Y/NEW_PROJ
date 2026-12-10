@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 const ELibraryListScreenBase = forwardRef(({ elibrary_course_api_response, folder_id, allow_e_books_download, paymentSuccessCallback }, ref) => {
-
+console.log("elib rend");
     const { t } = useTranslation();
     const child_ref = useRef();
 

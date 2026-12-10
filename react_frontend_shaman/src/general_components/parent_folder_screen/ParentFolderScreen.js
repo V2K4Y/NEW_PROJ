@@ -20,7 +20,7 @@ const ParentFolderScreen = ({is_video_course, course_api_response, paymentSucces
             return { folder_ds };
         });
     }, [course_api_response.folders_order, course_api_response.folder_details, is_video_course])
-
+console.log("parentfolder renders");
     const {t, i18n} = useTranslation();
     const [select_folder_ds, setSelectFolderDs] = useState(null);
     const [search_filter_data, setSearchFilterData] = useState(processFolderData());

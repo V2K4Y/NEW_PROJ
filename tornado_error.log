@@ -1,0 +1,882 @@
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\common.py", line 446, in get
+    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 863, in render
+    html = self.render_string(template_name, **kwargs)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1009, in render_string
+    t = loader.load(template_name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 446, in load
+    self.templates[name] = self._create_template(name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 477, in _create_template
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\VKY\\Projects\\shaman\\template\\../static/react_frontend_shaman/index.html'
+Device: web_mobile
+2026-02-05 06:11:34.344081: "GET /tests/83/ssc-cgl http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\common.py", line 446, in get
+    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 863, in render
+    html = self.render_string(template_name, **kwargs)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1009, in render_string
+    t = loader.load(template_name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 446, in load
+    self.templates[name] = self._create_template(name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 477, in _create_template
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\VKY\\Projects\\shaman\\template\\../static/react_frontend_shaman/index.html'
+Device: web_mobile
+2026-02-05 06:11:51.432425: "GET /tests/15/bca?vdco_id=306 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\common.py", line 446, in get
+    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 863, in render
+    html = self.render_string(template_name, **kwargs)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1009, in render_string
+    t = loader.load(template_name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 446, in load
+    self.templates[name] = self._create_template(name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 477, in _create_template
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\VKY\\Projects\\shaman\\template\\../static/react_frontend_shaman/index.html'
+Device: web_mobile
+2026-02-05 06:14:41.915169: "GET /tests/15/bca?vdco_id=306 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\common.py", line 446, in get
+    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 863, in render
+    html = self.render_string(template_name, **kwargs)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1009, in render_string
+    t = loader.load(template_name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 446, in load
+    self.templates[name] = self._create_template(name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 477, in _create_template
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\VKY\\Projects\\shaman\\template\\../static/react_frontend_shaman/index.html'
+Device: web_mobile
+2026-02-05 06:14:51.504008: "GET /tests/15/bca?vdco_id=306 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\common.py", line 446, in get
+    self.render('../static/react_frontend_shaman/index.html', data=data, r_data=self.eg_hosttable_meta)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 863, in render
+    html = self.render_string(template_name, **kwargs)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1009, in render_string
+    t = loader.load(template_name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 446, in load
+    self.templates[name] = self._create_template(name)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\template.py", line 477, in _create_template
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\VKY\\Projects\\shaman\\template\\../static/react_frontend_shaman/index.html'
+Device: web_mobile
+2026-02-05 06:17:07.138613: "GET /tests/15/bca?vdco_id=306 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-02-19 12:26:06.130421: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-02-19 12:27:14.142862: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-02-19 13:26:38.701198: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-02-19 13:28:19.698447: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-02-23 06:26:15.144118: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-02-23 06:33:29.363810: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\selector_events.py", line 723, in _read_ready
+    data = self._sock.recv(self.max_size)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\base.py", line 341, in prepare
+    ft_allow_sso = await connection.fetchval(q, self.eg_hosttable_prefix)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 607, in fetchval
+    data = await self._execute(query, args, 1, timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1632, in _execute
+    ignore_custom_codec=ignore_custom_codec,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1655, in __execute
+    ignore_custom_codec=ignore_custom_codec,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1697, in _do_execute
+    result = await executor(stmt, None)
+  File "asyncpg/protocol/protocol.pyx", line 201, in bind_execute
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 381, in __iter__
+    yield self  # This tells Task to wait for completion.
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 310, in _wakeup
+    future.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+asyncpg.exceptions.ConnectionDoesNotExistError: connection was closed in the middle of operation
+Device: web_desktop
+2026-02-24 12:14:41.709058: "GET /edugorilla-manifest.json http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\selector_events.py", line 723, in _read_ready
+    data = self._sock.recv(self.max_size)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\base.py", line 341, in prepare
+    ft_allow_sso = await connection.fetchval(q, self.eg_hosttable_prefix)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 607, in fetchval
+    data = await self._execute(query, args, 1, timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1632, in _execute
+    ignore_custom_codec=ignore_custom_codec,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1655, in __execute
+    ignore_custom_codec=ignore_custom_codec,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1697, in _do_execute
+    result = await executor(stmt, None)
+  File "asyncpg/protocol/protocol.pyx", line 201, in bind_execute
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 381, in __iter__
+    yield self  # This tells Task to wait for completion.
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 310, in _wakeup
+    future.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+asyncpg.exceptions.ConnectionDoesNotExistError: connection was closed in the middle of operation
+Device: web_desktop
+2026-02-24 13:28:47.195878: "GET /edugorilla-manifest.json http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\global_user_base.py", line 228, in prepare
+    raise HTTPError(403, "Host not authenticated")
+tornado.web.HTTPError: HTTP 403: Forbidden (Host not authenticated)
+Device: web_desktop
+2026-02-27 10:17:26.368112: "GET /global_user/clients http", host: "localhost:8002"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\global_user_base.py", line 228, in prepare
+    raise HTTPError(403, "Host not authenticated")
+tornado.web.HTTPError: HTTP 403: Forbidden (Host not authenticated)
+Device: web_desktop
+2026-02-27 10:17:58.850653: "GET /global_user http", host: "localhost:8002"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\global_user_base.py", line 228, in prepare
+    raise HTTPError(403, "Host not authenticated")
+tornado.web.HTTPError: HTTP 403: Forbidden (Host not authenticated)
+Device: web_desktop
+2026-02-27 10:18:40.437705: "GET /global_user http", host: "localhost:8002"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\android_handlers.py", line 1214, in post
+    video_duration_seconds = float(file_name_properties.group(1))
+AttributeError: 'NoneType' object has no attribute 'group'
+Device: web_desktop
+2026-03-11 05:33:45.703418: "POST /api/v2/android/generic_handler http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\android_handlers.py", line 1214, in post
+    video_duration_seconds = float(file_name_properties.group(1))
+AttributeError: 'NoneType' object has no attribute 'group'
+Device: web_desktop
+2026-03-11 05:33:45.873735: "POST /api/v2/android/generic_handler http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\android_handlers.py", line 1354, in post
+    dropbox_temp_link = await getDropboxTempLink(self.eg_hosttable_prefix, db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
+  File "C:\VKY\Projects\shaman\settings.py", line 130, in getDropboxTempLink
+    resp_json = await resp.json()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\aiohttp\client_reqrep.py", line 1031, in json
+    headers=self.headers)
+aiohttp.client_exceptions.ContentTypeError: 0, message='Attempt to decode JSON with unexpected mimetype: text/plain; charset=utf-8', url=URL('https://api.dropboxapi.com/2/files/get_temporary_link')
+Device: web_desktop
+2026-03-11 05:55:48.001276: "POST /api/v2/android/generic_handler http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\wl_admin.py", line 15770, in post
+    amount = int(self.get_body_argument('amount'))
+ValueError: invalid literal for int() with base 10: '0.01'
+Device: web_desktop
+2026-03-17 07:10:57.961824: "POST /wl_admin/customize_website/customize_web_pages?action=payment_handler_for_template http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\base.py", line 324, in prepare
+    async with self.settings['pool'].acquire() as connection:
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 785, in __aenter__
+    self.connection = await self.pool._acquire(self.timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 625, in _acquire
+    return await _acquire_impl()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 610, in _acquire_impl
+    proxy = await ch.acquire()  # type: PoolConnectionProxy
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 135, in acquire
+    await self.connect()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 127, in connect
+    self._con = await self._pool._get_new_connection()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 498, in _get_new_connection
+    record_class=self._record_class,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 632, in _connect_addr
+    return await __connect_addr(params, timeout, True, *args)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 676, in __connect_addr
+    tr, pr = await compat.wait_for(connector, timeout=timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\compat.py", line 103, in wait_for
+    return await asyncio.wait_for(fut, timeout)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 406, in wait_for
+    return fut.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 242, in _step
+    result = coro.throw(exc)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 550, in _create_ssl_connection
+    do_ssl_upgrade = await pr.on_data
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 381, in __iter__
+    yield self  # This tells Task to wait for completion.
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 310, in _wakeup
+    future.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\selector_events.py", line 761, in write
+    n = self._sock.send(data)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+Device: web_mobile
+2026-04-09 06:22:27.321217: "GET /api/v1/generic_handler?action=get_client_meta http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\base.py", line 324, in prepare
+    async with self.settings['pool'].acquire() as connection:
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 785, in __aenter__
+    self.connection = await self.pool._acquire(self.timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 625, in _acquire
+    return await _acquire_impl()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 610, in _acquire_impl
+    proxy = await ch.acquire()  # type: PoolConnectionProxy
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 135, in acquire
+    await self.connect()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 127, in connect
+    self._con = await self._pool._get_new_connection()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 498, in _get_new_connection
+    record_class=self._record_class,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 632, in _connect_addr
+    return await __connect_addr(params, timeout, True, *args)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 676, in __connect_addr
+    tr, pr = await compat.wait_for(connector, timeout=timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\compat.py", line 103, in wait_for
+    return await asyncio.wait_for(fut, timeout)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 406, in wait_for
+    return fut.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 242, in _step
+    result = coro.throw(exc)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 550, in _create_ssl_connection
+    do_ssl_upgrade = await pr.on_data
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 381, in __iter__
+    yield self  # This tells Task to wait for completion.
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 310, in _wakeup
+    future.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\selector_events.py", line 723, in _read_ready
+    data = self._sock.recv(self.max_size)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+Device: web_mobile
+2026-04-09 06:22:27.341503: "GET /api/v1/android/app_feature_status http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-04-09 07:46:46.432418: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-04-09 08:43:46.513920: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-04-11 07:56:01.404633: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-04-13 11:41:30.049778: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-06-09 13:04:24.358475: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-06-09 13:04:27.229950: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 944, in get
+    data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 133, in L4Details
+    L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
+  File "C:\VKY\Projects\shaman\handlers\api.py", line 202, in L5Details
+    q_data = escape.json_decode(lr['qdata'])
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\escape.py", line 83, in json_decode
+    return json.loads(to_basestring(value))
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\__init__.py", line 319, in loads
+    return _default_decoder.decode(s)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 339, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\json\decoder.py", line 355, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 10579 (char 10579)
+Device: web_mobile
+2026-06-09 13:12:04.195782: "GET /api/v1/ecatalog/L3/1447 http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-16 10:45:43.119673: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-16 10:46:02.602830: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-16 10:46:08.507442: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-16 11:29:42.721897: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-16 11:29:53.615069: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-18 12:07:16.831125: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-21 05:50:59.665014: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\api.py", line 4221, in post
+    print("OTP: ", top, " email: ", email)
+NameError: name 'top' is not defined
+Device: web_desktop
+2026-09-21 06:20:54.488413: "POST /api/v2/auth/signup/st1?action=signup_verify_email http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-21 06:37:09.029862: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in get
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+  File "D:\VKY\Projects\shaman\handlers\wl_admin.py", line 7654, in <listcomp>
+    response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
+IndexError: list index out of range
+Device: web_desktop
+2026-09-21 06:44:07.371057: "GET /wl_admin?action=get_first_load_data&days=7&allowed_courses={%22ft_allow_e_library%22:true,%22ft_allow_live_classes%22:true,%22ft_allow_video_course%22:true}&announcement=content&sub_action=get_product_wise_graph_data http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1704, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\admin.py", line 604, in get
+    result = await connection.fetch(q, int(client_id), choose_fields)
+ValueError: invalid literal for int() with base 10: ''
+Device: web_desktop
+2026-09-23 10:06:34.076226: "GET /admin/freshdesk_get_client_details?action=get_client_details&client_id http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1702, in _execute
+    result = method(*self.path_args, **self.path_kwargs)
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 585, in wrapper
+    return method(self, *args, **kwargs)
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 768, in wrapper
+    raise HTTPError(403, "Not admin authenticated")
+tornado.web.HTTPError: HTTP 403: Forbidden (Not admin authenticated)
+Device: web_desktop
+2026-09-26 12:03:11.618707: "GET /admin/tech_team?action=execute_select_query http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1702, in _execute
+    result = method(*self.path_args, **self.path_kwargs)
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 585, in wrapper
+    return method(self, *args, **kwargs)
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 768, in wrapper
+    raise HTTPError(403, "Not admin authenticated")
+tornado.web.HTTPError: HTTP 403: Forbidden (Not admin authenticated)
+Device: web_desktop
+2026-09-26 12:05:50.608703: "GET /admin/tech_team?action=execute_select_query http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 325, in prepare
+    async with self.settings['pool'].acquire() as connection:
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 785, in __aenter__
+    self.connection = await self.pool._acquire(self.timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 625, in _acquire
+    return await _acquire_impl()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 610, in _acquire_impl
+    proxy = await ch.acquire()  # type: PoolConnectionProxy
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 135, in acquire
+    await self.connect()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 127, in connect
+    self._con = await self._pool._get_new_connection()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 498, in _get_new_connection
+    record_class=self._record_class,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 632, in _connect_addr
+    return await __connect_addr(params, timeout, True, *args)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 676, in __connect_addr
+    tr, pr = await compat.wait_for(connector, timeout=timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\compat.py", line 103, in wait_for
+    return await asyncio.wait_for(fut, timeout)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 406, in wait_for
+    return fut.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 240, in _step
+    result = coro.send(None)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 545, in _create_ssl_connection
+    host, port)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 720, in create_connection
+    flags=flags, loop=self)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 173, in _ensure_resolved
+    proto=proto, flags=flags)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 674, in getaddrinfo
+    host, port, family, type, proto, flags)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 637, in run_in_executor
+    return futures.wrap_future(executor.submit(func, *args), loop=self)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\concurrent\futures\thread.py", line 113, in submit
+    self._adjust_thread_count()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\concurrent\futures\thread.py", line 129, in _adjust_thread_count
+    t.start()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\threading.py", line 844, in start
+    _start_new_thread(self._bootstrap, ())
+RuntimeError: can't start new thread
+Device: web_desktop
+2026-10-12 12:31:00.885577: "GET /wl_admin/content_export?action=get_status http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 325, in prepare
+    async with self.settings['pool'].acquire() as connection:
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 785, in __aenter__
+    self.connection = await self.pool._acquire(self.timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 625, in _acquire
+    return await _acquire_impl()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 610, in _acquire_impl
+    proxy = await ch.acquire()  # type: PoolConnectionProxy
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 135, in acquire
+    await self.connect()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 127, in connect
+    self._con = await self._pool._get_new_connection()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 498, in _get_new_connection
+    record_class=self._record_class,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 632, in _connect_addr
+    return await __connect_addr(params, timeout, True, *args)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 676, in __connect_addr
+    tr, pr = await compat.wait_for(connector, timeout=timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\compat.py", line 103, in wait_for
+    return await asyncio.wait_for(fut, timeout)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 406, in wait_for
+    return fut.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 240, in _step
+    result = coro.send(None)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 545, in _create_ssl_connection
+    host, port)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 732, in create_connection
+    infos = f1.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\concurrent\futures\thread.py", line 55, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\socket.py", line 733, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+socket.gaierror: [Errno 11001] getaddrinfo failed
+Device: web_desktop
+2026-11-11 09:04:12.336181: "GET /wl_admin/content_export?action=get_status http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 325, in prepare
+    async with self.settings['pool'].acquire() as connection:
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 785, in __aenter__
+    self.connection = await self.pool._acquire(self.timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 625, in _acquire
+    return await _acquire_impl()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 610, in _acquire_impl
+    proxy = await ch.acquire()  # type: PoolConnectionProxy
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 135, in acquire
+    await self.connect()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 127, in connect
+    self._con = await self._pool._get_new_connection()
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\pool.py", line 498, in _get_new_connection
+    record_class=self._record_class,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 632, in _connect_addr
+    return await __connect_addr(params, timeout, True, *args)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 676, in __connect_addr
+    tr, pr = await compat.wait_for(connector, timeout=timeout)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\compat.py", line 103, in wait_for
+    return await asyncio.wait_for(fut, timeout)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 406, in wait_for
+    return fut.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 242, in _step
+    result = coro.throw(exc)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connect_utils.py", line 586, in _create_ssl_connection
+    new_tr, pg_proto = await conn_factory(sock=sock)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 802, in create_connection
+    sock, protocol_factory, ssl, server_hostname)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\base_events.py", line 828, in _create_connection_transport
+    yield from waiter
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 381, in __iter__
+    yield self  # This tells Task to wait for completion.
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 310, in _wakeup
+    future.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\selector_events.py", line 723, in _read_ready
+    data = self._sock.recv(self.max_size)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+Device: web_desktop
+2026-11-11 09:04:33.726423: "GET /wl_admin/content_export?action=get_status http", host: "localhost:8001"
+
+Traceback (most recent call last):
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\selector_events.py", line 723, in _read_ready
+    data = self._sock.recv(self.max_size)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\tornado\web.py", line 1683, in _execute
+    result = await result
+  File "D:\VKY\Projects\shaman\handlers\base.py", line 327, in prepare
+    res = await connection.fetchrow(q, user_id)
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 646, in fetchrow
+    record_class=record_class,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1632, in _execute
+    ignore_custom_codec=ignore_custom_codec,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1655, in __execute
+    ignore_custom_codec=ignore_custom_codec,
+  File "C:\VKY\Projects\shaman\venv\lib\site-packages\asyncpg\connection.py", line 1697, in _do_execute
+    result = await executor(stmt, None)
+  File "asyncpg/protocol/protocol.pyx", line 201, in bind_execute
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 381, in __iter__
+    yield self  # This tells Task to wait for completion.
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\tasks.py", line 310, in _wakeup
+    future.result()
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\asyncio\futures.py", line 294, in result
+    raise self._exception
+asyncpg.exceptions.ConnectionDoesNotExistError: connection was closed in the middle of operation
+Device: web_desktop
+2026-11-11 10:26:42.666384: "GET /wl_admin/content_export?action=get_status http", host: "localhost:8001"
+

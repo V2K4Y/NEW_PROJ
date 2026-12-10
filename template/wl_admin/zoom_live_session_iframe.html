@@ -1,8 +1,8 @@
 <html>
     <head>
-        <!-- import #zmmtg-root css -->
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/3.7.0/css/bootstrap.css" />
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/3.7.0/css/react-select.css" />
+        <meta charset="UTF-8" />
+        <!-- Zoom Meeting SDK 6.10.0 Client View styles. -->
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/6.10.0/lib/ui/zoom-meetingsdk.css" />
 
         <!-- This style tag is added to hide the record button, pause and stop recording buttons and the alert which notifies the user that this meeting is being recorded provided by zoom.
             It is added explicitly here because if we try to remove it from JS level, it is added again by zoom SDK. -->
@@ -177,17 +177,14 @@
                 </button>
             </div>
         </div>
-        <script src="https://source.zoom.us/3.7.0/lib/vendor/react.min.js"></script>
-        <script src="https://source.zoom.us/3.7.0/lib/vendor/react-dom.min.js"></script>
-        <script src="https://source.zoom.us/3.7.0/lib/vendor/redux.min.js"></script>
-        <script src="https://source.zoom.us/3.7.0/lib/vendor/redux-thunk.min.js"></script>
-        <script src="https://source.zoom.us/3.7.0/lib/vendor/lodash.min.js"></script>
-
-        <!-- Import ZoomMtg
-            Adding Zoom meeting script locally for handling recording
-            Hardcoded "/static/js/wl_admin/js_media.min.js" in "zoom-meeting-3.7.0.min.js" for recording
-            When updating the SDK we also need to update "/static/js/wl_admin/js_media.min.js".-->
-        <script src="{{ static_url('js/wl_admin/zoom-meeting-3.7.0.min.js') }}"></script>
+        <!-- Zoom Meeting SDK 6.10.0 UMD Client View dependencies. -->
+        <script src="https://source.zoom.us/6.10.0/lib/vendor/react.min.js"></script>
+        <script src="https://source.zoom.us/6.10.0/lib/vendor/react-dom.min.js"></script>
+        <script src="https://source.zoom.us/6.10.0/lib/vendor/redux.min.js"></script>
+        <script src="https://source.zoom.us/6.10.0/lib/vendor/redux-thunk.min.js"></script>
+        <script src="https://source.zoom.us/6.10.0/lib/vendor/react-redux.min.js"></script>
+        <script src="https://source.zoom.us/6.10.0/lib/vendor/lodash.min.js"></script>
+        <script src="{{ static_url('js/wl_admin/zoom-meeting-6.10.0.min.js') }}"></script>
     </body>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
     <script src="{{ static_url('js/wl_admin/zoom_live_session_iframe.js') }}"></script>

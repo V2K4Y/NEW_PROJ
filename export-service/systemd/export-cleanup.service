@@ -1,0 +1,27 @@
+[Unit]
+Description=Remove expired Shaman exports from verified export volume
+After=postgresql.service
+RequiresMountsFor=/data/exports
+
+[Service]
+Type=oneshot
+User=exportsrv
+Group=export-download
+WorkingDirectory=/opt/export-service
+EnvironmentFile=/etc/export-service/export.env
+ExecStart=/opt/node/bin/node src/cleanup.js
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+ReadWritePaths=/data/exports /var/log/export-service
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal

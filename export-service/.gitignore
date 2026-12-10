@@ -1,0 +1,9 @@
+node_modules/
+.env
+coverage/
+.npm-cache/
+__pycache__/
+.export-test-temp/
+
+# Private client test responses, manifests, status and downloaded ZIPs
+local-tests/

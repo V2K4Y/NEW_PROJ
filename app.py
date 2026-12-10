@@ -172,6 +172,7 @@ class Application(tornado.web.Application):
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
+            (r"/wl_admin/content_export", handlers.wl_admin.WLAdminContentExport),
             (r"/wl_admin/support", handlers.wl_admin.Support),
             (r"/wl_admin/live_classes", handlers.wl_admin.LiveClasses),
             (r"/wl_admin/erp", handlers.wl_admin.ERP),

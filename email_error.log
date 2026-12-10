@@ -1,0 +1,15 @@
+
+2026-02-24 12:11:46 - ERROR - default_cred: False
+Invalid credentials for Client Id : 161 
+ sending email with Agent code : 0 to vivek.yadav@edugorilla.org:
+Traceback (most recent call last):
+  File "C:\VKY\Projects\shaman\handlers\services\notifications\registered_delivery_agents.py", line 100, in generalBlockingCall
+    r = session.login(GMAIL_USER, GMAIL_PASS)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\smtplib.py", line 730, in login
+    raise last_exception
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\smtplib.py", line 721, in login
+    initial_response_ok=initial_response_ok)
+  File "C:\Users\Vivek Yadav\AppData\Local\Programs\Python\Python35-32\lib\smtplib.py", line 642, in auth
+    raise SMTPAuthenticationError(code, resp)
+smtplib.SMTPAuthenticationError: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2ad7500e29asm88691715ad.44 - gsmtp')
+

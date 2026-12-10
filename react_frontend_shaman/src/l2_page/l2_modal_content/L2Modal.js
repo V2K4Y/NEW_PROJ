@@ -22,7 +22,7 @@ const L2Modal = ({ state, handlers, preserve_modal_show_state }) => {
     const {toggleModal, updateUserDataState, toggleLoginModal, testAppToggleModal} = handlers
     const currency = app_features_data.currency !== undefined ? app_features_data.currency : '₹';
     const language_json = useLanguagesJSON();
-
+console.log('l2 modal render');
     // For test series and bottom navigation
     const {
         show_shimmer_test_page_modal,

@@ -90,6 +90,7 @@ export default class OpenHomepageModal extends Component {
     }
 
     render() {
+        console.log("openhoepagemodal renders");
         return (
             <Modal show={this.state.show_modal} fullscreen={true} ref={this.ref_homepage_modal}>
                 {this.state.show_shimmer_loader ? <HomepageShimmerLoader /> : null}

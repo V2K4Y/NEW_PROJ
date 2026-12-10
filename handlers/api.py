@@ -4218,6 +4218,7 @@ class Signup_ST1(BaseHandler):
             # Generate token & otp
             token = uuid4().hex
             otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+            print("OTP: ", otp, " email: ", email)
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -4348,6 +4349,7 @@ class Signup_ST1(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
                 msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+                print("Mobile OTP: ", otp, "Name brand: ", self.eg_hosttable_meta['name_brand'])
                 # m_type should be set to 4 (edugorilla SMS provider) when client is not using custom otp_delivery_method which is 1
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key='otp_delivery_method' AND client_id=$1;"
                 otp_delivery_method = await connection.fetchval(q, self.eg_hosttable_prefix)
